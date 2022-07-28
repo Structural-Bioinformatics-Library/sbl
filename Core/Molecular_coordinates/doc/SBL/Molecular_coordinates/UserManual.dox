@@ -71,10 +71,24 @@ angle between the planes \eql{A_jA_kA_i} and \eql{A_jA_kA_l}
 be thought as the off planarity angle of atom \eql{A_l} with respect to
 the plane \eql{A_jA_kA_i}.
 
+\sbl_begin{remark}
+The types used to represent IC are obtained
+from the class 
+SBL::CSB::T_Molecular_covalent_structure. In particular,
+SBL::CSB::T_Molecular_covalent_structure::Particle_rep
+is used to define the types
+Covalent_structure::Bond_rep, 
+Covalent_structure::Bond_angle_rep, 
+Covalent_structure::Torsion_angle_rep.
+
+A canonical i.e. unique representation of each internal coordinate
+representation can be obtained, as explained in the package
+\sbl_ref_package{Molecular_covalent_structure}.  
+\sbl_end{remark}
 
 \sbl_begin_fig{internalcoord-bond-angle-valence-angle.png, Bond length and valence angle, fig-ic-bl-va, 300}
 The bond length is the distance between two atoms. The valence angle is the angle at the apex of the triangle
-formed by two covalent bonds.
+formed by two covalent bonds sharing a central atom.
 \sbl_end_fig
 
 \sbl_begin_fig{internalcoord-dihedral-angle.png, Dihedral angle: proper and improper, fig-ic-dh, 300}
@@ -92,7 +106,7 @@ improper angle, one must identify the central atom and the hinge.  In
 of the four tuple \eql{(A, B, C, D)} is as follow: \eql{A} is the
 central atom; the angle is that between the two planes \eql{(A, B, C)}
 and \eql{B, C, D}. Note that this amounts to take the pair \eql{(B,
-C)} as hinge -- even though it is not a chemical bond.
+C)} as hinge -- even though it may not be a chemical bond.
 \sbl_end{remark}
 
 
@@ -206,94 +220,6 @@ $$$$
 <center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
 
 
-\subsection mol-coords-prereq-cart-internal Cartesian versus internal coordinates
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<b><p>From Cartesian coordinates to internal coordinates.</b></p>
-
-
-
-<b><p>Equations.</b></p>
-Internal coordinates are defined as follows:
-
-
-<b>Bond length.</b> 
-The bond length between two particles \sbl_eql{A_i} and \sbl_eql{A_j}
-satisfies:
-
-\anchor eq-bond-length
-\sbl_begin{equation}
-\f$
-\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
-\f$
-\sbl_end{equation}
-
-<b>Valence angle.</b> The valence angle at particle \sbl_eql{A_j} is defined by:
-\anchor eq-valence-angle
-\sbl_begin{equation}
-\f$
-\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnormt{A_jA_i}\vvnormt{A_jA_k} } }.
-\f$
-\sbl_end{equation}
-
-
-<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
-vectors to the two planes defined by particles \sbl_eql{A_1\dots A_3} and particles
-\sbl_eql{A_2\dots A_4}, the dihedral angle is defined by:
-\anchor eq-torsion-angle  
-\sbl_begin{equation}
-\f$
-\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
-\f$
-\sbl_end{equation}
-
-Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
-determine the sign of the dot product between \sbl_eql{n_1} and
-\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
-
-The two possible orientations of \sbl_eql{\Phi} can be illustrated
-with 
-<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
-dihedral angle is expected to be \sbl_eql{\pi}, while in the
-<em>cis</em> configuration, it is expected to be
-\sbl_eql{0}.
-
-<b><p>From internal coordinates to Cartesian coordinates.</b></p>
-
-There exist several strategies to convert back internal coordinates to
-Cartesian coordinates, and these differ in several respects, namely
-the number and the type of floating point operations. As shown in
-\cite parsons2005practical , the most efficient one in the so-called
-SN-NeFR method. 
-
-
-\subsection mol-coords-prereq-wilson The Wilson B matrix
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Displacements in internal and Cartesian coordinates are related
-by the so-called B matrix. To define it, consider:
-<ul>
-<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
-
-<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of Cartesian coordinates.</li>
-</ul>
-
-Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
-\sbl_begin{definition}
-The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
-Jacobian of the transformation converting Cartesian coordinates into
-internal coordinates, that is, denoting
-\sbl_eql{d} the differential used in multivariate calculus:
-\f$
-dq = B\ dX.
-\f$
-\sbl_end{definition}
-
-Practically, a row of matrix \sbl_eql{B} is obtained by differentiating the
-relevant equation ( Eq. (\ref eq-bond-length) or
-Eq. (\ref eq-valence-angle) or Eq. (\ref eq-torsion-angle)) with
-respect to the Cartesian coordinates defining the variable associated
-with the row.
 
 \subsection mol-coords-prereq-internal-types Internal coordinates: primitive, natural, delocalized
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -406,7 +332,98 @@ structures) with all primitive internal coordinates for :
 \li dihedral angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angles .
 
 
-\section mol-coords-ictocc Embedding: from internal coordinates to Cartesian coordinates
+
+
+
+\section mol-coords-prereq-cart-internal From Cartesian coordinates to internal coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-cc-ic-conversion Conversion
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b><p>Equations.</b></p>
+Internal coordinates are defined as follows:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{A_i} and \sbl_eql{A_j}
+satisfies:
+
+\anchor eq-bond-length
+\sbl_begin{equation}
+\f$
+\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
+\f$
+\sbl_end{equation}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{A_j} is defined by:
+\anchor eq-valence-angle
+\sbl_begin{equation}
+\f$
+\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnormt{A_jA_i}\vvnormt{A_jA_k} } }.
+\f$
+\sbl_end{equation}
+
+
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{A_1\dots A_3} and particles
+\sbl_eql{A_2\dots A_4}, the dihedral angle is defined by:
+\anchor eq-torsion-angle  
+\sbl_begin{equation}
+\f$
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
+\f$
+\sbl_end{equation}
+
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
+
+The two possible orientations of \sbl_eql{\Phi} can be illustrated
+with 
+<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
+dihedral angle is expected to be \sbl_eql{\pi}, while in the
+<em>cis</em> configuration, it is expected to be
+\sbl_eql{0}.
+
+<b><p>From internal coordinates to Cartesian coordinates.</b></p>
+
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. 
+
+
+\subsection mol-coords-prereq-wilson The Wilson B matrix
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Displacements in internal and Cartesian coordinates are related
+by the so-called B matrix. To define it, consider:
+<ul>
+<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
+
+<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of Cartesian coordinates.</li>
+</ul>
+
+Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
+\sbl_begin{definition}
+The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
+Jacobian of the transformation converting Cartesian coordinates into
+internal coordinates, that is, denoting
+\sbl_eql{d} the differential used in multivariate calculus:
+\f$
+dq = B\ dX.
+\f$
+\sbl_end{definition}
+
+Practically, a row of matrix \sbl_eql{B} is obtained by differentiating the
+relevant equation ( Eq. (\ref eq-bond-length) or
+Eq. (\ref eq-valence-angle) or Eq. (\ref eq-torsion-angle)) with
+respect to the Cartesian coordinates defining the variable associated
+with the row.
+
+\section mol-coords-ictocc From internal coordinates to Cartesian coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We cover several embedding operations:
