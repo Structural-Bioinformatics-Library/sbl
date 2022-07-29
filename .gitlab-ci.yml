@@ -9,6 +9,7 @@ build-osx:
     - conda activate base
     - export SBL_VERSION=`cat VERSION`
     - echo $CONDA_TOKEN
+    - ps -p $$
     - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
 
 build-linux:
