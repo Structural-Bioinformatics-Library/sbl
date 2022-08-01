@@ -8,7 +8,7 @@ build-osx:
     - source /Users/ci/Miniconda3/etc/profile.d/conda.sh
     - conda activate base
     - export SBL_VERSION=`cat VERSION`
-    - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
+    - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN > /Users/ci/tmp.txt 2>&1
 
 build-linux:
   tags:
