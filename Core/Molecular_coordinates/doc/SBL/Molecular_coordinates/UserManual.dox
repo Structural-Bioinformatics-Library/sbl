@@ -487,7 +487,8 @@ R=[\hat{A}_{2-3},\hat{n}\times\hat{A}_{2-3},\hat{n}]
 <IMG align="MIDDLE" src="../fig/Cartesian-embedding-SN-NERF-v3.png" height="300"/>
 </td></tr>
 <tr><td class="caption"> 
-<b> Cartesian embedding of a point given a context defined by three points/atoms. </b>
+<b> Cartesian embedding of a point given 
+(i) a context defined by three points/atoms, and (ii) a dihedral angle. </b>
 </td></tr>
 </table>
 </center>
