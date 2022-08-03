@@ -454,9 +454,10 @@ embeddings for the first three and the relative position of the fourth
 to embed \eql{A_4}.  
 
 The first operation plainly consists of using spherical coordinates in
-a suitable coordinate system centered at \eql{A_3}}, yielding the
-following coordinates for \eql{A_4^*}:
-\f{equation}{
+a suitable coordinate system centered at \eql{A_3}}. (Nb: this
+coordinate system is called <em>specialized reference frame </em> in
+\cite alquraishi2019parallelized .) This yields the following
+coordinates for \eql{A_4^*}: \f{equation}{
 A_4^*=(d_3cos(\theta_2),d_3cos(\tau_1)sin(\theta_2),d_3sin(\tau_1)sin(\theta_2))
 \f}
 
@@ -495,6 +496,8 @@ R=[\hat{A}_{2-3},\hat{n}\times\hat{A}_{2-3},\hat{n}]
 The \latex{\snnerf} algorithm (Self-Normalizing Natural Extension Reference Frame)
 \cite parsons2005practical simplifies the \latex{\nerf}  method by avoiding
 normalization operations on vectors.
+Parallel versions have also recently been proposed, see
+\cite alquraishi2019parallelized, \cite bayati2020high, and \cite alcaide2022mp.
 \sbl_end{remark}
 
 \subsubsection mol-coords-ictocc-regular-dihedral-iter Iterative embedding
@@ -569,11 +572,6 @@ points of the covalent graph are embedded such that it is not
 recomputed.  \sbl_end{remark}
 
 
-\sbl_begin{remark}
-A mathematically equivalent algorithm to \latex{\snnerf} has been developed
-called pNeRF to allow for parallel computing in the embedding of a
-single molecule \cite alquraishi2019parallelized .
-\sbl_end{remark}
 
 <p><b>Implementation: main class.</b>
 The conversion is performed using the operator of class
