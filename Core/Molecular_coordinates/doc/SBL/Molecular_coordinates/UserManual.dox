@@ -617,6 +617,15 @@ x_{\pm} = \frac{d * t_{\pm}} { \sin\theta}
 \f}
 
 
+\sbl_begin{remark} To graft a side chain onto a backbone, an option to
+position the \eql{\Cbeta} is to use an improper dihedral angle with
+respect to the plane \eql{N \Calpha C}.  However, because in force
+fields the force constants are much stiffer for valence angles (and
+bond lengths), the solution which respects two valences angles is
+preferable.  
+\sbl_end{remark}
+
+
 \anchor fig-cbeta
 <center>
 <table  border="1" class="image">
