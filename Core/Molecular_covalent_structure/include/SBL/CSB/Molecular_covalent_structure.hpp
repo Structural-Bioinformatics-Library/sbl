@@ -1221,7 +1221,7 @@ namespace SBL
 	    return a;
 	  
 	}
-      else//Improper
+      else if(get_particle_rep(b1, 0)==get_particle_rep(b2, 0) && get_particle_rep(b1, 0)==get_particle_rep(b3, 0))//Improper
     {
       if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1))
       {
