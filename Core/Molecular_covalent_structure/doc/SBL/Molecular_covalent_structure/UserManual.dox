@@ -602,10 +602,11 @@ library,</li>
 \subsection covalent-impl-canonical Canonical representations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Using properties associated with edges, valence angles and dihedral angles
-requires making the representation of such features canonical.
-
-\tored{\sbl_ref_package{Molecular_potential_energy}  \sbl_ref_package{Molecular_coordinates}   }
+Manipulating 
+molecular coordinates (package \sbl_ref_package{Molecular_coordinates})
+or computing  potential energies
+(package \sbl_ref_package{Molecular_potential_energy}) benefits from a canonical 
+representation of internal coordinates.
 
 The method
 SBL::CSB::T_Molecular_covalent_structure::get_canonical_rep returns
@@ -621,10 +622,12 @@ Such a representation is obtained by ordering the first and third vertices -- si
 imposed.
 
 <br><p><b> Canonical representation of a dihedral angle.</b>  This case covers
-two subcases:
+two sub-cases (see also the package \sbl_ref_package{Molecular_coordinates}):
 
 \li Proper angle: second and third vertices sorted; 
+
 \li Improper angle: central atom first, remaining three sorted.
+
 
 \subsection covalent-impl-optimized Covalent structure with optimized access
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
