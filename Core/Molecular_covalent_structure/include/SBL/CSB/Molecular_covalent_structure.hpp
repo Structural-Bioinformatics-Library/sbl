@@ -1230,7 +1230,7 @@ namespace SBL
 	    if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
 	      return Torsion_angle_rep(b1, b3, b2);
 	    return Torsion_angle_rep(b3, b1, b2);
-	  }
+	}
 	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
 	  return Torsion_angle_rep(b2, b1, b3);
 	if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
