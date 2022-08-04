@@ -1221,9 +1221,22 @@ namespace SBL
 	    return a;
 	  
 	}
-
-      // todo tim
-      // improper case: central atom first, remaining three sorted
+      else//Improper
+    {
+      if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1))
+      {
+        if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+	      return a;
+        if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	      return Torsion_angle_rep(b1, b3, b2);
+	    return Torsion_angle_rep(b3, b1, b2);
+      }
+      if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	      return Torsion_angle_rep(b2, b1, b3);
+      if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+	      return Torsion_angle_rep(b2, b3, b1);
+	  return Torsion_angle_rep(b3, b2, b1);
+    }
       return a;
     }
 
