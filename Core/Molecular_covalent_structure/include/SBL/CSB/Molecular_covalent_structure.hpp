@@ -1221,22 +1221,25 @@ namespace SBL
 	    return a;
 	  
 	}
-      else if(get_particle_rep(b1, 0)==get_particle_rep(b2, 0) && get_particle_rep(b1, 0)==get_particle_rep(b3, 0))//Improper
-    {
-      if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1))
-      {
-        if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+      //Improper: check that we have a star centered on the first atom
+      else if(get_particle_rep(b1, 0)==get_particle_rep(b2, 0) && get_particle_rep(b1, 0)==get_particle_rep(b3, 0)){
+	// process the 6 possible combinations
+	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1)){
+	    if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
 	      return a;
-        if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	    if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
 	      return Torsion_angle_rep(b1, b3, b2);
 	    return Torsion_angle_rep(b3, b1, b2);
-      }
-      if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
-	      return Torsion_angle_rep(b2, b1, b3);
-      if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
-	      return Torsion_angle_rep(b2, b3, b1);
-	  return Torsion_angle_rep(b3, b2, b1);
-    }
+	  }
+	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	  return Torsion_angle_rep(b2, b1, b3);
+	if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+	  return Torsion_angle_rep(b2, b3, b1);
+	return Torsion_angle_rep(b3, b2, b1);
+      }//else Improper
+
+      // This should not happen since a linear path or a star is expected
+      assert(0);
       return a;
     }
 
