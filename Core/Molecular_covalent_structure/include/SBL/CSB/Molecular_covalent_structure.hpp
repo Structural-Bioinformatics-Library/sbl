@@ -1223,7 +1223,7 @@ namespace SBL
 	}
       //Improper: check that we have a star centered on the first atom
       else if(get_particle_rep(b1, 0)==get_particle_rep(b2, 0) && get_particle_rep(b1, 0)==get_particle_rep(b3, 0)){
-	// process the 6 possible combinations
+	// process the 6 possible combinations: 123 132 231 213 321 312
 	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1)){
 	    if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
 	      return a;
