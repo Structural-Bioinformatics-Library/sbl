@@ -946,6 +946,7 @@ namespace SBL
 	}
     }
 
+    // For each chain, classify the residues by incresing res. sequence number
     template <class ParticleTraits, class MolecularSystemLabelTraits>
     template <class InputIterator>
     void
@@ -964,8 +965,11 @@ namespace SBL
 	  if(sorted_particles.find(chain_id) != sorted_particles.end())
 	    chain = &sorted_particles.find(chain_id)->second;
 	  else
-	    chain = &sorted_particles.insert(std::make_pair(chain_id, Resid_to_identifier_map())).first->second;
+	    // insert returns the pair ( iterator to the inserted element, bool stating whethre insertion took place)
+	    // thus, we recover the map associated to the key chain_id
+	    chain = &sorted_particles.insert( std::make_pair(chain_id, Resid_to_identifier_map()) ).first->second;
 	  
+	  // xfc bug in release mode : the map chain seems corrupted
 	  std::pair<int, char> res_id = this->to_resid_inscode(it->residue_sequence_number(), it->insertion_code());
 	  if(chain->find(res_id) == chain->end())
 	    {

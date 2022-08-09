@@ -296,7 +296,6 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       this->m_graph.clear();
-
       TQS_annotator annotator;
       this->m_graph = annotator(*this->m_model, Self::s_internal);
     }
