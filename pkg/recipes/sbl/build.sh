@@ -14,8 +14,7 @@ else
       -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="${PREFIX}" -DSBL_APPLICATIONS=ON
 fi
 
-#make -j${CPU_COUNT}
-make
+make -j8
 make install
 
 cd ..
