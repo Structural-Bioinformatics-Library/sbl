@@ -5,6 +5,7 @@ build-osx:
   only:
     -  packaging
   script:
+    - source /Users/ci/.bash_profile
     - source /Users/ci/mambaforge/etc/profile.d/conda.sh
     - mamba activate base
     - export SBL_VERSION=`cat VERSION`
