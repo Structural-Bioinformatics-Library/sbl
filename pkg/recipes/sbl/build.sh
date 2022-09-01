@@ -13,7 +13,7 @@ if [ `uname` = "Darwin" ]; then
 else
     cmake .. \
       -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="${PREFIX}" -DSBL_APPLICATIONS=ON
-    make -j3
+    make -j2
 fi
 
 make install
