@@ -5,7 +5,6 @@ build-osx:
   only:
     -  packaging
   script:
-    - export CONDA_VERBOSITY=2
     - export SBL_VERSION=`cat VERSION`
     - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN | tee -a compilation.log
 
