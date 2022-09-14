@@ -40,37 +40,29 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
 
 //Parameters definition
-typedef SBL::IO::T_Potential_energy_parameters
-<Covalent_structure_base,
- Unit_system_traits, FT>                                    Potential_energy_parameters_loader;
+typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, Unit_system_traits, FT>                        Potential_energy_parameters_loader;
+typedef Unit_system_traits::Molar_energy_quantity                                                                      Molar_energy;
 
-typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
 //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
-<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters_traits;
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters_traits;
 
 typedef Structure_parameters_traits::Covalent_structure          Covalent_structure;
 typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
 typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
 
-typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                        Bonded_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                        Bonded_contributions;
 
-typedef Unit_system_traits::Molar_energy_quantity                                                      Molar_energy;
 
-typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>                                            Bond_angles_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
-<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                        Urey_Bradley_term;
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Bond_angles_visitor, Urey_Bradley_term>                                                               Urey_Bradley_contribution;
 
-typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>        Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                        Lennard_Jones_term;
-typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                      Electrostatic_term;
+typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>                                                                                        Bond_angles_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<Conformation, Covalent_structure, Potential_energy_parameters_loader>  Urey_Bradley_term;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Bond_angles_visitor, Urey_Bradley_term>                                                Urey_Bradley_contribution;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                         Non_bonded_contributions;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>                                                    Non_bonded_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, Covalent_structure, Potential_energy_parameters_loader>            Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term<Conformation, Covalent_structure, Potential_energy_parameters_loader>            Electrostatic_term;
 
-typedef SBL::CSB::T_Molecular_potential_energy<Bonded_contributions, Non_bonded_contributions> Molecular_potential_energy;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term>                                                LJ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                            Non_bonded_contributions;
 
+typedef SBL::CSB::T_Molecular_potential_energy<Bonded_contributions, Non_bonded_contributions>                                                     Molecular_potential_energy;

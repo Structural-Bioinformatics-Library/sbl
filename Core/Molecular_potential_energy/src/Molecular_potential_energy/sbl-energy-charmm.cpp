@@ -97,14 +97,33 @@ int main(int argv, char** argc){
     
   Covalent_structure S;
   Build_structure_parameters()(structure_loader.get_covalent_structure(0), S);
-  Molecular_potential_energy comp;
+
+  Non_bonded_contributions bonded_funct;
+  Bonded_contributions nbonded_funct;
+  Molecular_potential_energy tot_funct;
+  LJ_contributions lj_funct;
+
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
-      Molar_energy energy =  comp(conformation_loader.get_geometric_model_ensemble()[i], S);
-      if(options.dimensionless)
-	std::cout << Unit_system_traits::value(energy) << std::endl;
-      else
-	std::cout << energy << std::endl;
+      Molar_energy bonded_ene =  bonded_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy nbonded_ene = nbonded_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy tot_ene = tot_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy lj_ene  = lj_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      
+      std::cout << "Dumping bonded/non-bonded/total/LJ energies\n";
+      if(options.dimensionless){
+	std::cout << Unit_system_traits::value(bonded_ene) << std::endl;
+	std::cout << Unit_system_traits::value(nbonded_ene) << std::endl;
+	std::cout << Unit_system_traits::value(tot_ene) << std::endl;
+	 
+	std::cout << Unit_system_traits::value(lj_ene) << std::endl;
+      }
+      else{
+	std::cout << bonded_ene << std::endl;
+	std::cout << nbonded_ene << std::endl;
+	std::cout << tot_ene << std::endl;
+	std::cout << lj_ene << std::endl;
+      }
     }
     
     return 0;

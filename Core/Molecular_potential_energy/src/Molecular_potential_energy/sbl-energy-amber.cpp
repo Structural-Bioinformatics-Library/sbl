@@ -99,7 +99,9 @@ int main(int argv, char** argc){
     
   Covalent_structure S;
   Build_structure_parameters()(structure_loader.get_covalent_structure(0), S);
+
   Molecular_potential_energy comp;
+
   for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
     {
       Molar_energy energy =  comp(conformation_loader.get_geometric_model_ensemble()[i], S);

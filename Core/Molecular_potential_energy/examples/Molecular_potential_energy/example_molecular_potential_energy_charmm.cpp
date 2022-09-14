@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
   //! [Loading force field parameters]
   
   //! [Computing potential energy]
-  Bonded_contributions bc_funct;
+  Bonded_contributions bc_funct;   
   Non_bonded_contributions nbc_funct;
   Urey_Bradley_contribution ub_funct;
   if(argc > 4)
