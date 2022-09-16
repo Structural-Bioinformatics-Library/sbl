@@ -54,12 +54,14 @@ typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation,
 
 
 
-typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>                                                                                        Bond_angles_visitor;
+typedef SBL::CSB::T_Bond_angles_visitor<Covalent_structure>                                                                                       Bond_angles_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley<Conformation, Covalent_structure, Potential_energy_parameters_loader>  Urey_Bradley_term;
 typedef SBL::CSB::T_Molecular_potential_energy_contribution<Bond_angles_visitor, Urey_Bradley_term>                                                Urey_Bradley_contribution;
 
 typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>                                                    Non_bonded_visitor;
 typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, Covalent_structure, Potential_energy_parameters_loader>            Lennard_Jones_term;
+
+
 typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term<Conformation, Covalent_structure, Potential_energy_parameters_loader>            Electrostatic_term;
 
 typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term>                                                LJ_contributions;

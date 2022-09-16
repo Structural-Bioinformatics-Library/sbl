@@ -76,54 +76,38 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
+#include <iostream>
+#include <fstream>
+
 namespace SBL
 {
   namespace CSB
   {
 
     //List of classes
-    template <class CovalentStructure>
-    class T_Bonded_particles_visitor;
-    template <class CovalentStructure>
-    class T_Bond_angles_visitor;
-    template <class CovalentStructure>
-    class T_Dihedral_angles_visitor;
-    template <class CovalentStructure>
-    class T_Improper_angles_visitor;
-    template <class CovalentStructure>
-    class T_Phi_psi_dihedral_angles_visitor;
-    template <class CovalentStructure>
-    class T_Unbonded_particles_visitor;
-    template <class CovalentStructure, class ConformationType>
-    class T_Unbonded_particles_with_threshold_visitor;
+    template <class CovalentStructure>                           class T_Bonded_particles_visitor;
+    template <class CovalentStructure>                           class T_Bond_angles_visitor;
+    template <class CovalentStructure>                           class T_Dihedral_angles_visitor;
+    template <class CovalentStructure>                           class T_Improper_angles_visitor;
+    template <class CovalentStructure>                           class T_Phi_psi_dihedral_angles_visitor;
+    template <class CovalentStructure>                           class T_Unbonded_particles_visitor;
+    template <class CovalentStructure, class ConformationType>   class T_Unbonded_particles_with_threshold_visitor;
 
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_bond_length_term_harmonic;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_bond_angle_term_harmonic;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_torsion_angle_term_harmonic;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_torsion_angle_term_periodic;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_torsion_angle_term_Fourier;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_cmap_term;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_Lennard_Jones_term;
-    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_electrostatic_term;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_bond_length_term_harmonic;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_bond_angle_term_harmonic;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_bond_angle_term_Urey_Bradley;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_torsion_angle_term_harmonic;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_torsion_angle_term_periodic;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_torsion_angle_term_Fourier;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_torsion_angle_term_Ryckaert_Bellemans;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_cmap_term;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_Lennard_Jones_term;
+    template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>   class T_Molecular_potential_energy_electrostatic_term;
 
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
-    template <class Visitor, class Term, typename... Terms>
-    class T_Molecular_potential_energy_contribution;
+    template <class Visitor, class Term, typename... Terms>                                       class T_Molecular_potential_energy_contribution;
 #else    
-    template <class Visitor, class Term>
-    class T_Molecular_potential_energy_contribution;
+    template <class Visitor, class Term>                                                          class T_Molecular_potential_energy_contribution;
 #endif
     
     template <class ConformationType,
@@ -135,8 +119,7 @@ namespace SBL
     class T_Molecular_potential_energy_bonded_contribution;
     
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
-    template <class Contribution, typename... Contributions>
-    class T_Molecular_potential_energy;
+    template <class Contribution, typename... Contributions>                                      class T_Molecular_potential_energy;
 #endif
 
     /**
@@ -152,12 +135,10 @@ namespace SBL
     template <class CovalentStructure>
     class T_Phi_psi_dihedral_angles_visitor
     {
-      
     public:
       
       typedef T_Phi_psi_dihedral_angles_visitor<CovalentStructure> Self;
-      
-      typedef CovalentStructure                               Covalent_structure;
+      typedef CovalentStructure                                    Covalent_structure;
 
       class Iterator
       {
@@ -174,13 +155,9 @@ namespace SBL
       private:
 	
 	const CovalentStructure* m_C;
-	
 	Dihedral_angles_iterator m_torsion_it;
-	
 	Dihedral_angles_iterator m_tend_it;
-	
 	Incident_bonds_iterator m_next_it;
-	
 	Incident_bonds_iterator m_nend_it;
 
       public:
@@ -332,7 +309,6 @@ namespace SBL
     public:
 
       static inline Iterator begin(const CovalentStructure& C);
-
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Phi_psi_dihedral_angles_visitor
@@ -355,7 +331,6 @@ namespace SBL
     public:
       
       typedef T_Unbonded_particles_visitor<CovalentStructure> Self;
-      
       typedef CovalentStructure                               Covalent_structure;
 
       class Iterator
@@ -372,11 +347,8 @@ namespace SBL
       private:
 	
 	const CovalentStructure* m_C;
-	
 	Particles_iterator m_inner_it;
-	
 	Particles_iterator m_outer_it;
-	
 	Particles_iterator m_end_it;
 
       public:
@@ -487,7 +459,6 @@ namespace SBL
     public:
 
       static inline Iterator begin(const CovalentStructure& C);
-
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Unbonded_particles_visitor
@@ -514,17 +485,12 @@ namespace SBL
     public:
       
       typedef T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType> Self;
-      
+
       typedef CovalentStructure                                                  Covalent_structure;
-      
       typedef ConformationType                                                   Conformation;
-      
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
-      
-      typedef typename Conformation_traits::FT FT;
-
+      typedef SBL::Models::T_Conformation_traits<Conformation>                   Conformation_traits;
+      typedef typename Conformation_traits::FT                                   FT;
       typedef T_Unbonded_particles_visitor<CovalentStructure>                    Visitor_base;
-
       typedef typename Visitor_base::Iterator                                    Iterator_base;
 
       class Is_under_threshold
@@ -533,9 +499,7 @@ namespace SBL
       private:
 	
 	static FT s_threshold;
-
 	static const Conformation* s_C;
-	
 	const CovalentStructure* m_S;
 	
       public:
@@ -660,15 +624,12 @@ namespace SBL
     public:
       
       typedef T_Bond_angles_visitor<CovalentStructure> Self;
-      
       typedef CovalentStructure                        Covalent_structure;
-
       typedef typename CovalentStructure::Bond_angles_iterator Iterator;
 
     public:
 
       static inline Iterator begin(const CovalentStructure& C);
-
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Bond_angles_visitor
@@ -730,10 +691,21 @@ namespace SBL
     public:
 
       static inline Iterator begin(const CovalentStructure& C);
-
       static inline Iterator end(const CovalentStructure& C);
       
     };//end class T_Improper_angles_visitor
+
+
+    template <class TermType>
+    class T_Molecular_potential_energy_term_static_info{
+    public:
+      static bool s_dump_flag;
+      static std::string s_ofname;
+      static std::ofstream s_ostream;
+    };
+template <class TermType>       bool    T_Molecular_potential_energy_term_static_info<TermType>::s_dump_flag; // = false;
+template <class TermType> std::string   T_Molecular_potential_energy_term_static_info<TermType>::s_ofname; //  = "/tmp/LJ-terms.txt";
+template <class TermType> std::ofstream T_Molecular_potential_energy_term_static_info<TermType>::s_ostream;
 
 
     /**
@@ -801,8 +773,7 @@ namespace SBL
       
     public:
       
-      typedef T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure,
-							   PotentialEnergyParameters> Self;
+      typedef T_Molecular_potential_energy_bond_angle_term_harmonic<ConformationType, CovalentStructure, PotentialEnergyParameters> Self;
 
       typedef ConformationType                               Conformation;
       typedef PotentialEnergyParameters          Potential_energy_parameters;
@@ -1095,13 +1066,12 @@ namespace SBL
        }
     */  
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
-    class T_Molecular_potential_energy_Lennard_Jones_term
+    class T_Molecular_potential_energy_Lennard_Jones_term : 
+      public T_Molecular_potential_energy_term_static_info< 
+              T_Molecular_potential_energy_Lennard_Jones_term<ConformationType,CovalentStructure,PotentialEnergyParameters> >
     {
-      
     public:
-      
-      typedef T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure,
-							      PotentialEnergyParameters> Self;
+      typedef T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure,PotentialEnergyParameters> Self;
 
       typedef ConformationType                   Conformation;
 
@@ -1150,12 +1120,9 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
-      
-      typedef typename Conformation_traits::FT FT;
-      
-      typedef typename CovalentStructure::Particle_rep Particle_rep;
-
+      typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+      typedef typename Conformation_traits::FT                              FT;
+      typedef typename CovalentStructure::Particle_rep                      Particle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
     public:
 
@@ -1168,30 +1135,25 @@ namespace SBL
        
        Contribution of an energy term to the potential energy function.,
 
-       \details It uses the Visitor for iterating over all interesting
-       tuples of particles for computing the term given by Term.
-
+       \details It uses the Visitor for iterating over all interesting tuples of particles for computing the term given by Term.
        \tparam Visitor : model of a class defining the Iterator type\, the begin() and end() static methods for iterating over all interesting tuples of particles
-
        \tparam Term model of functor taking a tuple of particles as input and returning their contribution to the energy function for the given term.
-
        \tparam Terms With C++11\, it is possible to add different terms using the same visitor through the variadic template feature.
 
        }
     */  
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
-    template <class Visitor, class Term, typename... Terms>
-    class T_Molecular_potential_energy_contribution
+    // Variadic template for contribution
+    template <class Visitor, class Term, typename... Terms>     class T_Molecular_potential_energy_contribution
     {
       
     public:
 
       typedef T_Molecular_potential_energy_contribution<Visitor, Term, Terms...> Self;
 
-      typedef typename Term::Conformation                              Conformation;
-
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
-
+      
+      typedef typename Term::Conformation                              Conformation;
       typedef typename Term::FT                                        FT;
       typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
@@ -1201,18 +1163,16 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy_contribution
     
-    template <class Visitor, class Term>
-    class T_Molecular_potential_energy_contribution<Visitor, Term>
+    // Base template for termination of contribution: effective energy calculation
+    template <class Visitor, class Term>    class T_Molecular_potential_energy_contribution<Visitor, Term>
     {
       
     public:
-
       typedef T_Molecular_potential_energy_contribution<Visitor, Term> Self;
-
-      typedef typename Term::Conformation                              Conformation;
 
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
+      typedef typename Term::Conformation                              Conformation;
       typedef typename Term::FT                                        FT;
       typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
@@ -1222,18 +1182,15 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy_contribution
 #else
-    template <class Visitor, class Term>
-    class T_Molecular_potential_energy_contribution
+    template <class Visitor, class Term>     class T_Molecular_potential_energy_contribution
     {
-      
     public:
 
       typedef T_Molecular_potential_energy_contribution<Visitor, Term> Self;
 
-      typedef typename Term::Conformation                              Conformation;
-
       typedef typename Visitor::Covalent_structure                     Covalent_structure;
 
+      typedef typename Term::Conformation                              Conformation;
       typedef typename Term::FT                                        FT;
       typedef typename Term::Potential_energy_parameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
            
@@ -1286,39 +1243,28 @@ namespace SBL
 							       EnergyDihedralAnglesTerm>     Self;
 
       typedef typename EnergyBondedLengthsTerm::FT                                          FT;
-
       typedef ConformationType                                                              Conformation;
 
-      typedef PotentialEnergyParameters          Potential_energy_parameters;
+      typedef PotentialEnergyParameters                                                     Potential_energy_parameters;
       typedef CovalentStructure                                                             Covalent_structure;
 
-      typedef T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<CovalentStructure>,
-							EnergyBondedLengthsTerm>                        Bond_lengths_contribution;
-
-      typedef T_Molecular_potential_energy_contribution<T_Bond_angles_visitor<CovalentStructure>,
-							EnergyBondAnglesTerm>                         Bond_angles_contribution;
-
-      typedef T_Molecular_potential_energy_contribution<T_Dihedral_angles_visitor<CovalentStructure>,
-							EnergyDihedralAnglesTerm>                        Dihedral_angles_contribution;
+      typedef T_Molecular_potential_energy_contribution<T_Bonded_particles_visitor<CovalentStructure>,EnergyBondedLengthsTerm>     Bond_lengths_contribution;
+      typedef T_Molecular_potential_energy_contribution<T_Bond_angles_visitor<CovalentStructure>, EnergyBondAnglesTerm>            Bond_angles_contribution;
+      typedef T_Molecular_potential_energy_contribution<T_Dihedral_angles_visitor<CovalentStructure>, EnergyDihedralAnglesTerm>    Dihedral_angles_contribution;
 
                     
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;             
     private:
 
       Bond_lengths_contribution m_bond_lengths_contribution;
-
       Bond_angles_contribution  m_bond_angles_contribution;
-
       Dihedral_angles_contribution m_dihedral_angles_contribution;
            
     public:
 
       inline Molar_energy_quantity operator()(const Conformation& C, const Covalent_structure& S)const;
-
       inline Molar_energy_quantity get_bond_lengths_contribution(const Conformation& C, const Covalent_structure& S)const;
-
       inline Molar_energy_quantity get_bond_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
-
       inline Molar_energy_quantity get_dihedral_angles_contribution(const Conformation& C, const Covalent_structure& S)const;
 
     };//end class T_Molecular_potential_energy_bonded_contribution
@@ -1330,26 +1276,20 @@ namespace SBL
        Potential energy function adding up all the input contributions (C++11 only).,
 
        \details It uses variadic templates for adding up different contributions.
-
        \tparam Contribution model of a functor taking a conformation and its covalent structure and returning a given energy contribution.
-
        \tparam Contributions With C++11\, it is possible to add different contributions through the variadic template feature.
 
        }
     */  
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
-    template <class Contribution, typename... Contributions>
-    class T_Molecular_potential_energy
+    // Variadic template
+    template <class Contribution, typename... Contributions>    class T_Molecular_potential_energy
     {
-      
     public:
 
-      typedef T_Molecular_potential_energy<Contribution, Contributions...> Self;
-
+      typedef T_Molecular_potential_energy<Contribution, Contributions...>          Self;
       typedef typename Contribution::Conformation                                   Conformation;
-
       typedef typename Contribution::Covalent_structure                             Covalent_structure;
-
       typedef typename Contribution::FT                                             FT;
            
     public:
@@ -1358,18 +1298,13 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy
     
-    template <class Contribution>
-    class T_Molecular_potential_energy<Contribution>
+    // Base template for termination for top level energy class: effective energy calculation
+    template <class Contribution>    class T_Molecular_potential_energy<Contribution>
     {
-      
     public:
-
       typedef T_Molecular_potential_energy<Contribution>  Self;
-
       typedef typename Contribution::Conformation         Conformation;
-
       typedef typename Contribution::Covalent_structure   Covalent_structure;
-
       typedef typename Contribution::FT                   FT;
            
     public:
@@ -1378,16 +1313,21 @@ namespace SBL
 	
     };//end class T_Molecular_potential_energy
 #endif
-    
+
+    //i===============================================================================
     //Implementation    
+    //i===============================================================================
+   
 
 #ifndef BOOST_NO_CXX11_VARIADIC_TEMPLATES
+    // Variadic template
     template <class Visitor, class Term, typename... Terms>
     typename T_Molecular_potential_energy_contribution<Visitor, Term, Terms...>::Molar_energy_quantity
     T_Molecular_potential_energy_contribution<Visitor, Term, Terms...>::operator()(const Conformation& C, const Covalent_structure& S)const
     {
       return T_Molecular_potential_energy_contribution<Visitor, Term>()(C, S) + T_Molecular_potential_energy_contribution<Visitor, Terms...>()(C, S);
     }
+    // Base template for termination for contribution: effective energy calculation
     template <class Visitor, class Term>
     typename T_Molecular_potential_energy_contribution<Visitor, Term>::Molar_energy_quantity
     T_Molecular_potential_energy_contribution<Visitor, Term>::operator()(const Conformation& C, const Covalent_structure& S)const
@@ -1834,7 +1774,11 @@ namespace SBL
 	        
       return e;
     }
-    
+
+// Lennard Jones
+//i===============================================================================
+
+
     template <class ConformationType, class CovalentStructure, class PotentialEnergyParameters>
     typename T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::Molar_energy_quantity
     T_Molecular_potential_energy_Lennard_Jones_term<ConformationType, CovalentStructure, PotentialEnergyParameters>::operator()(const ConformationType& C, const CovalentStructure& S, const std::pair<Particle_rep, Particle_rep>& p)const
@@ -1846,6 +1790,12 @@ namespace SBL
 	(PotentialEnergyParameters::get_Lennard_Jones_repulsive_constant(S, p.first, p.second)/distance6 +
 	 PotentialEnergyParameters::get_Lennard_Jones_attractive_constant(S, p.first, p.second))/distance6;
 
+      // To report individual terms
+	if (Self::s_dump_flag){
+	  Self::s_ostream.open(Self::s_ofname, std::ofstream::app );
+	  Self::s_ostream  << "LJ " << p.first << ' ' << p.second << ' ' << e << '\n';
+	  Self::s_ostream.close();
+	}
       return e;
 
     }
