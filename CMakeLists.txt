@@ -333,7 +333,9 @@ include(CPack)
 # string XXX
 # Nb: ON adds all directories containing src/*cpp files
 #i################################################################################
-if ( SBL_APPLICATIONS )
+set(SBL_APPLICATIONS "OFF" CACHE STRING "Describes which type of applications will be compiled. Possible options are: CORE SFM CA DM TEST. If anything else that those or OFF is set, everything is compiled.")
+
+if (NOT SBL_APPLICATIONS STREQUAL "OFF")
   if(SBL_APPLICATIONS STREQUAL "CORE")
     file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
   elseif(SBL_APPLICATIONS STREQUAL "SFM")
