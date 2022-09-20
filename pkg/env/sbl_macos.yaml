@@ -7,7 +7,7 @@ channels:
 dependencies:
     - cmake >=3.16.0
     - python
-    - boost
+    - boost=1.72
     - gmp
     - mpfr
     - mpfi
