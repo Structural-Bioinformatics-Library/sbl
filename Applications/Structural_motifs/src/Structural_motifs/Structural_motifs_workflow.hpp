@@ -513,7 +513,7 @@ public:
     this->m_filter_domains = !(domains[0] == "ALL");
   };
   
-  Filter_residues(Filter_residues& other)
+  Filter_residues(const Filter_residues& other)
   {
     std::copy(other.domains_begin(), other.domains_end(), std::back_inserter(this->m_domains));
     std::copy(other.filtered_residues_begin(), other.filtered_residues_end(), std::back_inserter(this->m_filtered_residues));
@@ -543,12 +543,14 @@ public:
   void filter_domains(){this->m_filter_domains = true; };
 
   typename std::vector<string>::iterator domains_begin() {return this->m_domains.begin(); };
-
   typename std::vector<string>::iterator domains_end() {return this->m_domains.end(); };
+  typename std::vector<string>::const_iterator domains_cbegin() const {return this->m_domains.cbegin(); };
+  typename std::vector<string>::const_iterator domains_cend() const {return this->m_domains.cend(); };
   
   typename std::vector<unsigned>::iterator filtered_residues_begin() {return this->m_filtered_residues.begin(); };
-
   typename std::vector<unsigned>::iterator filtered_residues_end() {return this->m_filtered_residues.end(); };
+  typename std::vector<unsigned>::const_iterator filtered_residues_cbegin() const {return this->m_filtered_residues.cbegin(); };
+  typename std::vector<unsigned>::const_iterator filtered_residues_cend() const {return this->m_filtered_residues.cend(); };
 
   bool operator()(Residue& res) const
   {
