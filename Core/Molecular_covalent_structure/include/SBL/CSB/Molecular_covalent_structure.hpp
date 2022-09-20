@@ -178,7 +178,7 @@ namespace SBL
     private:
 
       typedef typename Particle_info_traits::Less                                                      Particle_info_less;
-      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 Info_map;
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
       
       class Label_writer;
       
@@ -188,9 +188,15 @@ namespace SBL
     private:
 
       Covalent_structure_graph             m_graph;
-      std::vector<int>                     m_vertex_to_conformation_pos;
+      
+      // Mapping particleInfo to graph vertex/particleRep
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+      
+      // Mapping the particleRep (an int, actually), to the linear position used in the conformation
+      std::vector<int>                     m_particleRep_to_linearPosition;
+      
       std::vector<Torsion_angle_rep>       m_improper_constraints;
-      Info_map                             m_info_map;
+
       
       //! @}
       //! \name Predicates
@@ -252,13 +258,13 @@ namespace SBL
       inline std::pair<bool, Torsion_angle_rep> get_torsion_angle_rep(Bond_rep b_1, Bond_rep b_2, Bond_rep b_3)const;
 
       //! Return the bond such that the smallest vertex index is first
-      inline Bond_rep get_cannonized_rep(Bond_rep b)const;
+      inline Bond_rep get_canonical_rep(Bond_rep b)const;
       
-      //! Return the bond angle such that the smallest vertex index is first
-      inline Bond_angle_rep get_cannonized_rep(Bond_angle_rep a)const;
+      //! Return the bond angle such that the smallest vertex index is first -- out of the first and third vertices
+      inline Bond_angle_rep get_canonical_rep(Bond_angle_rep a)const;
       
-      //! If a proper angle, return it with the samellest vertex index first, otherwise return the improper angle itself.
-      inline Torsion_angle_rep get_cannonized_rep(Torsion_angle_rep a)const;
+      //! If a proper angle: second and third vertices sorted; if improper angle: central atom first, remaining three sorted
+      inline Torsion_angle_rep get_canonical_rep(Torsion_angle_rep a)const;
 
       inline std::pair<bool, Particle_rep> find_particle(const Particle_info& info)const;
       
@@ -266,7 +272,7 @@ namespace SBL
       
       inline bool is_embedded(Particle_rep p)const;
 
-      inline int get_model_position(Particle_rep p)const;
+      inline int get_particle_linearPosition(Particle_rep p)const;
 
       template <class Conformation>
       inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
@@ -483,8 +489,8 @@ namespace SBL
 	if(!this->m_is_embedded)
 	  return b;
 
-	if(this->m_self->m_vertex_to_conformation_pos[boost::source(b, this->m_self->m_graph)] > 
-	   this->m_self->m_vertex_to_conformation_pos[boost::target(b, this->m_self->m_graph)])
+	if(this->m_self->m_particleRep_to_linearPosition[boost::source(b, this->m_self->m_graph)] > 
+	   this->m_self->m_particleRep_to_linearPosition[boost::target(b, this->m_self->m_graph)])
 	  return this->m_self->get_mirror_bond_rep(b);
 	else
 	  return b;
@@ -655,7 +661,7 @@ namespace SBL
       {
 	Bond_angle_rep a(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_rbond_it);
 	return a;
-	//return this->m_C->get_cannonized_rep(a);
+	//return this->m_C->get_canonical_rep(a);
       }
     };//end class Bond_angles_iterator_base
 
@@ -932,7 +938,7 @@ namespace SBL
       {
 	Torsion_angle_rep a(this->m_C->get_mirror_bond_rep(*this->m_lbond_it), *this->m_bond_it, *this->m_rbond_it);
 	return a;
-	// return this->m_C->get_cannonized_rep(a);
+	// return this->m_C->get_canonical_rep(a);
       }
     };//end class Dihedral_angles_iterator_base
 
@@ -1176,7 +1182,7 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Bond_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Bond_rep b)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Bond_rep b)const
     {
       if(this->get_particle_rep(b, 1) < this->get_particle_rep(b, 0))
 	return this->get_mirror_bond_rep(b);
@@ -1186,7 +1192,7 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Bond_angle_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Bond_angle_rep a)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Bond_angle_rep a)const
     {
       Bond_rep b1 = this->get_bond(a, 0);
       Bond_rep b2 = this->get_bond(a, 1);
@@ -1200,12 +1206,13 @@ namespace SBL
       
     template <class ParticleInfo>
     typename T_Molecular_covalent_structure<ParticleInfo>::Torsion_angle_rep
-    T_Molecular_covalent_structure<ParticleInfo>::get_cannonized_rep(Torsion_angle_rep a)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_canonical_rep(Torsion_angle_rep a)const
     {
       Bond_rep b1 = this->get_bond(a, 0);
       Bond_rep b2 = this->get_bond(a, 1);
       Bond_rep b3 = this->get_bond(a, 2);
-
+      
+      // proper angle: the three bonds form a linear chain
       if(this->get_particle_rep(b1, 1) == this->get_particle_rep(b2, 0) && this->get_particle_rep(b2, 1) == this->get_particle_rep(b3, 0))
 	{
 	  if(this->get_particle_rep(b3, 0) < this->get_particle_rep(b1, 1))
@@ -1214,17 +1221,34 @@ namespace SBL
 	    return a;
 	  
 	}
+      //Improper: check that we have a star centered on the first atom
+      else if(get_particle_rep(b1, 0)==get_particle_rep(b2, 0) && get_particle_rep(b1, 0)==get_particle_rep(b3, 0)){
+	// process the 6 possible combinations: 123 132 231 213 321 312
+	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b2, 1)){
+	    if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+	      return a;
+	    if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	      return Torsion_angle_rep(b1, b3, b2);
+	    return Torsion_angle_rep(b3, b1, b2);
+	}
+	if(this->get_particle_rep(b1, 1) < this->get_particle_rep(b3, 1))
+	  return Torsion_angle_rep(b2, b1, b3);
+	if(this->get_particle_rep(b2, 1) < this->get_particle_rep(b3, 1))
+	  return Torsion_angle_rep(b2, b3, b1);
+	return Torsion_angle_rep(b3, b2, b1);
+      }//else Improper
 
-      //improper case : no cannonical.
+      // This should not happen since a linear path or a star is expected
+      assert(0);
       return a;
     }
 
     template <class ParticleInfo>
     int 
-    T_Molecular_covalent_structure<ParticleInfo>::get_model_position(Particle_rep p)const
+    T_Molecular_covalent_structure<ParticleInfo>::get_particle_linearPosition(Particle_rep p)const
     {
-      assert(p < this->m_vertex_to_conformation_pos.size());
-      return this->m_vertex_to_conformation_pos[p];
+      assert(p < this->m_particleRep_to_linearPosition.size());
+      return this->m_particleRep_to_linearPosition[p];
     }
     
 
@@ -1233,8 +1257,8 @@ namespace SBL
 	      typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep>
     T_Molecular_covalent_structure<ParticleInfo>::find_particle(const Particle_info& info)const
     {
-      typename Info_map::const_iterator find = this->m_info_map.find(info);
-      if(find != this->m_info_map.end())
+      typename ParticleInfo_to_particleRep_map_type::const_iterator find = this->m_particleInfo_to_particleRep.find(info);
+      if(find != this->m_particleInfo_to_particleRep.end())
 	return std::make_pair(true, find->second);
       else
 	return std::make_pair(false, Particle_rep());
@@ -1244,14 +1268,14 @@ namespace SBL
     bool
     T_Molecular_covalent_structure<ParticleInfo>::is_embedded(Particle_rep p)const
     {
-      return this->get_model_position(p) >= 0;
+      return this->get_particle_linearPosition(p) >= 0;
     }
     
     template <class ParticleInfo>
     bool
     T_Molecular_covalent_structure<ParticleInfo>::has_model(Particle_rep p)const
     {
-      return this->get_model_position(p) >= 0;
+      return this->get_particle_linearPosition(p) >= 0;
     }
       
     template <class ParticleInfo>
@@ -1259,7 +1283,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
       
     template <class ParticleInfo>
@@ -1267,7 +1291,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
 
     template <class ParticleInfo>
@@ -1275,7 +1299,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
@@ -1283,7 +1307,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+1);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
@@ -1291,7 +1315,7 @@ namespace SBL
     const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
 
     template <class ParticleInfo>
@@ -1299,7 +1323,7 @@ namespace SBL
     typename SBL::Models::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_model_position(p)+2);
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
     
     template <class ParticleInfo>
@@ -1308,11 +1332,13 @@ namespace SBL
     {
       Particle_rep p = boost::add_vertex(this->m_graph);
       this->m_graph[p] = info;
-      //For finding a vertex from its name. Will be later replaced by
-      //a hierarchical search with chains / residues for a
-      //more efficient search.
-      this->m_info_map.insert(std::make_pair(this->m_graph[p], p));
-      this->m_vertex_to_conformation_pos.push_back(p);
+      
+      // Particle_info to Particle_rep
+      this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+
+      // ParticleRep to linearPosition
+      this->m_particleRep_to_linearPosition.push_back(p);
+      
       return p;
     }
 
@@ -1343,7 +1369,7 @@ namespace SBL
     void
     T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
     {
-      this->m_vertex_to_conformation_pos[p] = position;
+      this->m_particleRep_to_linearPosition[p] = position;
     }
     
 
@@ -1477,10 +1503,10 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
-	  S.m_info_map.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-	  S.m_vertex_to_conformation_pos.push_back(this_to_mol_map[*it]);
+	  S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
+	  S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
 	  if(this->is_embedded(*it))
-	    S.set_particle_position(this_to_mol_map[*it], this->get_model_position(*it));
+	    S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
 	  else
 	    S.set_particle_position(this_to_mol_map[*it], -1);
 	}

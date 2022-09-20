@@ -82,12 +82,12 @@
 
 #ifndef _RAPIDXML_HPP_
 #define _RAPIDXML_HPP_
-#include <rapidxml.hpp>
+#include <rapidxml/rapidxml.hpp>
 #endif
 
 #ifndef _RAPIDXML_UTILS_HPP_
 #define _RAPIDXML_UTILS_HPP_
-#include <rapidxml_utils.hpp>
+#include <rapidxml/rapidxml_utils.hpp>
 #endif
 
 #endif

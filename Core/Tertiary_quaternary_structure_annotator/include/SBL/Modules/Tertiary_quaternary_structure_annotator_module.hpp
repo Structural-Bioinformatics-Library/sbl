@@ -296,7 +296,6 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       this->m_graph.clear();
-
       TQS_annotator annotator;
       this->m_graph = annotator(*this->m_model, Self::s_internal);
     }
@@ -491,6 +490,8 @@ namespace SBL
     T_Tertiary_quaternary_structure_annotator_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      SBL::Modules::Module_base::check_filesystem_directory_exists(prefix);
+      
       std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
       TQS_annotator::print(this->m_graph, out);
       out.close();

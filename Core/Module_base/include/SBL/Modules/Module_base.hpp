@@ -25,6 +25,7 @@
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #define _SBL_MODULES_MODULE_BASE_HPP_
 
+#include <filesystem>
 /**
    \file Module_base.hpp
 
@@ -235,9 +236,21 @@ namespace SBL
 
       //! Returns the name of the package.
       virtual std::string get_name(void)const {return "SBL::Modules::Module_base";}
-
-      //! Reports the output and statistics in output files.
-      virtual void report(const std::string& prefix) {}
+      
+      //! To avoid later crash: check filesystem / existence of directory / directory exists 
+      void check_filesystem_directory_exists(const std::string& output_prefix) {
+	std::filesystem::path path(output_prefix);
+	std::string dir = path.parent_path().string();
+	std::string file = path.filename().string();
+	if (! std::filesystem::exists(dir)){
+	std::cerr << "Directory <<" << dir << ">> does not exist. Exiting\n";
+	  exit(EXIT_FAILURE);
+	}
+      }
+     //! Reports the output and statistics in output files.
+      virtual void report(const std::string& output_prefix) {
+	check_filesystem_directory_exists(output_prefix);
+      }
 
       //! @}
       //! \name Others

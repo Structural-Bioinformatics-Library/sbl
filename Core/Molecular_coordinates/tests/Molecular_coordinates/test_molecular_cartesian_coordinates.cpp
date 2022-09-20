@@ -61,19 +61,20 @@ int main(int argc, char *argv[])
   
   std::map<Covalent_structure::Bond_rep, double> bond_distances;
   for(Covalent_structure::Bonds_iterator it = S.bonds_begin(); it != S.bonds_end(); it++)
-    bond_distances[*it] = ic.get_distance(C, S, S.get_particles(*it).first, S.get_particles(*it).second);
+    bond_distances[S.get_canonical_rep(*it)] = ic.get_distance(C, S, S.get_particles(*it).first, S.get_particles(*it).second);
   
   std::map<Covalent_structure::Bond_angle_rep, double> bond_angles;
   for(Covalent_structure::Bond_angles_iterator it = S.bond_angles_begin(); it != S.bond_angles_end(); it++)
-    bond_angles[*it] = ic.get_bond_angle(C, S, *it);
+    bond_angles[S.get_canonical_rep(*it)] = ic.get_bond_angle(C, S, S.get_canonical_rep(*it));
   
   std::map<Covalent_structure::Torsion_angle_rep, double> dihedral_angles;
   for(Covalent_structure::Dihedral_angles_iterator it = S.dihedral_angles_begin(); it != S.dihedral_angles_end(); it++)
-    dihedral_angles[*it] = ic.get_torsion_angle(C, S, *it);
+    dihedral_angles[S.get_canonical_rep(*it)] = ic.get_torsion_angle(C, S, S.get_canonical_rep(*it));
 
   Cartesian_coordinates cc;
   Conformation Cp = cc(S, bond_distances, bond_angles, dihedral_angles);
-  std::cout << Cp << std::endl;
-  std::cout << "distance : " << Distance()(C, Cp) << std::endl;
+  //std::cout << Cp << std::endl;
+  std::cout << "lRMSD : " << Distance()(C, Cp) << std::endl;
   return 0;
 }
+

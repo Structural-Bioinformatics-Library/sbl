@@ -1008,7 +1008,59 @@ typedef SBL::CSB::T_Molecular_potential_energy_contribution
 <Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                           Non_bonded_contributions;
 \endverbatim
 
+
+\subsection energy-ff-types-energy-dump Dumping specific potential energy terms into a file
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+We have seen above that adding up terms of a given types makes up a contribution.
+Sometimes, it is useful to inspect closely all terms of a given type.
+As an example, <em>energy type </em> refers to the
+ Lennard Jones potential in the sequel.
+
+We now describe the mechanism implemented to dump all such terms into a file, in four steps.
+
+
+First, the class SBL::CSB::T_Molecular_potential_energy_term_static_info
+defines a static variable indicating that all terms of a given energy
+type must be dumped into a file, and the corresponding
+filestream. Note that the class is templated by a TermType: we indeed
+want the aforementioned variables to exist for this specific energy
+type only.
+
+Second,  the term of interest, 
+SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term, in our case, inherits
+from this static class. To instantiate the class
+SBL::CSB::T_Molecular_potential_energy_term_static_info , we use the
+<a HREF="https://en.wikipedia.org/wiki/Curiously_recurring_template_pattern">
+Curiously recurring template pattern</a>.
+
+Third, the functor of the energy type,
+SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term , does the
+energy computation and if the flag is set, dumps the result into a
+file.
+
+Fourth, the flags and the output file name are set in the main
+application, as static members:
+
+\verbatim
+  Lennard_Jones_term::s_dump_flag = true;
+  Lennard_Jones_term::s_ofname = "/tmp/LJ-terms.txt";
+  Lennard_Jones_term::s_ostream;
+\endverbatim
+
+Naturally, the values of these static variables can be set using boost::program_options.
+As an example,  checkout sbl-energy-charmm.{cpp,exe}. The following call generate the file 
+/tmp/LJ-terms.txt containing LJ terms for all non bonded pairs:
+
+\verbatim
+sbl-energy-charmm.exe -c ala5.txt -s ala5.pdb -p charm.xml --energy-terms  
+\endverbatim
+
+
 \section potential-energy-gradient Gradient functors
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 For each potential energy term, this package provides also an
 associated gradient term. Recall that potential energy terms are

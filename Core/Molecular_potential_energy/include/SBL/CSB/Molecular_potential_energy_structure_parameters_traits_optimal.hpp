@@ -116,9 +116,9 @@ namespace SBL
 
 	      particle_parameters_map[i1] = index;
 	    }
-	    C_opti.set_non_bonded_parameters_index(C.get_model_position(*it), particle_parameters_map[i1]);	      
-            C_opti.get_particles()[C.get_model_position(*it)] = C.get_graph()[*it];
-            C_opti.get_info_map().insert(std::make_pair(C.get_graph()[*it],C.get_model_position(*it)));
+	    C_opti.set_non_bonded_parameters_index(C.get_particle_linearPosition(*it), particle_parameters_map[i1]);	      
+            C_opti.get_particles()[C.get_particle_linearPosition(*it)] = C.get_graph()[*it];
+            C_opti.get_info_map().insert(std::make_pair(C.get_graph()[*it],C.get_particle_linearPosition(*it)));
 	  }
 
 	  //fill 1_4,1_3 and 1_2 arrays
@@ -129,8 +129,8 @@ namespace SBL
 	    for(auto it2 = it; it2 != C.particles_end(); it2++)
 	      if(it != it2)
 		{
-		  int i1 = C.get_model_position(*it);
-		  int i2 = C.get_model_position(*it2);
+		  int i1 = C.get_particle_linearPosition(*it);
+		  int i2 = C.get_particle_linearPosition(*it2);
 		  if(i2 < i1)
 		    std::swap(i1, i2);
 		  int pos = i1 * C_opti.get_particles().size() + i2;
@@ -148,8 +148,8 @@ namespace SBL
 
 	    auto b = *it_b;
 	    typename Covalent_structure::Bond_rep bond_rep;
-	    bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
-	    bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
+	    bond_rep.atom_1 = C.get_particle_linearPosition(C.get_particle_rep(b,0));
+	    bond_rep.atom_2 = C.get_particle_linearPosition(C.get_particle_rep(b,1));
 	    if(bond_rep.atom_2 < bond_rep.atom_1)
 	      std::swap(bond_rep.atom_1, bond_rep.atom_2);
 	    
@@ -204,13 +204,13 @@ namespace SBL
 	  for(auto it_b = C.bond_angles_begin(); it_b != C.bond_angles_end(); it_b++){
 	    auto b = *it_b;
 	    typename Covalent_structure::Bond_angle_rep bond_rep;
-	    bond_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
-	    bond_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
-	    bond_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
+	    bond_rep.atom_1 = C.get_particle_linearPosition(C.get_particle_rep(b,0));
+	    bond_rep.atom_2 = C.get_particle_linearPosition(C.get_particle_rep(b,1));
+	    bond_rep.atom_3 = C.get_particle_linearPosition(C.get_particle_rep(b,2));
 	    typename Covalent_structure::Bond_angle_rep bond_mirror_rep;
-	    bond_mirror_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,2));
-	    bond_mirror_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
-	    bond_mirror_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,0));
+	    bond_mirror_rep.atom_1 = C.get_particle_linearPosition(C.get_particle_rep(b,2));
+	    bond_mirror_rep.atom_2 = C.get_particle_linearPosition(C.get_particle_rep(b,1));
+	    bond_mirror_rep.atom_3 = C.get_particle_linearPosition(C.get_particle_rep(b,0));
 	    std::ostringstream oss1;
 	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
 	    std::string name_p1 = oss1.str();
@@ -257,10 +257,10 @@ namespace SBL
 	  for(auto it_b = C.dihedral_angles_begin(); it_b != C.dihedral_angles_end(); it_b++){
 	    auto b = *it_b;
 	    typename Covalent_structure::Torsion_angle_rep torsion_rep;
-	    torsion_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
-	    torsion_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
-	    torsion_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
-	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
+	    torsion_rep.atom_1 = C.get_particle_linearPosition(C.get_particle_rep(b,0));
+	    torsion_rep.atom_2 = C.get_particle_linearPosition(C.get_particle_rep(b,1));
+	    torsion_rep.atom_3 = C.get_particle_linearPosition(C.get_particle_rep(b,2));
+	    torsion_rep.atom_4 = C.get_particle_linearPosition(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
 	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
@@ -320,10 +320,10 @@ namespace SBL
 	  for(auto it_b = C.improper_angles_begin(); it_b != C.improper_angles_end(); it_b++){
 	    auto b = *it_b;
 	    typename Covalent_structure::Torsion_angle_rep torsion_rep;
-	    torsion_rep.atom_1 = C.get_model_position(C.get_particle_rep(b,0));
-	    torsion_rep.atom_2 = C.get_model_position(C.get_particle_rep(b,1));
-	    torsion_rep.atom_3 = C.get_model_position(C.get_particle_rep(b,2));
-	    torsion_rep.atom_4 = C.get_model_position(C.get_particle_rep(b,3));
+	    torsion_rep.atom_1 = C.get_particle_linearPosition(C.get_particle_rep(b,0));
+	    torsion_rep.atom_2 = C.get_particle_linearPosition(C.get_particle_rep(b,1));
+	    torsion_rep.atom_3 = C.get_particle_linearPosition(C.get_particle_rep(b,2));
+	    torsion_rep.atom_4 = C.get_particle_linearPosition(C.get_particle_rep(b,3));
 
 	    std::ostringstream oss1;
 	    typename SBL::CSB::T_Particle_info_traits<Particle_info>::Printer()(oss1, C.get_graph()[C.get_particle_rep(b,0)]);
@@ -381,11 +381,11 @@ namespace SBL
 	  C_opti.get_molecule_vec().reserve(C.get_number_of_embedded_particles());
 	  for(std::size_t i = 0; i < mols.size(); i++)
 	    {
-	      C_opti.get_molecules_vec().push_back(C.get_model_position(mols[i]));
+	      C_opti.get_molecules_vec().push_back(C.get_particle_linearPosition(mols[i]));
 	      std::vector<typename CovalentStructureBase::Particle_rep> mol;
 	      C.get_particles_in_molecule(mols[i], std::back_inserter(mol));
 	      for(std::size_t j = 0; j < mol.size(); j++)
-		C_opti.get_molecule_vec()[C.get_model_position(mol[j])] = C_opti.get_molecules_vec().back();
+		C_opti.get_molecule_vec()[C.get_particle_linearPosition(mol[j])] = C_opti.get_molecules_vec().back();
 	    }
 	  
 
@@ -405,8 +405,8 @@ namespace SBL
 		  auto jt = it; jt++;
 		  for(; jt != C.particles_end(); jt++)
 		    {
-		      std::size_t p = C.get_model_position(*it);
-		      std::size_t q = C.get_model_position(*jt);
+		      std::size_t p = C.get_particle_linearPosition(*it);
+		      std::size_t q = C.get_particle_linearPosition(*jt);
 		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_attractive_constant(C, *it, *jt);
 		      Potential_energy_parameters::s_Lennard_Jones_attractive_constants[q*n + p] = Potential_energy_parameters::s_Lennard_Jones_attractive_constants[p*n + q];
 		      Potential_energy_parameters::s_Lennard_Jones_repulsive_constants[p*n + q] = PotentialEnergyParametersBase::get_Lennard_Jones_repulsive_constant(C, *it, *jt);

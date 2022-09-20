@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Protein_representation}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and R. Tetley}
+\sbl_add_authors{F. Cazals and T. Dreyfus and T. O'Donnell and R. Tetley}
 
 \tableofcontents
 
@@ -180,6 +180,7 @@ index in 0..n-1 indicates which c.c.  should be processed.
 
 \subsection sec-prep-iterate-backbone Iterating on the backbone
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 In the following, an iterator on the backbone is used
 to store all backbone atoms into three containers,
@@ -406,6 +407,221 @@ The following example is the tutorial example presented in section
 \include "Protein_representation/example_protein_representation.cpp"
 
 \sbl_end_package_user_manual{Protein_representation}
+
+
+
+\section sec-Protein_representation-adv Advanced: atoms, indices, and coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-prep-load-chains-adv-ll Low level operations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Prerequisites.</b>
+The manipulation of atoms involves three sets of indices:
+\li Atomid: the index provided in the PDB file. May not be contiguous.
+
+\li Linear position: atom position in the structure, once gaps have
+been removed. A plain linear ordering from 0 to n-1, if there are n
+atoms. This index is used to access the position i.e. the Cartesian coordinates of the
+atom in the conformation of the molecule -- see below.
+
+\li Particle representation, aka Vertex id: vertex id of the atom in
+the boost graph used to represent the molecular topology. This type is
+provided by the graph library used, boost graph in our case.
+
+
+Finally, recall that an atom is term <em>embeded </em> if it has
+Cartesian coordinates. In particular, all missing atoms in a PDB files
+are stored in the graph representing the molecule, but are not
+embedded.
+
+
+
+<br><p><b> Particle info for proteins.</b>  The class
+SBL::CSB::T_Particle_info_for_proteins is a record providing the
+required information, namely: pointer to the atom itself, res_id,
+ins_code, res_name, atom_name, chain_id. 
+
+The particle info is used as a key in a map as follows:
+
+\verbatim
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+    T_Molecular_covalent_structure<ParticleInfo>::add_particle(const Particle_info& info)
+    {
+      Particle_rep p = boost::add_vertex(this->m_graph);
+      this->m_graph[p] = info;
+
+      // Particle_info to Particle_rep
+      this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+
+      // ParticleRep to linearPosition
+      this->m_particleRep_to_linearPosition.push_back(p);
+	    
+      return p;
+    }
+\endverbatim
+
+<br><p><b> Molecular_covalent_structure.</b>  The covalent structure
+is represented using the class
+SBL::CSB::T_Molecular_covalent_structure.  It is effectively built by
+the class
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins, which
+creates the individual amino acids and links them into the graph
+representing the molecule.  This creation involves all atoms of all
+residues, be they present in the PDB file or not -- see the notion of
+embedded atom below.
+
+In the following, we use the following types, as defined above:
+\li Particle_info : information record on the atom.
+\li Particle_rep : index of the corresponding vertex in the  boost graph.
+\li ParticleInfo_to_particleRep_map_type: Particle_info to Particle_rep.
+
+
+Key members of the class regarding indices:
+\verbatim
+// The boost graph used to represent the structure
+Covalent_structure_graph             m_graph;
+
+// Mapping particleInfo to graph vertex/particleRep
+ParticleInfo_to_particleRep_map_type                             m_particleInfo_to_particleRep; 
+
+// Mapping the particleRep (an int, actually), to the linear position used in the conformation
+std::vector<int>                     m_particleRep_to_linearPosition;
+\endverbatim
+
+In the class SBL::CSB::T_Molecular_covalent_structure,
+the linear position is set/obtained as follows
+\verbatim
+void  set_particle_linearPosition(Particle_rep p, int position){
+	this->m_particleRep_to_linearPosition[p] = position;
+}
+
+int get_particle_linearPosition(Particle_rep p)const{
+      assert(p < this->m_particleRep_to_linearPosition.size());
+      return this->m_particleRep_to_linearPosition[p];
+}
+\endverbatim
+
+
+Then, the linear position is used to obtain the x/y/z coordinates from the
+conformation, as follows: 
+\verbatim
+   <ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
+      assert(this->is_embedded(p));
+      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
+    }
+\endverbatim
+
+The linear position is also used to know whether a particle has been assigned Cartesian coordinates:
+\verbatim
+bool is_embedded(Particle_rep p)const{
+      return this->get_particle_linearPosition(p) >= 0;
+}
+\endverbatim
+
+
+\sbl_begin{remark}
+The covalent structure built by the class
+SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins  does 
+
+Note that the position is used in the conformation, not in the molecular covalent structure itself.
+\sbl_end{remark}
+
+
+
+<br><p><b>Conformations.</b>  The class
+SBL::Model::T_Conformation_traits proposes to store a conformation as
+a vector of float types representing coordinates.
+
+Such conformations are then stored by the PDB loader
+SBL::IO::T_Protein_representation_loader 
+\verbatim
+  std::vector<std::vector<Conformation_type> >        m_conformations_ensembles;
+\endverbatim
+
+These conformations are then passed to the individual chains stored as
+instances of the class SBL::CSB::T_Polypeptide_chain_representation.
+
+
+<br><p><b>Summary.</b> Summarizing, the construction of instances of the class
+SBL::CSB::T_Polypeptide_chain_representation involves the following steps:
+
+\li SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : loads
+and delivers Covalent_structures
+
+\li SBL::Models::T_PDB_file_loader loads  a PDB file (its models to be precise), and 
+store the atomic information into an ESBTL data structure.
+
+\li SBL::IO::T_Protein_representation_loader : assembles the topology + geometry to 
+deliver instances of SBL::CSB::T_Polypeptide_chain_representation.
+
+
+\subsection sec-prep-load-chains-adv-hl High level operations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<br><p><b> T_Polypeptide_chain_representation.</b>
+The high level class SBL::CSB::T_Polypeptide_chain_representation proposes high level operations, in particular the ability to obtain internal coordinates from atomids -- specified in the PDB file.
+Such operations use the internal representation of atoms via their particle representations.
+As an example, consider:
+
+To provide these high level operations, we use the map:
+\verbatim
+//! The covalent structure of the protein
+Molecular_covalent_structure&               m_covalent_structure;
+
+//! The conformation of the protein
+Conformation_type                           m_conformation;
+
+// mapping an ESBTL atom via its atom id to the corresponding Particle_rep ie Particle_vertex_descriptor
+typedef typename std::map<unsigned, Particle_rep>  AtomId_to_particleRep_map_type;
+AtomId_to_particleRep_map_type                     m_atomId_to_particleRep;
+\endverbatim
+As an example, SBL::CSB::T_Polypeptide_chain_representation::Bond_angle proceeds as follows:
+\verbatim
+      //! Return the value of this angle.
+      FT get_valence_angle() const
+      {
+        //get the internal particle reps
+        Particle_rep a = this->m_P->m_atomId_to_particleRep.at(boost::get<0>(this->m_bond_angle).atom_serial_number());
+        Particle_rep b = this->m_P->m_atomId_to_particleRep.at(boost::get<1>(this->m_bond_angle).atom_serial_number());
+        Particle_rep c = this->m_P->m_atomId_to_particleRep.at(boost::get<2>(this->m_bond_angle).atom_serial_number());
+
+        //get the interal bond reps
+        std::pair<bool, Bond_rep> bond1 = this->m_P->m_covalent_structure.get_bond_rep(a, b);
+        std::pair<bool, Bond_rep> bond2 = this->m_P->m_covalent_structure.get_bond_rep(b, c);
+        assert(bond1.first && bond2.first);
+
+        //get the internal bond angle rep
+        std::pair<bool, Bond_angle_rep> bond_angle = this->m_P->m_covalent_structure.get_bond_angle_rep(bond1.second, bond2.second);
+
+        //return the valence angle
+        return this->m_ic.get_valence_angle(this->m_P->m_conformation, this->m_P->m_covalent_structure, bond_angle.second);
+      }
+\endverbatim
+
+<br><p><b> Coherence.</b>  For polypeptide chains represented by the
+class SBL::CSB::T_Protein_representation, the coherence between these
+maps is ensured by the following function
+
+\verbatim
+void  T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    build_model_to_covalent_structure_mapping()
+    {
+      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
+        this->m_atomId_to_particleRep[(*this)[*it]->atom_serial_number()] = *it;
+        this->m_covalent_structure.set_particle_linearPosition((*it),m_atomId_to_particleRep.size()-1);
+      }
+    };
+\endverbatim
+
+Due to the previous, the iterators of m_covalent_structure can now be used
+to extract particles and compute internal coordinate values using
+m_conformation as the coordinates of particles or for any other
+purpose requiring simultaneous use of m_covalent_structure and m_conformation.
+
+
+
 
 
 \section sec-prot-reps-applis Applications

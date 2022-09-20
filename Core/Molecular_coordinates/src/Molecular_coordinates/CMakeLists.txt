@@ -1,6 +1,6 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost RapidXML)
 set(SBL_USE_OPT_LIBS Gromacs)
 find_package(SBL)
 
@@ -10,6 +10,7 @@ if(SBL_FOUND)
   
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-coordinates-file-converter) 
+    create_sbl_application(sbl-cartesian-internal-converter)
   endif()
 endif()
 

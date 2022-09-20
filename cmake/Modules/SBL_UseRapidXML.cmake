@@ -1,26 +1,11 @@
 message(STATUS "Looking for RapidXML library...")
-if(NOT RapidXML_FOUND)
-  find_path(RAPIDXML_INCLUDE_DIR
-    NAMES rapidxml.hpp rapidxml.h
-    HINTS ENV RAPIDXML_DIR
-    PATH_SUFFIXES include rapidxml
-    DOC "The directory containing the RapidXML header files"
-    )
-endif()
 
+  # Third party libraries to be used
+  #RapidXML
+  if (EXISTS ${SBL_DIR}/Third_party_libraries/rapidxml/include) 
 
-if(NOT RapidXML_FOUND AND RAPIDXML_INCLUDE_DIR)
-  if(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.hpp)
+    message(STATUS "RapidXML library found:  ${SBL_DIR}/Third_party_libraries/rapidxml")
+    include_directories(${SBL_DIR}/Third_party_libraries/rapidxml/include)
     add_definitions(-DRAPIDXML_EXT_HPP)
-    message(STATUS "RapidXML EXTENSION is HPP")
+    set(RapidXML_FOUND ON)
   endif()
-  if(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.h)
-    add_definitions(-DRAPIDXML_EXT_H)
-    message(STATUS "RapidXML EXTENSION is H")
-  endif()
-  set(RapidXML_FOUND ON)
-    message(STATUS "RapidXML library found : ${RAPIDXML_INCLUDE_DIR}")
-    include_directories(${RAPIDXML_INCLUDE_DIR} ${RAPIDXML_INCLUDE_DIR}/..)
-else()
-  set(SBL_WITH_RAPIDXML OFF)
-endif()

@@ -43,6 +43,9 @@
 
 */
 
+#include <filesystem>
+
+
 #ifndef SBL_VERSION_MAJOR
 #define  SBL_VERSION_MAJOR 0
 #endif
@@ -1010,14 +1013,14 @@ namespace SBL
 	  out << "Statistics";
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m" << "\x1b[32m";
-	  out << ":"  << std::endl;
+	  out << ":"  << std::endl << std::flush;
 	}
       bool b = loader.load(verbose, out);
       if(verbose > 1)
 	{
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
-	  out << std::endl;
+	  out << std::endl << std::flush;
 	}
       if(!b)
 	exit(EXIT_FAILURE);	
@@ -1030,7 +1033,7 @@ namespace SBL
 
       //To display a start and end to module run
       if(verbose > 0)
-        out << "Starting module " << this->get_module(u).get_name() << "..." << std::endl;
+        out << "Starting module " << this->get_module(u).get_name() << "..." << std::endl << std::flush;
 
       if(verbose == 2)
         this->get_module(u).run(0, out);
@@ -1067,7 +1070,7 @@ namespace SBL
 		out << "Report";
 		if(this->m_is_colored_log)
 		  out << "\x1b[0m" << "\x1b[0m";
-		out << "..."  << std::endl << std::endl;
+		out << "..."  << std::endl << std::endl << std::flush;
 	      }
 	    
 	    std::string prefix = this->get_output_prefix();
@@ -1082,7 +1085,7 @@ namespace SBL
 	  }
 
       if(verbose > 0)
-        out << "Ending module " << this->get_module(u).get_name() << "..." << std::endl << std::endl;
+        out << "Ending module " << this->get_module(u).get_name() << "..." << std::endl << std::endl << std::flush;
     }
 
     template <class Dummy>
@@ -1137,7 +1140,7 @@ namespace SBL
 	  out << "End Run";
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
-	  out << std::endl << std::endl;
+	  out << std::endl << std::endl << std::flush;
 	}
       if(this->m_report_at_end)
 	{
@@ -1150,7 +1153,7 @@ namespace SBL
 		  out << "Report " << this->get_step_name(*it);
 		  if(this->m_is_colored_log)
 		    out << "\x1b[0m" << "\x1b[0m";
-		  out << "..."  << std::endl << std::endl;
+		  out << "..."  << std::endl << std::endl << std::flush;
 		}
 	      std::string prefix = this->get_output_prefix();
 	      if(this->m_is_module_uid_prefix)
@@ -2060,7 +2063,7 @@ namespace SBL
 	      if(n > 1)
 		out << "Error: workflow is not connected ! " << n << " vertices are not reachable !" << std::endl;
 	      else
-		out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl;
+		out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl << std::flush;
 	    }
 	  return false;
 	}
@@ -2073,13 +2076,13 @@ namespace SBL
 	  if(this->is_logical_module_vertex(*it) && boost::in_degree(*it, this->m_graph) != 2)
 	    {
 	      if(verbose)
-		out << "Error: " << *it << " is a logical operator with " << boost::in_degree(*it, this->m_graph) << " in-edges !" << std::endl;
+		out << "Error: " << *it << " is a logical operator with " << boost::in_degree(*it, this->m_graph) << " in-edges !" << std::endl << std::flush;
 	      return false;
 	    }
 	  if(this->is_condition_module_vertex(*it) && (boost::out_degree(*it, this->m_graph) > 2 || boost::out_degree(*it, this->m_graph) == 0))
 	    {
 	      if(verbose)
-		out << "Error: " << *it << " is a condition operator and has " << boost::out_degree(*it, this->m_graph) << " out-edges !" << std::endl;
+		out << "Error: " << *it << " is a condition operator and has " << boost::out_degree(*it, this->m_graph) << " out-edges !" << std::endl << std::flush;
 	      return false;
 	    }
 	}

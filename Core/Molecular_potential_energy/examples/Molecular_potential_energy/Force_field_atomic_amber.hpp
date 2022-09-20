@@ -55,23 +55,17 @@ typedef Structure_parameters_traits::Covalent_structure          Covalent_struct
 typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
 typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
 
-typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters>                                   Bonded_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation, Covalent_structure, Potential_energy_parameters>       Bonded_contributions;
 
-typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>  Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                  Lennard_Jones_term;
-typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                  Electrostatic_term;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>                                         Non_bonded_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, Covalent_structure, Potential_energy_parameters>        Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term<Conformation, Covalent_structure, Potential_energy_parameters>        Electrostatic_term;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                     Non_bonded_contributions;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Electrostatic_term>                                                         QQ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Electrostatic_term>                                     QQ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term>                                     LJ_contributions;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                         LJ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                 Non_bonded_contributions;
 
 // typedef SBL::CSB::T_Phi_psi_dihedral_angles_visitor<Covalent_structure>                          CMap_visitor;
 // typedef SBL::CSB::T_Molecular_potential_energy_cmap_term
