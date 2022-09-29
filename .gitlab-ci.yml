@@ -1,23 +1,24 @@
-build-osx:
+build-master:
   stage: build
   tags: 
       - osx
+      - linux
   only:
     -  master
   script:
     - export SBL_VERSION=`cat VERSION`
     - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN  2>&1 | tee -a ~/compilation_job_${CI_JOB_ID}.log
 
-build-linux:
+build-develop:
   tags:
+      - osx
       - linux
-      - centos7
   stage: build
   only:
-    -  master
+    -  develop
   script:
     - export SBL_VERSION=`cat VERSION`
-    - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN 2>&1 | tee -a ~/compilation_job_${CI_JOB_ID}.log
+    - mamba build --no-anaconda-upload | tee -a ~/compilation_job_${CI_JOB_ID}.log
 
   variables:
       GIT_STRATEGY: clone
