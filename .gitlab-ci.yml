@@ -26,7 +26,7 @@ build-linux-develop:
       -  develop
   script:
       - export SBL_VERSION=`cat VERSION`
-      - mamba build --no-anaconda-upload | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
 
 build-osx-develop:
   stage: build
@@ -36,7 +36,7 @@ build-osx-develop:
       -  develop
   script:
       - export SBL_VERSION=`cat VERSION`
-      - mamba build --no-anaconda-upload | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
 
   variables:
       GIT_STRATEGY: clone
