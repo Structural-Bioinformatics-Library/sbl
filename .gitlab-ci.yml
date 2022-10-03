@@ -52,4 +52,4 @@ documentation:
     only:
         - documentation
     script:
-        - python scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d ~/ -s sbl.inria.fr
+        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d ~/ -s sbl.inria.fr
