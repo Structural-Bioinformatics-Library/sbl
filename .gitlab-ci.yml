@@ -45,3 +45,11 @@ build-osx-develop:
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
   variables:
       GIT_STRATEGY: clone
+
+documentation:
+    tags:
+        - doc
+    only:
+        - documentation
+    script:
+        -python scripts/sbl-doc-manager.py | tee -a ~/doc.log
