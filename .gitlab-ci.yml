@@ -52,4 +52,4 @@ documentation:
     only:
         - documentation
     script:
-        - python scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d /srv/sbl/tmp/ -s
+        - python scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d /srv/sbl/tmp/ -s sbl.inria.fr
