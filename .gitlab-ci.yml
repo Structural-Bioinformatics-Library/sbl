@@ -52,4 +52,4 @@ documentation:
     only:
         - documentation
     script:
-        - python scripts/sbl-doc-manager.py | tee -a ~/doc.log
+        - python scripts/sbl-doc-manager.py -w ${PREFIX}/../work/ -d /srv/sbl/tmp/ -s
