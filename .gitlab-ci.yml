@@ -53,3 +53,4 @@ documentation:
         - documentation
     script:
         - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d ~/ -s sbl.inria.fr
+        - rsync -a ${CI_PROJECT_DIR}/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
