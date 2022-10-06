@@ -152,8 +152,8 @@ class Project:
         tot = os.popen(cmd).readlines()
         print('Number of lines in .py files:', tot)
 
-        manifest_apps = "%s/build/install_manifest_apps.txt" % self.sbl
-        self.check_install_manifest(manifest_apps)
+#        manifest_apps = "%s/build/install_manifest_apps.txt" % self.sbl
+#        self.check_install_manifest(manifest_apps)
 
 	# # /tmp/sbl_doc/
 	# print('Number of pages in documentation:')
