@@ -79,13 +79,30 @@ represents the original geometry.
 Our implementation follows \cite coutsias2004kinematic, except for numerics and the handling
 on internal coordinates other than the dihedral angles.
 
-<p><b> TLC and internal coordinates.</b>
-Solving a particular TLC problem puts the focus on dihedral angles,
-so that that there are two options to handle the other internal
-coordinates (bond length and valence angles): {\em data internals} using
-those found in the tripeptide processed, and {\em canonical internals} using
+<p><b> TLC and internal coordinates.</b>  Solving a particular TLC
+problem puts the focus on dihedral angles, so that that there are
+three options to handle the other internal coordinates (bond length
+and valence angles):
+
+\li  data internals: using
+those found in the tripeptide processed, 
+
+\li canonical internals: using
 standard values for fixed internals, as done in the original
-version \cite coutsias2004kinematic.
+version \cite coutsias2004kinematic ,
+
+\li user-defined-internals: using values defined by the user and
+passed in a file -- see example below.
+
+\verbatim
+#6 bond lengths from CA1C1 to N3CA3
+1.33 1.52 1.45 1.33 1.52 1.45
+#7 bond angles from N1CA1C1 to N3CA3C3
+1.95 2.05 2.01 1.95 2.05 2.01 1.95
+#Omega torsion angles
+3.14 3.14
+
+\endverbatim
 
 <p><b> Algorithm.</b>  First, the constraints and position of anchors
 around the loop closure are extracted. These atoms are 
