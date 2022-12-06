@@ -15,7 +15,7 @@ requirements:
 
   host:
     - python
-    - boost=1.72
+    - boost
     - gmp
     - mpfr
     - mpfi
@@ -24,15 +24,15 @@ requirements:
     - rapidxml
     - doxygen
     - graphviz
-    - lpsolve
-    - gromacs=2018.4
+    - lp_solve
+    - gromacs
     - seqan-library
     - flann
     - lbfgspp
 
   run:
     - python
-    - boost=1.72
+    - boost
     - hmmer
     - clustalomega 
     - muscle
