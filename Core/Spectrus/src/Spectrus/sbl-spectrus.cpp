@@ -46,7 +46,7 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, Covalen
 class Spectrus_traits_class_sbl{
   public:
   typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
-  typedef std::list<unsigned> Domain_type;
+
 };
 
 typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus_sbl;

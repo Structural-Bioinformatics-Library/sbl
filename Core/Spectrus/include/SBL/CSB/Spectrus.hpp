@@ -35,19 +35,37 @@ class T_Spectrus{
   // Types
 public:
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
-  typedef typename SpectrusTraitsClass::Domain_type            Domain_type;
+  
+  typedef std::list<unsigned> Domain_type;
+
+  // todo: define types: either local, or imported from the traits class
+  // Eigen types are locally defined
+  // from Point_cloud_rigid_registration_3.hpp
+  typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+  typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>     Vector;//xfc
+
+  // Vector on S_d from CGAL, and Kmedoid from sbl??? adapted from Kmeans in Clustering_engines
+  
+  // Normal modes?
+
+
 
   // Private declarations
   const Polypeptide_chain_representation& m_pcr; // nb: 
   
   // Public interface
   T_Spectrus(const Polypeptide_chain_representation& pcr) : m_pcr(pcr) {}
-
-  void compute_matrix();
+  
+  void compute_contact_map();
+  void compute_distance_fluctuation_matrix(); // which normal modes?
+  void compute_laplacian_matrix();
+  void compute_eigen_decomposition(); // why krylov-shur???
+  void perform_vector_quantization(); // with k-medoid or k-means???
+  void identify_domains();
 };
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass> ::compute_matrix() 
+void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix() 
 {
 std::cerr << "done with matrix\n";
 }

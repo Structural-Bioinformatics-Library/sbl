@@ -1,13 +1,21 @@
 Parameters:
-- number of atoms
+
+- number of atoms: Calpha ???
+easy to get from protein rep
+
 - cutoff for contact map
 - max number of domains
 - min number of domains
 - number of iterations of k-medoids 
 
 1. Build contact map
+todo: easy with 
+Nearest_neighbors_graph_builder or directly using the neighbors in the delaunay triangulation or CGAL
 
 2. Compute distance fluctuation matrix from normal modes of ENM
+todo: normal modes???
+question: which ones? NOLB from Sergei?
+ask Sergei whether he would be interested in contributing a package?
 
 3. Compute the median and mean of distance fluctuations in contact map (new version: take the mean)
 
@@ -20,12 +28,17 @@ Parameters:
 
 5. Spetral analysis of the Laplacian
 - Krylov-Shur method (?) for computing the requested eigvect-eigvals (input: number of requested eigvects = max. dom + 2)
+todo/question: why this specific method? 
+
 - Check number of null eigenvalues: if nullev > 0, graph is disconnected and spectral clustering is not well-defined
 
 6. Cycle: for each number of domains q
 - normalize eigenvectors on the unitary q-dimensional sphere
 - for zero-norm vectors throw a warning and skip
+
 - k-medoids on those points
+todo: implement package next to Kmeans?
+
 - output results
 
 7. Collect results from cycle
