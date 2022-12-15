@@ -1,0 +1,13 @@
+Int_Range 7.5
+V_PEPT    2.0
+V_CACA    1.0
+V_CACB    0.5
+V_CBCB    0.5
+DUMP_EIGENVALUES                  1
+N_TOP_SLOW_EIGENVECT              300 
+DUMP_FULL_COVMAT                  0
+DUMP_REDUCED_COVMAT               0
+DUMP_NORMALISED_REDUCED_COVMAT    0
+DUMP_MEAN_SQUARE_DISPL            0
+DUMP_VMD_STATE                    0 
+

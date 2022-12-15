@@ -1,0 +1,11 @@
+
+void failed (char message[])
+{
+  printf ("\n FAILED *** %s ***\n \n", message);
+  exit (0);
+}
+void checkpoint(char message[]){
+
+printf ("\n CHECKPOINT *** %s ***\n \n", message);
+
+}
