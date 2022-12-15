@@ -244,6 +244,8 @@ int main(int argv, char** argc){
     return -1;
 
   Protein_representation& prot = loader.get_protein(0);
+  double thr = 4.5;
+
 
   for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++){
     stats_chain(it->second);
@@ -251,6 +253,8 @@ int main(int argv, char** argc){
     Spectrus_sbl spectrus(it->second);
     spectrus.compute_contact_map();
     // spectrus.compute_laplacian_matrix();
+
+    T_Atoms_contacts_finder(it->second, thr);
     
 
   }

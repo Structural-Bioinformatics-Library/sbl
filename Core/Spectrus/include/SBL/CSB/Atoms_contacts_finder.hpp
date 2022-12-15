@@ -117,6 +117,16 @@ public:
       Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
       C_alphas.push_back(p);
     }
+    std::list<Point_xyz_with_atom> Heavy_atoms;
+    for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
+      // Coordinates and pointer to the atom
+      // Atom at = *it;
+      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
+      Heavy_atoms.push_back(p);
+    }
+
+
+
     std::cout << "Collected " << C_alphas.size() << " C_alpha carbons\n";
     
     // The tree used for searching
@@ -131,6 +141,13 @@ public:
     std::list<Point_xyz_with_atom> neighbors;// output DS
     tree.search(std::back_inserter(neighbors), fs);// range query performed by the Kd_tree
     std::cout << "Num neighbors found for the center of mass " << neighbors.size() << "\n";
+
+    // Search neighbors for each atom in a residue
+    
+
+
+
+
   }
 
 };//end T_Atoms_contacts_finder
