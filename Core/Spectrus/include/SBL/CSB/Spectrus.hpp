@@ -93,7 +93,10 @@ std::cerr << "done with matrix\n";
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass> ::compute_contact_map() 
 {
+  // We use range searching to find out atoms within a distance threshold
   Contacts_finder cf(m_pcr);
+
+  // We use the iterators incident_atoms_begin() incident_atoms_end()  to find covalent contacts
 }
 
 

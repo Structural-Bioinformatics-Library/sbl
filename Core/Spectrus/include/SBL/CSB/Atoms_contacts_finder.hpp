@@ -51,7 +51,7 @@ class T_Atoms_contacts_finder{
   //typedef typename Polypeptide_chain_representation::Particle_rep Particle_rep;
   //typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
-  typedef typename Polypeptide_chain_representation::Point_3 Atom;
+  typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
 
   struct Point_xyz_with_atom{
@@ -93,10 +93,11 @@ class T_Atoms_contacts_finder{
   typedef CGAL::Fuzzy_sphere<Traits> Fuzzy_sphere;
   
   T_Atoms_contacts_finder(Polypeptide_chain_representation& P){
-    // collect all Calphas
+    // collect all Calphas in chain P
     std::list<Point_xyz_with_atom> C_alphas;
     for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
-      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), NULL);
+      // Coordinates and pointer to the atom
+      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
       C_alphas.push_back(p);
     }
     std::cout << "Collected " << C_alphas.size() << " C_alpha carbons\n";
