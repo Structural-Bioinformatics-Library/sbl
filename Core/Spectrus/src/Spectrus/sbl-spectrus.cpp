@@ -42,7 +42,8 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, Covalen
 
 // Defining the traits class and instantiating Spectrus
 //i===============================================================================
-#include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? #include <SBL/CSB/Spectrus.hpp>
+// #include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? 
+#include <SBL/CSB/Spectrus.hpp>
 class Spectrus_traits_class_sbl{
   public:
   typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
@@ -248,10 +249,11 @@ int main(int argv, char** argc){
     stats_chain(it->second);
     // build spectrus for the current polypeptide chain
     Spectrus_sbl spectrus(it->second);
-    spectrus.compute_matrix();
-  }
+    spectrus.compute_contact_map();
+    // spectrus.compute_laplacian_matrix();
+    
 
-  return 0;
+  }
 
 }
 

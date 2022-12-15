@@ -23,11 +23,16 @@
 //                
 //                
 
+#ifndef _SBL_SPECTRUS_HPP_
+#define _SBL_SPECTRUS_HPP_
 
 #include <iostream>
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/LU>  // for determinant
 #include <eigen3/Eigen/SVD> 
+
+#include <SBL/CSB/Atoms_contacts_finder.hpp>
+
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{
@@ -35,25 +40,41 @@ class T_Spectrus{
 public:
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   
-  typedef std::list<unsigned> Domain_type;
+  // xfc: see file Polypeptide_chain_representation.hpp
+  typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
+  typedef typename Polypeptide_chain_representation::Point_3 Point_3;
+  typedef typename Polypeptide_chain_representation::Point_3 Atom;
+  typedef typename Polypeptide_chain_representation::Point_3 Residue;
+  
+  // For contact map construction
+  typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Contacts_finder;
 
+  typedef std::list<unsigned> Domain_type;
+  
+  // Types for contact map
+  // Vector on S_d from CGAL, and Kmedoid from sbl??? adapted from Kmeans in Clustering_engines
+  // Nearest_neighbors_graph_builder or directly using the neighbors in the delaunay triangulation or CGAL
+  // choose a kernel ... so that its point_type is compatible with the (x,yz) 
+  // build the tree to find neighbors
+
+  
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
   typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, 1>     Vector;//xfc
 
-  // Vector on S_d from CGAL, and Kmedoid from sbl??? adapted from Kmeans in Clustering_engines
+
   
   // Normal modes?
 
 
 
   // Private declarations
-  const Polypeptide_chain_representation& m_pcr; // nb: 
+  Polypeptide_chain_representation& m_pcr; // nb: 
   
   // Public interface
-  T_Spectrus(const Polypeptide_chain_representation& pcr) : m_pcr(pcr) {}
+  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr) {}
   
   void compute_contact_map();
   void compute_distance_fluctuation_matrix(); // which normal modes?
@@ -68,3 +89,12 @@ void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix()
 {
 std::cerr << "done with matrix\n";
 }
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass> ::compute_contact_map() 
+{
+  Contacts_finder cf(m_pcr);
+}
+
+
+#endif
