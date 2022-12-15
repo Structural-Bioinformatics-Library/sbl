@@ -41,22 +41,39 @@ const int D = 3;
 
 
 
+// This class performs a range search on the atoms of a polypeptide
+// chain, so as to report all neighbors of selected query points.  It
+// uses the Kd_tree from CGAL The point data structure used by the
+// Kd_tree is a local/custom one recording the coordinates+the Atom
+// itself, the latter to be able to trace back atom from geometric
+// neighbors.
 
+// The class is parameterized by a Polypeptide_chain_representation.
+// Recall that iterators on PCRep return Atoms; 
+// From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
+// may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 template <class PCRep>
 class T_Atoms_contacts_finder{
   public:
 
-  // Iterators on PCRep return atoms; from the atom, we get the Particle_rep and the coords ... via get_x() which in non trivial
+  // Recover selected types defined in the Protein_representation
   typedef PCRep Polypeptide_chain_representation;
-  //typedef typename Polypeptide_chain_representation::Particle_rep Particle_rep;
   //typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
+  //typedef typename Polypeptide_chain_representation::Particle_rep Particle_rep; // private type
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
 
+  // Data members
+private:
+  double m_cm_dist_threshold;
+
+// Types
+  private:
+  // Define a custom Point type for the Kd_tree
   struct Point_xyz_with_atom{
     double vec[3];
-    Atom* m_atom;
+    Atom* m_atom;// Atom from the PCRep
     
     Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
     Point_xyz_with_atom(double x, double y, double z, Atom* p) 
@@ -81,22 +98,22 @@ class T_Atoms_contacts_finder{
     { return static_cast<const double*>(p.vec+3); }
   };
   
+  // Here: we define the types needed to perform the range search
   // Adaped form CGAL 3.4 Example for a Range Query
-  //typedef CGAL::Creator_uniform_3<double,Point> Point_creator;
-  //typedef CGAL::Random_points_in_cube_3<Point, Point_creator> Random_points_iterator;
-  //typedef CGAL::Counting_iterator<Random_points_iterator> N_Random_points_iterator;
   typedef CGAL::Dimension_tag<3> D;
-  typedef CGAL::Search_traits<double, Point_xyz_with_atom, const double*, Construct_coord_iterator, D> Traits;
-  //typedef CGAL::Orthogonal_k_neighbor_search<Traits, Distance> K_neighbor_search;
-  //typedef K_neighbor_search::Tree Tree;
-  typedef CGAL::Kd_tree<Traits> Tree;
-  typedef CGAL::Fuzzy_sphere<Traits> Fuzzy_sphere;
-  
-  T_Atoms_contacts_finder(Polypeptide_chain_representation& P){
+  typedef CGAL::Search_traits<double, Point_xyz_with_atom, const double*, Construct_coord_iterator, D> Search_traits;
+  typedef CGAL::Kd_tree<Search_traits> Tree;
+  typedef CGAL::Fuzzy_sphere<Search_traits> Fuzzy_sphere;
+
+public:
+  // Constructor
+  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) : m_cm_dist_threshold(cm_dist_threshold)
+{
     // collect all Calphas in chain P
     std::list<Point_xyz_with_atom> C_alphas;
     for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
       // Coordinates and pointer to the atom
+      // Atom at = *it;
       Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
       C_alphas.push_back(p);
     }
@@ -106,16 +123,12 @@ class T_Atoms_contacts_finder{
     Tree tree(C_alphas.begin(), C_alphas.end());
     
     // And a query
-    Point_3 com = P.compute_heavy_atoms_center_of_mass();
-    Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);
+    Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
+    Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
+    Fuzzy_sphere fs(q, m_cm_dist_threshold, 2.0);// sphere for the range query
     
-    Fuzzy_sphere fs(q, 10.0, 2.0);
-    std::cout << "points approximately in fuzzy spherical range query" << std::endl;
-    std::cout << "with center (300, 300, 300, 300)" << std::endl;
-    std::cout << "and fuzzy radius [600, 800] are:" << std::endl;
-    // tree.search(std::ostream_iterator<Point_xyz_with_atom>(std::cout, "\n"), fs);
-    std::list<Point_xyz_with_atom> neighbors;
-    tree.search(std::back_inserter(neighbors), fs);
+    std::list<Point_xyz_with_atom> neighbors;// output DS
+    tree.search(std::back_inserter(neighbors), fs);// range query performed by the Kd_tree
     std::cout << "Num neighbors found for the center of mass " << neighbors.size() << "\n";
   }
 

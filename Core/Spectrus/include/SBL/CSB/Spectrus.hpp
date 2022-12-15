@@ -72,9 +72,12 @@ public:
 
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
-  
+
+  // Algo paramsk
+  double m_cm_dist_threshold; // Distance threshold used to build the contact map
+
   // Public interface
-  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr) {}
+  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(10)  {}
   
   void compute_contact_map();
   void compute_distance_fluctuation_matrix(); // which normal modes?
@@ -94,9 +97,9 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass> ::compute_contact_map() 
 {
   // We use range searching to find out atoms within a distance threshold
-  Contacts_finder cf(m_pcr);
+  Contacts_finder cf(m_pcr, m_cm_dist_threshold);
 
-  // We use the iterators incident_atoms_begin() incident_atoms_end()  to find covalent contacts
+  // We use the iterators atom.incident_atoms_begin() atom.incident_atoms_end()  to find covalent contacts
 }
 
 
