@@ -122,7 +122,8 @@ public:
     // The tree used for searching
     Tree tree(C_alphas.begin(), C_alphas.end());
     
-    // And a query
+    // And an example query
+    // Todo: repeat for each Calpha carbon
     Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
     Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
     Fuzzy_sphere fs(q, m_cm_dist_threshold, 2.0);// sphere for the range query
