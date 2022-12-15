@@ -42,7 +42,7 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, Covalen
 
 // Defining the traits class and instantiating Spectrus
 //i===============================================================================
-#include <SBL/CSB/Spectrus.hpp>
+#include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? #include <SBL/CSB/Spectrus.hpp>
 class Spectrus_traits_class_sbl{
   public:
   typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
@@ -235,8 +235,6 @@ void stats_chain(Polypeptide_chain_representation& P){
   
 int main(int argv, char** argc){
   
- 
-
   Loader loader;
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
@@ -250,7 +248,7 @@ int main(int argv, char** argc){
     stats_chain(it->second);
     // build spectrus for the current polypeptide chain
     Spectrus_sbl spectrus(it->second);
-    spectrus.compute_matrix();    
+    spectrus.compute_matrix();
   }
 
   return 0;

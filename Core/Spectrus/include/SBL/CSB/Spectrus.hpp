@@ -25,10 +25,9 @@
 
 
 #include <iostream>
-
-#ifndef _SBL_CSB_SPECTRUS_HPP_
-#define _SBL_CSB_SPECTRUS_HPP_
-
+#include <eigen3/Eigen/Core>
+#include <eigen3/Eigen/LU>  // for determinant
+#include <eigen3/Eigen/SVD> 
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{
@@ -41,8 +40,8 @@ public:
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
-  typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
-  typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>     Vector;//xfc
+  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, 1>     Vector;//xfc
 
   // Vector on S_d from CGAL, and Kmedoid from sbl??? adapted from Kmeans in Clustering_engines
   
@@ -69,5 +68,3 @@ void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix()
 {
 std::cerr << "done with matrix\n";
 }
-
-#endif
