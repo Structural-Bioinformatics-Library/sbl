@@ -136,7 +136,8 @@ public:
       Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
       std::list<Point_xyz_with_atom> neighbors;
       tree.search(std::back_inserter(neighbors), fs);
-      std::cout << "Num neighbors found for atom " << (it->m_atom) << " : " << neighbors.size() << "\n";
+      std::cout << "Num neighbors found for atom " << it->m_atom->residue_sequence_number() << " : " << neighbors.size() << "\n";
+      // put a set here and it's done
     }
 
 
