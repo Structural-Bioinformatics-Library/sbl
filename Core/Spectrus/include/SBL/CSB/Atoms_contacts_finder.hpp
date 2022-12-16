@@ -125,15 +125,22 @@ public:
       Heavy_atoms.push_back(p);
     }
 
-
-
-    std::cout << "Collected " << C_alphas.size() << " C_alpha carbons\n";
+    std::cout << "Collected " << Heavy_atoms.size() << " heavy atoms\n";
     
     // The tree used for searching
-    Tree tree(C_alphas.begin(), C_alphas.end());
+    Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
     
     // And an example query
     // Todo: repeat for each Calpha carbon
+    for(typename std::list<Point_xyz_with_atom>::iterator it = Heavy_atoms.begin(); it != Heavy_atoms.end(); it++){
+      Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
+      std::list<Point_xyz_with_atom> neighbors;
+      tree.search(std::back_inserter(neighbors), fs);
+      std::cout << "Num neighbors found for atom " << (it->m_atom) << " : " << neighbors.size() << "\n";
+    }
+
+
+
     Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
     Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
     Fuzzy_sphere fs(q, m_cm_dist_threshold, 2.0);// sphere for the range query

@@ -128,6 +128,8 @@ namespace SBL
 
       class Is_Calpha;
 
+      class Is_Heavy;
+
       class Is_Phi_angle;
 
       class Is_Psi_angle;
@@ -266,10 +268,10 @@ namespace SBL
       typedef boost::filter_iterator<Is_Calpha, Atoms_const_iterator>               Calpha_const_iterator;
 
       //! Iterator through all the c-alpha atoms within the polypeptide chain
-      typedef boost::filter_iterator<Is_heavy, Atoms_iterator>                      Heavy_iterator;
+      typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
 
       //! Iterator through all the c-alpha atoms within the polypeptide chain (const)
-      typedef boost::filter_iterator<Is_heavy, Atoms_const_iterator>                Heavy_const_iterator;
+      typedef boost::filter_iterator<Is_Heavy, Atoms_const_iterator>                Heavy_const_iterator;
 
       //! Iterator through all the phi dihedral angles within the polypeptide chain
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>         Phi_iterator;
@@ -750,22 +752,22 @@ namespace SBL
       //! \fn Calpha_iterator heavy_begin() 
       //! \brief For iterating on the calphas of the protein.
       //! \return Return the begin iterator for the calphas.
-      inline Calpha_iterator heavy_begin();
+      inline Heavy_iterator heavy_begin();
 
       //! \fn Calpha_iterator heavy_end() 
       //! \brief For iterating on the calphas of the protein.
       //! \return Return the end iterator for the calphas.
-      inline Calpha_iterator heavy_end(); 
+      inline Heavy_iterator heavy_end(); 
 
       //! \fn Calpha_const_iterator heavy_begin() const
       //! \brief For iterating on the calphas of the protein.
       //! \return Return the begin iterator for the calphas.
-      inline Calpha_const_iterator heavy_begin() const;
+      inline Heavy_const_iterator heavy_begin() const;
 
       //! \fn Calpha_const_iterator heavy_end() const
       //! \brief For iterating on the calphas of the protein.
       //! \return Return the end iterator for the calphas.
-      inline Calpha_const_iterator heavy_end() const;
+      inline Heavy_const_iterator heavy_end() const;
 
       //! \fn Bond_iterator bonds_begin()
       //! \brief For iterating on the bonds of the protein.
@@ -948,7 +950,7 @@ namespace SBL
     };//end class Is_Calpha
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_heavy
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Heavy
     {
     public:
 
@@ -956,7 +958,7 @@ namespace SBL
       {
         return a.element().compare("H") != 0;
       }
-    };//end class Is_heavy
+    };//end class Is_Heavy
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Phi_angle
@@ -2722,7 +2724,7 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     heavy_begin()
     {
-      return Heavy_iterator(Is_heavy(), this->atoms_begin(), this->atoms_end());
+      return Heavy_iterator(Is_Heavy(), this->atoms_begin(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2731,25 +2733,25 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     heavy_end()
     {
-      return Heavy_iterator(Is_heavy(), this->atoms_end(), this->atoms_end());
+      return Heavy_iterator(Is_Heavy(), this->atoms_end(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Calpha_const_iterator
+    Heavy_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     heavy_begin() const
     {
-      return Heavy_const_iterator(Is_heavy(), this->atoms_begin(), this->atoms_end());
+      return Heavy_const_iterator(Is_Heavy(), this->atoms_begin(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Calpha_const_iterator
+    Heavy_const_iterator
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     heavy_end() const
     {
-      return Heavy_const_iterator(Is_heavy(), this->atoms_end(), this->atoms_end());
+      return Heavy_const_iterator(Is_Heavy(), this->atoms_end(), this->atoms_end());
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
