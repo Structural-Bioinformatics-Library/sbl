@@ -129,6 +129,9 @@ public:
     
     // The tree used for searching
     Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
+
+    std::map<int, std::set<int> > contact_map;
+  
     
     // And an example query
     // Todo: repeat for each Calpha carbon
@@ -136,11 +139,71 @@ public:
       Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
       std::list<Point_xyz_with_atom> neighbors;
       tree.search(std::back_inserter(neighbors), fs);
-      std::cout << "Num neighbors found for atom " << it->m_atom->residue_sequence_number() << " : " << neighbors.size() << "\n";
+      int irn = it->m_atom->residue_sequence_number();
+      std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
       // put a set here and it's done
+      for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
+        int jrn = jt->m_atom->residue_sequence_number();
+        if ((irn - jrn)*(irn - jrn) > 1){
+          contact_map[irn].insert(jrn);
+        }
+      }
+      //std::cout << "Num residue neighbors found for residue " << irn << " : " << contact_map[irn].size() << "\n";
+      //contact_map[it->m_atom->residue_sequence_number()].insert(neighbors.size());
+    }
+
+    std::map<int, std::set<int> > covalent_contact_map;
+    for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
+      int rn1 = (*it).get_first_atom().residue_sequence_number();
+      int rn2 = (*it).get_second_atom().residue_sequence_number();
+      covalent_contact_map[rn1].insert(rn2);
+      covalent_contact_map[rn2].insert(rn1);
     }
 
 
+
+    // Using iterator to access
+    // key, value pairs present
+    // inside the map
+    for (auto it = contact_map.begin();
+         it != contact_map.end();
+         it++) {
+  
+        // Key is integer
+        std::cout << it->first << " => ";
+  
+        // Value is a set of int
+        std::set<int> st = it->second;
+  
+        // Ints will be printed
+        // in sorted order as set
+        // maintains the order
+        for (auto it = st.begin();
+             it != st.end(); it++) {
+            std::cout << (*it) << ' ';
+        }
+        std::cout << '\n';
+    }
+
+    for (auto it = covalent_contact_map.begin();
+         it != covalent_contact_map.end();
+         it++) {
+  
+        // Key is integer
+        std::cout << it->first << " => ";
+  
+        // Value is a set of int
+        std::set<int> st = it->second;
+  
+        // Ints will be printed
+        // in sorted order as set
+        // maintains the order
+        for (auto it = st.begin();
+             it != st.end(); it++) {
+            std::cout << (*it) << ' ';
+        }
+        std::cout << '\n';
+    }
 
     Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
     Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
