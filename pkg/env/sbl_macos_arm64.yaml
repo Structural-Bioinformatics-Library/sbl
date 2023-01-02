@@ -2,12 +2,11 @@ name: sbl
 channels:
   - sbl
   - conda-forge
-  - biobuilds
 
 dependencies:
     - cmake >=3.16.0
     - python
-    - boost
+    - boost=1.74.0
     - gmp
     - mpfr
     - mpfi
