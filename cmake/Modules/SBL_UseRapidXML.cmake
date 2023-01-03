@@ -1,6 +1,11 @@
+
+
 message(STATUS "Looking for RapidXML library...")
+set(RAPIDXML_INCLUDE_DIR "$ENV{SBL_DIR}/Third_party_libraries/rapidxml/include/rapidxml")
+
+# If rapidxml not found before: use the local copy in Third_party_libraries
 if(NOT RapidXML_FOUND)
-  find_path(RAPIDXML_INCLUDE_DIR
+  find_path($ENV{RAPIDXML_INCLUDE_DIR}
     NAMES rapidxml.hpp rapidxml.h
     HINTS ENV RAPIDXML_DIR
     PATH_SUFFIXES include rapidxml
@@ -9,7 +14,7 @@ if(NOT RapidXML_FOUND)
 endif()
 
 
-if(NOT RapidXML_FOUND AND RAPIDXML_INCLUDE_DIR)
+if(NOT RapidXML_FOUND) # AND DEFINED ENV{RAPIDXML_INCLUDE_DIR})
   if(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.hpp)
     add_definitions(-DRAPIDXML_EXT_HPP)
     message(STATUS "RapidXML EXTENSION is HPP")
