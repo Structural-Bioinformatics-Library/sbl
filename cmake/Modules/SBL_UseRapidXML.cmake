@@ -1,36 +1,33 @@
 
 
 message(STATUS "Looking for RapidXML library...")
-set(RAPIDXML_INCLUDE_DIR "$ENV{SBL_DIR}/Third_party_libraries/rapidxml/include/rapidxml")
-# set(RAPIDXML_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/Third_party_libraries/rapidxml/include/rapidxml")
 
-# If rapidxml not found before: use the local copy in Third_party_libraries
+# Try to locate rapidxml.hpp or rapidxml.h
 if(NOT RapidXML_FOUND)
-  find_path(/usr/include
-    NAMES rapidxml.hpp
-    HINTS /usr/include # ENV RAPIDXML_DIR
-    PATH_SUFFIXES include rapidxml
+  find_path(RAPIDXML_INCLUDE_DIR # side effect: var modified if file found
+    NAMES rapidxml.hpp rapidxml.h
     DOC "The directory containing the RapidXML header files"
     )
-endif()
 
-# If system files not found: fall back to the local copy
-if(NOT RapidXML_FOUND) # AND DEFINED ENV{RAPIDXML_INCLUDE_DIR})
-  if(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.hpp)
-    add_definitions(-DRAPIDXML_EXT_HPP)
-    message(STATUS "RapidXML EXTENSION is HPP")
-    message(STATUS "RapidXML library found : ${RAPIDXML_INCLUDE_DIR}")
-    include_directories(${RAPIDXML_INCLUDE_DIR} ${RAPIDXML_INCLUDE_DIR}/..)
-    set(RapidXML_FOUND ON)
-  elseif(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.h)
-    add_definitions(-DRAPIDXML_EXT_H)
-    message(STATUS "RapidXML EXTENSION is H")
-    message(STATUS "RapidXML library found : ${RAPIDXML_INCLUDE_DIR}")
-    include_directories(${RAPIDXML_INCLUDE_DIR} ${RAPIDXML_INCLUDE_DIR}/..)
-    set(RapidXML_FOUND ON)
-   else()
-     message(STATUS "RapidXML library not found")
-  endif()
-else()
-  set(SBL_WITH_RAPIDXML OFF)
+    if(NOT ${RAPIDXML_INCLUDE_DIR} MATCHES "RAPIDXML_INCLUDE_DIR-NOTFOUND")
+
+      if(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.hpp)
+	add_definitions(-DRAPIDXML_EXT_HPP)
+	message(STATUS "RapidXML EXTENSION is HPP")
+	message(STATUS "RapidXML library found : ${RAPIDXML_INCLUDE_DIR}")
+	include_directories(${RAPIDXML_INCLUDE_DIR} ${RAPIDXML_INCLUDE_DIR}/..)
+	set(RapidXML_FOUND ON)
+      elseif(EXISTS ${RAPIDXML_INCLUDE_DIR}/rapidxml.h)
+	add_definitions(-DRAPIDXML_EXT_H)
+	message(STATUS "RapidXML EXTENSION is H")
+	message(STATUS "RapidXML library found : ${RAPIDXML_INCLUDE_DIR}")
+	include_directories(${RAPIDXML_INCLUDE_DIR} ${RAPIDXML_INCLUDE_DIR}/..)
+	set(RapidXML_FOUND ON)
+      endif()
+
+    else()
+      message(STATUS "RapidXML not found")
+      set(SBL_WITH_RAPIDXML OFF)      
+    endif()
+
 endif()
