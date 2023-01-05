@@ -62,8 +62,8 @@
 #define _BOOST_REGEX_HPP_
 #include <boost/regex.hpp>
 #endif
-
-#ifdef RAPIDXML_EXT_
+//missing _H
+#ifdef RAPIDXML_EXT_H
 
 #ifndef _RAPIDXML_H_
 #define _RAPIDXML_H_
