@@ -27,7 +27,7 @@ build-linux-develop:
   tags:
       - linux
   only:
-      -  develop
+      -  feature/fix_rapidxml_include
   script:
       - export SBL_VERSION=`cat VERSION`
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
@@ -39,7 +39,7 @@ build-osx-develop:
   tags:
       - osx
   only:
-      -  develop
+      -  feature/fix_rapidxml_include
   script:
       - export SBL_VERSION=`cat VERSION`
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
