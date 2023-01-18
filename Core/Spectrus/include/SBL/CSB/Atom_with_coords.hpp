@@ -1,0 +1,127 @@
+#ifndef _SBL_ATOM_WITH_COORDS_HPP_
+#define _SBL_ATOM_WITH_COORDS_HPP_
+ 
+#include <set>
+#include <map>
+
+// Define a custom Point type for the Kd_tree used to find neighboring residues
+template <class AtomType>
+class T_Point_xyz_with_atom{
+public:
+  typedef AtomType Atom_type;
+  
+private:
+    double vec[3];
+    Atom_type* m_atom;// Atom from the PCRep
+    
+public:
+    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+    T_Point_xyz_with_atom(double x, double y, double z, Atom* p) 
+    { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
+
+    double x() const { return vec[ 0 ]; }
+    double y() const { return vec[ 1 ]; }
+    double z() const { return vec[ 2 ]; }
+    double& x() { return vec[ 0 ]; }
+    double& y() { return vec[ 1 ]; }
+    double& z() { return vec[ 2 ]; }
+    bool operator==(const Point_xyz_with_atom& p) const{
+      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
+    }
+    bool  operator!=(const Point_xyz_with_atom& p) const { return ! (*this == p); }
+  }; //end of class
+
+  struct Construct_coord_iterator {
+    typedef  const double* result_type;
+    const double* operator()(const Point_xyz_with_atom& p) const
+    { return static_cast<const double*>(p.vec); }
+    const double* operator()(const Point_xyz_with_atom& p, int)  const
+    { return static_cast<const double*>(p.vec+3); }
+  };
+  
+// The class containing all pairs of contacts, covalent and non covalent
+// Set by the Atoms_contacts_finder; used by the Elastic_network_model
+class Pairwise_contacts_for_polypeptide_chain{
+public:
+  typedef std::set<unsigned> Contacts_set;
+  typedef std::map<unsigned, Contacts_set* > Contact_map_non_covalent;
+  typedef std::map<unsigned, Contacts_set* > Contact_map_covalent;
+
+private:
+
+  Contact_map m_contact_map_non_covalent;
+  Covalent_contact_map m_contact_map_covalent;
+
+public:
+  // De-allocate the individual sets
+  ~Pairwise_contacts_for_polypeptide_chain(){
+    Contact_map_covalent::iterator c_itb = m_contact_map_covalent.begin(), 
+      c_ite = m_contact_map_covalent.end();
+    for(; c_itb != c_ite; c_itb++)
+      delete itb->second;
+
+    Contact_map_non_covalent::iterator nc_itb = m_contact_map_covalent.begin(), 
+      nc_ite = m_contact_map_covalent.end();
+    for(; nc_itb != nc_ite; nc_itb++)
+      delete nc_itb->second;
+  }
+
+  inline void add_covalent_contact(unsigned i, unsigned j){
+
+  }
+
+  inline void add_non_covalent_contact(unsigned i, unsigned j){
+
+  }
+
+  const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
+  const Contact_map_non_covalent& get_contact_map_non_covalent() const {return m_contact_map_non_covalent;}
+  
+  // todo
+
+    // Using iterator to access
+    // key, value pairs present
+    // inside the map
+    for (auto it = contact_map.begin();
+         it != contact_map.end();
+         it++) {
+  
+        // Key is integer
+        std::cout << it->first << " => ";
+  
+        // Value is a set of int
+        std::set<int> st = it->second;
+  
+        // Ints will be printed
+        // in sorted order as set
+        // maintains the order
+        for (auto it = st.begin();
+             it != st.end(); it++) {
+            std::cout << (*it) << ' ';
+        }
+        std::cout << '\n';
+    }
+
+    for (auto it = covalent_contact_map.begin();
+         it != covalent_contact_map.end();
+         it++) {
+  
+        // Key is integer
+        std::cout << it->first << " => ";
+  
+        // Value is a set of int
+        std::set<int> st = it->second;
+  
+        // Ints will be printed
+        // in sorted order as set
+        // maintains the order
+        for (auto it = st.begin();
+             it != st.end(); it++) {
+            std::cout << (*it) << ' ';
+        }
+        std::cout << '\n';
+    }
+
+};
+
+#endif
