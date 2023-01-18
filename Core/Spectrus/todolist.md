@@ -1,5 +1,21 @@
 Parameters:
 
+
+# Frederic
+
+## contacts_finder: 
+* extract Point_with_xyz_atom : used on ENM
+* att to contact_map: use pointer + destructor
+* define types for contact_map and covalent_contact_map
+
+using P.get_number_of_residues() => replace 
+ std::list<Point_xyz_with_atom> C_alphas;
+
+std::vector<Point_xyz_with_atom> C_alphas;
+ 
+# Edoardo
+
+
 - number of atoms: Calpha ???
 easy to get from protein rep
 
