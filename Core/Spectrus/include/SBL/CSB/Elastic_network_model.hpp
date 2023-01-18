@@ -90,15 +90,16 @@ private:
   typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
   typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>                  Vector;
 
-
-  const  Polypeptide_chain_representation& m_P;
-  const std::map<int, std::set<int> >& m_contact_map;
+  // References to the objects used to avoid copying; const since we only read
+  const Polypeptide_chain_representation& m_P;
+  const Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
 
 public:
   // Constructor
-  T_Elastic_network_model(Polypeptide_chain_representation& P, const std::map<int, std::set<int> >& contact_map):
-    m_P(P), m_contact_map(contact_map)
+  T_Elastic_network_model(const Polypeptide_chain_representation& P, 
+			  const Pairwise_contacts_for_polypeptide_chain& contacts) :
+    m_P(P), m_contacts(contacts)
 
 {
     // collect all Calphas in chain P: repeating this linear time operation is not an issue
@@ -127,8 +128,11 @@ public:
 	calpha_j = C_alphas[ii];
 	atom_j = calpha_j.get_atom();
 
+	// squared distance from the Point_3 of the atoms
 	dij = CGAL::squared_distance( m_P.get_coordinates(*pi), m_P.get_coordinates(*pj) );
-	// fill matrix Hij
+	// we have the two Point-3 and the distance: we can fill matrix Hij
+	// nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
+	
     }
 
 
