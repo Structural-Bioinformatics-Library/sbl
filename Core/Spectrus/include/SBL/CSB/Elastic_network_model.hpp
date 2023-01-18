@@ -54,37 +54,6 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
 
 
-// Types
-  private:
-  // Define a custom Point type for the Kd_tree
-  struct Point_xyz_with_atom{
-    double vec[3];
-    Atom* m_atom;// Atom from the PCRep
-    
-    Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
-    Point_xyz_with_atom(double x, double y, double z, Atom* p) 
-    { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
-    double x() const { return vec[ 0 ]; }
-    double y() const { return vec[ 1 ]; }
-    double z() const { return vec[ 2 ]; }
-    double& x() { return vec[ 0 ]; }
-    double& y() { return vec[ 1 ]; }
-    double& z() { return vec[ 2 ]; }
-    bool operator==(const Point_xyz_with_atom& p) const{
-      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
-    }
-    bool  operator!=(const Point_xyz_with_atom& p) const { return ! (*this == p); }
-    Atom* get_atom() {return m_atom;}
-  }; //end of class
-
-  struct Construct_coord_iterator {
-    typedef  const double* result_type;
-    const double* operator()(const Point_xyz_with_atom& p) const
-    { return static_cast<const double*>(p.vec); }
-    const double* operator()(const Point_xyz_with_atom& p, int)  const
-    { return static_cast<const double*>(p.vec+3); }
-  };
-  
   // Data members
 private:
   typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
@@ -99,9 +68,16 @@ public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
 			  const Pairwise_contacts_for_polypeptide_chain& contacts) :
-    m_P(P), m_contacts(contacts)
+    m_P(P), m_contacts(contacts) {}
 
+  void fill_Hessian_from_contacts();
+};//end T_Elastic_network_model
+
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
+  // todo: possibly promote as a data member?
+
     // collect all Calphas in chain P: repeating this linear time operation is not an issue
     std::vector<Point_xyz_with_atom> C_alphas;
     C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
@@ -134,12 +110,7 @@ public:
 	// nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
 	
     }
-
-
-
   }
-
-};//end T_Elastic_network_model
 
 
 #endif

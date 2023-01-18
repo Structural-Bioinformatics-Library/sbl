@@ -37,6 +37,8 @@ public:
     { return static_cast<const double*>(p.vec); }
     const double* operator()(const Point_xyz_with_atom& p, int)  const
     { return static_cast<const double*>(p.vec+3); }
+
+    Atom* get_atom() {return m_atom;}
   };
   
 // The class containing all pairs of contacts, covalent and non covalent
