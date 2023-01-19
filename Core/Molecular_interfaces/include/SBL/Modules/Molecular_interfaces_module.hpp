@@ -1095,6 +1095,31 @@ namespace SBL
       return "";
     }
 
+/* 
+Reporting interfaces is done on the basis of pairs of labels defining the partners.
+The most classical case is that of two partners A and B, mediated by water molecules W. 
+
+Note that the labels for partners are provided by  Partner_labels_forest::Labels_iterator,
+while labels for mediators are provided by Mediator_labels_forest::Labels_iterator .
+
+For the sake of explanation, consider the three labels  A, B and W -- two partners and one mediator.
+
+One file is produced for sure: sbl-intervor-ABW-atomic__AB__interfaces.xml
+Two optional files are produced for pymol and vmd if requested with the option interface-viewer is used :
+ sbl-intervor-ABW-atomic__AB__interfaces.py sbl-intervor-ABW-atomic__AB__interfaces.vmd
+
+NB: the filenames are choosen carefully: AB refers to the 2 partners. the plural interfaceS
+refers to the fact that we have up to 3 interfaces, as we shall see now.
+
+The structure of these three files is alike, we only describe that of AB__interfaces.xml
+
+Recall that for two labels and a mediator, we have three interfaces (bicolor, mediated, tricolor),
+with tricolor interface  = bicolor Union mediated
+
+Therefore, the output file is created in three steps, as we iteratively dump the bicolor, then mediated, then tricolor interface.
+In the xml file, these sections correspond to the tagds 
+   AB_interface_output, AW-BW_interface_output, ABW_interface_output
+*/
     template <class ModuleTraits>
     void
     T_Molecular_interfaces_module<ModuleTraits>::
@@ -1105,6 +1130,7 @@ namespace SBL
       
       const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
 
+      // process a pair of labels. not these two nested loops contains a third one for the labels of mediators
       for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
 	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
 	  if(it != jt)
@@ -1151,6 +1177,7 @@ namespace SBL
 	      std::list<Tricolor_interface_oserialization> tios;
 	      bool is_existing = !this->get_bicolor_interface(partner_1, partner_2).is_empty();
 
+	      // loop for mediator labels. make sure there is at least one mediated (and thus tricolor) interface
 	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
 		{
 		  Mediator_label mediator = *kt;
@@ -1172,6 +1199,7 @@ namespace SBL
 		  std::ofstream xml_out(f_name.c_str());
 		  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
 	  
+		  // typical case if only  2 labels:  the AB__interfaces.xml file for interface AB
 		  if(!this->get_bicolor_interface(partner_1, partner_2).is_empty())
 		    {
 		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
@@ -1192,7 +1220,10 @@ namespace SBL
 			  this->report_molecular_interface(*pymol_viewer, this->get_bicolor_interface(partner_1, partner_2));
 
 			}
-		    }
+		    } // end bicolor interface
+
+		  // we now process the mediated and the tricolor interfaces. 
+
 
 		  typename std::list<Mediated_interface_oserialization>::const_iterator mios_it = mios.begin();
 		  typename std::list<Tricolor_interface_oserialization>::const_iterator tios_it = tios.begin();
