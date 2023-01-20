@@ -10,7 +10,7 @@ class T_Point_xyz_with_atom{
 public:
   typedef AtomType Atom_type;
   
-private:
+public:
     double vec[3];
     Atom_type* m_atom;// Atom from the PCRep
     
