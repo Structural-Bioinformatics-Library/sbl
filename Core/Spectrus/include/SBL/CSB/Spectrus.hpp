@@ -48,7 +48,8 @@ public:
   
   // For contact map construction
   typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Contacts_finder;
-
+  typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
+  
   typedef std::list<unsigned> Domain_type;
   
   // Types for contact map
@@ -79,12 +80,29 @@ public:
   // Public interface
   T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(10)  {}
   
-  void compute_contact_map();
+
   void compute_distance_fluctuation_matrix(); // which normal modes?
   void compute_laplacian_matrix();
   void compute_eigen_decomposition(); // why krylov-shur???
   void perform_vector_quantization(); // with k-medoid or k-means???
   void identify_domains();
+
+  // call the previous functions
+  void doit_all(){
+    Elastic_network_model::k_cov = 1000;
+    Elastic_network_model::k_non_cov = 1000;
+
+    // contains the sets with contacts
+    Contacts_finder contacts_finder(m_pcr);
+    
+    // pass the set of contacts to the ENM
+    Elastic_network_model enm(m_pcr, 
+			      contacts_finder.get_covalent_contacts_set(),
+			      contacts_finder.get_non_covalent_contacts_set());
+
+ const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
+  const Contact_map_non_covalent& get_contact_map_non_covalent()
+  }
 };
 
 template <class SpectrusTraitsClass>

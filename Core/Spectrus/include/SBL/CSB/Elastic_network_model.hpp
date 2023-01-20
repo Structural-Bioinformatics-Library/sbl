@@ -56,9 +56,13 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
 
-
+ 
   // Data members
 private:
+  Contacts_non_covalent_set& m_non_covalent_contacts;
+  Contacts_covalent_set&    m_covalent_contacts;  
+
+
   typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
   typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>                  Vector;
 
@@ -66,23 +70,40 @@ private:
   const Polypeptide_chain_representation& m_P;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
+ 
+  
   // Q: where do we put the spring constants?? How do we initialize them??
-  const double k_c = 1000.;
-  const double k_nc = 1.;
-
+  static double k_cov = 1000.;
+  static double k_non_cov = 1.;
 
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
-			  const Pairwise_contacts_for_polypeptide_chain& PC) :
-    m_P(P), m_PC(PC) {}
+                          Contacts_non_covalent_set contact_map_non_covalent,
+                          Contacts_covalent_set contact_map_covalent):
+    m_P(P), m_contact_map_non_covalent(contact_map_non_covalent),
+    m_contact_map_covalent(contact_map_covalent) {}
 
   void fill_Hessian_from_contacts();
 };//end T_Elastic_network_model
 
+
+template <class PCRep> double T_Elastic_network_model<PCRep>::k_cov = 1000.;
+template <class PCRep> double T_Elastic_network_model<PCRep>::k_non_cov = 1000.;
+
+
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
+  std::pair<unsigned, unsigned> ij_contact;
+  Contacts_covalent_set::iterator 
+    itb =  m_contact_map_non_covalent.begin(), ite = m_contact_map_non_covalent.end();
+
+  // decode the pair (i, j) for each pair of contacts
+  for(;itb != ite; itb++)
+    ij_contact = NtoNN_decoder()(*itb);
+
+
   // todo: possibly promote as a data member?
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
@@ -102,7 +123,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   Matrix& H = new Matrix;
 
   // collect all pairs and fill the matrices Hij and Hii
-  std::map<int, std::set<int> >::const_iterator itb contacts_cov->begin(), ite = contacts_cov->end();
+  std::map<int, std::set<int> >::const_iterator itb = contacts_cov->begin(), ite = contacts_cov->end();
   for( ; itb != ite; itb++){
     unsigned ii = itb->first;
     T_Point_xyz_with_atom calpha_i = C_alphas[ii];
@@ -128,8 +149,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
       for (unsigned i=0; i<3; i++) {
         for (unsigned j=i; j<=3; j++) {
-          H(ii+i,jj+j) = k_c*diff[i]*diff[j]/dij2;
-          H(jj+j,ii+i) = k_c*diff[i]*diff[j]/dij2;
+          H(ii+i,jj+j) = k_cov*diff[i]*diff[j]/dij2;
+          H(jj+j,ii+i) = k_cov*diff[i]*diff[j]/dij2;
         }
       }
     }
@@ -161,8 +182,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
       for (unsigned i=0; i<3; i++) {
         for (unsigned j=i; j<=3; j++) {
-          H(ii+i,jj+j) = k_nc*diff[i]*diff[j]/dij2;
-          H(jj+j,ii+i) = k_nc*diff[i]*diff[j]/dij2;
+          H(ii+i,jj+j) = k_non_cov*diff[i]*diff[j]/dij2;
+          H(jj+j,ii+i) = k_non_cov*diff[i]*diff[j]/dij2;
         }
       }
     }

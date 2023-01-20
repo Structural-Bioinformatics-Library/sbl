@@ -49,11 +49,16 @@ public:
   typedef std::set<unsigned> Contacts_set;
   typedef std::map<unsigned, Contacts_set* > Contact_map_non_covalent;
   typedef std::map<unsigned, Contacts_set* > Contact_map_covalent;
+  
+  typedef std::set<unsigned> Contacts_non_covalent_set;
+  typedef std::set<unsigned> Contacts_covalent_set;
 
 private:
+// todo: to make the maps symmetric: use the classical bijection N x N -> N
+ https://math.stackexchange.com/questions/2781594/bijective-function-from-n-to-n-x-n
 
-  Contact_map_non_covalent m_contact_map_non_covalent;
-  Contact_map_covalent m_contact_map_covalent;
+  Contacts_non_covalent_set m_non_covalent_contacts;
+  Contacts_covalent_set    m_covalent_contacts;
 
 public:
   // Constructor
@@ -93,6 +98,11 @@ public:
 
   const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
   const Contact_map_non_covalent& get_contact_map_non_covalent() const {return m_contact_map_non_covalent;}
+  
+  // direct dump into a stream
+  void covalent_contacts_dumper(std::ostream& os) const;
+  // is it worth serializing all contacts ... xml file
+  //void serialize(bla bla) { make_nvp("pairwise_contacts", m_contact_map_covalent);}
 };
 /*
   // todo
@@ -100,6 +110,7 @@ public:
     // Using iterator to access
     // key, value pairs present
     // inside the map
+    
     for (auto it = contact_map.begin();
          it != contact_map.end();
          it++) {

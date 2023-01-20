@@ -53,6 +53,22 @@ const int D = 3;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 
+
+class NNtoN_encoder{
+  public:
+  unsigned operator()(unsigned i, unsigned j)
+  {unsigned ii = std::min(i, j), jj = std::max(i, j);
+    return (ii+jj)*(ii+jj+1)/2+jj;}
+};
+// return the pair encoded by ij
+// suggestion: make the decoder canonical ie in the pair (smaller, larger)
+class NtoNN_decoder{
+  public:
+  unsigned operator()(unsigned ij) { return std::make_pair(0, 1); }
+};
+
+
+
 template <class PCRep>
 class T_Atoms_contacts_finder{
   public:
@@ -66,6 +82,9 @@ class T_Atoms_contacts_finder{
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
   
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
+
+  typedef std::pair<unsigned, unsigned> Pairwise_contact
+
 
   // Data members
 private:
@@ -89,16 +108,22 @@ public:
     m_cm_dist_threshold(cm_dist_threshold)
 {
 
-  collect_covalent_contacts(P, m_PC);
-  collect_non_covalent_contacts(P, m_PC);
+  collect_covalent_contacts(P);
+  collect_non_covalent_contacts(P);
 }
 
-void collect_covalent_contacts(Polypeptide_chain_representation& P, Pairwise_contacts_for_polypeptide_chain& PC);
-void collect_non_covalent_contacts(Polypeptide_chain_representation& P, Pairwise_contacts_for_polypeptide_chain& PC);
+// Functions finding the contacts, eash stored as an integer
+void collect_covalent_contacts(Polypeptide_chain_representation& P);
+void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
+
+//Functions returning the deconded contacs -- one contact ie one std::pair
+void get_decoded_non_cov_contacts();
 };//end T_Atoms_contacts_finder
 
+
 template <class PCRep>
-void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Polypeptide_chain_representation& P, Pairwise_contacts_for_polypeptide_chain& PC)
+void T_Atoms_contacts_finder<PCRep>::
+collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 {
 /*
     // collect all Calphas in chain P and store them in a vector
@@ -129,9 +154,9 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Polypeptide_c
     Heavy_atoms.push_back(p);
   }
     
-  // The tree used for searching
+  // The tree used for searching neighbors
   Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
-
+  
   for(typename std::list<Point_xyz_with_atom>::iterator it = Heavy_atoms.begin(); it != Heavy_atoms.end(); it++){
     Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;
@@ -142,7 +167,7 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Polypeptide_c
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       int jrn = jt->get_atom()->residue_sequence_number();
       if ((irn - jrn)*(irn - jrn) > 1){
-        PC.add_non_covalent_contact(irn, jrn);
+        m_PC.add_non_covalent_contact(irn, jrn);
       }
     }
   }
@@ -159,12 +184,13 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Polypeptide_c
 }
 
 template <class PCRep>
-void  T_Atoms_contacts_finder<PCRep>::collect_covalent_contacts(Polypeptide_chain_representation& P, Pairwise_contacts_for_polypeptide_chain& PC){
+void  T_Atoms_contacts_finder<PCRep>::
+collect_covalent_contacts(Polypeptide_chain_representation& P){
     for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
       int rn1 = (*it).get_first_atom().residue_sequence_number();
       int rn2 = (*it).get_second_atom().residue_sequence_number();
-      PC.add_covalent_contact(rn1, rn2);
-      PC.add_covalent_contact(rn2, rn1);
+      m_PC.add_covalent_contact(rn1, rn2);
+      m_PC.add_covalent_contact(rn2, rn1);
     }
 }
 
