@@ -64,7 +64,7 @@ public:
     Contact_map_covalent::iterator c_itb = m_contact_map_covalent.begin(), 
       c_ite = m_contact_map_covalent.end();
     for(; c_itb != c_ite; c_itb++)
-      delete itb->second;
+      delete c_itb->second;
 
     Contact_map_non_covalent::iterator nc_itb = m_contact_map_covalent.begin(), 
       nc_ite = m_contact_map_covalent.end();
@@ -77,23 +77,23 @@ public:
     // Q: should this be symmetrical in i,j??
     // If key i is not in map yet, allocate space for set
     if (m_contact_map_covalent.count(i) == 0) {
-      m_contact_map_covalent[i]->second = new Contacts_set;
+      m_contact_map_covalent[i] = new Contacts_set;
     }
     // In any case, insert element j in set of element i
-    m_contact_map_covalent[i].insert(j);
+    m_contact_map_covalent[i]->insert(j);
   }
 
   inline void add_non_covalent_contact(unsigned i, unsigned j){
     // Q: should this be symmetrical in i,j??
     if (m_contact_map_non_covalent.count(i) == 0) {
-      m_contact_map_non_covalent[i]->second = new Contacts_set;
+      m_contact_map_non_covalent[i] = new Contacts_set;
     }
-    m_contact_map_non_covalent[i].insert(j);
+    m_contact_map_non_covalent[i]->insert(j);
   }
 
   const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
   const Contact_map_non_covalent& get_contact_map_non_covalent() const {return m_contact_map_non_covalent;}
-  
+};
 /*
   // todo
 

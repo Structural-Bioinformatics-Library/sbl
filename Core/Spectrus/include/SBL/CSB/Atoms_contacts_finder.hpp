@@ -70,7 +70,7 @@ class T_Atoms_contacts_finder{
   // Data members
 private:
   double m_cm_dist_threshold;
-  Pairwise_contacts_for_polypeptide_chain contacts;
+  Pairwise_contacts_for_polypeptide_chain m_PC;
 
   // Types
   private:
@@ -78,7 +78,7 @@ private:
   // Here: we define the types needed to perform the range search
   // Adaped form CGAL 3.4 Example for a Range Query
   typedef CGAL::Dimension_tag<3> D;
-  typedef CGAL::Search_traits<double, Point_xyz_with_atom, const double*, Construct_coord_iterator, D> Search_traits;
+  typedef CGAL::Search_traits<double, Point_xyz_with_atom, const double*, Construct_coord_iterator<Atom>, D> Search_traits;
   typedef CGAL::Kd_tree<Search_traits> Tree;
   typedef CGAL::Fuzzy_sphere<Search_traits> Fuzzy_sphere;
 
@@ -89,8 +89,8 @@ public:
     m_cm_dist_threshold(cm_dist_threshold)
 {
 
-  collect_covalent_contacts();
-  collect_non_covalent_contacts();
+  collect_covalent_contacts(Pairwise_contacts_for_polypeptide_chain& m_PC);
+  collect_non_covalent_contacts(Pairwise_contacts_for_polypeptide_chain& m_PC);
 }
 
 void collect_covalent_contacts();
