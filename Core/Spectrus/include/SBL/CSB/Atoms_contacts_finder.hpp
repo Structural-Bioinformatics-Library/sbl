@@ -36,6 +36,7 @@
 #include <CGAL/Search_traits.h>
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
+#include <Atom_with_coords.hpp> // Q: is it ok o put this here??
 
 const int D = 3;
 
@@ -90,6 +91,7 @@ public:
   T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) : 
     m_cm_dist_threshold(cm_dist_threshold)
 {
+
   collect_covalent_contacts();
   collect_non_covalent_contacts();
 }
@@ -99,8 +101,9 @@ void  collect_non_covalent_contacts();
 };//end T_Atoms_contacts_finder
 
 template <class PCRep>
-void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts()
+void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Pairwise_contacts_for_polypeptide_chain& PC)
 {
+/*
     // collect all Calphas in chain P and store them in a vector
     std::vector<Point_xyz_with_atom> C_alphas;
     C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
@@ -120,14 +123,7 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts()
     std::cout << "Collected " << Heavy_atoms.size() << " heavy atoms\n";
     
     // The tree used for searching
-    Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
-
-    // And an example query
-    // Todo: repeat for each Calpha carbon
-
-    // todo: the first time the contact map of atom-i is used
-/*
-  calpha_i_contact_set = new Contacts_set;
+    //Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
 */
     for(typename std::list<Point_xyz_with_atom>::iterator it = Heavy_atoms.begin(); it != Heavy_atoms.end(); it++){
       Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
@@ -135,16 +131,15 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts()
       tree.search(std::back_inserter(neighbors), fs);
       int irn = it->m_atom->residue_sequence_number();
       std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
-      // put a set here and it's done
+      //contact_map[irn]->second = new Contacts_set;
       for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
         int jrn = jt->m_atom->residue_sequence_number();
         if ((irn - jrn)*(irn - jrn) > 1){
-          contact_map[irn].insert(jrn);
+          PC->add_non_covalent_contact(irn, jrn);
         }
       }
-      //std::cout << "Num residue neighbors found for residue " << irn << " : " << contact_map[irn].size() << "\n";
-      //contact_map[it->m_atom->residue_sequence_number()].insert(neighbors.size());
     }
+
 /* Testing the search procedure
     Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
     Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
@@ -156,17 +151,15 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts()
 */
 }
 
-
 template <class PCRep>
-void  T_Atoms_contacts_finder<PCRep>::collect_covalent_contacts(){
+void  T_Atoms_contacts_finder<PCRep>::collect_covalent_contacts(Pairwise_contacts_for_polypeptide_chain& PC){
     for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
       int rn1 = (*it).get_first_atom().residue_sequence_number();
       int rn2 = (*it).get_second_atom().residue_sequence_number();
-      covalent_contact_map[rn1].insert(rn2);
-      covalent_contact_map[rn2].insert(rn1);
+      PC->add_covalent_contact(irn, jrn);
+      PC->add_covalent_contact(jrn, irn);
     }
 }
 
 
 #endif
-

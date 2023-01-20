@@ -40,6 +40,9 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/SVD> // SVD for least squares problem
 
+// Q: FT is not defined: how to include it?? Why is this not working??
+#include<SBL/Models/Conformation_traits_vector.hpp>
+#include <Atoms_contacts_finder.hpp>
 
 template <class PCRep>
 class T_Elastic_network_model{
@@ -63,12 +66,16 @@ private:
   const Polypeptide_chain_representation& m_P;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
+  // Q: where do we put the spring constants?? How do we initialize them??
+  const double k_c = 1000.;
+  const double k_nc = 1.;
+
 
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
-			  const Pairwise_contacts_for_polypeptide_chain& contacts) :
-    m_P(P), m_contacts(contacts) {}
+			  const Pairwise_contacts_for_polypeptide_chain& PC) :
+    m_P(P), m_PC(PC) {}
 
   void fill_Hessian_from_contacts();
 };//end T_Elastic_network_model
@@ -77,41 +84,89 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
   // todo: possibly promote as a data member?
-
-    // collect all Calphas in chain P: repeating this linear time operation is not an issue
-    std::vector<Point_xyz_with_atom> C_alphas;
-    C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
+  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::vector<Point_xyz_with_atom> C_alphas;
+  C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
     
-    for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
-      // Coordinates and pointer to the atom
-      // Atom at = *it;
-      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
-      C_alphas.push_back(p);
-    }
-    assert( C_alphas.capacity() == C_alphas.size() );
+   for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    // Atom at = *it;
+    Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
+    C_alphas.push_back(p);
+  }
+  assert( C_alphas.capacity() == C_alphas.size() );
 
-    // collect all pairs and fill the matrices Hij and Hii
-    std::map<int, std::set<int> >::const_iterator itb m_contact_map.begin(), ite = m_contact_map.end();
-    for( ; itb != ite; itb++){
-      unsigned ii = itb->first;
-      calpha_i = C_alphas[ii];
-      atom_i = calpha_i.get_atom();
+
+  Contact_map_covalent& contacts_cov = PC->get_contact_map_covalent();
+  Contact_map_non_covalent& contacts_non_cov = PC->get_contact_map_non_covalent();
+  Matrix& H = new Matrix;
+
+  // collect all pairs and fill the matrices Hij and Hii
+  std::map<int, std::set<int> >::const_iterator itb contacts_cov->begin(), ite = contacts_cov->end();
+  for( ; itb != ite; itb++){
+    unsigned ii = itb->first;
+    T_Point_xyz_with_atom calpha_i = C_alphas[ii];
+    Atom& atom_i = calpha_i.get_atom();
       
-      std::set<int> contacts = itb->second;
-      std::sekt<int>::iterator s_itb = contacts.begin(), s_ite = contacts.end();
-      for( ; s_itb != s_ite; s_itb++){
-	unsigned jj = *s_itb;
-	calpha_j = C_alphas[ii];
-	atom_j = calpha_j.get_atom();
+    std::set<int> cc_i = itb->second;
+    std::sekt<int>::iterator s_itb = cc_i->begin(), s_ite = cc_i->end();
+    for( ; s_itb != s_ite; s_itb++){
+	    unsigned jj = *s_itb;
+	    T_Point_xyz_with_atom calpha_j = C_alphas[ii];
+	    Atom& atom_j = calpha_j.get_atom();
 
-	// squared distance from the Point_3 of the atoms
-	dij = CGAL::squared_distance( m_P.get_coordinates(*pi), m_P.get_coordinates(*pj) );
-	// we have the two Point-3 and the distance: we can fill matrix Hij
-	// nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
-	
+    	// squared distance from the Point_3 of the atoms
+	    FT dij2 = CGAL::squared_distance( m_P.get_coordinates(*atom_i), m_P.get_coordinates(*atom_j) );
+	    // we have the two Point-3 and the distance: we can fill matrix Hij
+	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
+
+      Vector& diff = new Vector;
+      diff.reserve(3);
+      diff.push_back(atom_i.x - atom_j.x);
+      diff.push_back(atom_i.y - atom_j.y);
+      diff.push_back(atom_i.z - atom_j.z);
+
+      for (unsigned i=0; i<3; i++) {
+        for (unsigned j=i; j<=3; j++) {
+          H(ii+i,jj+j) = k_c*diff[i]*diff[j]/dij2;
+          H(jj+j,ii+i) = k_c*diff[i]*diff[j]/dij2;
+        }
+      }
     }
   }
 
+  std::map<int, std::set<int> >::const_iterator itb contacts_non_cov->begin(), ite = contacts_non_cov->end();
+  for( ; itb != ite; itb++){
+    unsigned ii = itb->first;
+    T_Point_xyz_with_atom calpha_i = C_alphas[ii];
+    Atom& atom_i = calpha_i.get_atom();
+      
+    std::set<int> cc_i = itb->second;
+    std::sekt<int>::iterator s_itb = cc_i->begin(), s_ite = cc_i->end();
+    for( ; s_itb != s_ite; s_itb++){
+	    unsigned jj = *s_itb;
+	    T_Point_xyz_with_atom calpha_j = C_alphas[ii];
+	    Atom& atom_j = calpha_j.get_atom();
+
+    	// squared distance from the Point_3 of the atoms
+	    FT dij2 = CGAL::squared_distance( m_P.get_coordinates(*atom_i), m_P.get_coordinates(*atom_j) );
+	    // we have the two Point-3 and the distance: we can fill matrix Hij
+	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
+
+      Vector& diff = new Vector;
+      diff.reserve(3);
+      diff.push_back(atom_i.x - atom_j.x);
+      diff.push_back(atom_i.y - atom_j.y);
+      diff.push_back(atom_i.z - atom_j.z);
+
+      for (unsigned i=0; i<3; i++) {
+        for (unsigned j=i; j<=3; j++) {
+          H(ii+i,jj+j) = k_nc*diff[i]*diff[j]/dij2;
+          H(jj+j,ii+i) = k_nc*diff[i]*diff[j]/dij2;
+        }
+      }
+    }
+  }
 
 #endif
 

@@ -25,17 +25,17 @@ public:
     double& x() { return vec[ 0 ]; }
     double& y() { return vec[ 1 ]; }
     double& z() { return vec[ 2 ]; }
-    bool operator==(const Point_xyz_with_atom& p) const{
+    bool operator==(const T_Point_xyz_with_atom& p) const{
       return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
     }
-    bool  operator!=(const Point_xyz_with_atom& p) const { return ! (*this == p); }
+    bool  operator!=(const T_Point_xyz_with_atom& p) const { return ! (*this == p); }
   }; //end of class
 
   struct Construct_coord_iterator {
     typedef  const double* result_type;
-    const double* operator()(const Point_xyz_with_atom& p) const
+    const double* operator()(const T_Point_xyz_with_atom& p) const
     { return static_cast<const double*>(p.vec); }
-    const double* operator()(const Point_xyz_with_atom& p, int)  const
+    const double* operator()(const T_Point_xyz_with_atom& p, int)  const
     { return static_cast<const double*>(p.vec+3); }
 
     Atom* get_atom() {return m_atom;}
@@ -51,11 +51,14 @@ public:
 
 private:
 
-  Contact_map m_contact_map_non_covalent;
-  Covalent_contact_map m_contact_map_covalent;
+  Contact_map_non_covalent m_contact_map_non_covalent;
+  Contact_map_covalent m_contact_map_covalent;
 
 public:
-  // De-allocate the individual sets
+  // Constructor
+  Pairwise_contacts_for_polypeptide_chain(){}
+
+  // Destructor: de-allocate the individual sets
   ~Pairwise_contacts_for_polypeptide_chain(){
     Contact_map_covalent::iterator c_itb = m_contact_map_covalent.begin(), 
       c_ite = m_contact_map_covalent.end();
@@ -68,12 +71,23 @@ public:
       delete nc_itb->second;
   }
 
+  // 
   inline void add_covalent_contact(unsigned i, unsigned j){
-
+    // Q: should this be symmetrical in i,j??
+    // If key i is not in map yet, allocate space for set
+    if (m_contact_map_covalent.count(i) == 0) {
+      m_contact_map_covalent[i]->second = new Contacts_set;
+    }
+    // In any case, insert element j in set of element i
+    m_contact_map_covalent[i].insert(j);
   }
 
   inline void add_non_covalent_contact(unsigned i, unsigned j){
-
+    // Q: should this be symmetrical in i,j??
+    if (m_contact_map_non_covalent.count(i) == 0) {
+      m_contact_map_non_covalent[i]->second = new Contacts_set;
+    }
+    m_contact_map_non_covalent[i].insert(j);
   }
 
   const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
