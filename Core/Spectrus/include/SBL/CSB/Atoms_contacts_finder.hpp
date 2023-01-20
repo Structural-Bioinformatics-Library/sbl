@@ -89,8 +89,8 @@ public:
     m_cm_dist_threshold(cm_dist_threshold)
 {
 
-  collect_covalent_contacts(&P, &m_PC);
-  collect_non_covalent_contacts(&P, &m_PC);
+  collect_covalent_contacts(P, m_PC);
+  collect_non_covalent_contacts(P, m_PC);
 }
 
 void collect_covalent_contacts(Polypeptide_chain_representation& P, Pairwise_contacts_for_polypeptide_chain& PC);
@@ -136,11 +136,11 @@ void T_Atoms_contacts_finder<PCRep>::collect_non_covalent_contacts(Polypeptide_c
     Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;
     tree.search(std::back_inserter(neighbors), fs);
-    int irn = it->m_atom->residue_sequence_number();
+    int irn = it->get_atom()->residue_sequence_number();
     std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
     //contact_map[irn]->second = new Contacts_set;
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
-      int jrn = jt->m_atom->residue_sequence_number();
+      int jrn = jt->get_atom()->residue_sequence_number();
       if ((irn - jrn)*(irn - jrn) > 1){
         PC.add_non_covalent_contact(irn, jrn);
       }
