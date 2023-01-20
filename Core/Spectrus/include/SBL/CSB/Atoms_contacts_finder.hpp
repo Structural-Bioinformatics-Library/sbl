@@ -36,11 +36,10 @@
 #include <CGAL/Search_traits.h>
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
-#include <Atom_with_coords.hpp> // Q: is it ok o put this here??
+
+#include <SBL/CSB/Atom_with_coords.hpp> // Q: is it ok o put this here??
 
 const int D = 3;
-
-
 
 // This class performs a range search on the atoms of a polypeptide
 // chain, so as to report all neighbors of selected query points.  It
@@ -54,8 +53,6 @@ const int D = 3;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 
-struc Contact{
-
 template <class PCRep>
 class T_Atoms_contacts_finder{
   public:
@@ -68,7 +65,7 @@ class T_Atoms_contacts_finder{
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
   
-  typedef typename T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
+  typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
   // Data members
 private:

@@ -42,7 +42,7 @@
 
 // Q: FT is not defined: how to include it?? Why is this not working??
 #include<SBL/Models/Conformation_traits_vector.hpp>
-#include <Atoms_contacts_finder.hpp>
+#include <SBL/CSB/Atoms_contacts_finder.hpp>
 
 template <class PCRep>
 class T_Elastic_network_model{

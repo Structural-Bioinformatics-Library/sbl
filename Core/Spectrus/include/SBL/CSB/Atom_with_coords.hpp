@@ -16,7 +16,7 @@ private:
     
 public:
     T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
-    T_Point_xyz_with_atom(double x, double y, double z, Atom* p) 
+    T_Point_xyz_with_atom(double x, double y, double z, Atom_type* p) 
     { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
 
     double x() const { return vec[ 0 ]; }
@@ -25,20 +25,21 @@ public:
     double& x() { return vec[ 0 ]; }
     double& y() { return vec[ 1 ]; }
     double& z() { return vec[ 2 ]; }
-    bool operator==(const T_Point_xyz_with_atom& p) const{
+    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
       return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
     }
-    bool  operator!=(const T_Point_xyz_with_atom& p) const { return ! (*this == p); }
+    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
+
+    Atom_type* get_atom() {return m_atom;}
   }; //end of class
 
+  template <class AtomType>
   struct Construct_coord_iterator {
     typedef  const double* result_type;
-    const double* operator()(const T_Point_xyz_with_atom& p) const
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p) const
     { return static_cast<const double*>(p.vec); }
-    const double* operator()(const T_Point_xyz_with_atom& p, int)  const
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p, int)  const
     { return static_cast<const double*>(p.vec+3); }
-
-    Atom* get_atom() {return m_atom;}
   };
   
 // The class containing all pairs of contacts, covalent and non covalent
@@ -93,6 +94,7 @@ public:
   const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
   const Contact_map_non_covalent& get_contact_map_non_covalent() const {return m_contact_map_non_covalent;}
   
+/*
   // todo
 
     // Using iterator to access
@@ -137,7 +139,7 @@ public:
         }
         std::cout << '\n';
     }
-
 };
+*/
 
 #endif
