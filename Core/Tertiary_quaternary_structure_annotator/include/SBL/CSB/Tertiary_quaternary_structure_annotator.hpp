@@ -765,7 +765,7 @@ namespace SBL
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
     to_inscode(const std::pair<int, char>& resid_inscode)const
     {
-      resid_inscode.second;
+      return resid_inscode.second;
     }
     
     template <class ParticleTraits, class MolecularSystemLabelTraits>
