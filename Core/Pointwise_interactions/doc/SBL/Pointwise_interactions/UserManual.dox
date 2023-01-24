@@ -43,8 +43,8 @@ describe them, recall that atoms of interest for acidic residues are:
 
 Likewise, for basic residues:
 
-\li A (ARG): NH1 and NH2
-\li L (LYS): NZ
+\li R (ARG): NH1 and NH2
+\li K (LYS): NZ
 \li H (HIS): ND1 and NE2
 
 Method 1, from \cite barlow1983ion : based on inter atomic

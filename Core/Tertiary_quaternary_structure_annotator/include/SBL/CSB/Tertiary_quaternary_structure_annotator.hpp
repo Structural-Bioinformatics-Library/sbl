@@ -133,7 +133,6 @@ namespace SBL
     public:
 
       typedef SBL::CSB::T_Salt_bridges_finder<ParticleTraits>                                       Salt_bridges_finder;
-
       typedef SBL::CSB::T_Disulfide_bonds_finder<ParticleTraits>                                    Disulfide_bonds_finder;
 
       enum Bond_type
@@ -234,8 +233,15 @@ namespace SBL
       };
 
       //! Attach the identifier of partners to the corresponding vertices in the interfaces graph.
+      /*
       typedef boost::property
       <boost::vertex_index_t, int, boost::property<boost::vertex_name_t, Vertex_rep, boost::property<boost::vertex_index1_t, int, boost::property<boost::vertex_index2_t, int> > > > Vertex_properties;
+      */
+      typedef boost::property<boost::vertex_index_t, int, // num_vertices -1; see below: boost::add_vertex(G)
+			 boost::property<boost::vertex_name_t, Vertex_rep,  // chainid
+					 boost::property<boost::vertex_index1_t, int, // num residues in the chain
+					 boost::property<boost::vertex_index2_t, int> > > > Vertex_properties; // num of missing residues in that chain
+
 
       //! Attach two weights (the number of contacts and the number of connected components) to the edges of the interfaces graph.
       typedef boost::property
@@ -395,7 +401,8 @@ namespace SBL
       template <class Vertex>
       inline void operator()(std::ostream& out, const Vertex& v)const 
       {
-	out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " << boost::get(boost::vertex_index1, *this->m_graph, v) - boost::get(boost::vertex_index2, *this->m_graph, v) << " / " << (boost::get(boost::vertex_index1, *this->m_graph, v)) << "\"]";
+	out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " 
+	    << boost::get(boost::vertex_index1, *this->m_graph, v) - boost::get(boost::vertex_index2, *this->m_graph, v) << " / " << (boost::get(boost::vertex_index1, *this->m_graph, v)) << "\"]";
       }
 
       //! @}
@@ -510,6 +517,7 @@ namespace SBL
       std::map<std::string, Interfaces_graph_vertex> id_to_vertex;
       for(typename Resid_to_id_by_chain_map::const_iterator it = resid_to_id.begin(); it != resid_to_id.end(); it++)
 	{
+	  unsigned num1 = std::distance(resid_to_id.begin(), resid_to_id.end()); //xfc1
 	  bool is_first = true;
 	  Interfaces_graph_vertex last_v;
 	  for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)

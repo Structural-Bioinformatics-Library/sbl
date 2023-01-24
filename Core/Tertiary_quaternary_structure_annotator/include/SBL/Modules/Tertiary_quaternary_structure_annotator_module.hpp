@@ -412,7 +412,6 @@ namespace SBL
     {
       //Draw the SS bonds
       std::list<std::pair<typename CGAL::Cartesian<double>::Point_3, typename CGAL::Cartesian<double>::Point_3> > ss_bonds;
-
       for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
       	if(boost::get(boost::edge_weight, this->m_graph, *it) == TQS_annotator::SS_BOND)
       	  {
@@ -446,15 +445,15 @@ namespace SBL
       viewer << std::make_pair("S-S", std::make_pair(ss_bonds.begin(), ss_bonds.end()));
       viewer.finalize_molecule();
   
+      // Draw the salt bridges
       std::list<std::pair<typename CGAL::Cartesian<double>::Point_3, typename CGAL::Cartesian<double>::Point_3> > salt_bridges;
-      
       for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
       	if(boost::get(boost::edge_weight, this->m_graph, *it) == TQS_annotator::SALT_BRIDGE)
       	  {
       	    typename TQS_annotator::Bond_rep_set& br = boost::get(boost::edge_name, this->m_graph, *it);
       	    for(typename std::list<typename TQS_annotator::Bond_rep>::const_iterator jt = br.bonds.begin(); jt != br.bonds.end(); jt++)
       	      {
-      		//Find the sulfures for each residue.
+      		//Find the atoms involved on the DE and RKH residues
 		const typename Molecular_model::Chain::Atom* p1 = NULL;
       		const typename Molecular_model::Chain::Atom* p2 = NULL;
       		for(InputIterator kt = begin; kt != end; kt++)
@@ -468,9 +467,9 @@ namespace SBL
       		    if(kt->chain_identifier() == jt->chain_id_2 &&
       		       kt->residue_sequence_number() == jt->res_id_2 &&  
       		       kt->insertion_code() == jt->ins_code_2 && 
-      		       (kt->atom_name().compare("NH1") == 0 ||
+      		       (kt->atom_name().compare("NH1") == 0 || kt->atom_name().compare("NH2") == 0 ||
       			kt->atom_name().compare("NZ") == 0 ||
-      			kt->atom_name().compare("ND1") == 0))
+      			kt->atom_name().compare("ND1") == 0) || kt->atom_name().compare("NE2"))
       		      p2 = &*kt;
       		    if(p1 != NULL && p2 != NULL)
       		      break;
