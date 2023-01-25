@@ -258,7 +258,6 @@ namespace SBL
     private:
 
       class Vertex_label_writer;
-
       class Edge_label_writer;
 
 
@@ -503,6 +502,7 @@ namespace SBL
       //identifier has more than 2 connexions, it has to be split into
       //pieces in between different specified subdomains.
       Resid_to_id_by_chain_map resid_to_id;
+      // xfc: check this is sorted_particles !!!
       for(Resid_to_identifier_by_chain_map_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
 	{
 	  Resid_to_id_map map;
@@ -515,14 +515,16 @@ namespace SBL
       //vertices. Then, make the linear covalent bonds between successive
       //subdomains.
       std::map<std::string, Interfaces_graph_vertex> id_to_vertex;
+      // xfc: chain case: process chains sequentially; domains case: 
       for(typename Resid_to_id_by_chain_map::const_iterator it = resid_to_id.begin(); it != resid_to_id.end(); it++)
 	{
-	  unsigned num1 = std::distance(resid_to_id.begin(), resid_to_id.end()); //xfc1
 	  bool is_first = true;
 	  Interfaces_graph_vertex last_v;
+	  // jt: iter over residues of the chain/id
 	  for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)
-	    if(jt->second.compare("") != 0)
-	      {
+	    if(jt->second.compare("") != 0) // exple: jt:  {first = {first = 1, second = 32 ' '}, second = "A"}
+
+	      { // jt->second ie chain not registered yet: init step, see below
 		if(id_to_vertex.find(jt->second) != id_to_vertex.end())
 		  {
 		    Interfaces_graph_vertex v = id_to_vertex[jt->second];
@@ -541,7 +543,7 @@ namespace SBL
 			    boost::get(boost::vertex_name, G, v).type = SUBDOMAIN_TYPE;
 			}
 		  }
-		else
+		else // init step: create node v and initialize it
 		  {
 		    Interfaces_graph_vertex v =  boost::add_vertex(G);
 		    boost::put(boost::vertex_index, G, v, boost::num_vertices(G)-1);
