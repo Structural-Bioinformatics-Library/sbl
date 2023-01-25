@@ -491,6 +491,7 @@ namespace SBL
     {
       SBL::Modules::Module_base::check_filesystem_directory_exists(prefix);
       
+      // Dumping the dot file for graphviz
       std::ofstream out((prefix + "_biochemical_interfaces_graph.dot").c_str());
       TQS_annotator::print(this->m_graph, out);
       out.close();
