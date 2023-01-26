@@ -1,0 +1,9 @@
+from .NGLStructure import NGLStructure
+from .NGLStructureCylinderBuffer import NGLStructureCylinderBuffer
+from .NGLStructureProtein import NGLStructureProtein
+from .NGLStructureMesh import NGLStructureMesh
+
+from .NGLStructureRepresentation import NGLStructureRepresentation
+from .NGLStructureRepresentationCylinderBuffer import NGLStructureRepresentationCylinderBuffer
+from .NGLStructureRepresentationProtein import NGLStructureRepresentationProtein
+from .NGLStructureRepresentationMesh import NGLStructureRepresentationMesh
