@@ -63,8 +63,7 @@
 #include <boost/regex.hpp>
 #endif
 
-#ifdef RAPIDXML_EXT_
-
+#ifdef RAPIDXML_EXT_H
 #ifndef _RAPIDXML_H_
 #define _RAPIDXML_H_
 #include <rapidxml.h>
