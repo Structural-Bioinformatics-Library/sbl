@@ -1210,6 +1210,7 @@ In the xml file, these sections correspond to the tagds
 			  vmd_out = new std::ofstream(f_name_vmd.c_str());
 			  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
 			  vmd_viewer->set_cloning(true);
+                          vmd_viewer->set_graphics_color("green");
 			  this->report_molecular_interface(*vmd_viewer, this->get_bicolor_interface(partner_1, partner_2));
 			}
 		      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
@@ -1217,6 +1218,7 @@ In the xml file, these sections correspond to the tagds
 			  pymol_out = new std::ofstream(f_name_pymol.c_str());
 			  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
 			  pymol_viewer->set_cloning(true);
+                          pymol_viewer->set_graphics_color("green");
 			  this->report_molecular_interface(*pymol_viewer, this->get_bicolor_interface(partner_1, partner_2));
 
 			}
@@ -1242,12 +1244,14 @@ In the xml file, these sections correspond to the tagds
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
 			      vmd_viewer->set_cloning(true);
+                              vmd_viewer->set_graphics_color("gray");
 			    }
 			  else if(Self::s_molecular_viewer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
 			      pymol_viewer->set_cloning(true);
+                              pymol_viewer->set_graphics_color("gray");
 			    }
 			 
 			  if(vmd_viewer != NULL)
@@ -1269,12 +1273,14 @@ In the xml file, these sections correspond to the tagds
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
 			      vmd_viewer->set_cloning(true);
+                              vmd_viewer->set_graphics_color("gray");
 			    }
 			  else if(Self::s_molecular_viewer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);
 			      pymol_viewer->set_cloning(true);
+                              pymol_viewer->set_graphics_color("gray");
 			    }
 
 			  if(Self::s_interface_shelling)
