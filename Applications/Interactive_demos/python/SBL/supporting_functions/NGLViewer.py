@@ -8,6 +8,8 @@ from nglwrp import *
 
 from .DisplayTabulator import DisplayTabulator
 
+pn.config.js_files["ngl"]="ext/ngl.js"
+
 pn.extension('tabulator', css_files=[pn.io.resources.CSS_URLS['font-awesome']])
 
 class NGLViewer(pn.pane.HTML):
