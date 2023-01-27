@@ -6,6 +6,7 @@ import panel as pn
 import matplotlib.pyplot as plt
 import matplotlib.colors as cls
 import xml.etree.ElementTree as ET
+import subprocess
 
 from supporting_functions import *
 from nglwrp import *
@@ -102,10 +103,10 @@ class SpaceFillingShellingDashboard(AppStructureTemplate):
         # Hypothesis :
         # xml output file list the shells from the innermost to outermost
         for (s_i, s) in enumerate(AB_seles) :
-            self.ngl_html.add_structure_representation("Structure", NGLProteinStructureRepresentation(name="Shells AB " + str((len(AB_seles) - 1) - s_i + 1), visible=True, representation='ball+stick', properties={'sele': s, 'color_scheme': 'uniform', 'color': cls.rgb2hex(blues(s_i / (len(AB_seles) - 1))) , 'radius': 1.4}))
+            self.ngl_html.add_structure_representation("Structure", NGLStructureRepresentationProtein(name="Shells AB " + str((len(AB_seles) - 1) - s_i + 1), visible=True, representation='ball+stick', properties={'sele': s, 'color_scheme': 'uniform', 'color': cls.rgb2hex(blues(s_i / (len(AB_seles) - 1))) , 'radius': 1.4}))
 
         for (s_i, s) in enumerate(BA_seles) :
-            self.ngl_html.add_structure_representation("Structure", NGLProteinStructureRepresentation(name="Shells BA " + str((len(AB_seles) - 1) - s_i + 1), visible=True, representation='ball+stick', properties={'sele': s, 'color_scheme': 'uniform', 'color': cls.rgb2hex(reds(s_i / (len(BA_seles) - 1))), 'radius': 1.4}))
+            self.ngl_html.add_structure_representation("Structure", NGLStructureRepresentationProtein(name="Shells BA " + str((len(AB_seles) - 1) - s_i + 1), visible=True, representation='ball+stick', properties={'sele': s, 'color_scheme': 'uniform', 'color': cls.rgb2hex(reds(s_i / (len(BA_seles) - 1))), 'radius': 1.4}))
 
         self.ngl_html.update();
 
