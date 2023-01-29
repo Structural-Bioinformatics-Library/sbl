@@ -72,6 +72,10 @@
 #include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #endif
 
+#ifndef _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
+#include <SBL/CADS/Container_of_containers_iterator.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -658,8 +662,7 @@ namespace SBL
 					typename Cell_complex::Contacts_iterator>     Cells_iterator;
 
       //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
-      class Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
-							    std::pair<Cell, Cell> >
+      class Cell_boundaries_iterator : public SBL::iterator<std::pair<Cell, Cell> >
       {
 
 	//Types
@@ -668,7 +671,7 @@ namespace SBL
 
 	typedef Cell_boundaries_iterator                                       Self;
 
-	typedef std::iterator<std::input_iterator_tag, std::pair<Cell, Cell> > Base;
+	typedef SBL::iterator<std::pair<Cell, Cell> >                          Base;
 
 	//! \name Attributes
 	//! @{
