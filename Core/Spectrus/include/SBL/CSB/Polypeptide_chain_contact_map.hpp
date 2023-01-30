@@ -1,5 +1,5 @@
-#ifndef _SBL_ATOM_WITH_COORDS_HPP_
-#define _SBL_ATOM_WITH_COORDS_HPP_
+#ifndef _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
+#define _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
  
 #include <set>
 #include <map>
