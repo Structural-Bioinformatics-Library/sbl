@@ -62,8 +62,17 @@
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #endif
 
+#ifndef _CGAL_ALPHA_SHAPE_VERTEX_BASE_3_H_
+#define _CGAL_ALPHA_SHAPE_VERTEX_BASE_3_H_
+#include <CGAL/Alpha_shape_vertex_base_3.h>
+#endif
+
 #ifndef _SBL_IO_TRIANGULATION_3_SERIALIZE_HPP_
 #include <SBL/IO/Triangulation_3_serialize.hpp>
+#endif
+
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_SERIALIZE_HPP_
+#include <SBL/IO/Regular_triangulation_3_serialize.hpp>
 #endif
 
 namespace boost
