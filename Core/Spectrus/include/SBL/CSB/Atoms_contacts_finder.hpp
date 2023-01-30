@@ -54,21 +54,6 @@ const int D = 3;
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 
 
-class NNtoN_encoder{
-  public:
-  unsigned operator()(unsigned i, unsigned j)
-  {unsigned ii = std::min(i, j), jj = std::max(i, j);
-    return (ii+jj)*(ii+jj+1)/2+jj;}
-};
-// return the pair encoded by ij
-// suggestion: make the decoder canonical ie in the pair (smaller, larger)
-class NtoNN_decoder{
-  public:
-  unsigned operator()(unsigned ij) { return std::make_pair(0, 1); }
-};
-
-
-
 template <class PCRep>
 class T_Atoms_contacts_finder{
   public:
@@ -83,7 +68,7 @@ class T_Atoms_contacts_finder{
   
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
-  typedef std::pair<unsigned, unsigned> Pairwise_contact
+  typedef std::pair<unsigned, unsigned> Pairwise_contact;
 
 
   // Data members
@@ -110,6 +95,9 @@ public:
 
   collect_covalent_contacts(P);
   collect_non_covalent_contacts(P);
+  //collect_Hbond_contacts(P);
+  //collect_Sbridge_contacts(P);
+  //collect_saltbridge_contacts(P);
 }
 
 // Functions finding the contacts, eash stored as an integer
@@ -125,28 +113,7 @@ template <class PCRep>
 void T_Atoms_contacts_finder<PCRep>::
 collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 {
-/*
-    // collect all Calphas in chain P and store them in a vector
-    std::vector<Point_xyz_with_atom> C_alphas;
-    C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
-
-    // 
-    for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
-      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
-      C_alphas.push_back(p);
-    }
-
-    // Collect the heavy atoms: used to find pairs of neibhgoring residues
-    std::list<Point_xyz_with_atom> Heavy_atoms;
-    for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
-      Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
-      Heavy_atoms.push_back(p);
-    }
-    std::cout << "Collected " << Heavy_atoms.size() << " heavy atoms\n";
-    
-    // The tree used for searching
-    //Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
-*/
+  std::string contact_type = "non-covalent";
 
   std::list<Point_xyz_with_atom> Heavy_atoms;
   for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
@@ -166,32 +133,22 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     //contact_map[irn]->second = new Contacts_set;
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       int jrn = jt->get_atom()->residue_sequence_number();
-      if ((irn - jrn)*(irn - jrn) > 1){
-        m_PC.add_non_covalent_contact(irn, jrn);
+      if (irn != jrn){
+        m_PC.add_contact(irn, jrn, contact_type);
       }
     }
   }
-
-/* Testing the search procedure
-    Point_3 com = P.compute_heavy_atoms_center_of_mass();//center of mass of heavy atoms
-    Point_xyz_with_atom q(com.x(), com.y(), com.z(), NULL);// corresponding Point_xyz_with_atom
-    Fuzzy_sphere fs(q, m_cm_dist_threshold, 2.0);// sphere for the range query
-    
-    std::list<Point_xyz_with_atom> neighbors;// output DS
-    tree.search(std::back_inserter(neighbors), fs);// range query performed by the Kd_tree
-    std::cout << "Num neighbors found for the center of mass " << neighbors.size() << "\n";
-*/
 }
 
 template <class PCRep>
 void  T_Atoms_contacts_finder<PCRep>::
 collect_covalent_contacts(Polypeptide_chain_representation& P){
-    for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
-      int rn1 = (*it).get_first_atom().residue_sequence_number();
-      int rn2 = (*it).get_second_atom().residue_sequence_number();
-      m_PC.add_covalent_contact(rn1, rn2);
-      m_PC.add_covalent_contact(rn2, rn1);
-    }
+  std::string contact_type = "covalent";
+  for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
+    int rn1 = (*it).get_first_atom().residue_sequence_number();
+    int rn2 = (*it).get_second_atom().residue_sequence_number();
+    m_PC.add_contact(rn1, rn2, contact_type);
+  }
 }
 
 

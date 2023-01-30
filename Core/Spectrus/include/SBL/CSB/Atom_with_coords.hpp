@@ -4,6 +4,27 @@
 #include <set>
 #include <map>
 
+// symmetric in i,j
+class canonical_NNtoN_encoder{
+  public:
+  unsigned operator()(unsigned i, unsigned j) {
+    unsigned ii = std::min(i, j), jj = std::max(i, j);
+    return (ii+jj)*(ii+jj+1)/2+jj;
+  }
+};
+
+// return the pair encoded by ij
+// suggestion: make the decoder canonical ie in the pair (smaller, larger)
+class NtoNN_decoder{
+  public:
+  std::pair<unsigned, unsigned> operator()(unsigned ij) {
+    unsigned m = floor((sqrt(8.*ij + 1.) - 1.)/2.);
+    unsigned j = ij - int((m*(m+1))/2);
+    unsigned i = m-j;
+    return std::make_pair(i, j); 
+  }
+};
+
 // Define a custom Point type for the Kd_tree used to find neighboring residues
 template <class AtomType>
 class T_Point_xyz_with_atom{
@@ -47,18 +68,15 @@ public:
 class Pairwise_contacts_for_polypeptide_chain{
 public:
   typedef std::set<unsigned> Contacts_set;
-  typedef std::map<unsigned, Contacts_set* > Contact_map_non_covalent;
-  typedef std::map<unsigned, Contacts_set* > Contact_map_covalent;
-  
-  typedef std::set<unsigned> Contacts_non_covalent_set;
-  typedef std::set<unsigned> Contacts_covalent_set;
+  typedef std::map<std::string, Contacts_set* > Contacts_map;
 
 private:
 // todo: to make the maps symmetric: use the classical bijection N x N -> N
- https://math.stackexchange.com/questions/2781594/bijective-function-from-n-to-n-x-n
+// https://math.stackexchange.com/questions/2781594/bijective-function-from-n-to-n-x-n
 
-  Contacts_non_covalent_set m_non_covalent_contacts;
-  Contacts_covalent_set    m_covalent_contacts;
+  Contacts_map m_contacts_map;
+  Contacts_set output_contacts_set;
+  Contacts_map output_contacts_map;
 
 public:
   // Constructor
@@ -66,44 +84,68 @@ public:
 
   // Destructor: de-allocate the individual sets
   ~Pairwise_contacts_for_polypeptide_chain(){
-    Contact_map_covalent::iterator c_itb = m_contact_map_covalent.begin(), 
-      c_ite = m_contact_map_covalent.end();
+    Contacts_map::iterator c_itb = m_contacts_map.begin(), 
+      c_ite = m_contacts_map.end();
     for(; c_itb != c_ite; c_itb++)
       delete c_itb->second;
-
-    Contact_map_non_covalent::iterator nc_itb = m_contact_map_covalent.begin(), 
-      nc_ite = m_contact_map_covalent.end();
-    for(; nc_itb != nc_ite; nc_itb++)
-      delete nc_itb->second;
   }
 
   // 
-  inline void add_covalent_contact(unsigned i, unsigned j){
-    // Q: should this be symmetrical in i,j??
-    // If key i is not in map yet, allocate space for set
-    if (m_contact_map_covalent.count(i) == 0) {
-      m_contact_map_covalent[i] = new Contacts_set;
+  inline void add_contact(unsigned i, unsigned j, std::string contact_type){
+    if (m_contacts_map.count(contact_type) == 0) {
+      m_contacts_map[contact_type] = new Contacts_set;
     }
-    // In any case, insert element j in set of element i
-    m_contact_map_covalent[i]->insert(j);
+
+    m_contacts_map[i]->insert(canonical_NNtoN_encoder(i, j));
   }
 
-  inline void add_non_covalent_contact(unsigned i, unsigned j){
-    // Q: should this be symmetrical in i,j??
-    if (m_contact_map_non_covalent.count(i) == 0) {
-      m_contact_map_non_covalent[i] = new Contacts_set;
+  const Contacts_set get_contacts_set(std::string contact_type) const {
+    output_contacts_set.clear()
+    if (m_contacts_map.count(contact_type) == 0) {
+      return output_contacts_set;
     }
-    m_contact_map_non_covalent[i]->insert(j);
-  }
+    else {
+      Contacts_set::iterator c_itb = m_contacts_map[contact_type].begin(), 
+      c_ite = m_contacts_map[contact_type].end();
+      for(; c_itb != c_ite; c_itb++) {
+        output_contacts_set.insert(NtoNN_decoder(c_itb));
+      }
+      return output_contacts_set;
+    }
+    return }
 
-  const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
-  const Contact_map_non_covalent& get_contact_map_non_covalent() const {return m_contact_map_non_covalent;}
+  const Contacts_map get_contacts_map() const {
+    output_contacts_map.clear()
+    Contacts_map::iterator c_itb = m_contacts_map.begin(), 
+      c_ite = m_contacts_map.end();
+    for(; c_itb != c_ite; c_itb++) {
+      output_contacts_map[c_itb->first] = get_contacts_set(c_itb->first);
+    }
+
+    return output_contacts_map
+  }
   
   // direct dump into a stream
-  void covalent_contacts_dumper(std::ostream& os) const;
+  template <class Archive> inline void dumper_contacts (Archive& ar, std::string contact_type) const;
   // is it worth serializing all contacts ... xml file
   //void serialize(bla bla) { make_nvp("pairwise_contacts", m_contact_map_covalent);}
 };
+
+template <class Archive>
+void Pairwise_contacts_for_polypeptide_chain::dumper_contacts(Archive& ar) const {
+  for (auto it = m_contacts_map.begin();
+         it != m_contacts_map.end();
+         it++) {
+  
+        // Key is integer
+        ar & boost::serialization::make_nvp("Contact type", it->first);
+  
+        // Value is a set of int
+        Pairwise_contacts_for_polypeptide_chain::Contacts_set contact_pairs = it->second;
+        ar & BOOST_SERIALIZATION_NVP(contact_pairs);
+    }
+}
+
 /*
   // todo
 

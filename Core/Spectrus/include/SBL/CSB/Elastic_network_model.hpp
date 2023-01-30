@@ -56,33 +56,32 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
 
+  typedef typename Pairwise_contacts_for_polypeptide_chain::Contacts_map Contacts_map;
+  typedef typename std::list<Contacts_map> Contacts_maps_list;
+  typedef typename std::list<double> Spring_constants_list;
+
  
   // Data members
 private:
-  Contacts_non_covalent_set& m_non_covalent_contacts;
-  Contacts_covalent_set&    m_covalent_contacts;  
+  //Contacts_non_covalent_set& m_non_covalent_contacts;
+  //Contacts_covalent_set&    m_covalent_contacts;  
 
 
-  typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
-  typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>                  Vector;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
 
   // References to the objects used to avoid copying; const since we only read
   const Polypeptide_chain_representation& m_P;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
- 
-  
-  // Q: where do we put the spring constants?? How do we initialize them??
-  static double k_cov = 1000.;
-  static double k_non_cov = 1.;
-
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
-                          Contacts_non_covalent_set contact_map_non_covalent,
-                          Contacts_covalent_set contact_map_covalent):
-    m_P(P), m_contact_map_non_covalent(contact_map_non_covalent),
-    m_contact_map_covalent(contact_map_covalent) {}
+                          Contacts_maps_list contacts_maps_list,
+                          Spring_constants_list spring_constants_list):
+    m_P(P),
+    m_contacts_maps_list(contacts_maps_list),
+    m_spring_constants_list(spring_constants_list) {}
 
   void fill_Hessian_from_contacts();
 };//end T_Elastic_network_model
@@ -95,31 +94,22 @@ template <class PCRep> double T_Elastic_network_model<PCRep>::k_non_cov = 1000.;
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
-  std::pair<unsigned, unsigned> ij_contact;
-  Contacts_covalent_set::iterator 
-    itb =  m_contact_map_non_covalent.begin(), ite = m_contact_map_non_covalent.end();
-
-  // decode the pair (i, j) for each pair of contacts
-  for(;itb != ite; itb++)
-    ij_contact = NtoNN_decoder()(*itb);
-
-
-  // todo: possibly promote as a data member?
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
   C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
     
    for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
     // Coordinates and pointer to the atom
-    // Atom at = *it;
     Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
     C_alphas.push_back(p);
   }
   assert( C_alphas.capacity() == C_alphas.size() );
 
-
-  Contact_map_covalent& contacts_cov = PC->get_contact_map_covalent();
-  Contact_map_non_covalent& contacts_non_cov = PC->get_contact_map_non_covalent();
+  Contacts_map all_contacts = PC->get_contacts_map();
+  std::pair<std::string, double> ordering[] = {
+    std::make_pair("covalent", 1000.),
+    std::make_pair("non-covalent", 1.)
+  };
   Matrix& H = new Matrix;
 
   // collect all pairs and fill the matrices Hij and Hii
