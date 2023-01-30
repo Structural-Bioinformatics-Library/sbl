@@ -13,6 +13,7 @@ class canonical_NNtoN_encoder{
   }
 };
 
+// xfc check numerics
 // return the pair encoded by ij
 // suggestion: make the decoder canonical ie in the pair (smaller, larger)
 class NtoNN_decoder{
@@ -25,50 +26,33 @@ class NtoNN_decoder{
   }
 };
 
-// Define a custom Point type for the Kd_tree used to find neighboring residues
-template <class AtomType>
-class T_Point_xyz_with_atom{
+
+// A generic contact map, which can be used for whaterver (cov, non cov, etc)
+class Contact_map{
 public:
-  typedef AtomType Atom_type;
+  typedef std::set<unsigned> Contacts_set; // for one atom/particle
+
+private:
+  std::string m_name;
+  Contacts_set m_contacts;
+
+public:
+  Contact_map(std::string name) : m_name(name) {}
+
+  // xfc: find a way to use a transform iterator
+  Contacts_set::iterator contacts_begin() {return m_contacts.begin(); }
+   Contacts_set::iterator contacts_end() {return m_contacts.end(); }
   
-public:
-    double vec[3];
-    Atom_type* m_atom;// Atom from the PCRep
-    
-public:
-    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
-    T_Point_xyz_with_atom(double x, double y, double z, Atom_type* p) 
-    { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
 
-    double x() const { return vec[ 0 ]; }
-    double y() const { return vec[ 1 ]; }
-    double z() const { return vec[ 2 ]; }
-    double& x() { return vec[ 0 ]; }
-    double& y() { return vec[ 1 ]; }
-    double& z() { return vec[ 2 ]; }
-    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
-      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
-    }
-    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
-
-    Atom_type* get_atom() {return m_atom;}
-  }; //end of class
-
-  template <class AtomType>
-  struct Construct_coord_iterator {
-    typedef  const double* result_type;
-    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p) const
-    { return static_cast<const double*>(p.vec); }
-    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p, int)  const
-    { return static_cast<const double*>(p.vec+3); }
-  };
+};
   
 // The class containing all pairs of contacts, covalent and non covalent
 // Set by the Atoms_contacts_finder; used by the Elastic_network_model
 class Pairwise_contacts_for_polypeptide_chain{
 public:
-  typedef std::set<unsigned> Contacts_set;
-  typedef std::map<std::string, Contacts_set* > Contacts_map;
+  typedef std::set<unsigned> Contacts_set; // for one atom/particle
+  // std::string: 
+  typedef std::map<std::string, Contacts_set* > Contacts_map; // whole structure
 
 private:
 // todo: to make the maps symmetric: use the classical bijection N x N -> N
@@ -78,9 +62,16 @@ private:
   Contacts_set output_contacts_set;
   Contacts_map output_contacts_map;
 
+  Contact_map *m_cov_cmap;  // for covalent contacts
+  Contact_map *m_ncov_cmap; // for non covalent contacts
+
+
 public:
   // Constructor
-  Pairwise_contacts_for_polypeptide_chain(){}
+  Pairwise_contacts_for_polypeptide_chain() : m_cov_cmap("covalent_cmap"), m_ncov_cmap("ncov_cmap"){}
+    
+
+}
 
   // Destructor: de-allocate the individual sets
   ~Pairwise_contacts_for_polypeptide_chain(){

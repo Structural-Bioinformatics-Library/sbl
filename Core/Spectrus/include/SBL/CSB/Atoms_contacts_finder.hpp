@@ -39,6 +39,48 @@
 
 #include <SBL/CSB/Atom_with_coords.hpp> // Q: is it ok o put this here??
 
+
+
+// Define a custom Point type for the Kd_tree used to find neighboring residues
+template <class AtomType>
+class T_Point_xyz_with_atom{
+public:
+  typedef AtomType Atom_type;
+  
+public:
+    double vec[3];
+    Atom_type* m_atom;// Atom from the PCRep
+    
+public:
+    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+    T_Point_xyz_with_atom(double x, double y, double z, Atom_type* p) 
+    { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
+
+    double x() const { return vec[ 0 ]; }
+    double y() const { return vec[ 1 ]; }
+    double z() const { return vec[ 2 ]; }
+    double& x() { return vec[ 0 ]; }
+    double& y() { return vec[ 1 ]; }
+    double& z() { return vec[ 2 ]; }
+    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
+      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
+    }
+    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
+
+    Atom_type* get_atom() {return m_atom;}
+  }; //end of class
+
+  template <class AtomType>
+  struct Construct_coord_iterator {
+    typedef  const double* result_type;
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p) const
+    { return static_cast<const double*>(p.vec); }
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p, int)  const
+    { return static_cast<const double*>(p.vec+3); }
+  };
+
+
+
 const int D = 3;
 
 // This class performs a range search on the atoms of a polypeptide
