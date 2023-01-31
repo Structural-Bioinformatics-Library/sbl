@@ -44,6 +44,13 @@
 #include<SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 
+// Map used to store the spring constant associated with each contact type 
+// from enum PC_contact_type
+//i===============================================================================
+typedef std::map<PC_contact_type, double> Spring_constants_map_type;
+
+//i===============================================================================
+
 template <class PCRep>
 class T_Elastic_network_model{
   public:
@@ -55,40 +62,39 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-
+  
+  typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
   typedef typename Pairwise_contacts_for_polypeptide_chain::Contacts_map Contacts_map;
   typedef typename std::list<Contacts_map> Contacts_maps_list;
-  typedef typename std::list<double> Spring_constants_list;
+
 
  
   // Data members
 private:
-  //Contacts_non_covalent_set& m_non_covalent_contacts;
-  //Contacts_covalent_set&    m_covalent_contacts;  
-
 
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
 
   // References to the objects used to avoid copying; const since we only read
-  const Polypeptide_chain_representation& m_P;
+  const Polypeptide_chain_representation& m_PC;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
+  const Spring_constants_map_type& m_stifnesses;
 
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
-                          Contacts_maps_list contacts_maps_list,
-                          Spring_constants_list spring_constants_list):
-    m_P(P),
-    m_contacts_maps_list(contacts_maps_list),
-    m_spring_constants_list(spring_constants_list) {}
+			  const Pairwise_contacts_for_polypeptide_chain& contacts,
+                          const Spring_constants_map_type& stifnesses):
+    m_PC(P),
+    m_contacts(contacts),
+    m_stifnesses(stifnesses) {}
 
   void fill_Hessian_from_contacts();
 };//end T_Elastic_network_model
 
 
-template <class PCRep> double T_Elastic_network_model<PCRep>::k_cov = 1000.;
-template <class PCRep> double T_Elastic_network_model<PCRep>::k_non_cov = 1000.;
+//template <class PCRep> double T_Elastic_network_model<PCRep>::k_cov = 1000.;
+//template <class PCRep> double T_Elastic_network_model<PCRep>::k_non_cov = 1000.;
 
 
 template <class PCRep>
@@ -96,16 +102,17 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
-  C_alphas.reserve( P.get_number_of_residues() ); // set the capacity ... not the size !
+  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
     
-   for(typename Polypeptide_chain_representation::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++){
+   for(typename Polypeptide_chain_representation::Calpha_iterator 
+	 it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
     C_alphas.push_back(p);
   }
   assert( C_alphas.capacity() == C_alphas.size() );
 
-  Contacts_map all_contacts = PC->get_contacts_map();
+  Contacts_map all_contacts = m_PC.get_contacts_map();
   std::pair<std::string, double> ordering[] = {
     std::make_pair("covalent", 1000.),
     std::make_pair("non-covalent", 1.)
@@ -113,6 +120,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   Matrix& H = new Matrix;
 
   // collect all pairs and fill the matrices Hij and Hii
+  const Contact_map& cov = m_contacts.get_cov_contacts_map();
+/*  
   std::map<int, std::set<int> >::const_iterator itb = contacts_cov->begin(), ite = contacts_cov->end();
   for( ; itb != ite; itb++){
     unsigned ii = itb->first;
@@ -127,7 +136,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 	    Atom& atom_j = calpha_j.get_atom();
 
     	// squared distance from the Point_3 of the atoms
-	    FT dij2 = CGAL::squared_distance( m_P.get_coordinates(*atom_i), m_P.get_coordinates(*atom_j) );
+	    FT dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
 	    // we have the two Point-3 and the distance: we can fill matrix Hij
 	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
 
@@ -145,8 +154,12 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       }
     }
   }
+*/
 
-  std::map<int, std::set<int> >::const_iterator itb contacts_non_cov->begin(), ite = contacts_non_cov->end();
+  // non covalent contacts
+/*
+  std::map<int, std::set<int> >::const_iterator 
+    itb contacts_non_cov->begin(), ite = contacts_non_cov->end();
   for( ; itb != ite; itb++){
     unsigned ii = itb->first;
     T_Point_xyz_with_atom calpha_i = C_alphas[ii];
@@ -160,7 +173,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 	    Atom& atom_j = calpha_j.get_atom();
 
     	// squared distance from the Point_3 of the atoms
-	    FT dij2 = CGAL::squared_distance( m_P.get_coordinates(*atom_i), m_P.get_coordinates(*atom_j) );
+	    FT dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
 	    // we have the two Point-3 and the distance: we can fill matrix Hij
 	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
 
@@ -177,7 +190,9 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
         }
       }
     }
-  }
+  }// non cov
+*/
+}
 
 #endif
 

@@ -37,7 +37,7 @@
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
 
-#include <SBL/CSB/Atom_with_coords.hpp> // Q: is it ok o put this here??
+#include <SBL/CSB/Polypeptide_chain_contact_map.hpp>  // Q: is it ok o put this here??
 
 
 
@@ -117,8 +117,7 @@ class T_Atoms_contacts_finder{
 private:
   double m_cm_dist_threshold;
   Pairwise_contacts_for_polypeptide_chain m_PC;
-
-  // Types
+  
   private:
 
   // Here: we define the types needed to perform the range search
@@ -142,6 +141,8 @@ public:
   //collect_saltbridge_contacts(P);
 }
 
+  const Pairwise_contacts_for_polypeptide_chain& get_contacts() const {return m_PC;}
+
 // Functions finding the contacts, eash stored as an integer
 void collect_covalent_contacts(Polypeptide_chain_representation& P);
 void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
@@ -155,8 +156,6 @@ template <class PCRep>
 void T_Atoms_contacts_finder<PCRep>::
 collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 {
-  std::string contact_type = "non-covalent";
-
   std::list<Point_xyz_with_atom> Heavy_atoms;
   for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
     Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
@@ -176,7 +175,7 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
-        m_PC.add_contact(irn, jrn, contact_type);
+        m_PC.add_contact(CT_COV, irn, jrn);
       }
     }
   }
@@ -185,11 +184,10 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 template <class PCRep>
 void  T_Atoms_contacts_finder<PCRep>::
 collect_covalent_contacts(Polypeptide_chain_representation& P){
-  std::string contact_type = "covalent";
   for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
     int rn1 = (*it).get_first_atom().residue_sequence_number();
     int rn2 = (*it).get_second_atom().residue_sequence_number();
-    m_PC.add_contact(rn1, rn2, contact_type);
+    m_PC.add_contact(CT_NCOV, rn1, rn2);
   }
 }
 

@@ -251,12 +251,8 @@ int main(int argv, char** argc){
     stats_chain(it->second);
     // build spectrus for the current polypeptide chain
     Spectrus_sbl spectrus(it->second);
-    spectrus.compute_contact_map();
-    // spectrus.compute_laplacian_matrix();
-
-    T_Atoms_contacts_finder(it->second, thr);
-    
-
+    spectrus.doit_all();
+    //T_Atoms_contacts_finder(it->second, thr);
   }
 
 }

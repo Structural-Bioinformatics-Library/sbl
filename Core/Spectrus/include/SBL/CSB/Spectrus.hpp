@@ -32,7 +32,7 @@
 #include <eigen3/Eigen/SVD> 
 
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
-
+#include <SBL/CSB/Elastic_network_model.hpp>
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{
@@ -47,7 +47,7 @@ public:
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
   
   // For contact map construction
-  typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Contacts_finder;
+  typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   
   typedef std::list<unsigned> Domain_type;
@@ -80,7 +80,6 @@ public:
   // Public interface
   T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(10)  {}
   
-
   void compute_distance_fluctuation_matrix(); // which normal modes?
   void compute_laplacian_matrix();
   void compute_eigen_decomposition(); // why krylov-shur???
@@ -89,19 +88,15 @@ public:
 
   // call the previous functions
   void doit_all(){
-    Elastic_network_model::k_cov = 1000;
-    Elastic_network_model::k_non_cov = 1000;
-
     // contains the sets with contacts
-    Contacts_finder contacts_finder(m_pcr);
-    
-    // pass the set of contacts to the ENM
-    Elastic_network_model enm(m_pcr, 
-			      contacts_finder.get_covalent_contacts_set(),
-			      contacts_finder.get_non_covalent_contacts_set());
+    Atoms_contact_finder contacts_finder(m_pcr, m_cm_dist_threshold);
 
- const Contact_map_covalent& get_contact_map_covalent() const {return m_contact_map_covalent;}
-  const Contact_map_non_covalent& get_contact_map_non_covalent()
+    Spring_constants_map_type stifnesses;// todo fill the map
+
+    // pass the set of contacts to the ENM
+    Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stifnesses);
+
+
   }
 };
 
@@ -109,15 +104,6 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix() 
 {
 std::cerr << "done with matrix\n";
-}
-
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass> ::compute_contact_map() 
-{
-  // We use range searching to find out atoms within a distance threshold
-  Contacts_finder cf(m_pcr, m_cm_dist_threshold);
-
-  // We use the iterators atom.incident_atoms_begin() atom.incident_atoms_end()  to find covalent contacts
 }
 
 
