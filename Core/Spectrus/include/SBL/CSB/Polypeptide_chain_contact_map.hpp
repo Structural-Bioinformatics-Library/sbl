@@ -31,6 +31,7 @@ class NtoNN_decoder{
 class Contact_map{
 public:
   typedef std::set<unsigned> Contacts_set; // for one atom/particle
+  typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set;
 
 private:
   std::string m_name;
@@ -41,8 +42,37 @@ public:
 
   // xfc: find a way to use a transform iterator
   Contacts_set::iterator contacts_begin() {return m_contacts.begin(); }
-   Contacts_set::iterator contacts_end() {return m_contacts.end(); }
+  Contacts_set::iterator contacts_end() {return m_contacts.end(); }
   
+  inline void add_contact(unsigned i, unsigned j){
+    m_contacts.insert(canonical_NNtoN_encoder(i, j));
+  }
+
+  // How to do these with transform iterators??
+  Ext_contacts_set get_all_contacts(){
+    Contacts_set::iterator itb = m_contacts.begin();
+    Contacts_set::iterator ite = m_contacts.end();
+    Ext_contacts_set ext_cset;
+    for (; itb != ite; itb++) {
+      ext_cset.insert(NtoNN_decoder(*itb));
+    }
+    return ext_cset;
+  }
+
+  Ext_contacts_set get_contacts(unsigned i){
+    Contacts_set::iterator itb = m_contacts.begin();
+    Contacts_set::iterator ite = m_contacts.end();
+    Ext_contacts_set ext_cset;
+    for (; itb != ite; itb++) {
+      std::pair<unsigned, unsigned> pair = NtoNN_decoder(*itb);
+      if (pair.first == i || pair.second == i) {
+        ext_cset.insert(NtoNN_decoder(*itb));
+      }
+    }
+    return ext_cset;
+  }  
+
+
 
 };
   
@@ -58,12 +88,11 @@ private:
 // todo: to make the maps symmetric: use the classical bijection N x N -> N
 // https://math.stackexchange.com/questions/2781594/bijective-function-from-n-to-n-x-n
 
-  Contacts_map m_contacts_map;
-  Contacts_set output_contacts_set;
-  Contacts_map output_contacts_map;
-
   Contact_map *m_cov_cmap;  // for covalent contacts
   Contact_map *m_ncov_cmap; // for non covalent contacts
+  Contact_map *m_hbond_cmap; // for hydrogen bonds
+  Contact_map *m_saltb_cmap; // for salt bridges
+  Contact_map *m_disul_cmap; // for disulphure bridges
 
 
 public:
