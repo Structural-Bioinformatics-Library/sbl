@@ -71,9 +71,6 @@ public:
     }
     return ext_cset;
   }  
-
-
-
 };
   
 // The class containing all pairs of contacts, covalent and non covalent
@@ -92,67 +89,28 @@ private:
   Contact_map *m_ncov_cmap; // for non covalent contacts
   Contact_map *m_hbond_cmap; // for hydrogen bonds
   Contact_map *m_saltb_cmap; // for salt bridges
-  Contact_map *m_disul_cmap; // for disulphure bridges
+  Contact_map *m_disul_cmap; // for disulphide bridges
 
 
 public:
   // Constructor
-  Pairwise_contacts_for_polypeptide_chain() : m_cov_cmap("covalent_cmap"), m_ncov_cmap("ncov_cmap"){}
-    
-
+  Pairwise_contacts_for_polypeptide_chain() :
+    m_cov_cmap("covalent_cmap"),
+    m_ncov_cmap("non_covalent_cmap"),
+    m_hbond_cmap("hydrogen_bond_cmap"),
+    m_saltb_cmap("salt_bridges_cmap"),
+    m_disul_cmap("disulphide_bridges_cmap"){}
 }
 
-  // Destructor: de-allocate the individual sets
-  ~Pairwise_contacts_for_polypeptide_chain(){
-    Contacts_map::iterator c_itb = m_contacts_map.begin(), 
-      c_ite = m_contacts_map.end();
-    for(; c_itb != c_ite; c_itb++)
-      delete c_itb->second;
-  }
+  // Destructor: now empty?
+  ~Pairwise_contacts_for_polypeptide_chain(){}
 
-  // 
-  inline void add_contact(unsigned i, unsigned j, std::string contact_type){
-    if (m_contacts_map.count(contact_type) == 0) {
-      m_contacts_map[contact_type] = new Contacts_set;
-    }
-
-    m_contacts_map[i]->insert(canonical_NNtoN_encoder(i, j));
-  }
-
-  const Contacts_set get_contacts_set(std::string contact_type) const {
-    output_contacts_set.clear()
-    if (m_contacts_map.count(contact_type) == 0) {
-      return output_contacts_set;
-    }
-    else {
-      Contacts_set::iterator c_itb = m_contacts_map[contact_type].begin(), 
-      c_ite = m_contacts_map[contact_type].end();
-      for(; c_itb != c_ite; c_itb++) {
-        output_contacts_set.insert(NtoNN_decoder(c_itb));
-      }
-      return output_contacts_set;
-    }
-    return }
-
-  const Contacts_map get_contacts_map() const {
-    output_contacts_map.clear()
-    Contacts_map::iterator c_itb = m_contacts_map.begin(), 
-      c_ite = m_contacts_map.end();
-    for(; c_itb != c_ite; c_itb++) {
-      output_contacts_map[c_itb->first] = get_contacts_set(c_itb->first);
-    }
-
-    return output_contacts_map
-  }
-  
   // direct dump into a stream
-  template <class Archive> inline void dumper_contacts (Archive& ar, std::string contact_type) const;
-  // is it worth serializing all contacts ... xml file
-  //void serialize(bla bla) { make_nvp("pairwise_contacts", m_contact_map_covalent);}
+  template <class Archive> inline void dump_contacts (Archive& ar, std::string contact_type) const;
 };
 
 template <class Archive>
-void Pairwise_contacts_for_polypeptide_chain::dumper_contacts(Archive& ar) const {
+void Pairwise_contacts_for_polypeptide_chain::dump_contacts(Archive& ar) const {
   for (auto it = m_contacts_map.begin();
          it != m_contacts_map.end();
          it++) {
