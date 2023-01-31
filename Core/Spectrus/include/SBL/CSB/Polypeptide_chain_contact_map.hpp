@@ -49,6 +49,7 @@ public:
     m_contacts.insert(canonical_NNtoN_encoder()(i, j));
   }
 
+  // todo xfc: return pairs
   // How to do these with transform iterators??
   Ext_contacts_set get_all_contacts(){
     Contacts_set::iterator itb = m_contacts.begin();
@@ -128,6 +129,7 @@ public:
 
   const Contact_map& get_cov_contacts_map() const {return *m_cov_cmap;}
   
+  // todo edo
   // pick the right map and add the (i, j) contact
   void add_contact(PC_contact_type ct, unsigned i, unsigned j){
     m_maps[ct]->add_contact(i,j);
@@ -148,6 +150,7 @@ public:
     }
   */
 
+  //todo edo
   template<class Archive>  void dump_contacts(Archive& ar) const{
   /*
   _dump_contacts<Contact_map>(*m_cov_cmap, ar);

@@ -121,6 +121,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
   // collect all pairs and fill the matrices Hij and Hii
   const Contact_map& cov = m_contacts.get_cov_contacts_map();
+  // todo xfc provide itertor on pairs
+
 /*  
   std::map<int, std::set<int> >::const_iterator itb = contacts_cov->begin(), ite = contacts_cov->end();
   for( ; itb != ite; itb++){
