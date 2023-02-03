@@ -47,6 +47,11 @@
 #include <CGAL/Alpha_shape_3.h>
 #endif
 
+#ifndef _CGAL_ALPHA_SHAPE_VERTEX_BASE_3_H_
+#define _CGAL_ALPHA_SHAPE_VERTEX_BASE_3_H_
+#include <CGAL/Alpha_shape_vertex_base_3.h>
+#endif
+
 #ifndef _CGAL_FIXED_ALPHA_SHAPE_3_H_
 #define _CGAL_FIXED_ALPHA_SHAPE_3_H_
 #include <CGAL/Fixed_alpha_shape_3.h>
@@ -181,10 +186,7 @@ namespace SBL
       inline Molecular_view(Viewer& viewer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int>& e)
       {
-	Molecular_view<Viewer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(viewer, std::make_pair(e.first->vertex(e.second)->point(),
-												    e.first->vertex(e.third)->point()));
-	Molecular_view<Viewer, std::pair<typename Gt::Weighted_point_3, typename Gt::Weighted_point_3> >(viewer, std::make_pair(e.first->vertex(e.second)->point(),
-												    e.first->vertex(e.third)->point()));
+	Molecular_view<Viewer, std::pair<typename Gt::Weighted_point_3, typename Gt::Weighted_point_3> >(viewer, std::make_pair(e.first->vertex(e.second)->point(), e.first->vertex(e.third)->point()));
       }
     };
 
@@ -196,10 +198,6 @@ namespace SBL
       inline Molecular_view(Viewer& viewer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int>& f)
       {
-	Molecular_view<Viewer, CGAL::Triple<typename Gt::Point_3, typename Gt::Point_3, typename Gt::Point_3> >
-	  (viewer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
-				     f.first->vertex((f.second + 2) % 4)->point(),
-				     f.first->vertex((f.second + 3) % 4)->point()));
 	Molecular_view<Viewer, CGAL::Triple<typename Gt::Weighted_point_3, typename Gt::Weighted_point_3, typename Gt::Weighted_point_3> >
 	  (viewer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
 				     f.first->vertex((f.second + 2) % 4)->point(),
