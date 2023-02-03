@@ -31,9 +31,11 @@ int main(int argc, char *argv[])
   std::vector<CGAL::Weighted_point_3<K> > weighted_points;
   while(!in.eof())
     {
-      CGAL::Weighted_point_3<K> wp;
-      in >> wp;
-      weighted_points.push_back(wp);
+      double x, y, z, r;
+      in >> x >> y >> z >> r;
+      if(in.eof())
+        continue;
+      weighted_points.push_back(CGAL::Weighted_point_3<K>(CGAL::Point_3<K>(x, y, z), r*r));
     }
   in.close();
 
