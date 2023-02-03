@@ -45,7 +45,11 @@ public:
   // xfc: find a way to use a transform iterator
   Contacts_set::iterator contacts_begin() {return m_contacts.begin(); }
   Contacts_set::iterator contacts_end() {return m_contacts.end(); }
+  // const iterators
+  Contacts_set::const_iterator contacts_cbegin() const {return m_contacts.cbegin(); }
+  Contacts_set::const_iterator contacts_cend() const {return m_contacts.cend(); }
   
+
   inline void add_contact(unsigned i, unsigned j){
     m_contacts.insert(canonical_NNtoN_encoder()(i, j));
   }
@@ -75,7 +79,7 @@ public:
     return ext_cset;
   }
 
-  PC_contact_type get_ctype(){return m_ctype; }
+  PC_contact_type get_ctype() const {return m_ctype; }
 };
   
 // The class containing all pairs of contacts, covalent and non covalent
@@ -133,12 +137,14 @@ public:
   const Contact_map& get_hbond_contact_map() const {return *m_hbond_cmap;}
   const Contact_map& get_saltb_contact_map() const {return *m_saltb_cmap;}
   const Contact_map& get_disul_contact_map() const {return *m_disul_cmap;}
+
   const Contact_map& get_contact_map(PC_contact_type ctype) const {
-    std::vector<Contact_map*>::const_iterator itb = m_maps.begin(), ite = m_maps.end();
-    for (; itb != ite; itb++) {
-      if (itb->get_ctype() == ctype) {
-        return *itb;
-      }
+    switch  (ctype) {
+    case CT_COV: return *m_ncov_cmap; break;
+    case CT_SS: return *m_disul_cmap; break;
+    case CT_HBOND: return *m_hbond_cmap; break;
+    case CT_SALTB:  return *m_saltb_cmap; break;
+    case CT_NCOV: return *m_ncov_cmap; break;
     }
   }
   

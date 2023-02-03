@@ -91,14 +91,17 @@ public:
     // contains the sets with contacts
     Atoms_contact_finder contacts_finder(m_pcr, m_cm_dist_threshold);
 
+    // 
     Spring_constants_order_vec stiffnesses;
     stiffnesses.push_back(std::make_pair(CT_COV, 1000.));
     stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
-
+    
     // pass the set of contacts to the ENM
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
+    enm.fill_Hessian_from_contacts();
+    enm.compute_normal_modes();
 
-
+    
   }
 };
 

@@ -92,7 +92,7 @@ public:
     m_stiffnesses(stiffnesses) {}
 
   void fill_Hessian_from_contacts();
-  void compute_fluctuations();
+  void compute_normal_modes();
 };//end T_Elastic_network_model
 
 
@@ -113,17 +113,19 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix::Zero(dim, dim);
-  Vector& diff = new Vector;
-
+  Vector diff;
+  
   // This
   Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
-    const Contact_map::Contacts_set::iterator itb = cmap.contacts_begin(), ite = cmap.contacts_end();
+    Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     for ( ; itb != ite; itb++){
-      unsigned ii = itb->first;
-      unsigned jj = itb->second;
+      unsigned kk = *itb;
+      std::pair<unsigned, unsigned> ij = NtoNN_decoder()(kk);
+      unsigned ii = ij.first;
+      unsigned jj = ij.second;
       
       // ADD HERE:
       if (m_H(ii, jj) == 0.) {
@@ -151,13 +153,12 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   }
 }
 
-/*
 template <class PCRep>
-void  T_Elastic_network_model<PCRep>::compute_fluctuations()
+void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
   m_H()
 
 }
-*/
+
 #endif
 
