@@ -10,31 +10,31 @@
 #include <SBL/IO/Alpha_complex_3_molecular_view.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
-typedef CGAL::Alpha_shape_cell_base_3<K,
+typedef CGAL::Fixed_alpha_shape_cell_base_3<K,
     CGAL::Regular_triangulation_cell_base_3<K> >            Cb;
-typedef CGAL::Alpha_shape_vertex_base_3<K,
+typedef CGAL::Fixed_alpha_shape_vertex_base_3<K,
     CGAL::Regular_triangulation_vertex_base_3<K>>           Vb;
 typedef CGAL::Triangulation_data_structure_3<Vb,
     Cb>                                                     Tds;
 typedef CGAL::Regular_triangulation_3<K,
-    Tds>                                                    Regular_triangulation_3;
-typedef CGAL::Fixed_alpha_shape_3<Regular_triangulation_3>  Alpha_complex_3;
+    Tds>                                                    Triangulation_3;
+typedef CGAL::Fixed_alpha_shape_3<Triangulation_3>  Alpha_complex_3;
 
 int main(int argc, char *argv[])
 {
 
   if(argc < 2) return -1;
   std::ifstream in(argv[1]);
-  std::vector<CGAL::Point_3<K> > points;
+  std::vector<CGAL::Weighted_point_3<K> > points;
   while(!in.eof())
     {
-      CGAL::Point_3<K> wp;
+      CGAL::Weighted_point_3<K> wp;
       in >> wp;
       if(!in.eof())
         points.push_back(wp);
     }
   in.close();
-  Alpha_complex_3 A(points.begin(), points.end(), 1.);
+  Alpha_complex_3 A(points.begin(), points.end());
 
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_viewer viewer(out);
