@@ -26,6 +26,7 @@ class NtoNN_decoder{
   }
 };
 
+enum PC_contact_type {CT_COV, CT_SS, CT_HBOND, CT_SALTB, CT_NCOV};//indexed from 0 to N-1
 
 // A generic contact map, which can be used for whaterver (cov, non cov, etc)
 //i===============================================================================
@@ -35,11 +36,11 @@ public:
   typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set;
 
 private:
-  std::string m_name;
+  PC_contact_type m_ctype;
   Contacts_set m_contacts;
 
 public:
-  Contact_map(std::string name) : m_name(name) {}
+  Contact_map(PC_contact_type ctype) : m_ctype(ctype) {}
 
   // xfc: find a way to use a transform iterator
   Contacts_set::iterator contacts_begin() {return m_contacts.begin(); }
@@ -72,21 +73,21 @@ public:
       }
     }
     return ext_cset;
-  }  
+  }
+
+  PC_contact_type get_ctype(){return m_ctype; }
 };
   
 // The class containing all pairs of contacts, covalent and non covalent
 // Set by the Atoms_contacts_finder; used by the Elastic_network_model
 //i===============================================================================
-enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SALTB, CT_SS};//indexed from 0 to N-1
+
 
 
 class Pairwise_contacts_for_polypeptide_chain{
 public:
-  typedef std::set<unsigned> Contacts_set; // for one atom/particle
-  // std::string: 
-  typedef std::map<std::string, Contacts_set* > Contacts_map; // whole structure
-
+  typedef std::set<unsigned> Contacts_set;
+  typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set; // needed for dumper
 
 private:
 // todo: to make the maps symmetric: use the classical bijection N x N -> N
@@ -96,18 +97,18 @@ private:
   Contact_map *m_ncov_cmap; // for non covalent contacts
   Contact_map *m_hbond_cmap; // for hydrogen bonds
   Contact_map *m_saltb_cmap; // for salt bridges
-  Contact_map *m_disul_cmap; // for disulphide bridges
+  Contact_map *m_disul_cmap; // for disulphide bonds
   
   std::vector<Contact_map*> m_maps;
 
 public:
   // Constructor
   Pairwise_contacts_for_polypeptide_chain() {
-    m_cov_cmap = new Contact_map("covalent_cmap");
-    m_ncov_cmap = new Contact_map("non_covalent_cmap");
-    m_hbond_cmap = new Contact_map("hydrogen_bond_cmap");
-    m_saltb_cmap = new Contact_map("salt_bridges_cmap");
-    m_disul_cmap = new Contact_map("disulphide_bridges_cmap");
+    m_cov_cmap = new Contact_map(CT_COV);
+    m_ncov_cmap = new Contact_map(CT_NCOV);
+    m_hbond_cmap = new Contact_map(CT_HBOND);
+    m_saltb_cmap = new Contact_map(CT_SALTB);
+    m_disul_cmap = new Contact_map(CT_SS);
     
     // maps to be accessd using the entries of the enum
     // xfc todo improve
@@ -124,39 +125,43 @@ public:
     delete m_ncov_cmap; // for non covalent contacts
     delete m_hbond_cmap; // for hydrogen bonds
     delete m_saltb_cmap; // for salt bridges
-    delete m_disul_cmap; //
+    delete m_disul_cmap; // for disulphide bonds
   }
 
-  const Contact_map& get_cov_contacts_map() const {return *m_cov_cmap;}
+  const Contact_map& get_cov_contact_map() const {return *m_cov_cmap;}
+  const Contact_map& get_ncov_contact_map() const {return *m_ncov_cmap;}
+  const Contact_map& get_hbond_contact_map() const {return *m_hbond_cmap;}
+  const Contact_map& get_saltb_contact_map() const {return *m_saltb_cmap;}
+  const Contact_map& get_disul_contact_map() const {return *m_disul_cmap;}
+  const Contact_map& get_contact_map(PC_contact_type ctype) const {
+    std::vector<Contact_map*>::const_iterator itb = m_maps.begin(), ite = m_maps.end();
+    for (; itb != ite; itb++) {
+      if (itb->get_ctype() == ctype) {
+        return *itb;
+      }
+    }
+  }
   
-  // todo edo
+
   // pick the right map and add the (i, j) contact
   void add_contact(PC_contact_type ct, unsigned i, unsigned j){
     m_maps[ct]->add_contact(i,j);
   }
-  /* this function processes a generic map of type AMap
-     todo: in the function: process amap
-  template <class AMap>   void _dump_contacts(const AMap& amap, Archive& ar) const
-  for (auto it = m_contacts_map.begin();
-         it != m_contacts_map.end();
-         it++) {
-  
-        // Key is integer
-        ar & boost::serialization::make_nvp("Contact type", it->first);
-  
-        // Value is a set of int
-        Pairwise_contacts_for_polypeptide_chain::Contacts_set contact_pairs = it->second;
-        ar & BOOST_SERIALIZATION_NVP(contact_pairs);
-    }
-  */
 
-  //todo edo
-  template<class Archive>  void dump_contacts(Archive& ar) const{
-  /*
+  // this function processes a generic map of type AMap
+  //   todo: in the function: process amap
+  template <class AMap, class Archive>
+  void _dump_contacts(const AMap& amap, Archive& ar) const {
+    ar & BOOST_SERIALIZATION_NVP(amap->get_all_contacts());
+  }
+
+  template<class Archive>
+  void dump_contacts(Archive& ar) const{
   _dump_contacts<Contact_map>(*m_cov_cmap, ar);
-   _dump_contacts<Contact_map>(*m_ncov_cmap, ar);
-   // etc
-  */
+  _dump_contacts<Contact_map>(*m_ncov_cmap, ar);
+  _dump_contacts<Contact_map>(*m_hbond_cmap, ar);
+  _dump_contacts<Contact_map>(*m_saltb_cmap, ar);
+  _dump_contacts<Contact_map>(*m_disul_cmap, ar);
   }
 };
 

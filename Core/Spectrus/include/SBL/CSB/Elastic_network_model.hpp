@@ -47,9 +47,11 @@
 // Map used to store the spring constant associated with each contact type 
 // from enum PC_contact_type
 //i===============================================================================
-typedef std::map<PC_contact_type, double> Spring_constants_map_type;
+typedef std::pair<PC_contact_type, double> Spring_constant;
+typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
 
 //i===============================================================================
+
 
 template <class PCRep>
 class T_Elastic_network_model{
@@ -62,10 +64,8 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-  
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
-  typedef typename Pairwise_contacts_for_polypeptide_chain::Contacts_map Contacts_map;
-  typedef typename std::list<Contacts_map> Contacts_maps_list;
+  typedef typename std::list<Contact_map> Contact_maps_list;
 
 
  
@@ -78,23 +78,22 @@ private:
   // References to the objects used to avoid copying; const since we only read
   const Polypeptide_chain_representation& m_PC;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
-  const Spring_constants_map_type& m_stifnesses;
+  const Spring_constants_order_vec& m_stiffnesses;
+  Matrix m_H;
 
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
 			  const Pairwise_contacts_for_polypeptide_chain& contacts,
-                          const Spring_constants_map_type& stifnesses):
+        // This vector stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
+        const Spring_constants_order_vec& stiffnesses):
     m_PC(P),
     m_contacts(contacts),
-    m_stifnesses(stifnesses) {}
+    m_stiffnesses(stiffnesses) {}
 
   void fill_Hessian_from_contacts();
+  void compute_fluctuations();
 };//end T_Elastic_network_model
-
-
-//template <class PCRep> double T_Elastic_network_model<PCRep>::k_cov = 1000.;
-//template <class PCRep> double T_Elastic_network_model<PCRep>::k_non_cov = 1000.;
 
 
 template <class PCRep>
@@ -112,89 +111,53 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   }
   assert( C_alphas.capacity() == C_alphas.size() );
 
-  Contacts_map all_contacts = m_PC.get_contacts_map();
-  std::pair<std::string, double> ordering[] = {
-    std::make_pair("covalent", 1000.),
-    std::make_pair("non-covalent", 1.)
-  };
-  Matrix& H = new Matrix;
+  unsigned dim = C_alphas.size() * 3;
+  m_H = Matrix::Zero(dim, dim);
+  Vector& diff = new Vector;
 
-  // collect all pairs and fill the matrices Hij and Hii
-  const Contact_map& cov = m_contacts.get_cov_contacts_map();
-  // todo xfc provide itertor on pairs
-
-/*  
-  std::map<int, std::set<int> >::const_iterator itb = contacts_cov->begin(), ite = contacts_cov->end();
-  for( ; itb != ite; itb++){
-    unsigned ii = itb->first;
-    T_Point_xyz_with_atom calpha_i = C_alphas[ii];
-    Atom& atom_i = calpha_i.get_atom();
+  // This
+  Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
+  for (; v_itb != v_ite; v_itb++) {
+    const Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
+    double k_spring = v_itb->second;
+    const Contact_map::Contacts_set::iterator itb = cmap.contacts_begin(), ite = cmap.contacts_end();
+    for ( ; itb != ite; itb++){
+      unsigned ii = itb->first;
+      unsigned jj = itb->second;
       
-    std::set<int> cc_i = itb->second;
-    std::sekt<int>::iterator s_itb = cc_i->begin(), s_ite = cc_i->end();
-    for( ; s_itb != s_ite; s_itb++){
-	    unsigned jj = *s_itb;
-	    T_Point_xyz_with_atom calpha_j = C_alphas[ii];
-	    Atom& atom_j = calpha_j.get_atom();
+      // ADD HERE:
+      if (m_H(ii, jj) == 0.) {
+        T_Point_xyz_with_atom<Atom> calpha_i, calpha_j = C_alphas[ii], C_alphas[jj];
+        Atom& atom_i = calpha_i.get_atom();
+        Atom& atom_j = calpha_j.get_atom();
 
-    	// squared distance from the Point_3 of the atoms
-	    FT dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-	    // we have the two Point-3 and the distance: we can fill matrix Hij
-	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
+        // squared distance from the Point_3 of the atoms
+        double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
 
-      Vector& diff = new Vector;
-      diff.reserve(3);
-      diff.push_back(atom_i.x - atom_j.x);
-      diff.push_back(atom_i.y - atom_j.y);
-      diff.push_back(atom_i.z - atom_j.z);
+        diff(0) = atom_i.x - atom_j.x;
+        diff(1) = atom_i.y - atom_j.y;
+        diff(2) = atom_i.z - atom_j.z;
 
-      for (unsigned i=0; i<3; i++) {
-        for (unsigned j=i; j<=3; j++) {
-          H(ii+i,jj+j) = k_cov*diff[i]*diff[j]/dij2;
-          H(jj+j,ii+i) = k_cov*diff[i]*diff[j]/dij2;
+        for (unsigned i=0; i<3; i++) {
+          for (unsigned j=i; j<=3; j++) {
+            m_H(ii+i,jj+j) = k_spring*diff[i]*diff[j]/dij2;
+            m_H(jj+j,ii+i) = k_spring*diff[i]*diff[j]/dij2;
+          }
         }
       }
+      
+      //ENDIF
     }
   }
-*/
-
-  // non covalent contacts
-/*
-  std::map<int, std::set<int> >::const_iterator 
-    itb contacts_non_cov->begin(), ite = contacts_non_cov->end();
-  for( ; itb != ite; itb++){
-    unsigned ii = itb->first;
-    T_Point_xyz_with_atom calpha_i = C_alphas[ii];
-    Atom& atom_i = calpha_i.get_atom();
-      
-    std::set<int> cc_i = itb->second;
-    std::sekt<int>::iterator s_itb = cc_i->begin(), s_ite = cc_i->end();
-    for( ; s_itb != s_ite; s_itb++){
-	    unsigned jj = *s_itb;
-	    T_Point_xyz_with_atom calpha_j = C_alphas[ii];
-	    Atom& atom_j = calpha_j.get_atom();
-
-    	// squared distance from the Point_3 of the atoms
-	    FT dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-	    // we have the two Point-3 and the distance: we can fill matrix Hij
-	    // nb: the coords can be accessed in 2 ways: from Point_xyz_with_atom, or from the Point_3
-
-      Vector& diff = new Vector;
-      diff.reserve(3);
-      diff.push_back(atom_i.x - atom_j.x);
-      diff.push_back(atom_i.y - atom_j.y);
-      diff.push_back(atom_i.z - atom_j.z);
-
-      for (unsigned i=0; i<3; i++) {
-        for (unsigned j=i; j<=3; j++) {
-          H(ii+i,jj+j) = k_non_cov*diff[i]*diff[j]/dij2;
-          H(jj+j,ii+i) = k_non_cov*diff[i]*diff[j]/dij2;
-        }
-      }
-    }
-  }// non cov
-*/
 }
 
+/*
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::compute_fluctuations()
+{
+  m_H()
+
+}
+*/
 #endif
 
