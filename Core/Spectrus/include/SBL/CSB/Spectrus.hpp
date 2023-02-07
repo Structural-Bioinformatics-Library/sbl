@@ -77,6 +77,7 @@ public:
   // 4. Spectral clustering for a given value of k: external
   void identify_domains_at_k();
 
+  
 
   // call the previous functions
   void doit_all(){
@@ -96,9 +97,10 @@ public:
 
     const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
-    // Step 3
+    // Step 3: similarity matrix from fluctuations
 
     // Step 4: spectral clustering
+    
   }
 };
 
