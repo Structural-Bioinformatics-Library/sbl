@@ -42,7 +42,7 @@ ask Sergei whether he would be interested in contributing a package?
 - Compute symmetric laplacian Lij = -Si{c(j)} / (DiiDjj)^0.5 i>j,  Lii = 1
   * This is done with a sparse matrix for convenience!
 
-5. Spetral analysis of the Laplacian
+5. Spectral analysis of the Laplacian
 - Krylov-Shur method (?) for computing the requested eigvect-eigvals (input: number of requested eigvects = max. dom + 2)
 todo/question: why this specific method? 
 
