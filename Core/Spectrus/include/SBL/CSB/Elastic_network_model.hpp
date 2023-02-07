@@ -156,8 +156,18 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
-  m_H()
+  Eigen::SVDBase<Matrix> svd(m_H);
+  unsigned dim = m_H.diagonalSize();
+  Vector x;
+  Vector b = Vector::Zero(dim);
+  svd.solve(b, &x);
 
+  Matrix U = svd.matrixU();
+  Matrix Ut = svd.matrixV(); // H is square
+  Vector S = svd.singularValues();
+
+  // Cross-correlation between two modes :
+  // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
 
 #endif
