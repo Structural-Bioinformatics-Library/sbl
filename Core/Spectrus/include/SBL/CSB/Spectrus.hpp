@@ -49,26 +49,15 @@ public:
   // For contact map construction
   typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
-  
-  typedef std::list<unsigned> Domain_type;
-  
-  // Types for contact map
-  // Vector on S_d from CGAL, and Kmedoid from sbl??? adapted from Kmeans in Clustering_engines
-  // Nearest_neighbors_graph_builder or directly using the neighbors in the delaunay triangulation or CGAL
-  // choose a kernel ... so that its point_type is compatible with the (x,yz) 
-  // build the tree to find neighbors
+  typedef typename Elastic_network_mode::Matrix_fluctuations Matrix_fluctuations;
 
+  typedef std::list<unsigned> Domain_type;
   
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
   typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, 1>     Vector;//xfc
-
-
-  
-  // Normal modes?
-
 
 
   // Private declarations
@@ -80,52 +69,43 @@ public:
   // Public interface
   T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(10)  {}
   
-  void compute_distance_fluctuation_matrix(); // which normal modes?
-  void compute_laplacian_matrix();
-  void compute_eigen_decomposition(); // why krylov-shur???
-  void perform_vector_quantization(); // with k-medoid or k-means???
-  void identify_domains();
+  // Route as in Spectrus: 
+  // 1. Find contact maps: external
+  // 2. Build ENM, from which we get the fluctuation matrix
+  // 3. Build similarity matrix passed to spectral clustering
+
+  // 4. Spectral clustering for a given value of k: external
+  void identify_domains_at_k();
+
 
   // call the previous functions
   void doit_all(){
-    // contains the sets with contacts
+    // Step 1
     Atoms_contact_finder contacts_finder(m_pcr, m_cm_dist_threshold);
 
-    // 
+    // Step 2: build ENM
+    // Spring constants
     Spring_constants_order_vec stiffnesses;
     stiffnesses.push_back(std::make_pair(CT_COV, 1000.));
     stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
     
-    // pass the set of contacts to the ENM
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
     enm.fill_Hessian_from_contacts();
     enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
     m_F = enm.compute_distance_fluctuation_matrix(); // should contain compute_normal_modes() ?
 
-    compute_laplacian_matrix();
+    const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
+    // Step 3
 
-    
+    // Step 4: spectral clustering
   }
 };
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix() 
 {
-  // generate similarity matrix
-  // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
 
-  // compute the sum of each row (degree matrix)
-  // diag[i] = sum_j sim_matrix[i][j]
-
-
-  // check diagonal consistency
-  // if(diag[i] <= 0.) ERROR
-
-  // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
-  // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
-
-std::cerr << "done with matrix\n";
 }
 
 template <class SpectrusTraitsClass>

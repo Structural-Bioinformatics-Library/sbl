@@ -67,19 +67,19 @@ class T_Elastic_network_model{
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
   typedef typename std::list<Contact_map> Contact_maps_list;
 
+public:
 
- 
-  // Data members
-private:
-
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix; // M(i,j) to access entry
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
 
+private:
   // References to the objects used to avoid copying; const since we only read
   const Polypeptide_chain_representation& m_PC;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
-  Matrix m_H;
+  Matrix m_H; // Hessian / quadratic form
+  Matrix m_fluctuations; // one number for each pair of atomic coordinates
 
 public:
   // Constructor
@@ -93,6 +93,8 @@ public:
 
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
+  void compute_atomic_fluctuations();
+  const Matrix_fluctuations& get_fluctuations_matrix() const { return m_fluctuations;}
 };//end T_Elastic_network_model
 
 
@@ -156,12 +158,16 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
-  Eigen::SVDBase<Matrix> svd(m_H);
+  // Eigen::SVDBase<Matrix> svd(m_H);
+  Eigen::JacobiSVD<Matrix>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
   unsigned dim = m_H.diagonalSize();
+
+  /*
   Vector x;
   Vector b = Vector::Zero(dim);
   svd.solve(b, &x);
-
+  */
+  
   Matrix U = svd.matrixU();
   Matrix Ut = svd.matrixV(); // H is square
   Vector S = svd.singularValues();
