@@ -40,7 +40,9 @@
 // 5. deliver clusters
 template <class GraphRep>
 class T_Spectral_clustering{
-
+  public:
+  
+  void cluster(unsigned k);
   // generate similarity matrix
   // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
 
@@ -53,8 +55,12 @@ class T_Spectral_clustering{
 
   // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
   // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
+// std::cerr << "done with matrix\n";  
 
-std::cerr << "done with matrix\n";  
+  // estimate best k from the Elbow curve
+  unsigned best_k_from_elbow_curve();
+  // cluster for all values of k in the range low_k, high_k
+  void cluster_for_k_in_range(unsigned low_k, unsigned high_k);
 };
 
 #endif
