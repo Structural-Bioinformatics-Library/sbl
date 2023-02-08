@@ -31,6 +31,9 @@
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 #include <boost/property_map/property_map.hpp>
 
+#include <eigen3/Eigen/Core>
+#include <eigen3/Eigen/Eigenvalues>
+
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
 
@@ -111,17 +114,28 @@ class T_Spectral_clustering{
 public:
   typedef GraphType Graph_type;
 
+  // Linear algebra
+  //typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+  //typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>                  Vector;
+  
 private:
   Graph_type m_graph;
   double m_volume; // sum of the (generalized) degree of all verices
-
+  Eigen::MatrixXd m_norm_laplacian;
+  
 public:
   void compute_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
-  
+  void compute_least_k_eigenvalues_vectors();
+
 public:
   T_Spectral_clustering(Graph_type& g) : m_graph(g) {}
-  
+
+  void preprocess(){
+    compute_degrees_and_graph_volume();
+    compute_symmetric_laplacian();
+    compute_least_k_eigenvalues_vectors();
+  }
   // for a fixed value of the num of clusters k
   void cluster(unsigned k);
   // estimate best k from the Elbow curve
@@ -154,8 +168,80 @@ void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
    std::cout << "Graph volume: " << m_volume << "\n";
 }
 
+template <class GraphType>
+void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
+  unsigned n = num_vertices(m_graph);
+  
+  // First, the usual Laplacian L = D-W
+  Eigen::MatrixXd L = Eigen::MatrixXd::Zero(n, n);
+  
+  // Diagonal terms; also use the iterations to compute the entries of D^{-1/2}
+  std::vector<double> D_sqrt_minus1_vector(n);
+  
+  SCG_vertex_iterator vi, vi_end;
+  unsigned i=0;
+  boost::tie(vi, vi_end) = boost::vertices(m_graph);
+  for (; vi != vi_end; ++vi, i++) {
+    L(i,i) = m_graph[ *vi ].degree;
+    D_sqrt_minus1_vector[i] = 1/sqrt(L(i,i));
+  }
+  // Off-diagonal terms
+  SCG_edge_iterator ei, ei_end;
+  SCG_edge e;
+  SCG_vertex s, t;
+  boost::tie(ei, ei_end) = boost::edges(m_graph);
+  for(;  ei != ei_end; ++ei) {
+    e = *ei;
+    s = source(e, m_graph); 
+    t = target(e, m_graph);
+    L(s, t) = -m_graph[e].weight;
+    L(t, s) = -m_graph[e].weight;
+  }
 
+  
+  // Next: normalized Laplacian D^{−1/2} L D^{−1/2}
+  Eigen::MatrixXd D_sqrt_minus1 = Eigen::MatrixXd::Zero(n, n);
+  for(i=0; i<n;i++)
+    D_sqrt_minus1(i,i) = D_sqrt_minus1_vector[i];
 
+ // Finally, the Laplacian
+ m_norm_laplacian = D_sqrt_minus1 * L * D_sqrt_minus1;
+ 
+ std::cout << L << "\n";
+ std::cout << m_norm_laplacian  << "\n";
+}
 
+// To obtain sorted eigen values/vectors
+// http://eigen.tuxfamily.org/dox/classEigen_1_1SelfAdjointEigenSolver.html
+template <class GraphType>
+void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
+{
+  //VectorXcd eivals = m_norm_laplacian.eigenvalues();
+  //cout << "The eigenvalues of the 3x3 matrix of ones are:" << endl << eivals << endl;
+  unsigned n = num_vertices(m_graph);
+  
+  Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
+  Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
+  Eigen::MatrixXd V = es.eigenvectors();
+  Eigen::VectorXd  v_D = es.eigenvalues();
+  
+/*
+  Eigen::EigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
+  Eigen::VectorXcd eigen_values = es.eigenvalues();
+  Eigen::MatrixXd  eigen_vectors =  es.eigenvectors();
+  
+  std::cout << m_norm_laplacian << std::endl;
+  std::cout << "eigenvalues:" << std::endl <<  eigen_values << std::endl;
+  std::cout << "engenvectors:" << eigen_vectors << std::endl;
+*/
+}
+
+// 
+// 
+template <class GraphType>
+void T_Spectral_clustering<GraphType>::cluster(unsigned k)
+{
+
+}
 
 #endif

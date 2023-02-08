@@ -45,6 +45,6 @@ int main(int argv, char** argc){
 
   // spectral clust
   Spectral_clust sc(g);
-  sc.compute_degrees_and_graph_volume();
+  sc.preprocess();
 }
 
