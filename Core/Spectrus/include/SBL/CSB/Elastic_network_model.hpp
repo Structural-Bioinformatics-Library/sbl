@@ -76,7 +76,9 @@ public:
 
 private:
   // References to the objects used to avoid copying; const since we only read
-  const Polypeptide_chain_representation& m_PC;
+  // const Polypeptide_chain_representation& m_PC;
+  Polypeptide_chain_representation m_PC;//todo: put back ref and check const &
+  
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
