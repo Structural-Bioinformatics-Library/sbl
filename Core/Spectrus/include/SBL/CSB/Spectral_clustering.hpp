@@ -34,6 +34,9 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/Eigenvalues>
 
+//#include <vector>
+//#include <algorithm>    // std::random_shuffle
+
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
 
@@ -121,18 +124,30 @@ public:
   
 private:
   Graph_type m_graph;
+  unsigned m_num_vertices;
   double m_volume; // sum of the (generalized) degree of all verices
   Eigen::MatrixXd m_norm_laplacian;
   Eigen::VectorXd m_eigenvals_sorted;
   Eigen::MatrixXd m_eigenvecs_sorted;
+  std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
+
+  unsigned m_current_k;
+  std::vector< Eigen::VectorXd > m_centers;
+
   
 public:
   void compute_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
   void compute_least_k_eigenvalues_vectors();
+  void compute_unit_vectors();
+  
+  // kmeans on S^k
+  double distance(Eigen::VectorXd& u,  Eigen::VectorXd v){return std::acos( u.dot(v) );}
+  Eigen::VectorXd  get_com(std::set<unsigned>& cluster);
+  void kmeans(unsigned k);
 
 public:
-  T_Spectral_clustering(Graph_type& g) : m_graph(g) {}
+  T_Spectral_clustering(Graph_type& g) : m_graph(g), m_num_vertices( num_vertices(m_graph) ) {}
 
   void preprocess(){
     compute_degrees_and_graph_volume();
@@ -152,8 +167,6 @@ public:
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
 {  
-  unsigned N = num_vertices(m_graph);
-  
   SCG_vertex_iterator vi, vi_end;
   for (boost::tie(vi, vi_end) = boost::vertices(m_graph); vi != vi_end; ++vi) {
     std::cout << "Vertex descriptor #" << *vi  << " degree:" << boost::degree(*vi, m_graph);
@@ -168,18 +181,16 @@ void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
     
     std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
   }
-   std::cout << "Graph size and volume: " << N << " " << m_volume << "\n";
+   std::cout << "Graph size and volume: " << m_num_vertices << " " << m_volume << "\n";
 }
 
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
-  unsigned n = num_vertices(m_graph);
-  
   // First, the usual Laplacian L = D-W
-  Eigen::MatrixXd L = Eigen::MatrixXd::Zero(n, n);
+  Eigen::MatrixXd L = Eigen::MatrixXd::Zero(m_num_vertices, m_num_vertices);
   
   // Diagonal terms; also use the iterations to compute the entries of D^{-1/2}
-  std::vector<double> D_sqrt_minus1_vector(n);
+  std::vector<double> D_sqrt_minus1_vector(m_num_vertices);
   
   SCG_vertex_iterator vi, vi_end;
   unsigned i=0;
@@ -202,16 +213,16 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
   }
 
   
-  // Next: normalized Laplacian D^{−1/2} L D^{−1/2}
-  Eigen::MatrixXd D_sqrt_minus1 = Eigen::MatrixXd::Zero(n, n);
-  for(i=0; i<n;i++)
+  // Next: normalized Laplacian D^{−1/2} L D^{−1/2}  
+  Eigen::MatrixXd D_sqrt_minus1 = Eigen::MatrixXd::Zero(m_num_vertices, m_num_vertices);
+  for(i=0; i<m_num_vertices;i++)
     D_sqrt_minus1(i,i) = D_sqrt_minus1_vector[i];
 
  // Finally, the Laplacian
  m_norm_laplacian = D_sqrt_minus1 * L * D_sqrt_minus1;
  
- std::cout << "Laplacian for # vertices: " << n << "\n" << L << "\n";
- std::cout << "Normalized Laplacian for # vertices: " <<  n << "\n" << m_norm_laplacian  << "\n";
+ std::cout << "Laplacian for # vertices: " << m_num_vertices << "\n" << L << "\n";
+ std::cout << "Normalized Laplacian for # vertices: " <<  m_num_vertices << "\n" << m_norm_laplacian  << "\n";
 }
 
 // To obtain sorted eigen values/vectors
@@ -219,10 +230,6 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 {
-  //VectorXcd eivals = m_norm_laplacian.eigenvalues();
-  //cout << "The eigenvalues of the 3x3 matrix of ones are:" << endl << eivals << endl;
-  // unsigned n = num_vertices(m_graph);
-  
   Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
   m_eigenvecs_sorted = es.eigenvectors();
@@ -235,28 +242,63 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 // 
 // 
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::cluster(unsigned k)
+void T_Spectral_clustering<GraphType>::compute_unit_vectors()
 {
-  unsigned n = num_vertices(m_graph);
   unsigned i, j;
+
   // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
   // todo: use a stride
-   Eigen::MatrixXd M_nk = Eigen::MatrixXd(n, k);
+  Eigen::MatrixXd M_nk = Eigen::MatrixXd(m_num_vertices, m_current_k);
    
-   std::vector< Eigen::VectorXd > unit_vecs_Rk(n);
-   Eigen::VectorXd unit_vec_k(k);
+   m_unit_vecs_Rk.resize(m_num_vertices); // reserve + set size to n
+   Eigen::VectorXd unit_vec_k(m_current_k);
    
-   for(i=0; i<n;i++){
-     for(j=0; i<k;j++){
+   for(i=0; i<m_num_vertices;i++){
+     for(j=0; i < m_current_k;j++){
        M_nk(i,j) = m_eigenvecs_sorted(i, j);
        unit_vec_k(j) = m_eigenvecs_sorted(i, j);
        unit_vec_k.normalize();
-       unit_vecs_Rk[i] = unit_vec_k;
+       m_unit_vecs_Rk[i] = unit_vec_k;
      }
    }
    // normalize by row
    M_nk.rowwise().normalize();
+}
+
+template <class GraphType>
+Eigen::VectorXd  T_Spectral_clustering<GraphType>::get_com(std::set<unsigned>& cluster)
+{
+  Eigen::VectorXd com = Eigen::VectorXd::Zero(m_current_k);
+
+  // add up all unit vectors whose indices are in cluster
+  std::set<unsigned>::iterator cb = cluster.begin(), ce = cluster.end();
+  for(; cb != ce; cb++)
+    com += m_unit_vecs_Rk[ *cb ];
+  // normalize and return
+  com.normalize();
+  return com;
+}
+
+template <class GraphType>
+void T_Spectral_clustering<GraphType>::kmeans(unsigned k){
+  unsigned i, j;
+
+  m_current_k = k;
+  compute_unit_vectors();
+  
+  // get k random seeds amongt the n unit vectors
+  std::vector<unsigned> indices(m_num_vertices);
+  for(i=0; i<m_num_vertices; i++) indices[i] = m_current_k;
+  std::random_shuffle ( indices.begin(), indices.end() );
+  for(i=0; i < m_current_k; i++)  {
+    m_centers[i] = m_unit_vecs_Rk[ indices[i] ];
+    std::cout <<  m_centers[i] << "\n";
+  }
+  // assign points to clusters
+
+  // update centers of masses
+  
 }
 
 #endif
