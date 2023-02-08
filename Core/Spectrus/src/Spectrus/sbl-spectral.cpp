@@ -24,7 +24,7 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
   SCG_edge e;
   
   for(unsigned i = first; i < last; i++)
-    for(int j = first+1; j <=last ; j++){
+    for(unsigned j = first+1; j <=last ; j++){
         e = (add_edge(vces[i], vces[j], g)).first;//add_edge returns a pair
 	g[e].weight = 1;                          // set weight of edge
     }
@@ -33,7 +33,7 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
 // link n copies of Km
 void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 {
-  unsigned i, j;
+  unsigned i;
   
   // allocate all vertices
   std::vector<SCG_vertex>  vces(n*m);  

@@ -237,8 +237,18 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::cluster(unsigned k)
 {
+  unsigned n = num_vertices(m_graph);
+  unsigned i, j;
   // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
+  // todo: use a stride
+   Eigen::MatrixXd M_nk = Eigen::MatrixXd(n, k);
+   for(i=0; i<n;i++)
+     for(j=0; i<k;j++)
+       M_nk(i,j) = m_eigenvecs_sorted(i, j);
+
+   // normalize by row
+   M_nk.rowwise().normalize();
 }
 
 #endif
