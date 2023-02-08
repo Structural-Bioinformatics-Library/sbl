@@ -243,10 +243,18 @@ void T_Spectral_clustering<GraphType>::cluster(unsigned k)
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
   // todo: use a stride
    Eigen::MatrixXd M_nk = Eigen::MatrixXd(n, k);
-   for(i=0; i<n;i++)
-     for(j=0; i<k;j++)
+   
+   std::vector< Eigen::VectorXd > unit_vecs_Rk(n);
+   Eigen::VectorXd unit_vec_k(k);
+   
+   for(i=0; i<n;i++){
+     for(j=0; i<k;j++){
        M_nk(i,j) = m_eigenvecs_sorted(i, j);
-
+       unit_vec_k(j) = m_eigenvecs_sorted(i, j);
+       unit_vec_k.normalize();
+       unit_vecs_Rk[i] = unit_vec_k;
+     }
+   }
    // normalize by row
    M_nk.rowwise().normalize();
 }

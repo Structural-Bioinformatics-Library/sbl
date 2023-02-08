@@ -47,10 +47,11 @@ void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
     build_complete_graph(g , vces, i*m, (i+1)*m-1);
 
   // link the copies to make a path of Kn
-  for(i = 0; i<n; i++){
+  for(i = 0; i<n-1; i++){
+    std::cout << "indices " << (i+1)*m-1 << " " << (i+1)*m << "\n";
     add_edge(vces[(i+1)*m-1], vces[(i+1)*m], g);
-    std::cout << i << " Built2 graph with num vertices:" << num_vertices(g) << "\n";
   }
+  add_edge(vces[n*m-1], vces[0], g);//loop
 }
 
 int main(int argv, char** argc){
