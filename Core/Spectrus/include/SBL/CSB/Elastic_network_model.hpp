@@ -77,7 +77,7 @@ public:
 private:
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
-  Polypeptide_chain_representation m_PC;//todo: put back ref and check const &
+  const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
   
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
@@ -109,8 +109,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
-   // typename Polypeptide_chain_representation::Calpha_iterator
-   for(typename Polypeptide_chain_representation::Calpha_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+   for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
     Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
     C_alphas.push_back(p);
@@ -136,8 +135,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       // ADD HERE:
       if (m_H(ii, jj) == 0.) {
         T_Point_xyz_with_atom<Atom> calpha_i, calpha_j = C_alphas[ii], C_alphas[jj];
-        Atom& atom_i = calpha_i.get_atom();
-        Atom& atom_j = calpha_j.get_atom();
+        const Atom& atom_i = calpha_i.get_atom();
+        const Atom& atom_j = calpha_j.get_atom();
 
         // squared distance from the Point_3 of the atoms
         double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );

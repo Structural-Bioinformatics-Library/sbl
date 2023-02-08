@@ -49,11 +49,11 @@ public:
   
 public:
     double vec[3];
-    Atom_type* m_atom;// Atom from the PCRep
+    const Atom_type& m_atom;// Atom from the PCRep
     
 public:
     T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
-    T_Point_xyz_with_atom(double x, double y, double z, Atom_type* p) 
+    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) 
     { vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = p;}
 
     double x() const { return vec[ 0 ]; }
@@ -67,7 +67,7 @@ public:
     }
     bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
 
-    Atom_type* get_atom() {return m_atom;}
+    const Atom_type& get_atom() const {return m_atom;}
   }; //end of class
 
   template <class AtomType>
