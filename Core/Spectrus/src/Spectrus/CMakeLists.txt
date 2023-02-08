@@ -9,6 +9,7 @@ if(SBL_FOUND)
   
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-spectrus) 
+    create_sbl_application(sbl-spectral) 
   endif()
 endif()
 

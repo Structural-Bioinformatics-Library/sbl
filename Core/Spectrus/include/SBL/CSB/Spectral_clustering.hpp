@@ -46,23 +46,111 @@
 
 
 using namespace boost;
-  typedef adjacency_list < listS, vecS, directedS,  no_property, property < edge_weight_t, int > > graph_t;
-  typedef graph_traits < graph_t >::vertex_descriptor vertex_descriptor;
-  typedef std::pair<int, int> Edge;
+
+/* DESIGN ATTEMPT WITH PROPERTY MAPS 
+//https://valelab4.ucsf.edu/svn/3rdpartypublic/boost/libs/graph/doc/quick_tour.html
+// https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/PropertyTag.html
+// vertex prop: index of a.a. and generalized degree
+typedef boost::property<boost::vertex_index_t, unsigned,
+			boost::property<boost::vertex_degree_t, double> >   Vertex_property; 
+// Edge prop: weight
+typedef boost::property<boost::edge_weight_t, double>    Edge_property;
+
+// Graph
+typedef boost::adjacency_list <vecS, vecS, undirectedS,  Vertex_property, Edge_property> SC_graph_type;
+
+// property maps for vertices and edges
+
+typedef property_map<SC_graph_type, vertex_index_t>::type   SCG_vertex_index_pmap;
+typedef property_map<SC_graph_type, vertex_degree_t>::type SCG_vertex_degree_pmap;
+typedef property_map<SC_graph_type, edge_weight_t>::type   SCG_edge_weight_pmap;
+
+HOWEVER, problem with the property vertex_index: impossible to set it: not an lvalue
+ // KO FOR THE vertex_index_t PROPERTY
+  v1 = add_vertex(g);   
+  vi_pm[v1] = 0; 
+  boost::put(vi_pm, v1, 0);
+
+  // OK FOR THE vertex_degree_t PROPERTY
+  SCG_vertex_degree_pmap vd_pm = get(vertex_degree_t(), g);  
+  boost::put(vertex_degree_t(), g, v1, 2);  vd_pm[v1]=2;
+
+=> interplay with the vecS / listS type????
+=> switching to bundled properties, which are easier to use
+*/
 
 
+// Spectral clustering graph type: design with bundled properties
+// https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/bundles.html
+struct  Vertex_props{
+  unsigned index;
+  double degree;
+};
+struct  Edge_props{
+  double weight;
+};
+typedef boost::adjacency_list <vecS, vecS, undirectedS,  Vertex_props, Edge_props> SC_graph_type;
 
-template <class GraphRep>
+typedef graph_traits<SC_graph_type>::vertex_descriptor  SCG_vertex;
+typedef graph_traits<SC_graph_type>::edge_descriptor    SCG_edge;
+
+typedef graph_traits<SC_graph_type>::vertex_iterator     SCG_vertex_iterator;
+typedef graph_traits<SC_graph_type>::adjacency_iterator  SCG_aadjacency_iterator;
+typedef graph_traits<SC_graph_type>::edge_iterator       SCG_edge_iterator;
+typedef graph_traits<SC_graph_type>::out_edge_iterator   SCG_out_edge_iterator;
+
+typedef graph_traits<SC_graph_type>::adjacency_iterator SCG_incident_vertices_iterator;
+
+//i===============================================================================
+
+// Constraints the graph type must provide:
+// Vertices: index, weight/degree as property
+template <class GraphType>
 class T_Spectral_clustering{
-  public:
+public:
+  typedef GraphType Graph_type;
+
+private:
+  Graph_type m_graph;
+
+public:
+  void compute_degrees_and_graph_volume();
+  void compute_symmetric_laplacian();
   
+public:
+  T_Spectral_clustering(Graph_type& g) : m_graph(g) {}
+  
+  // for a fixed value of the num of clusters k
   void cluster(unsigned k);
-
-
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
   // cluster for all values of k in the range low_k, high_k
   void cluster_for_k_in_range(unsigned low_k, unsigned high_k);
 };
+
+
+// Compute the generalized degree of each vertex and the volume of the graph
+template <class GraphType>
+void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
+{  
+  // property maps for vertices and edges
+ /*SCG_vertex_index_pmap  vertex_index_pm = get(vertex_index, m_graph);
+ SCG_vertex_degree_pmap vertex_degree_pm = get(vertex_degree, m_graph);
+ SCG_edge_weight_pmap edge_weight_pm = get(edge_weight, m_graph); 
+*/
+
+  SCG_vertex_iterator v, v_end;
+    for (boost::tie(v, v_end) = boost::vertices(m_graph); v != v_end; ++v) {
+        std::cout << "Vertex descriptor #" << *v  << " degree:" << boost::degree(*v, m_graph);
+
+	SCG_incident_vertices_iterator iv, iv_end;
+	for (boost::tie(iv, iv_end) = adjacent_vertices(*iv, m_graph); iv != iv_end; ++iv)
+	  std::cout << m_graph[*iv].degree << " ";
+    }
+}
+
+
+
+
 
 #endif
