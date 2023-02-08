@@ -26,6 +26,11 @@
 #ifndef _SBL_SPECTRAL_CLUSTERING_HPP_
 #define _SBL_SPECTRAL_CLUSTERING_HPP_
 
+#include <boost/graph/graph_traits.hpp>
+#include <boost/graph/adjacency_list.hpp>
+#include <boost/graph/dijkstra_shortest_paths.hpp>
+#include <boost/property_map/property_map.hpp>
+
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
 
@@ -38,24 +43,21 @@
 // 3. normalise the top k vectors
 // 4. clustering: k-means on S^k as a first attempt
 // 5. deliver clusters
+
+
+using namespace boost;
+  typedef adjacency_list < listS, vecS, directedS,  no_property, property < edge_weight_t, int > > graph_t;
+  typedef graph_traits < graph_t >::vertex_descriptor vertex_descriptor;
+  typedef std::pair<int, int> Edge;
+
+
+
 template <class GraphRep>
 class T_Spectral_clustering{
   public:
   
   void cluster(unsigned k);
-  // generate similarity matrix
-  // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
 
-  // compute the sum of each row (degree matrix)
-  // diag[i] = sum_j sim_matrix[i][j]
-
-
-  // check diagonal consistency
-  // if(diag[i] <= 0.) ERROR
-
-  // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
-  // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
-// std::cerr << "done with matrix\n";  
 
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();

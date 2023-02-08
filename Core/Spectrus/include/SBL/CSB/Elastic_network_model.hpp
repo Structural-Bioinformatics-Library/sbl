@@ -175,6 +175,23 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
+{
+  // generate similarity matrix
+  // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
+
+  // compute the sum of each row (degree matrix)
+  // diag[i] = sum_j sim_matrix[i][j]
+
+
+  // check diagonal consistency
+  // if(diag[i] <= 0.) ERROR
+
+  // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
+  // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
+// std::cerr << "done with matrix\n";  
+}
 
 #endif
 
