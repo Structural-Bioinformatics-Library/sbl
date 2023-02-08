@@ -49,19 +49,20 @@ public:
   // For contact map construction
   typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
-  typedef typename Elastic_network_mode::Matrix_fluctuations Matrix_fluctuations;
+  typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
 
   typedef std::list<unsigned> Domain_type;
   
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
-  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
+  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
   typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, 1>     Vector;//xfc
 
 
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
+  Matrix_laplacian m_laplacian;
 
   // Algo paramsk
   double m_cm_dist_threshold; // Distance threshold used to build the contact map
@@ -93,11 +94,11 @@ public:
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
     enm.fill_Hessian_from_contacts();
     enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
-    m_F = enm.compute_distance_fluctuation_matrix(); // should contain compute_normal_modes() ?
-
+    enm.compute_atomic_fluctuations();
     const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
     // Step 3: similarity matrix from fluctuations
+    compute_laplacian_matrix(matrix_fluctuations);
 
     // Step 4: spectral clustering
     
@@ -105,9 +106,26 @@ public:
 };
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass> ::compute_laplacian_matrix() 
+void T_Spectrus<SpectrusTraitsClass>::compute_laplacian_matrix(const Matrix_fluctuations& mf) 
 {
+  // calculate median
+  Vector mf_flat = mf.reshaped();
+  std::sort(mf_flat.begin(), mf_flat.end());
+  double mf_median;
+  if( mf_flat.size()%2==0 ) {
+    mf_median = (mf_flat(mf_flat.size()/2) + mf_flat(mf_flat.size()/2-1)) /2.0;
+  }
+  else {
+    mf_median = mf_flat(mf_flat.size()/2);
+  }
+  mf_median = mf.reshaped();
 
+  // fill laplacian matrix
+  for (unsigned i = 0; i < mf.rows(); i++) {
+    for (unsigned j = i; j < mf.cols(); j++) {
+      m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(fluct_median,2)))
+    }
+  }
 }
 
 template <class SpectrusTraitsClass>

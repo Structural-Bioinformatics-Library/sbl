@@ -71,6 +71,7 @@ public:
 
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     MatrixU;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
 
 private:
@@ -78,8 +79,10 @@ private:
   const Polypeptide_chain_representation& m_PC;
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
-  Matrix m_H; // Hessian / quadratic form
-  Matrix m_fluctuations; // one number for each pair of atomic coordinates
+  Matrix_hessian m_H; // Hessian / quadratic form
+  Matrix_fluctuations m_fluctuations; // one number for each pair of atomic coordinates
+  Vector m_eigenvalues;
+  MatrixU m_eigenvectors;
 
 public:
   // Constructor
@@ -114,7 +117,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   assert( C_alphas.capacity() == C_alphas.size() );
 
   unsigned dim = C_alphas.size() * 3;
-  m_H = Matrix::Zero(dim, dim);
+  m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff;
   
   // This
@@ -159,18 +162,13 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
-  Eigen::JacobiSVD<Matrix>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+  Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
   unsigned dim = m_H.diagonalSize();
 
-  /*
-  Vector x;
-  Vector b = Vector::Zero(dim);
-  svd.solve(b, &x);
-  */
-  
-  Matrix U = svd.matrixU();
-  Matrix Ut = svd.matrixV(); // H is square
-  Vector S = svd.singularValues();
+  //MatrixU U = svd.matrixU();
+  //MatrixU Ut = svd.matrixV(); // H is square
+  m_eigenvectors = svd.matrixV();
+  m_eigenvalues = svd.singularValues();
 
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
@@ -178,6 +176,24 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
+  Vector::iterator itb = m_eigenvalues.begin(), ite = m_eigenvalues.end();
+  double u_ki, u_kj, fluct;
+  for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
+    for (unsigned j = i; j < m_eigenvectors.cols(); j++) {
+      itb = m_eigenvalues.begin();
+      fluct = 0.;
+      for (; itb != ite; itb++) {
+        if (*itb > 0.) {
+          u_ki = m_eigenvectors(i,k);
+          u_kj = m_eigenvectors(j,k);
+          fluct += u_ki*u_kj/(*itb);
+        }
+      }
+      m_F(i,j) = m_F(j,i) = fluct;
+    }
+  }
+}
+
   // generate similarity matrix
   // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
 
@@ -191,7 +207,6 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
   // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
   // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
 // std::cerr << "done with matrix\n";  
-}
 
 #endif
 

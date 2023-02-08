@@ -171,7 +171,6 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     tree.search(std::back_inserter(neighbors), fs);
     int irn = it->get_atom()->residue_sequence_number();
     std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
-    //contact_map[irn]->second = new Contacts_set;
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
