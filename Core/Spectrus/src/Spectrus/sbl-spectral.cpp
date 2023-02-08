@@ -26,19 +26,19 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
   for(unsigned i = first; i < last; i++)
     for(int j = first+1; j <=last ; j++){
         e = (add_edge(vces[i], vces[j], g)).first;//add_edge returns a pair
-	g[e].weight = 1;
+	g[e].weight = 1;                          // set weight of edge
     }
 }
 
 // link n copies of Km
-void build_graph1(SC_graph_type& g, unsigned n, unsigned m)
+void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 {
   unsigned i, j;
   
   // allocate all vertices
   std::vector<SCG_vertex>  vces(n*m);  
   for(i =0; i<n*m; i++)
-    vces[i] = add_vertex(g);
+    vces[i] = add_vertex(g); // add vertex
 
   std::cout << "Built graph with num vertices:" << num_vertices(g) << "\n";
   // build the n copies of Km
@@ -47,16 +47,19 @@ void build_graph1(SC_graph_type& g, unsigned n, unsigned m)
     build_complete_graph(g , vces, i*m, (i+1)*m-1);
 
   // link the copies to make a path of Kn
-  for(i = 0; i<n; i++)
+  for(i = 0; i<n; i++){
     add_edge(vces[(i+1)*m-1], vces[(i+1)*m], g);
+    std::cout << i << " Built2 graph with num vertices:" << num_vertices(g) << "\n";
+  }
 }
 
 int main(int argv, char** argc){
   
   // todo add vertices and edges
   SC_graph_type g;
-  build_graph1(g, 3, 5);
-
+  build_path_of_complete_graphs(g, 3, 5);
+  
+  
   // spectral clust
   Spectral_clust sc(g);
   sc.preprocess();

@@ -86,13 +86,14 @@ HOWEVER, problem with the property vertex_index: impossible to set it: not an lv
 // Spectral clustering graph type: design with bundled properties
 // https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/bundles.html
 struct  Vertex_props{
-  unsigned index;
-  double degree;
+  unsigned index;// unused for now
+  double degree;// sum of weights of incident edges; usual degree if all are unit weights
 };
 struct  Edge_props{
   double weight;
 };
-typedef boost::adjacency_list <vecS, vecS, undirectedS,  Vertex_props, Edge_props> SC_graph_type;
+// ATT xfc bug: vecS versus listS ; with vecS num_vertices not correct
+typedef boost::adjacency_list <boost::vecS,  boost::vecS,  undirectedS,  Vertex_props, Edge_props> SC_graph_type;
 
 typedef graph_traits<SC_graph_type>::vertex_descriptor  SCG_vertex;
 typedef graph_traits<SC_graph_type>::edge_descriptor    SCG_edge;
@@ -122,6 +123,8 @@ private:
   Graph_type m_graph;
   double m_volume; // sum of the (generalized) degree of all verices
   Eigen::MatrixXd m_norm_laplacian;
+  Eigen::VectorXd m_eigenvals_sorted;
+  Eigen::MatrixXd m_eigenvecs_sorted;
   
 public:
   void compute_degrees_and_graph_volume();
@@ -165,7 +168,7 @@ void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
     
     std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
   }
-   std::cout << "Graph volume: " << m_volume << "\n";
+   std::cout << "Graph size and volume: " << N << " " << m_volume << "\n";
 }
 
 template <class GraphType>
@@ -207,8 +210,8 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
  // Finally, the Laplacian
  m_norm_laplacian = D_sqrt_minus1 * L * D_sqrt_minus1;
  
- std::cout << L << "\n";
- std::cout << m_norm_laplacian  << "\n";
+ std::cout << "Laplacian for # vertices: " << n << "\n" << L << "\n";
+ std::cout << "Normalized Laplacian for # vertices: " <<  n << "\n" << m_norm_laplacian  << "\n";
 }
 
 // To obtain sorted eigen values/vectors
@@ -218,24 +221,15 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 {
   //VectorXcd eivals = m_norm_laplacian.eigenvalues();
   //cout << "The eigenvalues of the 3x3 matrix of ones are:" << endl << eivals << endl;
-  unsigned n = num_vertices(m_graph);
+  // unsigned n = num_vertices(m_graph);
   
   Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
-  Eigen::MatrixXd V = es.eigenvectors();
-  Eigen::VectorXd  v_D = es.eigenvalues();
-
-  std::cout << v_D << "\n";
-  std::cout << D << "\n";
-/*
-  Eigen::EigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
-  Eigen::VectorXcd eigen_values = es.eigenvalues();
-  Eigen::MatrixXd  eigen_vectors =  es.eigenvectors();
+  m_eigenvecs_sorted = es.eigenvectors();
+  m_eigenvals_sorted = es.eigenvalues();
   
-  std::cout << m_norm_laplacian << std::endl;
-  std::cout << "eigenvalues:" << std::endl <<  eigen_values << std::endl;
-  std::cout << "engenvectors:" << eigen_vectors << std::endl;
-*/
+  std::cout << m_eigenvals_sorted << "\n";
+  std::cout << m_eigenvecs_sorted << "\n";
 }
 
 // 
@@ -243,7 +237,8 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::cluster(unsigned k)
 {
-
+  // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
+  // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
 }
 
 #endif
