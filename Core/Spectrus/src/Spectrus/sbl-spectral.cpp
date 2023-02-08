@@ -18,30 +18,44 @@
 typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
 
 // build the complete graph Kn on n vertices
-void build_Kn(SC_graph_type& g, unsigned n){
-  std::vector<SCG_vertex>  vces(n);
+void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces, 
+			  unsigned first, unsigned last)//vertices in the current copy of Kn
+{
   SCG_edge e;
   
-  for(unsigned i =0; i<n; i++)
-    vces[i] = add_vertex(g);
-  
-  for(unsigned i = 0; i<n; i++)
-    for(int j = i+1; j<n; j++){
+  for(unsigned i = first; i < last; i++)
+    for(int j = first+1; j <=last ; j++){
         e = (add_edge(vces[i], vces[j], g)).first;//add_edge returns a pair
 	g[e].weight = 1;
     }
 }
 
-void build_graph1(SC_graph_type& g, unsigned n)
+// link n copies of Km
+void build_graph1(SC_graph_type& g, unsigned n, unsigned m)
 {
-  build_Kn(g, n);
+  unsigned i, j;
+  
+  // allocate all vertices
+  std::vector<SCG_vertex>  vces(n*m);  
+  for(i =0; i<n*m; i++)
+    vces[i] = add_vertex(g);
+
+  std::cout << "Built graph with num vertices:" << num_vertices(g) << "\n";
+  // build the n copies of Km
+  // for the i copy: first (resp.) last vertex has index i*m (resp (i+1)*m-1)
+  for(i = 0; i<n; i++)
+    build_complete_graph(g , vces, i*m, (i+1)*m-1);
+
+  // link the copies to make a path of Kn
+  for(i = 0; i<n; i++)
+    add_edge(vces[(i+1)*m-1], vces[(i+1)*m], g);
 }
 
 int main(int argv, char** argc){
   
   // todo add vertices and edges
   SC_graph_type g;
-  build_graph1(g, 4);
+  build_graph1(g, 3, 5);
 
   // spectral clust
   Spectral_clust sc(g);

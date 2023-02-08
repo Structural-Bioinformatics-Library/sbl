@@ -224,7 +224,9 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
   Eigen::MatrixXd V = es.eigenvectors();
   Eigen::VectorXd  v_D = es.eigenvalues();
-  
+
+  std::cout << v_D << "\n";
+  std::cout << D << "\n";
 /*
   Eigen::EigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
   Eigen::VectorXcd eigen_values = es.eigenvalues();
