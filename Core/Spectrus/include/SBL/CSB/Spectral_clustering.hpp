@@ -100,6 +100,7 @@ typedef graph_traits<SC_graph_type>::edge_iterator       SCG_edge_iterator;
 typedef graph_traits<SC_graph_type>::out_edge_iterator   SCG_out_edge_iterator;
 
 typedef graph_traits<SC_graph_type>::adjacency_iterator SCG_incident_vertices_iterator;
+typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 
 //i===============================================================================
 
@@ -112,6 +113,7 @@ public:
 
 private:
   Graph_type m_graph;
+  double m_volume; // sum of the (generalized) degree of all verices
 
 public:
   void compute_degrees_and_graph_volume();
@@ -133,20 +135,23 @@ public:
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
 {  
-  // property maps for vertices and edges
- /*SCG_vertex_index_pmap  vertex_index_pm = get(vertex_index, m_graph);
- SCG_vertex_degree_pmap vertex_degree_pm = get(vertex_degree, m_graph);
- SCG_edge_weight_pmap edge_weight_pm = get(edge_weight, m_graph); 
-*/
+  unsigned N = num_vertices(m_graph);
+  
+  SCG_vertex_iterator vi, vi_end;
+  for (boost::tie(vi, vi_end) = boost::vertices(m_graph); vi != vi_end; ++vi) {
+    std::cout << "Vertex descriptor #" << *vi  << " degree:" << boost::degree(*vi, m_graph);
 
-  SCG_vertex_iterator v, v_end;
-    for (boost::tie(v, v_end) = boost::vertices(m_graph); v != v_end; ++v) {
-        std::cout << "Vertex descriptor #" << *v  << " degree:" << boost::degree(*v, m_graph);
-
-	SCG_incident_vertices_iterator iv, iv_end;
-	for (boost::tie(iv, iv_end) = adjacent_vertices(*iv, m_graph); iv != iv_end; ++iv)
-	  std::cout << m_graph[*iv].degree << " ";
+    SCG_incident_edges ei, ei_end;
+    double v_degree = 0.;
+    for (boost::tie(ei, ei_end) = out_edges(*vi, m_graph); ei != ei_end; ++ei){
+      v_degree += m_graph[ *ei ].weight;
     }
+    m_graph[*vi].degree = v_degree;
+    m_volume += v_degree;
+    
+    std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
+  }
+   std::cout << "Graph volume: " << m_volume << "\n";
 }
 
 
