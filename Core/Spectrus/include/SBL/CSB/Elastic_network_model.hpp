@@ -80,7 +80,7 @@ private:
   const Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
-  Matrix_fluctuations m_fluctuations; // one number for each pair of atomic coordinates
+  Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Vector m_eigenvalues;
   MatrixU m_eigenvectors;
 
@@ -97,7 +97,7 @@ public:
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations();
-  const Matrix_fluctuations& get_fluctuations_matrix() const { return m_fluctuations;}
+  const Matrix_fluctuations& get_fluctuations_matrix() const { return m_F;}
 };//end T_Elastic_network_model
 
 
@@ -107,9 +107,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
-    
-   for(typename Polypeptide_chain_representation::Calpha_iterator 
-	 it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+   // typename Polypeptide_chain_representation::Calpha_iterator
+   for(typename Polypeptide_chain_representation::Calpha_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
     Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
     C_alphas.push_back(p);
@@ -176,17 +175,15 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
-  Vector::iterator itb = m_eigenvalues.begin(), ite = m_eigenvalues.end();
   double u_ki, u_kj, fluct;
   for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
     for (unsigned j = i; j < m_eigenvectors.cols(); j++) {
-      itb = m_eigenvalues.begin();
       fluct = 0.;
-      for (; itb != ite; itb++) {
-        if (*itb > 0.) {
+      for (unsigned k; k < m_eigenvalues.size(); k++) {
+        if (m_eigenvalues(k) > 0.) {
           u_ki = m_eigenvectors(i,k);
           u_kj = m_eigenvectors(j,k);
-          fluct += u_ki*u_kj/(*itb);
+          fluct += u_ki*u_kj/(m_eigenvalues(k));
         }
       }
       m_F(i,j) = m_F(j,i) = fluct;

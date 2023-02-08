@@ -74,8 +74,11 @@ public:
   // 1. Find contact maps: external
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
+  void compute_laplacian_matrix(const Matrix_fluctuations& mf);
 
   // 4. Spectral clustering for a given value of k: external
+  void compute_eigen_decomposition(); //delete??
+  void perform_vector_quantization(); //delete??
   void identify_domains_at_k();
 
   
@@ -113,17 +116,16 @@ void T_Spectrus<SpectrusTraitsClass>::compute_laplacian_matrix(const Matrix_fluc
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
   if( mf_flat.size()%2==0 ) {
-    mf_median = (mf_flat(mf_flat.size()/2) + mf_flat(mf_flat.size()/2-1)) /2.0;
+    mf_median = (mf_flat(int(mf_flat.size()/2)) + mf_flat(int(mf_flat.size()/2-1))) /2.0;
   }
   else {
     mf_median = mf_flat(mf_flat.size()/2);
   }
-  mf_median = mf.reshaped();
 
   // fill laplacian matrix
   for (unsigned i = 0; i < mf.rows(); i++) {
     for (unsigned j = i; j < mf.cols(); j++) {
-      m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(fluct_median,2)))
+      m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(mf_median,2)));
     }
   }
 }
