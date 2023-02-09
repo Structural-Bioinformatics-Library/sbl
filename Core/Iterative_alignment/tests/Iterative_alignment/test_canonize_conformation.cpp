@@ -77,7 +77,7 @@ int main(int argc, char *argv[])
   //windows size.
   int n = 2;
   std::cout << "Canonized segment of radius 2" << std::endl;
-  Canonize_conformation::Canonized_segment segment = op(S, C, p, n);
+  Canonize_conformation::Canonized_segment segment = op(S, C, p, n, true);
   for(Canonize_conformation::Canonized_segment::const_iterator it = segment.begin(); it != segment.end(); it++)
     {
       std::cout << "Pos : " << it->first << std::endl;
