@@ -392,15 +392,22 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
     {
+      // xfc: bug; if 3 clusters requested but points fall into clusters 0 and 2: 
+      // the map below has only 2 entries ... and the accumulation below will fail!!!
       std::set<std::size_t> indices(c_begin, c_end);
+      
+      // Euclidean case: used to be
       // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
       
+      // Generic case
       // Create a default center of mass with the correct dimension: that of the input points
       // NB: this is  p_begin->dimension()) in the euclidean case
       Center_of_mass_initializer com_ini;
-      Point com_default = com_ini(p_begin->rows());
-      std::vector<Center_of_mass> centers(indices.size(), com_default); 
-      
+      Point com_default = com_ini(p_begin->rows()); // com has the same dim as the input points
+      // xfc: this was a bug: one com needed for each cluster ... even if some are empty
+      // std::vector<Center_of_mass> centers(indices.size(), com_default); 
+      std::vector<Center_of_mass> centers(Self::s_k, com_default); 
+
       // accumulate all points/vectors in a cluster
       std::vector<std::size_t> p2c_map(c_begin, c_end);
       std::size_t i = 0;

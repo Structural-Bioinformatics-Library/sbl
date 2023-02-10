@@ -153,10 +153,6 @@ class T_Spectral_clustering{
 public:
   typedef GraphType Graph_type;
 
-  // Linear algebra
-  //typedef Eigen::Matrix<FT, Eigen::Dynamic, Eigen::Dynamic>     Matrix;
-  //typedef Eigen::Matrix<FT, Eigen::Dynamic, 1>                  Vector;
-  
 private:
   Graph_type m_graph;
   unsigned m_num_vertices;
@@ -173,7 +169,7 @@ public:
   void compute_least_k_eigenvalues_vectors();
   void compute_unit_vectors(unsigned k);
   
-  // kmeans on S^k
+  // kmeans on S^k: see class K_means_Sd above
   void k_means(unsigned k);
 
 public:
@@ -306,7 +302,7 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   
   K_means_Sd km;
   std::vector<std::size_t> clusters;
-  km.set_k(4);
+  km.set_k(k);
   //km.set_mode("plusplus");// xfc bug todo
   km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
