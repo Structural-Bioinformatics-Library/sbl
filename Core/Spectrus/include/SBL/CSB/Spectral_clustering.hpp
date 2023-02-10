@@ -34,6 +34,11 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/Eigenvalues>
 
+// To use the usual k-means with points on S^d
+#include <SBL/CSB/Cluster_engine_k_means-center-of-mass.hpp>
+#include <SBL/CSB/Cluster_engine_k_means-generic.hpp>
+
+
 //#include <vector>
 //#include <algorithm>    // std::random_shuffle
 
@@ -109,7 +114,19 @@ typedef graph_traits<SC_graph_type>::out_edge_iterator   SCG_out_edge_iterator;
 typedef graph_traits<SC_graph_type>::adjacency_iterator SCG_incident_vertices_iterator;
 typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 
+// Types for kmeans
 //i===============================================================================
+class Distance_Sd{
+  public:
+  double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){return std::acos( u.dot(v) );}
+};
+
+typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
+typedef SBL::GT::T_Cluster_engine_k_means<Eigen::VectorXd, Eigen::VectorXd, Distance_Sd, Center_of_mass>
+ K_means_Sd;
+//i===============================================================================
+
+
 
 // Constraints the graph type must provide:
 // Vertices: index, weight/degree as property
@@ -131,19 +148,15 @@ private:
   Eigen::MatrixXd m_eigenvecs_sorted;
   std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
 
-  unsigned m_current_k;
-  std::vector< Eigen::VectorXd > m_centers;
-
   
 public:
   void compute_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
   void compute_least_k_eigenvalues_vectors();
-  void compute_unit_vectors();
+  void compute_unit_vectors(unsigned k);
   
   // kmeans on S^k
-  double distance(Eigen::VectorXd& u,  Eigen::VectorXd v){return std::acos( u.dot(v) );}
-  Eigen::VectorXd  get_com(std::set<unsigned>& cluster);
+
   void kmeans(unsigned k);
 
 public:
@@ -242,62 +255,65 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 // 
 // 
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::compute_unit_vectors()
+void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 {
   unsigned i, j;
 
   // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
   // todo: use a stride
-  Eigen::MatrixXd M_nk = Eigen::MatrixXd(m_num_vertices, m_current_k);
+  Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
    
    m_unit_vecs_Rk.resize(m_num_vertices); // reserve + set size to n
-   Eigen::VectorXd unit_vec_k(m_current_k);
+   Eigen::VectorXd unit_vec_k(k);
    
    for(i=0; i<m_num_vertices;i++){
-     for(j=0; i < m_current_k;j++){
-       M_nk(i,j) = m_eigenvecs_sorted(i, j);
-       unit_vec_k(j) = m_eigenvecs_sorted(i, j);
+     for(j=0; j < k;j++){
+       matrix_nxk(i,j) = m_eigenvecs_sorted(i, j); // whole matrix
+       unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
        unit_vec_k.normalize();
        m_unit_vecs_Rk[i] = unit_vec_k;
      }
    }
    // normalize by row
-   M_nk.rowwise().normalize();
+   matrix_nxk.rowwise().normalize();
+
+
+
+
 }
 
-template <class GraphType>
-Eigen::VectorXd  T_Spectral_clustering<GraphType>::get_com(std::set<unsigned>& cluster)
-{
-  Eigen::VectorXd com = Eigen::VectorXd::Zero(m_current_k);
 
-  // add up all unit vectors whose indices are in cluster
-  std::set<unsigned>::iterator cb = cluster.begin(), ce = cluster.end();
-  for(; cb != ce; cb++)
-    com += m_unit_vecs_Rk[ *cb ];
-  // normalize and return
-  com.normalize();
-  return com;
-}
+/*
+ K_means km;
+  std::vector<std::size_t> clusters;
+  km.set_k(4);
+  km.set_mode("plusplus");
+  km(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(clusters));
 
+  std::ofstream out_clusters("clusters.txt");
+  km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
+  out_clusters.close();
+  
+  std::ofstream out_centers("centers.txt");  
+  std::vector<K_means::Center_of_mass> centers;
+  km.get_centers_of_mass(loader.get_data().begin(), loader.get_data().end(), clusters.begin(), clusters.end(), std::back_inserter(centers));
+  km.dump_centers(centers.begin(), centers.end(), out_centers);
+  out_centers.close();
+  
+  std::cout << "Score : " << km.get_score(loader.get_data().begin(), loader.get_data().end(), centers, clusters) << std::endl;
+  return 0;
+*/
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::kmeans(unsigned k){
-  unsigned i, j;
-
-  m_current_k = k;
-  compute_unit_vectors();
+  compute_unit_vectors(k);
   
-  // get k random seeds amongt the n unit vectors
-  std::vector<unsigned> indices(m_num_vertices);
-  for(i=0; i<m_num_vertices; i++) indices[i] = m_current_k;
-  std::random_shuffle ( indices.begin(), indices.end() );
-  for(i=0; i < m_current_k; i++)  {
-    m_centers[i] = m_unit_vecs_Rk[ indices[i] ];
-    std::cout <<  m_centers[i] << "\n";
-  }
-  // assign points to clusters
+  K_means_Sd km;
+  std::vector<std::size_t> clusters;
+  km.set_k(4);
+  // todo km.set_mode("plusplus");
+  km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
 
-  // update centers of masses
   
 }
 
