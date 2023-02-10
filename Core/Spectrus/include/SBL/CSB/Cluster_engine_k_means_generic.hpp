@@ -132,17 +132,17 @@ namespace SBL
     {
       //Types
     public:
-      typedef typename KMTraits::Point_type                   Point_type;
-      typedef typename KMTraits::Vector_type                  Vector_type;
+      typedef typename KMTraits::Point_type                   Point;
+      typedef typename KMTraits::Vector_type                  Vector;
       typedef typename KMTraits::Distance                     Distance;
       typedef typename KMTraits::Center_of_mass               Center_of_mass;
       typedef typename KMTraits::Center_of_mass_initializer   Center_of_mass_initializer;
       
       typedef double                              FT;
       
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax<Point_type, Vector_type, Distance>   Selector_minimax;
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus<Point_type, Vector_type, Distance> Selector_plus_plus;
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random<Point_type, Vector_type>              Selector_random;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax<Point, Vector, Distance>   Selector_minimax;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus<Point, Vector, Distance> Selector_plus_plus;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random<Point, Vector>              Selector_random;
       
       typedef T_Cluster_engine_k_means<KMTraits> Self;      
 
@@ -191,7 +191,7 @@ namespace SBL
     private:
       
       // Return the index--in the vector centers--of the center grabbing point p
-      inline std::size_t  assign_point_to_center(const Point_type& p, std::vector<Center_of_mass>& centers)const;
+      inline std::size_t  assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const;
   
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
@@ -314,7 +314,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     // Return the index--in the vector centers--of the center grabbing point p
     template <class KMTraits>
     std::size_t T_Cluster_engine_k_means<KMTraits>::
-    assign_point_to_center(const Point_type& p, std::vector<Center_of_mass>& centers)const
+    assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const
     {
       FT d = 0;
       FT dmin = std::numeric_limits<double>::max();
@@ -398,7 +398,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       // Create a default center of mass with the correct dimension: that of the input points
       // NB: this is  p_begin->dimension()) in the euclidean case
       Center_of_mass_initializer com_ini;
-      Point_type com_default = com_ini()(p_begin->rows()); // todo fix constructor
+      Point com_default = com_ini(p_begin->rows());
       std::vector<Center_of_mass> centers(indices.size(), com_default); 
       
       // accumulate all points/vectors in a cluster

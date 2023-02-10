@@ -124,7 +124,7 @@ class Distance_Sd{
 
 class Com_initializer{
 public:
-  Eigen::VectorXd operator()(unsigned dim){Eigen::VectorXd::Zero(dim);}
+  Eigen::VectorXd operator()(unsigned dim){return Eigen::VectorXd::Zero(dim);}
 };
 
 // NB: static method : Eigen::VectorXd::Zero(m_current_k);
@@ -135,8 +135,10 @@ struct K_means_Sd_traits{
   typedef Eigen::VectorXd Vector_type;
   typedef Distance_Sd Distance;
   // Center of mass and its initializer, which depends on the dimension, see above
-  typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
   typedef Com_initializer                                           Center_of_mass_initializer;
+  // Functor to initialize the com
+  typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd, Center_of_mass_initializer> Center_of_mass;
+
 };
 
 typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;

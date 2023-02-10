@@ -288,9 +288,12 @@ namespace SBL
   
       std::uniform_int_distribution<std::size_t> dice(0, n);
   
+      int bug[] = {8, 2, 1};
       for(std::size_t i = 0; i < k; i++)
 	{
 	  std::size_t rand_index = dice(this->m_rng) % (n - i);// in 0..num_pts-i-1
+	  //rand_index = bug[i];
+	  std::cerr << "haha " << rand_index;
 	  InputIterator it = begin;
 	  std::advance(it, indices[rand_index]);
 	  *out = *it;

@@ -96,9 +96,10 @@ namespace SBL
   namespace GT
   {
     // Euclidean case: points and vectors needed
+    // xfc todo: add initializer for the Euclidean case
     template <class PointType, class VectorType>     class T_Cluster_engine_k_means_com_euclidean;
     // S^d: vectors only needed
-    template <class VectorType>                      class T_Cluster_engine_k_means_com_Sd;
+    template <class VectorType, class VectorTypeInitializer>                      class T_Cluster_engine_k_means_com_Sd;
 
         
     /**
@@ -191,18 +192,19 @@ namespace SBL
 
        }
     */
-    template <class VectorType>
+    template <class VectorType, class CenterOfMassInitializer>
     class T_Cluster_engine_k_means_com_Sd
     {
       //Types
     public:
 
-      typedef T_Cluster_engine_k_means_com_Sd<VectorType> Self;
+      typedef T_Cluster_engine_k_means_com_Sd<VectorType,CenterOfMassInitializer> Self;
       // typedef PointType         Point;
       typedef VectorType        Point;
       typedef VectorType        Vector;
+      typedef CenterOfMassInitializer Center_of_mass_initializer;
       typedef double            FT;
-
+      
       //! \name Attributes
       //! @{
   
@@ -223,8 +225,7 @@ namespace SBL
       m_com(Point(d, CGAL::ORIGIN)),
       m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
       */
-      //xfc: improve, we cannot assume the type is Eigen::VectorXd: pass as template param?
-      m_com(Eigen::VectorXd::Zero(d)), m_next_com(Eigen::VectorXd::Zero(d)), m_num_points(0)
+      m_com(Center_of_mass_initializer()(d)), m_next_com(Center_of_mass_initializer()(d)), m_num_points(0)
     {}
 
       //! Initialize the center of mass from a unique point.
