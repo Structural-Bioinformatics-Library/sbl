@@ -48,8 +48,10 @@ public:
   
   // For contact map construction
   typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
-  typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
+  typedef T_Elastic_network_model<Polypeptide_chain_representation, SpectrusTraitsClass> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
+  typedef typename Elastic_network_model::Vector Vector_ENM;
+  typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
 
   typedef std::list<unsigned> Domain_type;
   
@@ -91,8 +93,8 @@ public:
     // Step 2: build ENM
     // Spring constants
     Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(CT_COV, 1000.));
-    stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
+    stiffnesses.push_back(std::make_pair(CT_COV, SpectrusTraitsClass 1000.));
+    stiffnesses.push_back(std::make_pair(CT_NCOV, SpectrusTraitsClass 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
     enm.fill_Hessian_from_contacts();
@@ -112,7 +114,16 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_laplacian_matrix(const Matrix_fluctuations& mf) 
 {
   // calculate median
-  Vector mf_flat = mf.reshaped();
+  /*
+  Vector_ENM mf_flat;
+  for (unsigned i = 0; i < mf.rows(); i++) {
+    for (unsigned j = 0; j < mf.cols(); j++) {
+      mf_flat(i*mf.cols()+j) = mf(i,j);
+    }
+  }
+  */
+  Vector_ENM mf_flat = Eigen::Map<const Vector_ENM>(mf.data(), mf.size());
+  //Vector mf_flat = mf.reshaped().eval();
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
   if( mf_flat.size()%2==0 ) {
