@@ -115,7 +115,6 @@ namespace SBL
     public:
 
       typedef T_Cluster_engine_k_means_point_selector_random<PointType, VectorType> Self;
-      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>        Center_of_mass;
       
       //! \name Attributes
       //! @{
@@ -165,16 +164,15 @@ namespace SBL
       
     public:
       typedef T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance> Self;
-      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                     Center_of_mass;
       typedef double                                                                             FT;
 
       //! \name Attributes
       //! @{
 
     private:
-      std::default_random_engine m_ref;
       std::random_device         m_rd;
       std::mt19937               m_rng;// random-number engine used (Mersenne-Twister in this case)
+      std::default_random_engine m_ref;
       
       //! @}
       //! \name Constructors
@@ -208,13 +206,15 @@ namespace SBL
        \tparam Distance Compute the distance between a point and a center of mass.
        }
     */
+
     template <class PointType, class VectorType, class Distance>
     class T_Cluster_engine_k_means_point_selector_minimax{
       //Types
     public:
 
       typedef T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance> Self;
-      typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                   Center_of_mass;
+      // xfc commented out typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                   Center_of_mass;
+      typedef PointType Point_type;
       typedef double                                                                           FT;
       
       //! \name Attributes
@@ -425,7 +425,9 @@ namespace SBL
     {
       std::size_t n = std::distance(begin, end);
 
-      std::vector<Center_of_mass> centers;
+      // xfc: commented out
+      // std::vector<Center_of_mass> centers;
+      std::vector<Point_type> centers;
       
       std::uniform_int_distribution<std::size_t> dice(0, n);
       InputIterator it = begin;
@@ -443,7 +445,8 @@ namespace SBL
 	      FT min_d = 0;
 	      for(unsigned j = 0; j < centers.size(); j++)
 		{
-		  FT d = Distance()(centers[j].get(), *it);
+		  // FT d = Distance()(centers[j].get(), *it);
+		  FT d = Distance()(centers[j], *it); // xfc: use points directly .. not CenterOfMass !
 		  if(j == 0 || d < min_d)
 		    min_d = d;
 		}

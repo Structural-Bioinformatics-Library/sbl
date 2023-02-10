@@ -90,6 +90,8 @@
 #include <boost/program_options.hpp>
 #endif
 
+#include <SBL/CSB/Cluster_engine_k_means_seed_selectors.hpp>
+
 namespace SBL
 {
 
@@ -131,7 +133,6 @@ namespace SBL
       //Types
       
     public:
-
       typedef T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass> Self;
       // now template to also accomodate k-means on Sd
       // typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>           Center_of_mass;
@@ -139,6 +140,10 @@ namespace SBL
       typedef VectorType                                                               Vector;
       typedef CenterOfMass                                                             Center_of_mass;
       typedef double                                                                   FT;
+
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>   Selector_minimax;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance> Selector_plus_plus;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>              Selector_random;
       
       //! \name Attributes
       //! @{
@@ -233,20 +238,20 @@ namespace SBL
     };//end class T_Cluster_engine_k_means
 
 
-    //i===============================================================================
-    // Implementation: kmeans
-    //i===============================================================================
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    unsigned     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_iter_max = 10;
+//i===============================================================================
+// Implementation: kmeans
+//i===============================================================================
+template <class PointType, class VectorType, class Distance, class CenterOfMass>
+unsigned     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_iter_max = 10;
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    unsigned    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_k = 0;
+template <class PointType, class VectorType, class Distance, class CenterOfMass>
+unsigned    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_k = 0;
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    int    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_seed = -1;
+template <class PointType, class VectorType, class Distance, class CenterOfMass>
+int    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_seed = -1;
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_selector_mode = "random";
+template <class PointType, class VectorType, class Distance, class CenterOfMass>
+std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_selector_mode = "random";
     
     // Constructor; also runs the calculation
     template <class PointType, class VectorType, class Distance, class CenterOfMass>
@@ -263,7 +268,6 @@ namespace SBL
     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
-
       std::size_t n = std::distance(begin, end);
       assert(!(n < Self::s_k));
 

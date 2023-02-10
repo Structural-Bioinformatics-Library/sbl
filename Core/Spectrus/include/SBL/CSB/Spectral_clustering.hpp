@@ -35,8 +35,9 @@
 #include <eigen3/Eigen/Eigenvalues>
 
 // To use the usual k-means with points on S^d
-#include <SBL/CSB/Cluster_engine_k_means-center-of-mass.hpp>
-#include <SBL/CSB/Cluster_engine_k_means-generic.hpp>
+#include <SBL/CSB/Cluster_engine_k_means_center_of_mass.hpp>
+
+#include <SBL/CSB/Cluster_engine_k_means_generic.hpp>
 
 
 //#include <vector>
@@ -124,8 +125,8 @@ class Distance_Sd{
 typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
 typedef SBL::GT::T_Cluster_engine_k_means<Eigen::VectorXd, Eigen::VectorXd, Distance_Sd, Center_of_mass>
  K_means_Sd;
+typedef typename K_means_Sd::Center_of_mass Center_of_mass;
 //i===============================================================================
-
 
 
 // Constraints the graph type must provide:
@@ -156,8 +157,7 @@ public:
   void compute_unit_vectors(unsigned k);
   
   // kmeans on S^k
-
-  void kmeans(unsigned k);
+  void k_means(unsigned k);
 
 public:
   T_Spectral_clustering(Graph_type& g) : m_graph(g), m_num_vertices( num_vertices(m_graph) ) {}
@@ -277,44 +277,38 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
    }
    // normalize by row
    matrix_nxk.rowwise().normalize();
-
-
-
-
 }
 
 
 /*
- K_means km;
-  std::vector<std::size_t> clusters;
-  km.set_k(4);
-  km.set_mode("plusplus");
-  km(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(clusters));
 
-  std::ofstream out_clusters("clusters.txt");
-  km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
-  out_clusters.close();
-  
-  std::ofstream out_centers("centers.txt");  
-  std::vector<K_means::Center_of_mass> centers;
-  km.get_centers_of_mass(loader.get_data().begin(), loader.get_data().end(), clusters.begin(), clusters.end(), std::back_inserter(centers));
-  km.dump_centers(centers.begin(), centers.end(), out_centers);
-  out_centers.close();
-  
-  std::cout << "Score : " << km.get_score(loader.get_data().begin(), loader.get_data().end(), centers, clusters) << std::endl;
-  return 0;
 */
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::kmeans(unsigned k){
+void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   compute_unit_vectors(k);
   
   K_means_Sd km;
   std::vector<std::size_t> clusters;
   km.set_k(4);
-  km.set_mode("plusplus");
+  //km.set_mode("plusplus");// xfc bug todo
+  km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
-
   
+  // next
+  std::ofstream out_clusters("clusters.txt");
+  km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
+  out_clusters.close();
+  
+  std::ofstream out_centers("centers.txt");  
+  std::vector<typename K_means_Sd::Center_of_mass> centers;
+  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), // points to be added
+			 clusters.begin(), clusters.end(), // indices for clusters
+			 std::back_inserter(centers)); // results
+  km.dump_centers(centers.begin(), centers.end(), out_centers);
+  out_centers.close();
+  
+  std::cout << "Score : " << km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
+					  centers, clusters) << std::endl;
 }
 
 #endif
