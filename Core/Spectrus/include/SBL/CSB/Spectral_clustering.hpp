@@ -122,15 +122,21 @@ class Distance_Sd{
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){return std::acos( u.dot(v) );}
 };
 
+class Com_initializer{
+public:
+  Eigen::VectorXd operator()(unsigned dim){Eigen::VectorXd::Zero(dim);}
+};
+
 // NB: static method : Eigen::VectorXd::Zero(m_current_k);
 
 // todo typedef typename K_means_Sd::Center_of_mass Center_of_mass;
 struct K_means_Sd_traits{
-
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
-  typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
   typedef Distance_Sd Distance;
+  // Center of mass and its initializer, which depends on the dimension, see above
+  typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
+  typedef Com_initializer                                           Center_of_mass_initializer;
 };
 
 typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
@@ -316,8 +322,10 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   km.dump_centers(centers.begin(), centers.end(), out_centers);
   out_centers.close();
   
+/*
   std::cout << "Score : " << km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
 					  centers, clusters) << std::endl;
+*/
 }
 
 #endif

@@ -132,10 +132,11 @@ namespace SBL
     {
       //Types
     public:
-      typedef typename KMTraits::Point_type                Point_type;
-      typedef typename KMTraits::Vector_type               Vector_type;
-      typedef typename KMTraits::Center_of_mass            Center_of_mass;
-      typedef typename KMTraits::Distance                  Distance;
+      typedef typename KMTraits::Point_type                   Point_type;
+      typedef typename KMTraits::Vector_type                  Vector_type;
+      typedef typename KMTraits::Distance                     Distance;
+      typedef typename KMTraits::Center_of_mass               Center_of_mass;
+      typedef typename KMTraits::Center_of_mass_initializer   Center_of_mass_initializer;
       
       typedef double                              FT;
       
@@ -393,14 +394,22 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     {
       std::set<std::size_t> indices(c_begin, c_end);
       // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
-      // Euclidean case: does the following work centers(indices.size(), PointType(dimension)) ???
-      std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); // xfc
       
+      // Create a default center of mass with the correct dimension: that of the input points
+      // NB: this is  p_begin->dimension()) in the euclidean case
+      Center_of_mass_initializer com_ini;
+      Point_type com_default = com_ini()(p_begin->rows()); // todo fix constructor
+      std::vector<Center_of_mass> centers(indices.size(), com_default); 
+      
+      // accumulate all points/vectors in a cluster
       std::vector<std::size_t> p2c_map(c_begin, c_end);
       std::size_t i = 0;
       for(PointsIterator jt = p_begin; jt != p_end; jt++, i++)
 	centers[p2c_map[i]].add_next(*jt);
       
+      // normalize
+      // * euclidean case: /n
+      // * Sd case: normalize vector
       for(std::size_t i = 0; i < centers.size(); i++)
 	*out = centers[i].get_next();
 	
