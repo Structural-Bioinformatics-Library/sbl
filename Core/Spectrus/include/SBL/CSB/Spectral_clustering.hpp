@@ -311,7 +311,7 @@ void T_Spectral_clustering<GraphType>::kmeans(unsigned k){
   K_means_Sd km;
   std::vector<std::size_t> clusters;
   km.set_k(4);
-  // todo km.set_mode("plusplus");
+  km.set_mode("plusplus");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
 
   

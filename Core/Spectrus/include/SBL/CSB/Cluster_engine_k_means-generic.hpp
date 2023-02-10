@@ -263,11 +263,32 @@ namespace SBL
     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
+
       std::size_t n = std::distance(begin, end);
       assert(!(n < Self::s_k));
 
       std::vector<Center_of_mass> centers;
-      // todo: choose centers
+      // random selector
+      if(Self::s_selector_mode.compare("random") == 0){
+	  if(Self::s_seed < 0)
+	    {Selector_random select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	  else
+	    {Selector_random select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	}
+      // pluplus selector
+      else if(Self::s_selector_mode.compare("plusplus") == 0){
+	  if(Self::s_seed < 0)
+	    {Selector_plus_plus select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	  else
+	    {Selector_plus_plus select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	}
+      // minimax selectros
+      else if(Self::s_selector_mode.compare("minimax") == 0){
+	  if(Self::s_seed < 0)
+	    {Selector_minimax select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	  else
+	    {Selector_minimax select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	}
 
       std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
@@ -283,7 +304,6 @@ namespace SBL
 	}
 
       return std::copy(p2c_map.begin(), p2c_map.end(), out);
-
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
