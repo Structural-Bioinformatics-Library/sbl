@@ -122,10 +122,19 @@ class Distance_Sd{
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){return std::acos( u.dot(v) );}
 };
 
-typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
-typedef SBL::GT::T_Cluster_engine_k_means<Eigen::VectorXd, Eigen::VectorXd, Distance_Sd, Center_of_mass>
- K_means_Sd;
-typedef typename K_means_Sd::Center_of_mass Center_of_mass;
+// NB: static method : Eigen::VectorXd::Zero(m_current_k);
+
+// todo typedef typename K_means_Sd::Center_of_mass Center_of_mass;
+struct K_means_Sd_traits{
+
+  typedef Eigen::VectorXd Point_type;
+  typedef Eigen::VectorXd Vector_type;
+  typedef SBL::GT::T_Cluster_engine_k_means_com_Sd<Eigen::VectorXd> Center_of_mass;
+  typedef Distance_Sd Distance;
+};
+
+typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
+
 //i===============================================================================
 
 

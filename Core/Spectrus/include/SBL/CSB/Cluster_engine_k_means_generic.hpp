@@ -96,8 +96,8 @@ namespace SBL
 {
 
   namespace GT
-  {
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>    class T_Cluster_engine_k_means;
+  { 
+    template <class KMTraits>  class T_Cluster_engine_k_means;
     
     /**
        \sbl_add_package_main_class{Cluster_engines, T_Cluster_engine_k_means,
@@ -126,25 +126,25 @@ namespace SBL
        }
     */
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    // template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     class T_Cluster_engine_k_means
     {
-
       //Types
-      
     public:
-      typedef T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass> Self;
-      // now template to also accomodate k-means on Sd
-      // typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>           Center_of_mass;
-      typedef PointType                                                                Point;
-      typedef VectorType                                                               Vector;
-      typedef CenterOfMass                                                             Center_of_mass;
-      typedef double                                                                   FT;
-
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance>   Selector_minimax;
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance> Selector_plus_plus;
-      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random<PointType, VectorType>              Selector_random;
+      typedef typename KMTraits::Point_type                Point_type;
+      typedef typename KMTraits::Vector_type               Vector_type;
+      typedef typename KMTraits::Center_of_mass            Center_of_mass;
+      typedef typename KMTraits::Distance                  Distance;
       
+      typedef double                              FT;
+      
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_minimax<Point_type, Vector_type, Distance>   Selector_minimax;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_plus_plus<Point_type, Vector_type, Distance> Selector_plus_plus;
+      typedef SBL::GT::T_Cluster_engine_k_means_point_selector_random<Point_type, Vector_type>              Selector_random;
+      
+      typedef T_Cluster_engine_k_means<KMTraits> Self;      
+
       //! \name Attributes
       //! @{
 
@@ -190,7 +190,7 @@ namespace SBL
     private:
       
       // Return the index--in the vector centers--of the center grabbing point p
-      inline std::size_t  assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const;
+      inline std::size_t  assign_point_to_center(const Point_type& p, std::vector<Center_of_mass>& centers)const;
   
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
@@ -241,31 +241,31 @@ namespace SBL
 //i===============================================================================
 // Implementation: kmeans
 //i===============================================================================
-template <class PointType, class VectorType, class Distance, class CenterOfMass>
-unsigned     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_iter_max = 10;
+template <class KMTraits>
+unsigned     T_Cluster_engine_k_means<KMTraits>::s_iter_max = 10;
 
-template <class PointType, class VectorType, class Distance, class CenterOfMass>
-unsigned    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_k = 0;
+template <class KMTraits>
+unsigned    T_Cluster_engine_k_means<KMTraits>::s_k = 0;
 
-template <class PointType, class VectorType, class Distance, class CenterOfMass>
-int    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_seed = -1;
+template <class KMTraits>
+int    T_Cluster_engine_k_means<KMTraits>::s_seed = -1;
 
-template <class PointType, class VectorType, class Distance, class CenterOfMass>
-std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::s_selector_mode = "random";
+template <class KMTraits>
+std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     
     // Constructor; also runs the calculation
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    template <class KMTraits>
+    T_Cluster_engine_k_means<KMTraits>::
     T_Cluster_engine_k_means(void)
     {
     }
    
    
     // Constructor; also runs the calculation
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
@@ -311,9 +311,9 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
-    std::size_t T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
-    assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const
+    template <class KMTraits>
+    std::size_t T_Cluster_engine_k_means<KMTraits>::
+    assign_point_to_center(const Point_type& p, std::vector<Center_of_mass>& centers)const
     {
       FT d = 0;
       FT dmin = std::numeric_limits<double>::max();
@@ -334,9 +334,9 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
     }
 
     // Assign all points to centers, and return the num of points whose center changed
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class InputIterator>
-    std::size_t T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    std::size_t T_Cluster_engine_k_means<KMTraits>::
     assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const
     {
       std::size_t i = 0;
@@ -372,10 +372,10 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
     }
 
     // Compute the main stat: sum of distances of points to their centers
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class InputIterator>
-    typename T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::FT
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    typename T_Cluster_engine_k_means<KMTraits>::FT
+    T_Cluster_engine_k_means<KMTraits>::
     get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
     {
       FT sum = 0;
@@ -385,14 +385,16 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
       return sum;
     }
     
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class PointsIterator, class ClustersIterator, class OutputIterator>
     OutputIterator
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
     {
       std::set<std::size_t> indices(c_begin, c_end);
-      std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension());
+      // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
+      // Euclidean case: does the following work centers(indices.size(), PointType(dimension)) ???
+      std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); // xfc
       
       std::vector<std::size_t> p2c_map(c_begin, c_end);
       std::size_t i = 0;
@@ -406,10 +408,10 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
     }
 
     // Write clusters and centers to files
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class InputIterator>
     std::ostream&
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     dump_clusters(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       std::size_t i = 0;
@@ -419,10 +421,10 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
       return out;
     }
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class InputIterator>
     std::ostream&
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const
     {
       for(InputIterator it = begin; it != end; it++)
@@ -430,10 +432,10 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
       return out;
     }
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class PointsIterator, class ClustersIterator>
     void
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
     {
       std::vector<Center_of_mass> centers;
@@ -443,10 +445,10 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
       out.close();
     }
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     template <class OptionsDescription>
     void
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     add_options(OptionsDescription& options)
     {
       options.add_options()
@@ -465,9 +467,9 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
 
     }
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     bool
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     check_options(std::string& message)
     {
       std::ostringstream oss;
@@ -495,9 +497,9 @@ std::string     T_Cluster_engine_k_means<PointType, VectorType, Distance, Center
       return true;
     }
 
-    template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    template <class KMTraits>
     std::string
-    T_Cluster_engine_k_means<PointType, VectorType, Distance, CenterOfMass>::
+    T_Cluster_engine_k_means<KMTraits>::
     get_output_prefix(void)
     {
       std::string prefix = "";
