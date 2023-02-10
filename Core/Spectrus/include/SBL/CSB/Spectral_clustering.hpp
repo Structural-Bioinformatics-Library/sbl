@@ -148,15 +148,12 @@ private:
   Eigen::MatrixXd m_eigenvecs_sorted;
   std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
 
-  unsigned m_current_k;
-  std::vector< Eigen::VectorXd > m_centers;
-
   
 public:
   void compute_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
   void compute_least_k_eigenvalues_vectors();
-  void compute_unit_vectors();
+  void compute_unit_vectors(unsigned k);
   
   // kmeans on S^k
 
@@ -258,20 +255,20 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 // 
 // 
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::compute_unit_vectors()
+void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 {
   unsigned i, j;
 
   // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
   // todo: use a stride
-  Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, m_current_k);
+  Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
    
    m_unit_vecs_Rk.resize(m_num_vertices); // reserve + set size to n
-   Eigen::VectorXd unit_vec_k(m_current_k);
+   Eigen::VectorXd unit_vec_k(k);
    
    for(i=0; i<m_num_vertices;i++){
-     for(j=0; i < m_current_k;j++){
+     for(j=0; j < k;j++){
        matrix_nxk(i,j) = m_eigenvecs_sorted(i, j); // whole matrix
        unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
        unit_vec_k.normalize();
@@ -309,6 +306,8 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors()
 */
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::kmeans(unsigned k){
+  compute_unit_vectors(k);
+  
   K_means_Sd km;
   std::vector<std::size_t> clusters;
   km.set_k(4);

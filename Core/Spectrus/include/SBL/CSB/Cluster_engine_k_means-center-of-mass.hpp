@@ -218,30 +218,23 @@ namespace SBL
 
     public:
       //! Initialize the center of mass at the origin in a D-dimensional space.
-    inline T_Cluster_engine_k_means_com_Sd(unsigned d)
-    /*
-      : m_com(Point(d, CGAL::ORIGIN)),
-	m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
-	m_num_points(0)
-    */
+    inline T_Cluster_engine_k_means_com_Sd(unsigned d) :
+      /*
+      m_com(Point(d, CGAL::ORIGIN)),
+      m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
+      */
+      //xfc: improve, we cannot assume the type is Eigen::VectorXd: pass as template param?
+      m_com(Eigen::VectorXd::Zero(d)), m_next_com(Eigen::VectorXd::Zero(d)), m_num_points(0)
     {}
 
       //! Initialize the center of mass from a unique point.
-    inline T_Cluster_engine_k_means_com_Sd(const Point& p)
-/*  
-    : m_com(p),
-	m_next_com(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
-	m_num_points(0)	
-*/
+    inline T_Cluster_engine_k_means_com_Sd(const Point& p) :
+      /* 
+	 m_com(p),
+	 m_next_com(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
+      */
+	m_com(p),  m_next_com(Eigen::VectorXd::Zero(p.rows())), m_num_points(0)
     {}
-      //! Initialize the center of mass from another center of mass.
-      /* XFC: remove one temp parameter since they are the same on Sd
-    inline T_Cluster_engine_k_means_com_Sd(const Vector& com_Sd)
-      : m_com(com_Sd.dimension(), com_Sd.cartesian_begin(), com_Sd.cartesian_end()),
-	m_next_com(Point(com_Sd.dimension(), CGAL::ORIGIN) - Point(com_Sd.dimension(), CGAL::ORIGIN)),
-	m_num_points(0)	
-    {}
-        */
     
       //! @}
       //! \name Accessors
