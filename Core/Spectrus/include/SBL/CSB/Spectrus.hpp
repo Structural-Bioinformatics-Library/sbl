@@ -48,7 +48,7 @@ public:
   
   // For contact map construction
   typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
-  typedef T_Elastic_network_model<Polypeptide_chain_representation, SpectrusTraitsClass> Elastic_network_model;
+  typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
   typedef typename Elastic_network_model::Vector Vector_ENM;
   typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
@@ -58,8 +58,8 @@ public:
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
-  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
-  typedef Eigen::Matrix<SpectrusTraitsClass, Eigen::Dynamic, 1>     Vector;//xfc
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
 
 
   // Private declarations
@@ -93,8 +93,8 @@ public:
     // Step 2: build ENM
     // Spring constants
     Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(CT_COV, SpectrusTraitsClass 1000.));
-    stiffnesses.push_back(std::make_pair(CT_NCOV, SpectrusTraitsClass 1.));
+    stiffnesses.push_back(std::make_pair(CT_COV, 1000.));
+    stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
     enm.fill_Hessian_from_contacts();

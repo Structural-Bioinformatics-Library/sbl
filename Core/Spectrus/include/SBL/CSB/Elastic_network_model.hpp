@@ -53,7 +53,7 @@
 //i===============================================================================
 
 
-template <class PCRep, class ENMTraitsClass>
+template <class PCRep>
 class T_Elastic_network_model{
   public:
 
@@ -67,15 +67,15 @@ class T_Elastic_network_model{
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
   typedef typename std::list<Contact_map> Contact_maps_list;
 
-  typedef typename std::pair<PC_contact_type, ENMTraitsClass> Spring_constant;
-  typedef typename std::vector< std::pair<PC_contact_type, ENMTraitsClass> > Spring_constants_order_vec;
+  typedef typename std::pair<PC_contact_type, double> Spring_constant;
+  typedef typename std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
 
 public:
 
-  typedef Eigen::Matrix<ENMTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
-  typedef Eigen::Matrix<ENMTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
-  typedef Eigen::Matrix<ENMTraitsClass, Eigen::Dynamic, Eigen::Dynamic>     MatrixU;
-  typedef Eigen::Matrix<ENMTraitsClass, Eigen::Dynamic, 1>                  Vector;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     MatrixU;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
 
 private:
   // References to the objects used to avoid copying; const since we only read
@@ -106,15 +106,15 @@ public:
 };//end T_Elastic_network_model
 
 
-template <class PCRep, class ENMTraitsClass>
-void  T_Elastic_network_model<PCRep, ENMTraitsClass>::fill_Hessian_from_contacts()
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
    for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), (*it));
     C_alphas.push_back(p);
   }
   assert( C_alphas.capacity() == C_alphas.size() );
@@ -127,7 +127,7 @@ void  T_Elastic_network_model<PCRep, ENMTraitsClass>::fill_Hessian_from_contacts
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
-    ENMTraitsClass k_spring = v_itb->second;
+    double k_spring = v_itb->second;
     Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
@@ -137,12 +137,13 @@ void  T_Elastic_network_model<PCRep, ENMTraitsClass>::fill_Hessian_from_contacts
       
       // ADD HERE:
       if (m_H(ii, jj)) {
-        T_Point_xyz_with_atom<Atom> calpha_i, calpha_j = C_alphas[ii], C_alphas[jj];
+        T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
+        T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
         const Atom& atom_i = calpha_i.get_atom();
         const Atom& atom_j = calpha_j.get_atom();
 
         // squared distance from the Point_3 of the atoms
-        ENMTraitsClass dij2 = CGAL::squared_distance( m_PC.get_coordinates(atom_i), m_PC.get_coordinates(atom_j) );
+        double dij2 = CGAL::squared_distance( m_PC.get_coordinates(atom_i), m_PC.get_coordinates(atom_j) );
 
         diff(0) = atom_i.x() - atom_j.x();
         diff(1) = atom_i.y() - atom_j.y();
@@ -161,8 +162,8 @@ void  T_Elastic_network_model<PCRep, ENMTraitsClass>::fill_Hessian_from_contacts
   }
 }
 
-template <class PCRep, class ENMTraitsClass>
-void  T_Elastic_network_model<PCRep, ENMTraitsClass>::compute_normal_modes()
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
   Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
@@ -176,10 +177,10 @@ void  T_Elastic_network_model<PCRep, ENMTraitsClass>::compute_normal_modes()
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
-template <class PCRep, class ENMTraitsClass>
-void  T_Elastic_network_model<PCRep, ENMTraitsClass>::compute_atomic_fluctuations()
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
-  ENMTraitsClass u_ki, u_kj, fluct;
+  double u_ki, u_kj, fluct;
   for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
     for (unsigned j = i; j < m_eigenvectors.cols(); j++) {
       fluct = 0.;
