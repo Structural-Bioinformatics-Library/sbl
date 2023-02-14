@@ -390,10 +390,12 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class PointsIterator, class ClustersIterator, class OutputIterator>
     OutputIterator
     T_Cluster_engine_k_means<KMTraits>::
-    get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
+    get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, 
+			ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
     {
-      // xfc: bug; if 3 clusters requested but points fall into clusters 0 and 2: 
-      // the map below has only 2 entries ... and the accumulation below will fail!!!
+      // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
+      // The set collects indices of all non empty clusters. 
+      // Note that the set size may be < Self::n_k of there are empty clusters
       std::set<std::size_t> indices(c_begin, c_end);
       
       // Euclidean case: used to be
@@ -404,7 +406,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       // NB: this is  p_begin->dimension()) in the euclidean case
       Center_of_mass_initializer com_ini;
       Point com_default = com_ini(p_begin->rows()); // com has the same dim as the input points
-      // xfc: this was a bug: one com needed for each cluster ... even if some are empty
+      // NB: one com needed for each cluster, see Rmk above.
       // std::vector<Center_of_mass> centers(indices.size(), com_default); 
       std::vector<Center_of_mass> centers(Self::s_k, com_default); 
 
