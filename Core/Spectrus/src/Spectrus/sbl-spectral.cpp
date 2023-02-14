@@ -35,7 +35,7 @@ void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 {
   unsigned i;
   
-  // allocate all vertices
+  // allocate all n x m vertices
   std::vector<SCG_vertex>  vces(n*m);  
   for(i =0; i<n*m; i++)
     vces[i] = add_vertex(g); // add vertex

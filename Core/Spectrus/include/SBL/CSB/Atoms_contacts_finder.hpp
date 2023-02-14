@@ -52,7 +52,7 @@ public:
     const Atom_type& m_atom;// Atom from the PCRep
     
 public:
-    //T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+    // T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
 
     T_Point_xyz_with_atom(double x, double y, double z, const Atom_type& p) :
      vec{x, y, z},

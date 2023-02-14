@@ -95,11 +95,12 @@ HOWEVER, problem with the property vertex_index: impossible to set it: not an lv
 // Spectral clustering graph type: design with bundled properties
 // https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/bundles.html
 struct  Vertex_props{
-  unsigned index;// unused for now
+  // unsigned index;// unused for now
+  // todo xfc check init to 0
   double degree;// sum of weights of incident edges; usual degree if all are unit weights
 };
 struct  Edge_props{
-  double weight;
+  double weight;// todo xfc check init to 0
 };
 // ATT xfc bug: vecS versus listS ; with vecS num_vertices not correct
 typedef boost::adjacency_list <boost::vecS,  boost::vecS,  undirectedS,  Vertex_props, Edge_props> SC_graph_type;
@@ -129,7 +130,7 @@ public:
 
 // NB: static method : Eigen::VectorXd::Zero(m_current_k);
 
-// todo typedef typename K_means_Sd::Center_of_mass Center_of_mass;
+// The traits class used to run k-means on the sphere S^k
 struct K_means_Sd_traits{
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
@@ -141,6 +142,7 @@ struct K_means_Sd_traits{
 
 };
 
+// Intantiation of k-means
 typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
 
 //i===============================================================================
@@ -205,7 +207,8 @@ void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
     m_graph[*vi].degree = v_degree;
     m_volume += v_degree;
     
-    std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
+    // std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
+    std::cout << m_graph[*vi].degree << "\n";
   }
    std::cout << "Graph size and volume: " << m_num_vertices << " " << m_volume << "\n";
 }
@@ -277,7 +280,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
   // todo: use a stride
   Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
    
-   m_unit_vecs_Rk.resize(m_num_vertices); // reserve + set size to n
+   m_unit_vecs_Rk.resize(m_num_vertices); // resize: reserve + set size to n
    Eigen::VectorXd unit_vec_k(k);
    
    for(i=0; i<m_num_vertices;i++){
@@ -289,6 +292,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
      }
    }
    // normalize by row
+   // todo xfc: remove that unused matrix
    matrix_nxk.rowwise().normalize();
 }
 
@@ -301,17 +305,19 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   compute_unit_vectors(k);
   
   K_means_Sd km;
-  std::vector<std::size_t> clusters;
+  std::vector<std::size_t> clusters;// for each point: index of its cluster
+  
   km.set_k(k);
   //km.set_mode("plusplus");// xfc bug todo
   km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
   
-  // next
+  // dump cluster indices into file
   std::ofstream out_clusters("clusters.txt");
   km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
   out_clusters.close();
   
+  // retrieve centers of masses, and compute the sum of intra clusters variances
   std::ofstream out_centers("centers.txt");  
   std::vector<typename K_means_Sd::Center_of_mass> centers;
   km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), // points to be added
