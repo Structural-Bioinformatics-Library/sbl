@@ -114,7 +114,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
    for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), (*it));
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
     C_alphas.push_back(p);
   }
   assert( C_alphas.capacity() == C_alphas.size() );
@@ -139,15 +139,15 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       if (m_H(ii, jj)) {
         T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
         T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
-        const Atom& atom_i = calpha_i.get_atom();
-        const Atom& atom_j = calpha_j.get_atom();
+        const Atom* atom_i = calpha_i.get_atom();
+        const Atom* atom_j = calpha_j.get_atom();
 
         // squared distance from the Point_3 of the atoms
-        double dij2 = CGAL::squared_distance( m_PC.get_coordinates(atom_i), m_PC.get_coordinates(atom_j) );
+        double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
 
-        diff(0) = atom_i.x() - atom_j.x();
-        diff(1) = atom_i.y() - atom_j.y();
-        diff(2) = atom_i.z() - atom_j.z();
+        diff(0) = atom_i->x() - atom_j->x();
+        diff(1) = atom_i->y() - atom_j->y();
+        diff(2) = atom_i->z() - atom_j->z();
 
         for (unsigned i=0; i<3; i++) {
           for (unsigned j=i; j<=3; j++) {

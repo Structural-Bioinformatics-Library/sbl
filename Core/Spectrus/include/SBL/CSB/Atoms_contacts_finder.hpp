@@ -49,12 +49,12 @@ public:
   
 public:
     double vec[3];
-    const Atom_type& m_atom;// Atom from the PCRep
+    const Atom_type* m_atom;// Atom from the PCRep
     
 public:
-    // T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
 
-    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type& p) :
+    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) :
      vec{x, y, z},
      m_atom(p)
      {}
@@ -72,7 +72,7 @@ public:
     }
     bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
 
-    const Atom_type& get_atom() const {return m_atom;}
+    const Atom_type* get_atom() const {return m_atom;}
   }; //end of class
 
   template <class AtomType>
@@ -163,7 +163,7 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 {
   std::list<Point_xyz_with_atom> Heavy_atoms;
   for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
-    Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), (*it));
+    Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
     Heavy_atoms.push_back(p);
   }
     
@@ -174,10 +174,10 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;
     tree.search(std::back_inserter(neighbors), fs);
-    int irn = (*it).get_atom().residue_sequence_number();
+    int irn = it->get_atom()->residue_sequence_number();
     std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
-      int jrn = (*jt).get_atom().residue_sequence_number();
+      int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
         m_PC.add_contact(CT_COV, irn, jrn);
       }
