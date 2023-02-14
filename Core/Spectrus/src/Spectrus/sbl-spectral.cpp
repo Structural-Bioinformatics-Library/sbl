@@ -58,7 +58,7 @@ int main(int argv, char** argc){
   
   // todo add vertices and edges
   SC_graph_type g;
-  build_path_of_complete_graphs(g, 3, 5);
+  build_path_of_complete_graphs(g, 30, 10);
   
   
   // spectral clust
