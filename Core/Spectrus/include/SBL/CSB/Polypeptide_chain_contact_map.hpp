@@ -56,7 +56,7 @@ public:
 
   // todo xfc: return pairs
   // How to do these with transform iterators??
-  Ext_contacts_set get_all_contacts(){
+  Ext_contacts_set get_all_contacts() const {
     Contacts_set::iterator itb = m_contacts.begin();
     Contacts_set::iterator ite = m_contacts.end();
     Ext_contacts_set ext_cset;
@@ -66,7 +66,7 @@ public:
     return ext_cset;
   }
 
-  Ext_contacts_set get_contacts(unsigned i){
+  Ext_contacts_set get_contacts(unsigned i)const {
     Contacts_set::iterator itb = m_contacts.begin();
     Contacts_set::iterator ite = m_contacts.end();
     Ext_contacts_set ext_cset;
@@ -115,12 +115,13 @@ public:
     m_disul_cmap = new Contact_map(CT_SS);
     
     // maps to be accessd using the entries of the enum
+    // MUST be in tha same order of enum !
     // xfc todo improve
     m_maps.push_back(m_cov_cmap);
-    m_maps.push_back(m_ncov_cmap);
+    m_maps.push_back(m_disul_cmap);
     m_maps.push_back(m_hbond_cmap);
     m_maps.push_back(m_saltb_cmap);
-    m_maps.push_back(m_disul_cmap);
+    m_maps.push_back(m_ncov_cmap);
 }
 
   // Destructor: now empty?
@@ -140,11 +141,12 @@ public:
 
   const Contact_map& get_contact_map(PC_contact_type ctype) const {
     switch  (ctype) {
-    case CT_COV: return *m_ncov_cmap; break;
+    case CT_COV: return *m_cov_cmap; break;
     case CT_SS: return *m_disul_cmap; break;
     case CT_HBOND: return *m_hbond_cmap; break;
     case CT_SALTB:  return *m_saltb_cmap; break;
     case CT_NCOV: return *m_ncov_cmap; break;
+    default : { std::cout << "ERROR" << std::endl; exit(1);};
     }
   }
   

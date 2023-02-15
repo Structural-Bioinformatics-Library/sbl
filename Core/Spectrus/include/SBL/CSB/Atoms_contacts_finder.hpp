@@ -140,7 +140,22 @@ public:
 {
 
   collect_covalent_contacts(P);
+  std::cout << "End collect_covalent_contacts" << std::endl;
   collect_non_covalent_contacts(P);
+  std::cout << "End collect_non_covalent_contacts" << std::endl;
+
+  /*
+  //const Contact_map& covcm = m_PC.get_cov_contact_map();
+  const Contact_map& covcm = m_PC.get_contact_map(CT_NCOV);
+  Contact_map::Ext_contacts_set cs = covcm.get_all_contacts();
+  Contact_map::Ext_contacts_set::iterator itb = cs.begin();
+  Contact_map::Ext_contacts_set::iterator ite = cs.end();
+  for (; itb != ite; itb++) {
+    std::cout << "Atoms_contacts_finder HERE TEST " << itb->first << " " << itb->second << std::endl;
+  }
+  */
+  
+
   //collect_Hbond_contacts(P);
   //collect_Sbridge_contacts(P);
   //collect_saltbridge_contacts(P);
@@ -175,11 +190,13 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     std::list<Point_xyz_with_atom> neighbors;
     tree.search(std::back_inserter(neighbors), fs);
     int irn = it->get_atom()->residue_sequence_number();
-    std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
+    //std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
+      //std::cout << "Num atom neighbors found for residue INSIDE\n";
       int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
-        m_PC.add_contact(CT_COV, irn, jrn);
+        //std::cout << "Num atom neighbors found for residue ADD CONTACT\n";
+        m_PC.add_contact(CT_NCOV, irn, jrn);
       }
     }
   }
@@ -191,9 +208,8 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
   for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
     int rn1 = (*it).get_first_atom().residue_sequence_number();
     int rn2 = (*it).get_second_atom().residue_sequence_number();
-    m_PC.add_contact(CT_NCOV, rn1, rn2);
+    m_PC.add_contact(CT_COV, rn1, rn2);
   }
 }
-
 
 #endif

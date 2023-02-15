@@ -99,6 +99,7 @@ public:
     m_contacts(contacts),
     m_stiffnesses(stiffnesses) {}
 
+  
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations();
@@ -122,19 +123,34 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff;
+
+  std::cout << "fill_Hessian_from_contacts dim hessian " << dim << std::endl;
   
   // This
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
+    std::cout << "fill_Hessian_from_contacts stiffness " << k_spring << std::endl;
+
+    // TEST
+    /*
+    Contact_map::Ext_contacts_set cs = cmap.get_all_contacts();
+    Contact_map::Ext_contacts_set::iterator iitb = cs.begin();
+    Contact_map::Ext_contacts_set::iterator iite = cs.end();
+    for (; iitb != iite; iitb++) {
+      std::cout << "HERE " << iitb->first << " " << iitb->second << std::endl;
+    }
+    */
+    // END TEST
+
     Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = NtoNN_decoder()(kk);
       unsigned ii = ij.first;
       unsigned jj = ij.second;
-      
+      //std::cout << "fill_Hessian_from_contacts contact " << ii << jj << std::endl;
       // ADD HERE:
       if (m_H(ii, jj)) {
         T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
@@ -153,6 +169,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
           for (unsigned j=i; j<=3; j++) {
             m_H(ii+i,jj+j) = k_spring*diff[i]*diff[j]/dij2;
             m_H(jj+j,ii+i) = k_spring*diff[i]*diff[j]/dij2;
+            //std::cout << m_H(ii+i,jj+j) << std::endl;
           }
         }
       }
@@ -180,6 +197,7 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
+  m_F = Matrix_fluctuations::Zero(m_eigenvectors.rows(), m_eigenvectors.cols());
   double u_ki, u_kj, fluct;
   for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
     for (unsigned j = i; j < m_eigenvectors.cols(); j++) {

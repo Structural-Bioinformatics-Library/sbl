@@ -97,13 +97,18 @@ public:
     stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
+    std::cout << "Begin T_Elastic_network_model" << std::endl;
     enm.fill_Hessian_from_contacts();
+    std::cout << "End fill_Hessian_from_contacts" << std::endl;
     enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+    std::cout << "End compute_normal_modes" << std::endl;
     enm.compute_atomic_fluctuations();
+    std::cout << "End compute_atomic_fluctuations" << std::endl;
     const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
     // Step 3: similarity matrix from fluctuations
     compute_laplacian_matrix(matrix_fluctuations);
+    std::cout << "End compute_laplacian_matrix" << std::endl;
 
     // Step 4: spectral clustering
     
@@ -134,11 +139,15 @@ void T_Spectrus<SpectrusTraitsClass>::compute_laplacian_matrix(const Matrix_fluc
   }
 
   // fill laplacian matrix
+  m_laplacian = Matrix_laplacian::Zero(mf.rows(), mf.cols());
   for (unsigned i = 0; i < mf.rows(); i++) {
     for (unsigned j = i; j < mf.cols(); j++) {
       m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(mf_median,2)));
+      //
     }
   }
+
+
 }
 
 template <class SpectrusTraitsClass>
