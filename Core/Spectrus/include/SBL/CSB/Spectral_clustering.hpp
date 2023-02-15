@@ -120,7 +120,9 @@ typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 //i===============================================================================
 class Distance_Sd{
   public:
-  double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){return std::acos( u.dot(v) );}
+  double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
+    return std::acos( u.dot(v) );
+  }
 };
 
 class Com_initializer{
@@ -278,22 +280,24 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
   // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
   // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
   // todo: use a stride
-  Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
+  //Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
    
    m_unit_vecs_Rk.resize(m_num_vertices); // resize: reserve + set size to n
    Eigen::VectorXd unit_vec_k(k);
    
    for(i=0; i<m_num_vertices;i++){
      for(j=0; j < k;j++){
-       matrix_nxk(i,j) = m_eigenvecs_sorted(i, j); // whole matrix
+       //matrix_nxk(i,j) = m_eigenvecs_sorted(i, j); // whole matrix
        unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
-       unit_vec_k.normalize();
-       m_unit_vecs_Rk[i] = unit_vec_k;
      }
+     unit_vec_k.normalize();
+     m_unit_vecs_Rk[i] = unit_vec_k;  
+     std::cerr << "xfc debug " << unit_vec_k << "\n";
    }
+   
    // normalize by row
    // todo xfc: remove that unused matrix
-   matrix_nxk.rowwise().normalize();
+   // matrix_nxk.rowwise().normalize();
 }
 
 

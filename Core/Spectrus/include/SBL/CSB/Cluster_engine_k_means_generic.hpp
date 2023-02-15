@@ -320,6 +320,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       FT dmin = std::numeric_limits<double>::max();
       std::size_t dmin_index = 0;
     
+      // linear scan: find nearest center
       for(std::size_t i = 0 ; i < centers.size(); i++)
 	{
 	  d = Distance()(p, centers[i].get());
@@ -330,7 +331,13 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	    }
 	}
       
+      // add point to that center
       centers[dmin_index].add_next(p);
+
+      // debug
+      std::cerr << "debug dist/p " << p << "\n";
+      std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";
+
       return dmin_index;
     }
 
@@ -345,11 +352,10 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::size_t num_changes = (iteration_index == 0) ? n : 0;
     
       // For each point, find its center, and store the information
-      for(InputIterator it = begin; it != end; it++, i++)
-	{
-
+      for(InputIterator it = begin; it != end; it++, i++){
 	  std::size_t dmin_index = this->assign_point_to_center(*it, centers);
-
+	  //std::cerr << "index of pt " << i << " " << dmin_index << "\n";
+	  
 	  // init step: assign each sample to each center
 	  if(iteration_index == 0)
 	    p2c_map[i] = dmin_index;
@@ -369,6 +375,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	    centers[i] = centers[i].get_next();
 	} 
       
+      //std::cerr << "num chages " << num_changes << "\n\n";
       return num_changes;
     }
 

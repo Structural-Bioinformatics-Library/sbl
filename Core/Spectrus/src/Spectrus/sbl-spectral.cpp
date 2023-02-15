@@ -31,6 +31,7 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
 }
 
 // link n copies of Km
+// Nb: no need of coords here: coords will be those of eigenvectors
 void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 {
   unsigned i;
@@ -58,7 +59,7 @@ int main(int argv, char** argc){
   
   // todo add vertices and edges
   SC_graph_type g;
-  build_path_of_complete_graphs(g, 30, 10);
+  build_path_of_complete_graphs(g, 3, 5);
   
   
   // spectral clust
