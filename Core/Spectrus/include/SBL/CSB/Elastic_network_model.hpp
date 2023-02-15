@@ -122,7 +122,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
-  Vector diff;
+  Vector diff(3);
 
   std::cout << "fill_Hessian_from_contacts dim hessian " << dim << std::endl;
   
@@ -148,33 +148,37 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = NtoNN_decoder()(kk);
-      unsigned ii = ij.first;
-      unsigned jj = ij.second;
-      //std::cout << "fill_Hessian_from_contacts contact " << ii << jj << std::endl;
-      // ADD HERE:
-      if (m_H(ii, jj)) {
+      unsigned ii = ij.first -1;
+      unsigned jj = ij.second -1;
+      //std::cout << "fill_Hessian_from_contacts CONTACT " << ii << " " << jj << std::endl;
+      //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(ii, jj) << std::endl;
+      if (m_H(ii, jj) == 0. and ii != jj) {
         T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
         T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
         const Atom* atom_i = calpha_i.get_atom();
         const Atom* atom_j = calpha_j.get_atom();
 
         // squared distance from the Point_3 of the atoms
+        //std::cout << "fill_Hessian_from_contacts BEFORE SQ DIST " << std::endl;
         double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+        //std::cout << "fill_Hessian_from_contacts SQ DIST " << dij2 << std::endl;
 
-        diff(0) = atom_i->x() - atom_j->x();
-        diff(1) = atom_i->y() - atom_j->y();
-        diff(2) = atom_i->z() - atom_j->z();
+        diff[0] = atom_i->x() - atom_j->x();
+        diff[1] = atom_i->y() - atom_j->y();
+        diff[2] = atom_i->z() - atom_j->z();
+
+        //std::cout << "fill_Hessian_from_contacts AFTER DIFF " << std::endl;
+        //std::cout << atom_i->x() << " " << atom_i->y() << " " << atom_i->z() << " " << atom_j->x() << " " << atom_j->y() << " " << atom_j->z() << std::endl;
+        
 
         for (unsigned i=0; i<3; i++) {
-          for (unsigned j=i; j<=3; j++) {
-            m_H(ii+i,jj+j) = k_spring*diff[i]*diff[j]/dij2;
-            m_H(jj+j,ii+i) = k_spring*diff[i]*diff[j]/dij2;
-            //std::cout << m_H(ii+i,jj+j) << std::endl;
+          for (unsigned j=i; j<3; j++) {
+            m_H(ii*3+i,jj*3+j) = k_spring*diff[i]*diff[j]/dij2;
+            m_H(jj*3+j,ii*3+i) = k_spring*diff[i]*diff[j]/dij2;
+            //std::cout << "HESSIAN " << m_H(ii+i,jj+j) << std::endl;
           }
         }
-      }
-      
-      //ENDIF
+      } //ENDIF
     }
   }
 }
@@ -202,14 +206,21 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
   for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
     for (unsigned j = i; j < m_eigenvectors.cols(); j++) {
       fluct = 0.;
-      for (unsigned k; k < m_eigenvalues.size(); k++) {
+      for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
+        //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
         if (m_eigenvalues(k) > 0.) {
+          //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
+          //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
           u_ki = m_eigenvectors(i,k);
           u_kj = m_eigenvectors(j,k);
-          fluct += u_ki*u_kj/(m_eigenvalues(k));
+          //fluct += u_ki*u_kj/(m_eigenvalues(k));
+          fluct += u_ki*u_ki/(m_eigenvalues(k));
+          fluct += u_kj*u_kj/(m_eigenvalues(k));
+          fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
         }
       }
-      m_F(i,j) = m_F(j,i) = fluct;
+      //std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
+      m_F(i,j) = m_F(j,i) = sqrt(fluct);
     }
   }
 }

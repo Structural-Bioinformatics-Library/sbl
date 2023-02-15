@@ -30,9 +30,11 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/LU>  // for determinant
 #include <eigen3/Eigen/SVD> 
+#include <boost/program_options.hpp>
 
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 #include <SBL/CSB/Elastic_network_model.hpp>
+#include <SBL/CSB/Spectral_clustering.hpp>
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{
@@ -54,6 +56,7 @@ public:
   typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
 
   typedef std::list<unsigned> Domain_type;
+  typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
   
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
@@ -65,6 +68,7 @@ public:
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
   Matrix_laplacian m_laplacian;
+  SC_graph_type m_g;
 
   // Algo paramsk
   double m_cm_dist_threshold; // Distance threshold used to build the contact map
@@ -79,6 +83,10 @@ public:
   void compute_laplacian_matrix(const Matrix_fluctuations& mf);
 
   // 4. Spectral clustering for a given value of k: external
+  void compute_graph();
+
+
+
   void compute_eigen_decomposition(); //delete??
   void perform_vector_quantization(); //delete??
   void identify_domains_at_k();
@@ -111,6 +119,10 @@ public:
     std::cout << "End compute_laplacian_matrix" << std::endl;
 
     // Step 4: spectral clustering
+    compute_graph();
+    Spectral_clust sc(m_g);
+    sc.preprocess();
+    sc.k_means(3);
     
   }
 };
@@ -139,16 +151,41 @@ void T_Spectrus<SpectrusTraitsClass>::compute_laplacian_matrix(const Matrix_fluc
   }
 
   // fill laplacian matrix
+  //std::cout << "MF_MEDIAN " << mf_median << std::endl;
   m_laplacian = Matrix_laplacian::Zero(mf.rows(), mf.cols());
   for (unsigned i = 0; i < mf.rows(); i++) {
     for (unsigned j = i; j < mf.cols(); j++) {
       m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(mf_median,2)));
-      //
+      //std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
+      //std::cout << "LAPLACIAN " << i << " " << j << " " << m_laplacian(i,j) << std::endl;
     }
   }
 
-
 }
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_graph() {
+  // WARNING: this builds a CLIQUE due to the form of the similarity matrix!!
+
+  unsigned dim = m_laplacian.rows();
+
+  // add vertices
+  std::vector<SCG_vertex>  vces(dim);
+  for (unsigned i=0; i<dim; i++) {
+    vces[i] = add_vertex(m_g);
+  }
+
+  // add edges
+  SCG_edge e;
+  for (unsigned i=0; i<dim; i++) {
+    for (unsigned j=i+1; j<dim; j++) {
+      e = add_edge(vces[i], vces[j], m_g).first;
+      std::cout << "EDGE " << i << " " << j << " LAPLACIAN " << m_laplacian(i,j) << std::endl;
+      m_g[e].weight = m_laplacian(i,j); // the lower the weight, the more important the link!!
+    }
+  }
+}
+
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass> ::compute_eigen_decomposition() {
