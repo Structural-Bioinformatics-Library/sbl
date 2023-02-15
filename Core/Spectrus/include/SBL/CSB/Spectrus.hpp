@@ -23,6 +23,9 @@
 //                
 //                
 
+// TESTED WITH: ./sbl-spectrus.exe --pdb-file ~/Downloads/1vbw.pdb  -p 4
+
+
 #ifndef _SBL_SPECTRUS_HPP_
 #define _SBL_SPECTRUS_HPP_
 
