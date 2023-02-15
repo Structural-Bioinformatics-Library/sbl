@@ -2,6 +2,9 @@ Parameters:
 
 
 # Frederic
+* init plus plus
+* check num clusters
+* doc
 
 ## contacts_finder: 
 * extract Point_with_xyz_atom : used on ENM
