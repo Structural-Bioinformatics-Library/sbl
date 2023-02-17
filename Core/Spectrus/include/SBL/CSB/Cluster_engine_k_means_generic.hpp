@@ -548,7 +548,6 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
 
   }//end namespace GT
-  
 }//end namespace SBL
 
 #endif

@@ -4,6 +4,11 @@
 #include <set>
 #include <map>
 
+namespace SBL
+{
+  namespace CSB
+  { 
+
 // symmetric in i,j
 class canonical_NNtoN_encoder{
   public:
@@ -223,5 +228,9 @@ public:
     }
 };
 */
+
+  }//end namespace GT
+}//end namespace CSB
+
 
 #endif

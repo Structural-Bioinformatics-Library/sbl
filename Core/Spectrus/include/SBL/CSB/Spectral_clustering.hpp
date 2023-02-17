@@ -26,6 +26,11 @@
 #ifndef _SBL_SPECTRAL_CLUSTERING_HPP_
 #define _SBL_SPECTRAL_CLUSTERING_HPP_
 
+namespace SBL
+{
+  namespace GT
+  { 
+
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
@@ -336,4 +341,6 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
 */
 }
 
+ }//end namespace GT
+}//end namespace CSB
 #endif
