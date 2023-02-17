@@ -201,6 +201,8 @@ namespace SBL
       
     public:
       
+      // todo xfc: k-means: for each sample add ratio to 2 nearest clusters
+
       template <class InputIterator>
       inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const;
       

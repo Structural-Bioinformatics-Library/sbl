@@ -5,7 +5,8 @@ Parameters:
 * init plus plus
 * check num clusters
 * doc
-
+*   // todo xfc: k-means: for each sample add ratio to 2 nearest clusters
+   
 ## contacts_finder: 
 * extract Point_with_xyz_atom : used on ENM
 * att to contact_map: use pointer + destructor

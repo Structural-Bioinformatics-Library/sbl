@@ -40,6 +40,10 @@
 #include <SBL/CSB/Polypeptide_chain_contact_map.hpp>  // Q: is it ok o put this here??
 
 
+namespace SBL
+{
+  namespace CSB
+  { 
 
 // Define a custom Point type for the Kd_tree used to find neighboring residues
 template <class AtomType>
@@ -211,5 +215,8 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
     m_PC.add_contact(CT_COV, rn1, rn2);
   }
 }
+
+  }//end namespace GT
+}//end namespace CSB
 
 #endif
