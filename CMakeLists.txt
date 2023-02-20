@@ -377,9 +377,8 @@ endif()
 set(SBL_TESTS "OFF" CACHE BOOL "Describes whether the tests are compiled (ON) or not (OFF).")
 
 if ( SBL_TESTS )
-  # list tests in Core
-  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-  #include CMakeLists.txt
+  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
+
   foreach(dir ${TESTS_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
     if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt)
