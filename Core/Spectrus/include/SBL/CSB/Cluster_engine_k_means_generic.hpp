@@ -337,8 +337,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       centers[dmin_index].add_next(p);
 
       // debug
-      std::cerr << "debug dist/p " << p << "\n";
-      std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";
+      // std::cerr << "debug dist/p " << p << "\n";// xfc debug
+      // std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";//xfc debug
 
       return dmin_index;
     }

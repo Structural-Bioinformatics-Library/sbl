@@ -26,10 +26,7 @@
 #ifndef _SBL_SPECTRAL_CLUSTERING_HPP_
 #define _SBL_SPECTRAL_CLUSTERING_HPP_
 
-namespace SBL
-{
-  namespace GT
-  { 
+
 
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
@@ -317,8 +314,8 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   std::vector<std::size_t> clusters;// for each point: index of its cluster
   
   km.set_k(k);
-  //km.set_mode("plusplus");// xfc bug todo
-  km.set_mode("random");
+  km.set_mode("plusplus");
+  // km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
   
   // dump cluster indices into file
@@ -341,6 +338,4 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
 */
 }
 
- }//end namespace GT
-}//end namespace CSB
 #endif

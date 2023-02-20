@@ -11,7 +11,7 @@
 // NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. k
 // Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
 // and fitness for a particular purpose are disclaimed.
 //
@@ -287,16 +287,16 @@ namespace SBL
 	indices[i] = i;
   
       std::uniform_int_distribution<std::size_t> dice(0, n);
-  
+      // std::size_t debug[] = {2, 0, 9};//xfc debug: to force the same random numbers with k=3
       for(std::size_t i = 0; i < k; i++)
 	{
 	  std::size_t rand_index = dice(this->m_rng) % (n - i);// in 0..num_pts-i-1
+	  // rand_index = debug[i]; // xfc debug
 	  InputIterator it = begin;
 	  std::advance(it, indices[rand_index]);
 	  *out = *it;
 	  std::iter_swap(indices.begin() + rand_index, indices.begin() + n - i -1);
 	}
-
       return out;
     }
 
@@ -335,20 +335,21 @@ namespace SBL
     T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
+      // todo xfc: changes names to reflec the squared distance
       std::size_t n = std::distance(begin, end);
       std::vector<FT> distances(n, (std::numeric_limits<FT>::max)());
       std::vector<FT> distances_cumulative(n);
       std::vector<std::size_t> indices;
-    
+
+      // choice of the first seed
       std::uniform_int_distribution<int> dice(0, n);
-    
       InputIterator first = begin;
       indices.push_back(dice(this->m_rng) % n);
       std::advance(first, indices.back());
       *out = *first;
     
-      for(std::size_t i = 1; i < k; i++)
-	{
+      // choice of the remaining k-1 seeds
+      for(std::size_t i = 1; i < k; i++){
 	  FT cumulated_distances = 0;
 	  
 	  InputIterator current = begin;
@@ -359,6 +360,7 @@ namespace SBL
 	  for(InputIterator it = begin; it != end; it++, j++)
 	    {
 	      FT new_distance = Distance()(*current, *it);
+	      new_distance = new_distance*new_distance; // xfc: plus_plus uses squared distances !!!
 	      if(new_distance < distances[j])
 		distances[j] = new_distance;
 	      
@@ -367,11 +369,14 @@ namespace SBL
 	    }
       
 	  // check whether there is a way to select a new center
-	  FT total_probability = distances_cumulative.back();
+	  FT total_probability = distances_cumulative.back(); // last entry in the vector
 	  assert(total_probability != 0);
 	  
 	  std::uniform_real_distribution<double> dicef(0, total_probability);
 	  
+	  // NB: upper_bound():
+	  // Returns an iterator pointing to the first element in the range [first, last) such that value < element 
+
 	  // this can not select end(), since random_ds < total_probability (i.e. distances_cumulative.back())
 	  // this can not select an already selected item since either (by considering that upper bounds returns greater)
 	  //  - aready selected item is at 0, and its value is 0.0
