@@ -1,0 +1,101 @@
+/**
+\sbl_new_CSB_package{Spectrus, F. Cazals and E. Sarti, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Spectrus}
+
+\sbl_add_logo_legend{Spectrus}
+
+\sbl_add_authors{F. Cazals and E. Sarti}
+
+\tableofcontents
+
+
+\section sec-Spectrus-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-Spectrus-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The main steps of the \latex{\spectrus} algorithm from 
+\cite ponzoni2015spectrus , are as  follows:
+
+
+<br><p><b> 1. Building contact maps.</b>1. 
+
+In the sequel, we take for granted a method to report neighoring atoms via range
+searching. In practice, 
+the class SBL::CSB::T_Atoms_contacts_finder which it
+resorts to 
+<a HREF="https://doc.cgal.org/latest/Spatial_searching/index.html"> kd-tree</a>
+from CGAL.
+
+Using this operation, the class SBL::CSB::Contact_map builds the
+following contacts maps
+
+\li CT_COV : contacts corresponding to the covalent graph,
+\li CT_SS: contacts for disulfide bonds,
+\li CT_HBOND: contacts for Hydrogen bonds,
+\li CT_SALTB: contacts for salt bridges (DE vs RKH),
+\li CT_NCOV: contacts specified by the aforementioned spatial proximity.
+
+Each such contact is associated with a spring constant.
+todo: specify values.
+
+<br><p><b> 2. Computing normal modes and distance fluctuations.</b>
+Following \cite atilgan2001anisotropy , 
+an  elastic network model (ENM) is built from the covalent graph.
+The corresponding normal modes are computed, 
+from which distance fluctuations are obtained.
+
+todo plug formula
+
+<br><p><b> 3. Computing the similarity matrix.</b>
+todo Edo
+
+<br><p><b> 4. Performing spectral clustering -- at fixed k.</b>
+The similarity matrix is used to perform spectral clustering,
+as proposed in \cite ng2001spectral . See also \cite von2007tutorial .
+
+It should be noticed that spectral clustering involves itself
+a clustering step on the unit sphere \eql{\Sd{k}}, with \eql{k}
+the number of desired clusters.
+
+This step is carried out using
+algorithm k-means on the sphere  \eql{\Sd{k}},
+as implemented in the class  CSB::GT::T_Cluster_engine_k_means .
+
+<br><p><b> 5. Iterate step 4 to find optimize the number of domains.</b>
+
+todo
+
+The previous algorithm uses the following (hyper-)parameters:
+\li Distance cutoff for non covalent contacts,
+\li Stiffness constants,
+\li The number of domains into which the molecule is decomposed. note
+that spectral clustering is performed for each value in this range.
+
+\section sec-Spectrus-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+* SBL::CSB::T_Point_xyz_with_atom : the point used for spatial search (CGAL), and also knowing its atom from the polypeptide chain representation
+
+* Pairwise_contacts_for_polypeptide_chain : the class containing the pairwise contacts, stored using the classical bijection from N x N -> N
+ 
+* T_Atoms_contacts_finder : the spatial search engine filling the previous DS using a kd-tree
+
+* T_Elastic_network_model : the ENM for a polypeptide chain; uses the contact maps
+
+* T_Spectrus : the main class, which uses the ENM to perform the decomposition
+
+
+
+\section sec-Spectrus-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\sbl_end_package_user_manual{Spectrus}
+*/
