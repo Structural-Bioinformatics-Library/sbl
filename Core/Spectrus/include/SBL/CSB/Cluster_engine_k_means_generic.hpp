@@ -94,7 +94,6 @@
 
 namespace SBL
 {
-
   namespace GT
   { 
     template <class KMTraits>  class T_Cluster_engine_k_means;
@@ -337,8 +336,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       centers[dmin_index].add_next(p);
 
       // debug
-      // std::cerr << "debug dist/p " << p << "\n";// xfc debug
-      // std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";//xfc debug
+      // std::cerr << "debug dist/p " << p << "\n";
+      // std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";
 
       return dmin_index;
     }
@@ -395,6 +394,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       return sum;
     }
     
+    // Empty clusters can happen due to poor initialization
+    //https://user.ceng.metu.edu.tr/~tcan/ceng465_f1314/Schedule/KMeansEmpty.html
     template <class KMTraits>
     template <class PointsIterator, class ClustersIterator, class OutputIterator>
     OutputIterator
@@ -404,7 +405,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     {
       // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
       // The set collects indices of all non empty clusters. 
-      // Note that the set size may be < Self::n_k of there are empty clusters
+      // Note that the set size may be < Self::n_k if there are empty clusters
       std::set<std::size_t> indices(c_begin, c_end);
       
       // Euclidean case: used to be

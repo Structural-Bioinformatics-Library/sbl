@@ -213,8 +213,7 @@ namespace SBL
     public:
 
       typedef T_Cluster_engine_k_means_point_selector_minimax<PointType, VectorType, Distance> Self;
-      // xfc commented out typedef T_Cluster_engine_k_means_center_of_mass<PointType, VectorType>                   Center_of_mass;
-      typedef PointType Point_type;
+      typedef PointType                                                                        Point;
       typedef double                                                                           FT;
       
       //! \name Attributes
@@ -286,12 +285,10 @@ namespace SBL
       for(std::size_t i = 0; i < n; i++)
 	indices[i] = i;
   
-      std::uniform_int_distribution<std::size_t> dice(0, n);
-      // std::size_t debug[] = {2, 0, 9};//xfc debug: to force the same random numbers with k=3
+      std::uniform_int_distribution<std::size_t> dice(0, n-1); // xfc: changed n-> n-1: can only advance of n-1
       for(std::size_t i = 0; i < k; i++)
 	{
 	  std::size_t rand_index = dice(this->m_rng) % (n - i);// in 0..num_pts-i-1
-	  // rand_index = debug[i]; // xfc debug
 	  InputIterator it = begin;
 	  std::advance(it, indices[rand_index]);
 	  *out = *it;
@@ -335,16 +332,18 @@ namespace SBL
     T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
-      // todo xfc: changes names to reflec the squared distance
+      // NB: distances are actually squared distances, see new_distance below
+      // Two is the exponent with which the k-means++ theorem is obtained in Arthur et al, SODA paper
       std::size_t n = std::distance(begin, end);
       std::vector<FT> distances(n, (std::numeric_limits<FT>::max)());
       std::vector<FT> distances_cumulative(n);
       std::vector<std::size_t> indices;
-
-      // choice of the first seed
-      std::uniform_int_distribution<int> dice(0, n);
+      
+      // first seed: random input point
+      std::uniform_int_distribution<int> dice(0, n-1);//xfc: changed n->n-1: can only advance of n-1
       InputIterator first = begin;
-      indices.push_back(dice(this->m_rng) % n);
+      // indices.push_back(dice(this->m_rng) % n);
+      indices.push_back(dice(this->m_rng));         //xfc : removed %n thanks to the change above
       std::advance(first, indices.back());
       *out = *first;
     
@@ -429,12 +428,10 @@ namespace SBL
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
-
-      // xfc: commented out
-      // std::vector<Center_of_mass> centers;
-      std::vector<Point_type> centers;
+      std::vector<Point> centers;
       
-      std::uniform_int_distribution<std::size_t> dice(0, n);
+      // first seed: random input point
+      std::uniform_int_distribution<std::size_t> dice(0, n-1);//xfc: changes n-> n-1: can only advance of n-1
       InputIterator it = begin;
       std::advance(it, dice(this->m_rng));
       centers.push_back(*it);
@@ -450,8 +447,7 @@ namespace SBL
 	      FT min_d = 0;
 	      for(unsigned j = 0; j < centers.size(); j++)
 		{
-		  // FT d = Distance()(centers[j].get(), *it);
-		  FT d = Distance()(centers[j], *it); // xfc: use points directly .. not CenterOfMass !
+		  FT d = Distance()(centers[j], *it);
 		  if(j == 0 || d < min_d)
 		    min_d = d;
 		}

@@ -96,7 +96,6 @@ namespace SBL
   namespace GT
   {
     // Euclidean case: points and vectors needed
-    // xfc todo: add initializer for the Euclidean case
     template <class PointType, class VectorType>     class T_Cluster_engine_k_means_com_euclidean;
     // S^d: vectors only needed
     template <class VectorType, class VectorTypeInitializer>                      class T_Cluster_engine_k_means_com_Sd;
@@ -105,8 +104,8 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{Cluster_engines, 
        \class T_Cluster_engine_k_means_com_euclidean
-       \brief Representation of a center of mass in k-means algorithm.
-       \details The representation used for a center. must provide a
+       \brief Representation of a center of mass for k-means  in Euclidean spaces.
+       \details The representation used for a center of mass in a Euclidean space. must provide a
        += operation since we accumulate points on a center.
        
        \tparam PointType Representation of a point.
@@ -131,7 +130,7 @@ namespace SBL
     private:
       
       Point       m_com;      // Initial points; incremented by addings pts in the cluster
-      Vector      m_next_com; // 
+      Vector      m_next_com; // Obtained by adding up points in the cluster
       std::size_t m_num_points;
       
       //! @}
@@ -184,8 +183,11 @@ namespace SBL
        \sbl_add_package_internal_class{Cluster_engines, 
        \class T_Cluster_engine_k_means_com_Sd
        \brief Representation of a center of mass in k-means algorithm.
-       \details The representation used for a center. must provide a
-       += operation since we accumulate points on a center.
+       \brief Representation of a center of mass for k-means on the unit sphere S^d.
+       \details The representation used for a center on the unit sphere S^d. must provide a
+       += operation since we accumulate points on a center. Also expected is a functor
+       to initialize the center of mass on the unit sphere--an operation depending on 
+       the type used.
        
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
@@ -211,7 +213,7 @@ namespace SBL
     private:
       
       Point       m_com;      // Initial points; incremented by addings pts in the cluster
-      Vector      m_next_com; // 
+      Vector      m_next_com; // Obtained by adding up points in the cluster
       std::size_t m_num_points;
       
       //! @}
@@ -221,20 +223,12 @@ namespace SBL
     public:
       //! Initialize the center of mass at the origin in a D-dimensional space.
     inline T_Cluster_engine_k_means_com_Sd(unsigned d) :
-      /*
-      m_com(Point(d, CGAL::ORIGIN)),
-      m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
-      */
       m_com(Center_of_mass_initializer()(d)), m_next_com(Center_of_mass_initializer()(d)), m_num_points(0)
     {}
 
       //! Initialize the center of mass from a unique point.
     inline T_Cluster_engine_k_means_com_Sd(const Point& p) :
-      /* 
-	 m_com(p),
-	 m_next_com(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
-      */
-	m_com(p),  m_next_com(Eigen::VectorXd::Zero(p.rows())), m_num_points(0)
+	m_com(p),   m_next_com(Center_of_mass_initializer()(p.rows())), m_num_points(0)
     {}
     
       //! @}
