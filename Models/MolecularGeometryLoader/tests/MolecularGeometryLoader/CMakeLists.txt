@@ -1,6 +1,6 @@
 set(CMAKE_CXX_STANDARD 17)
 
-add_definitions(-DCGAL_VERSION_GEQ_4_10)#
+add_definitions(-DCGAL_VERSION_GEQ_4_10)
 find_package(CGAL COMPONENTS Core)
 include_directories(${CGAL_INCLUDE_DIRS})
 
@@ -13,5 +13,6 @@ find_package(Threads)
 find_package(Boost COMPONENTS regex program_options filesystem serialization system date_time iostreams random thread REQUIRED)
 
 add_executable(test_MMCIF_file_loader test_MMCIF_file_loader.cpp)
-
 target_link_libraries(test_MMCIF_file_loader cifpp::cifpp ${Boost_LIBRARIES})
+
+configure_file("./data/1vfb.cif" "./data/1vfb.cif" COPYONLY)
