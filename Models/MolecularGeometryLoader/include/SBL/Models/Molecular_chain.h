@@ -1,5 +1,7 @@
 #pragma once
 
+#include "macros.h"
+
 namespace SBL {
     /** A class representing a chain.
      * \tparam System is a system (like ESBTL::Molecular_system for example).

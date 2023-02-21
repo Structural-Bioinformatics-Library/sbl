@@ -1,5 +1,7 @@
 #pragma once
 
+#include "macros.h"
+
 namespace SBL {
 /** A class representing a secondary structure element.
  * \tparam System is a system (like ESBTL::Molecular_system for example).

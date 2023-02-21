@@ -11,11 +11,10 @@
 #include <boost/iterator/filter_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 
+#include "macros.h"
 #include "iterators.h"
-
-#include "Molecular_chain.h"
-#include "Molecular_residue.h"
-#include "Molecular_atom.h"
+#include "default.h"
+#include "coarse_grain.h"
 
 /** \defgroup grp_iters Iterators
  * Iterators and functions offering iteration possibilities are gathered on this page.
@@ -23,22 +22,23 @@
 namespace SBL {
 /**
  * A class representing a molecular system.
- * \tparam Items is a class gathering wrapper defining model, chain , residue and atom types (see Default_system_items or System_items_with_coarse_grain for example).
  * \tparam Point is a point type with coordinates const access methods x(), y() and z().
  */
-    template <class Items,class Point>
+    template <class Items, class Point>
     class Molecular_system{
-        typedef Molecular_system<Items,Point> Self;
+        typedef Molecular_system<Items, Point> Self;
     public:
-        typedef typename Items::template Molecular_model<Molecular_system,Point>::Type Model;
-        typedef typename Items::template Molecular_chain<Molecular_system,Point>::Type Chain;
-        typedef typename Items::template Molecular_atom<Molecular_system,Point>::Type  Atom;
-        typedef typename Items::template Secondary_structure_element<Molecular_system,Point>::Type  Secondary_structure_element;
-        typedef typename Items::template Molecular_residue<Molecular_system,Point>::Type Residue;
+        typedef typename Items::template Model_wrapper<Molecular_system,Point>::Type Model;
+        typedef typename Items::template Chain_wrapper<Molecular_system,Point>::Type Chain;
+        typedef typename Items::template Atom_wrapper<Molecular_system,Point>::Type  Atom;
+        typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type Residue;
+
+        typedef typename Items::template Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
+        typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
         typedef std::map<int,Model>                                                   Model_container;
 
-        typedef typename Items::template   Molecular_SS_bond<Molecular_system,Point>::Type  SS_bond;
+
 
         //iterators
         //---------

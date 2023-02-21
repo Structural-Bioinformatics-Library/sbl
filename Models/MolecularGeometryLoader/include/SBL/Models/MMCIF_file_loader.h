@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ESBTL/MMCIF.h"
-#include "ESBTL/CGAL/EPIC_kernel_with_atom.h"
+//TODO : include in SBL or better : understand the real (no) need for this...
+#include "CGAL/EPIC_kernel_with_atom.h"
 
 #include "Molecular_system.h"
 
@@ -9,8 +9,8 @@ namespace SBL
 {
     namespace Models
     {
-        template<typename Molecular_system = Molecular_system<ESBTL::Default_system_items,
-                         ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>>
+        template<typename Molecular_system = Molecular_system<SBL::Default_system_items,
+                         SBL::CGAL::EPIC_kernel_with_atom::Point_3>>
         class T_MMCIF_file_loader {
 
         public:
