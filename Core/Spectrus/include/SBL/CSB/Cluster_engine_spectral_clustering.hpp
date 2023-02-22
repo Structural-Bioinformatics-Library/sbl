@@ -97,14 +97,14 @@ HOWEVER, problem with the property vertex_index: impossible to set it: not an lv
 // Spectral clustering graph type: design with bundled properties
 // https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/bundles.html
 struct  Vertex_props{
-  // unsigned index;// unused for now
-  // todo xfc check init to 0
+  Vertex_props() : degree(0) {}
   double degree;// sum of weights of incident edges; usual degree if all are unit weights
 };
 struct  Edge_props{
-  double weight;// todo xfc check init to 0
+  Edge_props() : weight(0) {}
+  double weight;
 };
-// ATT xfc bug: vecS versus listS ; with vecS num_vertices not correct
+
 typedef boost::adjacency_list <boost::vecS,  boost::vecS,  undirectedS,  Vertex_props, Edge_props> SC_graph_type;
 
 typedef graph_traits<SC_graph_type>::vertex_descriptor  SCG_vertex;
@@ -168,26 +168,30 @@ private:
   Eigen::MatrixXd m_eigenvecs_sorted;
   std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
 
-  
-public:
+private:
   void compute_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
   void compute_least_k_eigenvalues_vectors();
-  void compute_unit_vectors(unsigned k);
-  
-  // kmeans on S^k: see class K_means_Sd above
-  void k_means(unsigned k);
+  void compute_unit_vectors(unsigned k); // row vectros from the sub-matrix of size n x k
 
-public:
-  T_Spectral_clustering(Graph_type& g) : m_graph(g), m_num_vertices( num_vertices(m_graph) ) {}
-
+  // These calculations are common to all clusterings, whatever the value of k
   void preprocess(){
     compute_degrees_and_graph_volume();
     compute_symmetric_laplacian();
     compute_least_k_eigenvalues_vectors();
   }
-  // for a fixed value of the num of clusters k
-  void cluster(unsigned k);
+  
+
+public:
+  T_Spectral_clustering(Graph_type& g) : 
+    m_graph(g), m_num_vertices( num_vertices(m_graph) ), m_volume(0.) {
+    preprocess();// calculations common to all values of k
+  }
+  
+  double get_graph_volume() const {return m_volume;}
+  
+  // run k-means on the unit sphere S^k
+  void k_means(unsigned k);
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
   // cluster for all values of k in the range low_k, high_k
@@ -198,23 +202,22 @@ public:
 // Compute the generalized degree of each vertex and the volume of the graph
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
-{  
+{   
   SCG_vertex_iterator vi, vi_end;
   for (boost::tie(vi, vi_end) = boost::vertices(m_graph); vi != vi_end; ++vi) {
-    std::cout << "Vertex descriptor #" << *vi  << " degree:" << boost::degree(*vi, m_graph);
+    // todo xfc: debug, value of degree = ???
+    // std::cout << "Vertex descriptor #" << *vi  << " degree:" << boost::degree(*vi, m_graph);
 
     SCG_incident_edges ei, ei_end;
     double v_degree = 0.;
     for (boost::tie(ei, ei_end) = out_edges(*vi, m_graph); ei != ei_end; ++ei){
       v_degree += m_graph[ *ei ].weight;
     }
+    std::cerr  << "vdegree " << v_degree << "\n";
     m_graph[*vi].degree = v_degree;
     m_volume += v_degree;
-    
-    // std::cout << m_graph[*vi].index << " " << m_graph[*vi].degree << "\n";
-    std::cout << m_graph[*vi].degree << "\n";
   }
-   std::cout << "Graph size and volume: " << m_num_vertices << " " << m_volume << "\n";
+   // std::cout << "Graph size and volume: " << m_num_vertices << " " << m_volume << "\n";
 }
 
 template <class GraphType>
@@ -254,8 +257,8 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
  // Finally, the Laplacian
  m_norm_laplacian = D_sqrt_minus1 * L * D_sqrt_minus1;
  
- std::cout << "Laplacian for # vertices: " << m_num_vertices << "\n" << L << "\n";
- std::cout << "Normalized Laplacian for # vertices: " <<  m_num_vertices << "\n" << m_norm_laplacian  << "\n";
+ // std::cout << "Laplacian for # vertices: " << m_num_vertices << "\n" << L << "\n";
+ // std::cout << "Normalized Laplacian for # vertices: " <<  m_num_vertices << "\n" << m_norm_laplacian  << "\n";
 }
 
 // To obtain sorted eigen values/vectors
@@ -267,45 +270,28 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
   m_eigenvecs_sorted = es.eigenvectors();
   m_eigenvals_sorted = es.eigenvalues();
-  
-  std::cout << m_eigenvals_sorted << "\n";
-  std::cout << m_eigenvecs_sorted << "\n";
+  // std::cout << m_eigenvals_sorted << "\n";
+  // std::cout << m_eigenvecs_sorted << "\n";
 }
 
-// 
-// 
+
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 {
   unsigned i, j;
 
-  // First ,take a slice to define the n x k matrix, from m_eigenvecs_sorted
-  // https://eigen.tuxfamily.org/dox/group__TutorialReshapeSlicing.html
-  // todo: use a stride
-  //Eigen::MatrixXd matrix_nxk = Eigen::MatrixXd(m_num_vertices, k);
+  m_unit_vecs_Rk.resize(m_num_vertices); // resize: reserve + set size to n
+  Eigen::VectorXd unit_vec_k(k);
    
-   m_unit_vecs_Rk.resize(m_num_vertices); // resize: reserve + set size to n
-   Eigen::VectorXd unit_vec_k(k);
-   
-   for(i=0; i<m_num_vertices;i++){
-     for(j=0; j < k;j++){
-       //matrix_nxk(i,j) = m_eigenvecs_sorted(i, j); // whole matrix
-       unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
-     }
-     unit_vec_k.normalize();
-     m_unit_vecs_Rk[i] = unit_vec_k;  
-     std::cerr << "xfc debug " << unit_vec_k << "\n";
-   }
-   
-   // normalize by row
-   // todo xfc: remove that unused matrix
-   // matrix_nxk.rowwise().normalize();
+  for(i=0; i<m_num_vertices;i++){
+    for(j=0; j < k;j++)
+      unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
+    unit_vec_k.normalize();
+    m_unit_vecs_Rk[i] = unit_vec_k;  
+  }
 }
 
 
-/*
-
-*/
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   compute_unit_vectors(k);
@@ -332,10 +318,9 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   km.dump_centers(centers.begin(), centers.end(), out_centers);
   out_centers.close();
   
-/*
-  std::cout << "Score : " << km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
-					  centers, clusters) << std::endl;
-*/
+  // Variance of distances to centers
+  double score =  km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
+			       centers, clusters);
 }
 
 #endif

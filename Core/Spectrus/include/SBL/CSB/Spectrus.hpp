@@ -37,7 +37,7 @@
 
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 #include <SBL/CSB/Elastic_network_model.hpp>
-#include <SBL/CSB/Spectral_clustering.hpp>
+#include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{

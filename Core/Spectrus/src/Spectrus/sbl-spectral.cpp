@@ -12,7 +12,7 @@
 // Defining the traits class and instantiating Spectrus
 //i===============================================================================
 // #include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? 
-#include <SBL/CSB/Spectral_clustering.hpp>
+#include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
 
 
 typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
@@ -24,9 +24,10 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
   SCG_edge e;
   
   for(unsigned i = first; i < last; i++)
-    for(unsigned j = first+1; j <=last ; j++){
-        e = (add_edge(vces[i], vces[j], g)).first;//add_edge returns a pair
-	g[e].weight = 1;                          // set weight of edge
+    for(unsigned j = i+1; j <=last ; j++){
+      std::cerr << "e added\n";
+      e = (add_edge(vces[i], vces[j], g)).first;//add_edge returns a pair
+      g[e].weight = 1;                          // set weight of edge
     }
 }
 
@@ -35,24 +36,28 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
 void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 {
   unsigned i;
+  SCG_edge e;
   
   // allocate all n x m vertices
   std::vector<SCG_vertex>  vces(n*m);  
   for(i =0; i<n*m; i++)
     vces[i] = add_vertex(g); // add vertex
+  std::cout << "Built graph with num vertices " << num_vertices(g) << "\n";
 
-  std::cout << "Built graph with num vertices:" << num_vertices(g) << "\n";
   // build the n copies of Km
   // for the i copy: first (resp.) last vertex has index i*m (resp (i+1)*m-1)
   for(i = 0; i<n; i++)
     build_complete_graph(g , vces, i*m, (i+1)*m-1);
-
+  
   // link the copies to make a path of Kn
   for(i = 0; i<n-1; i++){
-    std::cout << "indices " << (i+1)*m-1 << " " << (i+1)*m << "\n";
-    add_edge(vces[(i+1)*m-1], vces[(i+1)*m], g);
+    e = (add_edge(vces[(i+1)*m-1], vces[(i+1)*m], g)).first;
+    g[e].weight = 1;  
   }
-  add_edge(vces[n*m-1], vces[0], g);//loop
+  e = (add_edge(vces[n*m-1], vces[0], g)).first;//loop
+  g[e].weight = 1;  
+
+  std::cout << "Built graph with num edges " <<  num_edges(g) << "\n";
 }
 
 int main(int argv, char** argc){
@@ -64,7 +69,6 @@ int main(int argv, char** argc){
   
   // spectral clust
   Spectral_clust sc(g);
-  sc.preprocess();
   sc.k_means(3);
 }
 
