@@ -174,6 +174,7 @@ private:
   void compute_least_k_eigenvalues_vectors();
   void compute_unit_vectors(unsigned k); // row vectros from the sub-matrix of size n x k
 
+public:
   // These calculations are common to all clusterings, whatever the value of k
   void preprocess(){
     compute_degrees_and_graph_volume();
@@ -181,8 +182,6 @@ private:
     compute_least_k_eigenvalues_vectors();
   }
   
-
-public:
   T_Spectral_clustering(Graph_type& g) : 
     m_graph(g), m_num_vertices( num_vertices(m_graph) ), m_volume(0.) {
     preprocess();// calculations common to all values of k

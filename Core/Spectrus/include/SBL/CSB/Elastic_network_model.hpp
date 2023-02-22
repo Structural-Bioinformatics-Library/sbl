@@ -64,11 +64,11 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-  typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
-  typedef typename std::list<Contact_map> Contact_maps_list;
+  typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
+  typedef typename std::list<SBL::CSB::Contact_map> Contact_maps_list;
 
-  typedef typename std::pair<PC_contact_type, double> Spring_constant;
-  typedef typename std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
+  typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
+  typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
 
 public:
 
@@ -82,7 +82,7 @@ private:
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
   
-  const Pairwise_contacts_for_polypeptide_chain& m_contacts;
+  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
   Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
@@ -92,7 +92,7 @@ private:
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
-			  const Pairwise_contacts_for_polypeptide_chain& contacts,
+			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
         // This vector stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
         const Spring_constants_order_vec& stiffnesses):
     m_PC(P),
@@ -129,7 +129,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   // This
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
-    const Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
+    const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
     std::cout << "fill_Hessian_from_contacts stiffness " << k_spring << std::endl;
 
@@ -144,17 +144,17 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
     */
     // END TEST
 
-    Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
-      std::pair<unsigned, unsigned> ij = NtoNN_decoder()(kk);
+      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
       unsigned ii = ij.first -1;
       unsigned jj = ij.second -1;
       //std::cout << "fill_Hessian_from_contacts CONTACT " << ii << " " << jj << std::endl;
       //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(ii, jj) << std::endl;
       if (m_H(ii, jj) == 0. and ii != jj) {
-        T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
-        T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
         const Atom* atom_i = calpha_i.get_atom();
         const Atom* atom_j = calpha_j.get_atom();
 

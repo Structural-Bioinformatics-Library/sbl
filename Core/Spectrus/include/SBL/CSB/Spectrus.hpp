@@ -52,7 +52,7 @@ public:
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
   
   // For contact map construction
-  typedef T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
+  typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
   typedef typename Elastic_network_model::Vector Vector_ENM;
@@ -97,8 +97,8 @@ public:
     // Step 2: build ENM
     // Spring constants
     Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(CT_COV, 1000.));
-    stiffnesses.push_back(std::make_pair(CT_NCOV, 1.));
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 1000.));
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
     std::cout << "Begin T_Elastic_network_model" << std::endl;
