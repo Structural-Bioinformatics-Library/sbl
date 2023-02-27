@@ -14,9 +14,9 @@ namespace SBL
         class T_MMCIF_file_loader {
 
         public:
-        T_MMCIF_file_loader(void);
-        void set_file_paths(const std::list<std::filesystem::path>&);
-        void build(void);
+            T_MMCIF_file_loader(void);
+            void set_file_paths(const std::list<std::filesystem::path>&);
+            void build(void);
 
         private:
             std::list<std::filesystem::path> file_paths;

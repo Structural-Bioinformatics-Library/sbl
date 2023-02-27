@@ -5,10 +5,47 @@
 
 namespace SBL {
     namespace Models {
+        //TODO: Dandling helper function (exported because in hpp), while we would better want that in a d->.
+        template <typename Molecular_system>
+        void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system::Residue& sbl_residue, bool is_hetatm)
+        {
+            // db[atom_id].get<std::string, std::string, std::string, char, double, double, double, double, int>("group_PDB", "id", "label_atom_id", "label_alt_id", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv ", "pdbx_formal_charge");
+            // Atom can be constructed with double type
+            // TODO: Should the a converter to FT type be used here ?
+            // get_property returns a default value if the key is absent
+            // TODO: Should key be checked first
+            // TODO: What should be done if an application requires a specific set of attributes and some are missing ? LineFormat was handy to handle this.
+            double x = cif_atom.get_property_float("Cartn_x");
+            double y = cif_atom.get_property_float("Cartn_y");
+            double z = cif_atom.get_property_float("Cartn_z");
+            std::string id = cif_atom.get_property("id");
+
+            double occ = cif_atom.get_property_float("occupancy");
+            std::string a_id = cif_atom.get_property("label_atom_id");
+            std::string a_alt_id = cif_atom.get_property("label_alt_id");
+            std::string temp = cif_atom.get_property("B_iso_or_equiv");
+            int charge = cif_atom.get_property_int("pdbx_formal_charge");
+            std::string symbol = cif_atom.get_property("type_symbol");
+
+            typename Molecular_system::Atom atom(x, y, z, &sbl_residue);
+            atom.is_hetatm() = is_hetatm;
+            atom.atom_serial_number() = std::stoi(id);
+            atom.atom_name() = a_id;
+            atom.alternate_location() = a_alt_id[0];
+            atom.occupancy() = occ;
+            atom.temperature_factor() = std::stod(temp);
+            atom.element() = symbol;
+            atom.charge() = charge;
+
+            sbl_residue.add_atom(std::stoi(id), atom);
+
+            return;
+        }
+
         template<typename Molecular_system>
         T_MMCIF_file_loader<Molecular_system>::T_MMCIF_file_loader() {};
 
-        template <class Molecular_system>
+        template <typename Molecular_system>
         void
         T_MMCIF_file_loader<Molecular_system>::set_file_paths(const std::list<std::filesystem::path>& file_paths)
         {
@@ -19,17 +56,16 @@ namespace SBL {
         void
         T_MMCIF_file_loader<Molecular_system>::build(void)
         {
-            // TODO : Check path exists
+            // TODO: SBL assumes ids are integers while the mmcif specs suggest chars are allowed
             for(auto& file_path : this->file_paths) {
+                if (!std::filesystem::exists(file_path)) {
+                    std::cerr << "File path: " << file_path << " does NOT exists." << std::endl;
+                    continue;
+                }
 
                 cif::file file;
                 file.load(file_path);
                 cif::mm::structure s(file);
-
-                // std::cerr << "s.get_model_nr(): " << s.get_model_nr() << std::endl;
-                // std::cerr << "s.branches().size(): " << s.branches().size() << std::endl;
-                // std::cerr << "s.polymers().size(): " << s.polymers().size() << std::endl;
-                // std::cerr << "s.non_polymers().size(): " << s.non_polymers().size() << std::endl;
 
                 Molecular_system system(0);
                 typename Molecular_system::Model& model = system.get_or_create_model(0);
@@ -38,10 +74,8 @@ namespace SBL {
                 // cif "monomers" are similar to sbl "residues"
                 //  /////////////////////
                 for (auto& p : s.polymers()) {
-                    // std::cerr << "p.get_asym_id(): " << p.get_asym_id() << std::endl;
-                    // The PDB chain ID according to cif documentation
-                    // std::cerr << "p.get_auth_asym_id(): " << p.get_auth_asym_id() << std::endl;
-                    // std::cerr << "p.get_entity_id(): " << p.get_entity_id() << std::endl;
+                    // get_auth_asym_id() Is the PDB chain ID according to cif documentation
+                    // get_auth_asym_id() is a string while SBL expects a char
                     typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
                     for (auto& m : p) {
                         //  /////////////////////
@@ -49,71 +83,22 @@ namespace SBL {
                         // cif "auth_seq_id" matches sbl "residue_sequence_number/index"
                         // cif "pdb_ins_code" matches sbl "insc"
                         // ///////////////////////
-
-                        // std::cerr << "m.get_seq_id() :" << m.get_seq_id() << std::endl;
-                        // std::cerr << "m.get_auth_seq_id() :" << m.get_auth_seq_id() << std::endl;
-                        // std::cerr << "m.get_compound_id() :" << m.get_compound_id() << std::endl;
-                        // std::cerr << "m.get_entity_id() :" << m.get_entity_id() << std::endl;
-                        // std::cerr << "m.get_pdb_ins_code() :" << m.get_pdb_ins_code() << std::endl;
                         typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()), m.get_pdb_ins_code()[0]);
                         for (auto& a : m.atoms()) {
-                            // const auto &[htm, id, a_id, a_alt_id, x, y, z, occ, temp, charge] = db[atom_id].get<std::string, std::string, std::string, char, double, double, double, double, int>("group_PDB", "id", "label_atom_id", "label_alt_id", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv ", "pdbx_formal_charge");
-                            // TODO : Check if number type of molecular system should be used here
-                            double x = a.get_property_float("Cartn_x");
-                            double y = a.get_property_float("Cartn_y");
-                            double z = a.get_property_float("Cartn_z");
-                            std::string id = a.get_property("id");
-
-                            typename Molecular_system::Atom atom(x, y, z);
-                            residue.add_atom(std::stoi(id), atom);
-
-                        //     a.atom_serial_number() = std::stoi(id);
-                        //     a.occupancy() = occ;
-                        //     a.atom_name() = a_id;
-                        //     a.alternate_location() = a_alt_id;
-                        //     a.charge() = charge;
-                        //     if (htm == "ATOM") {
-                        //         a.is_hetatm() = false;
-                        //     } else {
-                        //         a.is_hetatm() = true;
-                        //     }
-                        //     a.temperature() = temp;
-                        // }
+                            add_cif_atom_to_sbl_residue<Molecular_system>(a, residue, false);
                         }
                     }
-
                 }
-                // cif "non_polymers" might be water
+                // cif "non_polymers" can be water
                 for (auto& p : s.non_polymers()) {
-                    std::cerr << "p.is_water(): " << p.is_water() << std::endl;
-                    std::cerr << p.atoms().size() << std::endl;
+                    // auth_asym_id provides the chain ID (either A, B or C on 1vfb)
+                    typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
+                    typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code()[0]);
+                    for (auto& a : p.atoms()) {
+                        add_cif_atom_to_sbl_residue<Molecular_system>(a, residue, true);
+                    }
                 }
 
-
-                // auto& db = file.front();
-
-                // auto &atom_site = db["atom_site"];
-                // std::cout << "File contains " << atom_site.size() << " atoms;" << std::endl;
-
-                // // Each file may contain a list of Molecular systems
-                // typename Molecular_system::Chain& chain = model.get_or_create_chain('A');
-                // //typename Molecular_system
-                // for (const auto &[htm, id, a_id, a_alt_id, x, y, z, occ, temp, charge] :
-                //              atom_site.rows<std::string, std::string, std::string, char, double, double, double, double, int>("group_PDB", "id", "label_atom_id", "label_alt_id", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv ", "pdbx_formal_charge"))
-                // {
-                //     typename Molecular_system::Atom a(x, y, z);
-                //     a.atom_serial_number() = std::stoi(id);
-                //     a.occupancy() = occ;
-                //     a.atom_name() = a_id;
-                //     a.alternate_location() = a_alt_id;
-                //     a.charge() = charge;
-                //     if (htm == "ATOM") {
-                //         a.is_hetatm() = false;
-                //     } else {
-                //         a.is_hetatm() = true;
-                //     }
-                //     a.temperature() = temp;
-                // }
                 return;
             }
         }
