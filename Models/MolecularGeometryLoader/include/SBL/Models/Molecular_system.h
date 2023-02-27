@@ -36,9 +36,7 @@ namespace SBL {
         typedef typename Items::template Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
         typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
-        typedef std::map<int,Model>                                                   Model_container;
-
-
+        typedef std::map<int,Model> Model_container;
 
         //iterators
         //---------

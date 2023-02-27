@@ -98,9 +98,44 @@ namespace SBL {
                         add_cif_atom_to_sbl_residue<Molecular_system>(a, residue, true);
                     }
                 }
-
                 return;
             }
         }
-    }
-}
+        template <typename Molecular_system>
+        void
+        T_MMCIF_file_loader<Molecular_system>::check_validity(void)
+        {
+            for (auto& s : this->molecular_systems) {
+                for (auto m = s.models_begin(); m != s.models_end(); ++m) {
+                    //Count the number of residues, check that each residue has
+                    //a C alpha, and compares the res ids to the number of
+                    //residues.
+                    std::set<int> res_ids;
+                    for (auto r = m->residues_begin(); r != m->residues_end(); ++r) {
+                        res_ids.insert(r->residue_sequence_number());
+                        bool has_ca = false;
+                        for (auto a = r->atoms_begin(); a != r->atoms_end(); ++a) {
+                            has_ca = (a->atom_name().compare("CA") == 0);
+                            if (!has_ca) {
+                                std::cerr << "Warning: " << r->residue_name() << " (" << r->residue_sequence_number() << ") has no c-alpha." << std::endl;
+                            }
+                        }
+                    }
+                    //Get the missing residues, if any
+                    int ss = res_ids.size();
+                    if(*res_ids.rbegin() > ss) {
+                        std::ostringstream oss;
+                        int id = 1;
+                        for(auto it = res_ids.begin(); it != res_ids.end(); it++, id++) {
+                            if(id < *it) {
+                                oss << "(" << id << ", " << (*it-1) << ") ";
+                                id = *it;
+                            }
+                        }
+                        std::cerr << "Warning: missing residues in range(s) : " << oss.str() << std::endl;
+                    }
+                }
+            }
+        }
+    } // namespace Models
+} // namespace SBL

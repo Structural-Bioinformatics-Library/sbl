@@ -17,6 +17,8 @@ namespace SBL
             T_MMCIF_file_loader(void);
             void set_file_paths(const std::list<std::filesystem::path>&);
             void build(void);
+            // TODO: Should this not be implemented at the Molecular_system level ?
+            void check_validity(void);
 
         private:
             std::list<std::filesystem::path> file_paths;

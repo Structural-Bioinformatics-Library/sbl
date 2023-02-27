@@ -9,6 +9,7 @@ int main(int argc, char *argv[])
 
     mgl.set_file_paths(file_paths);
     mgl.build();
+    mgl.check_validity();
 
     return 0;
 }
