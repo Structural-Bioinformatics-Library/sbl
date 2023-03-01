@@ -529,6 +529,9 @@ class Structural_motifs_plot_utils:
             plt.axvline(x=mt.get_initial_alignment_size(), color=color, label=mt.get_aligner())
             plt.axhline(y=mt.get_initial_alignment_lrmsd(), color=color)
 
+            plt.xlabel("Num. a.a.")
+            plt.ylabel("lRMSD")
+
             plt.scatter(mt.get_motif_sizes(), mt.get_motif_lrmsds(), marker='+', color=color, label=label_motifs)
             for i, label in enumerate(mt.get_motif_indices()):
                 plt.annotate(label, (mt.get_motif_sizes()[i], mt.get_motif_lrmsds()[i]))
