@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 import xml.etree.ElementTree as ET
 import matplotlib.colors as cls
+import matplotlib.pyplot as plt
 
 class PluginGui():
     def __init__(self):
