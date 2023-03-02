@@ -188,9 +188,7 @@ class PluginGui():
                "-p", "4",
                "--verbose",
                "--log"]
-
         cmd += ["--filename", self.filename]
-
         if not self.water_molecules_cb.isChecked():
             cmd += ["--no-water"]
         if self.hetatoms_cb.isChecked():
@@ -210,9 +208,10 @@ class PluginGui():
 
         # Load output
         pymol.cmd.load(self.filename)
-        for item in os.listdir('.'):
-            if re.search(r'sbl-vorlume-pdb*\.py', item):
-                pymol.cmd.load(item)
+
+        sampler_files = glob.glob('sbl-vorlume-pdb*.py')
+        for f in sampler_files:
+            pymol.cmd.load(f)
         pymol.cmd.refresh()
 
         def residue_selection(database):
