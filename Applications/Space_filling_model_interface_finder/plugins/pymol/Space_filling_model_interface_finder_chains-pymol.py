@@ -1,4 +1,3 @@
-# Space filling model interface
 ##
 ##Use the option -DSBL_PYMOL_PLUGINS=ON of cmake when installing the library for an auto-install of this plugin
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
@@ -8,11 +7,10 @@ import os, sys, zlib, os, re, subprocess, glob
 
 import pymol
 from pymol.Qt import QtWidgets
-from pymol.Qt import QtCore
+from pymol.plugins import addmenuitemqt
+from pymol import gui
 
 from PyQt5 import QtSvg
-
-from pymol.plugins import addmenuitemqt
 
 import numpy as np
 import pandas as pd
@@ -232,4 +230,9 @@ def __init_plugin__(app=None):
     if not plugin_gui:
         plugin_gui = PluginGui()
 
-    addmenuitemqt('Space filling model interface finder chains', plugin_gui.exec)
+    pmgapp = pymol.gui.get_pmgapp()
+
+    if "SBL" not in pmgapp.menuBar._menudict :
+        pmgapp.menuBar.addcascademenu("PluginQt", "SBL")
+
+    addmenuitemqt('Space filling model interface finder chains', plugin_gui.exec, menuName="SBL")

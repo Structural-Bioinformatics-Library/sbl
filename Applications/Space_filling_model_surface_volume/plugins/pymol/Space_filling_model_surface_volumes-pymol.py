@@ -1,13 +1,14 @@
-# Space filling model surface volume
 ##
 ##Use the option -DSBL_PYMOL_PLUGINS=ON of cmake when installing the library for an auto-install of this plugin
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
+import os, sys, zlib, os, re, subprocess, glob
+
 import pymol
 from pymol.Qt import QtWidgets
 from pymol.plugins import addmenuitemqt
-import os, sys, zlib, os, re, subprocess, glob
+from pymol import gui
 
 import numpy as np
 import pandas as pd
@@ -16,7 +17,6 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 matplotlib.use('Qt5Agg')
-
 plt.style.use("dark_background")
 plt.rcParams['axes.facecolor'] = (1., 1., 1., 0.)
 
@@ -284,4 +284,9 @@ def __init_plugin__(app=None):
     if not plugin_gui:
         plugin_gui = PluginGui()
 
-    addmenuitemqt('Space filling model surface volume', plugin_gui.exec)
+    pmgapp = pymol.gui.get_pmgapp()
+
+    if "SBL" not in pmgapp.menuBar._menudict :
+        pmgapp.menuBar.addcascademenu("PluginQt", "SBL")
+
+    addmenuitemqt('Space filling model surface volume', plugin_gui.exec, menuName="SBL")

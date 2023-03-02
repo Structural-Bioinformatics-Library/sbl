@@ -1,22 +1,21 @@
-# Space filling model interface
 ##
 ##Use the option -DSBL_PYMOL_PLUGINS=ON of cmake when installing the library for an auto-install of this plugin
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
 import os, sys, zlib, os, re
+
 import pymol
 from pymol.Qt import QtWidgets
-from PyQt5 import QtSvg
-
 from pymol.plugins import addmenuitemqt
+from pymol import gui
+
+from PyQt5 import QtSvg
 
 import numpy as np
 import pandas as pd
 import xml.etree.ElementTree as ET
 import matplotlib.colors as cls
-
-from SBL.PALSE import *
 
 class PluginGui():
     def __init__(self):
@@ -211,4 +210,9 @@ def __init_plugin__(app=None):
     if not plugin_gui:
         plugin_gui = PluginGui()
 
-    addmenuitemqt('Space filling model shelling diagram surface encoding', plugin_gui.exec)
+    pmgapp = pymol.gui.get_pmgapp()
+
+    if "SBL" not in pmgapp.menuBar._menudict :
+        pmgapp.menuBar.addcascademenu("PluginQt", "SBL")
+
+    addmenuitemqt('Space filling model shelling diagram surface encoding', plugin_gui.exec, menuName="SBL")

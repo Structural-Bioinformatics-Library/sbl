@@ -1,4 +1,3 @@
-# Space filling model interface
 ##
 ##Use the option -DSBL_PYMOL_PLUGINS=ON of cmake when installing the library for an auto-install of this plugin
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
@@ -8,61 +7,15 @@ import os, sys, zlib, os, re, glob, subprocess
 
 import pymol
 from pymol.Qt import QtWidgets
-from pymol.Qt import QtCore
+from pymol.plugins import addmenuitemqt
+from pymol import gui
 
 from PyQt5 import QtSvg
-
-from pymol.plugins import addmenuitemqt
 
 import numpy as np
 import pandas as pd
 import xml.etree.ElementTree as ET
 import matplotlib.colors as cls
-
-from SBL.PALSE import *
-
-class DoubleSlider(QtWidgets.QSlider):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.decimals = 5
-        self._max_int = 10 ** self.decimals
-
-        super().setMinimum(0)
-        super().setMaximum(self._max_int)
-
-        self._min_value = 0.0
-        self._max_value = 1.0
-
-    @property
-    def _value_range(self):
-        return self._max_value - self._min_value
-
-    def value(self):
-        return float(super().value()) / self._max_int * self._value_range + self._min_value
-
-    def setValue(self, value):
-        super().setValue(int((value - self._min_value) / self._value_range * self._max_int))
-
-    def setMinimum(self, value):
-        if value > self._max_value:
-            raise ValueError("Minimum limit cannot be higher than maximum")
-
-        self._min_value = value
-        self.setValue(self.value())
-
-    def setMaximum(self, value):
-        if value < self._min_value:
-            raise ValueError("Minimum limit cannot be higher than maximum")
-
-        self._max_value = value
-        self.setValue(self.value())
-
-    def minimum(self):
-        return self._min_value
-
-    def maximum(self):
-        return self._max_value
 
 class PluginGui():
     def __init__(self):
@@ -223,4 +176,9 @@ def __init_plugin__(app=None):
     if not plugin_gui:
         plugin_gui = PluginGui()
 
-    addmenuitemqt('Space filling model interface finder domains', plugin_gui.exec)
+    pmgapp = pymol.gui.get_pmgapp()
+
+    if "SBL" not in pmgapp.menuBar._menudict :
+        pmgapp.menuBar.addcascademenu("PluginQt", "SBL")
+
+    addmenuitemqt('Space filling model interface finder domains', plugin_gui.exec, menuName="SBL")
