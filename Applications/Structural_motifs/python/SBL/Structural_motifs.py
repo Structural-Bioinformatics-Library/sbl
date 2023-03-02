@@ -7,7 +7,20 @@ from SBL.SBL_pytools import SBL_pytools as sblpyt
 import numpy as np
 import shutil
 
+# List of classes
+#i################################################################################
 # todo:  check aligner vs aligner_exe
+"""
+class Structural_motifs_general_options: options used in the exe sbl-motifs-*.exe
+class Structural_motifs_res_triple: triple aligner+pdb1_pdb2+odir
+class Structural_motifs_computer_for_pair: calling the  sbl-motifs-*.exe for a pair
+class Structural_motifs_computer_for_list: calling the  sbl-motifs-*.exe for a list
+class Structural_motifs_parser: persistent_motifs.xml *log.txt
+class Structural_motifs_sets:
+class Structural_motifs_plot_utils: dot file + __score.txt __CA_distance_one.txt __CA_distance_two.txt
+class Structural_motifs_renderer:
+"""
+#i################################################################################
 
 #i################################################################################
 # Utilities: options and directories
@@ -23,7 +36,7 @@ class Structural_motifs_general_options:
             "input_list" : "",
 
             # PDB files
-            "occupancy" : 4,
+            "occupancy_policy" : 4,
 
             # Algo used and options
             "mode" : "proteins-kpax",
@@ -83,25 +96,25 @@ class Structural_motifs_general_options:
 
 
     # Options passed from the command line
-    def update_options(self, options_map):
+    def update_options(self, options_dic):
 
         # Checking options
         old_keys = set(self.options.keys())
-        new_keys = set(options_map.keys())
+        new_keys = set(options_dic.keys()) # old
 
         if len(list(new_keys - old_keys)):
             print( "options introduced, exiting:", new_keys-old_keys )
             sys.exit()
 
         # Update values and check that no keys were introduced
-        self.options.update( options_map )
+        self.options.update( options_dic )
 
         self.update_mode(self.options["mode"])
 
-
-    def prepare_directories(self, t):
-        pdb1 = os.path.split(t[0])[1]; chain1 = t[1];
-        pdb2 = os.path.split(t[2])[1]; chain2 = t[3]
+    # four_tuple, example: ['1n75.pdb', 'A', '3afh.pdb', 'A']
+    def prepare_directories(self, four_tuple):
+        pdb1 = os.path.split(four_tuple[0])[1]; chain1 = four_tuple[1];
+        pdb2 = os.path.split(four_tuple[2])[1]; chain2 = four_tuple[3]
         pdbid1 = re.sub(".pdb", "", os.path.split(pdb1)[1])
         chain1 = chain1
 
@@ -151,19 +164,19 @@ class Structural_motifs_computer_for_pair:
         if not os.path.exists(self.odir_plots):
             os.system( ("mkdir -p %s" % self.odir_plots) )
 
-    def process_two_structures(self, t):
+    def process_two_structures(self, four_tuple):
         # output directory
-        pdb1 = t[0]; chain1 = t[1]; pdb2 = t[2]; chain2 = t[3]
+        pdb1 = four_tuple[0]; chain1 = four_tuple[1]; pdb2 = four_tuple[2]; chain2 = four_tuple[3]
 
-        (pdbid1_pdbid2, odir) = self.smgo.prepare_directories(t)
+        (pdbid1_pdbid2, odir) = self.smgo.prepare_directories(four_tuple)
         #sys.exit( ("finally %s %s" % (pdbid1_pdbid2, odir) ) )
 
         # run command
         cmd = "%s  --motif-size %s --lrmsd-threshold %s" % \
             (self.smgo.get("exe"), self.smgo.get("min_motif_size"), self.smgo.get("lrmsd_ratio"))
 
-        # PDB loader: occupancy policy
-        cmd += " --allow-incomplete-chains -p %s" % self.smgo.get("occupancy")
+        # PDB loader: occupancy_policy policy
+        cmd += " --allow-incomplete-chains -p %s" % self.smgo.get("occupancy_policy")
 
         # chains
         cmd += " --pdb-file %s/%s --chains %s --pdb-file %s/%s --chains %s --directory-output %s  --module-uid --log" % \
@@ -210,7 +223,7 @@ class Structural_motifs_computer_for_pair:
 
             # # all aligners used: prepare aggregate figure
             # scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-            # ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy)
+            # ofn_scatter_plot = "%s/%s-%s-p%s.pdf" % (self.odir_plots, self.pdbid1, self.pdbid2, self.smgo.occupancy_policy)
             # motifs_sets = Structural_motifs_sets(ofn_scatter_plot)
            # Structural_motifs_plot_utils.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.show_diagrams)
             # self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
@@ -484,7 +497,7 @@ class Structural_motifs_sets:
 
         # if re.sub(".pdb", "", pdb1)  in Structural_motifs_sets.fatcat_results:
         #     t = Structural_motifs_sets.fatcat_results[re.sub(".pdb", "", pdb1) ]
-        #     mp.set_size_lrmsd_values( "fatcat", t[0], t[1] )
+        #     mp.set_size_lrmsd_values( "fatcat", four_tuple[0], four_tuple[1] )
         #     self.motifs.append(mp)
         # else:
         #     sys.exit( ("Following entry unknown in fatcat table %s" % pdb1) )
@@ -524,7 +537,6 @@ class Structural_motifs_plot_utils:
 
             color = Structural_motifs_plot_utils.get_color(mt.get_aligner())
             label_motifs = "%s motifs" % mt.get_aligner()
-            #pdb.set_trace()
 
             plt.axvline(x=mt.get_initial_alignment_size(), color=color, label=mt.get_aligner())
             plt.axhline(y=mt.get_initial_alignment_lrmsd(), color=color)
@@ -687,7 +699,7 @@ class Structural_motifs_renderer:
 
         # all aligners used: prepare aggregate figure
         scatter_plot_title = "%s-%s" % (self.pdbid1, self.pdbid2)
-        ofn_scatter_plot = "%s/%s-p%s.pdf" % (iodir, pdb1_pdb2, self.smgo.get("occupancy"))
+        ofn_scatter_plot = "%s/%s-p%s.pdf" % (iodir, pdb1_pdb2, self.smgo.get("occupancy_policy"))
 
         Structural_motifs_plotter.plot(motifs_sets, scatter_plot_title,  ofn_scatter_plot, self.smgo.get("show_diagrams"))
         self.scatter_plots[pdbid1_pdbid2] = ofn_scatter_plot
