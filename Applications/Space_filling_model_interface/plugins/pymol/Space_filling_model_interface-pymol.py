@@ -387,7 +387,7 @@ class PluginGui():
         for i, (ab, awbw, abw) in enumerate(zip(atomic_statistics_df['AB Interface'], atomic_statistics_df['AW-BW Interface'], atomic_statistics_df['ABW Interface'])) :
             self.atomic_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(format(ab, '.2f')))
             self.atomic_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(awbw, '.2f')))
-            self.atomic_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(abw, '.2f')))
+            self.atomic_statistics_table.setItem(i, 2, QtWidgets.QTableWidgetItem(format(abw, '.2f')))
 
         self.run_button.setText("Run")
         self.run_button.setDisabled(False)
