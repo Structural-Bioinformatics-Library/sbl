@@ -3,7 +3,7 @@
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
-import os, sys, zlib, os, re, glob
+import os, sys, zlib, os, re, subprocess, glob
 
 import pymol
 from pymol.Qt import QtWidgets
