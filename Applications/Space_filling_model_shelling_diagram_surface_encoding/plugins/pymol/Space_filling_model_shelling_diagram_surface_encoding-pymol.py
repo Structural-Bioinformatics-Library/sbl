@@ -36,7 +36,7 @@ class PluginGui():
             label = QtWidgets.QLabel("<h1> What is the persistence of the topology of interfaces between sets of chains? </h1>")
             label.setWordWrap(True)
             self.dialog_introduction_layout.addWidget(label)
-            label = QtWidgets.QLabel("We use the sbl-vorshell-bp-ABW=atomic.exe application to investigate the interface between two sets of chains and the persistence of their topology.")
+            label = QtWidgets.QLabel("We use the sbl-vorshell-bp-ABW-atomic.exe application to investigate the interface between two sets of chains and the persistence of their topology.")
             label.setWordWrap(True)
             self.dialog_introduction_layout.addWidget(label)
 
@@ -64,13 +64,14 @@ class PluginGui():
             self.dialog_parameters_layout.addRow("", self.run_button)
 
             self.dialog_results_layout = QtWidgets.QVBoxLayout()
+            self.dialog_results_layout.addWidget(QtWidgets.QLabel("Results"))
             label = QtWidgets.QLabel("The two following graphs represent the hierarchical ordering of the interface shells in each of the two binding patches on selections A and B. The root (topmost node) of each graph represents the outermost layer of each patch. Each subsequent level in the tree represents inner shells: level 1, 2, 3 will report atoms that are buried under 1, 2, 3, etc. layers with respect to the external border of the binding interface.")
             label.setWordWrap(True)
             self.dialog_results_layout.addWidget(label)
-            self.dialog_results_layout.addWidget(QtWidgets.QLabel("Binding patch on A (interacting with B)"))
+            self.dialog_results_layout.addWidget(QtWidgets.QLabel("<h2> Binding patch on A (interacting with B) </h2>"))
             self.binding_patch_A = QtSvg.QSvgWidget()
             self.dialog_results_layout.addWidget(self.binding_patch_A)
-            self.dialog_results_layout.addWidget(QtWidgets.QLabel("Binding patch on B (interacting with A)"))
+            self.dialog_results_layout.addWidget(QtWidgets.QLabel("<h2> Binding patch on B (interacting with A) </h2>"))
             self.binding_patch_B = QtSvg.QSvgWidget()
             self.dialog_results_layout.addWidget(self.binding_patch_B)
 
