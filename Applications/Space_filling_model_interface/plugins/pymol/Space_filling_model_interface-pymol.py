@@ -209,9 +209,14 @@ class PluginGui():
         cmd += ["-P", str([item.text() for item in partner_A_selection]).replace(" ", "")]
         cmd += ["-P", str([item.text() for item in partner_B_selection]).replace(" ", "")]
 
-        ## Run command
         return_code = subprocess.call(cmd)
 
+        if return_code != 0:
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
+
+        # Load output
         pymol.cmd.load(self.filename)
         pymol.cmd.refresh()
 

@@ -31,6 +31,15 @@ class PluginGui():
 
     def exec(self):
         if self.dialog is None :
+            #Intro
+            self.dialog_introduction_layout = QtWidgets.QVBoxLayout()
+            label = QtWidgets.QLabel("<h1> What is the persistence of the topology of interfaces between sets of chains? </h1>")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+            label = QtWidgets.QLabel("We use the sbl-vorshell-bp-ABW=atomic.exe application to investigate the interface between two sets of chains and the persistence of their topology.")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+
             #Inputs
             self.file_dialog = QtWidgets.QFileDialog(self.dialog)
             self.file_dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFile)
@@ -65,18 +74,23 @@ class PluginGui():
             self.binding_patch_B = QtSvg.QSvgWidget()
             self.dialog_results_layout.addWidget(self.binding_patch_B)
 
+            self.dialog_introduction_pane = QtWidgets.QWidget()
+            self.dialog_introduction_pane.setLayout(self.dialog_introduction_layout)
             self.dialog_parameters_pane = QtWidgets.QWidget()
             self.dialog_parameters_pane.setLayout(self.dialog_parameters_layout)
             self.dialog_results_pane = QtWidgets.QWidget()
             self.dialog_results_pane.setLayout(self.dialog_results_layout)
 
+            self.dialog_left_layout = QtWidgets.QVBoxLayout()
+            self.dialog_left_layout.addWidget(self.dialog_introduction_pane)
+            self.dialog_left_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_left_pane = QtWidgets.QWidget()
+            self.dialog_left_pane.setLayout(self.dialog_left_layout)
             self.dialog_layout = QtWidgets.QHBoxLayout()
-            self.dialog_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_layout.addWidget(self.dialog_left_pane)
             self.dialog_layout.addWidget(self.dialog_results_pane)
-            # self.dialog_layout.addWidget(self.dialog_molecular_structure_statistics_pane)
-
             self.dialog = QtWidgets.QWidget()
-            self.dialog.setWindowTitle('Space filling model surface volume')
+            self.dialog.setWindowTitle('Space filling model shelling diagram surface encoding')
             self.dialog.setLayout(self.dialog_layout)
 
         self.dialog.show()

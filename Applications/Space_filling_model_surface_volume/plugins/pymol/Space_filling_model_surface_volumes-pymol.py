@@ -204,14 +204,14 @@ class PluginGui():
         return_code = subprocess.call(cmd)
 
         if return_code != 0:
-            dlg = QtWidgets.QDialog(self)
-            dlg.setWindowTitle("Error.")
-            dlg.exec()
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
             return
 
+        # Load output
         pymol.cmd.load(self.filename)
         for item in os.listdir('.'):
-            if re.search(r'sbl-vorlume-pdb.*\.py', item):
+            if re.search(r'sbl-vorlume-pdb*\.py', item):
                 pymol.cmd.load(item)
         pymol.cmd.refresh()
 

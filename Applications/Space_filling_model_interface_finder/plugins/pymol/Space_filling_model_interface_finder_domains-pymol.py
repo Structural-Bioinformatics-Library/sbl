@@ -4,7 +4,7 @@
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
-import os, sys, zlib, os, re, glob
+import os, sys, zlib, os, re, glob, subprocess
 
 import pymol
 from pymol.Qt import QtWidgets
@@ -76,6 +76,15 @@ class PluginGui():
 
     def exec(self):
         if self.dialog is None :
+            #Intro
+            self.dialog_introduction_layout = QtWidgets.QVBoxLayout()
+            label = QtWidgets.QLabel("<h1> How specified domains of a complex interact? </h1>")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+            label = QtWidgets.QLabel("We use the sbl-bif-domainsW-atomic.exe application to investigate geometrical and biochemical contacts between specific domains of a proteic complex.")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+
             #Inputs
             self.file_dialog = QtWidgets.QFileDialog(self.dialog)
             self.file_dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFile)
@@ -112,17 +121,24 @@ class PluginGui():
             self.biochemical_svg = QtSvg.QSvgWidget()
             self.dialog_results_layout.addWidget(self.biochemical_svg)
 
+            self.dialog_introduction_pane = QtWidgets.QWidget()
+            self.dialog_introduction_pane.setLayout(self.dialog_introduction_layout)
             self.dialog_parameters_pane = QtWidgets.QWidget()
             self.dialog_parameters_pane.setLayout(self.dialog_parameters_layout)
             self.dialog_results_pane = QtWidgets.QWidget()
             self.dialog_results_pane.setLayout(self.dialog_results_layout)
 
+            self.dialog_left_layout = QtWidgets.QVBoxLayout()
+            self.dialog_left_layout.addWidget(self.dialog_introduction_pane)
+            self.dialog_left_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_left_pane = QtWidgets.QWidget()
+            self.dialog_left_pane.setLayout(self.dialog_left_layout)
             self.dialog_layout = QtWidgets.QHBoxLayout()
-            self.dialog_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_layout.addWidget(self.dialog_left_pane)
             self.dialog_layout.addWidget(self.dialog_results_pane)
 
             self.dialog = QtWidgets.QWidget()
-            self.dialog.setWindowTitle('Space filling model surface volume')
+            self.dialog.setWindowTitle('Space filling model interface finder domains')
             self.dialog.setLayout(self.dialog_layout)
 
         self.dialog.show()
@@ -146,94 +162,44 @@ class PluginGui():
         self._reset()
 
         self.run_button.setText("Running...")
+        self.run_button.setDisabled(True)
         self.run_button.setStyleSheet("background-color : red")
 
         ## Check user input
         if not self.filename :
             print("A PDB file must be provided.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
             return
 
         if not self.domain_pair_filename :
             print("A domain pair file must be provided.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
             return
 
-        cmd = "sbl-bif-domainsW-atomic.exe --log --verbose -d . -p 4 --output-prefix"
-        cmd += " --filename %s " % self.filename
-        cmd += " --domain-labels %s " % self.domain_pair_filename
+        cmd = ["sbl-bif-domainsW-atomic.exe",
+               "--log",
+               "--verbose",
+               "--directory", ".",
+               "-p", "4"]
+        cmd += ["--filename", self.filename]
+        cmd += ["--domain-labels", self.domain_pair_filename]
 
-        ## Run command
-        print("Running %s" % cmd)
-        os.system(cmd)
-        print("Loading Input PDB...")
+        return_code = subprocess.call(cmd)
+
+        if return_code != 0:
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
+
+        # Load output
         pymol.cmd.load(self.filename)
         pymol.cmd.refresh()
-        print("Loading Output...")
 
         ## Parse output
-        of_geom_dot = glob.glob("./*vor_interfaces_graph.dot")[0]
-        #of_geom_xml = glob.glob(("./vor_interfaces_graph.xml")[0]
-        of_biochem_dot = glob.glob("./*biochemical_interfaces_graph.dot")[0]
-        #of_biochem_xml =  glob.glob("./biochemical_interfaces_graph.xml")[0]
-
-        def get_nb_chains(file_lines):
-            nb_chains = 0
-            for line in file_lines:
-                s = re.search('''^[0-9]*\[label''', line)
-                if s :
-                    nb_chains += 1
-            return nb_chains
-
-        def update_color_geom(file_lines, colormap):
-            nb_chains = get_nb_chains(file_lines)
-            if nb_chains == 0:
-                for l_i, line in enumerate(file_lines):
-                    s = re.search('''^[0-9]*\[label=[A-Z]*''', line)
-                    if s :
-                        file_lines[l_i] = re.sub('''label=("[A-Z]*, [0-9]* \/ [0-9]*")''', '''label=\g<1>, style=filled, fillcolor="''' + cls.rgb2hex(colormap(1)) + '''"''', line)
-                return file_lines
-            chain_id = 0
-            for l_i, line in enumerate(file_lines):
-                s = re.search('''^[0-9]*\[label=[A-Z]*''', line)
-                if s :
-                    file_lines[l_i] = re.sub('''label=([A-Z]*)''', '''label=\g<1>, style=filled, fillcolor="''' + cls.rgb2hex(colormap(chain_id  / (nb_chains - 1))) + '''"''', line)
-                    chain_id += 1
-            return file_lines
-
-        def update_color_biochem(file_lines, colormap):
-            nb_chains = get_nb_chains(file_lines)
-            if nb_chains == 0:
-                for l_i, line in enumerate(file_lines):
-                    s = re.search('''^[0-9]*\[label=[A-Z]*''', line)
-                    if s :
-                        file_lines[l_i] = re.sub('''label=("[A-Z]*, [0-9]* \/ [0-9]*")''', '''label=\g<1>, style=filled, fillcolor="''' + cls.rgb2hex(colormap(1)) + '''"''', line)
-                return file_lines
-            chain_id = 0
-            for l_i, line in enumerate(file_lines):
-                s = re.search('''^[0-9]*\[label=[A-Z]*''', line)
-                if s :
-                    file_lines[l_i] = re.sub('''label=("[A-Z]*, [0-9]* \/ [0-9]*")''', '''label=\g<1>, style=filled, fillcolor="''' + cls.rgb2hex(colormap(chain_id  / (nb_chains - 1))) + '''"''', line)
-                    chain_id += 1
-            return file_lines
-
-        def update_color_dot_file(file, colormap, type) :
-            file_handle = open(file, 'r')
-            file_lines = file_handle.readlines()
-            file_handle.close()
-
-            if type == 'geom' :
-                file_lines = update_color_geom(file_lines, colormap)
-            elif type == 'biochem' :
-                file_lines = update_color_biochem(file_lines, colormap)
-            else :
-                self.dlog("Issue with type of file")
-
-            file_handle = open(file, 'w')
-            file_handle.writelines(file_lines)
-            file_handle.close()
-
-        spectral = plt.get_cmap('Spectral')
-        update_color_dot_file(of_geom_dot, spectral, 'geom')
-        update_color_dot_file(of_biochem_dot, spectral, 'biochem')
+        of_geom_dot = glob.glob("./sbl-bif-domainsW-atomic_vor_interfaces_graph.dot")[0]
+        of_biochem_dot = glob.glob("./sbl-bif-domainsW-atomic__biochemical_interfaces_graph.dot")[0]
 
         of_geom_svg = of_geom_dot.replace("dot", "svg")
         cmd = "dot -Tsvg %s -o %s" % (of_geom_dot, of_geom_svg)

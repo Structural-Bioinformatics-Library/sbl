@@ -4,7 +4,7 @@
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
-import os, sys, zlib, os, re, glob
+import os, sys, zlib, os, re, subprocess, glob
 
 import pymol
 from pymol.Qt import QtWidgets
@@ -18,51 +18,7 @@ import numpy as np
 import pandas as pd
 import xml.etree.ElementTree as ET
 import matplotlib.colors as cls
-
-from SBL.PALSE import *
-
-class DoubleSlider(QtWidgets.QSlider):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.decimals = 5
-        self._max_int = 10 ** self.decimals
-
-        super().setMinimum(0)
-        super().setMaximum(self._max_int)
-
-        self._min_value = 0.0
-        self._max_value = 1.0
-
-    @property
-    def _value_range(self):
-        return self._max_value - self._min_value
-
-    def value(self):
-        return float(super().value()) / self._max_int * self._value_range + self._min_value
-
-    def setValue(self, value):
-        super().setValue(int((value - self._min_value) / self._value_range * self._max_int))
-
-    def setMinimum(self, value):
-        if value > self._max_value:
-            raise ValueError("Minimum limit cannot be higher than maximum")
-
-        self._min_value = value
-        self.setValue(self.value())
-
-    def setMaximum(self, value):
-        if value < self._min_value:
-            raise ValueError("Minimum limit cannot be higher than maximum")
-
-        self._max_value = value
-        self.setValue(self.value())
-
-    def minimum(self):
-        return self._min_value
-
-    def maximum(self):
-        return self._max_value
+import matplotlib.pyplot as plt
 
 class PluginGui():
     def __init__(self):
@@ -77,6 +33,15 @@ class PluginGui():
 
     def exec(self):
         if self.dialog is None :
+            #Intro
+            self.dialog_introduction_layout = QtWidgets.QVBoxLayout()
+            label = QtWidgets.QLabel("<h1> Which chains of a complex directly interact? </h1>")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+            label = QtWidgets.QLabel("We use the sbl-bif-chainsW-atomic.exe application to investigate geometrical and biochemical contacts between all chains of a proteic complex.")
+            label.setWordWrap(True)
+            self.dialog_introduction_layout.addWidget(label)
+
             #Inputs
             self.file_dialog = QtWidgets.QFileDialog(self.dialog)
             self.file_dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFile)
@@ -85,7 +50,7 @@ class PluginGui():
             self.file_dialog_button = QtWidgets.QPushButton('Browse', self.dialog)
             self.file_dialog_button.clicked.connect(self._on_file_dialog_button_clicked)
 
-            self.salt_distance = DoubleSlider(QtCore.Qt.Horizontal)
+            self.salt_distance = QtWidgets.QDoubleSpinBox(self.dialog)
             self.salt_distance.setMinimum(0.)
             self.salt_distance.setMaximum(12.)
             self.salt_distance.setValue(4.)
@@ -113,17 +78,27 @@ class PluginGui():
             self.biochemical_svg = QtSvg.QSvgWidget()
             self.dialog_results_layout.addWidget(self.biochemical_svg)
 
+
+            self.dialog_introduction_pane = QtWidgets.QWidget()
+            self.dialog_introduction_pane.setLayout(self.dialog_introduction_layout)
             self.dialog_parameters_pane = QtWidgets.QWidget()
             self.dialog_parameters_pane.setLayout(self.dialog_parameters_layout)
             self.dialog_results_pane = QtWidgets.QWidget()
+            self.dialog_results_pane.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
             self.dialog_results_pane.setLayout(self.dialog_results_layout)
 
+            self.dialog_left_layout = QtWidgets.QVBoxLayout()
+            self.dialog_left_layout.addWidget(self.dialog_introduction_pane)
+            self.dialog_left_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_left_pane = QtWidgets.QWidget()
+            self.dialog_left_pane.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Expanding)
+            self.dialog_left_pane.setLayout(self.dialog_left_layout)
             self.dialog_layout = QtWidgets.QHBoxLayout()
-            self.dialog_layout.addWidget(self.dialog_parameters_pane)
+            self.dialog_layout.addWidget(self.dialog_left_pane)
             self.dialog_layout.addWidget(self.dialog_results_pane)
 
             self.dialog = QtWidgets.QWidget()
-            self.dialog.setWindowTitle('Space filling model surface volume')
+            self.dialog.setWindowTitle('Space filling model interface finder chains')
             self.dialog.setLayout(self.dialog_layout)
 
         self.dialog.show()
@@ -141,30 +116,38 @@ class PluginGui():
         self._reset()
 
         self.run_button.setText("Running...")
+        self.run_button.setDisabled(True)
         self.run_button.setStyleSheet("background-color : red")
 
         ## Check user input
         if not self.filename :
             print("A PDB file must be provided.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
             return
 
-        cmd = "sbl-bif-chainsW-atomic.exe --log --verbose -d . -p 4 --output-prefix"
-        cmd += " --filename %s " % self.filename
-        cmd += " --salt-distance %s" % self.salt_distance.value()
+        cmd = ["sbl-bif-chainsW-atomic.exe",
+               "--log",
+               "--verbose",
+               "--directory", ".",
+               "-p", "4"]
+        cmd += ["--filename", self.filename]
+        cmd += ["--salt-distance", str(self.salt_distance.value())]
 
-        ## Run command
-        print("Running %s" % cmd)
-        os.system(cmd)
-        print("Loading Input PDB...")
+        return_code = subprocess.call(cmd)
+
+        if return_code != 0:
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
+
+        # Load output
         pymol.cmd.load(self.filename)
         pymol.cmd.refresh()
-        print("Loading Output...")
 
         ## Parse output
-        of_geom_dot = glob.glob("./*vor_interfaces_graph.dot")[0]
-        #of_geom_xml = glob.glob(("./vor_interfaces_graph.xml")[0]
-        of_biochem_dot = glob.glob("./*biochemical_interfaces_graph.dot")[0]
-        #of_biochem_xml =  glob.glob("./biochemical_interfaces_graph.xml")[0]
+        of_geom_dot = glob.glob("./sbl-bif-chainsW-atomic_vor_interfaces_graph.dot")[0]
+        of_biochem_dot = glob.glob("./sbl-bif-chainsW-atomic__biochemical_interfaces_graph.dot")[0]
 
         def get_nb_chains(file_lines):
             nb_chains = 0
@@ -238,6 +221,7 @@ class PluginGui():
         self.biochemical_svg.load(of_biochem_svg)
 
         self.run_button.setText("Run")
+        self.run_button.setDisabled(False)
         self.run_button.setStyleSheet("background-color : green")
 
 plugin_gui = None
