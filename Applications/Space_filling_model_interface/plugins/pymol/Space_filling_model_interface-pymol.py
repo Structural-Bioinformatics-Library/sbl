@@ -103,7 +103,7 @@ class PluginGui():
             self.atomic_statistics_table.setHorizontalHeaderLabels(["AB interface", "AW-BW interface", "ABW interface"])
             self.atomic_statistics_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeToContents)
             self.atomic_statistics_table.verticalHeader().setVisible(True)
-            self.atomic_statistics_table.setVerticalHeaderLabels(["Number of atoms", "Number of atoms of A", "Number of atoms of B", "Number of water molecules", "Number of contacts", "Number of buried atoms of A", "Number of exposed atoms of A", "Number of buried atoms of B", "Number of exposed atoms of B", "Total perimeter"])
+            self.atomic_statistics_table.setVerticalHeaderLabels(["# of atoms", "# of atoms of A", "# of atoms of B", "# of water molecules", "# of contacts", "# of buried atoms of A", "# of exposed atoms of A", "# of buried atoms of B", "# of exposed atoms of B", "Total perimeter"])
 
             self.dialog_left_results_layout = QtWidgets.QVBoxLayout()
             self.dialog_left_results_layout.addWidget(QtWidgets.QLabel("<h2>AB interface statistics</h2>"))
@@ -262,7 +262,7 @@ class PluginGui():
 
         atomic_statistics_df = pd.DataFrame(
             columns=["AB Interface", "AW-BW Interface", "ABW Interface"],
-            index=["Number of atoms", "Number of atoms of A", "Number of atoms of B", "Number of water molecules", "Number of contacts", "Number of buried atoms of A", "Number of exposed atoms of A", "Number of buried atoms of B", "Number of exposed atoms of B", "Total perimeter"],
+            index=["# of atoms", "# of atoms of A", "# of atoms of B", "# of water molecules", "# of contacts", "# of buried atoms of A", "# of exposed atoms of A", "# of buried atoms of B", "# of exposed atoms of B", "Total perimeter"],
             dtype=np.int32
         )
         ab_interface_df = pd.DataFrame(
