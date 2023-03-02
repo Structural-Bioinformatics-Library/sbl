@@ -3,7 +3,7 @@
 ##For a manual installation, just put this file in the directory $HOME/.pymol/startup
 ##
 
-import os, sys, zlib, os, re
+import os, sys, zlib, os, re, glob
 
 import pymol
 from pymol.Qt import QtWidgets
@@ -118,28 +118,50 @@ class PluginGui():
         self._reset()
 
         self.run_button.setText("Running...")
+        self.run_button.setDisabled(True)
         self.run_button.setStyleSheet("background-color : red")
 
         ## Check user input
         if not self.filename :
             print("A PDB file must be provided.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
             return
 
-        cmd = "sbl-vorshell-bp-ABW-atomic.exe --log --verbose -d . -p 4 --is-tree"
-        cmd += " --filename %s " % self.filename
-        #TODO: check partners not empty
-        cmd += " -P %s" % str([item.text() for item in self.partner_A_widget.selectedItems()]).replace(" ", "")
-        cmd += " -P %s" % str([item.text() for item in self.partner_B_widget.selectedItems()]).replace(" ", "")
+        partner_A_selection = self.partner_A_widget.selectedItems()
+        if not partner_A_selection :
+            print("A selection must be made for partner A.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
 
-        ## Run command
-        print("Running %s" % cmd)
-        os.system(cmd)
-        print("Loading Input PDB...")
+        partner_B_selection = self.partner_B_widget.selectedItems()
+        if not partner_B_selection :
+            print("A selection must be made for partner B.")
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
+
+        cmd = ["sbl-vorshell-bp-ABW-atomic.exe",
+               "--log",
+               "--verbose",
+               "--directory", ".",
+               "-p", "4",
+               "--is-tree"]
+        cmd += ["--filename", self.filename]
+        cmd += ["-P", str([item.text() for item in partner_A_selection]).replace(" ", "")]
+        cmd += ["-P", str([item.text() for item in partner_B_selection]).replace(" ", "")]
+
+        return_code = subprocess.call(cmd)
+
+        if return_code != 0:
+            self.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            return
+
+        # Load output
         pymol.cmd.load(self.filename)
-        pymol.cmd.refresh()
-        print("Loading Output...")
 
-        import glob
         interface_files = glob.glob('sbl-vorshell-bp-ABW-atomic*.pdb')
         for f in interface_files:
             pymol.cmd.load(f)
