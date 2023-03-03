@@ -697,9 +697,8 @@ report_persistent_motifs()
     ar & boost::serialization::make_nvp("final_alignment_length", final_length);
     ar & boost::serialization::make_nvp("final_score", final_score);
 
-    for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
-      {
-
+    // collect sets of residues to plot the Hasse diagram of motifs for each structure
+    for(unsigned i = 0; i < psams.get_number_of_modules(); i++){
         if(psams.get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
           {
             Residue_set r1, r2;
@@ -718,8 +717,13 @@ report_persistent_motifs()
   H1.build_from_partially_ordered_set(motifs_one.begin(), motifs_one.end(), typename Traits::Is_included());
   H2.build_from_partially_ordered_set(motifs_two.begin(), motifs_two.end(), typename Traits::Is_included());
 
-  H1.print_in_dot_format(graph_out_one);
-  H2.print_in_dot_format(graph_out_two);
+  // unsigned e1 = H1.get_number_of_edges(), e2 = H2.get_number_of_edges();
+  // std::cerr << "Hasse-num-edges " << e1 << " " << e2 << "\n";
+  H1.set_dot_graph_vertex_label("size");
+  H1.print_in_dot_format(graph_out_one, false);
+
+  H2.set_dot_graph_vertex_label("size");
+  H2.print_in_dot_format(graph_out_two, false);
 
   out.close();
   graph_out_one.close();

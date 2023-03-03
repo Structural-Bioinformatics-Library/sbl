@@ -372,9 +372,9 @@ struct T_Structural_motifs_traits
   //! A residue set. Basic building block for the Hasse diagram of the results
   struct Residue_set 
   {
-    list<unsigned> indices;
-    set<unsigned> residues;
-
+    list<unsigned> indices; // indices of the motifs, in case it was discovered several times
+    set<unsigned> residues; // residues in this motif
+    
     Residue_set(){};
 
     Residue_set(unsigned i, set<unsigned> res) : residues(res) {indices.push_back(i); }; 
@@ -410,6 +410,7 @@ struct T_Structural_motifs_traits
   };
 
   //! Representation of the DAG, and data structure for the output in DOT format.
+  //! Note that the vertex property is the set of residues -- and edge property the default template param
   typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Residue_set>            DAG;
   
 };//end Traits class 

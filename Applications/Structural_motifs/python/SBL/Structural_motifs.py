@@ -344,6 +344,7 @@ class Structural_motifs_parser:
         self.__initial_alignment_size = s
         self.__initial_alignment_lrmsd = lrmsd
 
+    # extracts the global stats on this run
     def stats_from_log_file(self, log_fn):
         alignment_lrmsd_re = re.compile("Alignment lRMSD : (\d+\.\d+)")
         alignment_length_re = re.compile("Alignment length: (\d+)")
@@ -382,7 +383,7 @@ class Structural_motifs_parser:
         #Return initial alignment stats
         return self.__initial_alignment_size, self.__initial_alignment_lrmsd
 
-    def load_motifs(self):
+    def load_persistent_motifs(self):
         #For motifs
         database = PALSE_xml_DB()
         database.load_from_directory(self.__results_directory__, ".*motifs.xml")
@@ -487,7 +488,7 @@ class Structural_motifs_sets:
     # was: process_alignment
     def collect_motifs_computed(self, odir):
         mp = Structural_motifs_parser(odir)
-        mp.load_motifs()
+        mp.load_persistent_motifs()
         self.motifs.append(mp)
 
     # for fatcat motifs only since we do not have the executable

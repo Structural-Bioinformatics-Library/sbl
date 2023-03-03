@@ -453,9 +453,8 @@ struct T_Structural_motifs_conformations_traits
   //! A residue set. Basic building block for the Hasse diagram of the results
   struct Residue_set 
   {  
-    
-    std::list<unsigned> indices;
-    std::set<unsigned> residues;
+    std::list<unsigned> indices; // indices of the motifs, in case it was discovered several times
+    std::set<unsigned> residues; // residues in this motif    
     
     Residue_set(){};
     
