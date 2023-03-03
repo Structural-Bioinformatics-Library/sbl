@@ -47,6 +47,24 @@
 namespace SBL
 {
 
+  template <typename T>
+  struct iterator {
+    using value_type        = T;
+    using pointer           = T*;
+    using reference         = T&;
+    using difference_type   = std::ptrdiff_t;
+    using iterator_category = std::input_iterator_tag;
+  };
+
+  template <typename T>
+  struct inner_iterator {
+    using value_type        = typename T::value_type;
+    using pointer           = typename T::pointer;
+    using reference         = typename T::reference;
+    using difference_type   = typename T::difference_type;
+    using iterator_category = std::input_iterator_tag;
+  };
+
   namespace CADS
   {
 
@@ -65,7 +83,7 @@ namespace SBL
      
        \brief Base representation of an iterator over nested containers.
 
-       \details @{ It inherits from the std::iterator base class that
+       \details @{ It inherits from the SBL::inner_iterator base class that
        defines all the types required for defining an iterator. @}
 
        \tparam OuterContainerIterator Iterator type over the outer container.
@@ -75,11 +93,7 @@ namespace SBL
     */
     template <class OuterContainerIterator, class InnerContainerIterator>
     class T_Container_of_containers_iterator_base : 
-      public std::iterator<std::input_iterator_tag,
-			   typename InnerContainerIterator::value_type,
-			   typename InnerContainerIterator::difference_type,
-			   typename InnerContainerIterator::pointer,
-			   typename InnerContainerIterator::reference>
+      public SBL::inner_iterator<InnerContainerIterator>
     {
       
       // Public Types
@@ -91,12 +105,7 @@ namespace SBL
       <OuterContainerIterator, InnerContainerIterator>               Self;
 	
       //! Base iterator declaring only the types.
-      typedef std::iterator
-      <std::input_iterator_tag,
-       typename InnerContainerIterator::value_type,
-       typename InnerContainerIterator::difference_type,
-       typename InnerContainerIterator::pointer,
-       typename InnerContainerIterator::reference>             Base;
+      typedef SBL::iterator <InnerContainerIterator>                 Base;
 	
       //! \name Attributes
       //! @{
