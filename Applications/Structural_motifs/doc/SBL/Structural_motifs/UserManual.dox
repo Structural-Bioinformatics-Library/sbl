@@ -369,33 +369,68 @@ Additional files of interest are:
 \subsection sec-structural-motifs-using-example-one Example one: motifs for conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+As a first example, we illustrate  the conformational change undergone a
+prototypical class II fusion protein, from the tick-borne encephalitis virus. The ectodomain
+of this protein was crystallized both in soluble form (PDB: 1SVB, 395 residues) and in
+postfusion conformation (PDB: 1URZ,  400 residues). 
+
+For these structures, the identity alignment identifies 376 a.a., with a reference lRMSD of 1.13 -- see yellow lines on Fig. \ref fig-rigid-blocks-confs .
+
+We run the executable as follows:
 \verbatim
 ./sbl-structural-motifs-conformations.exe  --motif-size 30 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file pdb/1svb.pdb --chains A --pdb-file pdb/1urz.pdb --chains A --log -d 1svb-1urz
 \endverbatim
+and generate the plots with
+\verbatim
+sbl-structural-motifs-analyzer.py -d 1svb-1urz
+\endverbatim
+
 
 \sbl_begin_fig{1svb-1urz-size-vs-lrmsd-scatter-plot.png, Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD, fig-rigid-blocks-confs, 300}
 
-\sbl_begin_fig{1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_two.png, Hasse diagram for the nested-ness of domains, hasse-confs, 500}
+\sbl_begin_fig{1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_two.png, Hasse diagram for the nested-ness of domains, fig-hasse-confs, 500}
 /// 1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_one.png
 
-todo:  2 picts
+
+The following comments are in order:
+
+<br><p><b> Scatter plot.</b>
+Fig. \ref fig-rigid-blocks-confs
+
+<br><p><b> Hasse diagram.</b>
+Fig. \ref fig-hasse-confs
+
+
 
 \subsection sec-structural-motifs-using-example-two Example two: motifs for homologous chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+As a second illustration, we compare two proteins 
+1n75  (chain A, 817 a.a.)
+and 3afh (chain A, 980 a.a.).
+
+For these structures, the reference alignment involves 
+431 a.a., for a  lRMSD of 2.05 -- yellow lines on Fig. \ref fig-rigid-blocks-chains .
+
 \verbatim
 sbl-structural-motifs-chains-kpax.exe  --motif-size 30 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file pdb/1n75.pdb --chains A --pdb-file pdb/3afh.pdb --chains A --log -d 1n75-3afh
 \endverbatim
-
+and generate the plots with
+\verbatim
+sbl-structural-motifs-analyzer.py -d 1n75-3afh
+\endverbatim
 \sbl_begin_fig{1n75-3afh-size-vs-lrmsd-scatter-plot.png, Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD, fig-rigid-blocks-chains, 300}
 
-\sbl_begin_fig{1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_two.png,  Hasse diagram for the nested-ness of domains, hasse-confs, 500}
+\sbl_begin_fig{1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_two.png,  Hasse diagram for the nested-ness of domains, fig-hasse-chains, 500}
 /// 1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_one.png
 
-todo: 2 picts
 
+<br><p><b> Scatter plot.</b>
 
+Fig. \ref fig-rigid-blocks-chains
 
+<br><p><b> Hasse diagram.</b>
+Fig. \ref fig-hasse-chains
 
 
 
