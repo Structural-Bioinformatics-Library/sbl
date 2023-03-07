@@ -717,12 +717,10 @@ report_persistent_motifs()
   H1.build_from_partially_ordered_set(motifs_one.begin(), motifs_one.end(), typename Traits::Is_included());
   H2.build_from_partially_ordered_set(motifs_two.begin(), motifs_two.end(), typename Traits::Is_included());
 
-  // unsigned e1 = H1.get_number_of_edges(), e2 = H2.get_number_of_edges();
-  // std::cerr << "Hasse-num-edges " << e1 << " " << e2 << "\n";
-  H1.set_dot_graph_vertex_label("size");
+  // H1.set_dot_graph_vertex_label("size");
   H1.print_in_dot_format(graph_out_one, false);
 
-  H2.set_dot_graph_vertex_label("size");
+  // H2.set_dot_graph_vertex_label("size");
   H2.print_in_dot_format(graph_out_two, false);
 
   out.close();
@@ -738,17 +736,18 @@ erase_twin_motifs(std::list<std::pair<unsigned, Residue_set> >& motifs)
   typename std::list<std::pair<unsigned, Residue_set> >::iterator it, jt;
   typename Traits::Is_included includes;
   it = motifs.begin();
+
   while(it != motifs.end())
     {
       jt = it;
       jt++;
       while(jt != motifs.end())
         {
-          if(it->first == jt->first)
+          if(it->first == jt->first)//motifs have the same size
             {
-              if(includes(it->second, jt->second))
+              if(includes(it->second, jt->second))//one contains the other => identical
                 {
-                  it->second.push_back_indices(jt->second.indices);
+                  it->second.push_back_indices(jt->second.motif_indices);
                   jt = motifs.erase(jt);
                 }
               else jt++;

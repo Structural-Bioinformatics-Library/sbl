@@ -986,14 +986,14 @@ namespace SBL
 	  // record vertex index
 	  vertex_indices.insert(std::make_pair(*it, i));
 
-	  /* xfc old
+	  /* old: label: output of the vertex property operator<<
 	  out << "V" << i << "[" << m_dot_graph_vertex_label << "=" << this->get_height(*it);
 	  out << ",label=\"";
 	  std::ostringstream oss;
 	  oss << (*this)[*it]; // call operator << of the vertex property
 	  out << oss.str() << "\"];" << std::endl;
 	  */
-	  // xfc new: the label incorporates the height and the output of the vertex property
+	  // the label incorporates the height and the output of the vertex property operator<<
 	  out << "V" << i << "["; // << m_dot_graph_vertex_label << "=" << this->get_height(*it);
 	  out << "label=\"" << this->get_height(*it) << ";";
 	  std::ostringstream oss;

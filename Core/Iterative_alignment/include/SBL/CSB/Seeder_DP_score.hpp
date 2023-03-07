@@ -570,7 +570,7 @@ namespace SBL
       Seed_type gapless_score_and_alignment;
       Seed_type buffer;
       double score = 0;
-      std::cerr << "al size:" << score_and_alignment.size() << "\n";
+      std::cerr << "Seeder_DP_score:alignment size:" << score_and_alignment.size() << "\n";
       for(typename Seed_type::const_iterator it = score_and_alignment.begin();  it != score_and_alignment.end();    it++)
         {
           if(it->first >= this->s_score_thr)

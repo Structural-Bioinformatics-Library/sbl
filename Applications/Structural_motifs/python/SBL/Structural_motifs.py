@@ -408,20 +408,24 @@ class Structural_motifs_parser:
             self.__motif_lrmsds.append(lrmsd[0])
             self.__motif_sizes.append(size[0])
 
+            # old: reids from atom list; the xml now contains the list of resids
             # resids for motif in molecule 1
-            tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "first_motif_atoms/item/atom/residue_sequence_number", int))
-            resids_motif_mol1 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
-            #print(resids_motif_mol1)
-            self.__motifs_resids_mol1.append(resids_motif_mol1)
+            # tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "first_motif_atoms/item/atom/residue_sequence_number", int))
+            # resids_motif_mol1 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
+            # #print(resids_motif_mol1)
+            # self.__motifs_resids_mol1.append(resids_motif_mol1)
 
-            # resids for motif in molecule 2
-            # resids for motif in molecule 1
-            tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "second_motif_atoms/item/atom/residue_sequence_number", int))
-            resids_motif_mol2 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
-            #print(resids_motif_mol2)
-            self.__motifs_resids_mol2.append(resids_motif_mol2)
+            res_ids_1 = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "first_motif_resids/item", int))
+            self.__motifs_resids_mol1.append(res_ids_1)
 
+            # # resids for motif in molecule 2
+            # tmp = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "second_motif_atoms/item/atom/residue_sequence_number", int))
+            # resids_motif_mol2 = sorted(set(tmp)) # since multiplicity of each resid = #atoms in that residue
+            # #print(resids_motif_mol2)
+            # self.__motifs_resids_mol2.append(resids_motif_mol2)
 
+            res_ids_2 = PALSE_DS_manipulator.convert_listoflists_to_list(database.get_all_data_values_from_elements([pm], "second_motif_resids/item", int))
+            self.__motifs_resids_mol1.append(res_ids_2)
 
 
     def dump_stats(self):
@@ -654,7 +658,7 @@ class Structural_motifs_renderer:
         iodir = res_triple.odir
         pdb1_pdb2 = res_triple.pdb1_pdb2
 
-        ofn_scatter_plot = "%s/scatter_plot.pdf" % iodir
+        ofn_scatter_plot = "%s/size-vs-lrmsd-scatter-plot.pdf" % iodir
 
         init_size = motifs_sets.get_motifs()[0].get_initial_alignment_size()
         init_lrmsd = motifs_sets.get_motifs()[0].get_initial_alignment_lrmsd()

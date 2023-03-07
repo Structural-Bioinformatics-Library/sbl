@@ -78,26 +78,71 @@ class Structural_motifs_analyzer:
         print("A intersection B:", b)
         print("B minus A", c)
 
-    def run(self):
 
-        mp = Structural_motifs_parser(self.options.idir)
-        mp.load_motifs()
-        mp.dump_stats()
-        self.motifs.append(mp)
+
+    def compare_motifs(self):
+        pm = Structural_motifs_parser(self.options.idir)
+        pm.load_persistent_motifs()
+        pm.dump_stats()
+        #        self.motifs.append(pm)
 
         motif1_mol1 = []; motif1_mol2 = []
         motif2_mol1 = []; motif2_mol2 = []
         if self.options.motif_id1:
-            (motif1_mol1, motif1_mol2) = mp.get_resids_in_motif( int(self.options.motif_id1) )
+            (motif1_mol1, motif1_mol2) = pm.get_resids_in_motif( int(self.options.motif_id1) )
 
         if self.options.motif_id2:
-            (motif2_mol1, motif2_mol2) = mp.get_resids_in_motif( int(self.options.motif_id2) )
-
+            (motif2_mol1, motif2_mol2) = pm.get_resids_in_motif( int(self.options.motif_id2) )
 
         if self.options.motif_id1 and self.options.motif_id2:
             self.symmetric_difference_lists(motif1_mol1, motif2_mol1, "molecule1") # comparison in molecule 1
             self.symmetric_difference_lists(motif1_mol2, motif2_mol2, "molecule2") # comparison in molecule 2
 
+    def plots(self):
+        pdb1_pdb2 =  "unk-unk"
+        # extract pdf files from the log file, line Running bla bla
+        log_txt = sblpyt.find_file_in_output_directory("__log.txt", self.options.idir)
+        lines = open(log_txt).readlines()
+
+        for line in lines:
+            if not re.search("Running:", line.rstrip()):
+                continue
+            print(line)
+            aux = re.findall("([\w]+)\.pdb", line.rstrip())
+            if not len(aux)==2:
+                print(line)
+                sys.exit("We need 2 PDB filenames in the previous line")
+            pdb1_pdb2 = aux[0] + "_" + aux[1]
+
+        # find out aligner from the xml file containing persistent motifs
+        aligner = "Unknown"
+        aligner_re = re.compile("-([\w]+)__persistent_motifs.xml")
+        if self.options.idir:
+            xml_pm = sblpyt.find_file_in_output_directory("persistent_motifs.xml", self.options.idir)
+            rem = aligner_re.search(xml_pm)
+            if rem:
+                aligner = rem.group(1)
+
+            rt = Structural_motifs_res_triple(aligner, pdb1_pdb2, self.options.idir)
+            # ren = Structural_motifs_renderer( rt )        # ren = Structural_motifs_renderer( rt )
+            Structural_motifs_renderer.render_pairwise_comparison_one_aligner( rt )
+
+        dot1 = "%s/sbl-structural-motifs-chains-kpax__hasse_diagram_one.dot" % self.options.idir
+        dot1_pdf = re.sub(".dot", ".pdf", dot1)
+        cmd1 = "dot %s -Tpdf -o %s" % (dot1, dot1_pdf)
+
+        dot2 = "%s/sbl-structural-motifs-chains-kpax__hasse_diagram_two.dot" % self.options.idir
+        dot2_pdf = re.sub(".dot", ".pdf", dot2)
+        cmd2 = "dot %s -Tpdf -o %s" % (dot2, dot2_pdf)
+
+        os.system(cmd1)
+        os.system(cmd2)
+
+    def run(self):
+        self.plots()
+
+        if self.options.motif_id1 and self.options.motif_id2:
+            self.compare_motifs()
 
 #options
 #i################################################################################

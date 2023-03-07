@@ -659,9 +659,9 @@ namespace SBL
       ar & boost::serialization::make_nvp("drmsd", this->m_dRMSD);
       ar & boost::serialization::make_nvp("seq_similarity", this->m_seq_similarity_percentage);
       ar & boost::serialization::make_nvp("seq_identity", this->m_seq_identity_percentage);
+      ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
       
       // first motif
-      ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
       ar & boost::serialization::make_nvp("first_motif_persistence", this->m_persistence_one);
       ar & boost::serialization::make_nvp("first_motif_resids", resids_one);
       // ar & boost::serialization::make_nvp("first_motif_atom_serial_numbers", atoms_one);
