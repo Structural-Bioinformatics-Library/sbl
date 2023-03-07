@@ -127,14 +127,15 @@ class Structural_motifs_analyzer:
             # ren = Structural_motifs_renderer( rt )        # ren = Structural_motifs_renderer( rt )
             Structural_motifs_renderer.render_pairwise_comparison_one_aligner( rt )
 
-        dot1 = "%s/sbl-structural-motifs-chains-kpax__hasse_diagram_one.dot" % self.options.idir
+        dot1 = sblpyt.find_file_in_output_directory("hasse_diagram_one.dot", self.options.idir)
         dot1_pdf = re.sub(".dot", ".pdf", dot1)
         cmd1 = "dot %s -Tpdf -o %s" % (dot1, dot1_pdf)
 
-        dot2 = "%s/sbl-structural-motifs-chains-kpax__hasse_diagram_two.dot" % self.options.idir
+        dot2 = sblpyt.find_file_in_output_directory("hasse_diagram_two.dot", self.options.idir)
         dot2_pdf = re.sub(".dot", ".pdf", dot2)
         cmd2 = "dot %s -Tpdf -o %s" % (dot2, dot2_pdf)
 
+        print("Generating the Hasse diagrams " + dot1_pdf + " and " + dot2_pdf)
         os.system(cmd1)
         os.system(cmd2)
 

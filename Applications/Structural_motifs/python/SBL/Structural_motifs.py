@@ -659,6 +659,7 @@ class Structural_motifs_renderer:
         pdb1_pdb2 = res_triple.pdb1_pdb2
 
         ofn_scatter_plot = "%s/size-vs-lrmsd-scatter-plot.pdf" % iodir
+        print("Generating the scatter plot " + ofn_scatter_plot)
 
         init_size = motifs_sets.get_motifs()[0].get_initial_alignment_size()
         init_lrmsd = motifs_sets.get_motifs()[0].get_initial_alignment_lrmsd()
