@@ -1,0 +1,6 @@
+mol new /home/esarti/projects/sbl/Core/Spectrus/demos/Spectrus/data/dummy.pdb
+mol representation Licorice 0.300000 12.000000 12.000000
+mol color ColorID 1
+mol selection {resid 1 2 3 4 5 6 7 8}
+mol material Opaque
+mol addrep top

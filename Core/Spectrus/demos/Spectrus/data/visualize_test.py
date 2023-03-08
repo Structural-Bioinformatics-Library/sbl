@@ -8,6 +8,10 @@ resids = []
 with open(pdb_fn) as pf:
     for line in pf:
         if line.startswith("ATOM") and line[13:15]=="CA":
+            resid = line[22:26].strip()
+            if resid in resids:
+                print("WARNING: double CA", resid, file=sys.stderr)
+                continue
             resids.append(line[22:26].strip())
 
 clusters = []
@@ -17,7 +21,7 @@ with open(clusters_fn) as cf:
             clusters.append(line.strip())
 
 if len(resids) != len(clusters):
-    print("ERROR", len(resids), len(clusters))
+    print("ERROR", len(resids), len(clusters), file=sys.stderr)
 cl_rid = {}
 for i in range(len(resids)):
     if clusters[i] not in cl_rid:
