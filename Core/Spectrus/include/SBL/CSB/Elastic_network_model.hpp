@@ -112,11 +112,15 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 {
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
+  std::map<int, unsigned> Resid_to_serial;
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
-   for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+  unsigned counter = 0;
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
     Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
     C_alphas.push_back(p);
+    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
+    counter++;
   }
   assert( C_alphas.capacity() == C_alphas.size() );
 
@@ -150,13 +154,18 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
       unsigned ii = ij.first -1;
       unsigned jj = ij.second -1;
-      //std::cout << "fill_Hessian_from_contacts CONTACT " << ii << " " << jj << std::endl;
-      //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(ii, jj) << std::endl;
-      if (m_H(ii, jj) == 0. and ii != jj) {
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[ii];
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[jj];
+      unsigned idi = Resid_to_serial.at(ij.first);
+      unsigned idj = Resid_to_serial.at(ij.second);
+      std::cout << "fill_Hessian_from_contacts CONTACT " << idi << " " << idj << std::endl;
+      //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(idi, idj) << std::endl;
+      if (m_H(idi*3, idj*3) == 0. && idi != idj) {
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+        //std::cout << "fill_Hessian_from_contacts get CA of res (serial) " << idi << std::endl;
         const Atom* atom_i = calpha_i.get_atom();
+        //std::cout << "fill_Hessian_from_contacts get CA of res (serial) " << idj << std::endl;
         const Atom* atom_j = calpha_j.get_atom();
+        //std::cout << "fill_Hessian_from_contacts got atoms. "<< atom_i->residue_sequence_number() << " " << atom_j->residue_sequence_number() << std::endl;
 
         // squared distance from the Point_3 of the atoms
         //std::cout << "fill_Hessian_from_contacts BEFORE SQ DIST " << std::endl;
@@ -166,20 +175,35 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
         diff[0] = atom_i->x() - atom_j->x();
         diff[1] = atom_i->y() - atom_j->y();
         diff[2] = atom_i->z() - atom_j->z();
+        //std::cout << "DIFF " << diff[0] << " " << diff[1] << " " << diff[2] << std::endl;
 
         //std::cout << "fill_Hessian_from_contacts AFTER DIFF " << std::endl;
         //std::cout << atom_i->x() << " " << atom_i->y() << " " << atom_i->z() << " " << atom_j->x() << " " << atom_j->y() << " " << atom_j->z() << std::endl;
         
 
         for (unsigned i=0; i<3; i++) {
-          for (unsigned j=i; j<3; j++) {
-            m_H(ii*3+i,jj*3+j) = k_spring*diff[i]*diff[j]/dij2;
-            m_H(jj*3+j,ii*3+i) = k_spring*diff[i]*diff[j]/dij2;
-            //std::cout << "HESSIAN " << m_H(ii+i,jj+j) << std::endl;
+          for (unsigned j=0; j<3; j++) {
+            double t = k_spring*diff[i]*diff[j]/dij2;
+            m_H(idi*3+i,idj*3+j) -= t;
+            m_H(idj*3+i,idi*3+j) -= t;
+            m_H(idi*3+i,idi*3+j) += t;
+            m_H(idj*3+i,idj*3+j) += t;       
           }
         }
+
+        //for (unsigned i=0; i<3; i++) {
+        //  for (unsigned j=0; j<3; j++) {
+        //    //std::cout << "HESSIAN FILL CHECK " << idi << " " << idj << " " << i << " " << j << " " << m_H(idi+i,idj+j) << "    " << diff[i] << " " << diff[j] << " " << k_spring*diff[i]*diff[j]/dij2 << std::endl;
+        //    //std::cout << "HESSIAN FILL CHECK " << idj << " " << idi << " " << i << " " << j << " " << m_H(idj+j,idi+i) << std::endl;
+        // }
+        //}
       } //ENDIF
     }
+    //for (unsigned bau = 0; bau < m_H.rows(); bau++) {
+    //  for (unsigned maf = 0; maf < m_H.rows(); maf++) {
+    //    std::cout << "HESSIAN " << bau << " " << maf << " " << m_H(bau,maf) << std::endl;
+    //  }
+    //}
   }
 }
 
@@ -201,25 +225,27 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
-  m_F = Matrix_fluctuations::Zero(m_eigenvectors.rows(), m_eigenvectors.cols());
+  m_F = Matrix_fluctuations::Zero(int(m_eigenvectors.rows()/3), int(m_eigenvectors.cols()/3));
   double u_ki, u_kj, fluct;
-  for (unsigned i = 0; i < m_eigenvectors.rows(); i++) {
-    for (unsigned j = i; j < m_eigenvectors.cols(); j++) {
+  for (unsigned i = 0; i < m_eigenvectors.rows()/3; i++) {
+    for (unsigned j = i; j < m_eigenvectors.cols()/3; j++) {
       fluct = 0.;
       for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
         //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
-        if (m_eigenvalues(k) > 0.) {
+        if (m_eigenvalues(k) > 1e-15) {
           //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
           //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
-          u_ki = m_eigenvectors(i,k);
-          u_kj = m_eigenvectors(j,k);
-          //fluct += u_ki*u_kj/(m_eigenvalues(k));
-          fluct += u_ki*u_ki/(m_eigenvalues(k));
-          fluct += u_kj*u_kj/(m_eigenvalues(k));
-          fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
+          for (unsigned h = 0; h < 3; h++) {
+            u_ki = m_eigenvectors(3*i+h,k);//(3*i+h,k);
+            u_kj = m_eigenvectors(3*j+h,k);//(3*j+h,k);
+            //fluct += u_ki*u_kj/(m_eigenvalues(k));
+            fluct += u_ki*u_ki/(m_eigenvalues(k));
+            fluct += u_kj*u_kj/(m_eigenvalues(k)); 
+            fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
+          }
         }
       }
-      //std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
+      std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
       m_F(i,j) = m_F(j,i) = sqrt(fluct);
     }
   }

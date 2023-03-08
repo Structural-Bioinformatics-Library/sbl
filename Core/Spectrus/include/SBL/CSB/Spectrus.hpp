@@ -77,7 +77,7 @@ public:
   double m_cm_dist_threshold; // Distance threshold used to build the contact map
 
   // Public interface
-  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(10)  {}
+  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(7.5)  {}
   
   // Route as in Spectrus: 
   // 1. Find contact maps: external
@@ -97,7 +97,7 @@ public:
     // Step 2: build ENM
     // Spring constants
     Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 1000.));
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 0)); //2.
     stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
@@ -118,7 +118,7 @@ public:
     compute_graph();
     Spectral_clust sc(m_g);
     sc.preprocess();
-    sc.k_means(3);
+    sc.k_means(2);
     
   }
 };

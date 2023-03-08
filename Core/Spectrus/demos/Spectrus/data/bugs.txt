@@ -1,5 +1,0 @@
-# Segmentation fault while the spectral algortihm is running (rather at the end: the clusters.txt file has been written!)
-# Note: the pdb does not have any missing residue
-# NOTE: ALLOW ~20 MIN FOR THE CALCULATION OF THE NORMAL MODES
-
-../../../src/Spectrus/build/sbl-spectrus.exe --pdb-file 4zit.pdb -p 4
