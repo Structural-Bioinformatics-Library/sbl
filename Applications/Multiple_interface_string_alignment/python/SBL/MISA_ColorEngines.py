@@ -19,7 +19,7 @@ import warnings
 #with warnings.catch_warnings():
     #warnings.simplefilter("ignore")
 
-from PALSE import *
+from SBL.PALSE import *
 
 ####################################################################
 """
