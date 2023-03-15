@@ -3,8 +3,10 @@
 
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/serialization/set.hpp>
+
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/Models/MMCIF_file_loader.h>
+
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
@@ -14,7 +16,7 @@ typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>             
 typedef Particle_traits::Annotator_default                                          Particle_annotator;
 //! [annotators]
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
+typedef SBL::Models::T_MMCIF_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
 typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
 
