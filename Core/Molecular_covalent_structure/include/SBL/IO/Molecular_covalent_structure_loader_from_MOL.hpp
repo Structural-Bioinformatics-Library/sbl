@@ -37,8 +37,6 @@
    <b>Dependency list</b>: None\n
  
    <b>External Dependency list</b> :
-
-   \li ESBTL
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
