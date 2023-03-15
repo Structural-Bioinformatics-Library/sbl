@@ -23,7 +23,7 @@ Dependencies (from Space_filling_model_interface_finder):
 -- external: 
       Boost
       CGAL
-      ESBTL
+
       mpfi
 
 List of Modules:

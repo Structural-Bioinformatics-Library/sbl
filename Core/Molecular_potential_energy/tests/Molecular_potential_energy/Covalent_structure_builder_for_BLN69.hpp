@@ -38,7 +38,6 @@
  
    <b>External Dependency list</b> :
 
-   \li ESBTL
 */
 
 template <class CovalentStructure>

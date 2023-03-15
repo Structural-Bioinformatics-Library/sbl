@@ -49,7 +49,7 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 
 
 #i################################################################################
-# Install the SBL: Documentation, Core, Applications, Models, ESBTL, Cmake
+# Install the SBL: Documentation, Core, Applications, Models, Cmake
 # NB: install of binaries is set in
 #SBL_CreateSBLProgram.cmake
 #    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
@@ -193,16 +193,6 @@ if(SBL_INSTALL)
     file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
     install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
   endif()
-
-
-
-# Installing Third party libraries delivered with the SBL
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  #get last version of ESBTL
-  file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
-
-  # install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
-  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
 
 # Installing CMake files for developers
 # Nb: share/SBL imposes  "../../SBL/cmake/Modules" in Doxyfile / EXAMPLE_PATH

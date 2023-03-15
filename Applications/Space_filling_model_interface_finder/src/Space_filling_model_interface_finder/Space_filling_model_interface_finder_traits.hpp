@@ -141,10 +141,10 @@ public:
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
 
   //! Representation of a loaded PDB file with a hierarchical data structure.
-  typedef typename ParticleTraitsBase::Molecular_system                           ESBTL_molecular_system;
+  typedef typename ParticleTraitsBase::Molecular_system                           SBL_molecular_system;
 
   //! Representation of a geometric model of a loaded PDB file with a hierarchical data structure.
-  typedef typename ESBTL_molecular_system::Model                                  Molecular_model;
+  typedef typename SBL_molecular_system::Model                                  Molecular_model;
   
   //! Loader of annotations for the input particles.
   typedef ParticleAnnotator                                                       Particle_annotator;
@@ -322,12 +322,12 @@ namespace SBL
   namespace CSB
   {
     template <class System, class Point>
-    inline bool is_fake_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    inline bool is_fake_particle(const SBL::Molecular_atom<System, Point>& p)
     {
       return false;
     }
     template <class System, class Point>
-    inline bool is_atom_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    inline bool is_atom_particle(const SBL::Molecular_atom<System, Point>& p)
     {
       return true;
     }

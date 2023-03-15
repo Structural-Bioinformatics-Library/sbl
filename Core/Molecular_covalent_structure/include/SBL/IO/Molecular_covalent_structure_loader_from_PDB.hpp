@@ -37,32 +37,18 @@
    <b>Dependency list</b>: None\n
  
    <b>External Dependency list</b> :
-
-   \li ESBTL
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
 #include <SBL/IO/Loader_base.hpp>
 #endif
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-#endif
+#include <default.h>
+#include <CGAL/EPIC_kernel_with_atom.h>
 
 #ifndef _BOOST_FILESYSTEM_HPP_
 #define _BOOST_FILESYSTEM_HPP_
 #include <boost/filesystem.hpp>
-#endif
-
-#ifndef _ESBTL_LINE_READER_WITH_INFO_H_
-#define _ESBTL_LINE_READER_WITH_INFO_H_
-#include <ESBTL/line_reader_with_info.h>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_

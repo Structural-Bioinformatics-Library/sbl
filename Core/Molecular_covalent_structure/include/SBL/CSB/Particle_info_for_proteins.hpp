@@ -272,7 +272,7 @@ namespace SBL
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
-	  out << ESBTL::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
+	  out << SBL::Models::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
 	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;

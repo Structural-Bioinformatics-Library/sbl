@@ -154,7 +154,7 @@ public:
   //! An iterator over the structure (to build a filter iterator)
   typedef typename Traits::Structure                                                                                           Structure_iterator;
 
-  //! An ESBTL Molecular model
+  //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
   typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;

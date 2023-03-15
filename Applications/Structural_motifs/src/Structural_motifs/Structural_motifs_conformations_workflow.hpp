@@ -158,7 +158,7 @@ public:
   //! A container for residues (usually a vector)
   typedef typename Traits::Structure                                                                                           Structure;
 
-  //! An ESBTL Molecular model
+  //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
   typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;

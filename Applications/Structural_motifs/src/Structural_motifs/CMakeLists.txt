@@ -1,6 +1,6 @@
 project(Structural_motifs)
 
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 
 set(GRAPH_BOOST_FLAG "-lboost_iostreams")
 set(RANDOM_DEVICE_BOOST_FLAG "-lboost_random")

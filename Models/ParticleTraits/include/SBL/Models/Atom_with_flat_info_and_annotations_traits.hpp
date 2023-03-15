@@ -35,9 +35,7 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
-
-   \li ESBTL
+   <b>External Dependency list</b> :
 
    \li CGAL
 
@@ -107,12 +105,12 @@ namespace SBL
 
        \tparam GeometricKernel Defines a number type and geometric primitives (default is Epick kernel from \CGAL).
 
-       \tparam SystemItems Defines the different components of a molecular structure (default is \ESBTL default items).
+       \tparam SystemItems Defines the different components of a molecular structure (default is \SBL default items).
        }
     */
     template <class Annotations = void,
 	      class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = ESBTL::Default_system_items>
+	      class SystemItems = SBL::Default_system_items>
     class T_Atom_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
     <T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>,
      T_Name_and_radius_annotations<typename GeometricKernel::FT, 

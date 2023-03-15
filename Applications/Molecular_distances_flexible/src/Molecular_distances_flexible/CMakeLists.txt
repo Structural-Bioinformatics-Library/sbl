@@ -1,6 +1,6 @@
 project(SUBDOMAIN)
 
-set(SBL_USE_LIBS ESBTL CGAL Boost MPFR GMP)
+set(SBL_USE_LIBS CGAL Boost MPFR GMP)
 
 find_package(SBL)
 

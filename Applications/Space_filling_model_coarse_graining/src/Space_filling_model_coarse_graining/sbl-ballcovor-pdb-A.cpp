@@ -9,7 +9,7 @@
 //Alpha complex definition
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<> Particle_traits;
 typedef Particle_traits::Annotator_default                          Particle_annotator;
-typedef Particle_traits::Atom                                       Particle_ESBTL;
+typedef Particle_traits::Atom                                       Particle_SBL;
 typedef Particle_traits::Molecular_system                           Molecular_system;
 typedef SBL::Models::T_PDB_file_loader<Molecular_system>            Molecular_geometry_loader_base;
 
@@ -20,7 +20,7 @@ struct Molecular_geometry_loader : public Molecular_geometry_loader_base
 
 private:
 
-  std::vector<std::pair<std::string, std::vector<Particle_ESBTL> > > m_divided_systems;
+  std::vector<std::pair<std::string, std::vector<Particle_SBL> > > m_divided_systems;
 
   //Accessors
 
@@ -38,12 +38,12 @@ public:
     return this->m_divided_systems[i].first;
   }
 
-  inline const std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)const
+  inline const std::vector<Particle_SBL>& get_geometric_model(unsigned i)const
   {
     return this->m_divided_systems[i].second;
   }
 
-  inline std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)
+  inline std::vector<Particle_SBL>& get_geometric_model(unsigned i)
   {
     return this->m_divided_systems[i].second;
   }
@@ -58,7 +58,7 @@ public:
 	{
 	  std::ostringstream oss;
 	  oss << it->residue_name() << it->residue_sequence_number();
-	  this->m_divided_systems.push_back(std::make_pair(oss.str(), std::vector<Particle_ESBTL>()));
+	  this->m_divided_systems.push_back(std::make_pair(oss.str(), std::vector<Particle_SBL>()));
 	  for(Molecular_system::Residue::Atoms_iterator
 		jt = it->atoms_begin(); jt != it->atoms_end(); jt++)
 	    this->m_divided_systems.back().second.push_back(*jt);

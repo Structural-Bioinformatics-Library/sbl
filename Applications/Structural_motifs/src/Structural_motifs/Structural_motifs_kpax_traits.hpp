@@ -217,10 +217,10 @@ struct T_Structural_motifs_traits
 
   typedef SBL::Models::T_Conformation_as_vector<double>                                                              Conformation;
 
-  //Particle info with ESBTL (builds the hierchical information from the PDB)
+  //Particle info with SBL (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
 
-  //Covalent structure with pointers to ESBTL atoms on each graph vertex
+  //Covalent structure with pointers to SBL atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
 
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;

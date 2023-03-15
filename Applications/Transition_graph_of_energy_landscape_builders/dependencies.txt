@@ -20,7 +20,6 @@ Dependencies (from Transition_graph_of_energy_landscape_builders):
 -- external: 
       Boost
       CGAL
-      ESBTL
       mpfi
 
 List of Modules:

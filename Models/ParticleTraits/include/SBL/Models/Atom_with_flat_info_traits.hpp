@@ -35,19 +35,16 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
-
-   \li ESBTL
+   <b>External Dependency list</b> :
 
    \li CGAL
 
    \li boost/serialization
 */
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
+#include <SBL/Models/Molecular_system.h>
+#include <SBL/Models/Default_system_items.hpp>
+#include <SBL/Models/pdb.h>
 
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
@@ -398,7 +395,7 @@ namespace SBL
 	inline std::string to_pdb(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
-	  return ESBTL::PDB::get_atom_pdb_reduced_format(*this);
+	  return SBL::PDB::get_atom_pdb_reduced_format(*this);
 	  // std::ostringstream pdb_line;
 	  // if(!this->m_is_atom)
 	  //   pdb_line << "HETATM";
@@ -594,7 +591,7 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel,
-	      class SystemItems = ESBTL::Default_system_items>
+	      class SystemItems = SBL::Default_system_items>
     class T_Atom_with_flat_info_traits
     {
 
@@ -607,8 +604,8 @@ namespace SBL
 
       typedef typename GeometricKernel::FT                         FT;
 
-      //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_system<SystemItems, 
+      //! \brief Representation of a molecular system using the SBL library.
+      typedef SBL::Molecular_system<SystemItems,
        				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
@@ -641,7 +638,7 @@ namespace SBL
       {
       public:
 	template <class OutputIterator>
-	inline OutputIterator operator()(typename Molecular_system::Model& model,
+	inline OutputIterator operator()(const typename Molecular_system::Model& model,
 					 OutputIterator out)const
 	{
 	  out = std::copy(model.atoms_begin(), model.atoms_end(), out);

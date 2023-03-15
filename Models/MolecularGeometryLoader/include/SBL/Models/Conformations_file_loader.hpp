@@ -1,53 +1,18 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
-//                
-//                
-
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#define _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
+#pragma once
 
 /** \file Conformations_file_loader.hpp
-   \brief Application allowing to load conformations from a list of PDB files using ESBTL, or from a plain txt file listing the conformations as Point_d.
-   \author Frederic Cazals and Tom Dreyfus
-   \details 
-   <b>Namespace</b>: None\n
+    \brief Application allowing to load conformations from a list of PDB files using ESBTL, or from a plain txt file listing the conformations as Point_d.
+    \author Frederic Cazals and Tom Dreyfus
+    \details
+    <b>Namespace</b>: None\n
 
-   <b>Dependency level</b>: 0\n
+    <b>Dependency level</b>: 0\n
 
-   <b>Dependency list</b>: None\n
+    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :
+    <b>External Dependency list</b> :
 
-   \li ESBTL
 */
-
-#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
-#include <SBL/Models/PDB_file_loader.hpp>
-#endif
-
-#ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
-#include <SBL/Models/Points_d_file_loader.hpp>
-#endif
 
 #ifdef SBL_WITH_GROMACS
 
@@ -72,12 +37,14 @@
 #endif
 #endif
 
-#ifndef _CGAL_CARTESIAN_D_H_
-#define _CGAL_CARTESIAN_D_H_
 #include <CGAL/Cartesian_d.h>
-#endif
 
 #include<SBL/Models/Conformation_traits.hpp>
+#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
+
+#include "CGAL/EPIC_kernel_with_atom.h"
+#include "default.h"
 
 namespace SBL
 {
@@ -87,8 +54,7 @@ namespace SBL
 
     //List of classes
     template <class ConformationType> class T_Conformation_builder_cartesian_default;
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    class T_Conformations_file_loader;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system> class T_Conformations_file_loader;
 
     /**
        \sbl_add_package_internal_class{MolecularGeometryLoader,T_Conformation_builder_cartesian_default,
@@ -109,9 +75,9 @@ namespace SBL
       template <class InputIterator>
       inline ConformationType operator()(int dimension, InputIterator begin, InputIterator end)
       {
-	ConformationType C;
-	SBL::Models::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
-	return C;
+        ConformationType C;
+        SBL::Models::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
+        return C;
       }
       
     };//end class T_Conformation_builder_cartesian_default
@@ -119,23 +85,20 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{MolecularGeometryLoader, T_Conformations_file_loader,
-       Application allowing to load conformations from a list of PDB files using ESBTL\, or from a plain txt file listing the conformations as Point_d.,
+       Application allowing to load conformations from a list of PDB / cif files using SBL\, or from a plain txt file listing the conformations as Point_d.,
 
        It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader
 
        \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
 
-       \tparam ConformationBuilder Functor building a conformation from a dD point or a molecular model from the ESBTL.
+       \tparam ConformationBuilder Functor building a conformation from a dD point or a molecular model from the SBL.
 
-       \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
-
-       \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
+       \tparam Molecular_system Representation of a molecular system in SBL (default is SBL::Default_system)
        }
     */
-    template <class ConformationType = CGAL::Cartesian_d<ESBTL::CGAL::EPIC_kernel_with_atom::FT>::Point_d,
+    template <class ConformationType = CGAL::Cartesian_d<EPIC_kernel_with_atom::FT>::Point_d,
 	      class ConformationBuilder = T_Conformation_builder_cartesian_default<ConformationType>,
-	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
-	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
+	      class Molecular_system = Molecular_system<Default_system_items, EPIC_kernel_with_atom::Point_3>>
     class T_Conformations_file_loader : public SBL::IO::Loader_base
     {
 
@@ -144,52 +107,28 @@ namespace SBL
     public:
   
       typedef T_Conformations_file_loader<ConformationType,
-					  ConformationBuilder,
-					  ESBTLMolecularSystem, 
-					  PDBLineFormat>                  Self;
+        ConformationBuilder,
+        Molecular_system>                                            Self;
 
       typedef SBL::IO::Loader_base                                        Base;
 
-      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
+      typedef typename EPIC_kernel_with_atom::FT                          FT;
 
       typedef ConformationType                                            Molecular_geometric_model;
 
       typedef std::vector<Molecular_geometric_model>                      Molecular_geometric_model_ensemble;
 
-    private:
-  
-      //! Occupancy policy: there is no occupancy.
-      typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
-  
-      //! Occupancy policy: all kind of occupancy is accepted.
-      typedef ESBTL::Accept_all_occupancy_policy<PDBLineFormat>          Accept_all_occupancy_policy;
-  
-      //! Occupancy policy: accept only if there is no occupancy.
-      typedef ESBTL::Accept_none_occupancy_policy<PDBLineFormat>         Accept_none_occupancy_policy;
-  
-      //! Occupancy policy: accept only atoms with their maximal occupancy.
-      typedef ESBTL::Max_occupancy_policy<PDBLineFormat>                 Max_occupancy_policy;
-  
-      //! Occupancy policy: accept only atoms with their minimal occupancy.
-      typedef ESBTL::Min_occupancy_policy<PDBLineFormat>                 Min_occupancy_policy;
-
-      //! Builder of ESBTL molecular systems including all atoms that are read.
-      typedef ESBTL::All_atom_system_builder<ESBTLMolecularSystem>       All_atom_system_builder;
-
       //! Enumeration of the different policies for the occupancy of an atom.
       enum Occ_pol 
-	{
-	  OP_ALL = 1,
-	  OP_FORBIDDEN = 2,
-	  OP_NONE = 3,
-	  OP_MAX = 4,
-	  OP_MIN = 5,
-	  OP_LIST = 6
-	}; //enum to select the occupancy policy
+      {
+        OP_ALL = 1,
+        OP_FORBIDDEN = 2,
+        OP_NONE = 3,
+        OP_MAX = 4,
+        OP_MIN = 5,
+        OP_LIST = 6
+      }; //enum to select the occupancy policy
       struct Is_loaded_atom;
-
-      //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
-      typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
 
       //! \name Attributes
       //! @{
@@ -357,8 +296,8 @@ namespace SBL
 
     //Implementation
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    struct T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    struct T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
       Is_loaded_atom
     {
       bool m_load_water;
@@ -370,261 +309,261 @@ namespace SBL
       std::string m_loaded_chains;
 
       inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
-	: m_load_water(load_water),
-	  m_load_hydrogen(load_hydrogen),
-	  m_load_heteroatom(load_heteroatom),
-	  m_loaded_chains(loaded_chains)
+        : m_load_water(load_water),
+          m_load_hydrogen(load_hydrogen),
+          m_load_heteroatom(load_heteroatom),
+          m_loaded_chains(loaded_chains)
       {
       }
 
       template <class Atom>
       inline  bool operator()(const Atom& atom)const
       {
-	if(ESBTL::is_hydrogen(atom))
-	  return this->m_load_hydrogen;
-	else if(ESBTL::is_water(atom))
-	  return this->m_load_water;
-	else if(atom.first.is_hetatm())
-	  return this->m_load_heteroatom;
-	else if(!this->m_loaded_chains.empty())
-	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
+        if(SBL::is_hydrogen(atom))
+          return this->m_load_hydrogen;
+        else if(SBL::is_water(atom))
+          return this->m_load_water;
+        else if(atom.first.is_hetatm())
+          return this->m_load_heteroatom;
+        else if(!this->m_loaded_chains.empty())
+          return this->m_loaded_chains.find_first_of(SBL::get_chain_identifier(atom)) != std::string::npos;
 
-	return true;
+        return true;
       }
     };//end struct Is_loaded_atom
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_pdb_file_names;
+    template <class ConformationType, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_pdb_file_names;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_points_file_names;
+    template <class ConformationType, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_points_file_names;
 
 #ifdef SBL_WITH_GROMACS
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_xtc_file_names;
+    template <class ConformationType, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_xtc_file_names;
 #endif
     
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_water = false;
+    template <class ConformationType, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_water = false;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hetatms = false;
+    template <class ConformationType, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_hetatms = false;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hydrogens = false;
+    template <class ConformationType, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_hydrogens = false;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    char T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_alternate_selected = ' ';
+    template <class ConformationType, class Molecular_system>
+    char T_Conformations_file_loader<ConformationType, Molecular_system>::s_alternate_selected = ' ';
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    unsigned T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_occupancy_mode = 1;
+    template <class ConformationType, class Molecular_system>
+    unsigned T_Conformations_file_loader<ConformationType, Molecular_system>::s_occupancy_mode = 1;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    double T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_water_B_factor_limit = 80;
+    template <class ConformationType, class Molecular_system>
+    double T_Conformations_file_loader<ConformationType, Molecular_system>::s_water_B_factor_limit = 80;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    unsigned T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_model_number = 1;
+    template <class ConformationType, class Molecular_system>
+    unsigned T_Conformations_file_loader<ConformationType, Molecular_system>::s_model_number = 1;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::string T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_loaded_chains = "";
+    template <class ConformationType, class Molecular_system>
+    std::string T_Conformations_file_loader<ConformationType, Molecular_system>::s_loaded_chains = "";
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_pdb_to_points = false;
+    template <class ConformationType, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_pdb_to_points = false;
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ConformationType, class Molecular_system>
+    T_Conformations_file_loader<ConformationType, Molecular_system>::
     T_Conformations_file_loader(void)
       : Base()
     {
     }
 
-    template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ConformationType, class Molecular_system>
     boost::program_options::options_description
-    T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, Molecular_system>::
     add_options(void)const
     {
       boost::program_options::options_description options("Conformations loader");
       options.add_options()
-	("pdb-files",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names), 
-	 "File listing the PDB files of one ensemble.")
-	("points-file",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_points_file_names), 
-	 "File listing the conformations in Point_d format.")
+          ("pdb-files",
+              boost::program_options::value<std::vector<std::string> >(&Self::s_pdb_file_names),
+              "File listing the PDB files of one ensemble.")
+          ("points-file",
+              boost::program_options::value<std::vector<std::string> >(&Self::s_points_file_names),
+              "File listing the conformations in Point_d format.")
 	
 #ifdef SBL_WITH_GROMACS
-	("xtc-file",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_xtc_file_names), 
-	 "File listing the conformations in xtc format (see Gromacs).")
+          ("xtc-file",
+              boost::program_options::value<std::vector<std::string> >(&Self::s_xtc_file_names),
+              "File listing the conformations in xtc format (see Gromacs).")
 #endif
 	
-	("water,w", 
-	 boost::program_options::bool_switch(&Self::s_load_water)->implicit_value(true)->default_value(false), 
-	 "Load water molecules (default is false).")
+          ("water,w",
+              boost::program_options::bool_switch(&Self::s_load_water)->implicit_value(true)->default_value(false),
+              "Load water molecules (default is false).")
 
-	("hetatoms",
-	 boost::program_options::bool_switch(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
-	 "Load hetero-atoms (default is false).")
+          ("hetatoms",
+              boost::program_options::bool_switch(&Self::s_load_hetatms)->implicit_value(true)->default_value(false),
+              "Load hetero-atoms (default is false).")
 
-	("hydrogens", 
-	 boost::program_options::bool_switch(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
-	 "Load hydrogens (default is false).")
+          ("hydrogens",
+              boost::program_options::bool_switch(&Self::s_load_hydrogens)->implicit_value(true)->default_value(false),
+              "Load hydrogens (default is false).")
 
-	("alternate,a",
-	 boost::program_options::value<char>(&Self::s_alternate_selected)->default_value(' '),
-	 "Alternate coordinates: alternative to be used (char).")
+          ("alternate,a",
+              boost::program_options::value<char>(&Self::s_alternate_selected)->default_value(' '),
+              "Alternate coordinates: alternative to be used (char).")
 
-	("occupancy-policy,p", 
-	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(1), 
-	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+          ("occupancy-policy,p",
+              boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(1),
+              "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
-	("B-factor-limit,B",
-	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
-	 "Threshold for temperature factors (default max value is 80).")
+          ("B-factor-limit,B",
+              boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
+              "Threshold for temperature factors (default max value is 80).")
 
-	("model-number,m", 
-	 boost::program_options::value<unsigned>(&Self::s_model_number)->default_value(1), 
-	 "ID of the model to be loaded from the PDB file (default is 1).")
+          ("model-number,m",
+              boost::program_options::value<unsigned>(&Self::s_model_number)->default_value(1),
+              "ID of the model to be loaded from the PDB file (default is 1).")
 	
-	("load-chains", 
-	 boost::program_options::value<std::string>(&Self::s_loaded_chains)->default_value(""), 
-	 "Subset of chains to be loaded.")
+          ("load-chains",
+              boost::program_options::value<std::string>(&Self::s_loaded_chains)->default_value(""),
+              "Subset of chains to be loaded.")
 	
-	("save-ensembles", 
-	 boost::program_options::bool_switch(&Self::s_pdb_to_points)->implicit_value(true)->default_value(false), 
-	 "Save each loaded ensemble in Point_d format in a plain text file.");
+          ("save-ensembles",
+              boost::program_options::bool_switch(&Self::s_pdb_to_points)->implicit_value(true)->default_value(false),
+              "Save each loaded ensemble in Point_d format in a plain text file.");
 
       return options;
     }
 
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     add_input_pdb_file_name(const std::string& file_name)
     {
       Self::s_pdb_file_names.push_back(file_name);
     }
     
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     add_input_points_file_name(const std::string& file_name)
     {
       Self::s_points_file_names.push_back(file_name);
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     unsigned
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_model_number(void)const
     {
       return Self::s_model_number;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     set_model_number(unsigned i)
     {
       Self::s_model_number = i;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     is_loaded_water(void)const
     {
       return Self::s_load_water;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     set_occupancy_policy(unsigned policy)
     {
       Self::s_occupancy_mode = policy;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     set_loaded_water(bool b)
     {
       Self::s_load_water = b;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     is_loaded_hydrogen(void)const
     {
       return Self::s_load_hydrogens;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     set_loaded_hydrogen(bool b)
     {
       Self::s_load_hydrogens = b;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     set_loaded_chains(const std::string& loaded_chains)
     {
       Self::s_loaded_chains = loaded_chains;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     unsigned
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_number_of_loaded_geometric_model_ensembles(void)const
     {
       return this->m_ensembles.size();
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    const typename T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model_ensemble&
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    const typename T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::Molecular_geometric_model_ensemble&
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_geometric_model_ensemble(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_geometric_model_ensembles());
       return this->m_ensembles[i];
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    typename T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model_ensemble&
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    typename T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::Molecular_geometric_model_ensemble&
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_geometric_model_ensemble(unsigned i)
     {
       assert(i < this->get_number_of_loaded_geometric_model_ensembles());
       return this->m_ensembles[i];
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    const typename T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model_ensemble&
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    const typename T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::Molecular_geometric_model_ensemble&
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_geometric_model_ensemble(void)const
     {
       assert(this->get_number_of_loaded_geometric_model_ensembles() == 1);
       return this->m_ensembles.front();
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
-    typename T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model_ensemble&
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    typename T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::Molecular_geometric_model_ensemble&
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_geometric_model_ensemble(void)
     {
       assert(this->get_number_of_loaded_geometric_model_ensembles() == 1);
       return this->m_ensembles.front();
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     std::string
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_output_prefix_from_pdb(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
@@ -634,9 +573,9 @@ namespace SBL
     }
 
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     std::string
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_output_prefix_from_points(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
@@ -645,9 +584,9 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     std::string
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -658,229 +597,229 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)	prefix_oss << this->get_output_prefix_from_points(Self::s_points_file_names[i]);
 	      
       if(Self::s_load_water)
-	prefix_oss << "_w_";
+        prefix_oss << "_w_";
       if(Self::s_load_hetatms)
-	prefix_oss << "_hetatms_";
+        prefix_oss << "_hetatms_";
       if(Self::s_load_hydrogens)
-	prefix_oss << "_hydrogens_";
+        prefix_oss << "_hydrogens_";
       if(Self::s_alternate_selected != ' ')
-	prefix_oss << "_a_" << Self::s_alternate_selected << "_";
+        prefix_oss << "_a_" << Self::s_alternate_selected << "_";
       if(Self::s_occupancy_mode > 1)
-	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
+        prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
       if(Self::s_water_B_factor_limit != 80)
-	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
+        prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
 
       return prefix_oss.str();
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     std::string
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     get_name(void)const
     {
       return "SBL::Models::T_Conformations_file_loader";
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     check_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
       oss << "Error: ";
       if(file_name.compare("") == 0)
-	{
-	  oss << " You have to provide a input file name.";
-	  message = oss.str();
-	  return false;
-	}
+      {
+        oss << " You have to provide a input file name.";
+        message = oss.str();
+        return false;
+      }
       else
-	{
-	  std::ifstream in(file_name.c_str());
-	  if(!in.is_open())
-	    {
-	      oss << "Cannot open " << file_name << " .";
-	      message = oss.str();
-	      return false;
-	    }
-	  in.close();
-	}
+      {
+        std::ifstream in(file_name.c_str());
+        if(!in.is_open())
+        {
+          oss << "Cannot open " << file_name << " .";
+          message = oss.str();
+          return false;
+        }
+        in.close();
+      }
 
       return true;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     check_options(std::string& message)const
     {
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	if(!this->check_options(Self::s_pdb_file_names[i], message))
-	  return false;
+        if(!this->check_options(Self::s_pdb_file_names[i], message))
+          return false;
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
-	if(!this->check_options(Self::s_points_file_names[i], message))
-	  return false;
+        if(!this->check_options(Self::s_points_file_names[i], message))
+          return false;
       
 #ifdef SBL_WITH_GROMACS
       for(unsigned i = 0; i < Self::s_xtc_file_names.size(); i++)
-	if(!this->check_options(Self::s_xtc_file_names[i], message))
-	  return false;
+        if(!this->check_options(Self::s_xtc_file_names[i], message))
+          return false;
 #endif
       
       std::ostringstream oss;
       oss << "Error: ";
 
       if(Self::s_occupancy_mode > 5)
-	{
-	  oss << " You have to specify a valid occupancy mode.";
-	  message = oss.str();
-	  return false;
-	}
+      {
+        oss << " You have to specify a valid occupancy mode.";
+        message = oss.str();
+        return false;
+      }
 
       if(Self::s_water_B_factor_limit <= 0)
-	{
-	  oss << " You have to specify a positive temperature factor.";
-	  message = oss.str();
-	  return false;
-	}
+      {
+        oss << " You have to specify a positive temperature factor.";
+        message = oss.str();
+        return false;
+      }
   
       return true;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     std::pair<ConformationType, bool>
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const
     {
-      std::vector<ESBTLMolecularSystem> systems;
+      std::vector<Molecular_system> systems;
       PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+      SBL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
       switch((Occ_pol)Self::s_occupancy_mode)
-	{
-	case OP_FORBIDDEN: 
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  No_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;
-	case OP_ALL:
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Accept_all_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;      
-	case OP_NONE:
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Accept_none_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;
-	case OP_MAX:
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Max_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;
-	case OP_MIN:
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  Min_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;
-	case OP_LIST:
-	  reading_ok = false;
-	  break;
-	}
+      {
+      case OP_FORBIDDEN:
+        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+            No_occupancy_policy(),
+            Self::s_alternate_selected);
+        break;
+      case OP_ALL:
+        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+            Accept_all_occupancy_policy(),
+            Self::s_alternate_selected);
+        break;
+      case OP_NONE:
+        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+            Accept_none_occupancy_policy(),
+            Self::s_alternate_selected);
+        break;
+      case OP_MAX:
+        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+            Max_occupancy_policy(),
+            Self::s_alternate_selected);
+        break;
+      case OP_MIN:
+        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+            Min_occupancy_policy(),
+            Self::s_alternate_selected);
+        break;
+      case OP_LIST:
+        reading_ok = false;
+        break;
+      }
 
       if(reading_ok)
-	{
-	  std::vector<FT> coordinates;
-	  for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = systems[0].get_model(Self::s_model_number).atoms_begin();
-	      it != systems[0].get_model(Self::s_model_number).atoms_end(); it++)
-	    {
-	      coordinates.push_back((*it).x());
-	      coordinates.push_back((*it).y());
-	      coordinates.push_back((*it).z());
-	    }
+      {
+        std::vector<FT> coordinates;
+        for(typename Molecular_system::Model::Atoms_iterator it = systems[0].get_model(Self::s_model_number).atoms_begin();
+            it != systems[0].get_model(Self::s_model_number).atoms_end(); it++)
+        {
+          coordinates.push_back((*it).x());
+          coordinates.push_back((*it).y());
+          coordinates.push_back((*it).z());
+        }
 	  
-	  return std::make_pair(builder(coordinates.size(), coordinates.begin(), coordinates.end()), true);
-	}
+        return std::make_pair(builder(coordinates.size(), coordinates.begin(), coordinates.end()), true);
+      }
       else
-	return std::make_pair(Molecular_geometric_model(), false);
+        return std::make_pair(Molecular_geometric_model(), false);
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     template <class InputIterator>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load_ensemble_from_pdb(InputIterator begin, InputIterator end)
     {
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       this->m_builders.push_back(ConformationBuilder());
       for(InputIterator it = begin; it != end; it++)
-	{
-	  std::pair<Molecular_geometric_model, bool> pair = this->load_conformation_from_pdb(*it, this->m_builders.back());
-	  if(!pair.second)
-	    return false;
-	  this->m_ensembles.back().push_back(pair.first);
-	}
+      {
+        std::pair<Molecular_geometric_model, bool> pair = this->load_conformation_from_pdb(*it, this->m_builders.back());
+        if(!pair.second)
+          return false;
+        this->m_ensembles.back().push_back(pair.first);
+      }
       return true;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load_ensemble_from_pdb(const std::string& file_name)
     {
       bool reading_ok = true;
       std::list<std::string> pdb_file_names;
       std::ifstream in(file_name.c_str());
       while(!in.eof() && reading_ok)
-	{
-	  std::string pdb_file_name;
-	  in >> pdb_file_name;
-	  if(in.eof())
-	    continue;
-	  pdb_file_names.push_back(pdb_file_name);
-	}
+      {
+        std::string pdb_file_name;
+        in >> pdb_file_name;
+        if(in.eof())
+          continue;
+        pdb_file_names.push_back(pdb_file_name);
+      }
       in.close();
       return this->load_ensemble_from_pdb(pdb_file_names.begin(), pdb_file_names.end());
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load_ensemble_from_points(const std::string& file_name)
     {
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       std::ifstream in(file_name.c_str());
       this->m_builders.push_back(ConformationBuilder());
       while(!in.eof())
-	{
-	  Molecular_geometric_model p;
-	  try
-	    {
-	      //waiting that a better solution is implemented for checking a line format
-	      std::string line;
-	      std::getline(in, line);
-	      if(line.size() < 2)
-		continue;
-	      std::istringstream iss(line);
-	      iss >> p;
-	      this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
-									 SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
-	    }
-	  catch(std::exception e)
-	    {
-	      return false;
-	    }
-	}
+      {
+        Molecular_geometric_model p;
+        try
+        {
+          //waiting that a better solution is implemented for checking a line format
+          std::string line;
+          std::getline(in, line);
+          if(line.size() < 2)
+            continue;
+          std::istringstream iss(line);
+          iss >> p;
+          this->m_ensembles.back().push_back(this->m_builders.back()(SBL::Models::T_Conformation_traits<ConformationType>::dimension(p),
+                  SBL::Models::T_Conformation_traits<ConformationType>::begin(p),
+                  SBL::Models::T_Conformation_traits<ConformationType>::end(p)));
+        }
+        catch(std::exception e)
+        {
+          return false;
+        }
+      }
 
       return true;
     }
 
 #ifdef SBL_WITH_GROMACS
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load_ensemble_from_xtc(const std::string& file_name)
     {
       this->m_builders.push_back(ConformationBuilder());
@@ -895,112 +834,110 @@ namespace SBL
       gmx_bool bOK;
       read_first_xtc(in, &natoms, &step, &time, box, &x, &prec, &bOK);
       while(read_next_xtc(in, natoms, &step, &time, box, x, &prec, &bOK))
-	{
-	  try
-	    {
-	      std::vector<FT> coordinates;
-	      for(int i = 0; i < natoms; i++)
-		{
-		  coordinates.push_back(x[i][0]);
-		  coordinates.push_back(x[i][1]);
-		  coordinates.push_back(x[i][2]);
-		}
-	      this->m_ensembles.back().push_back(this->m_builders.back()(coordinates.size(),
-									 coordinates.begin(),
-									 coordinates.end()));
-	    }
-	  catch(std::exception e)
-	    {
-	      return false;
-	    }
-	}
+      {
+        try
+        {
+          std::vector<FT> coordinates;
+          for(int i = 0; i < natoms; i++)
+          {
+            coordinates.push_back(x[i][0]);
+            coordinates.push_back(x[i][1]);
+            coordinates.push_back(x[i][2]);
+          }
+          this->m_ensembles.back().push_back(this->m_builders.back()(coordinates.size(),
+                  coordinates.begin(),
+                  coordinates.end()));
+        }
+        catch(std::exception e)
+        {
+          return false;
+        }
+      }
       close_xtc(in);
 
       return true;
     }
 #endif
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     save_ensembles(void)
     {
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_model_ensembles(); i++)
-	{
-	  std::ostringstream oss;
-	  oss << "ensemble_" << this->get_output_prefix() << "__" << i << ".txt";
-	  std::ofstream out(oss.str().c_str());
-	  for(unsigned j = 0; j < this->get_geometric_model_ensemble(i).size(); j++)
-	    out << this->get_geometric_model_ensemble(i)[j] << std::endl;
-	  out.close();
-	}
+      {
+        std::ostringstream oss;
+        oss << "ensemble_" << this->get_output_prefix() << "__" << i << ".txt";
+        std::ofstream out(oss.str().c_str());
+        for(unsigned j = 0; j < this->get_geometric_model_ensemble(i).size(); j++)
+          out << this->get_geometric_model_ensemble(i)[j] << std::endl;
+        out.close();
+      }
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     bool
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     load(unsigned verbose, std::ostream& out)
     {
       std::string message;
       if(!this->check_options(message))
-	{
-	  std::cerr << message << std::endl;
-	  return false;
-	}
+      {
+        std::cerr << message << std::endl;
+        return false;
+      }
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
-	if(!this->load_ensemble_from_pdb(Self::s_pdb_file_names[i]))
-	  {
-	    std::cerr << "Problem while parsing file " << Self::s_pdb_file_names[i] << std::endl;
-	    return false;
-	  }
+        if(!this->load_ensemble_from_pdb(Self::s_pdb_file_names[i]))
+        {
+          std::cerr << "Problem while parsing file " << Self::s_pdb_file_names[i] << std::endl;
+          return false;
+        }
       for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
-	if(!this->load_ensemble_from_points(Self::s_points_file_names[i]))
-	  {
-	    std::cerr << "Problem while parsing file " << Self::s_points_file_names[i] << std::endl;
-	    return false;
-	  }
+        if(!this->load_ensemble_from_points(Self::s_points_file_names[i]))
+        {
+          std::cerr << "Problem while parsing file " << Self::s_points_file_names[i] << std::endl;
+          return false;
+        }
 #ifdef SBL_WITH_GROMACS
       for(unsigned i = 0; i < Self::s_xtc_file_names.size(); i++)
-	if(!this->load_ensemble_from_xtc(Self::s_xtc_file_names[i]))
-	  {
-	    std::cerr << "Problem while parsing file " << Self::s_xtc_file_names[i] << std::endl;
-	    return false;
-	  }
+        if(!this->load_ensemble_from_xtc(Self::s_xtc_file_names[i]))
+        {
+          std::cerr << "Problem while parsing file " << Self::s_xtc_file_names[i] << std::endl;
+          return false;
+        }
 #endif
       if(verbose)
-	{
-	  out << "Conformations File Loader statistics: " << std::endl;
-	  this->statistics(out);
-	}
+      {
+        out << "Conformations File Loader statistics: " << std::endl;
+        this->statistics(out);
+      }
       
       if(Self::s_pdb_to_points)
-	{
-	  if(verbose)
-	    out << "Save loaded ensembles as plain text file listing Point_d..." << std::endl;
-	  this->save_ensembles();
-	}
+      {
+        if(verbose)
+          out << "Save loaded ensembles as plain text file listing Point_d..." << std::endl;
+        this->save_ensembles();
+      }
       return true;
     }
 
-    template <class ConformationType, class ConformationBuilder, class ESBTLMolecularSystem, class PDBLineFormat>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     void
-    T_Conformations_file_loader<ConformationType, ConformationBuilder, ESBTLMolecularSystem, PDBLineFormat>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     statistics(std::ostream& out)
     {
       out << "Number of loaded conformations ensembles: " << this->get_number_of_loaded_geometric_model_ensembles() << std::endl;
       out << "Details for each ensemble:" << std::endl;
 
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_model_ensembles(); i++)
-	{
-	  out << "-- ensemble " << (i+1) << ":" << std::endl;
-      	  out << "-- -- Dimension: " << SBL::Models::T_Conformation_traits<ConformationType>::dimension(this->get_geometric_model_ensemble(i).front()) << std::endl;
-      	  out << "-- -- Number of conformations: " << this->get_geometric_model_ensemble(i).size() << std::endl;
-	}
+      {
+        out << "-- ensemble " << (i+1) << ":" << std::endl;
+        out << "-- -- Dimension: " << SBL::Models::T_Conformation_traits<ConformationType>::dimension(this->get_geometric_model_ensemble(i).front()) << std::endl;
+        out << "-- -- Number of conformations: " << this->get_geometric_model_ensemble(i).size() << std::endl;
+      }
 
     }
 
   }//end namespace Models
 
 }//end namespace SBL
-
-#endif
