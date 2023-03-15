@@ -7,7 +7,6 @@
 #include <string>
 #include <iostream>
 
-#include <boost/tuple/tuple.hpp>
 #include <boost/iterator/filter_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 
@@ -95,7 +94,7 @@ namespace SBL {
             return itm->second;
         }
 
-        const Model& get_model(int i)const{
+        const Model& get_model(int i) const{
             typename Model_container::const_iterator itm=model_container_.find(i);
             if (itm==model_container_.end()){std::cerr <<"Cannot find model " << i << std::endl; exit(EXIT_FAILURE);}
             return itm->second;
