@@ -203,8 +203,7 @@ namespace SBL {
 
                 this->m_file_exists[s_i] = true;
 
-                cif::file file;
-                file.load(file_path);
+                cif::file file = cif::pdb::read(file_path);
 
                 // cif "structure" are similar to sbl "models"
                 //

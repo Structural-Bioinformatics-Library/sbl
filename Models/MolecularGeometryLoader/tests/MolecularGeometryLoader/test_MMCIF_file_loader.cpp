@@ -14,8 +14,7 @@ int main(int argc, char *argv[])
         // Test opening different file format
         Molecular_geometry_loader mgl;
 
-        // mgl.set_file_names({"./data/1vfb.cif", "./data/1vfb.cif.gz", "./data/1vfb.pdb" , "./data/1vfb.pdb.gz", "./data/inexistent.cif"});
-        mgl.set_file_names({"./data/1vfb.cif", "./data/1vfb.cif.gz", "./data/inexistent.cif"});
+        mgl.set_file_names({"./data/1vfb.cif", "./data/1vfb.cif.gz", "./data/1vfb.pdb" , "./data/1vfb.pdb.gz", "./data/inexistent.cif"});
         mgl.build();
 
         //TODO: should be a helper function of the system

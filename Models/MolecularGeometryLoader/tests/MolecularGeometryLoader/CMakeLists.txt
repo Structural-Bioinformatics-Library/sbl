@@ -18,7 +18,7 @@ target_link_libraries(test_MMCIF_file_loader cifpp::cifpp ${Boost_LIBRARIES})
 configure_file("./data/1vfb.cif" "./data/1vfb.cif" COPYONLY)
 configure_file("./data/1vfb.cif.gz" "./data/1vfb.cif.gz" COPYONLY)
 configure_file("./data/1vfb.pdb" "./data/1vfb.pdb" COPYONLY)
-configure_file("./data/1vfb.pdb.gz" "./data/pdb.gz" COPYONLY)
+configure_file("./data/1vfb.pdb.gz" "./data/1vfb.pdb.gz" COPYONLY)
 
 configure_file("./data/6a5j.cif" "./data/6a5j.cif" COPYONLY)
 configure_file("./data/1zir.cif.gz" "./data/1zir.cif.gz" COPYONLY)
