@@ -1,6 +1,9 @@
 #pragma once
 
 #include "macros.h"
+#include "iterators.h"
+
+#include <map>
 
 namespace SBL {
 /** A class representing a model.
