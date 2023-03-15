@@ -1,19 +1,18 @@
 #pragma once
 
 #include "../Molecular_system.h"
+#include "../Default_system_items.hpp"
 
 #include <CGAL/Cartesian.h>
 #include <CGAL/Filtered_kernel.h>
 
 namespace SBL{
 
-  namespace CGAL{
-
 //~ template <class K>
-//~ class Construct_atom_3 : public ::CGAL::CartesianKernelFunctors::Construct_point_3<K>{
+//~ class Construct_atom_3 : public CGAL::CartesianKernelFunctors::Construct_point_3<K>{
 //~ public:
     //~ #ifndef CGAL_CFG_MATCHING_BUG_6
-    //~ using ::CGAL::CartesianKernelFunctors::Construct_point_3<K>::operator();
+    //~ using CGAL::CartesianKernelFunctors::Construct_point_3<K>::operator();
     //~ #else
 
     //~ #endif
@@ -47,8 +46,8 @@ namespace SBL{
 
     template < typename FT_ >
     struct Kernel_with_atom
-      : public ::CGAL::Type_equality_wrapper<
-        Cartesian_kernel_base<Kernel_with_atom<FT_>, ::CGAL::Simple_cartesian<FT_> >,
+      : public CGAL::Type_equality_wrapper<
+        Cartesian_kernel_base<Kernel_with_atom<FT_>, CGAL::Simple_cartesian<FT_> >,
         Kernel_with_atom<FT_> >
     {};
 
@@ -72,24 +71,23 @@ namespace SBL{
 
     template < typename FT_ >
     struct Kernel_with_coarse_atom
-      : public ::CGAL::Type_equality_wrapper<
-        Cartesian_kernel_base_cg<Kernel_with_coarse_atom<FT_>, ::CGAL::Simple_cartesian<FT_> >,
+      : public CGAL::Type_equality_wrapper<
+        Cartesian_kernel_base_cg<Kernel_with_coarse_atom<FT_>, CGAL::Simple_cartesian<FT_> >,
         Kernel_with_coarse_atom<FT_> >
     {};
 
 /** Short cut type to define an all atom system with atom type being a point of CGAL kernel EPIC_kernel_with_atom*/
-    typedef Molecular_system<Default_system_items, ::CGAL::Simple_cartesian<double>::Point_3 >             Default_system;
+    typedef Molecular_system<Default_system_items, CGAL::Simple_cartesian<double>::Point_3 >             Default_system;
 /** Short cut type to defined an exact predicates inexact constructions CGAL kernel with an atom as point type.
  *
  *See http://www.cgal.org/Manual/3.5/doc_html/cgal_manual/Kernel_23_ref/Class_Exact_predicates_inexact_constructions_kernel.html*/
-    typedef ::CGAL::Filtered_kernel< Kernel_with_atom<double> >                                            EPIC_kernel_with_atom;
+    typedef CGAL::Filtered_kernel< Kernel_with_atom<double> >                                            EPIC_kernel_with_atom;
 
 /** Short cut type to define an coarse grain system with coarse grain atom type being a point of CGAL kernel EPIC_kernel_with_atom*/
-    typedef Molecular_system<System_items_with_coarse_grain, ::CGAL::Simple_cartesian<double>::Point_3 >   System_with_coarse_grain;
+    typedef Molecular_system<System_items_with_coarse_grain, CGAL::Simple_cartesian<double>::Point_3 >   System_with_coarse_grain;
     /** Short cut type to defined an exact predicates inexact constructions CGAL kernel with an atom as point type.
      *
      *See http://www.cgal.org/Manual/3.5/doc_html/cgal_manual/Kernel_23_ref/Class_Exact_predicates_inexact_constructions_kernel.html*/
-    typedef ::CGAL::Filtered_kernel< Kernel_with_coarse_atom<double> >                                     EPIC_kernel_with_coarse_atom;
+    typedef CGAL::Filtered_kernel< Kernel_with_coarse_atom<double> >                                     EPIC_kernel_with_coarse_atom;
 
-  } //namespace CGAL
 } //namespace SBL
