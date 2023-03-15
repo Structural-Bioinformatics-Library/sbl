@@ -36,24 +36,8 @@ namespace SBL {
         //XRT: MODIFIED THIS FOR THE MOMENT, DISCUSS WITH TOM
         const Secondary_structure_element* sse() const {/* assert(sse_type() != Secondary_structure_element::NONE_SSE_TYPE); */return sse_;}
 
-        template<class Line_format>
-        Molecular_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
-            chain_(ch),
-            sse_(NULL),
-            residue_name_(line_format.get_residue_name(line)),
-            residue_sequence_number_(line_format.get_residue_sequence_number(line)),
-            insertion_code_(line_format.get_insertion_code(line)){}
-
         Molecular_residue(const std::string& resname,int index,char insc,const Chain& ch):
             chain_(ch),sse_(NULL),residue_name_(resname),residue_sequence_number_(index),insertion_code_(insc){}
-
-        template<class Line_format>
-        void add_atom(const Line_format& line_format, const std::string& line)
-        {
-            unsigned sn=line_format.get_atom_serial_number(line);
-            assert (atom_container_.find(sn)==atom_container_.end() || !"Two atoms with same serial numbers.");
-            atom_container_.insert(std::make_pair(sn,Atom(line_format,line,*this)));
-        }
 
         void add_atom(int sn, const Atom&atom)
         {
