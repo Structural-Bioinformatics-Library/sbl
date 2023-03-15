@@ -2,6 +2,8 @@
 
 #include "macros.h"
 
+#include <boost/iterator/filter_iterator.hpp>
+
 namespace SBL {
     /** A class representing a chain.
      * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -25,24 +27,9 @@ namespace SBL {
         Residue_container residue_container_;
     public:
 
-        template<class Line_format>
-        Molecular_chain(const Line_format& line_format,const std::string& line, const Model& mod):
-            model_(mod),
-            chain_identifier_(line_format.get_chain_identifier(line)) {}
-
         Molecular_chain(char id, const Model& mod):model_(mod),chain_identifier_(id) {}
 
         const Model& model() const {return model_;}
-
-        template<class Line_format>
-        Residue& get_or_create_residue(const Line_format& line_format,const std::string& line){
-            int ressn=line_format.get_residue_sequence_number(line);
-            char insc=line_format.get_insertion_code(line);
-            typename Residue_container::iterator it=residue_container_.find(std::make_pair(ressn,insc));
-            if (it==residue_container_.end())
-                it=residue_container_.insert( std::make_pair(std::make_pair(ressn,insc),Residue(line_format,line,*this) ) ).first;
-            return it->second;
-        }
 
         Residue& get_or_create_residue(const std::string& resname,int ressn,char insc){
             typename Residue_container::iterator it=residue_container_.find(std::make_pair(ressn,insc));
