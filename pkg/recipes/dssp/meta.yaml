@@ -1,11 +1,12 @@
+{% set version = "4.2.2.1" %}
+
 package:
   name: dssp
-  version: "3.0.0"
+  version: {{ version }}
 
 source:
-  path: ../../../../dssp-3.0.0/
-  patches:
-    - dssp-boost-tr1.patch
+  git_url: https://github.com/PDB-REDO/dssp
+  git_tag: "v{{ version }}"
 
 build:
   number: 0
@@ -14,30 +15,18 @@ requirements:
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
-    - boost 1.73.*
-    - zlib 1.2.11.*
-    - bzip2 1.0.8.*
+    - cmake
+    - make
+    - libcifpp
+    - libmcfp
+
   run:
-    - libboost 1.73.*
-    - zlib 1.2.11.*
-    - bzip2 1.0.8.*
+    - libcifpp
+    - libmcfp
 
 about:
-  home: http://swift.cmbi.ru.nl/gv/dssp/
-  summary: 'Secondary structure assignment'
-  license: Boost
-  description: >
-    The DSSP program was designed by Wolfgang Kabsch and Chris Sander to
-    standardize secondary structure assignment. DSSP is a database of secondary
-    structure assignments (and much more) for all protein entries in the Protein
-    Data Bank (PDB). DSSP is also the program that calculates DSSP entries from
-    PDB entries. DSSP does not predict secondary structure.
-
-    See [the DSSP website](http://swift.cmbi.ru.nl/gv/dssp/) for more details.
-
-    If you have problems with this conda package, please
-    [open an issue](https://github.com/salilab/conda-recipes/issues).
-
-test:
-  commands:
-    - mkdssp --version
+  home: https://github.com/PDB-REDO/dssp
+  license: BSD-2-Clause
+  license_file: LICENSE
+  license_family: BSD
+  summary: Rewrite of DSSP, now offering full mmCIF support.
