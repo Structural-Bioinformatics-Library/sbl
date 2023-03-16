@@ -94,6 +94,8 @@
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #endif
 
+#include <SBL/Models/Default_system_items.hpp>
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond
@@ -186,7 +188,7 @@ namespace SBL
        }
     */
     template <class Annotations,
-	      class SystemItemsBase = ESBTL::Default_system_items>
+	      class SystemItemsBase = SBL::Default_system_items>
     class T_System_items_with_annotations : public SystemItemsBase
     {
     public:
@@ -206,7 +208,7 @@ namespace SBL
     */
     template <class Annotations = void,
               class GeometricKernel = CGAL::Epick, 
-              class SystemItems = ESBTL::Default_system_items>
+              class SystemItems = SBL::Default_system_items>
     class T_Atom_with_hierarchical_info_and_annotations_traits : 
       public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 

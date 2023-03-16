@@ -56,24 +56,9 @@
 #include <regex>
 #endif
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-#endif
-
 #ifndef _BOOST_FILESYSTEM_HPP_
 #define _BOOST_FILESYSTEM_HPP_
 #include <boost/filesystem.hpp>
-#endif
-
-#ifndef _ESBTL_LINE_READER_WITH_INFO_H_
-#define _ESBTL_LINE_READER_WITH_INFO_H_
-#include <ESBTL/line_reader_with_info.h>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
@@ -108,6 +93,8 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #endif
 
+#include <SBL/Models/CGAL/EPIC_kernel_with_atom.h>
+
 namespace SBL
 {
 
@@ -115,7 +102,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     class T_Protein_representation_loader;
     class My_PDB_line_selector_chain;
     
@@ -125,12 +112,10 @@ namespace SBL
        Loader for proteins from PDB files using ESBTL
        \tparam ProteinRepresentation A model of SBL::CSB::T_Protein_representation
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
-       \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
     template <class ProteinRepresentation,
-	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename ProteinRepresentation::Polypeptide_chain::Molecular_covalent_structure>,
-	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
+	      class MolecularCovalentStructureBuilder = SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename ProteinRepresentation::Polypeptide_chain::Molecular_covalent_structure>>
     class T_Protein_representation_loader : public SBL::IO::Loader_base
     {
 
@@ -139,16 +124,13 @@ namespace SBL
     public:
 
       //! The class itself.
-      typedef T_Protein_representation_loader
-      <ProteinRepresentation,
-       MolecularCovalentStructureBuilder,
-       PDBLineFormat>                                                     Self;
+      typedef T_Protein_representation_loader<ProteinRepresentation, MolecularCovalentStructureBuilder> Self;
 
       //! \copydoc SBL::IO::Loader_base
       typedef SBL::IO::Loader_base                                        Base;
 
       //! Representation of the number type
-      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
+      typedef typename SBL::EPIC_kernel_with_atom::FT             FT;
 
       //! \copydoc SBL::CSB::T_Protein_representation
       typedef ProteinRepresentation                                       Protein_representation;
@@ -170,8 +152,6 @@ namespace SBL
 
       typedef typename Molecular_system::Model                           Molecular_geometric_model;
 
-      typedef ESBTL::All_atom_system_builder<Molecular_system>       All_atom_system_builder;
-
       typedef My_PDB_line_selector_chain                                  PDB_line_selector_chain;
 
       typedef typename Molecular_covalent_structure::Particle_info    Particle_info;
@@ -181,26 +161,6 @@ namespace SBL
       typedef typename Particle_info_traits::Finder                   Particle_info_finder;
 
       typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>      Disulfide_bonds_finder;
-
-      enum Occ_pol 
-	{
-	  OP_ALL = 1,
-	  OP_FORBIDDEN = 2,
-	  OP_NONE = 3,
-	  OP_MAX = 4,
-	  OP_MIN = 5,
-	  OP_LIST = 6
-	}; //enum to select the occupancy policy
-  
-      typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
-  
-      typedef ESBTL::Accept_all_occupancy_policy<PDBLineFormat>          Accept_all_occupancy_policy;
-  
-      typedef ESBTL::Accept_none_occupancy_policy<PDBLineFormat>         Accept_none_occupancy_policy;
-  
-      typedef ESBTL::Max_occupancy_policy<PDBLineFormat>                 Max_occupancy_policy;
-  
-      typedef ESBTL::Min_occupancy_policy<PDBLineFormat>                 Min_occupancy_policy;
 
       //! \name Attributes
       //! @{
@@ -417,72 +377,72 @@ namespace SBL
     
     //Implementation
     
-    class My_PDB_line_selector_chain : public ESBTL::PDB_line_selector_chain
-    {
-      typedef ESBTL::PDB_line_selector_chain Base;
-      bool _keep_hetatms;
-    public:
-      template<class Str_iterator>
-      My_PDB_line_selector_chain
-      (const Str_iterator& begin,const Str_iterator& end,
-       bool keep_water=true,bool keep_remaining_chains=false,
-       double Water_Bfactorlim=200,bool keep_hydrogen=false, bool keep_hetatms = false):
-	Base(begin, end, keep_water, keep_remaining_chains, Water_Bfactorlim, keep_hydrogen), _keep_hetatms(keep_hetatms)
-      {
-      }
-  
-        template <class Line_format,class Occupancy_handler>
-      int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
-	  if(line_format.record_type()==ESBTL::PDB::HETATM)
-	    {
-	      if(!ESBTL::is_water(std::make_pair(line_format,line)) && !_keep_hetatms)
-		return DISCARD;
-	    }
-	    
-	  return Base::keep(line_format, line, occupancy);
-	}
-    };
+  //   class My_PDB_line_selector_chain : public ESBTL::PDB_line_selector_chain
+  //   {
+  //     typedef ESBTL::PDB_line_selector_chain Base;
+  //     bool _keep_hetatms;
+  //   public:
+  //     template<class Str_iterator>
+  //     My_PDB_line_selector_chain
+  //     (const Str_iterator& begin,const Str_iterator& end,
+  //      bool keep_water=true,bool keep_remaining_chains=false,
+  //      double Water_Bfactorlim=200,bool keep_hydrogen=false, bool keep_hetatms = false):
+	// Base(begin, end, keep_water, keep_remaining_chains, Water_Bfactorlim, keep_hydrogen), _keep_hetatms(keep_hetatms)
+  //     {
+  //     }
+
+  //       template <class Line_format,class Occupancy_handler>
+  //     int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
+	//   if(line_format.record_type()==ESBTL::PDB::HETATM)
+	//     {
+	//       if(!ESBTL::is_water(std::make_pair(line_format,line)) && !_keep_hetatms)
+	// 	return DISCARD;
+	//     }
+
+	//   return Base::keep(line_format, line, occupancy);
+	// }
+  //   };
 
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_pdb_file_names;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_pdb_file_names;
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_coarse_level = 0;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_coarse_level = 0;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    double T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_max_bond_distance = 3;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    double T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_max_bond_distance = 3;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_water = false;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_is_loaded_water = false;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_is_loaded_hetatoms = false;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_is_loaded_hetatoms = false;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_allow_incomplete_chains = false;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_allow_incomplete_chains = false;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_without_disulfide_bonds = false;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    bool T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_without_disulfide_bonds = false;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_occupancy_mode = 2;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_occupancy_mode = 2;
        
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    char T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_alternate_selected = ' ';
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    char T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_alternate_selected = ' ';
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    double T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_water_B_factor_limit = 80;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    double T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_water_B_factor_limit = 80;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_model_number = 1;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    unsigned T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_model_number = 1;
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
-    std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::s_loaded_chains;
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
+    std::vector<std::string> T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::s_loaded_chains;
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     boost::program_options::options_description
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     add_options(void)const
     {
       boost::program_options::options_description options("Protein representation loader");
@@ -525,130 +485,130 @@ namespace SBL
     }
 
     //XRT: discuss this with Tom
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     const std::string&
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_input_file_name(void)const
     {
       return this->s_pdb_file_names[0]; 
     }
 
     //XRT: discuss this with Tom
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     const std::string&
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_input_file_name(unsigned i)const
     {
       assert(i < this->s_pdb_file_names.size());
       return this->s_pdb_file_names[i];
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     add_input_pdb_file(const std::string& file_name)
     {
       Self::s_pdb_file_names.push_back(file_name);
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_coarse_level(unsigned coarse_level)
     {
       Self::s_coarse_level = coarse_level;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_max_bond_distance(double max_bond_distance)
     {
       Self::s_max_bond_distance = max_bond_distance;
     }
       
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_loaded_water(bool with_water)
     {
       Self::s_is_loaded_water = with_water;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     is_loaded_water(void)
     {
       return Self::s_is_loaded_water;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_loaded_hetatoms(bool with_hetatoms)
     {
       Self::s_is_loaded_hetatoms = with_hetatoms;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     is_loaded_hetatoms(void)
     {
       return Self::s_is_loaded_hetatoms;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_allow_incomplete_chains(bool with_incomplete_chains)
     {
       Self::s_allow_incomplete_chains = with_incomplete_chains;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_without_disulfide_bonds(bool without_ss)
     {
       Self::s_without_disulfide_bonds = without_ss;
     }
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_occupancy_factor(unsigned i)
     {
       Self::s_occupancy_mode = i;
     }
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     unsigned
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_occupancy_factor(void)
     {
       return (unsigned)Self::s_occupancy_mode;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_alternate_coordinate(char altc)
     {
       Self::s_alternate_selected = altc;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_PDB_model_number(unsigned n)
     {
       Self::s_model_number = n;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_loaded_chains(const std::string& chains)
     {
       if(Self::s_loaded_chains.empty())
@@ -657,9 +617,9 @@ namespace SBL
 	Self::s_loaded_chains[0] = chains;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_loaded_chains(void)
     {
       if(Self::s_loaded_chains.empty())
@@ -668,9 +628,9 @@ namespace SBL
 	return Self::s_loaded_chains[0];
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_loaded_chains(unsigned i)
     {
       if(Self::s_loaded_chains.size() < i)
@@ -679,9 +639,9 @@ namespace SBL
 	return Self::s_loaded_chains[i];
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     set_loaded_chains(unsigned i, const std::string& chains)
     {
       while(Self::s_loaded_chains.size() < i)
@@ -693,35 +653,35 @@ namespace SBL
 	Self::s_loaded_chains[i] = chains;
     }
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     unsigned
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_number_of_loaded_proteins(void)const
     {
       return this->m_structures.size();
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     const ProteinRepresentation&
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_protein(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_proteins());
       return this->m_proteins[i];
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     ProteinRepresentation&
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_protein(unsigned i)
     {
       assert(i < this->get_number_of_loaded_proteins());
       return this->m_proteins[i];
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     int
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure, unsigned verbose, std::ostream& out)
     {
       //First initializes all mapping to -1:
@@ -774,9 +734,9 @@ namespace SBL
       return i;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const MolecularCovalentStructureBuilder& builder, int index)
     {
       for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
@@ -791,9 +751,9 @@ namespace SBL
       
     }
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_output_prefix_from_pdb(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
@@ -802,9 +762,9 @@ namespace SBL
       return prefix_oss.str();
     }
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -822,17 +782,17 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_name(void)const
     {
       return "SBL::IO::T_Protein_representation_loader";
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     check_structure_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
@@ -858,9 +818,9 @@ namespace SBL
       return true;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     check_conformations_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
@@ -904,9 +864,9 @@ namespace SBL
       return true;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     check_options(std::string& message)const
     {
       for(unsigned i = 0; i < Self::s_pdb_file_names.size(); i++)
@@ -933,120 +893,120 @@ namespace SBL
       return true;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     std::string
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_chain_ids(const std::string& pdb_file_name, unsigned num)
     {
       
       std::vector<Molecular_system> systems;
       bool ok = false;
-      ESBTL::PDB_line_selector selector;
-      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat, ESBTL::PDB_line_selector, All_atom_system_builder> reader(selector,system_builder);
-      switch((Occ_pol)Self::s_occupancy_mode)
-	{
-	case OP_FORBIDDEN: 
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  No_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_ALL:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Accept_all_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;      
-	case OP_NONE:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Accept_none_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_MAX:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Max_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_MIN:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Min_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_LIST:
-	  ok = false;
-	  break;
-	}
+  //     ESBTL::PDB_line_selector selector;
+  //     All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+  //     ESBTL::Line_reader_with_info<PDBLineFormat, ESBTL::PDB_line_selector, All_atom_system_builder> reader(selector,system_builder);
+  //     switch((Occ_pol)Self::s_occupancy_mode)
+	// {
+	// case OP_FORBIDDEN:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  No_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_ALL:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Accept_all_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_NONE:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Accept_none_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_MAX:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Max_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_MIN:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Min_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_LIST:
+	//   ok = false;
+	//   break;
+	// }
 
       std::string chain_ids;
-      if(ok){
-	for(typename Molecular_system::Model::Chains_iterator it = systems[0].get_model(Self::s_model_number).chains_begin(); it != systems[0].get_model(Self::s_model_number).chains_end(); it++)
-	  {
-	    std::ostringstream oss;
-	    oss << it->chain_identifier();
-	    chain_ids += oss.str();
-	  }
-      }
+  //     if(ok){
+	// for(typename Molecular_system::Model::Chains_iterator it = systems[0].get_model(Self::s_model_number).chains_begin(); it != systems[0].get_model(Self::s_model_number).chains_end(); it++)
+	//   {
+	//     std::ostringstream oss;
+	//     oss << it->chain_identifier();
+	//     chain_ids += oss.str();
+	//   }
+  //     }
       return chain_ids;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     load_pdb_file(const std::string& pdb_file_name, unsigned num)
     {
-      m_systems.push_back(std::vector<Molecular_system>());
+  //     m_systems.push_back(std::vector<Molecular_system>());
       bool ok = false;
-      std::string chain_ids;
-      if(Self::s_loaded_chains.size() <= num || Self::s_loaded_chains[num].size() == 0)
-	chain_ids = get_chain_ids(pdb_file_name, num);
-      else
-	chain_ids = Self::s_loaded_chains[num];
-      std::vector<std::string> vec_chain_ids;
-      for(size_t i = 0; i < chain_ids.size(); i++)
-	{
-	  std::ostringstream oss; oss << chain_ids[i];
-	  vec_chain_ids.push_back(oss.str());
-	}
-      PDB_line_selector_chain selector(vec_chain_ids.begin(), vec_chain_ids.end(), Self::s_is_loaded_water, false, 200., true, Self::s_is_loaded_hetatoms);
-      All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_chain, All_atom_system_builder> reader(selector,system_builder);
-      switch((Occ_pol)Self::s_occupancy_mode)
-	{
-	case OP_FORBIDDEN: 
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  No_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_ALL:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Accept_all_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;      
-	case OP_NONE:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Accept_none_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_MAX:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Max_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_MIN:
-	  ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-						  Min_occupancy_policy(),
-						  Self::s_alternate_selected);
-	  break;
-	case OP_LIST:
-	  ok = false;
-	  break;
-	}
+  //     std::string chain_ids;
+  //     if(Self::s_loaded_chains.size() <= num || Self::s_loaded_chains[num].size() == 0)
+	// chain_ids = get_chain_ids(pdb_file_name, num);
+  //     else
+	// chain_ids = Self::s_loaded_chains[num];
+  //     std::vector<std::string> vec_chain_ids;
+  //     for(size_t i = 0; i < chain_ids.size(); i++)
+	// {
+	//   std::ostringstream oss; oss << chain_ids[i];
+	//   vec_chain_ids.push_back(oss.str());
+	// }
+  //     PDB_line_selector_chain selector(vec_chain_ids.begin(), vec_chain_ids.end(), Self::s_is_loaded_water, false, 200., true, Self::s_is_loaded_hetatoms);
+  //     All_atom_system_builder system_builder(m_systems.back(), selector.max_nb_systems());
+  //     ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_chain, All_atom_system_builder> reader(selector,system_builder);
+  //     switch((Occ_pol)Self::s_occupancy_mode)
+	// {
+	// case OP_FORBIDDEN:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  No_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_ALL:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Accept_all_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_NONE:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Accept_none_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_MAX:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Max_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_MIN:
+	//   ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
+	// 					  Min_occupancy_policy(),
+	// 					  Self::s_alternate_selected);
+	//   break;
+	// case OP_LIST:
+	//   ok = false;
+	//   break;
+	// }
 
       return ok;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     load_covalent_structure_from_pdb(const std::string& pdb_file_name, unsigned num, unsigned verbose, std::ostream& out)
     {
       bool ok = load_pdb_file(pdb_file_name, num);
@@ -1102,9 +1062,9 @@ namespace SBL
       return ok;
     }
     
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     load_protein_representation(std::size_t pos, unsigned verbose, std::ostream& out)
     {
       bool b = this->load_covalent_structure_from_pdb(Self::s_pdb_file_names[pos], pos, verbose, out);
@@ -1143,9 +1103,9 @@ namespace SBL
       return b;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     bool
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     load(unsigned verbose, std::ostream& out)
     {
       std::string message;
@@ -1167,9 +1127,9 @@ namespace SBL
       return true;
     }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     void
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     statistics(std::ostream& out){
       out << "Number of loaded proteins: " << this->get_number_of_loaded_proteins() << std::endl;
       out << "Details for each protein :" << std::endl;
@@ -1186,10 +1146,10 @@ namespace SBL
 	    }
     }
 
-  template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+  template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
   template <class OutputIterator>
   OutputIterator
-  T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::
+  T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
   gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const
   {
     for(typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++)
@@ -1210,9 +1170,9 @@ namespace SBL
     return out;
   }
 
-    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder, class PDBLineFormat>
+    template <class ProteinRepresentation, class MolecularCovalentStructureBuilder>
     unsigned
-    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder, PDBLineFormat>::    
+    T_Protein_representation_loader <ProteinRepresentation, MolecularCovalentStructureBuilder>::
     get_model_number(void)
     {
       return Self::s_model_number;

@@ -40,11 +40,12 @@
 #include <CGAL/Cartesian_d.h>
 
 #include<SBL/Models/Conformation_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/Models/MMCIF_file_loader.h>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
 #include "CGAL/EPIC_kernel_with_atom.h"
 #include "default.h"
+#include <SBL/Models/global_functions.h>
 
 namespace SBL
 {
@@ -87,7 +88,7 @@ namespace SBL
        \sbl_add_package_main_class{MolecularGeometryLoader, T_Conformations_file_loader,
        Application allowing to load conformations from a list of PDB / cif files using SBL\, or from a plain txt file listing the conformations as Point_d.,
 
-       It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader
+       It combines the options from the SBL::Models::T_MMCIF_file_loader and the SBL::Models::T_Points_d_file_loader
 
        \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
 
@@ -332,54 +333,54 @@ namespace SBL
       }
     };//end struct Is_loaded_atom
 
-    template <class ConformationType, class Molecular_system>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_pdb_file_names;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_pdb_file_names;
 
-    template <class ConformationType, class Molecular_system>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_points_file_names;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_points_file_names;
 
 #ifdef SBL_WITH_GROMACS
-    template <class ConformationType, class Molecular_system>
-    std::vector<std::string> T_Conformations_file_loader<ConformationType, Molecular_system>::s_xtc_file_names;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    std::vector<std::string> T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_xtc_file_names;
 #endif
     
-    template <class ConformationType, class Molecular_system>
-    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_water = false;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_load_water = false;
 
-    template <class ConformationType, class Molecular_system>
-    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_hetatms = false;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_load_hetatms = false;
 
-    template <class ConformationType, class Molecular_system>
-    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_load_hydrogens = false;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_load_hydrogens = false;
 
-    template <class ConformationType, class Molecular_system>
-    char T_Conformations_file_loader<ConformationType, Molecular_system>::s_alternate_selected = ' ';
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    char T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_alternate_selected = ' ';
 
-    template <class ConformationType, class Molecular_system>
-    unsigned T_Conformations_file_loader<ConformationType, Molecular_system>::s_occupancy_mode = 1;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    unsigned T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_occupancy_mode = 1;
 
-    template <class ConformationType, class Molecular_system>
-    double T_Conformations_file_loader<ConformationType, Molecular_system>::s_water_B_factor_limit = 80;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    double T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_water_B_factor_limit = 80;
 
-    template <class ConformationType, class Molecular_system>
-    unsigned T_Conformations_file_loader<ConformationType, Molecular_system>::s_model_number = 1;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    unsigned T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_model_number = 1;
 
-    template <class ConformationType, class Molecular_system>
-    std::string T_Conformations_file_loader<ConformationType, Molecular_system>::s_loaded_chains = "";
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    std::string T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_loaded_chains = "";
 
-    template <class ConformationType, class Molecular_system>
-    bool T_Conformations_file_loader<ConformationType, Molecular_system>::s_pdb_to_points = false;
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    bool T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::s_pdb_to_points = false;
 
-    template <class ConformationType, class Molecular_system>
-    T_Conformations_file_loader<ConformationType, Molecular_system>::
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     T_Conformations_file_loader(void)
       : Base()
     {
     }
 
-    template <class ConformationType, class Molecular_system>
+    template <class ConformationType, class ConformationBuilder, class Molecular_system>
     boost::program_options::options_description
-    T_Conformations_file_loader<ConformationType, Molecular_system>::
+    T_Conformations_file_loader<ConformationType, ConformationBuilder, Molecular_system>::
     add_options(void)const
     {
       boost::program_options::options_description options("Conformations loader");
@@ -692,41 +693,41 @@ namespace SBL
     load_conformation_from_pdb(const std::string& pdb_file_name, ConformationBuilder& builder)const
     {
       std::vector<Molecular_system> systems;
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
-      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-      SBL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+      // PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_loaded_chains));
+      // All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      // SBL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
-      switch((Occ_pol)Self::s_occupancy_mode)
-      {
-      case OP_FORBIDDEN:
-        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
-            No_occupancy_policy(),
-            Self::s_alternate_selected);
-        break;
-      case OP_ALL:
-        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
-            Accept_all_occupancy_policy(),
-            Self::s_alternate_selected);
-        break;
-      case OP_NONE:
-        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
-            Accept_none_occupancy_policy(),
-            Self::s_alternate_selected);
-        break;
-      case OP_MAX:
-        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
-            Max_occupancy_policy(),
-            Self::s_alternate_selected);
-        break;
-      case OP_MIN:
-        reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
-            Min_occupancy_policy(),
-            Self::s_alternate_selected);
-        break;
-      case OP_LIST:
-        reading_ok = false;
-        break;
-      }
+      // switch((Occ_pol)Self::s_occupancy_mode)
+      // {
+      // case OP_FORBIDDEN:
+      //   reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+      //       No_occupancy_policy(),
+      //       Self::s_alternate_selected);
+      //   break;
+      // case OP_ALL:
+      //   reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+      //       Accept_all_occupancy_policy(),
+      //       Self::s_alternate_selected);
+      //   break;
+      // case OP_NONE:
+      //   reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+      //       Accept_none_occupancy_policy(),
+      //       Self::s_alternate_selected);
+      //   break;
+      // case OP_MAX:
+      //   reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+      //       Max_occupancy_policy(),
+      //       Self::s_alternate_selected);
+      //   break;
+      // case OP_MIN:
+      //   reading_ok = reader.template read<SBL::ASCII>(pdb_file_name,
+      //       Min_occupancy_policy(),
+      //       Self::s_alternate_selected);
+      //   break;
+      // case OP_LIST:
+      //   reading_ok = false;
+      //   break;
+      // }
 
       if(reading_ok)
       {

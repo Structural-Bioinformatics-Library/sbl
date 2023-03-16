@@ -28,16 +28,6 @@
 #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 #define _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-#endif
-
 #ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #endif

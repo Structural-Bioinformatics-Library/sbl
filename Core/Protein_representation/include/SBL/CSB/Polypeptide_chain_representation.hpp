@@ -26,16 +26,6 @@
 #ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
 #define _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-#endif
-
 #ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #include <boost/iterator/filter_iterator.hpp>
@@ -98,7 +88,7 @@ namespace SBL
     */
     template <class ParticleTraits,
               class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<ParticleTraits> >,
-              class ConformationType = std::vector<ESBTL::CGAL::EPIC_kernel_with_atom::FT> >
+              class ConformationType = std::vector<SBL::EPIC_kernel_with_atom::FT> >
     class T_Polypeptide_chain_representation
     {
 
@@ -228,10 +218,10 @@ namespace SBL
     public:
 
       //! Representation of the number type
-      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT                       FT;
+      typedef typename SBL::EPIC_kernel_with_atom::FT                       FT;
 
       //! Geometric representation of an atom, i.E a 3D point
-      typedef typename  ESBTL::CGAL::EPIC_kernel_with_atom::Point_3                 Point_3;
+      typedef typename  SBL::EPIC_kernel_with_atom::Point_3                 Point_3;
 
       //! Biophysical representation of an atom
       typedef typename Particle_traits::Particle_type                               Atom;

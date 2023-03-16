@@ -395,7 +395,9 @@ namespace SBL
 	inline std::string to_pdb(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
-	  return SBL::PDB::get_atom_pdb_reduced_format(*this);
+		//TODO : To reintroduce
+    // return Models::PDB::get_atom_pdb_reduced_format(*this);
+	  return "empty string";
 	  // std::ostringstream pdb_line;
 	  // if(!this->m_is_atom)
 	  //   pdb_line << "HETATM";

@@ -25,7 +25,7 @@
 #ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 #define _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
 
-#include <Molecular_system.h>
+#include <SBL/Models/Molecular_system.h>
 
 namespace SBL
 {
