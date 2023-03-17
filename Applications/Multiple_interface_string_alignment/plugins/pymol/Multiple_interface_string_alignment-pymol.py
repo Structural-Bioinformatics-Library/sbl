@@ -49,7 +49,7 @@ class PluginGui():
         if self.dialog is None :
             # Intro
             self.dialog_introduction_layout = QtWidgets.QVBoxLayout()
-            label = QtWidgets.QLabel("Description yet to provide.")
+            label = QtWidgets.QLabel("Alignments of strings coding properties of a.a. found at protein-protein interfaces.")
             label.setWordWrap(True)
             self.dialog_introduction_layout.addWidget(label)
 
@@ -72,6 +72,7 @@ class PluginGui():
             self.printer.setFullPage(True)
 
             self.textedit = QtWidgets.QTextEdit()
+            self.textedit.setReadOnly(True)
 
             self.dialog_results_layout = QtWidgets.QVBoxLayout()
             self.dialog_results_layout.addWidget(self.textedit)
@@ -129,39 +130,36 @@ class PluginGui():
                 if pdb not in objects:
                     pymol.cmd.fetch(pdb, type="pdb")
 
-                exe = shutil.which('sbl-misa.py')
+            if not os.path.isdir('./Multiple_interface_string_aligment') :
+                os.mkdir('./Multiple_interface_string_aligment')
 
-                if not exe: # 
-                    print('sbl-misa.py not in your PATH')
-                    return
-
+            odir = "./Multiple_interface_string_aligment"
             input_dir = '.'
-            raw_dir   = '/raw-data'
-            idir = '.'
-            pdir = '.'
-            odir = '.'
-            rdir = '.'
-            vdir = '.'
-            adir = '.'
-            verbose = 0
-            for directory in [input_dir, idir, pdir, odir, rdir, vdir, odir + raw_dir, adir]:
-                if not os.path.exists(directory):
-                    cmd = "mkdir %s" % directory
-                    if verbose in [1, 3]:
-                        print(cmd)
-                    os.system(cmd)
 
-            preprocessor = MISA_preprocessor(self.filename, '.', '.', True, '.', True, 3, 4, pymol_export=True)
+            raw_dir = os.path.join(odir, 'raw-data/')
+            idir = odir
+            pdir = odir
+            odir = odir
+            rdir = odir
+            vdir = odir
+            adir = odir
+
+            verbose = 0
+
+            for directory in [input_dir, idir, pdir, odir, rdir, vdir, raw_dir, adir]:
+                if not os.path.exists(directory):
+                    os.mkdir(directory)
+
+            preprocessor = MISA_preprocessor(self.filename, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
             file_specs, pdb_complexes, pdb_id2path, windows = preprocessor.run()
 
-            pymol_files = glob.glob("./*__interfaces.py")
+            pymol_files = glob.glob(os.path.join(odir, "./*__interfaces.py"))
             for f in pymol_files :
                 fi = re.findall('f_(.*?)__', f)
                 ps = re.findall('P_(.*?)__', f)
                 # Hypothesis : only two partners
                 pref = fi[0] + "_P_" + ps[0] + "__P_" + ps[1] + "__"
 
-                # Rename cgo
                 file_handle = open(f, 'r')
                 file_lines = file_handle.readlines()
                 file_handle.close()
@@ -181,15 +179,15 @@ class PluginGui():
 
                 pymol.cmd.refresh()
 
-            constructor  = MISA_constructor('.', '.', '.', '.', 3, 'misa-demo', [], file_specs, pdb_complexes, pdb_id2path, windows)
+            constructor  = MISA_constructor(pdir, idir, odir, adir, verbose, 'misa-demo', [], file_specs, pdb_complexes, pdb_id2path, windows)
             all_MISA     = constructor.run()
 
-            c_constructor = cMISA_constructor(3, all_MISA, '.', '.', '.', pdb_id2path, 2)
+            c_constructor = cMISA_constructor(verbose, all_MISA, idir, vdir, odir, pdb_id2path, 2)
             all_cMISA    = c_constructor.run()
 
-            c_recorder    = cMISA_recorder(3, 'misa-demo', all_cMISA, '.', True)
+            c_recorder    = cMISA_recorder(verbose, 'misa-demo', all_cMISA, odir, True)
             c_recorder.run()
-            file_path = glob.glob("./*.html")[0]
+            file_path = glob.glob(os.path.join(odir, "./*.html"))[0]
 
             if file_path :
                 file = QtCore.QFile(file_path);
