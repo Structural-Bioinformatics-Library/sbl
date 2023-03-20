@@ -48,7 +48,6 @@
     
     <b>External Dependency list</b> :
     
-    \li ESBTL
 */
 namespace SBL
 {

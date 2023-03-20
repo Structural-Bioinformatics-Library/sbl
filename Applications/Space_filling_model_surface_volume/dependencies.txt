@@ -20,7 +20,6 @@ Dependencies (from Space_filling_model_surface_volume):
 -- external: 
       Boost
       CGAL
-      ESBTL
       mpfi
 
 List of Modules:

@@ -2,7 +2,7 @@ project(Tripeptide_loop_closure)
 
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS ESBTL CGAL Eigen Boost MPFR GMP)
+set(SBL_USE_LIBS CGAL Eigen Boost MPFR GMP)
 set(SBL_USE_OPT_LIBS MPFI)
 find_package(SBL)
 
