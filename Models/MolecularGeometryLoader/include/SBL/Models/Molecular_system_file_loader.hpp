@@ -232,7 +232,8 @@ namespace SBL {
                 if (!this->s_loaded_chains.empty()) {
                     cif::condition condition;
                     for (std::string& c : this->s_loaded_chains) {
-                        condition = operator and(std::move(condition), std::move(cif::key("auth_asym_id") != c));
+                        cif::condition temp = cif::key("auth_asym_id") != c;
+                        condition = operator and(std::move(condition), std::move(temp));
                     }
                     this->m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
                 }
@@ -299,7 +300,8 @@ namespace SBL {
                 if (!this->s_loaded_chains.empty()) {
                     cif::condition condition;
                     for (std::string& c : this->s_loaded_chains) {
-                        condition = operator and(std::move(condition), std::move(cif::key("auth_asym_id") != c));
+                        cif::condition temp = cif::key("auth_asym_id") != c;
+                        condition = operator and(std::move(condition), std::move(temp));
                     }
                     this->m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
                 }
