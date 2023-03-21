@@ -342,9 +342,9 @@ Nb: the python module Structural_motifs defines classes to parse this file and r
 the information on motifs. See also the script sbl-structural-motifs-analyzer.py, described below.
 
 
-todo: serialization seen in the file *persistent_motifs.xml  done by
+\tored{serialization seen in the file *persistent_motifs.xml  done by
 class SBL::Modules::T_Pairwise_structural_alignment_module
-from file Pairwise_structural_alignment_module.hpp
+from file Pairwise_structural_alignment_module.hpp}
 
 <li> Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot:
 Hasse diagram of motifs. Each motif is identified with a unique index.
@@ -372,7 +372,7 @@ Additional files of interest are:
 As a first example, we illustrate  the conformational change undergone a
 prototypical class II fusion protein, from the tick-borne encephalitis virus. The ectodomain
 of this protein was crystallized both in soluble form (PDB: 1SVB, 395 residues) and in
-postfusion conformation (PDB: 1URZ,  400 residues). 
+postfusion conformation (PDB: 1URZ,  401 residues). 
 
 For these structures, the identity alignment identifies 376 a.a., with a reference lRMSD of 1.13 -- see yellow lines on Fig. \ref fig-rigid-blocks-confs .
 
@@ -386,11 +386,32 @@ sbl-structural-motifs-analyzer.py -d 1svb-1urz
 \endverbatim
 
 
-\sbl_begin_fig{1svb-1urz-size-vs-lrmsd-scatter-plot.png, Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD, fig-rigid-blocks-confs, 300}
+\anchor fig-rigid-blocks-confs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1svb-1urz-size-vs-lrmsd-scatter-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD </b>
+</td></tr>
+</table>
+</center>
 
-\sbl_begin_fig{1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_two.png, Hasse diagram for the nested-ness of domains, fig-hasse-confs, 500}
-/// 1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_one.png
-
+\anchor fig-hasse-confs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_one.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Hasse diagram for the nested-ness of domains in the comparison 1svb vs 1urz.</b>
+The labels x; (y,z) in a node read as follows: x is the number of residues in the motif; (y,z) are the motif indices,
+as reported in the persistent_motifs.xml xml file.
+An arrow between two motifs indicates the inclusion for the corresponding amino acid sets.
+</td></tr>
+</table>
+</center>
 
 The following comments are in order:
 
@@ -405,9 +426,8 @@ Fig. \ref fig-hasse-confs
 \subsection sec-structural-motifs-using-example-two Example two: motifs for homologous chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As a second illustration, we compare two proteins 
-1n75  (chain A, 817 a.a.)
-and 3afh (chain A, 980 a.a.).
+As a second illustration, we compare two proteins 1n75 (chain A, 468
+residues) and 3afh (chain A, 488 residues).
 
 For these structures, the reference alignment involves 
 431 a.a., for a  lRMSD of 2.05 -- yellow lines on Fig. \ref fig-rigid-blocks-chains .
@@ -419,10 +439,37 @@ and generate the plots with
 \verbatim
 sbl-structural-motifs-analyzer.py -d 1n75-3afh
 \endverbatim
-\sbl_begin_fig{1n75-3afh-size-vs-lrmsd-scatter-plot.png, Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD, fig-rigid-blocks-chains, 300}
 
-\sbl_begin_fig{1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_two.png,  Hasse diagram for the nested-ness of domains, fig-hasse-chains, 500}
-/// 1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_one.png
+
+\anchor fig-rigid-blocks-chains
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1n75-3afh-size-vs-lrmsd-scatter-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD </b>
+</td></tr>
+</table>
+</center>
+
+
+\anchor fig-hasse-chains
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_one.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Hasse diagram for the nested-ness of domains in the comparison of 1n75 vs 3afh.</b>
+The labels x; (y,z) in a node read as follows: x is the number of residues in the motif; (y,z) are the motif indices,
+as reported in the persistent_motifs.xml xml file.
+An arrow between two motifs indicates the inclusion for the corresponding amino acid sets.
+</td></tr>
+</table>
+</center>
+
+
 
 
 <br><p><b> Scatter plot.</b>

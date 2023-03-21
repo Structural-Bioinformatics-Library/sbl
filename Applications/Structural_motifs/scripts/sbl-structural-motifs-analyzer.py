@@ -33,7 +33,7 @@ import pdb
 import re  #regular expressions
 import sys #misc system
 import os
-from optparse import OptionParser
+import argparse
 import subprocess
 
 from SBL.PALSE import *
@@ -79,6 +79,18 @@ class Structural_motifs_analyzer:
         print("B minus A", c)
 
 
+    def study_motif(self, motifid):
+        pm = Structural_motifs_parser(self.options.idir)
+        pm.load_persistent_motifs()
+        pm.dump_stats()
+        #        self.motifs.append(pm)
+
+        motif1_mol1 = []; motif1_mol2 = []
+
+        (motif1_mol1, motif1_mol2) = pm.get_motif_resids( motifid )
+        r = pm.get_motif_lrmsd(motifid)
+
+        print("Motif size and lRMSD:", len(motif1_mol1), r)
 
     def compare_motifs(self):
         pm = Structural_motifs_parser(self.options.idir)
@@ -89,10 +101,10 @@ class Structural_motifs_analyzer:
         motif1_mol1 = []; motif1_mol2 = []
         motif2_mol1 = []; motif2_mol2 = []
         if self.options.motif_id1:
-            (motif1_mol1, motif1_mol2) = pm.get_resids_in_motif( int(self.options.motif_id1) )
+            (motif1_mol1, motif1_mol2) = pm.get_motif_resids( int(self.options.motif_id1) )
 
         if self.options.motif_id2:
-            (motif2_mol1, motif2_mol2) = pm.get_resids_in_motif( int(self.options.motif_id2) )
+            (motif2_mol1, motif2_mol2) = pm.get_motif_resids( int(self.options.motif_id2) )
 
         if self.options.motif_id1 and self.options.motif_id2:
             self.symmetric_difference_lists(motif1_mol1, motif2_mol1, "molecule1") # comparison in molecule 1
@@ -140,20 +152,25 @@ class Structural_motifs_analyzer:
         os.system(cmd2)
 
     def run(self):
-        self.plots()
+        if self.options.plots:
+            self.plots()
 
         if self.options.motif_id1 and self.options.motif_id2:
             self.compare_motifs()
 
+        if self.options.motif_id1:
+            self.study_motif(int(self.options.motif_id1))
+
 #options
 #i################################################################################
-parser = OptionParser()
-parser.add_option("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing the results of a calculation")
+parser = argparse.ArgumentParser(description='My parser')
 
-parser.add_option("-m", "--motif_id1", dest="motif_id1",  help="Motif id 1 to get the resids in that motif")
-parser.add_option("-n", "--motif_id2", dest="motif_id2",  help="Motif id 2 to get the resids in that motif")
+parser.add_argument("-p", "--plots", action="store_true", dest="plots", default=False, help="Perform plots")
+parser.add_argument("-d", "--idir", dest="idir", metavar="FILE", help="Directory containing the results of a calculation")
 
+parser.add_argument("-m", "--motif_id1", dest="motif_id1",  help="Motif id 1 to get the resids in that motif")
+parser.add_argument("-n", "--motif_id2", dest="motif_id2",  help="Motif id 2 to get the resids in that motif")
 
-(options, args) = parser.parse_args()
+options = parser.parse_args()
 proj = Structural_motifs_analyzer(options)
 proj.run()

@@ -433,8 +433,15 @@ class Structural_motifs_parser:
         print("Motif lrmsds:", self.__motif_lrmsds)
         print("Motif sizes:", self.__motif_sizes)
 
-    def get_resids_in_motif(self, mid, dump=True):
+    def get_motif_lrmsd(self, mid):
+        try:
+            r = self.__motif_indices.index(mid)
+            return self.__motif_lrmsds(r)
+        except ValueError:
+            print( ("\nERROR: index %s not found in list %s" % (mid, self.__motif_indices)) )
 
+     # was   get_resids_in_motif
+    def get_motif_resids(self, mid, dump=True):
         try:
             r = self.__motif_indices.index(mid)
             if dump:
