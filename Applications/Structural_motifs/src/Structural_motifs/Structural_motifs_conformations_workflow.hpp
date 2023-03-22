@@ -1185,7 +1185,6 @@ load_particles(Structure& pc, Structure_builder builder, InputIterator begin, In
 
       //Locate all disulfide bonds and add them to the filter
       Disulfide_bonds_finder dbf;
-      typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
       predicate.add_disulfide_bonds(dbf.get_disulfide_bonds().begin(), dbf.get_disulfide_bonds().end());
