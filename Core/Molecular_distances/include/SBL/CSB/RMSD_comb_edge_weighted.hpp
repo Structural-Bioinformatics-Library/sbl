@@ -395,7 +395,7 @@ namespace SBL
       //The amount of residue pairs corresponds to the number of edges in the "flow" graph
       unsigned total_num_edges = 0;
       //initialize the distance
-      double distance;
+      double distance = 0.;
       //The molecular distance computer (typically lRMSD)
       Molecular_distance distance_computer;
 
