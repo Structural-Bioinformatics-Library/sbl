@@ -491,7 +491,7 @@ namespace SBL
       boost::tie(vi, vend) = boost::vertices(this->m_motif_graph);
 
       for(; vi != vend; vi++)
-        if((components[*vi] == component_index) & (this->m_motif_graph[*vi].part == graph_part))
+        if((components[*vi] == component_index) && (this->m_motif_graph[*vi].part == graph_part))
           component.push_back(*vi);
     }
 

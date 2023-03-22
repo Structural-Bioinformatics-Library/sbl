@@ -1033,7 +1033,7 @@ set_inputs_for_psam(DFM_module_collection* dfm_modules,
         {
           //No use performing an alignment if the blocks are too small... 
           if((it->first).size() < Pairwise_structural_alignment_module::get_size_threshold()
-             | (it->second).size() < Pairwise_structural_alignment_module::get_size_threshold())
+             || (it->second).size() < Pairwise_structural_alignment_module::get_size_threshold())
             continue;
 
           inputs.push_back(Individual_PSAM_input());

@@ -409,7 +409,7 @@ namespace SBL
       //! Adds an edge between u and v in the sub-graph (assumes it exists in the graph)
       void add_edge(Graph_vertex u, Graph_vertex v)
       {
-        assert((this->m_map.find(u) != this->m_map.end()) & (this->m_map.find(v) != this->m_map.end()));
+        assert((this->m_map.find(u) != this->m_map.end()) && (this->m_map.find(v) != this->m_map.end()));
         assert(boost::edge(u, v, *this->m_graph).second);
         Graph_edge e = boost::edge(u, v, *this->m_graph).first;
         Edge_weight_map ewm = boost::get(boost::edge_weight, *this->m_graph);
