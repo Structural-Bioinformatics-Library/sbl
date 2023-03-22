@@ -333,9 +333,6 @@ namespace SBL
             continue;
 
           double squared_distance = CGAL::squared_distance(CA_i[k], CA_j[k]);
-          //double squared_distance = compute_squared_distance(CA_i[k], CA_j[k]);
-
-          double segment_score = (this->s_betas[k] * squared_distance) / (4 * this->s_sigmas[k] * this->s_sigmas[k]);
           exponent += multiplicity * (this->s_betas[k] * squared_distance) / (4 * this->s_sigmas[k] * this->s_sigmas[k]);
         }
       return std::exp(-exponent);
