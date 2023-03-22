@@ -360,7 +360,6 @@ namespace SBL {
                     // cif "polymers" are similar to sbl "chains"
                     // cif "monomers" are similar to sbl "residues"
                     //  /////////////////////
-                    std::cerr << "number of polymers " << s.polymers().size() << std::endl;
                     for (auto& p : s.polymers()) {
                         // get_auth_asym_id() Is the PDB chain ID according to cif documentation
                         // get_auth_asym_id() is a string while SBL expects a char
