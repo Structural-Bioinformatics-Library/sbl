@@ -83,8 +83,8 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#include <SBL/Models/Molecular_system.h>
-#include <SBL/Models/Default_system_items.hpp>
+#include <SBL/CSB/Molecular_system.h>
+#include <SBL/CSB/Default_system_items.hpp>
 
 namespace std
 {

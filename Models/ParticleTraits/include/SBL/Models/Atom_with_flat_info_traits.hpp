@@ -42,9 +42,9 @@
    \li boost/serialization
 */
 
-#include <SBL/Models/Molecular_system.h>
-#include <SBL/Models/Default_system_items.hpp>
-#include <SBL/Models/pdb.h>
+#include <SBL/CSB/Molecular_system.h>
+#include <SBL/CSB/Default_system_items.hpp>
+#include <SBL/CSB/pdb.h>
 
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
