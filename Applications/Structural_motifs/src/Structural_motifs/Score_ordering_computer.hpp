@@ -283,7 +283,7 @@ namespace SBL
         int j = m_score_ordering[index].second.second;
         assert(i != j);
 
-        if(processed_atoms.find(i) == processed_atoms.end() | processed_atoms.find(j) == processed_atoms.end()) 
+        if(processed_atoms.find(i) == processed_atoms.end() || processed_atoms.find(j) == processed_atoms.end())
           m_score_plot.push_back(score);
         // if(processed_atoms.find(j) == processed_atoms.end()) 
         //   m_score_plot.push_back(score);

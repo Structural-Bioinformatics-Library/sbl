@@ -248,7 +248,7 @@ namespace SBL
     T_Filtration_graph_module<ModuleTraits, GraphBuilder>::
     is_runnable(void)const
     {
-      return (m_structure->size() > 0) & (this->m_graph_builder.is_ready());
+      return (m_structure->size() > 0) && (this->m_graph_builder.is_ready());
     };
 
     template <class ModuleTraits, class GraphBuilder>

@@ -197,7 +197,7 @@ namespace SBL
 		}
             }
 
-          if(!(s_one.empty() | s_two.empty()))
+          if(!(s_one.empty() || s_two.empty()))
             this->m_comparable_structures.push_back(std::make_pair(s_one, s_two));
         }
     }
