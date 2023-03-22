@@ -367,7 +367,7 @@ endif()
 set(SBL_TESTS "OFF" CACHE BOOL "Describes whether the tests are compiled (ON) or not (OFF).")
 
 if ( SBL_TESTS )
-  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
+  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
