@@ -2,6 +2,16 @@
 
 #include <iostream>
 
+/** \file Molecular_system_loader.hpp
+    \brief Loader for molecular systems from MMCIF / PDB files wrapping libcifpp library
+    \author Côme Le Breton
+    \details
+    <b>Namespace</b>: IO\n
+    <b>Dependency level</b>: 0\n
+    <b>Dependency list</b>: None\n
+    <b>External Dependency list</b> : None\n
+*/
+
 //TODO : understand the real (no) need for this...
 #include "CGAL/EPIC_kernel_with_atom.h"
 
@@ -12,8 +22,9 @@
 
 namespace SBL
 {
-    namespace Models
+    namespace IO
     {
+        //TODO: should it be Models or IO namespace ?
         //! Enumeration of the different policies for the occupancy of an atom.
         enum Occ_pol
         {
@@ -31,10 +42,10 @@ namespace SBL
         // TODO: verbose should be a general flag to the class with different level ? SBL::verbosity ? -> m_verbose 0 -> 3 exists dans Module_based_workflow
 
         template<typename Molecular_system = Molecular_system<Default_system_items, EPIC_kernel_with_atom::Point_3>>
-        class T_MMCIF_file_loader  : public IO::Loader_base{
+        class Molecular_system_loader  : public IO::Loader_base{
 
         public:
-            T_MMCIF_file_loader(void);
+            Molecular_system_loader(void);
 
             void set_file_paths(const std::list<std::filesystem::path>&);
             void set_file_names(const std::vector<std::string>&);
@@ -45,7 +56,7 @@ namespace SBL
             void set_water_B_factor_limit(double);
             void set_occupancy_mode(unsigned);
 
-            bool load(unsigned verbose, std::ostream& out);
+            bool load(unsigned verbose, std::ostream& out) override;
             void clear(void);
 
             void build(void);
@@ -63,7 +74,7 @@ namespace SBL
                 return;
             }
 
-            boost::program_options::options_description add_options(void) const;
+            virtual boost::program_options::options_description add_options(void) const override;
 
             // TODO: Should this not be implemented at the Molecular_system level ?
             void check_validity(void);
@@ -81,7 +92,7 @@ namespace SBL
             inline const typename Molecular_system::Model& get_geometric_model(unsigned i, unsigned n) const;
 
 
-        private:
+        protected:
             // TODO: why prefixing members : s , m_
             // TODO: remove the following
             //! File listing PDB file names.:
@@ -90,10 +101,7 @@ namespace SBL
             static std::vector<std::string>                    s_file_names;
             // TODO : Replace by
             // std::list<std::filesystem::path> file_paths;
-            //
-            //TODO: change storage to pointers (are they copied / moved around ?)
-            //std::vector<Molecular_system> molecular_systems;
-            // TODO: weird construct, is it to match boost somewhat requirements ?
+
             std::vector<Molecular_system*>                         molecular_systems;
 
             // TODO: should this be here ?
@@ -125,7 +133,6 @@ namespace SBL
             //
             // TODO: why static ? boost_program option to decouple
             //
-            //TODO: a reason for the "no"_load_water ??? ok pour inverser
             //! Tag checking that water molecules are loaded.
             static bool                                        s_load_water;
             //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
@@ -151,4 +158,4 @@ namespace SBL
     }
 }
 
-#include "MMCIF_file_loader.hpp"
+#include "Molecular_system_loader.hpp"

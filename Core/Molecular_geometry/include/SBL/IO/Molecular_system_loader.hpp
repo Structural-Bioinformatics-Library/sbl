@@ -4,40 +4,40 @@
 #include <cif++/pdb/io.hpp>
 
 namespace SBL {
-    namespace Models {
+    namespace IO {
 
         template <class Molecular_system>
-        std::vector<std::string> T_MMCIF_file_loader<Molecular_system>::s_file_names;
+        std::vector<std::string> Molecular_system_file_loader<Molecular_system>::s_file_names;
 
         template <class Molecular_system>
-        std::string T_MMCIF_file_loader<Molecular_system>::s_file_name_list = "";
+        std::string Molecular_system_file_loader<Molecular_system>::s_file_name_list = "";
 
         template <class Molecular_system>
-        bool T_MMCIF_file_loader<Molecular_system>::s_load_water = false;
+        bool Molecular_system_file_loader<Molecular_system>::s_load_water = false;
 
         template <class Molecular_system>
-        bool T_MMCIF_file_loader<Molecular_system>::s_load_hetatms = false;
+        bool Molecular_system_file_loader<Molecular_system>::s_load_hetatms = false;
 
         template <class Molecular_system>
-        bool T_MMCIF_file_loader<Molecular_system>::s_load_hydrogens = false;
+        bool Molecular_system_file_loader<Molecular_system>::s_load_hydrogens = false;
 
         template <class Molecular_system>
-        char T_MMCIF_file_loader<Molecular_system>::s_alternate_selected = ' ';
+        char Molecular_system_file_loader<Molecular_system>::s_alternate_selected = ' ';
 
         template <class Molecular_system>
-        unsigned T_MMCIF_file_loader<Molecular_system>::s_occupancy_mode = 2;
+        unsigned Molecular_system_file_loader<Molecular_system>::s_occupancy_mode = 2;
 
         template <class Molecular_system>
-        double T_MMCIF_file_loader<Molecular_system>::s_water_B_factor_limit = 80;
+        double Molecular_system_file_loader<Molecular_system>::s_water_B_factor_limit = 80;
 
         template <class Molecular_system>
-        unsigned T_MMCIF_file_loader<Molecular_system>::s_model_number = 1;
+        unsigned Molecular_system_file_loader<Molecular_system>::s_model_number = 1;
 
         template <class Molecular_system>
-        unsigned T_MMCIF_file_loader<Molecular_system>::s_pdb_checker = 0;
+        unsigned Molecular_system_file_loader<Molecular_system>::s_pdb_checker = 0;
 
         template <class Molecular_system>
-        std::vector<std::string> T_MMCIF_file_loader<Molecular_system>::s_loaded_chains;
+        std::vector<std::string> Molecular_system_file_loader<Molecular_system>::s_loaded_chains;
 
 
         //TODO: Dandling helper function (exported because in hpp), while we would better want that in a d->.
@@ -80,67 +80,67 @@ namespace SBL {
         }
 
         template<typename Molecular_system>
-        T_MMCIF_file_loader<Molecular_system>::T_MMCIF_file_loader() {};
+        Molecular_system_file_loader<Molecular_system>::Molecular_system_file_loader() {};
 
         // template <typename Molecular_system>
         // void
-        // T_MMCIF_file_loader<Molecular_system>::set_file_paths(const std::list<std::filesystem::path>& file_paths)
+        // Molecular_system_file_loader<Molecular_system>::set_file_paths(const std::list<std::filesystem::path>& file_paths)
         // {
         //     this->file_paths = file_paths;
         // }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_file_names(const std::vector<std::string>& file_names)
+        Molecular_system_file_loader<Molecular_system>::set_file_names(const std::vector<std::string>& file_names)
         {
             this->s_file_names = file_names;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_loaded_chains(const std::vector<std::string>& chains)
+        Molecular_system_file_loader<Molecular_system>::set_loaded_chains(const std::vector<std::string>& chains)
         {
             this->s_loaded_chains = chains;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_load_water(bool b)
+        Molecular_system_file_loader<Molecular_system>::set_load_water(bool b)
         {
             this->s_load_water = b;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_load_hetatms(bool b)
+        Molecular_system_file_loader<Molecular_system>::set_load_hetatms(bool b)
         {
             this->s_load_hetatms = b;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_load_hydrogens(bool b)
+        Molecular_system_file_loader<Molecular_system>::set_load_hydrogens(bool b)
         {
             this->s_load_hydrogens = b;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_water_B_factor_limit(double f)
+        Molecular_system_file_loader<Molecular_system>::set_water_B_factor_limit(double f)
         {
             this->s_water_B_factor_limit = f;
         }
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::set_occupancy_mode(unsigned o)
+        Molecular_system_file_loader<Molecular_system>::set_occupancy_mode(unsigned o)
         {
             this->s_occupancy_mode = o;
         }
 
         template <class Molecular_system>
         bool
-        T_MMCIF_file_loader<Molecular_system>::load(unsigned verbose, std::ostream& out)
+        Molecular_system_file_loader<Molecular_system>::load(unsigned verbose, std::ostream& out)
         {
             std::string message;
             if(!this->check_options(message))
@@ -167,7 +167,7 @@ namespace SBL {
 
         template <class Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::clear(void)
+        Molecular_system_file_loader<Molecular_system>::clear(void)
         {
             for(unsigned i = 0; i < this->molecular_systems.size(); i++) {
                 delete this->molecular_systems[i];
@@ -177,7 +177,7 @@ namespace SBL {
 
         template <class Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::build(void)
+        Molecular_system_file_loader<Molecular_system>::build(void)
         {
             this->clear();
 
@@ -283,7 +283,6 @@ namespace SBL {
                                 std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
                                 this->m_alt_discarded[s_i] += nb;
                             }
-
                         }
                     }
                 }
@@ -361,9 +360,23 @@ namespace SBL {
                     // cif "polymers" are similar to sbl "chains"
                     // cif "monomers" are similar to sbl "residues"
                     //  /////////////////////
+                    std::cerr << "number of polymers " << s.polymers().size() << std::endl;
                     for (auto& p : s.polymers()) {
                         // get_auth_asym_id() Is the PDB chain ID according to cif documentation
                         // get_auth_asym_id() is a string while SBL expects a char
+
+                        //TODO: how to handle PROPERLY empty chains (no residue = no atom?)
+                        bool no_residue = true;
+                        for (auto& m : p) {
+                            if (!m.atoms().empty()) {
+                                no_residue = false;
+                                break;
+                            }
+                        }
+                        if (no_residue) {
+                            continue;
+                        }
+
                         typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
                         for (auto& m : p) {
                             //  /////////////////////
@@ -403,7 +416,7 @@ namespace SBL {
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::check_validity(void)
+        Molecular_system_file_loader<Molecular_system>::check_validity(void)
         {
             for (auto s : this->molecular_systems) {
                 for (auto m = s->models_begin(); m != s->models_end(); ++m) {
@@ -444,20 +457,20 @@ namespace SBL {
         }
 
         template <typename Molecular_system>
-        inline const std::vector<Molecular_system*> T_MMCIF_file_loader<Molecular_system>::get_molecular_systems(void) const
+        inline const std::vector<Molecular_system*> Molecular_system_file_loader<Molecular_system>::get_molecular_systems(void) const
         {
             return this->molecular_systems;
         }
 
         template <typename Molecular_system>
-        inline unsigned T_MMCIF_file_loader<Molecular_system>::get_number_of_loaded_geometric_models(void) const
+        inline unsigned Molecular_system_file_loader<Molecular_system>::get_number_of_loaded_geometric_models(void) const
         {
             return this->molecular_systems.size();
         }
 
         //! Number of the model used in the PDB files.
         template<typename Molecular_system>
-        inline unsigned T_MMCIF_file_loader<Molecular_system>::get_model_number(void) const
+        inline unsigned Molecular_system_file_loader<Molecular_system>::get_model_number(void) const
         {
             return this->s_model_number;
         }
@@ -465,7 +478,7 @@ namespace SBL {
         //! \pre Only one PDB file name was given.
         template<typename Molecular_system>
         inline const typename Molecular_system::Model&
-        T_MMCIF_file_loader<Molecular_system>::get_geometric_model(void) const
+        Molecular_system_file_loader<Molecular_system>::get_geometric_model(void) const
         {
             return this->get_geometric_model(0, this->get_model_number());
         }
@@ -476,7 +489,7 @@ namespace SBL {
         //! \pre there are at least n models in the i-th loaded PDB file.
         template<typename Molecular_system>
         inline const typename Molecular_system::Model&
-        T_MMCIF_file_loader<Molecular_system>::get_geometric_model(unsigned i, unsigned n) const
+        Molecular_system_file_loader<Molecular_system>::get_geometric_model(unsigned i, unsigned n) const
         {
             assert(i < this->get_number_of_loaded_geometric_models());
             assert(n <= this->molecular_systems[i]->number_of_models());
@@ -485,7 +498,7 @@ namespace SBL {
 
         template <class Molecular_system>
         boost::program_options::options_description
-        T_MMCIF_file_loader<Molecular_system>::add_options(void) const
+        Molecular_system_file_loader<Molecular_system>::add_options(void) const
         {
             boost::program_options::options_description options("PDB loader");
             options.add_options()
@@ -538,7 +551,7 @@ namespace SBL {
 
         template <typename Molecular_system>
         void
-        T_MMCIF_file_loader<Molecular_system>::statistics(std::ostream& out)
+        Molecular_system_file_loader<Molecular_system>::statistics(std::ostream& out)
         {
             out << "Number of loaded PDB files: " << this->get_number_of_loaded_geometric_models() << std::endl;
             out << "Details for each file:" << std::endl;
