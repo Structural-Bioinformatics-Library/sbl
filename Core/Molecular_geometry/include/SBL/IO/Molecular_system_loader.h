@@ -13,19 +13,18 @@
 */
 
 //TODO : understand the real (no) need for this...
-#include "CGAL/EPIC_kernel_with_atom.h"
+#include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
 #include <SBL/IO/Loader_base.hpp>
 
-#include "Molecular_system.h"
-#include "Default_system_items.hpp"
+#include <SBL/CSB/Molecular_system.h>
+#include <SBL/CSB/Default_system_items.hpp>
 
-namespace SBL
-{
-    namespace IO
-    {
-        //TODO: should it be Models or IO namespace ?
+namespace SBL {
+    namespace IO {
+        //TODO: should occupancy policy be CSB or IO namespace ?
         //! Enumeration of the different policies for the occupancy of an atom.
+        //
         enum Occ_pol
         {
             OP_ALL = 1, //  all kind of occupancy is accepted
@@ -40,7 +39,6 @@ namespace SBL
         // TODO: remove template from class and provide it only for build(_systems) and get(_system)
         // TODO : All Molecular_system must inherit from the same type not necessrily
         // TODO: verbose should be a general flag to the class with different level ? SBL::verbosity ? -> m_verbose 0 -> 3 exists dans Module_based_workflow
-
         template<typename Molecular_system = Molecular_system<Default_system_items, EPIC_kernel_with_atom::Point_3>>
         class Molecular_system_loader  : public IO::Loader_base{
 

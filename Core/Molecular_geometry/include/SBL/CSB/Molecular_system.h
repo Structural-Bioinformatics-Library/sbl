@@ -35,7 +35,7 @@ namespace SBL {
         typedef typename Items::template Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
         typedef typename Items::template   SS_bond_wrapper<Molecular_system,Point>::Type  SS_bond;
 
-        typedef std::map<int,Model> Model_container;
+        typedef std::map<int, Model> Model_container;
 
         //iterators
         //---------
@@ -74,7 +74,6 @@ namespace SBL {
         void set_altloc(char c) {alternate_location_=c;}
 
         //member variables
-        //DECLARE_AND_ACCESS(model_container,Model_container)
         DECLARE_AND_ACCESS(name,std::string)
         DECLARE_AND_ACCESS(index,int)
         DECLARE_AND_ACCESS(alternate_location,char)
@@ -137,7 +136,8 @@ namespace SBL {
             return;
         }
 
-        //Model_container& model_container(){return model_container_;}
+        const Model_container& models() {return model_container_;}
+
     private:
         Model_container model_container_;
         std::list<Secondary_structure_element> helix_container_;

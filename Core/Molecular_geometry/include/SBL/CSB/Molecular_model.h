@@ -15,24 +15,16 @@ namespace SBL {
     public:
         typedef System_                          System;
         typedef typename System::Chain           Chain;
-        typedef std::map<char,Chain>             Chain_container;
+        typedef std::map<char, Chain>            Chain_container;
     private:
         typedef Molecular_model<System_>         Self;
         const System& system_;
         Chain_container chain_container_;
+
     public:
         const System& system() const {return system_;}
 
         Molecular_model(int nbm,const System& sys):system_(sys),model_number_(nbm){}
-
-        template <class Line_format>
-        Chain& get_or_create_chain(const Line_format& line_format,const std::string& line){
-            char ch=line_format.get_chain_identifier(line);
-            typename Chain_container::iterator itch=chain_container_.find(ch);
-            if (itch==chain_container_.end())
-                itch=chain_container_.insert(std::make_pair(ch,Chain(line_format,line,*this))).first;
-            return itch->second;
-        }
 
         Chain& get_or_create_chain(char id){
             typename Chain_container::iterator itch=chain_container_.find(id);
@@ -66,6 +58,8 @@ namespace SBL {
         const typename System::Atom& get_atom(char ch_id,int ressn,char insc,unsigned atom_sn) const {
             return get_chain(ch_id).get_residue(ressn,insc).get_atom(atom_sn);
         }
+
+       const Chain_container& chains(void) { return chain_container_; }
 
         size_t number_of_chains() const {
             return chain_container_.size();

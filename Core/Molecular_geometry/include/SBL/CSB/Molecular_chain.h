@@ -12,14 +12,14 @@ namespace SBL {
     class Molecular_chain{
     public:
         typedef typename System::Residue                  Residue;
-        typedef typename Residue::Atom                    Atom;
+        typedef typename System::Atom                    Atom;
         /* struct hash_pair */
         /* { */
         /*   std::size_t operator()(const std::pair<int, char>&p)const */
         /*   { return p.first ^ std::hash<char>()(p.second);} */
         /* }; */
         /* typedef std::unordered_map<std::pair<int,char>,Residue, hash_pair>     Residue_container;      */
-        typedef std::map<std::pair<int,char>,Residue>     Residue_container;
+        typedef std::map<std::pair<int,char>, Residue>     Residue_container;
         typedef typename System::Model                    Model;
     private:
         typedef Molecular_chain<System>                   Self;
@@ -57,6 +57,7 @@ namespace SBL {
             return residue_container_.size();
         }
 
+        const Residue_container& residues (void) { return residue_container_; }
         size_t number_of_atoms() const {
             size_t total=0;
             for (typename Residue_container::const_iterator it=residue_container_.begin();it!=residue_container_.end();++it)

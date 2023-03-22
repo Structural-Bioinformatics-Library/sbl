@@ -12,8 +12,8 @@ add_definitions(-DBOOST_ALL_DYN_LINK)
 find_package(Threads)
 find_package(Boost COMPONENTS regex program_options filesystem serialization system date_time iostreams random thread REQUIRED)
 
-add_executable(test_MMCIF_file_loader test_MMCIF_file_loader.cpp)
-target_link_libraries(test_MMCIF_file_loader cifpp::cifpp ${Boost_LIBRARIES})
+add_executable(test_Molecular_system_loader test_Molecular_system_loader.cpp)
+target_link_libraries(test_Molecular_system_loader cifpp::cifpp ${Boost_LIBRARIES})
 
 configure_file("./data/1vfb.cif" "./data/1vfb.cif" COPYONLY)
 configure_file("./data/1vfb.cif.gz" "./data/1vfb.cif.gz" COPYONLY)
