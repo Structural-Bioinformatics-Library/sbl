@@ -5,23 +5,21 @@
 
 namespace SBL {
     namespace IO {
-        template <typename Molecular_system> std::vector<std::string> T_Molecular_system_loader<Molecular_system>::s_loaded_file_paths = {};
-        template <typename Molecular_system> std::vector<std::string> T_Molecular_system_loader<Molecular_system>::s_loaded_chains = {};
-        template <typename Molecular_system> std::vector<std::size_t> T_Molecular_system_loader<Molecular_system>::s_loaded_models = {1};
-
-        template <typename Molecular_system> bool T_Molecular_system_loader<Molecular_system>::s_loaded_water = false;
-        template <typename Molecular_system> bool T_Molecular_system_loader<Molecular_system>::s_loaded_hetatms = false;
-
-        template <typename Molecular_system> bool T_Molecular_system_loader<Molecular_system>::s_loaded_hydrogens = false;
-        template <typename Molecular_system> char T_Molecular_system_loader<Molecular_system>::s_loaded_alternate_selected = ' ';
-        template <typename Molecular_system> unsigned T_Molecular_system_loader<Molecular_system>::s_loaded_occupancy_mode = 2;
-        template <typename Molecular_system> double T_Molecular_system_loader<Molecular_system>::s_loaded_b_factor_limit = 80;
-        template <typename Molecular_system> unsigned T_Molecular_system_loader<Molecular_system>::s_pdb_checker = 0;
+        template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_file_paths = {};
+        template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
+        template <typename Molecular_system_> std::vector<std::size_t> T_Molecular_system_loader<Molecular_system_>::s_loaded_models = {1};
+        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_water = false;
+        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hetatms = false;
+        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hydrogens = false;
+        template <typename Molecular_system_> char T_Molecular_system_loader<Molecular_system_>::s_loaded_alternate_selected = ' ';
+        template <typename Molecular_system_> unsigned T_Molecular_system_loader<Molecular_system_>::s_loaded_occupancy_mode = 2;
+        template <typename Molecular_system_> double T_Molecular_system_loader<Molecular_system_>::s_loaded_b_factor_limit = 80;
+        template <typename Molecular_system_> unsigned T_Molecular_system_loader<Molecular_system_>::s_pdb_checker = 0;
 
         //TODO: Dandling helper function (exported because in hpp), while we would better want that in a d->.
-        // TODO : Should this be a specialization of a given Molecular_system ?
-        template <typename Molecular_system>
-        void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system::Residue& sbl_residue, bool is_hetatm)
+        //TODO : Should this be a specialization of a given Molecular_system ?
+        template <typename Molecular_system_>
+        void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system_::Residue& sbl_residue, bool is_hetatm)
         {
             // db[atom_id].get<std::string, std::string, std::string, char, double, double, double, double, int>("group_PDB", "id", "label_atom_id", "label_alt_id", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv ", "pdbx_formal_charge");
             // Atom can be constructed with double type
@@ -42,7 +40,7 @@ namespace SBL {
             std::string symbol = cif_atom.get_property("type_symbol");
 
             // TODO : attempt to introduce a concept on members x, y, z (and awsociated constructor)
-            typename Molecular_system::Atom atom(x, y, z, &sbl_residue);
+            typename Molecular_system_::Atom atom(x, y, z, &sbl_residue);
             atom.is_hetatm() = is_hetatm;
             atom.atom_serial_number() = std::stoi(id);
             atom.atom_name() = a_id;
@@ -57,29 +55,83 @@ namespace SBL {
             return;
         }
 
-        template<typename Molecular_system>
-        T_Molecular_system_loader<Molecular_system>::T_Molecular_system_loader() {};
+        template<typename Molecular_system_>
+        T_Molecular_system_loader<Molecular_system_>::T_Molecular_system_loader()
+        {};
 
-        template<typename Molecular_system>
-        T_Molecular_system_loader<Molecular_system>::~T_Molecular_system_loader() {
+        template<typename Molecular_system_>
+        T_Molecular_system_loader<Molecular_system_>::~T_Molecular_system_loader() {
             for(unsigned i = 0; i < m_molecular_systems.size(); i++) {
                 delete m_molecular_systems[i];
             }
             m_molecular_systems.clear();
         };
 
-        template <class Molecular_system>
+        template <class Molecular_system_>
+        boost::program_options::options_description
+        T_Molecular_system_loader<Molecular_system_>::add_options(void) const {
+            boost::program_options::options_description options("PDB loader");
+            options.add_options()
+                    ("filename,f",
+                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_file_paths),
+                            "PDB file path.")
+                    ("water",                            boost::program_options::bool_switch(&this->s_loaded_water)->implicit_value(true)->default_value(true),
+                            "Load water molecules (default is true).")
+                    ("hetatoms",                            boost::program_options::bool_switch(&this->s_loaded_hetatms)->implicit_value(true)->default_value(false),
+                            "Load hetero-atoms (default is false).")
+                    ("hydrogens",                            boost::program_options::bool_switch(&this->s_loaded_hydrogens)->implicit_value(true)->default_value(false),
+                            "Load hydrogens (default is false).")
+                    ("alternate,a",                            boost::program_options::value<char>(&this->s_loaded_alternate_selected)->default_value(' '),
+                            "Alternate coordinates: alternative to be used (default is : first found is used).")
+                    ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->s_loaded_occupancy_mode)->default_value(2),
+                            "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+                    ("B-factor-limit,B",                            boost::program_options::value<double>(&this->s_loaded_b_factor_limit)->default_value(80, "80"),
+                            "Threshold for temperature factors (default max value is 80).")
+                    ("load-chains",
+                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_chains),
+                            "Subset of chains to be loaded.")
+                    ("load-models",
+                            boost::program_options::value<std::vector<std::size_t> >(&this->s_loaded_models),
+                            "Subset of models to be loaded.")
+                    ("pdb-checker",                            boost::program_options::value<unsigned>(&this->s_pdb_checker)->default_value(0),
+                            "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
+
+            return options;
+        }
+
+        template <class Molecular_system_>
         bool
-        T_Molecular_system_loader<Molecular_system>::load(unsigned verbose, std::ostream& out)
-        {
+        T_Molecular_system_loader<Molecular_system_>::
+        check_options(std::string& message) const {
+            //TODO : finish, but also improve...
+            std::ostringstream oss;
+            oss << "Error: ";
+            if(s_loaded_file_paths.empty()) {
+                oss << " You have to provide a input file name.";
+                message = oss.str();
+                return false;
+            }
+
+            if(s_loaded_occupancy_mode > 5) {
+                oss << " You have to specify a valid occupancy mode.";
+                message = oss.str();
+                return false;
+            }
+
+            return true;
+        }
+
+        template <class Molecular_system_>
+        bool
+        T_Molecular_system_loader<Molecular_system_>::
+        load(unsigned verbose, std::ostream& out) {
             std::string message;
-            if(!this->check_options(message))
-            {
+            if(!this->check_options(message)) {
                 std::cerr << message << std::endl;
                 return false;
             }
 
-            this->build();
+            this->load_molecular_systems();
 
             if(this->s_pdb_checker > 0) {
                 if(verbose) {
@@ -95,10 +147,9 @@ namespace SBL {
             return true;
         }
 
-        template <class Molecular_system>
+        template <class Molecular_system_>
         void
-        T_Molecular_system_loader<Molecular_system>::build(void)
-        {
+        T_Molecular_system_loader<Molecular_system_>::load_molecular_systems(void) {
             // TODO: SBL assumes ids are integers while the mmcif specs suggest chars are allowed : to verify
             std::size_t nb_fp = s_loaded_file_paths.size();
             this->m_file_exist = std::vector<bool>(nb_fp, false);
@@ -321,7 +372,7 @@ namespace SBL {
                         typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
                         typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code()[0]);
                         for (auto& a : p.atoms()) {
-                            add_cif_atom_to_sbl_residue<Molecular_system>(a, residue, true);
+                            add_cif_atom_to_sbl_residue<Molecular_system_>(a, residue, true);
                         }
                     }
                 }
@@ -331,9 +382,29 @@ namespace SBL {
             return;
         }
 
-        template <typename Molecular_system>
+        template <typename Molecular_system_>
+        std::string
+        T_Molecular_system_loader<Molecular_system_>::get_name(void) const {
+            return "SBL::IO::T_Molecular_system_loader";
+        }
+
+        template <typename Molecular_system_>
+        std::string
+        T_Molecular_system_loader<Molecular_system_>::get_output_prefix(void) const {
+            std::ostringstream prefix_oss;
+
+            if(s_loaded_occupancy_mode != 2) {
+                prefix_oss << "_p_" << s_loaded_occupancy_mode << "_";
+            }
+
+            //TODO: to finalize
+
+            return prefix_oss.str();
+        }
+
+        template <typename Molecular_system_>
         void
-        T_Molecular_system_loader<Molecular_system>::check_validity(void) const
+        T_Molecular_system_loader<Molecular_system_>::check_validity(void) const
         {
             for (auto s : m_molecular_systems) {
                 for (auto m = s->models_begin(); m != s->models_end(); ++m) {
@@ -373,48 +444,15 @@ namespace SBL {
             }
         }
 
-        template <typename Molecular_system>
-        inline const std::vector<Molecular_system*>& T_Molecular_system_loader<Molecular_system>::get_molecular_systems(void) const
+        template <typename Molecular_system_>
+        inline const std::vector<Molecular_system_*>& T_Molecular_system_loader<Molecular_system_>::get_molecular_systems(void) const
         {
             return m_molecular_systems;
         }
 
-        template <class Molecular_system>
-        boost::program_options::options_description
-        T_Molecular_system_loader<Molecular_system>::add_options(void) const
-        {
-            boost::program_options::options_description options("PDB loader");
-            options.add_options()
-                    ("filename,f",
-                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_file_paths),
-                            "PDB file path.")
-                    ("water",                            boost::program_options::bool_switch(&this->s_loaded_water)->implicit_value(true)->default_value(true),
-                            "Load water molecules (default is true).")
-                    ("hetatoms",                            boost::program_options::bool_switch(&this->s_loaded_hetatms)->implicit_value(true)->default_value(false),
-                            "Load hetero-atoms (default is false).")
-                    ("hydrogens",                            boost::program_options::bool_switch(&this->s_loaded_hydrogens)->implicit_value(true)->default_value(false),
-                            "Load hydrogens (default is false).")
-                    ("alternate,a",                            boost::program_options::value<char>(&this->s_loaded_alternate_selected)->default_value(' '),
-                            "Alternate coordinates: alternative to be used (default is : first found is used).")
-                    ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->s_loaded_occupancy_mode)->default_value(2),
-                            "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
-                    ("B-factor-limit,B",                            boost::program_options::value<double>(&this->s_loaded_b_factor_limit)->default_value(80, "80"),
-                            "Threshold for temperature factors (default max value is 80).")
-                    ("load-chains",
-                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_chains),
-                            "Subset of chains to be loaded.")
-                    ("load-models",
-                            boost::program_options::value<std::vector<std::size_t> >(&this->s_loaded_models)->default_value({1}),
-                            "Subset of models to be loaded.")
-                    ("pdb-checker",                            boost::program_options::value<unsigned>(&this->s_pdb_checker)->default_value(0),
-                            "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
-
-            return options;
-        }
-
-        template <typename Molecular_system>
+        template <typename Molecular_system_>
         void
-        T_Molecular_system_loader<Molecular_system>::statistics(std::ostream& out) const
+        T_Molecular_system_loader<Molecular_system_>::statistics(std::ostream& out) const
         {
             out << "Number of loaded PDB files: " << m_molecular_systems.size() << std::endl;
             out << "Details for each file:" << std::endl;

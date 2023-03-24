@@ -136,7 +136,7 @@ namespace SBL {
             return;
         }
 
-        const Model_container& models() {return model_container_;}
+        const Model_container& models() const {return model_container_;}
 
     private:
         Model_container model_container_;
