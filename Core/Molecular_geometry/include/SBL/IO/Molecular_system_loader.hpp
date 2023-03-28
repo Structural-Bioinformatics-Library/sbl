@@ -124,7 +124,7 @@ namespace SBL {
         template <class Molecular_system_>
         bool
         T_Molecular_system_loader<Molecular_system_>::
-        load(unsigned verbose, std::ostream& out) {
+        load (unsigned verbose, std::ostream& out) {
             std::string message;
             if(!this->check_options(message)) {
                 std::cerr << message << std::endl;
