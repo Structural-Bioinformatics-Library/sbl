@@ -1,17 +1,13 @@
 #pragma once
 
-/** \file Conformations_file_loader.hpp
+/** \file Conformations_file_loader.h
     \brief Application allowing to load conformations from a list of PDB files using ESBTL, or from a plain txt file listing the conformations as Point_d.
     \author Frederic Cazals and Tom Dreyfus
     \details
     <b>Namespace</b>: None\n
-
     <b>Dependency level</b>: 0\n
-
     <b>Dependency list</b>: None\n
-
     <b>External Dependency list</b> :
-
 */
 
 #ifdef SBL_WITH_GROMACS
@@ -38,10 +34,13 @@
 #include <CGAL/Cartesian_d.h>
 
 #include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/Models/Conformation_traits_point_d.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
 #include <SBL/IO/Conformation_builder_cartesian_default.h>
 #include <SBL/IO/Molecular_system_loader.h>
+
+#include <SBL/CSB/macros.h>
 
 namespace SBL {
     namespace IO {
@@ -55,46 +54,69 @@ namespace SBL {
            }
         */
 
-        template <class Conformation_builder_ = T_Conformation_builder_cartesian_default<CGAL::Cartesian_d<EPIC_kernel_with_atom::FT>::Point_d>>
-        class T_Conformations_file_loader : public Loader_base
+        typedef Models::T_Conformation_builder_cartesian_default<CGAL::Cartesian_d<EPIC_kernel_with_atom::FT>::Point_d> Default_conformation_builder;
+
+        template <class Conformation_builder_ = Default_conformation_builder>
+        class T_Conformation_loader : public Loader_base
         {
         public:
             typedef Conformation_builder_ Conformation_builder;
 
+        public:
+            typedef Molecular_system<Default_system_items, typename CGAL::Simple_cartesian<typename Conformation_builder::Conformation::R::FT>::Point_3> Molecular_system;
+            typedef T_Molecular_system_loader<Molecular_system> Molecular_system_loader;
+
         private:
-            typedef T_Conformations_file_loader<Conformation_builder> Self;
+            typedef T_Conformation_loader<Conformation_builder> Self;
             typedef Loader_base Base;
             typedef typename Conformation_builder::Conformation Conformation;
 
         public:
-            inline T_Conformations_file_loader(void);
+            inline T_Conformation_loader(void);
 
+        public:
             virtual boost::program_options::options_description add_options(void) const override;
-            inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
-            inline std::string get_output_prefix(void) const;
-            inline std::string get_name(void) const;
+            virtual bool check_options(std::string& message) const override;
+            inline bool load(unsigned verbose, std::ostream& out) override;
+            std::string get_output_prefix(void) const override;
+            std::string get_name(void) const override;
 
-            inline void save_conformations(void);
-
-        private:
-            inline bool check_options(std::string& message) const;
-            inline bool load_ensemble_from_pdb(const std::string& file_name);
-            inline bool load_ensemble_from_points(const std::string& file_name);
-#ifdef SBL_WITH_GROMACS
-            inline bool load_ensemble_from_xtc(const std::string& file_name);
-#endif
-
+            const std::vector<std::vector<Conformation>>& get_conformations(void) const;
+            Molecular_system_loader& get_molecular_system_loader(void);
             inline void statistics(std::ostream& out);
 
-        private:
-            static std::vector<std::string> s_point_file_names;
-#ifdef SBL_WITH_GROMACS
-            static std::vector<std::string> s_xtc_file_names;
-#endif
-            static bool                     s_pdb_to_points;
+            //TODO: why here ? Should be externalized
+            inline void save_conformations(void);
 
-            std::vector<Conformation> m_conformations;
-        }; // class T_Conformations_file_loader
+        public:
+            SET_AND_GET_STATIC(point_file_names, std::vector<std::string>);
+#ifdef SBL_WITH_GROMACS
+            SET_AND_GET_STATIC(xtc_file_names, std::vector<std::string>);
+#endif
+            SET_AND_GET_STATIC(pdb_to_points, bool);
+
+        private:
+            std::string get_output_prefix_from_pdb(const std::string& file_name) const;
+            std::string get_output_prefix_from_points(const std::string& file_name) const;
+
+            void load_conformations_from_molecular_systems(void);
+            void load_conformations_from_point_files(void);
+#ifdef SBL_WITH_GROMACS
+            void load_conformations_from_xtc_files(void);
+#endif
+
+        protected:
+            DECLARE_STATIC(point_file_names, std::vector<std::string>);
+#ifdef SBL_WITH_GROMACS
+            DECLARE_STATIC(xtc_file_names, std::vector<std::string>);
+#endif
+            DECLARE_STATIC(pdb_to_points, bool);
+
+            Molecular_system_loader m_molecular_system_loader;
+            //TODO: there was a vector of builders before...
+            Conformation_builder m_builder;
+            std::vector<std::vector<Conformation>> m_conformations;
+        }; // class T_Conformation_loader
     } // namespace IO
 } // namespace SBL
 
