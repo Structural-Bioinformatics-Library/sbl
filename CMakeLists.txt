@@ -1,7 +1,8 @@
 project(sbl)
 
-
 cmake_minimum_required(VERSION 3.16)
+
+set(CMAKE_CXX_STANDARD 17)
 
 # NOTE: Temporarily getting rid of messed up build output
 # TODO: Fix evey warning
