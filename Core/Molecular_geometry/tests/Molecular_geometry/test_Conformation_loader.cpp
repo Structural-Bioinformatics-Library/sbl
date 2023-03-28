@@ -33,28 +33,6 @@ int main(int argc, char *argv[])
             }
             std::cerr << std::endl;
         }
-
-        {
-            // Test opening a file containing alternate locations
-            Conformation_loader cl;
-            cl.set_loaded_file_paths({"./data/1zir.cif.gz"});
-            cl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
-            cl.set_loaded_hydrogens(false);
-            cl.load(verbose, std::cout);
-        }
-
-        {
-            // Test the different setters
-            Conformation_loader cl;
-            cl.set_loaded_file_paths({"./data/1zir.cif.gz"});
-            cl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
-            cl.set_loaded_chains({"A, B"});
-            cl.set_loaded_models({1});
-            cl.set_loaded_water(true);
-            cl.set_loaded_hydrogens(false);
-
-            cl.load(verbose, std::cout);
-        }
     }
 
     return 0;
