@@ -1,11 +1,12 @@
-cmake_minimum_required(VERSION 3.12)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp)
 
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if(SBL_FOUND)
 
-  include(${SBL_USE_FILE})  
+  include(${SBL_USE_FILE})
+
+  create_sbl_program(test_Protein_representation_loader)
 
   create_sbl_program(test_protein_representation)
 

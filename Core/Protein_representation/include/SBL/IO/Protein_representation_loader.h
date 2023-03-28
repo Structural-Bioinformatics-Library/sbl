@@ -21,7 +21,8 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
 
 #include <SBL/IO/Molecular_covalent_structure_loader.h>
 
@@ -34,25 +35,19 @@ namespace SBL {
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
     */
-  typedef ParticleTraits                                                                                     Particle_traits;
+    typedef SBL::CSB::T_Protein_representation<
+        SBL::CSB::T_Polypeptide_chain_representation<
+            SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
+            SBL::CSB::T_Molecular_covalent_structure <
+                SBL::CSB::T_Particle_info_for_proteins<
+                    SBL::Models::T_Atom_with_hierarchical_info_traits<
+                        CGAL::Exact_predicates_inexact_constructions_kernel,
+                        Default_system_items>>>,
+            std::vector<double>>>
+    Default_protein_representation;
 
-  typedef typename Particle_traits::Molecular_system                                                         Molecular_system;
-SBL::CSB::T_Particle_info_for_proteins<SBL::Models::T_Atom_with_hierarchical_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,SBL::Default_system_items>>
-  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                            Particle_info;
-
-  typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                                    Particle_info_traits;
-
-  typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                            Covalent_structure;
-
-  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                  Covalent_structure_builder;
-
-  typedef std::vector<double>                                                                                Conformation;
-
-  typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-
-  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
-    
-    template <class Protein_representation_, class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
+    //TODO: not exactly sure that the molecular_covalent_structure_builder should be provided
+    template <class Protein_representation_ = Default_protein_representation, class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
     class T_Protein_representation_loader :
       public T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>
     {
@@ -91,7 +86,6 @@ SBL::CSB::T_Particle_info_for_proteins<SBL::Models::T_Atom_with_hierarchical_inf
       inline std::string get_name(void) const;
       
     private:
-      bool load_covalent_structures(unsigned verbose, std::ostream& out);
       bool load_conformations(unsigned verbose, std::ostream& out);
       bool load_protein_representations(unsigned verbose, std::ostream& out);
 

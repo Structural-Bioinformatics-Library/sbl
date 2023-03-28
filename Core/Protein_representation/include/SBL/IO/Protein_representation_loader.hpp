@@ -31,6 +31,15 @@ namespace SBL {
     template <class Protein_representation_, class Molecular_covalent_structure_builder_>
     std::string
     T_Protein_representation_loader <Protein_representation_, Molecular_covalent_structure_builder_>::
+    get_output_prefix(void) const {
+      std::ostringstream prefix_oss;
+      //TODO: to implement
+      return prefix_oss.str();
+    }
+
+    template <class Protein_representation_, class Molecular_covalent_structure_builder_>
+    std::string
+    T_Protein_representation_loader <Protein_representation_, Molecular_covalent_structure_builder_>::
     get_name(void)const {
       return "SBL::IO::T_Protein_representation_loader";
     }
@@ -80,32 +89,36 @@ namespace SBL {
     template <class Protein_representation_, class Molecular_covalent_structure_builder_>
     bool
     T_Protein_representation_loader <Protein_representation_, Molecular_covalent_structure_builder_>::
-    load_covalent_structures(unsigned verbose, std::ostream& out) {
-      return Base::load(verbose, out);
+    load_conformations(unsigned verbose, std::ostream& out) {
+      std::cerr << Base::m_molecular_covalent_structures.size() << std::endl;
+      for(auto& v_mcs : Base::m_molecular_covalent_structures) {
+        m_conformations.push_back(std::vector<Conformation>());
+        std::cerr << v_mcs.size() << std::endl;
+        for(auto& mcs : v_mcs) {
+          std::vector<typename Conformation_traits::FT> coords;
+          for(auto it = mcs.particles_begin(); it != mcs.particles_end(); ++it) {
+            coords.push_back(mcs.get_graph()[*it].atom->x());
+            coords.push_back(mcs.get_graph()[*it].atom->y());
+            coords.push_back(mcs.get_graph()[*it].atom->z());
+            std::cerr << mcs.get_graph()[*it].chain_id << std::endl;
+          }
+          m_conformations.back().push_back(Conformation());
+          Conformation_traits::build(coords.size(), coords.begin(), coords.end(), m_conformations.back().back());
+        }
+      }
+      return true;
     }
 
     template <class Protein_representation_, class Molecular_covalent_structure_builder_>
     bool
     T_Protein_representation_loader <Protein_representation_, Molecular_covalent_structure_builder_>::
-    load_conformations(unsigned verbose, std::ostream& out) {
-      for(auto v : Base::m_molecular_covalent_structures) {
-        for(auto c : v) {
-          std::cerr << "c.is_fully_embedded()" << c.is_fully_embedded() << std::endl;
-        }
-      }
-      return false;
-      //     std::vector<typename Conformation_traits::FT> coords;
-      //     for(typename Molecular_covalent_structure::Particles_iterator it = this->m_structures.back()[i].particles_begin(); it != this->m_structures.back()[i].particles_end(); it++) {
-      //       current_chain_id = this->m_structures.back()[i].get_graph()[*it].chain_id;
-      //       coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->x());
-      //       coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->y());
-      //       coords.push_back(this->m_structures.back()[i].get_graph()[*it].atom->z());
-      //     }
+    check_options(std::string& message) const {
 
-      //     this->m_conformations_ensembles.push_back(std::vector<Conformation_type>());
-      //     this->m_conformations_ensembles.back().push_back(Conformation_type());
+      Base::check_options(message);
 
-      //     Conformation_traits::build(coords.size(), coords.begin(), coords.end(), this->m_conformations_ensembles.back().back());
+      std::ostringstream oss;
+      oss << "Error: ";
+      return true;
     }
 
     template <class Protein_representation_, class Molecular_covalent_structure_builder_>
@@ -121,21 +134,14 @@ namespace SBL {
     load(unsigned verbose, std::ostream& out) {
 
       std::string message;
-      if(!Base::check_options(message)) {
+      if(!this->check_options(message)) {
         std::cerr << message << std::endl;
         return false;
       }
 
-      //TODO: to remove
-      for (auto s : BBase::m_molecular_systems) {
-        for (auto m : s->models()) {
-          for (auto c : m.second.chains()) {
-            std::cerr << "nb res : " << c.second.residues().size() << std::endl;
-          }
-        }
-      }
+      BBase::load_molecular_systems();
+      Base::load_molecular_covalent_structures();
 
-      this->load_covalent_structures(verbose, out);
       this->load_conformations(verbose, out);
       this->load_protein_representations(verbose, out);
 
