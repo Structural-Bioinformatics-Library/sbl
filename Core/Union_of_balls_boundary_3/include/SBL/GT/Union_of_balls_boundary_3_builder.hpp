@@ -1303,8 +1303,6 @@ namespace SBL
     {
       assert(halfedge->next() == HDS_halfedge_handle());
 
-      AC_edge edge = halfedge->get_dual_simplex();
-
       HDS_vertex_handle hds_v = halfedge->vertex();
       //there are necessarily 3 not incident edges to hds_v
       assert(this->m_not_incident_halfedges_map.count(hds_v) == 3);
