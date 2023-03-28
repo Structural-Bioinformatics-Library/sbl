@@ -1,9 +1,5 @@
 #pragma once
 
-#include <iostream>
-
-#include <SBL/IO/Occupancy_policy.h>
-
 /** \file Molecular_system_loader.h
     \brief Loader for molecular systems from MMCIF / PDB files wrapping libcifpp library
     \details
@@ -17,6 +13,7 @@
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
 #include <SBL/IO/Loader_base.hpp>
+#include <SBL/IO/Occupancy_policy.h>
 
 #include <SBL/CSB/Molecular_system.h>
 #include <SBL/CSB/Default_system_items.hpp>
@@ -53,13 +50,6 @@ namespace SBL {
             void statistics(std::ostream& out) const;
             void check_validity(void) const;
 
-        protected:
-            // TODO: the build method really should return Molecular_systems with a move,
-            // there is no reason for the T_Molecular_system_loader to take responsability
-            // for the storage of the molecular systems
-            void load_molecular_systems(void);
-
-
         public:
             // TODO: boost_program option to decouple to avoid static members
             SET_AND_GET_STATIC(loaded_file_paths, std::vector<std::string>);
@@ -74,6 +64,12 @@ namespace SBL {
             SET_AND_GET_STATIC(loaded_b_factor_limit, double);
             SET_AND_GET_STATIC(loaded_occupancy_mode, unsigned);
             SET_AND_GET_STATIC(pdb_checker, unsigned);
+
+        protected:
+            // TODO: the build method really should return Molecular_systems with a move,
+            // there is no reason for the T_Molecular_system_loader to take responsability
+            // for the storage of the molecular systems
+            void load_molecular_systems(void);
 
         protected:
             DECLARE_STATIC(loaded_file_paths, std::vector<std::string>);
