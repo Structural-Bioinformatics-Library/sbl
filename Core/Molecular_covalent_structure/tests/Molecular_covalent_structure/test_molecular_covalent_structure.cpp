@@ -8,6 +8,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                  Particle_traits;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>              Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                      Particle_info_traits;
