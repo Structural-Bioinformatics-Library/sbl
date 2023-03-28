@@ -117,15 +117,18 @@ namespace SBL
 
        }
     */
-    template <class ParticleInfo = std::string>
+    template <class Particle_info_ = std::string>
     class T_Molecular_covalent_structure
     {
-      //Types
     public:
-      typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
-      typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;
-      typedef typename Particle_info_traits::Particle_info                                                 Particle_info;
-      
+      typedef Particle_info_ Particle_info;
+      //TODO: It might be interesting to template the covalent structure by the Particle_info_traits rather that the Particle_info
+      typedef T_Particle_info_traits<Particle_info> Particle_info_traits;
+
+    private:
+      typedef T_Molecular_covalent_structure<Particle_info> Self;
+
+    public:
       enum Bond_type{
 	  SIMPLE_BOND = 1,
 	  DOUBLE_BOND = 2,
