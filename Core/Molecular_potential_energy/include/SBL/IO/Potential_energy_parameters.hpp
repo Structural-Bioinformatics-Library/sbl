@@ -106,6 +106,8 @@
 #include <sstream>
 #endif
 
+#include <boost/filesystem.hpp>
+
 namespace SBL
 {
   namespace IO
