@@ -451,11 +451,11 @@ namespace SBL
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner, std::ostream& log, unsigned verbose)
       : m_sos_1(sos_1),
         m_sos_2(sos_2),
+        m_log(log),
+        m_verbose(verbose),
         m_aligner(aligner),
         m_matrix(),
-        m_matrix_function(this->m_matrix),
-        m_log(log),
-        m_verbose(verbose)
+        m_matrix_function(this->m_matrix)
     {
     }
     
