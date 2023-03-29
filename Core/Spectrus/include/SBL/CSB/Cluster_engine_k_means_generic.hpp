@@ -204,7 +204,9 @@ namespace SBL
 
       template <class InputIterator>
       inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const;
-      
+
+      template <class InputIterator>
+      inline FT get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map, const std::vector<std::size_t>& p2c2_map)const;
       //! @}
       //! \name Print
       //! @{
@@ -392,6 +394,20 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       for(InputIterator it = begin; it != end; it++, i++)
 	sum += Distance()(*it, centers[p2c_map[i]].get());
       return sum;
+    }
+
+    // sum of ratios between distances from two clostes centers
+    template <class KMTraits>
+    template <class InputIterator>
+    typename T_Cluster_engine_k_means<KMTraits>::FT
+    T_Cluster_engine_k_means<KMTraits>::
+    get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map, const std::vector<std::size_t>& p2c2_map)const
+    {
+      FT sum = 0;
+      std::size_t i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	      sum += Distance()(*it, centers[p2c_map[i]].get())/Distance()(*it, centers[p2c2_map[i]].get());
+      return sum/i;
     }
     
     // Empty clusters can happen due to poor initialization

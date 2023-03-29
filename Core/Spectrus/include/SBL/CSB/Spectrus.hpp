@@ -35,6 +35,9 @@
 #include <eigen3/Eigen/SVD> 
 #include <boost/program_options.hpp>
 
+#include <boost/random.hpp>
+#include <boost/random/normal_distribution.hpp>
+
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 #include <SBL/CSB/Elastic_network_model.hpp>
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
@@ -65,12 +68,14 @@ public:
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
 
 
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
   Matrix_laplacian m_laplacian;
+  Matrix_sample sample_coords;
   SC_graph_type m_g;
 
   // Algo paramsk
@@ -84,6 +89,9 @@ public:
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
   void compute_similarity_matrix(const Matrix_fluctuations& mf);
+
+  // Generate uniform sample on d-sphere
+  void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords);
 
   // 4. Spectral clustering for a given value of k: external
   void compute_graph();
@@ -122,6 +130,27 @@ public:
     
   }
 };
+
+void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords)
+{
+  boost::mt19937 rng; // I don't seed it on purpouse (it's not relevant)
+  boost::normal_distribution<> nd(0.0, 1.0);
+  boost::variate_generator<boost::mt19937&, boost::normal_distribution<> > var_nor(rng, nd);
+
+  double g[dim] = {0.};
+  sample_coords = Matrix_sample::Zero(dim, npoints);
+
+  for (unsigned i = 0; i < npoints; i++) {
+    for (unsigned j = 0; j < dim; j++) {
+      g[j] = var_nor();
+    }
+    double d = CGAL::squared_distance(g);
+    
+    for (unsigned j = 0; j < dim; j++) {
+      sample_coords(j, i) = g[j]/d**0.5;
+    }
+  }
+}
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations& mf) 
