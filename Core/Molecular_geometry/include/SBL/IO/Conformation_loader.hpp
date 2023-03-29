@@ -172,7 +172,7 @@ namespace SBL {
                         coordinates.push_back(x[i][1]);
                         coordinates.push_back(x[i][2]);
                     }
-                    m_conformations.back().push_back(this->m_builders.back()(coordinates.size(), coordinates.begin(), coordinates.end()));
+                    m_conformations.back().push_back(m_builder(coordinates.size(), coordinates.begin(), coordinates.end()));
                 } catch(std::exception e) {
                     std::cerr << "Problem while parsing file: " << f << std::endl;
                 }
