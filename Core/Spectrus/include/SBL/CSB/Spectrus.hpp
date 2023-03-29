@@ -91,7 +91,7 @@ public:
   void compute_similarity_matrix(const Matrix_fluctuations& mf);
 
   // Generate uniform sample on d-sphere
-  void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords);
+  void d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords);
 
   // 4. Spectral clustering for a given value of k: external
   void compute_graph();
@@ -126,12 +126,18 @@ public:
     compute_graph();
     Spectral_clust sc(m_g);
     sc.preprocess();
-    sc.k_means(2);
+    std::vector< double > scores;
+    for (unsigned k = 2; k < 21; k++){
+      double score = sc.k_means(k);
+      scores.push_back(score);
+      std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
+    }
     
   }
 };
 
-void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords)
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords)
 {
   boost::mt19937 rng; // I don't seed it on purpouse (it's not relevant)
   boost::normal_distribution<> nd(0.0, 1.0);
@@ -144,10 +150,10 @@ void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords)
     for (unsigned j = 0; j < dim; j++) {
       g[j] = var_nor();
     }
-    double d = CGAL::squared_distance(g);
+    double d = pow(CGAL::squared_distance(g), 0.5);
     
     for (unsigned j = 0; j < dim; j++) {
-      sample_coords(j, i) = g[j]/d**0.5;
+      sample_coords(j, i) = g[j]/d;
     }
   }
 }
