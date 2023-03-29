@@ -36,7 +36,13 @@ namespace SBL {
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
     */
-    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<SBL::Models::T_Atom_with_hierarchical_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,SBL::Default_system_items>>>> Default_molecular_covalent_structure_builder;
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<
+        SBL::CSB::T_Molecular_covalent_structure<
+            SBL::CSB::T_Particle_info_for_proteins<
+                SBL::Models::T_Atom_with_hierarchical_info_traits<
+                    CGAL::Exact_predicates_inexact_constructions_kernel,
+                    SBL::Default_system_items>>>>
+    Default_molecular_covalent_structure_builder;
 
     template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
     class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
