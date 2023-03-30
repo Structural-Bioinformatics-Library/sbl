@@ -207,10 +207,10 @@ namespace SBL
       
       // todo: check these functions
       template <class InputIterator>
-      inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      inline FT get_distance_variance(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
 
       template <class InputIterator>
-      inline FT get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      inline FT get_ave_ratio_distances_NN1_NN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
       //! @}
       //! \name Print
       //! @{
@@ -406,13 +406,13 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
     T_Cluster_engine_k_means<KMTraits>::
-    get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
+    get_distance_variance(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	sum += Distance()(*it, centers[m_point_to_NN1_index[i]].get());
-      return sum;
+	sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
+      return sqrt(sum/i);
     }
 
     // sum of ratios between distances from two clostes centers
@@ -420,7 +420,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
     T_Cluster_engine_k_means<KMTraits>::
-    get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
+    get_ave_ratio_distances_NN1_NN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
       FT sum = 0;
       std::size_t i = 0;

@@ -317,7 +317,9 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   out_centers.close();
   
   // Variance of distances to centers
-  double score =  km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),    centers);
+  double score  =  km.get_distance_variance(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
+  double score2 =  km.get_ave_ratio_distances_NN1_NN2(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
+  std::cout << "Spectral clust scores are: " << score << " " << score2 << "\n" << std::flush;
 }
 
 #endif
