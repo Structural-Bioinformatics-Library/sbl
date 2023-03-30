@@ -43,7 +43,7 @@ namespace SBL {
     {
       typedef Particle_traits_ Particle_traits;
 
-      typename Particle_traits::Particle_type*       atom;
+      const typename Particle_traits::Particle_type*       atom;
       int                                           res_id;
       char                                          ins_code;
       std::string                                   res_name;
@@ -142,7 +142,7 @@ namespace SBL {
 	}
 
 	template <class CovalentStructure>
-	inline Particle_info operator()(const CovalentStructure& S, Atom_type& a, const std::string& atom_name, int ter = 0)const
+	inline Particle_info operator()(const CovalentStructure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
