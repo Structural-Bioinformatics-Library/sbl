@@ -110,10 +110,10 @@ namespace SBL
        accumulating the coords of points during the assignment\, with
        proper normalization once all assignments have been done.
        
-      The assignment of points to centers is recorded indirectly. That
-      is\, we maintain a vector (point2center_index) whose i-th entry
-      is an iterator (pointer) onto the vector of centers.
-
+      The assignment of points to centers is recorded indirectly using the vector 
+      m_point_to_NN1_index: its i-th entry is the index of the NN of the i-th data point
+      Likewise, m_point_to_NN1_index retains the second NN of each data point.
+      
       Complexity-wise\, the assignment of points to centers is made in
       a linear pass. we do not use a search DS since the centers only
       "live" one iteration.
@@ -154,7 +154,11 @@ namespace SBL
       static unsigned s_k;                 //! Number of clusters
       static int s_seed;                   //! If non-negative, seed for random generators
       static std::string s_selector_mode;  //! Type of selector
-  
+      
+      // vectors used to store the index of the first and second NN
+      std::vector<std::size_t> m_point_to_NN1_index;
+      std::vector<std::size_t> m_point_to_NN2_index;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -189,24 +193,24 @@ namespace SBL
 
     private:
       
-      // Return the index--in the vector centers--of the center grabbing point p
-      inline std::size_t  assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const;
+      // Return the indices of (NN1, NN2) ie indices of the first and second NN of p
+      inline std::pair<std::size_t,std::size_t>
+      assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers);
   
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
-      inline std::size_t assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const;
+      inline std::size_t assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers);
 
       // Compute the main stat: sum of distances of points to their centers
       
     public:
       
-      // todo xfc: k-means: for each sample add ratio to 2 nearest clusters
+      // todo: check these functions
+      template <class InputIterator>
+      inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
 
       template <class InputIterator>
-      inline FT get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const;
-
-      template <class InputIterator>
-      inline FT get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map, const std::vector<std::size_t>& p2c2_map)const;
+      inline FT get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
       //! @}
       //! \name Print
       //! @{
@@ -214,8 +218,11 @@ namespace SBL
     public:
 
       //Get the centers of mass
-      template <class PointsIterator, class ClustersIterator, class OutputIterator>
-      inline OutputIterator get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const;
+      //  xfc: reuse indices in m_point_to_NN1_index instead of 
+      // class ClustersIterator,
+      // ClustersIterator c_begin, ClustersIterator c_end, 
+      template <class PointsIterator,  class OutputIterator>
+      inline OutputIterator get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, OutputIterator out)const;
 
       // Write clusters and centers to files
       template <class InputIterator>
@@ -225,7 +232,9 @@ namespace SBL
       inline std::ostream& dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const;
       
       template <class PointsIterator, class ClustersIterator>
-      inline void report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const;
+      // ClustersIterator c_begin, ClustersIterator c_end, 
+      inline void report(PointsIterator p_begin, PointsIterator p_end, 
+			 const std::string& prefix) const;
       
       //! @}
       //! \name Command line options
@@ -273,9 +282,13 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
-      assert(!(n < Self::s_k));
-
-      std::vector<Center_of_mass> centers;
+      assert(n >= Self::s_k);
+      
+      // prepare the vectors to store the indices of the first and second NN of each data  point
+      m_point_to_NN1_index.resize(n, 0);
+      m_point_to_NN2_index.resize(n, 0);
+      
+      std::vector<Center_of_mass> centers; // todo xfc: make centers a data members to avoid recomputing at the end
       // random selector
       if(Self::s_selector_mode.compare("random") == 0){
 	  if(Self::s_seed < 0)
@@ -298,57 +311,62 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	    {Selector_minimax select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
 	}
 
-      std::vector<std::size_t> p2c_map(n, 0);// index of the center (in centers) grabbing each point
+
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
       std::size_t num_iters = 0;
       std::size_t num_changes = 0;
 
-      num_changes = this->assign_points_to_centers(num_iters, begin, end, centers, p2c_map);
+      // NB: each iteration updates the centers
+      num_changes = this->assign_points_to_centers(num_iters, begin, end, centers);
       num_iters++;
       
       while(0 < num_changes && num_iters < Self::s_iter_max){
-	  num_changes = this->assign_points_to_centers(num_iters, begin, end, centers, p2c_map);
+	  num_changes = this->assign_points_to_centers(num_iters, begin, end, centers);
 	  num_iters++;
 	}
 
-      return std::copy(p2c_map.begin(), p2c_map.end(), out);
+      return std::copy(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), out);
     }
 
     // Return the index--in the vector centers--of the center grabbing point p
     template <class KMTraits>
-    std::size_t T_Cluster_engine_k_means<KMTraits>::
-    assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)const
+    std::pair<std::size_t,std::size_t> T_Cluster_engine_k_means<KMTraits>::
+    assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)
     {
       FT d = 0;
-      FT dmin = std::numeric_limits<double>::max();
-      std::size_t dmin_index = 0;
-    
+      FT dmin_NN1 = std::numeric_limits<double>::max();
+      FT dmin_NN2 = std::numeric_limits<double>::max();
+      
+      std::size_t dmin_NN1_index = 0; // first NN
+      std::size_t dmin_NN2_index = 0; // second NN
+      
       // linear scan: find nearest center
       for(std::size_t i = 0 ; i < centers.size(); i++)
 	{
 	  d = Distance()(p, centers[i].get());
-	  if (d < dmin)
-	    { 
-	      dmin = d;
-	      dmin_index = i;
+	  // update dmin_NN1
+	  if (d < dmin_NN1){
+	      dmin_NN1 = d;
+	      dmin_NN1_index = i;
+	    }
+	  // possibly update dmin_NN2
+	  else 	  if (d < dmin_NN2){
+	      dmin_NN2 = d;
+	      dmin_NN2_index = i;
 	    }
 	}
       
       // add point to that center
-      centers[dmin_index].add_next(p);
-
-      // debug
-      // std::cerr << "debug dist/p " << p << "\n";
-      // std::cerr << "debug dist/center " <<  centers[dmin_index].get() << "\n";
-
-      return dmin_index;
+      centers[dmin_NN1_index].add_next(p);
+      return std::make_pair(dmin_NN1_index, dmin_NN2_index); 
     }
 
     // Assign all points to centers, and return the num of points whose center changed
+    // NB: centers are updated
     template <class KMTraits>
     template <class InputIterator>
     std::size_t T_Cluster_engine_k_means<KMTraits>::
-    assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers, std::vector<std::size_t>& p2c_map)const
+    assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers)
     {
       std::size_t i = 0;
       std::size_t n = std::distance(begin, end);
@@ -356,27 +374,28 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     
       // For each point, find its center, and store the information
       for(InputIterator it = begin; it != end; it++, i++){
-	  std::size_t dmin_index = this->assign_point_to_center(*it, centers);
-	  //std::cerr << "index of pt " << i << " " << dmin_index << "\n";
-	  
-	  // init step: assign each sample to each center
-	  if(iteration_index == 0)
-	    p2c_map[i] = dmin_index;
-	  // now, we also need to check whether the center changed for that sample
-	  else
-	    if(dmin_index != p2c_map[i])
-	      {
-		p2c_map[i] = dmin_index;
-		num_changes++;
-	      }
-	}
+	auto NN12 = this->assign_point_to_center(*it, centers);
+	std::size_t dmin_NN1_index = NN12.first;
+	
+	// store/update the second NN in any case
+	m_point_to_NN2_index[i] = NN12.second;
+
+	// init step: assign each sample to each center
+	// next steps: check if change for that point
+	if(iteration_index == 0)
+	  m_point_to_NN1_index[i] = dmin_NN1_index;
+	else
+	  if(dmin_NN1_index != m_point_to_NN1_index[i]){
+	    m_point_to_NN1_index[i] = dmin_NN1_index;
+	    num_changes++;
+	  }
+      }
       
       // For each center, update the com
-      if(0 < num_changes)
-	{
-	  for(std::size_t i = 0; i < centers.size(); i++)
-	    centers[i] = centers[i].get_next();
-	} 
+      if(num_changes > 0){
+	for(std::size_t i = 0; i < centers.size(); i++)
+	  centers[i] = centers[i].get_next();
+      } 
       
       //std::cerr << "num chages " << num_changes << "\n\n";
       return num_changes;
@@ -387,12 +406,12 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
     T_Cluster_engine_k_means<KMTraits>::
-    get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map)const
+    get_score(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	sum += Distance()(*it, centers[p2c_map[i]].get());
+	sum += Distance()(*it, centers[m_point_to_NN1_index[i]].get());
       return sum;
     }
 
@@ -401,28 +420,27 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
     T_Cluster_engine_k_means<KMTraits>::
-    get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers, const std::vector<std::size_t>& p2c_map, const std::vector<std::size_t>& p2c2_map)const
+    get_score_ratio(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	      sum += Distance()(*it, centers[p2c_map[i]].get())/Distance()(*it, centers[p2c2_map[i]].get());
+	      sum += Distance()(*it, centers[m_point_to_NN1_index[i]].get()) /
+		Distance()(*it, centers[m_point_to_NN2_index[i]].get());
       return sum/i;
     }
     
     // Empty clusters can happen due to poor initialization
     //https://user.ceng.metu.edu.tr/~tcan/ceng465_f1314/Schedule/KMeansEmpty.html
     template <class KMTraits>
-    template <class PointsIterator, class ClustersIterator, class OutputIterator>
-    OutputIterator
-    T_Cluster_engine_k_means<KMTraits>::
-    get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, 
-			ClustersIterator c_begin, ClustersIterator c_end, OutputIterator out)const
+    template <class PointsIterator,  class OutputIterator> // class ClustersIterator,
+    OutputIterator     T_Cluster_engine_k_means<KMTraits>::
+    get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, OutputIterator out)const
     {
       // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
       // The set collects indices of all non empty clusters. 
       // Note that the set size may be < Self::n_k if there are empty clusters
-      std::set<std::size_t> indices(c_begin, c_end);
+      std::set<std::size_t> indices(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end());
       
       // Euclidean case: used to be
       // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
@@ -437,10 +455,11 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::vector<Center_of_mass> centers(Self::s_k, com_default); 
 
       // accumulate all points/vectors in a cluster
-      std::vector<std::size_t> p2c_map(c_begin, c_end);
+      // todo: use m_point_to_NN1_index ... and do not pass c_begin c_end !!!!!
+      // std::vector<std::size_t> point_to_NN1_index(c_begin, c_end); // todo attention: why local???
       std::size_t i = 0;
       for(PointsIterator jt = p_begin; jt != p_end; jt++, i++)
-	centers[p2c_map[i]].add_next(*jt);
+	centers[m_point_to_NN1_index[i]].add_next(*jt);
       
       // normalize
       // * euclidean case: /n
@@ -480,10 +499,11 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class PointsIterator, class ClustersIterator>
     void
     T_Cluster_engine_k_means<KMTraits>::
-    report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
+    // ClustersIterator c_begin, ClustersIterator c_end, 
+    report(PointsIterator p_begin, PointsIterator p_end, const std::string& prefix)const
     {
       std::vector<Center_of_mass> centers;
-      this->get_centers_of_mass(p_begin, p_end, c_begin, c_end, std::back_inserter(centers));
+      this->get_centers_of_mass(p_begin, p_end, std::back_inserter(centers));
       std::ofstream out((prefix + "_centers.txt").c_str());
       this->dump_centers(centers.begin(), centers.end(), out);
       out.close();

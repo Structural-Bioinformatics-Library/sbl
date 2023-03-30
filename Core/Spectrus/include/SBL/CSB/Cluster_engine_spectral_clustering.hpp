@@ -297,6 +297,7 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   
   K_means_Sd km;
   std::vector<std::size_t> clusters;// for each point: index of its cluster
+  // todo: retrieve NN1 from kmeans itself ???
   
   km.set_k(k);
   km.set_mode("plusplus");
@@ -311,15 +312,12 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   // retrieve centers of masses, and compute the sum of intra clusters variances
   std::ofstream out_centers("centers.txt");  
   std::vector<typename K_means_Sd::Center_of_mass> centers;
-  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), // points to be added
-			 clusters.begin(), clusters.end(), // indices for clusters
-			 std::back_inserter(centers)); // results
+  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
   km.dump_centers(centers.begin(), centers.end(), out_centers);
   out_centers.close();
   
   // Variance of distances to centers
-  double score =  km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
-			       centers, clusters);
+  double score =  km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),    centers);
 }
 
 #endif
