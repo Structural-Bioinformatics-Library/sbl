@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
         {
             // Test opening different file formats
             Conformation_loader cl;
-            Molecular_system_loader mgl = cl.get_molecular_system_loader();
+            Molecular_system_loader& mgl = cl.get_molecular_system_loader();
             mgl.set_loaded_file_paths({"./data/1vfb.cif", "./data/1vfb.cif.gz", "./data/1vfb.pdb" , "./data/1vfb.pdb.gz", "./data/inexistent.cif"});
             cl.load(verbose, std::cout);
         }
@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
         {
             // Test opening a file containing a NMR experiment
             Conformation_loader cl;
-            Molecular_system_loader mgl = cl.get_molecular_system_loader();
+            Molecular_system_loader& mgl = cl.get_molecular_system_loader();
             mgl.set_loaded_file_paths({ "./data/6a5j.cif"});
             cl.set_point_file_names({"./data/conformation_6a5j.txt"});
             cl.load(verbose, std::cout);
