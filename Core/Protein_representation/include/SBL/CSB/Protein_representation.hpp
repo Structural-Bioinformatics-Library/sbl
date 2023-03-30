@@ -57,7 +57,7 @@ namespace SBL {
 
     private:
 
-      typedef typename Polypeptide_chain::Molecular_model           Molecular_model;
+      typedef typename Polypeptide_chain::Molecular_model::Chain           Chain;
       
       typedef typename Polypeptide_chain::Molecular_covalent_structure           Molecular_covalent_structure;
       
@@ -169,19 +169,24 @@ namespace SBL {
 
     public:
 
-      //! \fn void create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C)
+      //! \fn void create_chain(char c, const Chain& model, Molecular_covalent_structure& structure, const Conformation_type& C)
       //! \brief Create a polypeptide chain in this protein
       //! \param c Chain identifier
-      //! \param model Biophysical model (\ESBTL)
+      //! \param chain from a Biophysical model
       //! \param structure Covalent structure of this protein
       //! \param C Geometric conformation of this protein
-      inline void create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C);
+      inline void create_chain(char c, const Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
       //! @{
       
     public:
+
+      //! \fn unsigned chain_representations()const
+      //! \brief Returns the polypeptide chain representations
+      //! \return Returns the polypeptide chain representations
+      const Polypeptide_chains_map& get_polypeptide_chain_representations() const;
 
       //! \fn Polypeptide_chains_iterator chains_begin()
       //! \brief Starts the container of chains
@@ -212,6 +217,13 @@ namespace SBL {
     }
 
     template <class PolypeptideChain>
+    const typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_map&
+    T_Protein_representation<PolypeptideChain>::
+    get_polypeptide_chain_representations() const {
+        return m_chains;
+      }
+
+    template <class PolypeptideChain>
     std::size_t
     T_Protein_representation<PolypeptideChain>::get_number_of_chains()const
     {
@@ -229,10 +241,10 @@ namespace SBL {
 
     template <class PolypeptideChain>
     void
-    T_Protein_representation<PolypeptideChain>::create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C)
+    T_Protein_representation<PolypeptideChain>::create_chain(char c, const Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
     {
       assert(this->m_chains.find(c) == this->m_chains.end());
-      this->m_chains.insert(std::make_pair(c, Polypeptide_chain(model, structure, C)));
+      this->m_chains.insert(std::make_pair(c, Polypeptide_chain(chain, structure, C)));
     }
 
     template <class PolypeptideChain>
