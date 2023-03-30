@@ -59,7 +59,7 @@ namespace SBL {
             return get_chain(ch_id).get_residue(ressn,insc).get_atom(atom_sn);
         }
 
-       const Chain_container& chains(void) { return chain_container_; }
+       const Chain_container& chains(void) const { return chain_container_; }
 
         size_t number_of_chains() const {
             return chain_container_.size();
