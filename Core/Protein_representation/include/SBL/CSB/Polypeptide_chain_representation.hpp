@@ -180,23 +180,26 @@ namespace SBL {
       //! Geometric representation of an atom, i.E a 3D point
       typedef typename  SBL::EPIC_kernel_with_atom::Point_3                 Point_3;
 
-      //! Biophysical representation of an atom
-      typedef typename Particle_traits::Particle_type                               Atom;
-
-      //! Biophysical representation of a protein, from \ESBTL
+      //! Biophysical representation of a protein
       typedef typename ParticleTraits::Molecular_system                             Molecular_system;
       
-      //! Biophysical representation of a model of the protein, from \ESBTL
+      //! Biophysical representation of a model of the protein
       typedef typename Molecular_system::Model                                      Molecular_model;
 
-      //! Biophysical representation of a residue, from \ESBTL
+      //! Biophysical representation of chain of a model of the protein
+      typedef typename Molecular_system::Chain                                      Chain;
+
+      //! Biophysical representation of a residue
       typedef typename Molecular_system::Residue                                    Residue;
 
+      //! Biophysical representation of an atom
+      typedef typename Residue::Atom                               Atom;
+
       //! Iterator through all residues within the polypetide chain
-      typedef typename Molecular_model::Residues_iterator                           Residues_iterator;
+      typedef typename Chain::Residues_iterator                           Residues_iterator;
 
       //! Iterator through all residues within the polypetide chain (const)
-      typedef typename Molecular_model::Residues_const_iterator                     Residues_const_iterator;
+      typedef typename Chain::Residues_const_iterator                     Residues_const_iterator;
 
       //! Iterator through all atoms within the polypeptide chain
       typedef typename Molecular_model::Chain::Atoms_iterator                              Atoms_iterator;
@@ -233,8 +236,8 @@ namespace SBL {
 
     private:
 
-      //! Contains the hierarchical info for proteins (SSE, Residues, Atoms)
-      Molecular_model&                            m_model;
+      //! Contains the hierarchical info for proteins (Residues, Atoms) but not the SSE
+      const Chain&                            m_chain;
 
       //! The covalent structure of the protein
       Molecular_covalent_structure&               m_covalent_structure;
@@ -270,13 +273,13 @@ namespace SBL {
 	  \brief Builds an empty polypeptide chain*/
       T_Polypeptide_chain_representation();
 
-      /** \fn T_Polypeptide_chain_representation(Molecular_model& m, Molecular_covalent_structure& s, const Conformation_type& c)
+      /** \fn T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
 	  \brief Builds a polypeptide chain based on the biophysical information from the input model, the topology from the input covalent structure, and the geometry from the input conformation
-	  \param m input biophysical model from the ESBTL
+	  \param m input chain from a biophysical  model
 	  \param s input covalent structure
 	  \param c input geometrical conformation
       */
-      T_Polypeptide_chain_representation(Molecular_model& m, Molecular_covalent_structure& s, const Conformation_type& c);
+      T_Polypeptide_chain_representation(const Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc);
 
       //! @}
       //! \name Operators
@@ -288,12 +291,6 @@ namespace SBL {
         }
 
     private:
-
-      /** \fn Atom* operator[](const Particle_rep& p)
-	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
-	  \param p Reference to the representation of the particle (or index) in the covalent structure.
-	  \return Return a pointer to the particle in question. This in terms allows access to all the particle information through it's dedicated accessors.*/
-      inline Atom* operator[](const Particle_rep& p); 
 
       /** \fn const Atom* operator[](const Particle_rep& p) const
 	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
@@ -2278,16 +2275,16 @@ namespace SBL {
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    T_Polypeptide_chain_representation(Molecular_model& m,
+    T_Polypeptide_chain_representation(const Chain& c,
 				       Molecular_covalent_structure& s,
-				       const Conformation_type& c)
-        : m_model(m),
+				       const Conformation_type& mc)
+        : m_chain(c),
           m_covalent_structure(s),
-          m_conformation(c)
+          m_conformation(mc)
       {
         this->build_model_to_covalent_structure_mapping();
         this->find_N_and_C_terminal_residues();
-        this->m_chain_id = m.chains_begin()->chain_identifier();
+        this->m_chain_id = c.chain_identifier();
 	std::vector<Particle_rep> ccs;
 	this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
 	for(std::size_t i = 0; i < ccs.size(); i++)
@@ -2331,14 +2328,14 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     find_N_and_C_terminal_residues()
     {
-      Residues_iterator r_it = this->m_model.residues_begin();
+      Residues_const_iterator r_it = this->m_chain.residues_begin();
       const Residue* r_begin = &*r_it;
       const Residue* r_end = &*r_it;
       r_it++;
 
       //We cannot guarantee that the model will iterate on residues in the correct order.
       //We therefore have to do this to insure we keep the beginning and ending of the chain.
-      for(; r_it != this->m_model.residues_end(); r_it++)
+      for(; r_it != this->m_chain.residues_end(); r_it++)
         {
           if(r_it->residue_sequence_number() < r_begin->residue_sequence_number())
             r_begin = &*r_it;
@@ -2356,7 +2353,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     residues_begin()
     {
-      return this->m_model.residues_begin();
+      return this->m_chain.residues_begin();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2365,7 +2362,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     residues_end()
     {
-      return this->m_model.residues_end();
+      return this->m_chain.residues_end();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2374,7 +2371,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     residues_begin()const
     {
-      return this->m_model.residues_begin();
+      return this->m_chain.residues_begin();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2383,7 +2380,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     residues_end()const
     {
-      return this->m_model.residues_end();
+      return this->m_chain.residues_end();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2428,7 +2425,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_begin()
     {
-      return this->m_model.get_or_create_chain(this->m_chain_id).atoms_begin();
+      return this->m_chain.atoms_begin();
       //return Atoms_iterator(this);
     };
 
@@ -2438,7 +2435,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_end() 
     {
-      return this->m_model.get_or_create_chain(this->m_chain_id).atoms_end();
+      return this->m_chain.atoms_end();
       //return Atoms_iterator(this, this->particles_end(), this->particles_end());
     };
 
@@ -2448,7 +2445,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_begin() const
     {
-      return this->m_model.get_chain(this->m_chain_id).atoms_begin();
+      return this->m_chain.atoms_begin();
       //return Atoms_iterator(this);
     };
 
@@ -2458,7 +2455,7 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     atoms_end() const
     {
-      return this->m_model.get_chain(this->m_chain_id).atoms_end();
+      return this->m_chain.atoms_end();
       //return Atoms_iterator(this, this->particles_end(), this->particles_end());
     };
 
@@ -2841,15 +2838,6 @@ namespace SBL {
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    Atom*
-    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    operator[](const Particle_rep& p)
-    {
-      return this->m_covalent_structure.get_graph()[p].atom; 
-    };
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Atom*
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -2981,7 +2969,7 @@ namespace SBL {
     get_phi_angle(unsigned resn) const
     {
       //There is only one chain
-      return this->get_phi_angle(this->m_model.get_residue(this->m_chain_id, resn));
+      return this->get_phi_angle(this->m_chain.get_residue(resn));
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -2991,7 +2979,7 @@ namespace SBL {
     get_psi_angle(unsigned resn) const
     {
       //There is only one chain
-      return this->get_psi_angle(this->m_model.get_residue(this->m_chain_id, resn));
+      return this->get_psi_angle(this->m_chain.get_residue(resn));
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -3001,7 +2989,7 @@ namespace SBL {
     get_omega_angle(unsigned resn) const
     {
       //There is only one chain
-      return this->get_omega_angle(this->m_model.get_residue(this->m_chain_id, resn));
+      return this->get_omega_angle(this->m_chain.get_residue(resn));
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
