@@ -17,7 +17,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_protein_chain.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
@@ -35,58 +35,58 @@ namespace SBL {
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
     */
+    // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits
     typedef SBL::CSB::T_Protein_representation<
         SBL::CSB::T_Polypeptide_chain_representation<
             SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-            SBL::CSB::T_Molecular_covalent_structure <
+            SBL::CSB::T_Molecular_covalent_structure<
                 SBL::CSB::T_Particle_info_for_proteins<
-                    SBL::Models::T_Atom_with_hierarchical_info_traits<
-                        CGAL::Exact_predicates_inexact_constructions_kernel,
-                        Default_system_items>>>,
-            std::vector<double>>>
+                    SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
+        std::vector<double>>>
     Default_protein_representation;
-
-    //TODO: not exactly sure that the molecular_covalent_structure_builder should be provided
-    template <class Protein_representation_ = Default_protein_representation, class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
-    class T_Protein_representation_loader :
-      public T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>
+    template <class Protein_representation_ = Default_protein_representation>
+    class T_Protein_representation_loader : public Loader_base
     {
     public:
       typedef Protein_representation_ Protein_representation;
-      typedef Molecular_covalent_structure_builder_ Molecular_covalent_structure_builder;
+      typedef SBL::IO::T_Molecular_system_loader<typename Protein_representation_::Polypeptide_chain::Particle_traits::Molecular_system> Molecular_system_loader;
 
     private:
-      typedef typename Protein_representation::Polypeptide_chain::Particle_traits::Molecular_system Molecular_system;
-      typedef T_Protein_representation_loader<Protein_representation, Molecular_covalent_structure_builder> Self;
-      typedef T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder> Base;
-      typedef T_Molecular_system_loader<Molecular_system> BBase;
-
+      typedef T_Protein_representation_loader<Protein_representation> Self;
 
       typedef typename Protein_representation_::Polypeptide_chain Polypeptide_chain;
-
-      typedef typename Polypeptide_chain::Conformation_type Conformation;
-      typedef SBL::Models::T_Conformation_traits<Conformation> Conformation_traits;
-
+      typedef typename Polypeptide_chain::Conformation_type Molecular_conformation;
+      typedef SBL::Models::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
       typedef typename Polypeptide_chain::Particle_traits Particle_traits;
+      typedef typename Particle_traits::Molecular_system Molecular_system;
       typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits> Disulfide_bonds_finder;
 
       typedef typename Molecular_covalent_structure::Particle_info Particle_info;
       typedef SBL::CSB::T_Particle_info_traits<Particle_info> Particle_info_traits;
       typedef typename Particle_info_traits::Finder Particle_info_finder;
 
+      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+
     private:
-      std::vector<Protein_representation> m_proteins;
-      std::vector<std::vector<Conformation>> m_conformations;
+      Molecular_system_loader m_molecular_system_loader;
+
+      Molecular_covalent_structure_builder molecular_covalent_structure_builder;
+      std::vector<std::vector<std::vector<Molecular_covalent_structure>>> m_molecular_covalent_structures;
+      std::vector<std::vector<std::vector<Molecular_conformation>>> m_molecular_conformations;
+      std::vector<Protein_representation> m_protein_representations;
 
     public:
-      inline bool check_options(std::string& message)const;
-      inline bool load(unsigned verbose, std::ostream& out);
-      inline std::string get_output_prefix(void) const;
-      inline std::string get_name(void) const;
-      
+      virtual boost::program_options::options_description add_options(void) const override;
+      virtual bool check_options(std::string& message) const override;
+      bool load(unsigned verbose, std::ostream& out) override;
+      std::string get_name(void) const override;
+      std::string get_output_prefix(void) const override;
+
+      const std::vector<Protein_representation>& get_protein_representations(void) const;
+      Molecular_system_loader& get_molecular_system_loader(void);
+
     private:
-      bool load_conformations(unsigned verbose, std::ostream& out);
       bool load_protein_representations(unsigned verbose, std::ostream& out);
 
       inline int make_covalent_structure_conformation_mapping(typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
