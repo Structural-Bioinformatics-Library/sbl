@@ -32,7 +32,7 @@ namespace SBL {
 
        }
     */
-    //TODO: duplicate with Molecular_covalent_structure_builder_for_proteins
+    //TODO: duplicates with Molecular_covalent_structure_builder_for_proteins
     template <class Molecular_covalent_structure_>
     class T_Molecular_covalent_structure_builder_for_protein_chain
     {

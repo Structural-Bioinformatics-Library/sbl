@@ -17,7 +17,6 @@
     \li boost/serialization
 */
 
-#include <boost/serialization/list.hpp>
 #include <boost/serialization/base_object.hpp>
 
 #include <CGAL/Weighted_point_3.h>

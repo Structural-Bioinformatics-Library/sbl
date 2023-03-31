@@ -42,8 +42,8 @@ namespace SBL {
     struct T_Particle_info_for_proteins
     {
       typedef Particle_traits_ Particle_traits;
-
-      const typename Particle_traits::Particle_type*       atom;
+      //TODO: it cannot be ensured that atom won"t be nullptr upon construction since one of the constructors doesn't update it
+      const typename Particle_traits::Particle_type*       atom = nullptr;
       int                                           res_id;
       char                                          ins_code;
       std::string                                   res_name;

@@ -18,7 +18,6 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_protein_chain.hpp>
-#include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
@@ -35,7 +34,7 @@ namespace SBL {
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
     */
-    // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits
+    // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits, it's actually because the input Molecular_structure and the components one are different... (i.e. one is not supposed to be embedded, the other is)
     typedef SBL::CSB::T_Protein_representation<
         SBL::CSB::T_Polypeptide_chain_representation<
             SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
@@ -58,20 +57,12 @@ namespace SBL {
       typedef typename Polypeptide_chain::Conformation_type Molecular_conformation;
       typedef SBL::Models::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
-      typedef typename Polypeptide_chain::Particle_traits Particle_traits;
-      typedef typename Particle_traits::Molecular_system Molecular_system;
-      typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits> Disulfide_bonds_finder;
-
-      typedef typename Molecular_covalent_structure::Particle_info Particle_info;
-      typedef SBL::CSB::T_Particle_info_traits<Particle_info> Particle_info_traits;
-      typedef typename Particle_info_traits::Finder Particle_info_finder;
 
       typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Molecular_covalent_structure> Molecular_covalent_structure_builder;
 
     private:
       Molecular_system_loader m_molecular_system_loader;
 
-      Molecular_covalent_structure_builder molecular_covalent_structure_builder;
       std::vector<std::vector<std::vector<Molecular_covalent_structure>>> m_molecular_covalent_structures;
       std::vector<std::vector<std::vector<Molecular_conformation>>> m_molecular_conformations;
       std::vector<Protein_representation> m_protein_representations;
@@ -89,13 +80,7 @@ namespace SBL {
     private:
       bool load_protein_representations(unsigned verbose, std::ostream& out);
 
-      inline int make_covalent_structure_conformation_mapping(typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
-      inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
-      template <class OutputIterator>
-      inline OutputIterator gather_missing_residues(typename Molecular_system::Model& model, OutputIterator out)const;
-
       inline void statistics(std::ostream& out);
-      //! @}
     }; // class T_Protein_representation_loader
   } // namespace IO
 } // namespace SBL

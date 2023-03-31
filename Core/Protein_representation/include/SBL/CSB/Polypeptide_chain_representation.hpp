@@ -245,7 +245,7 @@ namespace SBL {
       //! The conformation of the protein
       Conformation_type                           m_conformation;
 
-      //! The mapping from an ESBTL atom to its vertex in the covalent structure
+      //! The mapping from an atom to its vertex in the covalent structure
       AtomId_to_particleRep_map_type             m_atomId_to_particleRep;
 
       //! The N-terminal residue of the chain
@@ -2317,9 +2317,15 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     build_model_to_covalent_structure_mapping()
     {
+      //Iterates on the molecular covalent structure particles
       for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
-        this->m_atomId_to_particleRep[(*this)[*it]->atom_serial_number()] = *it;
-        this->m_covalent_structure.set_particle_position((*it),m_atomId_to_particleRep.size()-1);
+        // operator() : this->m_covalent_structure.get_graph()[p].atom;
+        auto atom = (*this)[*it];
+        if (atom) {
+          this->m_atomId_to_particleRep[atom->atom_serial_number()] = *it;
+          this->m_covalent_structure.set_particle_position((*it),m_atomId_to_particleRep.size()-1);
+        }
+
       }
     };
 

@@ -16,12 +16,6 @@
 #include <boost/filesystem.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/CSB/Disulfide_bonds_finder.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
-
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
 #include <SBL/IO/Molecular_system_loader.h>
 
@@ -104,9 +98,13 @@ namespace SBL {
             builder(chain_i.second, mcs);
             std::vector<typename Conformation_traits::FT> coords;
             for(auto it = mcs.particles_begin(); it != mcs.particles_end(); ++it) {
-              coords.push_back(mcs.get_graph()[*it].atom->x());
-              coords.push_back(mcs.get_graph()[*it].atom->y());
-              coords.push_back(mcs.get_graph()[*it].atom->z());
+              //TODO : the particles have to be embedded so that atom is available...
+              auto atom = mcs.get_graph()[*it].atom;
+              if (atom) {
+                coords.push_back(atom->x());
+                coords.push_back(atom->y());
+                coords.push_back(atom->z());
+              }
             }
             Conformation_traits::build(coords.size(), coords.begin(), coords.end(), mc);
             this->m_protein_representations.back().create_chain(chain_i.second.chain_identifier(), chain_i.second, mcs, mc);
