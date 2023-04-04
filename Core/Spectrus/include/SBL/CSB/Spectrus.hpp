@@ -47,6 +47,7 @@ template <class SpectrusTraitsClass>
 class T_Spectrus{
   // Types
 public:
+  typedef T_Spectrus<SpectrusTraitsClass> Self;
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   
   // xfc: see file Polypeptide_chain_representation.hpp
@@ -72,7 +73,8 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
 
-
+  static bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
+  
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
   Matrix_laplacian m_laplacian;
@@ -134,9 +136,12 @@ public:
       //scores.push_back(score);
       //std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
     }
-    
   }
 };
+// use as:
+// if (Self::Hessian_ENM)
+template <class SpectrusTraitsClass>
+bool T_Spectrus<SpectrusTraitsClass>::Hessian_ENM = false;
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations& mf) 

@@ -60,6 +60,7 @@ void parse_command_line(int argc, char *argv[], Loader& loader)
   bool help = false;
   
   description.add_options()
+    ("Hessian,H", boost::program_options::bool_switch(&Spectrus_sbl::Hessian_ENM)->implicit_value(true)->default_value(false), "Switch from Hessian normal modes to Hessian from ENM")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   description.add(loader.add_options());
