@@ -79,7 +79,7 @@ namespace SBL {
 
     private:
       bool load_protein_representations(unsigned verbose, std::ostream& out);
-
+// TODO : gather_missing_residues missing make_covalent_structure_conformation_mapping and add_water methods (they are in the Molecular_covalent_structure so they probably make no sense here)
       inline void statistics(std::ostream& out);
     }; // class T_Protein_representation_loader
   } // namespace IO
