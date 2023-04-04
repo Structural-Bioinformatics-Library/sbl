@@ -8,6 +8,14 @@ int main(int argc, char *argv[])
         std::string data_dir = "../../..//Molecular_geometry/tests/Molecular_geometry/data/";
         unsigned verbose = 0;
         {
+            // Test opening a simple and repetitive pdb file with very small header
+            Molecular_covalent_structure_loader mcsl;
+            mcsl.set_loaded_file_paths({data_dir + "ala5.pdb"});
+            mcsl.set_loaded_hydrogens(true);
+            mcsl.load(verbose, std::cout);
+        }
+
+        {
             // Test opening different file formats
             Molecular_covalent_structure_loader mcsl;
             mcsl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
