@@ -23,8 +23,8 @@
 //                
 //               
 
-#ifndef _SBL_SPECTRUS_HPP_
-#define _SBL_SPECTRUS_HPP_
+//#ifndef _SBL_SPECTRUS_HPP_
+//#define _SBL_SPECTRUS_HPP_
 
 #include <iostream>
 #include <eigen3/Eigen/Core>
@@ -33,43 +33,52 @@
 #include <boost/random.hpp>
 #include <boost/random/normal_distribution.hpp>
 
+#include <CGAL/Kd_tree.h>
+//#include <CGAL/Fuzzy_sphere.h>
+//#include <CGAL/Fuzzy_iso_box.h>
+#include <CGAL/Search_traits_d.h>
+#include <CGAL/Search_traits.h>
+#include <CGAL/Fuzzy_sphere.h>
+
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
 
-class T_Spectral_prefactor{
+class Spectral_prefactor{
   
 public:
 
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
 
-  Matrix_sample sample_coords;
-  SC_graph_type m_g;
-  std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
+  //Matrix_sample sample_coords;
+  //SC_graph_type m_g;
+  //std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
 
 
-  T_Spectral_prefactor() : {}
+  //Spectral_prefactor() : {};
 
   // Generate uniform sample on d-sphere
-  void d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords);
+  void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords);
 
   void compute_prefactors();
-}
+};
 
 
-void T_Spectral_prefactor::d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords)
+void Spectral_prefactor::d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords)
 {
   boost::mt19937 rng; // I don't seed it on purpouse (it's not relevant)
   boost::normal_distribution<> nd(0.0, 1.0);
   boost::variate_generator<boost::mt19937&, boost::normal_distribution<> > var_nor(rng, nd);
 
-  double g[dim] = {0.};
+  double g[dim];
+  double sqd;
   sample_coords = Matrix_sample::Zero(dim, npoints);
 
   for (unsigned i = 0; i < npoints; i++) {
     for (unsigned j = 0; j < dim; j++) {
       g[j] = var_nor();
+      sqd += g[j]*g[j];
     }
-    double d = pow(CGAL::squared_distance(g), 0.5);
+    double d = pow(sqd, 0.5);
     
     for (unsigned j = 0; j < dim; j++) {
       sample_coords(j, i) = g[j]/d;
@@ -77,28 +86,36 @@ void T_Spectral_prefactor::d_muller(unsigned dim, unsigned npoints, const Matrix
   }
 }
 
-void T_Spectral_prefactor::compute_prefactors()
+void Spectral_prefactor::compute_prefactors()
 {
   K_means_Sd km;
+  km.set_mode("plusplus");
+  Matrix_sample sample_coords;
+  std::vector< Eigen::VectorXd >  m_unit_vecs_Rk;
+  unsigned npoints = 1000;
 
   for (unsigned k = 2; k < 401; k++)
   {
-
-    m_unit_vecs_Rk.resize(sample_coords.cols); // resize: reserve + set size to n
-    for (unsigned i = 0; i < ; i++) {
+    km.set_k(k);
+    std::cout << "K = " << k << std::endl; 
+    d_muller(k, npoints, sample_coords);
+    m_unit_vecs_Rk.resize(sample_coords.cols()); // resize: reserve + set size to n
+    for (unsigned i = 0; i < sample_coords.cols(); i++) {
+      //std::cout << "i = " << i << std::endl;
       m_unit_vecs_Rk[i] = sample_coords.col(i);
     }
 
+    std::cout << "kmeans model" << std::endl;
     std::vector<std::size_t> clusters;// for each point: index of its cluster
     km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
 
+    std::cout << "kmeans get centers" << std::endl;
     std::vector<typename K_means_Sd::Center_of_mass> centers;
     km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), // points to be added
-	  		 clusters.begin(), clusters.end(), // indices for clusters
 	  		 std::back_inserter(centers)); // results
 
-    double score =  km.get_score(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(),
-			       centers, clusters);
+    std::cout << "kmeans get av dist" << std::endl;
+    double score =  km.get_ave_ratio_distances_NN1_NN2(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
 
     std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
 
@@ -106,3 +123,4 @@ void T_Spectral_prefactor::compute_prefactors()
 
 }
 
+//#endif

@@ -305,12 +305,16 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
   
   // dump cluster indices into file
-  std::ofstream out_clusters("clusters.txt");
+  char clusters_fn[20];
+  sprintf(clusters_fn, "clusters_%03d.txt", k);
+  std::ofstream out_clusters(clusters_fn);
   km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
   out_clusters.close();
   
-  // retrieve centers of masses, and compute the sum of intra clusters variances
-  std::ofstream out_centers("centers.txt");  
+  // retrieve centers of masses, and compe the sum of intra clusters variances
+  char centers_fn[20];
+  sprintf(centers_fn, "centers_%03d.txt", k);
+  std::ofstream out_centers(centers_fn);  
   std::vector<typename K_means_Sd::Center_of_mass> centers;
   km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
   km.dump_centers(centers.begin(), centers.end(), out_centers);
@@ -319,7 +323,7 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   // Variance of distances to centers
   double score  =  km.get_distance_variance(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
   double score2 =  km.get_ave_ratio_distances_NN1_NN2(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
-  std::cout << "Spectral clust scores are: " << score << " " << score2 << "\n" << std::flush;
+  std::cout << "Spectral clust scores are: " << k << " " << score << " " << score2 << "\n" << std::flush;
 }
 
 #endif

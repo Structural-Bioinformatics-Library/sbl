@@ -41,6 +41,7 @@
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 #include <SBL/CSB/Elastic_network_model.hpp>
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
+#include <SBL/CSB/Spectral_prefactors.hpp>
 
 template <class SpectrusTraitsClass>
 class T_Spectrus{
@@ -90,15 +91,16 @@ public:
   // 3. Build similarity matrix passed to spectral clustering
   void compute_similarity_matrix(const Matrix_fluctuations& mf);
 
-  // Generate uniform sample on d-sphere
-  void d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords);
-
   // 4. Spectral clustering for a given value of k: external
   void compute_graph();
 
   // todo change into workflow
   // call the previous functions
   void doit_all(){
+    //Spectral_prefactor sp;
+    //sp.compute_prefactors();
+    //return;
+
     // Step 1
     Atoms_contact_finder contacts_finder(m_pcr, m_cm_dist_threshold);
 
@@ -128,35 +130,13 @@ public:
     sc.preprocess();
     std::vector< double > scores;
     for (unsigned k = 2; k < 21; k++){
-      double score = sc.k_means(k);
-      scores.push_back(score);
-      std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
+      sc.k_means(k);
+      //scores.push_back(score);
+      //std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
     }
     
   }
 };
-
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::d_muller(unsigned dim, unsigned npoints, const Matrix_sample& sample_coords)
-{
-  boost::mt19937 rng; // I don't seed it on purpouse (it's not relevant)
-  boost::normal_distribution<> nd(0.0, 1.0);
-  boost::variate_generator<boost::mt19937&, boost::normal_distribution<> > var_nor(rng, nd);
-
-  double g[dim] = {0.};
-  sample_coords = Matrix_sample::Zero(dim, npoints);
-
-  for (unsigned i = 0; i < npoints; i++) {
-    for (unsigned j = 0; j < dim; j++) {
-      g[j] = var_nor();
-    }
-    double d = pow(CGAL::squared_distance(g), 0.5);
-    
-    for (unsigned j = 0; j < dim; j++) {
-      sample_coords(j, i) = g[j]/d;
-    }
-  }
-}
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations& mf) 
