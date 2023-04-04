@@ -195,7 +195,7 @@ namespace SBL {
         return false;
       }
 
-      Base::load_molecular_systems();
+      Base::load(verbose, out);
 
       this->load_molecular_covalent_structures();
 
@@ -210,30 +210,33 @@ namespace SBL {
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    statistics(std::ostream& out)
-    {
-      // out << "Number of loaded covalent structures: " << this->get_number_of_loaded_covalent_structures() << std::endl;
-      // out << "Details for each covalent structure :" << std::endl;
+    statistics(std::ostream& out) {
+      out << "Number of covalent structure ensembles (associated to molecular systems): " << m_molecular_covalent_structures.size() << std::endl;
+      out << "Details for each ensemble:" << std::endl;
 
-      // for(unsigned i = 0; i < this->get_number_of_loaded_covalent_structures(); i++)
-      // {
-      //   out << "-- structure " << (i+1) << ":" << std::endl;
-      //   out << "-- -- Number of loaded chains: " << this->m_systems[i][0].get_model(1).number_of_chains() << std::endl;
-      //   out << "-- -- Number of loaded atoms: " << this->m_number_of_loaded_atoms[i] << std::endl;
-      //   out << "-- -- Number of loaded residues: " << this->m_number_of_loaded_residues[i] << std::endl;
-      //   out << "-- -- Number of particles: " << this->get_covalent_structure(i).get_number_of_particles() << std::endl;
-      //   out << "-- -- Number of embedded particles: " << this->get_covalent_structure(i).get_number_of_embedded_particles() << std::endl;
-      //   out << "-- -- Number of bonds: " << this->get_covalent_structure(i).get_number_of_bonds() << std::endl;
-      //   out << "-- -- Number of embedded bonds: " << this->get_covalent_structure(i).get_number_of_embedded_bonds() << std::endl;
-      //   if(!Self::s_without_disulfide_bonds)
-      //   {
-      //     out << "-- -- Number of built disulfide bonds: " << this-> m_number_of_ss_bonds[i] << " / " << this->m_tot_number_of_ss_bonds[i] << std::endl;
-
-      //   }
-      // }
-
+      for(std::size_t i = 0; i < m_molecular_covalent_structures.size(); ++i) {
+        out << "-- structure " << (i + 1) << ":" << std::endl;
+        out << "-- -- Number of molecular covalent structures: " << m_molecular_covalent_structures[i].size() << std::endl;
+        std::ostringstream nb_particles;
+        std::ostringstream nb_embedded_particles;
+        std::ostringstream nb_bonds;
+        std::ostringstream nb_embedded_bonds;
+        for(auto& mcs : m_molecular_covalent_structures[i]) {
+          nb_particles << mcs.get_number_of_particles() << ", ";
+          nb_embedded_particles << mcs.get_number_of_embedded_particles() << ", ";
+          nb_bonds << mcs.get_number_of_bonds() << ", ";
+          nb_embedded_bonds << mcs.get_number_of_embedded_bonds() << ", ";
+        }
+        out << "-- -- Number of particles: " << nb_particles.str() << std::endl;
+        out << "-- -- Number of embedded particles: " << nb_embedded_particles.str() << std::endl;
+        out << "-- -- Number of bonds: " << nb_bonds.str() << std::endl;
+        out << "-- -- Number of embedded bonds: " << nb_embedded_bonds.str() << std::endl;
+        if(!Self::s_without_disulfide_bonds) {
+          //TODO handle this at the model level
+          out << "-- -- Number of built disulfide bonds: " << m_number_of_ss_bonds[i] << " / " << m_tot_number_of_ss_bonds[i] << std::endl;
+        }
+      }
     }
-
 
     template <class Molecular_covalent_structure_builder_>
     template <class OutputIterator>
