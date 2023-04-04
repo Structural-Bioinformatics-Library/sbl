@@ -1,7 +1,5 @@
-cmake_minimum_required(VERSION 3.12)
-
 # set(SBL_USE_LIBS SBL RapidXML ESBTL CGAL MPFR GMP Boost)
-set(SBL_USE_LIBS RapidXML CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS RapidXML CGAL MPFR GMP Boost cifpp)
 
 find_package(SBL)
 
@@ -15,5 +13,6 @@ if(SBL_FOUND)
     create_sbl_application(sbl-energy-amber) 
     ## create_sbl_application(sbl-hessian-amber) 
   endif()
+
 endif()
 
