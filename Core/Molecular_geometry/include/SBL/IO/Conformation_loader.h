@@ -63,7 +63,7 @@ namespace SBL {
             typedef Conformation_builder_ Conformation_builder;
 
         public:
-            typedef Molecular_system<Default_system_items, typename CGAL::Simple_cartesian<typename Conformation_builder::Conformation::R::FT>::Point_3> Molecular_system;
+            typedef Molecular_system<Default_system_items, typename CGAL::Simple_cartesian<typename  Models::T_Conformation_traits<typename Conformation_builder::Conformation>::FT>::Point_3> Molecular_system;
             typedef T_Molecular_system_loader<Molecular_system> Molecular_system_loader;
 
         private:
@@ -83,6 +83,7 @@ namespace SBL {
 
             const std::vector<std::vector<Conformation>>& get_conformations(void) const;
             Molecular_system_loader& get_molecular_system_loader(void);
+
             inline void statistics(std::ostream& out);
 
             //TODO: why here ? Should be externalized

@@ -108,7 +108,7 @@ namespace SBL {
             for (auto system : m_molecular_system_loader.get_molecular_systems()) {
                 m_conformations.push_back(std::vector<Conformation>());
                 for (auto item : system->models()) {
-                    std::vector<typename Conformation_builder_::Conformation::R::FT> coordinates;
+                    std::vector<typename Models::T_Conformation_traits<typename Conformation_builder_::Conformation>::FT> coordinates;
                     for(typename Self::Molecular_system::Model::Atoms_iterator it = item.second.atoms_begin(); it != item.second.atoms_end(); ++it) {
                         coordinates.push_back((*it).x());
                         coordinates.push_back((*it).y());
@@ -152,8 +152,7 @@ namespace SBL {
         template <class Conformation_builder_>
         void
         T_Conformation_loader<Conformation_builder_>::
-        load_conformations_from_xtc_files()
-        {
+        load_conformations_from_xtc_files() {
             m_conformations.push_back(std::vector<>Conformation>());
             t_fileio * in = open_xtc(file_name.c_str(), "r");
             int natoms;
@@ -203,8 +202,8 @@ namespace SBL {
         template <class Conformation_builder_>
         bool
         T_Conformation_loader<Conformation_builder_>::
-        load(unsigned verbose, std::ostream& out)
-        {
+        load(unsigned verbose, std::ostream& out) {
+
             std::string message;
             if(!this->check_options(message)){
                 std::cerr << message << std::endl;
@@ -236,14 +235,18 @@ namespace SBL {
         void
         T_Conformation_loader<Conformation_builder_>::
         statistics(std::ostream& out) {
-            // out << "Number of loaded conformations ensembles: " << this->get_number_of_loaded_geometric_model_ensembles() << std::endl;
-            // out << "Details for each ensemble:" << std::endl;
+            out << "Number of conformation ensembles (associated to molecular system) : " << this->m_conformations.size() << std::endl;
+            out << "Details for each ensemble:" << std::endl;
 
-            // for(unsigned i = 0; i < this->get_number_of_loaded_geometric_model_ensembles(); i++) {
-            //     out << "-- ensemble " << (i+1) << ":" << std::endl;
-            //     out << "-- -- Dimension: " << SBL::Models::T_Conformation_traits<Conformation>::dimension(this->get_geometric_model_ensemble(i).front()) << std::endl;
-            //     out << "-- -- Number of conformations: " << this->get_geometric_model_ensemble(i).size() << std::endl;
-            // }
+            for(std::size_t i = 0; i < this->m_conformations.size(); ++i) {
+                out << "-- ensemble " << (i + 1) << ":" << std::endl;
+                out << "-- -- Number of conformations: " << this->m_conformations[i].size() << std::endl;
+                out << "-- -- Dimensions of the conformations (associated to molecular models) : ";
+                for(auto& c : this->m_conformations[i]) {
+                    out << SBL::Models::T_Conformation_traits<Conformation>::dimension(c) << ", ";
+                }
+                out << std::endl;
+            }
         }
     } // namespace IO
 } // namespace SBL
