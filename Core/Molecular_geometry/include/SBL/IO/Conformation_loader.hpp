@@ -203,7 +203,6 @@ namespace SBL {
         bool
         T_Conformation_loader<Conformation_builder_>::
         load(unsigned verbose, std::ostream& out) {
-
             std::string message;
             if(!this->check_options(message)){
                 std::cerr << message << std::endl;
@@ -235,14 +234,14 @@ namespace SBL {
         void
         T_Conformation_loader<Conformation_builder_>::
         statistics(std::ostream& out) {
-            out << "Number of conformation ensembles (associated to molecular system) : " << this->m_conformations.size() << std::endl;
+            out << "Number of conformation ensembles (associated to molecular system) : " << m_conformations.size() << std::endl;
             out << "Details for each ensemble:" << std::endl;
 
             for(std::size_t i = 0; i < this->m_conformations.size(); ++i) {
                 out << "-- ensemble " << (i + 1) << ":" << std::endl;
-                out << "-- -- Number of conformations: " << this->m_conformations[i].size() << std::endl;
-                out << "-- -- Dimensions of the conformations (associated to molecular models) : ";
-                for(auto& c : this->m_conformations[i]) {
+                out << "-- -- Number of conformations: " << m_conformations[i].size() << std::endl;
+                out << "-- -- Dimensions of the conformations (associated to molecular model) : ";
+                for(auto& c : m_conformations[i]) {
                     out << SBL::Models::T_Conformation_traits<Conformation>::dimension(c) << ", ";
                 }
                 out << std::endl;
