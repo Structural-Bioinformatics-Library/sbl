@@ -12,6 +12,9 @@ if (SBL_FOUND)
 
 endif()
 
+configure_file("./data/ala5.pdb" "./data/ala5.pdb" COPYONLY)
+
+
 configure_file("./data/1vfb.cif" "./data/1vfb.cif" COPYONLY)
 configure_file("./data/1vfb.cif.gz" "./data/1vfb.cif.gz" COPYONLY)
 configure_file("./data/1vfb.pdb" "./data/1vfb.pdb" COPYONLY)
