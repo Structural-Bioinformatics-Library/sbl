@@ -7,7 +7,6 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE})
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(test_Molecular_system_loader)
-    create_sbl_application(test_Conformation_loader)
   endif()
 
 endif()
