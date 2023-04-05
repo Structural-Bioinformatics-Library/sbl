@@ -82,22 +82,23 @@ int main(int argv, char** argc){
   structure_loader.set_loaded_file_paths({options.structure_fn});
   structure_loader.set_loaded_water(options.load_water);
   structure_loader.set_coarse_level(0);
-  structure_loader.set_loaded_hydrogens(true);  ms_conformation_loader.set_loaded_hydrogens(true);
+  structure_loader.set_loaded_hydrogens(true);
 
   //Conformations
-  ms_conformation_loader.set_loaded_water(options.load_water);
   if(options.confpdb_fn != "") {
     ms_conformation_loader.set_loaded_file_paths({options.confpdb_fn});
   }
+  ms_conformation_loader.set_loaded_water(options.load_water);
+  ms_conformation_loader.set_loaded_hydrogens(true);
   if(options.confpoints_fn != "") {
     conformation_loader.set_point_file_names({options.confpoints_fn});
   }
 
   //Force field
-  parameters_loader.set_file_name(options.parameters_fn);
   if(options.non_bonded_threshold > 0) {
     Non_bonded_visitor::set_threshold(options.non_bonded_threshold);
   }
+  parameters_loader.set_file_name(options.parameters_fn);
   parameters_loader.set_is_nanometer(true);//Amber metric scale in nanometer
   parameters_loader.set_is_degree(false);//Amber angles in radian
   parameters_loader.set_is_kilojoule(true);//Amber constants are for joule, not calories
