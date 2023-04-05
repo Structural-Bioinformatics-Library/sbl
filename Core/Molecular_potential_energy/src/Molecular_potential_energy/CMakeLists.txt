@@ -1,4 +1,3 @@
-# set(SBL_USE_LIBS SBL RapidXML ESBTL CGAL MPFR GMP Boost)
 set(SBL_USE_LIBS RapidXML CGAL MPFR GMP Boost cifpp)
 
 find_package(SBL)
@@ -10,8 +9,7 @@ if(SBL_FOUND)
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-energy-BLN) 
     create_sbl_application(sbl-energy-charmm) 
-    create_sbl_application(sbl-energy-amber) 
-    ## create_sbl_application(sbl-hessian-amber) 
+    create_sbl_application(sbl-energy-amber)
   endif()
 
 endif()
