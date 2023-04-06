@@ -5,16 +5,15 @@
 //Representation of the atoms, with attached system's label
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
-//Load a PDB file
-#include <SBL/Models/PDB_file_loader.hpp>
-
 #include <SBL/Modules/Alignment_sequences_module.hpp>
 
 #include <SBL/CSB/Alignment_sequence.hpp>
 
+#include <SBL/IO/Molecular_system_loader.h>
+
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>      Molecular_system_loader;
 
 //Module Traits
 class Module_traits
@@ -35,23 +34,21 @@ int main(int argc, char *argv[])
     return -1;
   
   //Loads a PDB file.
-  Molecular_geometry_loader loader;
+  Molecular_system_loader loader;
   loader.set_loaded_water(false);
-  loader.set_occupancy_factor(atoi(argv[5]));
-  loader.add_input_file_name(argv[1]);
-  loader.set_loaded_chains(0, argv[2]);
-  loader.add_input_file_name(argv[3]);
-  loader.set_loaded_chains(1, argv[4]);
+  loader.set_loaded_occupancy_mode(atoi(argv[5]));
+  loader.set_loaded_file_paths({argv[1], argv[3]});
+  loader.set_loaded_chains({argv[2], argv[4]});
   loader.load(true, std::cout);
 
   //Runs the alignment and dump statistics.
   Alignment_sequences_module alignment_module;
   alignment_module.get_first_sequence() = new Module_traits::Sequence
-    (loader.get_geometric_model(0).residues_begin(),
-     loader.get_geometric_model(0).residues_end());
+    (loader.get_molecular_systems()[0]->get_model(1).residues_begin(),
+     loader.get_molecular_systems()[0]->get_model(1).residues_end());
   alignment_module.get_second_sequence() = new Module_traits::Sequence
-    (loader.get_geometric_model(1).residues_begin(),
-     loader.get_geometric_model(1).residues_end());
+    (loader.get_molecular_systems()[1]->get_model(1).residues_begin(),
+     loader.get_molecular_systems()[1]->get_model(1).residues_end());
   alignment_module.run(true, std::cout);
   alignment_module.statistics(std::cout);
   alignment_module.report("alignment_module_");
