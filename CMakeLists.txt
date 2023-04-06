@@ -386,7 +386,7 @@ if(SBL_INTEGRATION_TESTS)
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
-    if (EXISTS ${dir}/tests/CMakeLists.txt)
+    if (EXISTS ${dir}/examples/CMakeLists.txt)
       add_subdirectory(${dir}/examples/)
     endif()
   endforeach()
