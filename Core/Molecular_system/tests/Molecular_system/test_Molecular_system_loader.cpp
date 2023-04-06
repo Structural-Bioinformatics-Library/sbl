@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
             Molecular_system_loader mgl;
             mgl.set_loaded_file_paths({"./data/1zir.cif.gz"});
             mgl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
-            mgl.set_loaded_chains({"A, B"});
+            mgl.set_loaded_chains({{"A, B"}});
             mgl.set_loaded_models({1});
             mgl.set_loaded_water(true);
             mgl.set_loaded_hydrogens(false);

@@ -6,7 +6,7 @@
 namespace SBL {
     namespace IO {
         template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_file_paths = {};
-        template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
+        template <typename Molecular_system_> std::vector<std::vector<std::string>> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
         template <typename Molecular_system_> std::vector<std::size_t> T_Molecular_system_loader<Molecular_system_>::s_loaded_models = {1};
         template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_water = false;
         template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hetatms = false;
@@ -88,8 +88,8 @@ namespace SBL {
                     ("B-factor-limit,B",                            boost::program_options::value<double>(&this->s_loaded_b_factor_limit)->default_value(80, "80"),
                             "Threshold for temperature factors (default max value is 80).")
                     ("load-chains",
-                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_chains),
-                            "Subset of chains to be loaded.")
+                            boost::program_options::value<std::vector<std::vector<std::string>> >(&this->s_loaded_chains),
+                            "Subsets of chains to be loaded, one subset for each file.")
                     ("load-models",
                             boost::program_options::value<std::vector<std::size_t> >(&this->s_loaded_models),
                             "Subset of models to be loaded.")
@@ -198,9 +198,9 @@ namespace SBL {
                 // Count high "temperature" atoms to filter
                 m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
-                if (!s_loaded_chains.empty()) {
+                if (!s_loaded_chains[s_i].empty()) {
                     cif::condition condition;
-                    for (std::string& c : s_loaded_chains) {
+                    for (std::string& c : s_loaded_chains[s_i]) {
                         cif::condition temp = cif::key("auth_asym_id") != c;
                         condition = operator and(std::move(condition), std::move(temp));
                     }
@@ -265,9 +265,9 @@ namespace SBL {
                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
                 // Filter atoms based on chain id (not residues)
-                if (!s_loaded_chains.empty()) {
+                if (!s_loaded_chains[s_i].empty()) {
                     cif::condition condition;
-                    for (std::string& c : s_loaded_chains) {
+                    for (std::string& c : s_loaded_chains[s_i]) {
                         cif::condition temp = cif::key("auth_asym_id") != c;
                         condition = operator and(std::move(condition), std::move(temp));
                     }

@@ -53,7 +53,7 @@ namespace SBL {
         public:
             // TODO: boost_program option to decouple to avoid static members
             SET_AND_GET_STATIC(loaded_file_paths, std::vector<std::string>);
-            SET_AND_GET_STATIC(loaded_chains, std::vector<std::string>);
+            SET_AND_GET_STATIC(loaded_chains, std::vector<std::vector<std::string>>);
             // TODO: filter base of model number
             // TODO: handle wrong model id
             SET_AND_GET_STATIC(loaded_models, std::vector<std::size_t>);
@@ -73,7 +73,7 @@ namespace SBL {
 
         protected:
             DECLARE_STATIC(loaded_file_paths, std::vector<std::string>);
-            DECLARE_STATIC(loaded_chains, std::vector<std::string>);
+            DECLARE_STATIC(loaded_chains, std::vector<std::vector<std::string>>);
             DECLARE_STATIC(loaded_models, std::vector<std::size_t>);
             DECLARE_STATIC(loaded_water, bool);
             DECLARE_STATIC(loaded_hetatms, bool);
