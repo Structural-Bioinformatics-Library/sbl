@@ -365,9 +365,10 @@ endif()
 #                            Generation of tests  #
 #-------------------------------------------------#
 
-set(SBL_TESTS "OFF" CACHE BOOL "Describes whether the tests are compiled (ON) or not (OFF).")
+set(SBL_UNIT_TESTS "OFF" CACHE BOOL "Describes whether the unit tests are compiled (ON) or not (OFF).")
+set(SBL_INTEGRATION_TESTS "OFF" CACHE BOOL "Describes whether the integration tests are compiled (ON) or not (OFF). These integration tests execute the examples.")
 
-if ( SBL_TESTS )
+if(SBL_UNIT_TESTS)
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
@@ -381,23 +382,17 @@ if ( SBL_TESTS )
 
 endif()
 
-#-------------------------------------------------------#
-#                            Generation of examples     #
-#-------------------------------------------------------#
+if(SBL_INTEGRATION_TESTS)
+  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
-if ( SBL_EXAMPLES )
-
-  # list applications in Applications
-  file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-
-  #include CMakeLists.txt
-  foreach(dir ${EXAMPLES_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
-    if(EXISTS ${dir}/examples/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/examples/${REL_DIR})
+  foreach(dir ${TESTS_DIR})
+    if (EXISTS ${dir}/tests/CMakeLists.txt)
+      add_subdirectory(${dir}/examples/)
     endif()
   endforeach()
 
+  include(CTest)
+  enable_testing()
 endif()
 
 #-------------------------------------------------------#
