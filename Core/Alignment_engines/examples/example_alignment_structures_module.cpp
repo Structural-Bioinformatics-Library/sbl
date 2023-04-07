@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
   loader.set_loaded_water(false);
   loader.set_loaded_occupancy_mode(atoi(argv[5]));
   loader.set_loaded_file_paths({argv[1], argv[3]});
-  loader.set_loaded_chains({argv[2], argv[4]});
+  loader.set_loaded_chains({{argv[2]}, {argv[4]}});
   loader.load(true, std::cout);
 
   //Runs the alignment and dump statistics.
