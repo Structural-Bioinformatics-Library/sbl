@@ -2285,31 +2285,21 @@ namespace SBL {
         this->build_model_to_covalent_structure_mapping();
         this->find_N_and_C_terminal_residues();
         this->m_chain_id = c.chain_identifier();
-	std::vector<Particle_rep> ccs;
-	this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
-	for(std::size_t i = 0; i < ccs.size(); i++)
-	  {
-	    this->m_components.push_back(Molecular_covalent_structure());
-	    this->m_covalent_structure.get_molecule(ccs[i], this->m_components[i]);
-	    this->m_components_resids.push_back(std::make_pair(std::make_pair(-1, ' '), std::make_pair(-1, ' ')));
-	    for(typename Molecular_covalent_structure::Particles_iterator it = this->m_components[i].particles_begin(); it != this->m_components[i].particles_end(); it++)
-	      {
-		if(this->m_components_resids[i].first.first < 0 ||
-		   Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) <
-		   this->m_components_resids[i].first.first)
-		  this->m_components_resids[i].first =
-		    std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]),
-				   Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
-		if(this->m_components_resids[i].second.first < 0 ||
-		   Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) >=
-		   this->m_components_resids[i].second.first)
-		  this->m_components_resids[i].second = std::make_pair
-		    (Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]),
-		     Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
-	      }
-	    
-	  }
-	  
+        std::vector<Particle_rep> ccs;
+        this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
+        for(std::size_t i = 0; i < ccs.size(); i++) {
+          this->m_components.push_back(Molecular_covalent_structure());
+          this->m_covalent_structure.get_molecule(ccs[i], this->m_components[i]);
+          this->m_components_resids.push_back(std::make_pair(std::make_pair(-1, ' '), std::make_pair(-1, ' ')));
+          for(typename Molecular_covalent_structure::Particles_iterator it = this->m_components[i].particles_begin(); it != this->m_components[i].particles_end(); it++) {
+            if(this->m_components_resids[i].first.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) < this->m_components_resids[i].first.first) {
+              this->m_components_resids[i].first = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
+            }
+            if(this->m_components_resids[i].second.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) >= this->m_components_resids[i].second.first) {
+              this->m_components_resids[i].second = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
+            }
+          }
+        }
       }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
