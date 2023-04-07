@@ -1,10 +1,15 @@
 #include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 int main(int argc, char *argv[]) {
+
+    if(argc != 2) {
+        return -1;
+    }
+
+    std::string data_dir = argv[1];
+
     typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
 
-    //TODO : data_dir is temporary until a nicer option is sorted out
-    std::string data_dir = "../../../Molecular_system/tests/Molecular_system/data/";
     unsigned verbose = 0;
     {
         // Test opening a simple and repetitive pdb file with very small header
