@@ -5,13 +5,15 @@
 
 //! [includes]
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
+
+#include <SBL/IO/Protein_representation_loader.h>
 //! [includes]
 
 //! [typedefs]
@@ -49,8 +51,9 @@ int main(int argc, char *argv[])
   loader.set_occupancy_factor(3);
   //loader.set_loaded_chains("C"); 
   bool b = loader.load(true, std::cout);
-  if(!b)
+  if(!b) {
     return -1;
+  }
   Protein_representation& prot = loader.get_protein(0);
 
   for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++)
