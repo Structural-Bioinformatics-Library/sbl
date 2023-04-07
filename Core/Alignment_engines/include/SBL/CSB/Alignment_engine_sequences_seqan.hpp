@@ -131,36 +131,7 @@ namespace SBL
       //Default indexing system for Seqan for amino acids
       inline char to_seqan_sequence_unit(unsigned index)const
       {
-#if SEQAN_VERSION_MAJOR < 2
-	switch(index)
-	  {
-	  case 0  : return 'A';break;
-	  case 1  : return 'R';break;
-	  case 2  : return 'N';break;
-	  case 3  : return 'D';break;
-	  case 4  : return 'C';break;
-	  case 5  : return 'Q';break;
-	  case 6  : return 'E';break;
-	  case 7  : return 'G';break;
-	  case 8  : return 'H';break;
-	  case 9  : return 'I';break;
-	  case 10 : return 'L';break;
-	  case 11 : return 'K';break;
-	  case 12 : return 'M';break;
-	  case 13 : return 'F';break;
-	  case 14 : return 'P';break;
-	  case 15 : return 'S';break;
-	  case 16 : return 'T';break;
-	  case 17 : return 'W';break;
-	  case 18 : return 'Y';break;
-	  case 19 : return 'V';break;
-	  case 20 : return 'B';break;
-	  case 21 : return 'Z';break;
-	  case 22 : return 'X';break;
-	  case 23 : return '*';break;
-	  default : assert(false);
-	  }
-#else
+        std::cerr << "index: " << index << std::endl;
 	switch(index)
 	  {
 	  case 0  : return 'A';break;
@@ -192,7 +163,6 @@ namespace SBL
 	  case 26 : return '*';break;
 	  default : assert(false);
 	  }
-#endif
 	return ' ';
       }
       inline char to_seqan_sequence_unit(char name)const
