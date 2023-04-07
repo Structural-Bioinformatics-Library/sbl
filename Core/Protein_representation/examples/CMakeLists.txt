@@ -12,7 +12,7 @@ if(SBL_FOUND)
     file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../data" "${CMAKE_CURRENT_SOURCE_DIR}/../data/*.pdb")
     set(DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../data)
     foreach(f ${TEST_DATA_SET})
-      add_test(example_protein_representation_${f} example_alignment_engine_sequences.exe "${DATA_DIR}/${f}")
+      add_test(example_protein_representation_${f} example_protein_representation.exe "${DATA_DIR}/${f}")
     endforeach()
 
   endif()
