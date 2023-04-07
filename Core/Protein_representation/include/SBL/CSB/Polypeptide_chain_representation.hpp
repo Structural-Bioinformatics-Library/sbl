@@ -237,7 +237,7 @@ namespace SBL {
     private:
 
       //! Contains the hierarchical info for proteins (Residues, Atoms) but not the SSE
-      const Chain&                            m_chain;
+      Chain&                                      m_chain;
 
       //! The covalent structure of the protein
       Molecular_covalent_structure&               m_covalent_structure;
@@ -279,7 +279,7 @@ namespace SBL {
 	  \param s input covalent structure
 	  \param c input geometrical conformation
       */
-      T_Polypeptide_chain_representation(const Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc);
+      T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc);
 
       //! @}
       //! \name Operators
@@ -1472,7 +1472,7 @@ namespace SBL {
 	if(cc < 0 || cc >= n)
 	  res = P->m_N_terminal;
 	else
-	  res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
+	  res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
 	
 	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();
 	    a_it != res->atoms_end();
@@ -1484,7 +1484,7 @@ namespace SBL {
 	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
 	else
 	  {
-	    res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
 	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
 	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
 		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
@@ -1503,7 +1503,7 @@ namespace SBL {
 	  end =  boost::num_vertices(P->get_covalent_structure().get_graph());
 	else
 	  {
-	    const Residue* res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    const Residue* res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
 	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
 	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
 		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
@@ -1650,7 +1650,7 @@ namespace SBL {
 	if(cc < 0 || cc >= n)
 	  res = P->m_N_terminal;
 	else
-	  res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
+	  res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
 	
 	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();
 	    a_it != res->atoms_end();
@@ -1662,7 +1662,7 @@ namespace SBL {
 	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
 	else
 	  {
-	    res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
 	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
 	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
 		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
@@ -1681,7 +1681,7 @@ namespace SBL {
 	  end =  boost::num_vertices(P->get_covalent_structure().get_graph());
 	else
 	  {
-	    const Residue* res = &P->m_model.get_chain(P->m_chain_id).get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+	    const Residue* res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
 	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
 	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
 		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
@@ -2275,7 +2275,7 @@ namespace SBL {
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    T_Polypeptide_chain_representation(const Chain& c,
+    T_Polypeptide_chain_representation(Chain& c,
 				       Molecular_covalent_structure& s,
 				       const Conformation_type& mc)
         : m_chain(c),
@@ -3211,7 +3211,7 @@ namespace SBL {
       int n = this->m_components.size();
       if(cc >= 0 && cc < n)
 	{
-	  return this->m_model.get_chain(this->m_chain_id).get_residue(this->m_components_resids[cc].first.first, this->m_components_resids[cc].first.second);
+	  return this->m_chain.get_residue(this->m_components_resids[cc].first.first, this->m_components_resids[cc].first.second);
 	}
       else
 	return *this->m_N_terminal;
@@ -3225,7 +3225,7 @@ namespace SBL {
       int n = this->m_components.size();
       if(cc >= 0 && cc < n)
 	{
-	  return this->m_model.get_chain(this->m_chain_id).get_residue(this->m_components_resids[cc].second.first, this->m_components_resids[cc].second.second);
+	  return this->m_chain.get_residue(this->m_components_resids[cc].second.first, this->m_components_resids[cc].second.second);
 	}
       else
 	return *this->m_C_terminal;
