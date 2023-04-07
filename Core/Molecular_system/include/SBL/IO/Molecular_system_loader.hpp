@@ -118,6 +118,15 @@ namespace SBL {
                 return false;
             }
 
+            // Ensure that the chains to load are provided for all files
+            if(!s_loaded_chains.empty()) {
+                if(s_loaded_chains.size() != s_loaded_file_paths.size()) {
+                    oss << " If chains are provided, the number of sets of chains must match the number of files.";
+                    message = oss.str();
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -133,7 +142,7 @@ namespace SBL {
 
             this->load_molecular_systems();
 
-            if(this->s_pdb_checker > 0) {
+            if(s_pdb_checker > 0) {
                 if(verbose) {
                     out << "Checking PDB file..." << std::endl;
                 }
@@ -198,13 +207,15 @@ namespace SBL {
                 // Count high "temperature" atoms to filter
                 m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
-                if (!s_loaded_chains[s_i].empty()) {
-                    cif::condition condition;
-                    for (std::string& c : s_loaded_chains[s_i]) {
-                        cif::condition temp = cif::key("auth_asym_id") != c;
-                        condition = operator and(std::move(condition), std::move(temp));
+                if(!s_loaded_chains.empty()) {
+                    if (!s_loaded_chains[s_i].empty()) {
+                        cif::condition condition;
+                        for (std::string& c : s_loaded_chains[s_i]) {
+                            cif::condition temp = cif::key("auth_asym_id") != c;
+                            condition = operator and(std::move(condition), std::move(temp));
+                        }
+                        m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
                     }
-                    m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
                 }
 
                 // Count water molecule atoms to filter
@@ -265,13 +276,15 @@ namespace SBL {
                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
                 // Filter atoms based on chain id (not residues)
-                if (!s_loaded_chains[s_i].empty()) {
-                    cif::condition condition;
-                    for (std::string& c : s_loaded_chains[s_i]) {
-                        cif::condition temp = cif::key("auth_asym_id") != c;
-                        condition = operator and(std::move(condition), std::move(temp));
+                if(!s_loaded_chains.empty()) {
+                    if (!s_loaded_chains[s_i].empty()) {
+                        cif::condition condition;
+                        for (std::string& c : s_loaded_chains[s_i]) {
+                            cif::condition temp = cif::key("auth_asym_id") != c;
+                            condition = operator and(std::move(condition), std::move(temp));
+                        }
+                        m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
                     }
-                    m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
                 }
 
                 // Filter water-molecules
