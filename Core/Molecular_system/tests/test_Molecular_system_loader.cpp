@@ -4,9 +4,6 @@
 #include <SBL/CSB/Default_system_items.hpp>
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
-// TODO: wondering about whether defining default templates helps with anything...
-//typedef SBL::IO::Molecular_system_loader<>  Molecular_geometry_loader;
-
 int main(int argc, char *argv[])
 {
     if(argc != 2) {
