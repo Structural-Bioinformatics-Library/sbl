@@ -67,9 +67,6 @@ namespace SBL {
     bool
     T_Protein_representation_loader <Protein_representation_>::
     check_options(std::string& message) const {
-
-      Base::check_options(message);
-
       std::ostringstream oss;
       oss << "Error: ";
       return true;
@@ -120,11 +117,7 @@ namespace SBL {
     load(unsigned verbose, std::ostream& out) {
 
       std::string message;
-      //TODO : add this properly
-      m_molecular_system_loader.check_options(message);
-
       if(!this->check_options(message)) {
-
         std::cerr << message << std::endl;
         return false;
       }
@@ -133,7 +126,6 @@ namespace SBL {
       this->load_protein_representations(verbose, out);
 
       if(verbose) {
-        m_molecular_system_loader.statistics(out);
         out << "Protein Representation Loader statistics: " << std::endl;
         this->statistics(out);
       }
