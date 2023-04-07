@@ -369,20 +369,23 @@ set(SBL_UNIT_TESTS "OFF" CACHE BOOL "Describes whether the unit tests are compil
 set(SBL_INTEGRATION_TESTS "OFF" CACHE BOOL "Describes whether the integration tests are compiled (ON) or not (OFF). These integration tests execute the examples.")
 
 if(SBL_UNIT_TESTS)
+  include(CTest)
+  enable_testing()
+
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
-    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/tests/${REL_DIR})
+    if (EXISTS ${dir}/tests/CMakeLists.txt)
+      add_subdirectory(${dir}/tests/)
     endif()
   endforeach()
-
-  include(CTest)
 
 endif()
 
 if(SBL_INTEGRATION_TESTS)
+  include(CTest)
+  enable_testing()
+
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
@@ -391,8 +394,7 @@ if(SBL_INTEGRATION_TESTS)
     endif()
   endforeach()
 
-  include(CTest)
-  enable_testing()
+
 endif()
 
 #-------------------------------------------------------#
