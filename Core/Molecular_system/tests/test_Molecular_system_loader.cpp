@@ -18,38 +18,53 @@ int main(int argc, char *argv[])
     unsigned verbose = 0;
     {
         // Test opening different file formats
-        Molecular_system_loader mgl;
-        mgl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
-        mgl.load(verbose, std::cout);
+        Molecular_system_loader msl;
+        msl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
+
+        bool b = msl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
         // Test opening a file containing a NMR experiment
-        Molecular_system_loader mgl;
-        mgl.set_loaded_file_paths({data_dir +  "6a5j.cif"});
-        mgl.load(verbose, std::cout);
+        Molecular_system_loader msl;
+        msl.set_loaded_file_paths({data_dir +  "6a5j.cif"});
+
+        bool b = msl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
         // Test opening a file containing alternate locations
-        Molecular_system_loader mgl;
-        mgl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
-        mgl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
-        mgl.set_loaded_hydrogens(false);
-        mgl.load(verbose, std::cout);
+        Molecular_system_loader msl;
+        msl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
+        msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
+        msl.set_loaded_hydrogens(false);
+
+        bool b = msl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
         // Test the different setters
-        Molecular_system_loader mgl;
-        mgl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
-        mgl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
-        mgl.set_loaded_chains({{"A, B"}});
-        mgl.set_loaded_models({1});
-        mgl.set_loaded_water(true);
-        mgl.set_loaded_hydrogens(false);
+        Molecular_system_loader msl;
+        msl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
+        msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
+        msl.set_loaded_chains({{"A, B"}});
+        msl.set_loaded_models({1});
+        msl.set_loaded_water(true);
+        msl.set_loaded_hydrogens(false);
 
-        mgl.load(verbose, std::cout);
+        bool b = msl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     return 0;

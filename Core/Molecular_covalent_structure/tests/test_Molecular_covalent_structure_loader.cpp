@@ -16,21 +16,31 @@ int main(int argc, char *argv[]) {
         Molecular_covalent_structure_loader mcsl;
         mcsl.set_loaded_file_paths({data_dir + "ala5.pdb"});
         mcsl.set_loaded_hydrogens(true);
-        mcsl.load(verbose, std::cout);
+
+        bool b = mcsl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
         // Test opening different file formats
         Molecular_covalent_structure_loader mcsl;
         mcsl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
-        mcsl.load(verbose, std::cout);
+        bool b = mcsl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
         // Test opening a file containing a NMR experiment
         Molecular_covalent_structure_loader mcsl;
         mcsl.set_loaded_file_paths({ data_dir + "6a5j.cif"});
-        mcsl.load(verbose, std::cout);
+        bool b = mcsl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
@@ -39,7 +49,10 @@ int main(int argc, char *argv[]) {
         mcsl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
         mcsl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
         mcsl.set_loaded_hydrogens(false);
-        mcsl.load(verbose, std::cout);
+        bool b = mcsl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
 
     {
@@ -58,7 +71,10 @@ int main(int argc, char *argv[]) {
         mcsl.set_max_bond_distance(20.);
         mcsl.set_without_disulfide_bonds(true);
 
-        mcsl.load(verbose, std::cout);
+        bool b = mcsl.load(verbose, std::cout);
+        if(!b) {
+            return -1;
+        }
     }
     return 0;
 }
