@@ -370,8 +370,7 @@ namespace SBL {
                             if (m.atoms().empty()) {
                                 continue;
                             }
-
-                            typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()), m.get_pdb_ins_code()[0]);
+                            typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
 
                             for (auto& a : m.atoms()) {
                                 // If an atom has one (or more) alternate locations its (their) addition to the Molecular_system is governed by the occupancy policy
@@ -383,7 +382,9 @@ namespace SBL {
                     for (auto& p : s.non_polymers()) {
                         // auth_asym_id provides the chain ID (either A, B or C on 1vfb)
                         typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
-                        typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code()[0]);
+                        // libcifpp does the following, which is incompatible with original implementation of the Molecular_system relying on ' ' for default charater, this effect is reversed (mmcif documentation states that this variable is a char, not a string anyway):
+                        // { "pdbx_PDB_ins_code", iCode == ' ' ? "" : std::string{ iCode } },
+                        typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
                         for (auto& a : p.atoms()) {
                             add_cif_atom_to_sbl_residue<Molecular_system_>(a, residue, true);
                         }
