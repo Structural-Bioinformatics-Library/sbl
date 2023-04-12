@@ -142,6 +142,11 @@
 #include <boost/archive/binary_oarchive.hpp>
 #endif
 
+#ifndef _BOOST_VERSION_HPP_
+#define _BOOST_VERSION_HPP_
+#include <boost/version.hpp>
+#endif
+
 namespace SBL
 {
   namespace IO
@@ -355,6 +360,11 @@ namespace SBL
 	m_sec_ar(NULL),
 	m_internal_secondary_archive(false)
     {
+#if BOOST_VERSION > 107200
+      if(0 == (flags & boost::archive::no_header)) {
+        this->init();
+      }
+#endif
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
@@ -364,6 +374,11 @@ namespace SBL
 	m_sec_ar(new OutputArchive(sec_out)),
 	m_internal_secondary_archive(true)
     {
+#if BOOST_VERSION > 107200
+      if(0 == (flags & boost::archive::no_header)) {
+        this->init();
+      }
+#endif
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
@@ -375,6 +390,11 @@ namespace SBL
 	m_data(other.m_data.begin(), other.m_data.end())
 	
     {
+#if BOOST_VERSION > 107200
+      if(0 == (flags & boost::archive::no_header)) {
+        this->init();
+      }
+#endif
     }
 
     template <class DataType, class OutputArchive, class IsLessData>

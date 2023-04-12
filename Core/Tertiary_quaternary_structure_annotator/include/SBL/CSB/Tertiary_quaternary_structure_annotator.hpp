@@ -133,7 +133,6 @@ namespace SBL
     public:
 
       typedef SBL::CSB::T_Salt_bridges_finder<ParticleTraits>                                       Salt_bridges_finder;
-
       typedef SBL::CSB::T_Disulfide_bonds_finder<ParticleTraits>                                    Disulfide_bonds_finder;
 
       enum Bond_type
@@ -234,8 +233,15 @@ namespace SBL
       };
 
       //! Attach the identifier of partners to the corresponding vertices in the interfaces graph.
+      /*
       typedef boost::property
       <boost::vertex_index_t, int, boost::property<boost::vertex_name_t, Vertex_rep, boost::property<boost::vertex_index1_t, int, boost::property<boost::vertex_index2_t, int> > > > Vertex_properties;
+      */
+      typedef boost::property<boost::vertex_index_t, int, // num_vertices -1; see below: boost::add_vertex(G)
+			 boost::property<boost::vertex_name_t, Vertex_rep,  // chainid
+					 boost::property<boost::vertex_index1_t, int, // num residues in the chain
+					 boost::property<boost::vertex_index2_t, int> > > > Vertex_properties; // num of missing residues in that chain
+
 
       //! Attach two weights (the number of contacts and the number of connected components) to the edges of the interfaces graph.
       typedef boost::property
@@ -252,7 +258,6 @@ namespace SBL
     private:
 
       class Vertex_label_writer;
-
       class Edge_label_writer;
 
 
@@ -395,7 +400,8 @@ namespace SBL
       template <class Vertex>
       inline void operator()(std::ostream& out, const Vertex& v)const 
       {
-	out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " << boost::get(boost::vertex_index1, *this->m_graph, v) - boost::get(boost::vertex_index2, *this->m_graph, v) << " / " << (boost::get(boost::vertex_index1, *this->m_graph, v)) << "\"]";
+	out << "[label=\"" << boost::get(boost::vertex_name, *this->m_graph, v) << ", " 
+	    << boost::get(boost::vertex_index1, *this->m_graph, v) - boost::get(boost::vertex_index2, *this->m_graph, v) << " / " << (boost::get(boost::vertex_index1, *this->m_graph, v)) << "\"]";
       }
 
       //! @}
@@ -496,6 +502,7 @@ namespace SBL
       //identifier has more than 2 connexions, it has to be split into
       //pieces in between different specified subdomains.
       Resid_to_id_by_chain_map resid_to_id;
+      // xfc: check this is sorted_particles !!!
       for(Resid_to_identifier_by_chain_map_iterator it = sorted_particles.begin(); it != sorted_particles.end(); it++)
 	{
 	  Resid_to_id_map map;
@@ -508,13 +515,16 @@ namespace SBL
       //vertices. Then, make the linear covalent bonds between successive
       //subdomains.
       std::map<std::string, Interfaces_graph_vertex> id_to_vertex;
+      // xfc: chain case: process chains sequentially; domains case: 
       for(typename Resid_to_id_by_chain_map::const_iterator it = resid_to_id.begin(); it != resid_to_id.end(); it++)
 	{
 	  bool is_first = true;
 	  Interfaces_graph_vertex last_v;
+	  // jt: iter over residues of the chain/id
 	  for(typename Resid_to_id_map::const_iterator jt = it->second.begin(); jt != it->second.end(); jt++)
-	    if(jt->second.compare("") != 0)
-	      {
+	    if(jt->second.compare("") != 0) // exple: jt:  {first = {first = 1, second = 32 ' '}, second = "A"}
+
+	      { // jt->second ie chain not registered yet: init step, see below
 		if(id_to_vertex.find(jt->second) != id_to_vertex.end())
 		  {
 		    Interfaces_graph_vertex v = id_to_vertex[jt->second];
@@ -533,7 +543,7 @@ namespace SBL
 			    boost::get(boost::vertex_name, G, v).type = SUBDOMAIN_TYPE;
 			}
 		  }
-		else
+		else // init step: create node v and initialize it
 		  {
 		    Interfaces_graph_vertex v =  boost::add_vertex(G);
 		    boost::put(boost::vertex_index, G, v, boost::num_vertices(G)-1);
@@ -765,7 +775,7 @@ namespace SBL
     T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits>::
     to_inscode(const std::pair<int, char>& resid_inscode)const
     {
-      resid_inscode.second;
+      return resid_inscode.second;
     }
     
     template <class ParticleTraits, class MolecularSystemLabelTraits>

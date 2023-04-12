@@ -7,6 +7,8 @@ tmp
 #CMakeCache.txt
 build
 build-*
+install
+install-*
 #cmake_install.cmake
 #Makefile
 #CMakeFiles
@@ -23,3 +25,5 @@ Applications/Genetrank/python/MINT.ppin
 #Logs
 *.log
 
+#macos
+*.DS_Store

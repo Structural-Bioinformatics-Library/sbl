@@ -54,18 +54,25 @@ Latex code:
 \newcommand{\inra}{\codecx{INRA}\xspace}
 \newcommand{\inriacol}{\colorbox{cyan!30}{\textsc{Inria}}}
 \newcommand{\inracol}{\colorbox{green!20}{\textsc{INRA}\xspace}}
-\newcommand{\inrae}{\codecx{INRAe, France}\xspace}
+% info Herve Monod: e en minuscule sur le logo only
+\newcommand{\inrae}{\codecx{INRAE}\xspace}
+\newcommand{\inraefr}{\codecx{INRAE, France}\xspace}
 
 
-\newcommand{\ucainria}{\codecx{Universit\'e C\^ote d'Azur}, \codecx{Inria}, France\xspace}
-\newcommand{\ucainrialong}{\codecx{Universit\'e C\^ote d'Azur}, \codecx{Inria}. 2004 route des Lucioles, F-06902 Sophia Antipolis\xspace}
+\newcommand{\ucainriashort}{Inria - Université  Côte d'Azur\xspace}
+\newcommand{\ucainria}{Centre Inria at Université Côte d'Azur, France\xspace}
+\newcommand{\ucainrialong}{\ucainria}
+%% \codecx{Universit\'e C\^ote d'Azur}, \codecx{Inria}. 2004 route des Lucioles, F-06902 Sophia Antipolis\xspace}
 \newcommand{\ucainriawa}{\ucainrialong}
 
 \newcommand{\inriauca}{\ucainria}
 \newcommand{\inriaucawa}{\ucainrialong}
 
 \newcommand{\threeialong}{Institut d'Intelligence Artificielle (3IA) C\^ote d'Azur\xspace}
+\newcommand{\threeailong}{Institut d'Intelligence Artificielle (3IA) C\^ote d'Azur\xspace}
+
 \newcommand{\threeiashort}{3IA C\^ote d'Azur\xspace}
+\newcommand{\threeaishort}{3IA C\^ote d'Azur\xspace}
 
 \newcommand{\ucajedi}{\ensuremath{\text{UCA}^{JEDI}}\xspace}
 
@@ -78,13 +85,14 @@ Latex code:
 \newcommand{\datashape}{\codecx{DataShape}}
 \newcommand{\gudhi}{\codecx{Gudhi}}
 \newcommand{\athena}{\codecx{Athena}}
+\newcommand{\coati}{\codecx{COATI}}
+\newcommand{\amadeus}{\codecx{Amadeus SAS}}
 
 
 \newcommand{\abs}{\codecx{ABS}}
 \newcommand{\titane}{\codecx{TITANE}}
 \newcommand{\msvision}{\codecx{MSVision}}
 
-\newcommand{\coati}{\codecx{COATI}}
 \newcommand{\genscale}{\codecx{GenScale}}
 \newcommand{\nanod}{\codecx{Nano-D}}
 \newcommand{\capsid}{\codecx{CAPSID}}
@@ -151,18 +159,11 @@ Latex code:
 %% sec:ABS PhD thesis topics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
 %% ongoing
-\newcommand{\todThesis}{Modeling the influenza polymerase: methods and applications\xspace}
-\newcommand{\msThesis}{Structural modeling of RND family efflux pumps : from antibioresistance to chemotherapy resistance\xspace}
-
-\newcommand{\dbThesis}{Modeling macro-molecular motions\xspace}
-%%\newcommand{\dbThesis}{Combining dimensionality reduction and feature detection, with applications to molecular data analysis\xspace}
-
-%% interrupted: andrea roth
-\newcommand{\arThesis}{Biomolecular energy landscapes: sampling and characterization\xspace}
+\newcommand{\todThesis}{A kinematic view of protein loop flexibility, with applications to conformational exploration\xspace}
 
 %% done
+\newcommand{\msThesis}{Structural modeling of RND family efflux pumps: from antibio-resistance to chemotherapy resistance\xspace}
 \newcommand{\acThesis}{Random walks for estimating the volume of  convex bodies  and densities of states in high dimensional spaces\xspace}
 \newcommand{\acThesisFr}{Marches aléatoires pour l'estimation du volume de convexes et de densités d'états en grande dimension\xspace}
 
@@ -173,6 +174,12 @@ Latex code:
 \newcommand{\mpThesis}{Geometry of surfaces: from the estimation of   local differential quantities to the robust extraction of global differential features\xspace}
 \newcommand{\tdThesis}{Assessing the Reconstruction of  Macro-molecular Assemblies: the Example of the Nuclear Pore Complex\xspace}
 \newcommand{\slThesis}{Arrangements of Circles on a   Sphere:  Algorithms and Applications to molecular models represented by union of balls\xspace}
+
+%% interrupted: andrea roth
+\newcommand{\arThesis}{Biomolecular energy landscapes: sampling and characterization\xspace}
+%%\newcommand{\dbThesis}{Modeling macro-molecular motions\xspace}
+%%\newcommand{\dbThesis}{Combining dimensionality reduction and feature detection, with applications to molecular data analysis\xspace}
+
 
 %% sec:ABS software
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -254,7 +261,14 @@ Latex code:
 \newcommand{\algoSamsdiag}{\codecx{SaMSDiag}}
 \newcommand{\algokmeans}{\codecx{k-means}}
 \newcommand{\algoKmeans}{\codecx{k-means}}
+\newcommand{\kmeans}{\codecx{k-means}}
 \newcommand{\kmeanspp}{\codecx{k-means++}}
+\newcommand{\relu}{\codecx{RELU}}
+
+\newcommand{\kmeansfunc}{\Phi_K} % kmeans functional
+\newcommand{\kmeansopt}{\Phi_{K,\text{OPT}}} % kmeans opt 
+\newcommand{\kmeansc}[1]{\mu(#1)} % kmeans center of sample
+
 
 %% Persistent LEvel Set Extraction
 \newcommand{\algoPlese}{\codecx{PLeSE}}
@@ -270,6 +284,9 @@ Latex code:
 \newcommand{\grobner}{Gr\"obner\xspace}
 \newcommand{\mobius}{M\"obius\xspace}
 
+\newcommand{\come}{C\^ome\xspace}
+\newcommand{\jeremie}{J\'er\'emie\xspace}
+\newcommand{\timothee}{Timoth\'ee\xspace}
 \newcommand{\frederic}{Fr\'ed\'eric\xspace}
 \newcommand{\frederict}{Fr\a'ed\a'eric\xspace}
 \newcommand{\remi}{R\'emi\xspace}
@@ -437,6 +454,7 @@ Latex code:
 
 %% sec:Statistics, machine learning
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\matlab}{\codecx{MATLAB}}
 
 \newcommand{\marmote}{\codecx{Marmote}}
 
@@ -460,34 +478,75 @@ Latex code:
 %% structure
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+\NewDocumentCommand\blosum{g}{%
+\IfNoValueTF{#1}
+{{\codecx{BLOSUM}}}
+{{\codecx{BLOSUM#1}}}
+}
+
+\newcommand{\backrub}{\codecx{Backrub}}
+\newcommand{\crankshaft}{\codecx{Crankshaft}}
+\newcommand{\conrot}{\codecx{Conrot}}
+\newcommand{\conrotcrisp}{\codecx{Conrot-CRISP}}
+\newcommand{\conrotcra}{\codecx{Conrot-CRA}}
+
+
+\newcommand{\phaistos}{\codecx{PHAISTOS}}
+\newcommand{\probik}{\codecx{Probik}}
+\newcommand{\momals}{\codecx{MoMA-LS}}
+
 \newcommand{\pymol}{\codecx{PyMol}}
 \newcommand{\vmd}{\codecx{VMD}}
 
+\newcommand{\openmm}{\codecx{OpenMM}}
 \newcommand{\amoeba}{\codecx{AMOEBA}}
+
 \newcommand{\amber}{\codecx{AMBER}}
+\newcommand{\wwwamber}{\url{http://ambermd.org/}}
+
 \newcommand{\charmm}{\codecx{CHARMM}}
+\newcommand{\wwwcharmm}{\url{http://www.charmm.org}}
+
 \newcommand{\martini}{\codecx{MARTINI}}
+\newcommand{\wwwmartini}{\url{http://cgmartini.nl}}
+
+\newcommand{\spectrus}{\codecx{SPECTRUS}}
 \newcommand{\gromacs}{\codecx{gromacs}}
 \newcommand{\opep}{\codecx{OPEP}}
 \newcommand{\rosetta}{\codecx{Rosetta}}
 \newcommand{\modeller}{\codecx{MODELLER}}
 \newcommand{\phobius}{\codecx{Phobius}}
+\newcommand{\molprobity}{\codecx{Molprobity}}
+\newcommand{\lute}{\codecx{LUTE}}
+\newcommand{\osprey}{\codecx{Osprey}}
+\newcommand{\basilisk}{\codecx{BASILISK}}
+\newcommand{\torusdbn}{\codecx{TorusDBN}}
+\newcommand{\scwrlf}{\codecx{SCWRL4}}
 
 \newcommand{\deepmind}{\codecx{Deepmind}}
 \newcommand{\alphafold}{\codecx{AlphaFold}}
+\newcommand{\alphafoldt}{\codecx{AlphaFold2}}
+\newcommand{\AFT}{\codecx{AF2}}
+\newcommand{\evoformer}{\codecx{EvoFormer}}
+\NewDocumentCommand\aftConfidence{g}{\IfNoValueTF{#1}{lDDT\!-\!\Calpha}{lDDT\!-\!\Calpha{#1}}} % confidence score per residue
+
 
 \newcommand{\gmin}{\codecx{gmin}}
 \newcommand{\gminweb}{\codecx{http://www-wales.ch.cam.ac.uk/GMIN/}}
 
 \newcommand{\scipion}{\codecx{Scipion}}
 
+\newcommand{\icell}{\codecx{iCell}}
 
 \newcommand{\imp}{\codecx{IMP}}
 \newcommand{\emma}{\codecx{EMMA}}
 
 \newcommand{\crubbar}{\codecx{CRUBBAR}}
 
+\newcommand{\encompass}{\codecx{EncoMPASS}}
+\newcommand{\encompassweb}{\url{https://encompass.ninds.nih.gov}}
 
+\newcommand{\skempi}{\codecx{Skempi}}
 %% DB
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 

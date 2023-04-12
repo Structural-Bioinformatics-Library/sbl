@@ -697,9 +697,8 @@ report_persistent_motifs()
     ar & boost::serialization::make_nvp("final_alignment_length", final_length);
     ar & boost::serialization::make_nvp("final_score", final_score);
 
-    for(unsigned i = 0; i < psams.get_number_of_modules(); i++)
-      {
-
+    // collect sets of residues to plot the Hasse diagram of motifs for each structure
+    for(unsigned i = 0; i < psams.get_number_of_modules(); i++){
         if(psams.get_module(i)->is_structural_motif()) // If these conditions are met, we consider this motif interesting
           {
             Residue_set r1, r2;
@@ -718,8 +717,11 @@ report_persistent_motifs()
   H1.build_from_partially_ordered_set(motifs_one.begin(), motifs_one.end(), typename Traits::Is_included());
   H2.build_from_partially_ordered_set(motifs_two.begin(), motifs_two.end(), typename Traits::Is_included());
 
-  H1.print_in_dot_format(graph_out_one);
-  H2.print_in_dot_format(graph_out_two);
+  // H1.set_dot_graph_vertex_label("size");
+  H1.print_in_dot_format(graph_out_one, false);
+
+  // H2.set_dot_graph_vertex_label("size");
+  H2.print_in_dot_format(graph_out_two, false);
 
   out.close();
   graph_out_one.close();
@@ -734,17 +736,18 @@ erase_twin_motifs(std::list<std::pair<unsigned, Residue_set> >& motifs)
   typename std::list<std::pair<unsigned, Residue_set> >::iterator it, jt;
   typename Traits::Is_included includes;
   it = motifs.begin();
+
   while(it != motifs.end())
     {
       jt = it;
       jt++;
       while(jt != motifs.end())
         {
-          if(it->first == jt->first)
+          if(it->first == jt->first)//motifs have the same size
             {
-              if(includes(it->second, jt->second))
+              if(includes(it->second, jt->second))//one contains the other => identical
                 {
-                  it->second.push_back_indices(jt->second.indices);
+                  it->second.push_back_indices(jt->second.motif_indices);
                   jt = motifs.erase(jt);
                 }
               else jt++;
