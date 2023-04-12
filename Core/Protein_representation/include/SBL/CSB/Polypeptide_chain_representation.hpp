@@ -3179,10 +3179,11 @@ namespace SBL {
     get_number_of_particles(int cc)const
     {
       int n = this->m_components.size();
-      if(cc < 0 || cc >= n)
-	return this->m_covalent_structure.get_number_of_particles();
-      else
-	return this->m_components[cc].get_number_of_particles();
+      if(cc < 0 || cc >= n) {
+        return this->m_covalent_structure.get_number_of_particles();
+      } else {
+        return this->m_components[cc].get_number_of_particles();
+      }
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
