@@ -50,6 +50,8 @@ namespace SBL {
       typedef Protein_representation_ Protein_representation;
       typedef SBL::IO::T_Molecular_system_loader<typename Protein_representation_::Polypeptide_chain::Particle_traits::Molecular_system> Molecular_system_loader;
 
+      ~T_Protein_representation_loader(void);
+
     private:
       typedef T_Protein_representation_loader<Protein_representation> Self;
 
@@ -63,9 +65,9 @@ namespace SBL {
     private:
       Molecular_system_loader m_molecular_system_loader;
 
-      std::vector<std::vector<std::vector<Molecular_covalent_structure>>> m_molecular_covalent_structures;
-      std::vector<std::vector<std::vector<Molecular_conformation>>> m_molecular_conformations;
-      std::vector<Protein_representation> m_protein_representations;
+      std::vector<std::vector<std::vector<Molecular_covalent_structure*>>> m_molecular_covalent_structures; // Systems -> Models -> Chains
+      std::vector<std::vector<std::vector<Molecular_conformation*>>> m_molecular_conformations; // Systems -> Models -> Chains
+      std::vector<Protein_representation*> m_protein_representations;  // Systems
 
     public:
       virtual boost::program_options::options_description add_options(void) const override;
@@ -74,7 +76,9 @@ namespace SBL {
       std::string get_name(void) const override;
       std::string get_output_prefix(void) const override;
 
-      const std::vector<Protein_representation>& get_protein_representations(void) const;
+      const std::vector<Protein_representation*>& get_protein_representations(void) const;
+      std::vector<Protein_representation*>& get_protein_representations(void);
+
       Molecular_system_loader& get_molecular_system_loader(void);
 
     private:
