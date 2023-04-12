@@ -21,6 +21,14 @@ int main(int argc, char *argv[]) {
         if(!b) {
             return -1;
         }
+
+        auto& mcs = mcsl.get_molecular_covalent_structures()[0][0];
+        for(auto it = mcs.particles_begin(true); it != mcs.particles_end(true); ++it) {
+            // Embedded particles of the Default_molecular_covalent_structure_builder must have a non nullptr atom
+            if(mcs.get_graph()[*it].atom == nullptr) {
+                return -1;
+            }
+        }
     }
 
     {
