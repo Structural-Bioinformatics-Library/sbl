@@ -7,7 +7,6 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE})
 
   if(SBL_UNIT_TESTS)
-    enable_testing()
 
     create_sbl_program(test_Molecular_covalent_structure_loader)
 
