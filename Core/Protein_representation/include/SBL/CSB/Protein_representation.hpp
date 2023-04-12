@@ -324,8 +324,10 @@ namespace SBL {
     get_number_of_particles()const
     {
       unsigned n = 0;
-      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++) {
 	      n += it->second.get_number_of_particles();
+      }
+
       return n;
     }
 
