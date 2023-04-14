@@ -18,7 +18,7 @@ typedef CGAL::Alpha_shape_3<Regular_triangulation_3> Alpha_complex_3;
 
 int main(int argc, char *argv[])
 {
-  if(argc < 1 || argc > 2) {
+  if(argc < 2 || argc > 3) {
     return -1;
   }
 

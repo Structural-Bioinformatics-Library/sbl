@@ -42,7 +42,6 @@ int main(int argc, char *argv[])
   viewer.set_graphics_transparent(false);
   viewer.set_graphics_color("green");
   viewer << std::make_pair("Alpha-complex", &A);
-		   
   viewer.set_graphics_transparent(true);
   viewer.set_graphics_color("blue");
   for(Alpha_complex_3::Finite_edges_iterator it = A.finite_edges_begin(); it != A.finite_edges_end(); it++)
