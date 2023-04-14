@@ -69,6 +69,7 @@ public:
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
@@ -79,6 +80,7 @@ public:
   Polypeptide_chain_representation& m_pcr; // nb: 
   Matrix_laplacian m_laplacian;
   Matrix_sample sample_coords;
+  Matrix_generic contact_matrix;
   SC_graph_type m_g;
 
   // Algo paramsk
@@ -94,7 +96,7 @@ public:
   void compute_similarity_matrix(const Matrix_fluctuations& mf);
 
   // 4. Spectral clustering for a given value of k: external
-  void compute_graph();
+  void compute_graph(const Matrix_generic& m_matrix);
 
   // todo change into workflow
   // call the previous functions
@@ -113,28 +115,40 @@ public:
     stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
     
     Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
-    std::cout << "Begin T_Elastic_network_model" << std::endl;
-    enm.fill_Hessian_from_contacts();
-    std::cout << "End fill_Hessian_from_contacts" << std::endl;
-    enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
-    std::cout << "End compute_normal_modes" << std::endl;
-    enm.compute_atomic_fluctuations();
-    std::cout << "End compute_atomic_fluctuations" << std::endl;
-    const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
-    // Step 3: similarity matrix from fluctuations
-    compute_similarity_matrix(matrix_fluctuations);
-    std::cout << "End compute_similarity_matrix" << std::endl;
+    if (Hessian_ENM) {
+      enm.compute_contact_matrix();
+      contact_matrix = enm.get_contact_matrix();
+      compute_graph(contact_matrix);
+      Spectral_clust sc(m_g);
+      sc.preprocess();
+      std::vector< double > scores;
+      for (unsigned k = 2; k < 21; k++){
+        sc.k_means(k);
+      }
+    }
+    else {
+      std::cout << "Begin T_Elastic_network_model" << std::endl;
+      enm.fill_Hessian_from_contacts();
+      std::cout << "End fill_Hessian_from_contacts" << std::endl;
+      enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+      std::cout << "End compute_normal_modes" << std::endl;
+      enm.compute_atomic_fluctuations();
+      std::cout << "End compute_atomic_fluctuations" << std::endl;
+      const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
-    // Step 4: spectral clustering
-    compute_graph();
-    Spectral_clust sc(m_g);
-    sc.preprocess();
-    std::vector< double > scores;
-    for (unsigned k = 2; k < 21; k++){
-      sc.k_means(k);
-      //scores.push_back(score);
-      //std::cout << "Number of clusters: " << k << "\t\tScore: " << score << std::endl;
+      // Step 3: similarity matrix from fluctuations
+      compute_similarity_matrix(matrix_fluctuations);
+      std::cout << "End compute_similarity_matrix" << std::endl;
+
+      // Step 4: spectral clustering
+      compute_graph(m_laplacian);
+      Spectral_clust sc(m_g);
+      sc.preprocess();
+      std::vector< double > scores;
+      for (unsigned k = 2; k < 21; k++){
+        sc.k_means(k);
+      }
     }
   }
 };
@@ -180,10 +194,10 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_graph() {
+void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic& m_matrix) {
   // WARNING: this builds a CLIQUE due to the form of the similarity matrix!!
 
-  unsigned dim = m_laplacian.rows();
+  unsigned dim = m_matrix.rows();
 
   // add vertices
   std::vector<SCG_vertex>  vces(dim);
@@ -196,8 +210,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph() {
   for (unsigned i=0; i<dim; i++) {
     for (unsigned j=i+1; j<dim; j++) {
       e = add_edge(vces[i], vces[j], m_g).first;
-      std::cout << "EDGE " << i << " " << j << " LAPLACIAN " << m_laplacian(i,j) << std::endl;
-      m_g[e].weight = m_laplacian(i,j); // the lower the weight, the more important the link!!
+      std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i,j) << std::endl;
+      m_g[e].weight = m_matrix(i,j); // the lower the weight, the more important the link!!
     }
   }
 }

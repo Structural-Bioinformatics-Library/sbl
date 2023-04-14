@@ -72,6 +72,7 @@ class T_Elastic_network_model{
 
 public:
 
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     MatrixU;
@@ -86,6 +87,7 @@ private:
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
   Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
+  Matrix_generic contact_matrix;
   Vector m_eigenvalues;
   MatrixU m_eigenvectors;
 
@@ -99,11 +101,12 @@ public:
     m_contacts(contacts),
     m_stiffnesses(stiffnesses) {}
 
-  
+  void compute_contact_matrix();
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations();
   const Matrix_fluctuations& get_fluctuations_matrix() const { return m_F;}
+  const Matrix_generic& get_contact_matrix() const { return contact_matrix;}
 };//end T_Elastic_network_model
 
 
@@ -180,7 +183,6 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
         //std::cout << "fill_Hessian_from_contacts AFTER DIFF " << std::endl;
         //std::cout << atom_i->x() << " " << atom_i->y() << " " << atom_i->z() << " " << atom_j->x() << " " << atom_j->y() << " " << atom_j->z() << std::endl;
         
-
         for (unsigned i=0; i<3; i++) {
           for (unsigned j=0; j<3; j++) {
             double t = k_spring*diff[i]*diff[j]/dij2;
@@ -222,6 +224,9 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
+
+
+
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
@@ -265,5 +270,54 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
   // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
 // std::cerr << "done with matrix\n";  
 
-#endif
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::compute_contact_matrix(){
 
+  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::vector<Point_xyz_with_atom> C_alphas;
+  std::map<int, unsigned> Resid_to_serial;
+  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
+  unsigned counter = 0;
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    C_alphas.push_back(p);
+    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
+    counter++;
+  }
+  assert( C_alphas.capacity() == C_alphas.size() );
+
+  unsigned dim = C_alphas.size();
+  contact_matrix = Matrix_generic::Zero(dim, dim);
+
+  std::cout << "dim " << dim << std::endl;
+
+  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
+  for (; v_itb != v_ite; v_itb++) {
+    const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
+    double k_spring = v_itb->second;
+    std::cout << "stiffness " << k_spring << std::endl;
+
+    SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    for ( ; itb != ite; itb++){
+      unsigned kk = *itb;
+      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
+      unsigned ii = ij.first -1;
+      unsigned jj = ij.second -1;
+      unsigned idi = Resid_to_serial.at(ij.first);
+      unsigned idj = Resid_to_serial.at(ij.second);
+      std::cout << "CONTACT " << idi << " " << idj << std::endl;
+
+      if (contact_matrix(idi, idj) == 0. && idi != idj) {        
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+        const Atom* atom_i = calpha_i.get_atom();
+        const Atom* atom_j = calpha_j.get_atom();
+
+        contact_matrix(idi, idj) = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+      }
+    }
+  }
+}
+
+#endif
