@@ -69,6 +69,17 @@ namespace SBL
   namespace IO
   {
 
+    //! Views in Molecular format the point represented by the input vertex of a 3D triangulation.
+    template <class Viewer, class Gt, class Vb>
+    class Molecular_view<Viewer, CGAL::Regular_triangulation_vertex_base_3<Gt, Vb> >
+    {
+    public:
+      inline Molecular_view(Viewer& viewer, const CGAL::Regular_triangulation_vertex_base_3<Gt, Vb>& v)
+      {
+	Molecular_view<Viewer, typename Gt::Weighted_point_3>(viewer, v.point());
+      }
+    };
+
     //! Views in molecular format the segment represented by the input edge of a 3D regular triangulation.
     template <class Viewer, class Gt, class Cb, class Allocator, bool Const>
     class Molecular_view<Viewer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
