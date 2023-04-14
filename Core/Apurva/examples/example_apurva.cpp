@@ -2,11 +2,11 @@
 
 #include <SBL/CSB/Apurva.h>
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+//#include <SBL/Models/PDB_file_loader.hpp>
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>               Particle_traits;
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> Molecular_geometry_loader;
+//typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> Molecular_geometry_loader;
 
 class Residue
 {
