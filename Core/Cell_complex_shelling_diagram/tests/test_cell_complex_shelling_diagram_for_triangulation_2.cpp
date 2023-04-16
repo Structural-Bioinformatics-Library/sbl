@@ -118,6 +118,22 @@ int main(int argc, char *argv[])
   Shelling_diagram sheller;
   sheller.build<Cell_complex_2_traits>(complex);
 
+  // Build
+  std::cout << "Maximal shelling order: " << sheller.get_maximal_shelling_order() << std::endl;
+  std::cout << "Number of (shells, cells) per order:";
+  for(unsigned i = 1; i <= sheller.get_maximal_shelling_order(); i++)
+    std::cout << " (" << sheller.get_number_of_shells_of_same_order(i) << ", " << sheller.get_number_of_cells_of_shelling_order(i) << ")";
+  std::cout << std::endl;
+
+  std::ofstream out("shelling.dot");
+  sheller.print(out);
+  out.close();
+
+  // Copy
+  Shelling_diagram sheller_copy;
+  sheller_copy.copy(sheller);
+
+  // Serialize
   std::ofstream xml_out("sheller.xml");
   boost::archive::xml_oarchive* oar = new boost::archive::xml_oarchive(xml_out);
   *oar & boost::serialization::make_nvp("sheller", sheller);

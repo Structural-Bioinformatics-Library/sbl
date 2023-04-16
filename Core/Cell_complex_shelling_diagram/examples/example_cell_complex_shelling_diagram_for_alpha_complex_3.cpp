@@ -2,11 +2,13 @@
 #include <fstream>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Alpha_shape_3.h>
+#include <CGAL/Alpha_shape_vertex_base_3.h>
+#include <CGAL/Alpha_shape_cell_base_3.h>
 
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+
 #include <boost/iterator/counting_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 #include <boost/iterator/filter_iterator.hpp>
@@ -15,13 +17,13 @@
 //dual of finite vertices of a triangulation, and boundaries of cells
 //are defined by the dual of edges of this triangulation.
 
-//Instantiation of the 3D regulartriangulation with CGAL
-typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-typedef CGAL::Alpha_shape_vertex_base_3<RTraits>                           Vb;
-typedef CGAL::Alpha_shape_cell_base_3<RTraits>                             Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Regular_triangulation_3;
+//Instantiation of the 3D regular triangulation with CGAL
+typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef CGAL::Alpha_shape_cell_base_3<K, CGAL::Regular_triangulation_cell_base_3<K> > Cb;
+typedef CGAL::Alpha_shape_vertex_base_3<K, CGAL::Regular_triangulation_vertex_base_3<K>> Vb;
+typedef CGAL::Triangulation_data_structure_3<Vb, Cb> Tds;
+typedef CGAL::Regular_triangulation_3<K, Tds> Regular_triangulation_3;
+typedef CGAL::Alpha_shape_3<Regular_triangulation_3> Alpha_complex_3;
 typedef CGAL::Alpha_shape_3<Regular_triangulation_3>                       Alpha_complex;
 
 class Cell_complex_2_traits
@@ -99,30 +101,34 @@ typedef SBL::CADS::T_Cell_complex_shelling_diagram<Alpha_complex::Vertex_handle>
 
 int main(int argc, char *argv[])
 {
-  if(argc < 2) return -1;
+  if (argc < 2) {
+    return -1;
+  }
 
   std::ifstream in(argv[1]);
   Regular_triangulation_3 T;
-  while(!in.eof())
-    {
-      CGAL::Weighted_point<K::Point_3, K::FT> wp;
+  while (!in.eof()) {
+      CGAL::Weighted_point_3<K> wp;
       in >> wp;
-      if(!in.eof())
-	T.insert(wp);
-    }
+      if (!in.eof()) {
+        T.insert(wp);
+      }
+  }
   in.close();
 
   K::FT alpha = 0;
-  if(argc > 2)
+  if(argc > 2) {
     alpha = atof(argv[2]);
+  }
   Cell_complex_2_traits::Cell_complex complex(T, alpha);
 
   Shelling_diagram sheller;
   sheller.build<Cell_complex_2_traits>(complex);
   std::cout << "Maximal shelling order: " << sheller.get_maximal_shelling_order() << std::endl;
   std::cout << "Number of (shells, cells) per order:";
-  for(unsigned i = 1; i <= sheller.get_maximal_shelling_order(); i++)
+  for(unsigned i = 1; i <= sheller.get_maximal_shelling_order(); i++) {
     std::cout << " (" << sheller.get_number_of_shells_of_same_order(i) << ", " << sheller.get_number_of_cells_of_shelling_order(i) << ")";
+  }
   std::cout << std::endl;
 
   std::ofstream out("shelling.dot");

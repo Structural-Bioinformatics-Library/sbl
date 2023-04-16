@@ -5,13 +5,11 @@
 #include <SBL/IO/Molecular_system_loader.h>
 
 #include <SBL/CSB/Buried_surface_area.hpp>
-#include <iostream>
-
 #include <SBL/CSB/Buried_surface_area_particle_visitor.hpp>
 
-//Module
 #include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
 
+#include <iostream>
 
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits_base;

@@ -2286,6 +2286,7 @@ namespace SBL {
         this->find_N_and_C_terminal_residues();
         this->m_chain_id = c.chain_identifier();
         std::vector<Particle_rep> ccs;
+        // TODO:understand what this does ?
         this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
         for(std::size_t i = 0; i < ccs.size(); i++) {
           this->m_components.push_back(Molecular_covalent_structure());
@@ -2307,13 +2308,20 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     build_model_to_covalent_structure_mapping()
     {
-      //Iterates on the molecular covalent structure particles
-      for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
+      //First initializes all mapping to -1:
+      for(unsigned i = 0; i < this->m_covalent_structure.get_number_of_particles(); ++i) {
+        this->m_covalent_structure.set_particle_position(i, -1);
+      }
+
+      // Iterates on the molecular covalent structure particles
+      // Since one cannot yet rely on particle position to assess embedding, all particles must be iterated over
+      for(Particles_iterator it = m_covalent_structure.particles_begin(false); it != m_covalent_structure.particles_end(false); ++it) {
         // operator() : this->m_covalent_structure.get_graph()[p].atom;
         auto atom = (*this)[*it];
         if (atom) {
           this->m_atomId_to_particleRep[atom->atom_serial_number()] = *it;
-          this->m_covalent_structure.set_particle_position((*it),m_atomId_to_particleRep.size()-1);
+          //TODO : cannot understand the position settin, the mapping is probably incorrect
+          this->m_covalent_structure.set_particle_position((*it), m_atomId_to_particleRep.size() - 1);
         }
 
       }
