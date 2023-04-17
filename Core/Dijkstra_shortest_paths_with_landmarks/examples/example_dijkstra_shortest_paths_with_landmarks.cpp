@@ -69,6 +69,7 @@ int test1()
   Dijkstra::get_shortest_path_to_landmark(g, 4, 1, pred, std::back_inserter(path));
   std::cout << path.size() << std::endl;
 
+  return 0;
 }
 
 
