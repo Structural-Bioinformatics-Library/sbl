@@ -232,22 +232,19 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
 {
   m_F = Matrix_fluctuations::Zero(int(m_eigenvectors.rows()/3), int(m_eigenvectors.cols()/3));
   double u_ki, u_kj, fluct;
-  for (unsigned i = 0; i < m_eigenvectors.rows()/3; i++) {
-    for (unsigned j = i; j < m_eigenvectors.cols()/3; j++) {
+  for (unsigned i = 0; i < m_eigenvectors.rows()/3 -6; i++) {
+    for (unsigned j = i; j < m_eigenvectors.cols()/3 -6; j++) {
       fluct = 0.;
       for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
         //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
-        if (m_eigenvalues(k) > 1e-15) {
-          //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
-          //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
-          for (unsigned h = 0; h < 3; h++) {
-            u_ki = m_eigenvectors(3*i+h,k);//(3*i+h,k);
-            u_kj = m_eigenvectors(3*j+h,k);//(3*j+h,k);
-            //fluct += u_ki*u_kj/(m_eigenvalues(k));
-            fluct += u_ki*u_ki/(m_eigenvalues(k));
-            fluct += u_kj*u_kj/(m_eigenvalues(k)); 
-            fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
-          }
+        //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
+        //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
+        for (unsigned h = 0; h < 3; h++) {
+          u_ki = m_eigenvectors(3*i+h,k);
+          u_kj = m_eigenvectors(3*j+h,k);
+          fluct += u_ki*u_ki/(m_eigenvalues(k));
+          fluct += u_kj*u_kj/(m_eigenvalues(k)); 
+          fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
         }
       }
       std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
