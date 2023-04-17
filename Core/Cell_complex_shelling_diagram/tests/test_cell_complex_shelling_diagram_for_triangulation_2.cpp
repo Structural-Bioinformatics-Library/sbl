@@ -103,16 +103,25 @@ typedef SBL::CADS::T_Cell_complex_shelling_diagram<Cell_complex_2_traits::Cell_h
 
 int main(int argc, char *argv[])
 {
-  if(argc < 2) return -1;
+  if (argc < 2) {
+    return -1;
+  }
+
   std::ifstream in(argv[1]);
+
+  if (!in.is_open()) {
+    std::cerr << "Error: Failed to open input file " << argv[1] << std::endl;
+    return 1;
+  }
+
   Cell_complex_2_traits::Cell_complex complex;
-  while(!in.eof())
-    {
-      K::Point_2 p;
-      in >> p;
-      if(!in.eof())
-	complex.insert(p);
+  while (!in.eof()) {
+    K::Point_2 p;
+    in >> p;
+    if(!in.eof()) {
+      complex.insert(p);
     }
+  }
   in.close();
 
   Shelling_diagram sheller;
