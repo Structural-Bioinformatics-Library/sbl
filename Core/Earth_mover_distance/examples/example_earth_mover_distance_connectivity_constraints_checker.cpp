@@ -40,7 +40,7 @@ int main(int argc, char *argv[])
   EMD_cc_checker checker;
   EMD_cc_checker::result_type res = checker(source, demand, tplan);
 
-  tplan.dump(std::cout);
+  std::cout << tplan << std::endl;
   std::cout << "vertices fraction : " << res.first << std::endl;
   std::cout << "edges fraction : " << res.second << std::endl;
 

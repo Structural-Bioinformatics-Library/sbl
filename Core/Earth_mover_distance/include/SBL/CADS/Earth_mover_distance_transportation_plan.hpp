@@ -283,7 +283,8 @@ namespace SBL
       
       friend inline std::ostream& operator<<(std::ostream& out, const Self& other)
       {
-	other.dump(out);
+	other.dump_summary(out);
+  other.dump_details(out);
 	return out;
       }
       
