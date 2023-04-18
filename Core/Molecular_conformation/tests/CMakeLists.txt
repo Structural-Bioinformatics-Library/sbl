@@ -6,14 +6,12 @@ if (SBL_FOUND)
 
   include(${SBL_USE_FILE})
 
-  if(SBL_UNIT_TESTS)
-    enable_testing()
+  if (SBL_UNIT_TESTS)
 
     create_sbl_program(test_Conformation_loader)
 
     set(DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../data/)
-
     add_test(test_Conformation_loader test_Conformation_loader.exe "${DATA_DIR}")
-  endif()
 
+  endif()
 endif()
