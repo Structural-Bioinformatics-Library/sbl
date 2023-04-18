@@ -1,30 +1,31 @@
 #include <iostream>
 #include <fstream>
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/CSB/Canonize_conformation.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-#include <SBL/IO/VMD_viewer.hpp>
-#include <SBL/IO/PyMOL_viewer.hpp>
-#include <SBL/IO/Sphere_3_molecular_view.hpp>
 #include <CGAL/Cartesian.h>
 
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#include <SBL/Models/Conformation_traits_vector.hpp>
+
+#include <SBL/CSB/Canonize_conformation.hpp>
+#include <SBL/CSB/Default_system_items.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+
+#include <SBL/IO/Conformation_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/PyMOL_viewer.hpp>
+#include <SBL/IO/Sphere_3_molecular_view.hpp>
+#include <SBL/IO/VMD_viewer.hpp>
+
+typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Covalent_structure_loader;
+
 typedef std::vector<double> Conformation;
-typedef ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3> ESBTL_system;
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                  Particle_traits;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>              Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> Covalent_structure;
+typedef SBL::IO::T_Conformation_loader<SBL::Models::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
+
+typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
 
-typedef SBL::Models::T_Conformations_file_loader<Conformation,
-						 SBL::Models::T_Conformation_builder_cartesian_default<Conformation>,
-						 ESBTL_system> Conformations_loader;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure, Covalent_structure_builder> Covalent_structure_loader;
+typedef typename Covalent_structure::Particle_info Particle_info;
 
 typedef CGAL::Cartesian<double>::Sphere_3 Sphere_3;
 typedef CGAL::Cartesian<double>::Point_3 Point_3;
@@ -63,26 +64,35 @@ void make_vmd_output_for_VA(const Canonize_conformation::Canonized_segment& C, c
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if(argc < 2) {
     return -1;
-
+  }
 
   Covalent_structure_loader structure_loader;
-  structure_loader.add_input_file_name(argv[1]);
+  structure_loader.set_loaded_file_paths({argv[1]});
   structure_loader.set_coarse_level(0);
   structure_loader.set_allow_incomplete_chains(true);
   structure_loader.load(true, std::cout);
   
-  Conformations_loader conformation_loader;
-  conformation_loader.set_loaded_hydrogen(true);
-  conformation_loader.add_input_pdb_file_name(argv[2]);
+  Conformation_loader conformation_loader;
+  auto& msl = conformation_loader.get_molecular_system_loader();
+  msl.set_loaded_hydrogens(true);
+  msl.set_loaded_file_paths({argv[1]});
   conformation_loader.load(true, std::cout);
 
-  const Covalent_structure& S = structure_loader.get_covalent_structure(0);
-  const Conformation& C = conformation_loader.get_geometric_model_ensemble()[0];
+  auto& mcss = structure_loader.get_molecular_covalent_structures();
+  auto& cs = conformation_loader.get_conformations();
 
-  int pos = atoi(argv[3]);
-  Covalent_structure::Particle_rep p = atoi(argv[3]);
+  // Ensure that at least one covalent structure and one conformation are available
+  if (mcss.size() == 0 || cs.size() == 0 || mcss[0].size() == 0 || cs[0].size() == 0) {
+    return -1;
+  }
+
+  const Covalent_structure& S = mcss[0][0];
+  const Conformation& C = cs[0][0];
+
+  int pos = atoi(argv[2]);
+  Covalent_structure::Particle_rep p = pos;
   
   Canonize_conformation op;
   Conformation T = op(S, C, p);
