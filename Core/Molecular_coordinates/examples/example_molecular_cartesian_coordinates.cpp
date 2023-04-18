@@ -1,28 +1,24 @@
 #include <iostream>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
+
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Conformation_loader.h>
 
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
 
 //Conformation definition
-typedef SBL::Models::T_Conformation_traits<std::vector<double> >         Conformation_traits;
-typedef Conformation_traits::Conformation                      Conformation;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef std::vector<double> Conformation;
+typedef SBL::IO::T_Conformation_loader<SBL::Models::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
 
 //Covalent Structure definition
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     Particle_traits;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits> Particle_info;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info> Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
-<Covalent_structure>                                           Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-<Particle_traits, Covalent_structure, Covalent_structure_builder>               Covalent_structure_loader;
+typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Covalent_structure_loader;
+typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 
 //Internal Coordinates
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
@@ -34,23 +30,33 @@ typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         Distance;
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if(argc < 2) {
     return -1;
+  }
   
   //Loads a PDB file.
-  Conformations_loader conformation_loader;
-  conformation_loader.add_input_pdb_file_name(argv[1]);
-  conformation_loader.set_loaded_hydrogen(true);
+  Conformation_loader conformation_loader;
+  auto& msl = conformation_loader.get_molecular_system_loader();
+  msl.set_loaded_hydrogens(true);
+  msl.set_loaded_file_paths({argv[1]});
   conformation_loader.load(true, std::cout);
-  
-  Conformation C = conformation_loader.get_geometric_model_ensemble(0)[0];
-  
+
   //Loads a covalent structure from the same PDB file.
   Covalent_structure_loader structure_loader;
-  structure_loader.add_input_file_name(argv[2]);
+  structure_loader.set_loaded_file_paths({argv[1]});
   structure_loader.load(true, std::cout);
 
-  Covalent_structure S = structure_loader.get_covalent_structure(0);
+  auto& mcss = structure_loader.get_molecular_covalent_structures();
+  auto& cs = conformation_loader.get_conformations();
+
+  // Ensure that at least one covalent structure and one conformation are available
+  if (mcss.size() == 0 || cs.size() == 0 || mcss[0].size() == 0 || cs[0].size() == 0) {
+    return -1;
+  }
+
+  const Covalent_structure& S = mcss[0][0];
+  const Conformation& C = cs[0][0];
+
   std::ofstream out("struct.dot");
   S.print(out);
   out.close();
