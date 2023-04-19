@@ -131,7 +131,7 @@ namespace SBL
 
       typedef typename Nearest_neighbors_distance::Point        Point;
 
-      typedef typename Nearest_neighbors_distance::FT           FT;
+      typedef typename ModuleTraits::FT           FT;
 
       typedef typename std::vector<Point>                       Points_vector;
 
@@ -282,7 +282,7 @@ namespace SBL
 
       typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
-      typedef typename Nearest_neighbors_distance::FT                                   FT;
+      typedef typename ModuleTraits::FT                                   FT;
 
     private:
 

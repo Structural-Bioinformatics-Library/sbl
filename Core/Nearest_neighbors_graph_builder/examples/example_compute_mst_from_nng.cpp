@@ -30,7 +30,7 @@ public:
   {
     assert(graph != NULL);
   }
-  inline Distance_base::FT operator()(Vertex p, Vertex q)const
+  inline Distance_base::FT operator()(Vertex p, Vertex q)
   {
     return Distance_base::operator()((*this->graph_ptr)[p], (*this->graph_ptr)[q]);
   }
@@ -45,7 +45,7 @@ public:
   {
     assert(graph != NULL);
   }
-  inline bool operator()(const Edge& e, const Edge& f)const
+  inline bool operator()(const Edge& e, const Edge& f)
   {
     return boost::get(boost::edge_weight, *this->graph_ptr, e) < boost::get(boost::edge_weight, *this->graph_ptr, f);
   } 

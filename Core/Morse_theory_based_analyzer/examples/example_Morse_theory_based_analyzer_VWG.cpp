@@ -20,7 +20,7 @@ public:
     typedef NT                                                       FT;    
     inline FT operator()(Vertex u, const Graph& G)const
     {
-      G[u];
+      return G[u];
     }
   };
 };
