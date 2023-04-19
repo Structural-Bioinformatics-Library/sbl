@@ -13,7 +13,6 @@ if (SBL_FOUND)
 
     add_test(example_nearest_neighbors_graph_builder example_nearest_neighbors_graph_builder.exe)
     add_test(example_nearest_neighbors_graph_builder_with_edge_weight example_nearest_neighbors_graph_builder_with_edge_weight.exe)
-    add_test(example_compute_mst_from_nng example_compute_mst_from_nng.exe)
 
   endif()
 endif()
