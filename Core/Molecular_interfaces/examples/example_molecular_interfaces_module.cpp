@@ -10,7 +10,7 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //Load a PDB file
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/CSB/Molecular_interfaces_builder.hpp>
@@ -32,7 +32,7 @@ typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 typedef SBL::IO::T_Primitive_labels_loader<Partner_label_traits,
 					   Mediator_label_traits,
 					   Extra_label_traits>                 Primitive_labels_loader;
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>  Molecular_system_loader;
 typedef Particle_traits::Annotator_default                                     Particle_annotator;
 
 //Module Traits
@@ -50,8 +50,9 @@ typedef SBL::Modules::T_Molecular_interfaces_module<Module_traits>             I
 
 int main(int argc, char *argv[])
 {
-  if(argc < 4)
+  if (argc < 4) {
     return -1;
+  }
 
   //Loads the user-defined specifications for labels
   Primitive_labels_loader labels_loader;
@@ -60,15 +61,31 @@ int main(int argc, char *argv[])
   labels_loader.load(true, std::cout);
   
   //Loads a PDB file.
-  Molecular_geometry_loader loader;
-  loader.add_input_file_name(argv[1]);
-  loader.load(true, std::cout);
+  Molecular_system_loader loader;
+  loader.set_loaded_file_paths({argv[1]});
+  bool b = loader.load(true, std::cout);
+
+  if(!b) {
+    return -1;
+  }
+
+  if(loader.get_molecular_systems().size() < 1) {
+    return -1;
+  }
+
+  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+
+  if(ms->models().size() < 1) {
+    return -1;
+  }
+
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
-						    loader.get_geometric_model().atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(),
+						    model.atoms_end());
 
   //Constructs the alpha-complex from the atoms in the first molecular system, and builds the classifier.
   Module_traits::Triangulation T(atoms.begin(), atoms.end());

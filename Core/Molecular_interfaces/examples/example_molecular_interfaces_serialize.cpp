@@ -10,10 +10,14 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //Load a PDB file
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/CSB/Molecular_interfaces_builder.hpp>
+
+//serialization and archiving
+#include <boost/archive/xml_oarchive.hpp>
+#include <SBL/IO/Molecular_interfaces_oserialization.hpp>
 
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;
 typedef SBL::Models::Water_label_traits                                        Mediator_label_traits;
@@ -25,7 +29,7 @@ typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 							 Mediator_label_traits,
 							 Extra_label_traits>   Particle_traits;
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>  Molecular_system_loader;
 typedef Particle_traits::Annotator_default                                     Particle_annotator;
 
 typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits>            Molecular_structure_classifier;
@@ -33,8 +37,6 @@ typedef Molecular_structure_classifier::Molecular_model                        A
 typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
 typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits>              Interfaces_builder;
 
-typedef Interfaces_builder::Bicolor_interface                                  Bicolor_interface;
-typedef Interfaces_builder::Mediated_interface                                 Mediated_interface;
 typedef Interfaces_builder::Tricolor_interface                                 Tricolor_interface;
 
 int main(int argc, char *argv[])
@@ -43,15 +45,31 @@ int main(int argc, char *argv[])
     return -1;
   
   //Loads a PDB file.
-  Molecular_geometry_loader loader;
-  loader.add_input_file_name(argv[1]);
-  loader.load(true, std::cout);
+  Molecular_system_loader loader;
+  loader.set_loaded_file_paths({argv[1]});
+  bool b = loader.load(true, std::cout);
+
+  if(!b) {
+    return -1;
+  }
+
+  if(loader.get_molecular_systems().size() < 1) {
+    return -1;
+  }
+
+  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+
+  if(ms->models().size() < 1) {
+    return -1;
+  }
+
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
-						    loader.get_geometric_model().atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(),
+						    model.atoms_end());
 
   //Constructs the alpha-complex from the atoms in the first molecular system.
   Triangulation T(atoms.begin(), atoms.end());
@@ -66,26 +84,19 @@ int main(int argc, char *argv[])
   Molecular_structure_classifier structure_classifier(A, partner_classifier, mediator_classifier, extra_classifier);
   Interfaces_builder   interfaces_builder(structure_classifier);
   
-  Bicolor_interface bicolor = 
-    interfaces_builder.get_bicolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL);
-  Mediated_interface mediated =
-    interfaces_builder.get_mediated_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
   Tricolor_interface tricolor = 
     interfaces_builder.get_tricolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
-  
-  std::cout << "Number of (connected components, particles, contacts) in AB: (" 
-	    << bicolor.get_number_of_connected_components() << ", " 
-	    << bicolor.get_number_of_particles() << ", " 
-	    << bicolor.get_number_of_contacts() << ")" << std::endl;
-  std::cout << "Number of (connected components, particles, contacts) in AW-BW: (" 
-	    << mediated.get_number_of_connected_components() << ", " 
-	    << mediated.get_number_of_particles() << ", " 
-	    << mediated.get_number_of_contacts() << ")" << std::endl;
-  std::cout << "Number of (connected components, particles, contacts) in ABW: (" 
-	    << tricolor.get_number_of_connected_components() << ", " 
-	    << tricolor.get_number_of_particles() << ", " 
-	    << tricolor.get_number_of_contacts() << ")" << std::endl;
 
+  std::ofstream out("interfaces.xml");
+  if(!tricolor.is_empty())
+    {
+      boost::archive::xml_oarchive archive(out);
+      SBL::CSB::T_Tricolor_interface_oserialization<Tricolor_interface> ti1(tricolor);
+      SBL::CSB::T_Molecular_interface_oserialization<Tricolor_interface> ti2(tricolor);
+      archive << boost::serialization::make_nvp("Tricolor_interface_stats", ti1);
+      archive << boost::serialization::make_nvp("Tricolor_interface_details", ti2);
+    }
+  out.close();
 
   return 0;
 }
