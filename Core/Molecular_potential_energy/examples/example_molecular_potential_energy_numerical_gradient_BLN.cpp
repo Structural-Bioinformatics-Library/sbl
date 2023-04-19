@@ -4,12 +4,13 @@
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if (argc < 3) {
     return -1;
-  
+  }
+
   //Loads a a conformation file.
   Conformations_loader conformation_loader;
-  conformation_loader.add_input_points_file_name(argv[1]);
+  conformation_loader.set_point_file_names({argv[1]});
   conformation_loader.load(true, std::cout);
     
   //Creates the linear covalent structure from knowledge of it.
@@ -25,14 +26,15 @@ int main(int argc, char *argv[])
   parameters.load(true);
   
   int num_p = 30;
-  if(argc > 3)
+  if(argc > 3) {
     num_p = atoi(argv[3]);
+  }
   
   FT eps = 0.000001;
   Molecular_potential_energy_numerical_gradient calculator;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); i++)
     {
-      Conformation C = conformation_loader.get_geometric_model_ensemble()[i];
+      Conformation C = conformation_loader.get_conformations()[0][i];
       std::vector<Molar_energy_gradient> gradient;
       calculator(C, S, gradient, eps);
       

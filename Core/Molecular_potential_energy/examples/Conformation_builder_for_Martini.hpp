@@ -38,6 +38,7 @@
  
    <b>External Dependency list</b> :
 
+   \li ESBTL
 */
 
 //cf https://www.researchgate.net/profile/Siewert_Marrink/publication/30496649_The_MARTINI_coarse-grained_force_field_Extension_to_proteins/links/00b4952ef59dd40935000000.pdf for the construction of the Martini coarse grain model
@@ -48,6 +49,7 @@ template <class ConformationType, class CovalentStructure>
 class T_Conformation_builder_for_Martini
 {
 public:
+  typedef ConformationType Conformation;
 
   typedef typename SBL::Models::T_Conformation_traits<ConformationType>::FT                    FT;
   

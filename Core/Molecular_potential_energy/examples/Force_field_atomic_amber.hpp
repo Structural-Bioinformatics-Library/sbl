@@ -1,5 +1,5 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
@@ -7,7 +7,7 @@
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
@@ -32,16 +32,17 @@ typedef Unit_system_traits::Molar_energy_quantity                               
 //Conformation definition
 typedef std::vector<FT>                                        Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::Models::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
+typedef SBL::IO::T_Conformation_loader<Conformation_builder> Conformations_loader;
+
 
 //Covalent Structure definition
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     Particle_traits;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                                Particle_info;
-
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure_base;
 
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>                       Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Particle_traits, Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
+typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder> Covalent_structure_loader;
 
 //Parameters definition
 typedef SBL::IO::T_Potential_energy_parameters
@@ -56,23 +57,17 @@ typedef Structure_parameters_traits::Covalent_structure          Covalent_struct
 typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
 typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
 
-typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution
-<Conformation, Covalent_structure, Potential_energy_parameters>                                   Bonded_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation, Covalent_structure, Potential_energy_parameters>       Bonded_contributions;
 
-typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>  Non_bonded_visitor;
-typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                  Lennard_Jones_term;
-typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term
-<Conformation, Covalent_structure, Potential_energy_parameters>                                  Electrostatic_term;
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation>                                         Non_bonded_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, Covalent_structure, Potential_energy_parameters>        Lennard_Jones_term;
+typedef SBL::CSB::T_Molecular_potential_energy_electrostatic_term<Conformation, Covalent_structure, Potential_energy_parameters>        Electrostatic_term;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                                     Non_bonded_contributions;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Electrostatic_term>                                                         QQ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Electrostatic_term>                                     QQ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term>                                     LJ_contributions;
 
-typedef SBL::CSB::T_Molecular_potential_energy_contribution
-<Non_bonded_visitor, Lennard_Jones_term>                                                         LJ_contributions;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Non_bonded_visitor, Lennard_Jones_term, Electrostatic_term>                 Non_bonded_contributions;
 
 // typedef SBL::CSB::T_Phi_psi_dihedral_angles_visitor<Covalent_structure>                          CMap_visitor;
 // typedef SBL::CSB::T_Molecular_potential_energy_cmap_term

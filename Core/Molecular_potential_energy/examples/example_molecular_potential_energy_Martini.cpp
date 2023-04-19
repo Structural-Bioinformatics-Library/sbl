@@ -5,33 +5,36 @@
 
 int main(int argc, char *argv[])
 {
-  if(argc < 4)
+  if(argc < 3) {
     return -1;
+  }
 
   //First loads the full covalent structure for computing the Martini coarse grain model.
   Covalent_structure_loader structure_loader_full;
-  structure_loader_full.add_input_file_name(argv[1]);
+  structure_loader_full.set_loaded_file_paths({argv[1]});
   structure_loader_full.set_coarse_level(0);//Full structure
   structure_loader_full.load(false);
-  Conformation_builder::set_atom_names(structure_loader_full.get_covalent_structure(0));
+  Conformation_builder::set_atom_names(structure_loader_full.get_molecular_covalent_structures()[0][0]);
 
   //TODO : Le mapping est particulier pour Martini !! A REVOIR
   
   //Then loads the covalent structure for Martini model.
   Covalent_structure_loader structure_loader;
+  structure_loader.set_loaded_file_paths({argv[1]});
   structure_loader.set_coarse_level(3);//Martini coarse grain mode
   structure_loader.load(true, std::cout);
-  Covalent_structure S = structure_loader.get_covalent_structure(0);
+  const Covalent_structure& S = structure_loader.get_molecular_covalent_structures()[0][0];
 
   //Loads a conformation file.
   Conformations_loader conformation_loader;
-  conformation_loader.add_input_pdb_file_name(argv[2]);
-  conformation_loader.set_loaded_hydrogen(true);
+  Conformations_loader::Molecular_system_loader& msl = conformation_loader.get_molecular_system_loader();
+  msl.set_loaded_file_paths({argv[1]});
+  msl.set_loaded_hydrogens(true);
   conformation_loader.load(true, std::cout);
   
   //Loads force field parameters.
   Potential_energy_parameters parameters;
-  parameters.set_file_name(argv[3]);
+  parameters.set_file_name(argv[2]);
   //Usually angles in FF parameters are specified in degree
   parameters.set_is_degree(true);
   parameters.set_is_nanometer(false);
@@ -43,12 +46,12 @@ int main(int argc, char *argv[])
   Bond_angle_contribution bac;
   Dihedral_angle_contribution tac;
   Potential_energy_non_bonded calculator_non_bonded;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); i++)
     {
-      Molar_energy bl = blc(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy ba = bac(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy ta = tac(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy bl = blc(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy ba = bac(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy ta = tac(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy nb = calculator_non_bonded(conformation_loader.get_conformations()[0][i], S);
       std::cout << std::setprecision(20);
       std::cout << "bonds        : " << bl << std::endl;
       std::cout << "angles       : " << ba << std::endl;

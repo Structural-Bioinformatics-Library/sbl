@@ -4,12 +4,13 @@
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if (argc < 3) {
     return -1;
-  
+  }
+
   //Loads a a conformation file.
   Conformations_loader conformation_loader;
-  conformation_loader.add_input_points_file_name(argv[1]);
+  conformation_loader.set_point_file_names({argv[1]});
   conformation_loader.load(true, std::cout);
     
   //Creates the linear covalent structure from knowledge of it.
@@ -26,8 +27,9 @@ int main(int argc, char *argv[])
   // Non_bonded_visitor::Is_under_threshold::ignore_angle_bonds(true);
 
   int num_p = 30;
-  if(argc > 3)
+  if(argc > 3) {
     num_p = atoi(argv[3]);
+  }
   
   Bond_length_gradient_contribution bg;
   Bond_angle_gradient_contribution ag;
@@ -38,21 +40,21 @@ int main(int argc, char *argv[])
   std::ofstream out1("gradient1.txt");
   std::ofstream out2("gradient2.txt");
   std::ofstream out3("gradient3.txt");
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); i++)
     {
       std::vector<Molar_energy_gradient_quantity> C;
       std::vector<Molar_energy_gradient_quantity> C0;
       std::vector<Molar_energy_gradient_quantity> C1;
       std::vector<Molar_energy_gradient_quantity> C2;
       std::vector<Molar_energy_gradient_quantity> C3;
-      bg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
-      ag(conformation_loader.get_geometric_model_ensemble()[i], S, C);
-      tg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
-      ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C);
-      bg(conformation_loader.get_geometric_model_ensemble()[i], S, C0);
-      ag(conformation_loader.get_geometric_model_ensemble()[i], S, C1);
-      tg(conformation_loader.get_geometric_model_ensemble()[i], S, C2);
-      ljg(conformation_loader.get_geometric_model_ensemble()[i], S, C3);
+      bg(conformation_loader.get_conformations()[0][i], S, C);
+      ag(conformation_loader.get_conformations()[0][i], S, C);
+      tg(conformation_loader.get_conformations()[0][i], S, C);
+      ljg(conformation_loader.get_conformations()[0][i], S, C);
+      bg(conformation_loader.get_conformations()[0][i], S, C0);
+      ag(conformation_loader.get_conformations()[0][i], S, C1);
+      tg(conformation_loader.get_conformations()[0][i], S, C2);
+      ljg(conformation_loader.get_conformations()[0][i], S, C3);
       out << C.size();
       for(std::size_t i = 0; i < C.size(); i++) out << " " << Unit_system_traits::value(C[i]);
       out << std::endl;

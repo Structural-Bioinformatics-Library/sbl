@@ -4,12 +4,12 @@
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3)
+  if (argc < 3) {
     return -1;
-  
+  }
   //Loads a a conformation file.
   Conformations_loader conformation_loader;
-  conformation_loader.add_input_points_file_name(argv[1]);
+  conformation_loader.set_point_file_names({argv[1]});
   conformation_loader.load(true, std::cout);
     
   //Creates the linear covalent structure from knowledge of it.
@@ -26,12 +26,12 @@ int main(int argc, char *argv[])
   
   Potential_energy_bonded calculator_bonded;
   Potential_energy_non_bonded calculator_non_bonded;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); i++)
     {
-      Molar_energy b1 = calculator_bonded.get_bond_lengths_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy b2 = calculator_bonded.get_bond_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy b3 = calculator_bonded.get_dihedral_angles_contribution(conformation_loader.get_geometric_model_ensemble()[i], S);
-      Molar_energy nb = calculator_non_bonded(conformation_loader.get_geometric_model_ensemble()[i], S);
+      Molar_energy b1 = calculator_bonded.get_bond_lengths_contribution(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy b2 = calculator_bonded.get_bond_angles_contribution(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy b3 = calculator_bonded.get_dihedral_angles_contribution(conformation_loader.get_conformations()[0][i], S);
+      Molar_energy nb = calculator_non_bonded(conformation_loader.get_conformations()[0][i], S);
       std::cout << "bonds        : " << b1 << std::endl;
       std::cout << "angles       : " << b2 << std::endl;
       std::cout << "dihedrals    : " << b3 << std::endl;

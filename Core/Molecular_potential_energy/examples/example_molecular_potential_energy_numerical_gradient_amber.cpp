@@ -42,16 +42,16 @@ int main(int argc, char *argv[])
   Molecular_potential_energy_numerical_gradient calculator;
   Molecular_potential_energy energy;
   std::ofstream out("gradient.txt");
-  for(std::size_t i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
+  for(std::size_t i = 0; i <  conformation_loader.get_conformations()[0].size(); i++)
     {      
-      Non_bonded_visitor::set_geometry(conformation_loader.get_geometric_model_ensemble()[i]);
+      Non_bonded_visitor::set_geometry(conformation_loader.get_conformations()[0][i]);
       std::vector<Molar_energy_gradient_quantity> C;
-      calculator(conformation_loader.get_geometric_model_ensemble()[i], S, C, eps);
+      calculator(conformation_loader.get_conformations()[0][i], S, C, eps);
       out << C.size();
       for(std::size_t j = 0; j < C.size(); j++)
 	out << " " << Unit_system_traits::value(C[j]);
       out << std::endl;
-      std::cout << energy(conformation_loader.get_geometric_model_ensemble()[i], S) << std::endl;
+      std::cout << energy(conformation_loader.get_conformations()[0][i], S) << std::endl;
     }
   out.close();
   //! [Computing gradient of potential energy]
