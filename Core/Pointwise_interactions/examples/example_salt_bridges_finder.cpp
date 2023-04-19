@@ -1,10 +1,10 @@
 #include <SBL/Models/Atom_with_flat_info_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <SBL/CSB/Salt_bridges_finder.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_traits<>      Particle_traits;
 typedef Particle_traits::Molecular_system                Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader;
+typedef SBL::IO::T_Molecular_system_loader<Molecular_system> File_loader;
 typedef SBL::CSB::T_Salt_bridges_finder<Particle_traits> Salt_bridges_finder;
 
 int main(int argc, char *argv[])
@@ -15,12 +15,28 @@ int main(int argc, char *argv[])
   //Loads a PDB file.
   File_loader loader;
   loader.set_loaded_water(false);
-  loader.add_input_file_name(argv[1]);
-  loader.load(true, std::cout);
-  
+  loader.set_loaded_file_paths({argv[1]});
+  bool b = loader.load(true, std::cout);
+
+  if(!b) {
+    return -1;
+  }
+
+  if(loader.get_molecular_systems().size() < 1) {
+    return -1;
+  }
+
+  File_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+
+  if(ms->models().size() < 1) {
+    return -1;
+  }
+
+  File_loader::Molecular_system::Model& model = ms->get_model(1);
+
   Salt_bridges_finder finder;
-  finder.add_residues(loader.get_geometric_model(0).residues_begin(),
-		      loader.get_geometric_model(0).residues_end());
+  finder.add_residues(model.residues_begin(),
+		      model.residues_end());
   finder.find_salt_bridges();
   std::ofstream out("pointwise-interactions.xml");
   {//to make sur the archive closes
