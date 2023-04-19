@@ -626,12 +626,10 @@ namespace SBL
     {
       std::vector<AC_cell_handle> cells;
       ubb.get_alpha_complex().incident_cells(vertex, std::back_inserter(cells));
-      unsigned j = 0;
       for(unsigned i = 0; i < cells.size(); i++)
 	if(ubb.get_alpha_complex().classify(cells[i]) == Weighted_alpha_complex_3::EXTERIOR)
 	  {
 	    ufc.make_set(cells[i]);
-	    j++;
 	  }
     }
 
