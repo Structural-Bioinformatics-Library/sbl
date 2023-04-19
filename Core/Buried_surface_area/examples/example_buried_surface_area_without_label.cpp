@@ -1,10 +1,10 @@
-#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-
-#include <SBL/IO/Molecular_system_loader.h>
+#include <iostream>
 
 #include <SBL/CSB/Buried_surface_area.hpp>
 
-#include <iostream>
+#include <SBL/IO/Molecular_system_loader.h>
+
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits;
 typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>  Molecular_system_loader;
@@ -46,7 +46,7 @@ int main(int argc, char *argv[]){
     return -1;
   }
 
-  Molecular_system_loader::Molecular_system::Model model = ms->get_model(1);
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
