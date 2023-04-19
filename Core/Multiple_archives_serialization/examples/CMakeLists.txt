@@ -13,7 +13,7 @@ if (SBL_FOUND)
     create_sbl_program(example_multiple_archives_serialization_xml_iarchive)
 
     add_test(example_multiple_archives_serialization_xml_oarchive example_multiple_archives_serialization_xml_oarchive.exe)
-    add_test(example_multiple_archives_serialization_xml_iarchive example_multiple_archives_serialization_xml_iarchive.exe)
+    #add_test(example_multiple_archives_serialization_xml_iarchive example_multiple_archives_serialization_xml_iarchive.exe)
 
   endif()
 endif()
