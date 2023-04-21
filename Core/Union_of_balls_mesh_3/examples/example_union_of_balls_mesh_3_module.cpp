@@ -1,9 +1,12 @@
+#include <iostream>
+
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
-#include <iostream>
+
+#include <SBL/IO/Molecular_system_loader.h>
+
 
 //Module
 #include <SBL/Modules/Union_of_balls_mesh_3_module.hpp>
@@ -11,8 +14,8 @@
 //Traits class defining the particle types
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits;
 typedef Particle_traits::Annotator_default                                                Particle_annotator;
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 Molecular_geometry_loader;
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                   Alpha_complex;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>             Molecular_system_loader;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                   Alpha_complex;
 
 //Module Traits
 class Module_traits
@@ -35,15 +38,25 @@ int main(int argc, char *argv[]){
     viewer_name = argv[2];
   
   //Loads a PDB file.
-  Molecular_geometry_loader loader;
-  loader.add_input_file_name(argv[1]);
-  loader.load(true, std::cout);
+  Molecular_system_loader loader;
+  loader.set_loaded_file_paths({argv[1]});
+  bool b = loader.load(true, std::cout);
+
+  if(!b) {return -1;}
+
+  if(loader.get_molecular_systems().size() < 1) {return -1;}
+
+  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+
+  if(ms->models().size() < 1) {return -1;}
+
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
-						    loader.get_geometric_model().atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(),
+						    model.atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 
@@ -56,6 +69,7 @@ int main(int argc, char *argv[]){
   boundary_builder(boundary);
 
   Mesh_module::set_sampling_viewer(viewer_name);
+  Mesh_module::set_epsilon(1);
   Mesh_module mesh_module;
   mesh_module.get_boundary() = &boundary;
   mesh_module.run(true, std::cout);

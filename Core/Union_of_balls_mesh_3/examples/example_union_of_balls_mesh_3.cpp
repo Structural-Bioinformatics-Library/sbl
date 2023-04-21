@@ -8,7 +8,6 @@
 #include <CGAL/Exact_spherical_kernel_3.h>
 
 //CGAL alpha complex
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
@@ -19,17 +18,18 @@
 
 #include <SBL/GT/Union_of_balls_epsilon_mesh_3.hpp>
 
-// #include <SBL/IO/VMD_viewer.hpp>
-// #include <SBL/IO/Point_3_molecular_view.hpp>
+#include <SBL/IO/VMD_viewer.hpp>
+#include <SBL/IO/Point_3_molecular_view.hpp>
 
-typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
+typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                     Traits;
-typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>                         Vb;
-typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>                           Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                          Tds;
-typedef CGAL::Regular_triangulation_3<Traits, Tds>                            Rt;
-typedef CGAL::Fixed_alpha_shape_3<Rt>                                         Alpha_complex;
+typedef CGAL::Regular_triangulation_vertex_base_3<K>      Vbb;
+typedef CGAL::Fixed_alpha_shape_vertex_base_3<K,Vbb>      Vb;
+typedef CGAL::Regular_triangulation_cell_base_3<K>        Rcb;
+typedef CGAL::Fixed_alpha_shape_cell_base_3<K,Rcb>        Cb;
+typedef CGAL::Triangulation_data_structure_3<Vb,Cb>       Tds;
+typedef CGAL::Regular_triangulation_3<K,Tds>              Triangulation_3;
+typedef CGAL::Fixed_alpha_shape_3<Triangulation_3>        Alpha_complex;
 
 typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>    Boundary;
 typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                Boundary_builder;
@@ -71,11 +71,11 @@ int main(int argc, char *argv[])
   mesher(boundary, epsilon, std::back_inserter(points));
 
 
-  // std::ofstream out("sampling.vmd");
-  // SBL::IO::VMD_viewer viewer(out);
-  // viewer.set_vertex_radius(epsilon/2);
-  // viewer << std::make_pair("Sampling", std::make_pair(points.begin(), points.end()));
-  // out.close();
+  std::ofstream out("sampling.vmd");
+  SBL::IO::VMD_viewer viewer(out);
+  viewer.set_vertex_radius(epsilon/2);
+  viewer << std::make_pair("Sampling", std::make_pair(points.begin(), points.end()));
+  out.close();
   
 
   return 0;
