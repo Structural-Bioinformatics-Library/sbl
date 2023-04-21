@@ -88,7 +88,7 @@ namespace SBL
       inline Molecular_view(Viewer& viewer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
-	Molecular_view<Viewer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(viewer, std::make_pair(e.first->vertex(e.second)->point(), e.first->vertex(e.third)->point()));
+	Molecular_view<Viewer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(viewer, std::make_pair(e.first->vertex(e.second)->point().point(), e.first->vertex(e.third)->point().point()));
       }
     };
 
@@ -101,9 +101,9 @@ namespace SBL
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int>& f)
       {
 	Molecular_view<Viewer, CGAL::Triple<typename Gt::Point_3, typename Gt::Point_3, typename Gt::Point_3> >
-	  (viewer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
-				     f.first->vertex((f.second + 2) % 4)->point(),
-				     f.first->vertex((f.second + 3) % 4)->point()));
+	  (viewer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point().point(),
+				     f.first->vertex((f.second + 2) % 4)->point().point(),
+				     f.first->vertex((f.second + 3) % 4)->point().point()));
       }
     };
 

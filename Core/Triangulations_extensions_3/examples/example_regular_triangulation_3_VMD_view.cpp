@@ -2,18 +2,16 @@
 #include <fstream>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 
 #include <SBL/IO/VMD_viewer.hpp>
 #include <SBL/IO/Regular_triangulation_3_molecular_view.hpp>
 
-typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>        RTraits;
-typedef CGAL::Triangulation_vertex_base_3<RTraits>               Vb;
-typedef CGAL::Regular_triangulation_cell_base_3<RTraits>         Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>             Tds;
-typedef CGAL::Regular_triangulation_3<RTraits, Tds>              Regular_triangulation_3;
+typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef CGAL::Regular_triangulation_vertex_base_3<K>        Vb;
+typedef CGAL::Regular_triangulation_cell_base_3<K>          Cb;
+typedef CGAL::Triangulation_data_structure_3<Vb, Cb>        Tds;
+typedef CGAL::Regular_triangulation_3<K, Tds>               Regular_triangulation_3;
 
 int main(int argc, char *argv[])
 {
@@ -25,7 +23,7 @@ int main(int argc, char *argv[])
   std::ifstream in(argv[1]);
   while(!in.eof())
     {
-      CGAL::Weighted_point<K::Point_3, K::FT> wp;
+      CGAL::Weighted_point_3<K> wp;
       in >> wp;
       if(in.eof()) continue;
       T.insert(wp);
