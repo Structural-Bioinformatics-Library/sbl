@@ -2,7 +2,6 @@
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 //CGAL alpha complex
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
@@ -22,15 +21,16 @@ class Traits
 {
 public:
   typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-  typedef SBL::Models::T_Spheres_3_file_loader
-  <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      Molecular_geometry_loader;
-  typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb;
-  typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits, CGAL::Regular_triangulation_cell_base_3<RTraits> >                       Cb;
-  typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-  typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Rt;
-  typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
-  typedef std::vector<CGAL::Weighted_point<K::Point_3, K::FT> >              Particles_container;
+  typedef SBL::Models::T_Spheres_3_file_loader<CGAL::Weighted_point_3<K>, K::Point_3>                      Molecular_geometry_loader;
+
+  typedef CGAL::Regular_triangulation_vertex_base_3<K>      Vbb;
+  typedef CGAL::Fixed_alpha_shape_vertex_base_3<K,Vbb>      Vb;
+  typedef CGAL::Regular_triangulation_cell_base_3<K>        Rcb;
+  typedef CGAL::Fixed_alpha_shape_cell_base_3<K,Rcb>        Cb;
+  typedef CGAL::Triangulation_data_structure_3<Vb,Cb>       Tds;
+  typedef CGAL::Regular_triangulation_3<K,Tds>              Triangulation_3;
+  typedef CGAL::Fixed_alpha_shape_3<Triangulation_3>        Alpha_complex;
+  typedef std::vector<CGAL::Weighted_point_3<K> >           Particles_container;
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex> Union_of_balls_boundary_3;
 };//end class Traits
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alpha_complex_module;
