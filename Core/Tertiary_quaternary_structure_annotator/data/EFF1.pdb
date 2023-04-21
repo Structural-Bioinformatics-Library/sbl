@@ -1,4 +1,4 @@
-REMARK: C. ELEGANS FUSION PROTEIN EFF-1
+HEADER    C. ELEGANS FUSION PROTEIN    01-JAN-00  EFF-1
 ATOM      1  O   ARG A  34      -5.964 -28.774  20.660  1.00125.82           O  
 ATOM      2  N   ARG A  34      -7.655 -29.546  23.848  1.00124.63           N  
 ATOM      3  CA  ARG A  34      -6.807 -29.831  22.682  1.00124.38           C  
