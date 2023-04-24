@@ -1,4 +1,4 @@
-set(SBL_USE_LIBS CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp)
 
 find_package(SBL)
 
@@ -9,7 +9,8 @@ if(SBL_FOUND)
   if(SBL_INTEGRATION_TESTS)
     create_sbl_program(example_apurva)
 
-    add_test(example_apurva example_apurva.exe)
+    set(DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../data)
+    add_test(example_apurva example_apurva.exe "${DATA_DIR}/1vfb.pdb" "${DATA_DIR}/2iff.cif.gz")
 
   endif()
 endif()
