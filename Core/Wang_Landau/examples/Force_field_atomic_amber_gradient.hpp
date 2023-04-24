@@ -1,5 +1,4 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 //#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
@@ -7,7 +6,6 @@
 //#include <SBL/CSB/Particle_info_for_force_field.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
@@ -16,6 +14,9 @@
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
+
+#include <SBL/IO/Conformation_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 namespace SBL{
 
@@ -29,20 +30,17 @@ typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_sy
 
 typedef std::vector<FT>                                        Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>           Particle_traits;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>       Particle_info;
 //typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                 Covalent_structure_base;
 //typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>                       Covalent_structure_builder;
-//typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB<Covalent_structure_base, Covalent_structure_builder> Covalent_structure_loader;
+//typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder> Covalent_structure_loader;
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
-<Covalent_structure_base>                                             Covalent_structure_builder;
-typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-<Particle_traits, Covalent_structure_base, Covalent_structure_builder>Covalent_structure_loader;
-
+typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base> Covalent_structure_builder;
+typedef SBL::IO::T_Molecular_covalent_structure_loader <Covalent_structure_builder> Covalent_structure_loader;
 
 typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base,
                                                Unit_system_traits,
