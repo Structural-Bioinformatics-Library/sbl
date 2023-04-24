@@ -83,7 +83,9 @@ namespace SBL
       outq.close();
 
 
-      system("sbl-conf-distance.exe tmp_sbl_external_distance_conformation_p.txt tmp_sbl_external_distance_conformation_q.txt > tmp_sbl_external_distance_output.txt");
+      int o = system("sbl-conf-distance.exe tmp_sbl_external_distance_conformation_p.txt tmp_sbl_external_distance_conformation_q.txt > tmp_sbl_external_distance_output.txt");
+
+      assert(o==0);
 
       std::ifstream in("tmp_sbl_external_distance_output.txt");
       FT distance;

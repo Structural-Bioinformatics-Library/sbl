@@ -90,7 +90,6 @@ namespace SBL {
       template <class OutputIterator>
       inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
 
-
     protected:
       DECLARE_STATIC(allow_incomplete_chains, bool);
       DECLARE_STATIC(coarse_level, unsigned);

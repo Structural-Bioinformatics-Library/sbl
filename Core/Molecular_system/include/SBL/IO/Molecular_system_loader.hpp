@@ -6,7 +6,7 @@
 namespace SBL {
     namespace IO {
         template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_file_paths = {};
-        template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
+        template <typename Molecular_system_> std::vector<std::vector<std::string>> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
         template <typename Molecular_system_> std::vector<std::size_t> T_Molecular_system_loader<Molecular_system_>::s_loaded_models = {1};
         template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_water = false;
         template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hetatms = false;
@@ -88,8 +88,8 @@ namespace SBL {
                     ("B-factor-limit,B",                            boost::program_options::value<double>(&this->s_loaded_b_factor_limit)->default_value(80, "80"),
                             "Threshold for temperature factors (default max value is 80).")
                     ("load-chains",
-                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_chains),
-                            "Subset of chains to be loaded.")
+                            boost::program_options::value<std::vector<std::vector<std::string>> >(&this->s_loaded_chains),
+                            "Subsets of chains to be loaded, one subset for each file.")
                     ("load-models",
                             boost::program_options::value<std::vector<std::size_t> >(&this->s_loaded_models),
                             "Subset of models to be loaded.")
@@ -118,6 +118,15 @@ namespace SBL {
                 return false;
             }
 
+            // Ensure that the chains to load are provided for all files
+            if(!s_loaded_chains.empty()) {
+                if(s_loaded_chains.size() != s_loaded_file_paths.size()) {
+                    oss << " If chains are provided, the number of sets of chains must match the number of files.";
+                    message = oss.str();
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -133,7 +142,7 @@ namespace SBL {
 
             this->load_molecular_systems();
 
-            if(this->s_pdb_checker > 0) {
+            if(s_pdb_checker > 0) {
                 if(verbose) {
                     out << "Checking PDB file..." << std::endl;
                 }
@@ -198,13 +207,15 @@ namespace SBL {
                 // Count high "temperature" atoms to filter
                 m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
-                if (!s_loaded_chains.empty()) {
-                    cif::condition condition;
-                    for (std::string& c : s_loaded_chains) {
-                        cif::condition temp = cif::key("auth_asym_id") != c;
-                        condition = operator and(std::move(condition), std::move(temp));
+                if(!s_loaded_chains.empty()) {
+                    if (!s_loaded_chains[s_i].empty()) {
+                        cif::condition condition;
+                        for (std::string& c : s_loaded_chains[s_i]) {
+                            cif::condition temp = cif::key("auth_asym_id") != c;
+                            condition = operator and(std::move(condition), std::move(temp));
+                        }
+                        m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
                     }
-                    m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
                 }
 
                 // Count water molecule atoms to filter
@@ -265,13 +276,15 @@ namespace SBL {
                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
 
                 // Filter atoms based on chain id (not residues)
-                if (!s_loaded_chains.empty()) {
-                    cif::condition condition;
-                    for (std::string& c : s_loaded_chains) {
-                        cif::condition temp = cif::key("auth_asym_id") != c;
-                        condition = operator and(std::move(condition), std::move(temp));
+                if(!s_loaded_chains.empty()) {
+                    if (!s_loaded_chains[s_i].empty()) {
+                        cif::condition condition;
+                        for (std::string& c : s_loaded_chains[s_i]) {
+                            cif::condition temp = cif::key("auth_asym_id") != c;
+                            condition = operator and(std::move(condition), std::move(temp));
+                        }
+                        m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
                     }
-                    m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
                 }
 
                 // Filter water-molecules
@@ -357,8 +370,7 @@ namespace SBL {
                             if (m.atoms().empty()) {
                                 continue;
                             }
-
-                            typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()), m.get_pdb_ins_code()[0]);
+                            typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
 
                             for (auto& a : m.atoms()) {
                                 // If an atom has one (or more) alternate locations its (their) addition to the Molecular_system is governed by the occupancy policy
@@ -370,7 +382,9 @@ namespace SBL {
                     for (auto& p : s.non_polymers()) {
                         // auth_asym_id provides the chain ID (either A, B or C on 1vfb)
                         typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
-                        typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code()[0]);
+                        // libcifpp does the following, which is incompatible with original implementation of the Molecular_system relying on ' ' for default charater, this effect is reversed (mmcif documentation states that this variable is a char, not a string anyway):
+                        // { "pdbx_PDB_ins_code", iCode == ' ' ? "" : std::string{ iCode } },
+                        typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
                         for (auto& a : p.atoms()) {
                             add_cif_atom_to_sbl_residue<Molecular_system_>(a, residue, true);
                         }

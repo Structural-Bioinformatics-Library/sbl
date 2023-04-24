@@ -49,6 +49,8 @@
 #include <SBL/Models/Conformation_traits.hpp>
 #endif
 
+#include <SBL/CSB/Particle_info_traits.hpp>
+
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 
 namespace SBL

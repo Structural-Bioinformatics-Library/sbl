@@ -68,7 +68,7 @@ namespace SBL
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Halfedge_handle Halfedge_handle;
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Halfedge_iterator Halfedge_iterator;
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Face_iterator Face_iterator;
-      typedef typename WeightedAlphaComplex3::Gt::Bare_point Point_3;
+      typedef typename WeightedAlphaComplex3::Gt::Point_3 Point_3;
 
       inline Molecular_view(Viewer& viewer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>* M)
       {

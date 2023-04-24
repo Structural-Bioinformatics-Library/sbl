@@ -1,6 +1,6 @@
-project(sbl)
-
 cmake_minimum_required(VERSION 3.16)
+
+project(sbl)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -365,38 +365,35 @@ endif()
 #                            Generation of tests  #
 #-------------------------------------------------#
 
-set(SBL_TESTS "OFF" CACHE BOOL "Describes whether the tests are compiled (ON) or not (OFF).")
+set(SBL_UNIT_TESTS "OFF" CACHE BOOL "Describes whether the unit tests are compiled (ON) or not (OFF).")
+set(SBL_INTEGRATION_TESTS "OFF" CACHE BOOL "Describes whether the integration tests are compiled (ON) or not (OFF). These integration tests execute the examples.")
 
-if ( SBL_TESTS )
+if(SBL_UNIT_TESTS)
+  include(CTest)
+  enable_testing()
+
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
   foreach(dir ${TESTS_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
-    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/tests/${REL_DIR})
+    if (EXISTS ${dir}/tests/CMakeLists.txt)
+      add_subdirectory(${dir}/tests/)
     endif()
   endforeach()
-
-  include(CTest)
 
 endif()
 
-#-------------------------------------------------------#
-#                            Generation of examples     #
-#-------------------------------------------------------#
+if(SBL_INTEGRATION_TESTS)
+  include(CTest)
+  enable_testing()
 
-if ( SBL_EXAMPLES )
+  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
-  # list applications in Applications
-  file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-
-  #include CMakeLists.txt
-  foreach(dir ${EXAMPLES_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
-    if(EXISTS ${dir}/examples/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/examples/${REL_DIR})
+  foreach(dir ${TESTS_DIR})
+    if (EXISTS ${dir}/examples/CMakeLists.txt)
+      add_subdirectory(${dir}/examples/)
     endif()
   endforeach()
+
 
 endif()
 
