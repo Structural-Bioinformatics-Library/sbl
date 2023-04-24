@@ -1,17 +1,19 @@
 package:
   name: gromacs
-  version: 2018.4
+  version: 2022.4
 
 build:
-  number: 1
+  number: 0
 
 # See http://manual.gromacs.org/documentation/
 # for latest release. Note that version scheme changed from
 # 5.1 to 2016.x and 2018.x
 
 source:
-  url: http://ftp.gromacs.org/pub/gromacs/gromacs-2018.4.tar.gz
-#  md5: c82634a31d0ec7dc8a128f404149440e
+  git_url: https://github.com/gromacs/gromacs.git
+  git_rev: v2022.4
+  patches:
+    - 0001-Adds-xtcio-to-legacy-folder-for-install.patch
 
 requirements:
   build:
@@ -22,13 +24,13 @@ requirements:
   #  - openmp # [linux]
   #  - ocl-icd
   #    - libhwloc 1.*
-  #  - fftw
-    - perl
-    - python >=2.7
+    - fftw
+    - perl=5.32.1
+
   run:
  #   - ocl-icd
  #   - openmp # [linux]
- #   - fftw
+    - fftw
  #   - libhwloc 1.*
 
 #test:

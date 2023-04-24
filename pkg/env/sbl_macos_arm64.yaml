@@ -1,0 +1,29 @@
+name: sbl
+channels:
+  - sbl
+  - conda-forge
+
+dependencies:
+    - cmake >=3.16.0
+    - python
+    - boost=1.74.0
+    - gmp
+    - mpfr
+    - mpfi
+    - eigen
+    - cgal >=5.0
+    - rapidxml
+    - doxygen
+    - graphviz
+    - lp_solve
+    - gromacs
+    - seqan-library
+    - flann
+    - lbfgspp
+    - hmmer
+    - clustalomega
+    - muscle
+    - ipopt
+    - r
+    - jupyter
+    - gnuplot
