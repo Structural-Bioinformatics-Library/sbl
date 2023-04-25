@@ -28,6 +28,7 @@ build-linux-develop:
       - linux
   only:
       -  develop
+      - feature/mmcif
   script:
       - export SBL_VERSION=`cat VERSION`
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
@@ -40,8 +41,22 @@ build-osx-develop:
       - osx
   only:
       -  develop
+      - feature/mmcif
   script:
       - export SBL_VERSION=`cat VERSION`
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
+  variables:
+      GIT_STRATEGY: clone
+
+build-osx-amr64-develop:
+  stage: build
+  tags:
+      - osx
+  only:
+      - develop
+      - feature/mmcif
+  script:
+      - export SBL_VERSION=`cat VERSION`
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
   variables:
       GIT_STRATEGY: clone
