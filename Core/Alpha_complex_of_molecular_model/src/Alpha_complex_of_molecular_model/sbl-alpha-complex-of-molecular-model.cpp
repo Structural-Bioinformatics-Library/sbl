@@ -1,7 +1,7 @@
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <iostream>
 #include <fstream>
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                    Particle_traits;

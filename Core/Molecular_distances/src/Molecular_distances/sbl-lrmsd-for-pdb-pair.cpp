@@ -2,7 +2,7 @@
 
 #include <fstream>
 
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
 #include "sbl_lrmsd.hpp" // command line parsers

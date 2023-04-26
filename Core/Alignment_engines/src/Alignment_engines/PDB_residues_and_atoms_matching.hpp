@@ -13,7 +13,7 @@
 #include <cassert>
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 
 class Three_letters_to_one_letter_aa_code

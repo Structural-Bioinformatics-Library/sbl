@@ -2,7 +2,7 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/Generic_annotator.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 

@@ -1,7 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-ballcovor-pdb-C.exe, Coarse grain model of a molecule from an input PDB file (Constrained version), Space_filling_model_coarse_graining}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"

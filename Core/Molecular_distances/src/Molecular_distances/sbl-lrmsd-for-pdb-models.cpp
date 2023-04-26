@@ -1,7 +1,7 @@
 //! \sbl_add_executable_to_Core{sbl-lrmsd-for-pdb-models.exe, Compute the l-RMSD distance between all the models of an input PDB, Molecular_distances}
 
 
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
 

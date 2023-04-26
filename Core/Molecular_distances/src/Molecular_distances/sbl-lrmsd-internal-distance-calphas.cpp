@@ -1,6 +1,6 @@
 //! \sbl_add_executable_to_Core{sbl-internal-distance-calphas.exe, Compute the internal distances between all pairs of C-alpha atoms in each chain or in their union (input is a PDB file), Molecular_distances}
 
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <map>
 #include <list>
 #include <fstream>
