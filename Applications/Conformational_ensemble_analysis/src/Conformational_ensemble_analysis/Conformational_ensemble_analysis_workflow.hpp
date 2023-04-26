@@ -238,11 +238,11 @@ initialize(void)
   Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity);
   Pairwise_distances_module& pairwise_distances_module = (Pairwise_distances_module&)this->m_workflow.get_module(this->m_pairwise_distances); 
 
-  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 1)
+  if(this->m_conformations_loader->get_conformations().size() == 1)
     {
-      nng_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble();
-      diversity_module.get_conformations() = &this->m_conformations_loader->get_geometric_model_ensemble();
-      pairwise_distances_module.get_conformational_ensemble() = &this->m_conformations_loader->get_geometric_model_ensemble();
+      nng_module.get_points() = &(this->m_conformations_loader->get_conformations()[0]);
+      diversity_module.get_conformations() = &(this->m_conformations_loader->get_conformations()[0]);
+      pairwise_distances_module.get_conformational_ensemble() = &(this->m_conformations_loader->get_conformations()[0]);
     }
 }
 

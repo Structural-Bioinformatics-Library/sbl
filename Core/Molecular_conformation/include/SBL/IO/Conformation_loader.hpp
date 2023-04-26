@@ -28,6 +28,12 @@ namespace SBL {
         }
 
         template <class Conformation_builder_>
+        std::vector<std::vector<typename Conformation_builder_::Conformation>>&
+        T_Conformation_loader<Conformation_builder_>::get_conformations(void) {
+            return m_conformations;
+        }
+
+        template <class Conformation_builder_>
         typename T_Conformation_loader<Conformation_builder_>::Molecular_system_loader&
         T_Conformation_loader<Conformation_builder_>::get_molecular_system_loader(void) {
             return m_molecular_system_loader;

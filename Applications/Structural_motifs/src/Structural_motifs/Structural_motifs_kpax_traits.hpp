@@ -172,7 +172,7 @@ struct T_Rigid_blocks_traits;
 
    \li how to represent annotations (\sbl_tparam{AnnotationsType})
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam FileLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */

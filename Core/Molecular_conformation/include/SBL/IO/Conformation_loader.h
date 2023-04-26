@@ -82,6 +82,8 @@ namespace SBL {
             std::string get_name(void) const override;
 
             const std::vector<std::vector<Conformation>>& get_conformations(void) const;
+            std::vector<std::vector<Conformation>>& get_conformations(void);
+
             Molecular_system_loader& get_molecular_system_loader(void);
 
             inline void statistics(std::ostream& out);

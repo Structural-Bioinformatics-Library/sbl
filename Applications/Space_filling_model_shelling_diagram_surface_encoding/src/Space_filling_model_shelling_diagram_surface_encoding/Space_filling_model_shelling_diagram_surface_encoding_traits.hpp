@@ -116,8 +116,8 @@ template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLab
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
      
-  //! \copydoc SBL::IO::Molecular_system_loader
-  typedef SBL::IO::Molecular_system_loader
+  //! \copydoc SBL::IO::T_Molecular_system_loader
+  typedef SBL::IO::T_Molecular_system_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
      
   //! Loader of annotations for the input particles.

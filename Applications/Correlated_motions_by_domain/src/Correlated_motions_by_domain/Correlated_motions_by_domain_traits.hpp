@@ -127,8 +127,8 @@ public:
   //! Traits class for particles
   typedef ParticleTraitsBase Particle_traits;
 
-  //! \copydoc SBL::IO::Molecular_system_loader
-  typedef SBL::IO::Molecular_system_loader
+  //! \copydoc SBL::IO::T_Molecular_system_loader
+  typedef SBL::IO::T_Molecular_system_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
 
   //! Representation of a loaded PDB file with a hierarchical data structure.

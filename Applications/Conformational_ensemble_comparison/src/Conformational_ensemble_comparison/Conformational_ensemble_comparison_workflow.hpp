@@ -240,10 +240,10 @@ initialize(void)
 {
   Spatial_search_module& nn_source_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_source);
   Spatial_search_module& nn_target_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_target);
-  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 2)
+  if(this->m_conformations_loader->get_conformations().size() == 2)
     {
-      nn_source_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
-      nn_target_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
+      nn_source_module.get_points() = &(this->m_conformations_loader->get_conformations()[0]);
+      nn_target_module.get_points() = &(this->m_conformations_loader->get_conformations()[1]);
     }
 }
 
