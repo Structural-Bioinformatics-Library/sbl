@@ -394,7 +394,7 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::vector<Sequence> &
 {
   this->file_loader->load(false, std::cerr);
   
-  if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
+  if (this->file_loader->get_molecular_systems().size() != 2)
     {
       std::cerr << "error: exactly two files should be provided" << std::endl;
       std::exit(EXIT_FAILURE);

@@ -2,7 +2,7 @@ project(Corralated_motions_by_domain)
 
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan cifpp)
 find_package(SBL)
 
 if (SBL_FOUND)

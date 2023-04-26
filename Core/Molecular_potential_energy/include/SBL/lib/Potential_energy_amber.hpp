@@ -1,6 +1,6 @@
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>

@@ -2,7 +2,7 @@ project(Space_filling_model_coarse_graining)
 
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen cifpp)
 find_package(SBL)
 
 if(SBL_INCREMENTAL_GREEDY)

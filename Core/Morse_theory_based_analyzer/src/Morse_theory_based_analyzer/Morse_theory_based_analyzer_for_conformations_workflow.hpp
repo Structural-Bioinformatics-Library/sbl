@@ -29,7 +29,7 @@
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 template <class Traits>
 class T_Morse_theory_based_analyzer_for_conformations_workflow

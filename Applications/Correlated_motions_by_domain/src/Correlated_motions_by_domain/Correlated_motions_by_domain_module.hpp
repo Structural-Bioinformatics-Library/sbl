@@ -82,6 +82,8 @@
 #include <boost/archive/xml_oarchive.hpp>
 #endif
 
+#include <boost/format.hpp>
+
 #ifndef _SBL_IO_VMD_VIEWER_HPP_
 #include <SBL/IO/VMD_viewer.hpp>
 #endif

@@ -483,7 +483,7 @@ initialize(void)
 {
   Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)this->m_workflow.get_module(this->m_acomplexes_vertex);
   std::vector<Individual_alpha_complex_input> inputs;
-  for(unsigned i = 0; i < this->m_molecule_loader->get_number_of_loaded_geometric_models(); i++)
+  for(unsigned i = 0; i < this->m_molecule_loader->get_molecular_systems().size(); i++)
     {
       inputs.push_back(Individual_alpha_complex_input());
       inputs.back().molecule_loader = this->m_molecule_loader;

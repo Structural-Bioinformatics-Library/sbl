@@ -183,17 +183,17 @@ initialize(void)
   comodo_module.get_first_particles() = new typename Comodo_module::Particles_container();
   comodo_module.get_second_particles() = new typename Comodo_module::Particles_container();
 
-  assert(this->m_molecule_loader-> get_number_of_loaded_geometric_models() == 2);
-  if (this->m_molecule_loader-> get_number_of_loaded_geometric_models() != 2) {
-    std::cerr << this->m_molecule_loader-> get_number_of_loaded_geometric_models()
+  assert(this->m_molecule_loader-> get_molecular_systems().size() == 2);
+  if (this->m_molecule_loader-> get_molecular_systems().size() != 2) {
+    std::cerr << this->m_molecule_loader-> get_molecular_systems().size()
 	      << " PDB files have been loaded while exactly 2 are expected !"
 	      << std::endl;
     exit(EXIT_FAILURE);
   }
   
-  Particles_builder()(this->m_molecule_loader->get_geometric_model(0),
+  Particles_builder()(this->m_molecule_loader->get_molecular_systems()[0]->get_model(1),
 		      std::back_inserter(*comodo_module.get_first_particles()));  
-  Particles_builder()(this->m_molecule_loader->get_geometric_model(1),
+  Particles_builder()(this->m_molecule_loader->get_molecular_systems()[1]->get_model(1),
 		      std::back_inserter(*comodo_module.get_second_particles()));
 
   for(unsigned i = 0; i < comodo_module.get_first_particles()->size(); i++)
