@@ -37,7 +37,7 @@ class T_Morse_theory_based_analyzer_for_conformations_workflow
 
 public:
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Point_d>           Points_d_loader;
+  typedef SBL::IO::T_Conformation_loader<typename Traits::Point_d>           Points_d_loader;
 
   typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>          NNG_module;
 

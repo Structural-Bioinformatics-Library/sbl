@@ -42,9 +42,7 @@
 
 //Loaders
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 #ifndef _SBL_IO_NUMBERS_FILE_LOADER_HPP_
 #include <SBL/IO/Numbers_file_loader.hpp>
@@ -99,8 +97,8 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow
 
 public:
 
-  //! \copydoc SBL::Models::T_Conformations_file_loader
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample_rep>           Conformations_loader;
+  //! \copydoc SBL::IO::T_Conformation_loader
+  typedef SBL::IO::T_Conformation_loader<typename Traits::EL_sample_rep>           Conformations_loader;
 
   struct energy_tag{};
   //! \copydoc SBL::IO::T_Numbers_file_loader

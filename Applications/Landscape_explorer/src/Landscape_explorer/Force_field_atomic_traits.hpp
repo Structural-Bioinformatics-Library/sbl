@@ -128,7 +128,7 @@ public:
   typedef SBL::Models::T_Conformation_with_covalent_structure
   <Conformation_base, Covalent_structure>                               Conformation; 
   typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
-  typedef SBL::Models::T_Conformations_file_loader<Conformation>        Conformations_loader;
+  typedef SBL::IO::T_Conformation_loader<Conformation>        Conformations_loader;
   
   typedef TForceFieldFunctionTraits
   <Covalent_structure, Conformation, Potential_energy_parameters, Potential_energy_parameters_loader>       Force_field_function_traits;

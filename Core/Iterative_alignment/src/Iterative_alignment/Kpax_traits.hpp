@@ -40,9 +40,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 #ifndef _SBL_IO_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_PDB_HPP_
 #include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>

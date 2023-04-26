@@ -45,9 +45,7 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
-#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
-#include <SBL/Models/PDB_file_loader.hpp>
-#endif
+#include <SBL/IO/Molecular_system_loader.h>
 
 #ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
 #include <SBL/IO/Primitive_labels_loader.hpp>
@@ -114,8 +112,8 @@ template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLab
 struct T_Space_filling_model_interface_traits
 {
      
-  //! \copydoc SBL::Models::T_PDB_file_loader
-  typedef SBL::Models::T_PDB_file_loader
+  //! \copydoc SBL::IO::Molecular_system_loader
+  typedef SBL::IO::Molecular_system_loader
   <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
      
   //! Loader of annotations for the input particles.

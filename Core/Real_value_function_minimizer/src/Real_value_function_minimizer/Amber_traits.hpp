@@ -24,7 +24,7 @@ typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_sy
 
 typedef std::vector<double>                                        Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>     Particle_traits;

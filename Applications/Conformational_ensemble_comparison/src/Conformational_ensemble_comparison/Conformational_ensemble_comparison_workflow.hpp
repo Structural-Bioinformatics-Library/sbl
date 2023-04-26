@@ -43,9 +43,7 @@
 
 //Loaders
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 //Modules
 
@@ -95,8 +93,8 @@ class T_Conformational_ensemble_comparison_workflow
   
 public:
 
-  //! \copydoc SBL::Models::T_Conformations_file_loader   
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>        Conformations_loader;
+  //! \copydoc SBL::IO::T_Conformation_loader   
+  typedef SBL::IO::T_Conformation_loader<typename Traits::Conformation>        Conformations_loader;
 
   //! \copydoc SBL::Modules::T_Spatial_search_module
   typedef SBL::Modules::T_Spatial_search_module<Traits>                                  Spatial_search_module;

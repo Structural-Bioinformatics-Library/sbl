@@ -42,7 +42,7 @@ class T_Morse_theory_based_analyzer_for_NNG_workflow
 public:
 
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Point_d>           Points_d_loader;
+  typedef SBL::IO::T_Conformation_loader<typename Traits::Point_d>           Points_d_loader;
 
   typedef SBL::Models::T_Weights_file_loader<typename Traits::FT>                 Weights_loader;
 

@@ -122,7 +122,7 @@ private:
 private:
   // Three_letters_to_one_letter_aa_code t_to_o;
   boost::program_options::options_description options;
-  SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader;
+  SBL::IO::Molecular_system_loader<Molecular_system> *file_loader;
   // std::pair<char, char> chain_ids;
   std::vector<char> chain_ids1, chain_ids2;
   std::string outdir_and_prefix;
@@ -164,7 +164,7 @@ private:
 
 public:
   
-  PDB_residues_and_atoms_matching(SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader_ = new SBL::Models::T_PDB_file_loader<Molecular_system>,
+  PDB_residues_and_atoms_matching(SBL::IO::Molecular_system_loader<Molecular_system> *file_loader_ = new SBL::IO::Molecular_system_loader<Molecular_system>,
 				  std::vector<char> chain_ids1_ = std::vector<char>(), std::vector<char> chain_ids2_ = std::vector<char>(), 
 				  unsigned mn1_= 1,
 				  unsigned mn2_ = 1,
