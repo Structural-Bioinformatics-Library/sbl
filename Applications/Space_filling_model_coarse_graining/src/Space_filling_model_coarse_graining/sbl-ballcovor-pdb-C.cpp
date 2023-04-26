@@ -44,7 +44,7 @@ public:
 
 public:
 
-  inline unsigned get_molecular_systems().size(void)const
+  inline unsigned get_number_of_loaded_geometric_models(void)const
   {
     return this->m_divided_systems.size();
   }
@@ -111,8 +111,8 @@ public:
 
   inline void statistics(std::ostream& out)
   {
-    out << "Number of models to be approximated: " << this->get_molecular_systems().size() << std::endl;
-    for(unsigned i = 1; i < this->get_molecular_systems().size(); i++)
+    out << "Number of models to be approximated: " << this->get_number_of_loaded_geometric_models() << std::endl;
+    for(unsigned i = 1; i < this->get_number_of_loaded_geometric_models(); i++)
       out << this->get_geometric_model(i).front().residue_name()
 	  << this->get_geometric_model(i).front().residue_sequence_number() 
 	  << ": " << this->get_geometric_model(i).size() << " particles." << std::endl;

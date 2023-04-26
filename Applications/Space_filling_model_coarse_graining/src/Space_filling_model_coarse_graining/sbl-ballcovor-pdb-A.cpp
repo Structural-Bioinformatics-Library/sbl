@@ -26,7 +26,7 @@ private:
 
 public:
 
-  inline unsigned get_molecular_systems().size(void)const
+  inline unsigned get_number_of_loaded_geometric_models(void)const
   {
     return this->m_divided_systems.size();
   }
@@ -53,8 +53,8 @@ public:
     bool b = Molecular_geometry_loader_base::load(verbose, out);
 
       for(Molecular_system::Model::Residues_iterator 
-	    it = Molecular_geometry_loader_base::get_geometric_model().residues_begin();
-	  it != Molecular_geometry_loader_base::get_geometric_model().residues_end(); it++)
+	    it = Molecular_geometry_loader_base::get_molecular_systems()[0]->get_model(1).residues_begin();
+	  it != Molecular_geometry_loader_base::get_molecular_systems()[0]->get_model(1).residues_end(); it++)
 	{
 	  std::ostringstream oss;
 	  oss << it->residue_name() << it->residue_sequence_number();
@@ -71,8 +71,8 @@ public:
 
   inline void statistics(std::ostream& out)
   {
-    out << "Number of models to be approximated: " << this->get_molecular_systems().size() << std::endl;
-    for(unsigned i = 0; i < this->get_molecular_systems().size(); i++)
+    out << "Number of models to be approximated: " << this->get_number_of_loaded_geometric_models() << std::endl;
+    for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
       out << this->get_name(i)
 	  << ": " << this->get_geometric_model(i).size() << " particles." << std::endl;
   }
