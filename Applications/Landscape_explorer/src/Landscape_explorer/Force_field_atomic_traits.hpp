@@ -45,8 +45,7 @@ public:
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
   <Covalent_structure_base>                                             Covalent_structure_builder;
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-  <Particle_traits, Covalent_structure_base, Covalent_structure_builder>Covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder> Covalent_structure_loader;
 
   //Potential Energy Parameters definition
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;
