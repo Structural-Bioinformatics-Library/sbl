@@ -1091,30 +1091,30 @@ initialize(void)
 
   //First annotate the particles!
   Self::s_annotations_loader->get_second_annotator().set_current_molecule(0);
-  this->annotate_particles(Self::s_file_loader->get_protein(0).chains_begin()->second.residues_begin(),
-                           Self::s_file_loader->get_protein(0).chains_begin()->second.residues_end());
+  this->annotate_particles(Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_begin(),
+                           Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_end());
 
   Self::s_annotations_loader->get_second_annotator().set_current_molecule(1);
-  this->annotate_particles(Self::s_file_loader->get_protein(1).chains_begin()->second.residues_begin(),
-                           Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
+  this->annotate_particles(Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_begin(),
+                           Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
   
   //Load the particles
-  Structure_builder builder_one(Self::s_file_loader->get_protein(0).chains_begin()->second);
-  Structure_builder builder_two(Self::s_file_loader->get_protein(1).chains_begin()->second);
+  Structure_builder builder_one(Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second);
+  Structure_builder builder_two(Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second);
   load_particles(this->m_chain_one,
                  builder_one,
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_end());
   load_particles(this->m_chain_two,
                  builder_two,
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
   this->m_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
   this->m_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
-  this->m_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
-  this->m_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
+  this->m_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
+  this->m_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 
   //Store reference to the shelf (static)
   Pairwise_structural_alignment_module::get_shelf() = &this->m_shelf;

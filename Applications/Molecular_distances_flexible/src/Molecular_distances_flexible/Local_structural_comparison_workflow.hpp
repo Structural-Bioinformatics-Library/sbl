@@ -168,7 +168,7 @@ void
 T_Local_structural_comparison_workflow<Traits>::
 initialize(void)
 {
-  for(std::size_t i = 0; i < s_protein_loader->get_number_of_loaded_proteins(); i++)
+  for(std::size_t i = 0; i < s_protein_loader->get_protein_representations().size(); i++)
     this->m_proteins.push_back(&(s_protein_loader->get_protein(i)));
   Subdomain_comparator_module& scm_module = (Subdomain_comparator_module&) this->m_workflow.get_module(m_subdomain_comparator_module);
   scm_module.get_proteins() = this->m_proteins;

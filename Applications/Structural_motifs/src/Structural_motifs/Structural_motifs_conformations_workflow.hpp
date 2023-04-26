@@ -1239,20 +1239,20 @@ initialize(void)
 
 
   //Load the particles
-  Structure_builder builder_one(Self::s_file_loader->get_protein(0).chains_begin()->second);
-  Structure_builder builder_two(Self::s_file_loader->get_protein(1).chains_begin()->second);
+  Structure_builder builder_one(Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second);
+  Structure_builder builder_two(Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second);
   load_particles(Self::s_chain_one, builder_one,
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_end());
   load_particles(Self::s_chain_two, builder_two,
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
   this->s_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
   this->s_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
-  this->s_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
-  this->s_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
+  this->s_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
+  this->s_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 
   //Store reference to the shelf (static)
   alignment.get_shelf() = &s_shelf;
