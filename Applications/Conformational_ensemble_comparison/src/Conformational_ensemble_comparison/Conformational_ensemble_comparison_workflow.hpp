@@ -94,7 +94,7 @@ class T_Conformational_ensemble_comparison_workflow
 public:
 
   //! \copydoc SBL::IO::T_Conformation_loader   
-  typedef SBL::IO::T_Conformation_loader<typename Traits::Conformation>        Conformations_loader;
+  typedef SBL::IO::T_Conformation_loader<SBL::Models::T_Conformation_builder_cartesian_default<typename Traits::Conformation>>        Conformations_loader;
 
   //! \copydoc SBL::Modules::T_Spatial_search_module
   typedef SBL::Modules::T_Spatial_search_module<Traits>                                  Spatial_search_module;
