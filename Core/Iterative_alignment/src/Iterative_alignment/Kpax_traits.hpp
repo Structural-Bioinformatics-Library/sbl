@@ -42,9 +42,7 @@
 
 #include <SBL/IO/Conformation_loader.h>
 
-#ifndef _SBL_IO_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_PDB_HPP_
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-#endif
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
