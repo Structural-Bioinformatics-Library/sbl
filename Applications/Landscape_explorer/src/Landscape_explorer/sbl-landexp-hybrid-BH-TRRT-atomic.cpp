@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
   workflow.m_workflow.load(workflow.m_workflow.get_number_of_loaders() - 2);
   FF_traits::Covalent_structure* S_optim = new FF_traits::Covalent_structure();
   FF_traits::Build_structure_parameters builder;
-  builder(cs_loader->get_covalent_structure(0), *S_optim);
+  builder(cs_loader->get_molecular_covalent_structures()[0][0], *S_optim);
   Energy_evaluator::s_SE = S_optim;
   Gradient_evaluator::s_SG = S_optim;
   Sample_random_generator::s_S = S_optim;

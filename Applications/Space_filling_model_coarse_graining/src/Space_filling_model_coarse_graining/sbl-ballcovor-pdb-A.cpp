@@ -11,7 +11,7 @@ typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<> Particle_tra
 typedef Particle_traits::Annotator_default                          Particle_annotator;
 typedef Particle_traits::Atom                                       Particle_SBL;
 typedef Particle_traits::Molecular_system                           Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system>            Molecular_geometry_loader_base;
+typedef SBL::IO::T_Molecular_system_loader<Molecular_system>            Molecular_geometry_loader_base;
 
 struct Molecular_geometry_loader : public Molecular_geometry_loader_base
 {
@@ -26,7 +26,7 @@ private:
 
 public:
 
-  inline unsigned get_number_of_loaded_geometric_models(void)const
+  inline unsigned get_molecular_systems().size(void)const
   {
     return this->m_divided_systems.size();
   }
@@ -71,8 +71,8 @@ public:
 
   inline void statistics(std::ostream& out)
   {
-    out << "Number of models to be approximated: " << this->get_number_of_loaded_geometric_models() << std::endl;
-    for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
+    out << "Number of models to be approximated: " << this->get_molecular_systems().size() << std::endl;
+    for(unsigned i = 0; i < this->get_molecular_systems().size(); i++)
       out << this->get_name(i)
 	  << ": " << this->get_geometric_model(i).size() << " particles." << std::endl;
   }

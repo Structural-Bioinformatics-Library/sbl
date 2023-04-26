@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.12)
 
 find_package(SBL)
 #set(SBL_USE_LIBS RapidXML Ipopt LBFGSpp CGAL Boost Eigen MPFR GMP)
-set(SBL_USE_LIBS RapidXML LBFGSpp CGAL Boost Eigen MPFR GMP)
+set(SBL_USE_LIBS RapidXML LBFGSpp CGAL Boost Eigen MPFR GMP cifpp)
 #set(SBL_USE_OPT_LIBS Gromacs OpenMP)
 set(SBL_USE_OPT_LIBS OpenMP)
 

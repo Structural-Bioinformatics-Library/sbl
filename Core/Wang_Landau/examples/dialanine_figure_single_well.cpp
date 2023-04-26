@@ -311,7 +311,7 @@ int main(int argc, char* argv[]){
     parameters_loader.load(true);
 
     SBL::Covalent_structure S;
-    SBL::Build_structure_parameters()(structure_loader.get_covalent_structure(0), S);
+    SBL::Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0][0], S);
 
     amber_params.S = S;
 

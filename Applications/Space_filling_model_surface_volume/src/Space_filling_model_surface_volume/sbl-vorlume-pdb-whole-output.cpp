@@ -10,7 +10,7 @@
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>           Particle_traits;
 typedef Particle_traits::Annotator_default                                    Particle_annotator;
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
 typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
 

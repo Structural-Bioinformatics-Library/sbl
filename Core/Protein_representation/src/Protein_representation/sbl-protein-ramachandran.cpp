@@ -8,17 +8,17 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 typedef double FT;
 typedef std::vector<FT>                                                                   Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>                                  Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation>                            Conformations_loader;
+typedef SBL::IO::T_Conformation_loader<Conformation>                            Conformations_loader;
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;

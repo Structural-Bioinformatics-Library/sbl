@@ -39,7 +39,7 @@ typedef Particle_traits::Annotator_default                                      
 typedef SBL::Models::T_Particle_annotator_collector<SSE_annotator, Annotator_default>       Particle_annotator;
 //! [annotators]
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                   Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>                   Molecular_geometry_loader;
 
 class Particles_container
 {

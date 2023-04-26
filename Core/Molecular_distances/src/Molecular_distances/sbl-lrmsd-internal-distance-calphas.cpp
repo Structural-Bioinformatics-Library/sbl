@@ -9,7 +9,7 @@
 #include <boost/program_options.hpp>
 
 typedef double                                           FT;
-typedef SBL::Models::T_PDB_file_loader<>                 PDB_loader;
+typedef SBL::IO::T_Molecular_system_loader<>                 PDB_loader;
 
 class Euclidean_distance
 {
@@ -139,9 +139,9 @@ int main(int argc, char *argv[])
     return 1;
 
   if(mode.compare("chain") == 0)
-    make_distances_per_chain(loader.get_geometric_model(0));
+    make_distances_per_chain(loader.get_molecular_systems()[0]->get_model(1));
   else
-    make_all_distances(loader.get_geometric_model(0));
+    make_all_distances(loader.get_molecular_systems()[0]->get_model(1));
   
   return 0;
 }

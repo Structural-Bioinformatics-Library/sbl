@@ -9,7 +9,7 @@
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>   Particle_traits;
 typedef Particle_traits::Annotator_default                            Particle_annotator;
 typedef Particle_traits::Molecular_system                             Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system>              Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Molecular_system>              Molecular_geometry_loader;
 
 class Particles_builder
 {

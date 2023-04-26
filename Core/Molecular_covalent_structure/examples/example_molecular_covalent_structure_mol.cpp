@@ -21,7 +21,7 @@ int main(int argc, char *argv[])
   loader.add_input_file_name(argv[1]);
   loader.load(true, std::cout);
 
-  Covalent_structure S = loader.get_covalent_structure(0);
+  Covalent_structure S = loader.get_molecular_covalent_structures()[0][0];
   std::ofstream out("structure.dot");
   S.print(out);
   out.close();

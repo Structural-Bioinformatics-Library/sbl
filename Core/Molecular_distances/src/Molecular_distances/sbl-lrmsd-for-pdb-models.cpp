@@ -2,7 +2,7 @@
 
 
 #include <SBL/Models/PDB_file_loader.hpp>
-typedef SBL::Models::T_PDB_file_loader<>               File_loader;
+typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
 
 #include "sbl_lrmsd.hpp" // command line parsers
@@ -27,9 +27,9 @@ int main(int argc, char *argv[])
   if(!reading_ok)
     return 1;
 
-  if(loader.get_number_of_loaded_geometric_models() != 1)
+  if(loader.get_molecular_systems().size() != 1)
     {
-      std::cerr << "Error : " << loader.get_number_of_loaded_geometric_models() << " loaded geometric models, should be 1 !" << std::endl;
+      std::cerr << "Error : " << loader.get_molecular_systems().size() << " loaded geometric models, should be 1 !" << std::endl;
       return 1;
     }
 

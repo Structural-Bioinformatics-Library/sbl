@@ -1,8 +1,8 @@
 //! \sbl_add_executable_to_Core{sbl-lrmsd-pdb.exe, Compute the l-RMSD distance between the first input molecule and all other ones (input are PDB files), Molecular_distances}
 
 #include "sbl_binet_cauchy.hpp"
-#include <SBL/Models/Conformations_file_loader.hpp>
-typedef SBL::Models::T_Conformations_file_loader<>               File_loader;
+#include <SBL/IO/Conformation_loader.h>
+typedef SBL::IO::T_Conformation_loader<>               File_loader;
 
 int main(int argc, char *argv[])
 {

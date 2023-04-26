@@ -2,11 +2,11 @@
 
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 typedef std::vector<double>                                    Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
 int main(int argv, char** argc){
 
