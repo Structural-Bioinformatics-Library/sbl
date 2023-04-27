@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.12)
 
 find_package(cifpp)
 
-set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen cifpp)
 find_package(SBL)
 
 if (SBL_FOUND)

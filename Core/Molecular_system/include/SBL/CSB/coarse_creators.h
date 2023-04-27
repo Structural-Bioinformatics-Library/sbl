@@ -38,6 +38,65 @@
 #include <limits>
 
 namespace SBL{
+/**
+ * Check if an atom belong to the backbone of a protein. The check is done
+ * on the atom name. An atom is considered to belong to the backbone if its atom name
+ * is either \c N, \c C, \c CA, \c OXT or \c O.
+ * @tparam Atom must represent an atom, global function ESBTL::get_atom_name and ESBTL::get_is_hetatm,
+ * both taking an object of this type must exits.
+ * @param atom represents an atom.
+ */
+  template <class Atom>
+  bool is_backbone(const Atom& atom){
+    if (get_is_hetatm(atom))
+      return false;
+    std::string atomname=get_atom_name(atom);
+    return atomname=="N"   ||
+        atomname=="CA"  ||
+        atomname=="C"   ||
+        atomname=="O"   ||
+        atomname=="OXT";
+  }
+
+/**
+ * Check if an atom belong to a protein side-chain or is carbon alpha atom. The check is done
+ * on the atom name. An atom is considered to belong to the backbone if its atom name
+ * is either \c N, \c C, \c CA, \c OXT or \c O. Carbon alpha atom name is \c CA.
+ * @tparam Atom must represent an atom, global function ESBTL::get_atom_name and ESBTL::get_is_hetatm,
+ * both taking an object of this type must exits.
+ * @param atom represents an atom.
+ */
+  template <class Atom>
+  bool is_side_chain_or_CA(const Atom& atom){
+    if (atom.is_hetatm())
+      return false;
+    return !is_backbone(atom) || get_atom_name(atom)=="CA";
+  }
+
+/**
+ * Check if an atom is an hydrogen.
+ * @tparam Atom must represent an atom, global function ESBTL::get_element
+ * taking an object of this type must exits.
+ * @param atom represents an atom.
+ */
+  template <class Atom>
+  bool is_hydrogen(const Atom& atom){
+    return get_element(atom) == std::string("H");
+  }
+
+/**
+ * Check if an atom belongs to a water molecule. An atom is considered to
+ * belong to a water molecule if its residue name is either \c HOH, \c SOL or \c WAT.
+ * @tparam Atom must represent an atom, global function ESBTL::get_residue_name
+ * taking an object of this type must exits.
+ * @param atom represents an atom.
+ */
+  template <class Atom>
+  bool is_water(const Atom& atom){
+    std::string resname=get_residue_name(atom);
+    return resname=="HOH" || resname=="SOL" || resname=="WAT";
+  }
+
 
 /**
   * \defgroup coarse_creator Coarse grain creator
@@ -57,7 +116,6 @@ namespace SBL{
   *  };
   * \endcode
   */
-
 
 /**
   * Creator of a coarse grain model creating up to two pseudo-atoms: one as the barycenter of backbone atoms

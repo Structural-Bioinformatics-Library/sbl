@@ -236,7 +236,7 @@ initialize(void)
 
   bif_module.get_particles() = new typename BIF_module::Particles_container();
   
-  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
+  Particles_builder()(this->m_molecule_loader->get_molecular_systems()[0]->get_model(1),
 		      std::back_inserter(*bif_module.get_particles()));
 
   for(unsigned i = 0; i < bif_module.get_particles()->size(); i++)
@@ -245,7 +245,7 @@ initialize(void)
   bif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
   
   TQSA_module&  tqsa_module  = (TQSA_module&)this->m_workflow.get_module(this->m_tqsa_vertex);
-  tqsa_module.get_molecular_model() = &this->m_molecule_loader->get_geometric_model(); 
+  tqsa_module.get_molecular_model() = &this->m_molecule_loader->get_molecular_systems()[0]->get_model(1);
 }
 
 template <class Traits>

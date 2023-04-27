@@ -1,6 +1,6 @@
 project(SUBDOMAIN)
 
-set(SBL_USE_LIBS CGAL Boost MPFR GMP)
+set(SBL_USE_LIBS CGAL Boost MPFR GMP cifpp)
 
 find_package(cifpp)
 
@@ -13,6 +13,4 @@ if ( SBL_FOUND )
   create_sbl_application(sbl-rmsd-flexible-proteins-kpax)  
   create_sbl_application(sbl-rmsd-flexible-conformations)
   create_sbl_application(sbl-rmsd-flexible-motifs)
-  target_link_libraries(sbl-rmsd-flexible-motifs.exe cifpp::cifpp)
-
 endif()

@@ -17,7 +17,7 @@ typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>             
 typedef Particle_traits::Annotator_default                                          Particle_annotator;
 //! [annotators]
 
-typedef SBL::IO::Molecular_system_loader<Particle_traits::Molecular_system>         Molecular_system_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>         Molecular_system_loader;
 
 typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
 
@@ -27,7 +27,7 @@ public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_system_loader& loader, OutputIterator out)const
   {
-    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_geometric_model(), out);
+    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_molecular_systems()[0]->get_model(1), out);
   }
 };
 //! [models-definition]

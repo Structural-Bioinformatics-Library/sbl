@@ -20,7 +20,7 @@ public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_geometric_model(), out);
+    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_molecular_systems()[0]->get_model(1), out);
   }
 };
 

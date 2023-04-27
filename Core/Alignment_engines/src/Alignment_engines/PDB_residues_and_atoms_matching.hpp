@@ -295,13 +295,14 @@ PDB_residues_and_atoms_matching::parse_command_line(int argc, char **argv)
   assert(this->file_loader->get_loaded_chains(1) != ""); 
   // this->chain_ids = std::make_pair(this->file_loader->get_loaded_chains(0)[0],
   // 				   this->file_loader->get_loaded_chains(1)[0]);
-  std::string loaded_chains1 = this->file_loader->get_loaded_chains(0);
-  std::back_insert_iterator<std::vector<char> > back_it1 (this->chain_ids1);
-  std::copy(loaded_chains1.begin(), loaded_chains1.end(), back_it1);
-  
-  std::string loaded_chains2 = this->file_loader->get_loaded_chains(1);
-  std::back_insert_iterator<std::vector<char> > back_it2 (this->chain_ids2);
-  std::copy(loaded_chains2.begin(), loaded_chains2.end(), back_it2);
+  std::vector<std::string>& chains_1 = this->file_loader->get_loaded_chains()[0];
+  for (auto& c : chains_1) {
+    this->chain_ids1.push_back(c[0]);
+  }
+  std::vector<std::string>& chains_2 = this->file_loader->get_loaded_chains()[1];
+  for (auto& c : chains_2) {
+    this->chain_ids2.push_back(c[0]);
+  }
 }
 
 

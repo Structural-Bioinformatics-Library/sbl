@@ -61,7 +61,7 @@ int main(int argc, char *argv[]){
      {std::cerr << "Provide a PDB file"; exit(EXIT_FAILURE);}
 
   Molecular_geometry_loader loader;
-  loader.add_input_file_name( ifname );
+  loader.set_loaded_file_paths({ifname});
   loader.load(true, std::cout);
   
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).

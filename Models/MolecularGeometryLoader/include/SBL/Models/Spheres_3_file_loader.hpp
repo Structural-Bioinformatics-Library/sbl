@@ -164,6 +164,11 @@ namespace SBL
       //! \pre Only one text file name was given.
       inline Molecular_geometric_model& get_geometric_model(void);
 
+      //! \brief To match updated API of Molecular_system_loader
+      std::vector<Molecular_geometric_model>& get_molecular_systems(void) {
+        return m_spheres;
+      }
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
