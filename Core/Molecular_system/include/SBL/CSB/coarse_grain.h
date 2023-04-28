@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Molecular_model.h"
 #include "Molecular_chain.h"
 #include "Molecular_residue.h"
