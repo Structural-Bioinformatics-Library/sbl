@@ -1,7 +1,6 @@
 #pragma once
 
-#include <cif++/file.hpp>
-#include <cif++/pdb/io.hpp>
+#include <cif++.hpp>
 
 namespace SBL {
     namespace IO {
