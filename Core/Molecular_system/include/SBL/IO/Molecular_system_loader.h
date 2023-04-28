@@ -25,7 +25,7 @@ namespace SBL {
         // TODO: remove template from class and provide it only for build(_systems) and get(_system)
         // TODO: verbose should be a general flag to the class with different level ?
         // SBL::verbosity ? -> m_verbose 0 -> 3 exists dans Module_based_workflow
-        typedef Molecular_system<Default_system_items, EPIC_kernel_with_atom::Point_3> Default_molecular_system;
+        typedef CSB::Molecular_system<CSB::Default_system_items, CSB::EPIC_kernel_with_atom::Point_3> Default_molecular_system;
         template<typename Molecular_system_ = Default_molecular_system>
         class T_Molecular_system_loader : public Loader_base
         {

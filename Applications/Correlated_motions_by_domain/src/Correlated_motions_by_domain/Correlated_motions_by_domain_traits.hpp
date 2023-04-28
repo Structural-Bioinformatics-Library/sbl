@@ -297,12 +297,12 @@ namespace SBL
   namespace CSB
   {
     template <class System, class Point>
-    inline bool is_fake_particle(const SBL::Molecular_atom<System, Point>& p)
+    inline bool is_fake_particle(const SBL::CSB::Molecular_atom<System, Point>& p)
     {
       return false;
     }
     template <class System, class Point>
-    inline bool is_atom_particle(const SBL::Molecular_atom<System, Point>& p)
+    inline bool is_atom_particle(const SBL::CSB::Molecular_atom<System, Point>& p)
     {
       return true;
     }

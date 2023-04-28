@@ -45,7 +45,7 @@ namespace SBL {
     */
     template <class ParticleTraits,
               class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_proteins<ParticleTraits> >,
-              class ConformationType = std::vector<SBL::EPIC_kernel_with_atom::FT> >
+              class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT> >
     class T_Polypeptide_chain_representation
     {
 
@@ -175,10 +175,10 @@ namespace SBL {
     public:
 
       //! Representation of the number type
-      typedef typename SBL::EPIC_kernel_with_atom::FT                       FT;
+      typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT;
 
       //! Geometric representation of an atom, i.E a 3D point
-      typedef typename  SBL::EPIC_kernel_with_atom::Point_3                 Point_3;
+      typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                 Point_3;
 
       //! Biophysical representation of a protein
       typedef typename ParticleTraits::Molecular_system                             Molecular_system;

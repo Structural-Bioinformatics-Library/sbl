@@ -593,7 +593,7 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel,
-	      class SystemItems = SBL::Default_system_items>
+	      class SystemItems = SBL::CSB::Default_system_items>
     class T_Atom_with_flat_info_traits
     {
 
@@ -607,7 +607,7 @@ namespace SBL
       typedef typename GeometricKernel::FT                         FT;
 
       //! \brief Representation of a molecular system using the SBL library.
-      typedef SBL::Molecular_system<SystemItems,
+      typedef SBL::CSB::Molecular_system<SystemItems,
        				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.

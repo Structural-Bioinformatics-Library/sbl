@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
 
     std::string data_dir = argv[1];
 
-    typedef SBL::Molecular_system<SBL::Default_system_items, SBL::EPIC_kernel_with_atom::Point_3> Molecular_system;
+    typedef SBL::CSB::Molecular_system<SBL::CSB::Default_system_items, SBL::CSB::EPIC_kernel_with_atom::Point_3> Molecular_system;
     typedef SBL::IO::T_Molecular_system_loader<Molecular_system> Molecular_system_loader;
 
     unsigned verbose = 0;

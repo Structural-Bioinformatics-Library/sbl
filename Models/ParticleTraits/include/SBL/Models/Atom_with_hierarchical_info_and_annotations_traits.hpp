@@ -47,10 +47,10 @@ namespace SBL
        }
     */
     template <class System, class Point, class Annotations>
-    class Molecular_atom_with_annotations : public Molecular_atom<System, Point> {
+    class Molecular_atom_with_annotations : public CSB::Molecular_atom<System, Point> {
     public:
       typedef Molecular_atom_with_annotations<System, Point, Annotations> Self;
-      typedef Molecular_atom<System, Point>                               Molecular_atom;
+      typedef CSB::Molecular_atom<System, Point>                          Molecular_atom;
       typedef typename System::Residue                                    Residue;
       typedef typename Point::FT                                          FT;
 
@@ -102,7 +102,7 @@ namespace SBL
        }
     */
     template <class Annotations,
-	      class SystemItemsBase = SBL::Default_system_items>
+	      class SystemItemsBase = SBL::CSB::Default_system_items>
     class T_System_items_with_annotations : public SystemItemsBase
     {
     public:
@@ -122,7 +122,7 @@ namespace SBL
     */
     template <class Annotations = void,
         class GeometricKernel = CGAL::Epick,
-        class SystemItems = SBL::Default_system_items>
+        class SystemItems = SBL::CSB::Default_system_items>
     class T_Atom_with_hierarchical_info_and_annotations_traits : 
       public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
         T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT,
