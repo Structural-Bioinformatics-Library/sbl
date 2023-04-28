@@ -7,6 +7,7 @@
 #include <CGAL/Filtered_kernel.h>
 
 namespace SBL{
+  namespace CSB{
 
 //~ template <class K>
 //~ class Construct_atom_3 : public CGAL::CartesianKernelFunctors::Construct_point_3<K>{
@@ -89,5 +90,5 @@ namespace SBL{
      *
      *See http://www.cgal.org/Manual/3.5/doc_html/cgal_manual/Kernel_23_ref/Class_Exact_predicates_inexact_constructions_kernel.html*/
     typedef CGAL::Filtered_kernel< Kernel_with_coarse_atom<double> >                                     EPIC_kernel_with_coarse_atom;
-
+  } //namespace CSB
 } //namespace SBL

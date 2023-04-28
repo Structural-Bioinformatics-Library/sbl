@@ -41,7 +41,7 @@ namespace SBL {
             SBL::CSB::T_Particle_info_for_proteins<
                 SBL::Models::T_Atom_with_hierarchical_info_traits<
                     CGAL::Exact_predicates_inexact_constructions_kernel,
-                    SBL::Default_system_items>>>>
+                    SBL::CSB::Default_system_items>>>>
     Default_molecular_covalent_structure_builder;
 
     template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>

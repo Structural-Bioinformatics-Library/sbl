@@ -8,33 +8,34 @@
 #include "Molecular_SS_bond.h"
 
 namespace SBL{
+  namespace CSB {
 /** A coarse-grain atom type
  * \tparam Atom is the base atom class that the coarse atom represent.
  * \tparam Point is a point type with coordinates const access methods x(), y() and z().
  */
     template <class Atom,class Point>
     class Coarse_atom: public Point{
-        typedef typename Atom::System::Residue Residue;
-        //list of atoms that contributes to the coarse atom
-        std::list<const Atom*> atoms_;
-        unsigned index_;
-        const Residue* residue_;
+      typedef typename Atom::System::Residue Residue;
+      //list of atoms that contributes to the coarse atom
+      std::list<const Atom*> atoms_;
+      unsigned index_;
+      const Residue* residue_;
 
     public:
-        typedef Point Point_3;
+      typedef Point Point_3;
 
-        /** Add atom to the set of atom represented.*/
-        void add(const Atom& atom){atoms_.push_back(&atom);}
+      /** Add atom to the set of atom represented.*/
+      void add(const Atom& atom){atoms_.push_back(&atom);}
 
-        Coarse_atom(const Point_3& p,unsigned i,const Residue& res):Point_3(p),index_(i),residue_(&res){}
-        Coarse_atom(unsigned i,const Residue& res):Point_3(),index_(i),residue_(&res){}
+      Coarse_atom(const Point_3& p,unsigned i,const Residue& res):Point_3(p),index_(i),residue_(&res){}
+      Coarse_atom(unsigned i,const Residue& res):Point_3(),index_(i),residue_(&res){}
 
-        Coarse_atom():Point_3(),index_(0),residue_(NULL){}
-        Coarse_atom(float x,float y,float z):Point_3(x,y,z),index_(0),residue_(NULL){}
+      Coarse_atom():Point_3(),index_(0),residue_(NULL){}
+      Coarse_atom(float x,float y,float z):Point_3(x,y,z),index_(0),residue_(NULL){}
 
-        const Residue& residue() const {return *residue_;}
+      const Residue& residue() const {return *residue_;}
 
-        unsigned index() const {return index_;}
+      unsigned index() const {return index_;}
     };
 
 /** A coarse-grain residue type
@@ -44,80 +45,80 @@ namespace SBL{
  */
     template <class Residue,class Chain,class Coarse_atom_>
     class Coarse_residue:public Residue{
-        std::vector<Coarse_atom_> coarse_atoms_container;
-        typedef Coarse_residue<Residue,Chain,Coarse_atom_> Self;
+      std::vector<Coarse_atom_> coarse_atoms_container;
+      typedef Coarse_residue<Residue,Chain,Coarse_atom_> Self;
     public:
-        typedef std::vector<Coarse_atom_> Coarse_atom_container;
-        typedef Coarse_atom_ Coarse_atom;
-        typedef typename Residue::Atom  Atom;
+      typedef std::vector<Coarse_atom_> Coarse_atom_container;
+      typedef Coarse_atom_ Coarse_atom;
+      typedef typename Residue::Atom  Atom;
 
-        template<class Line_format>
-        Coarse_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
-            Residue(line_format,line,ch){}
-        Coarse_residue(const std::string& resname,int index,char insc,const Chain& ch):
-            Residue(resname,index,insc,ch){}
+      template<class Line_format>
+      Coarse_residue(const Line_format& line_format, const std::string& line,const Chain& ch):
+        Residue(line_format,line,ch){}
+      Coarse_residue(const std::string& resname,int index,char insc,const Chain& ch):
+        Residue(resname,index,insc,ch){}
 
 
-        /**
-         * Method to insert the coarse grain atoms into that residue,
-         * using a coarse grain atom creator.
-         * \tparam A coarse grain atom creator model of the concept of \ref coarse_creator.
-         */
-        template <class Coarse_creator>
-        int create_coarse_atoms(const Coarse_creator& creator){
-            return creator(*this,std::back_inserter(coarse_atoms_container));
-        }
+      /**
+       * Method to insert the coarse grain atoms into that residue,
+       * using a coarse grain atom creator.
+       * \tparam A coarse grain atom creator model of the concept of \ref coarse_creator.
+       */
+      template <class Coarse_creator>
+      int create_coarse_atoms(const Coarse_creator& creator){
+        return creator(*this,std::back_inserter(coarse_atoms_container));
+      }
 
-        /**
-         * Method to insert a coarse grain atoms using a point.
-         * \param pt is the coordinates of the pseudo-atom to be added.
-         * \param i is the index of the pseudo-atom (when a residue is modeled by several).
-         */
-        void add_coarse_atom(const typename Residue::Atom::Point_3& pt,unsigned i=0){
-            this->coarse_atoms_container.push_back(Coarse_atom(pt,i,*this));
-        }
+      /**
+       * Method to insert a coarse grain atoms using a point.
+       * \param pt is the coordinates of the pseudo-atom to be added.
+       * \param i is the index of the pseudo-atom (when a residue is modeled by several).
+       */
+      void add_coarse_atom(const typename Residue::Atom::Point_3& pt,unsigned i=0){
+        this->coarse_atoms_container.push_back(Coarse_atom(pt,i,*this));
+      }
 
-        const Coarse_atom get_coarse_atom(unsigned i) const {
-            return coarse_atoms_container[i];
-        }
+      const Coarse_atom get_coarse_atom(unsigned i) const {
+        return coarse_atoms_container[i];
+      }
 
-        //TODO find another way to to this except a simple copy from the base class
-        //iterators
-        //---------
-        //~ //functions needed by generic iterator in iterators.h
-        //~ static const Atom& dereference (typename Atom_container::const_iterator it) {return it->second;}
-        //~ static Atom& dereference (typename Atom_container::iterator it) {return it->second;}
-        /** \ingroup grp_iters*/
-        typedef internal::Atoms_iterator_from_residue<Self,true>  Atoms_const_iterator;
-        /** \ingroup grp_iters*/
-        typedef internal::Atoms_iterator_from_residue<Self,false> Atoms_iterator;
+      //TODO find another way to to this except a simple copy from the base class
+      //iterators
+      //---------
+      //~ //functions needed by generic iterator in iterators.h
+      //~ static const Atom& dereference (typename Atom_container::const_iterator it) {return it->second;}
+      //~ static Atom& dereference (typename Atom_container::iterator it) {return it->second;}
+      /** \ingroup grp_iters*/
+      typedef internal::Atoms_iterator_from_residue<Self,true>  Atoms_const_iterator;
+      /** \ingroup grp_iters*/
+      typedef internal::Atoms_iterator_from_residue<Self,false> Atoms_iterator;
 
-        /** \ingroup grp_iters*/
-        Atoms_iterator atoms_begin() {return Atoms_iterator(this->atom_container_.begin(),this->atom_container_.end());}
-        /** \ingroup grp_iters*/
-        Atoms_iterator atoms_end()   {return Atoms_iterator(this->atom_container_.end());}
+      /** \ingroup grp_iters*/
+      Atoms_iterator atoms_begin() {return Atoms_iterator(this->atom_container_.begin(),this->atom_container_.end());}
+      /** \ingroup grp_iters*/
+      Atoms_iterator atoms_end()   {return Atoms_iterator(this->atom_container_.end());}
 
-        /** \ingroup grp_iters*/
-        Atoms_const_iterator atoms_begin() const {return Atoms_const_iterator(this->atom_container_.begin(),this->atom_container_.end());}
-        /** \ingroup grp_iters*/
-        Atoms_const_iterator atoms_end()   const {return Atoms_const_iterator(this->atom_container_.end());}
-        //-------
-        /** \ingroup grp_iters*/
-        typedef typename std::vector<Coarse_atom_>::const_iterator Coarse_atom_const_iterator;
-        /** \ingroup grp_iters*/
-        typedef typename std::vector<Coarse_atom_>::iterator Coarse_atom_iterator;
-        /** \ingroup grp_iters*/
-        Coarse_atom_const_iterator coarse_atoms_begin() const {return coarse_atoms_container.begin();}
-        /** \ingroup grp_iters*/
-        Coarse_atom_const_iterator coarse_atoms_end()   const {return coarse_atoms_container.end();}
-        /** \ingroup grp_iters*/
-        Coarse_atom_iterator coarse_atoms_begin() {return coarse_atoms_container.begin();}
-        /** \ingroup grp_iters*/
-        Coarse_atom_iterator coarse_atoms_end()   {return coarse_atoms_container.end();}
+      /** \ingroup grp_iters*/
+      Atoms_const_iterator atoms_begin() const {return Atoms_const_iterator(this->atom_container_.begin(),this->atom_container_.end());}
+      /** \ingroup grp_iters*/
+      Atoms_const_iterator atoms_end()   const {return Atoms_const_iterator(this->atom_container_.end());}
+      //-------
+      /** \ingroup grp_iters*/
+      typedef typename std::vector<Coarse_atom_>::const_iterator Coarse_atom_const_iterator;
+      /** \ingroup grp_iters*/
+      typedef typename std::vector<Coarse_atom_>::iterator Coarse_atom_iterator;
+      /** \ingroup grp_iters*/
+      Coarse_atom_const_iterator coarse_atoms_begin() const {return coarse_atoms_container.begin();}
+      /** \ingroup grp_iters*/
+      Coarse_atom_const_iterator coarse_atoms_end()   const {return coarse_atoms_container.end();}
+      /** \ingroup grp_iters*/
+      Coarse_atom_iterator coarse_atoms_begin() {return coarse_atoms_container.begin();}
+      /** \ingroup grp_iters*/
+      Coarse_atom_iterator coarse_atoms_end()   {return coarse_atoms_container.end();}
 
-        using Residue::dereference;
-        static const Coarse_atom& dereference(Coarse_atom_const_iterator it){ return *it;};
-        static Coarse_atom& dereference(Coarse_atom_iterator it){ return *it;};
+      using Residue::dereference;
+      static const Coarse_atom& dereference(Coarse_atom_const_iterator it){ return *it;};
+      static Coarse_atom& dereference(Coarse_atom_iterator it){ return *it;};
     };
 
 
@@ -136,14 +137,14 @@ namespace SBL{
  */
     template<class Input_iterator,class System>
     void insert_coarse_atoms(Input_iterator first,Input_iterator last,System& system,int modelid=1,char chainid='Z',std::string resname="SOL",int starting_res_index=1){
-        typename System::Model& model=system.get_or_create_model(modelid);
-        typename System::Chain& chain=model.get_or_create_chain(chainid);
-        int res_index=starting_res_index-1;
-        char insc=' ';
-        for (Input_iterator it=first; it!=last;++it){
-            typename System::Residue& residue=chain.get_or_create_residue(resname,++res_index,insc);
-            residue.add_coarse_atom(*it,0);
-        }
+      typename System::Model& model=system.get_or_create_model(modelid);
+      typename System::Chain& chain=model.get_or_create_chain(chainid);
+      int res_index=starting_res_index-1;
+      char insc=' ';
+      for (Input_iterator it=first; it!=last;++it){
+        typename System::Residue& residue=chain.get_or_create_residue(resname,++res_index,insc);
+        residue.add_coarse_atom(*it,0);
+      }
     }
 
 
@@ -153,36 +154,36 @@ namespace SBL{
  */
     template <class Model>
     struct Coarse_atoms_iterators{
-        typedef internal::Coarse_atom_from_model<Model,true>  const_iterator;
-        typedef internal::Coarse_atom_from_model<Model,false>  iterator;
+      typedef internal::Coarse_atom_from_model<Model,true>  const_iterator;
+      typedef internal::Coarse_atom_from_model<Model,false>  iterator;
     };
 
 /** Return the first iterator over coarse grain atoms of a model (const version).
  * \ingroup grp_iters*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::const_iterator coarse_atoms_begin(const Model& model){
-        return typename Coarse_atoms_iterators<Model>::const_iterator(model);
+      return typename Coarse_atoms_iterators<Model>::const_iterator(model);
     }
 
 /** Return the past-end iterator over coarse grain atoms of a model (const version).
  * \ingroup grp_iters*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::const_iterator coarse_atoms_end(const Model& model){
-        return typename Coarse_atoms_iterators<Model>::const_iterator(model,true);
+      return typename Coarse_atoms_iterators<Model>::const_iterator(model,true);
     }
 
 /** Return the first iterator over coarse grain atoms of a model.
  * \ingroup grp_iters*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::iterator  coarse_atoms_begin(Model& model){
-        return typename Coarse_atoms_iterators<Model>::iterator(model);
+      return typename Coarse_atoms_iterators<Model>::iterator(model);
     }
 
 /** Return the past-end iterator over coarse grain atoms of a model.
  * \ingroup grp_iters*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::iterator coarse_atoms_end(Model& model){
-        return typename Coarse_atoms_iterators<Model>::iterator(model,true);
+      return typename Coarse_atoms_iterators<Model>::iterator(model,true);
     }
 
 /** A default coarse-grain system items gathering wrappers
@@ -192,40 +193,40 @@ namespace SBL{
  */
     struct System_items_with_coarse_grain{
 
-        template <class System,class Point_3>
-        struct Secondary_structure_element_wrapper{
-            typedef Molecular_secondary_structure_element<System>         Type;
-        };
+      template <class System,class Point_3>
+      struct Secondary_structure_element_wrapper{
+        typedef Molecular_secondary_structure_element<System>         Type;
+      };
 
-        template <class System,class Point_3>
-        struct SS_bond_wrapper{
-            typedef Molecular_SS_bond<System> Type;
-        };
+      template <class System,class Point_3>
+      struct SS_bond_wrapper{
+        typedef Molecular_SS_bond<System> Type;
+      };
 
-        template <class System,class Point_3>
-        struct Model_wrapper{
-            typedef Molecular_model<System>         Type;
-        };
+      template <class System,class Point_3>
+      struct Model_wrapper{
+        typedef Molecular_model<System>         Type;
+      };
 
-        template <class System,class Point_3>
-        struct Chain_wrapper{
-            typedef Molecular_chain<System>         Type;
-        };
+      template <class System,class Point_3>
+      struct Chain_wrapper{
+        typedef Molecular_chain<System>         Type;
+      };
 
-        template <class System,class Point_3>
-        struct Atom_wrapper{
-            typedef Molecular_atom<System,Point_3>  Type;
-        };
+      template <class System,class Point_3>
+      struct Atom_wrapper{
+        typedef Molecular_atom<System,Point_3>  Type;
+      };
 
-        template <class System,class Point_3>
-        class Residue_wrapper{
-            typedef Molecular_residue<System>         Residue;
-            typedef Molecular_atom<System,Point_3>    Atom;
-            typedef Molecular_chain<System>           Chain;
-        public:
-            typedef Coarse_residue<Residue,Chain,Coarse_atom<Atom,Point_3> > Type;
-        };
+      template <class System,class Point_3>
+      class Residue_wrapper{
+        typedef Molecular_residue<System>         Residue;
+        typedef Molecular_atom<System,Point_3>    Atom;
+        typedef Molecular_chain<System>           Chain;
+      public:
+        typedef Coarse_residue<Residue,Chain,Coarse_atom<Atom,Point_3> > Type;
+      };
 
     };
-
+  }//namespace CSB
 }//namespace SBL
