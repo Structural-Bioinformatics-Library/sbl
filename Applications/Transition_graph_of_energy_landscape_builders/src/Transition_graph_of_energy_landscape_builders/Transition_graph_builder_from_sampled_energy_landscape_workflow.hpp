@@ -98,7 +98,8 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow
 public:
 
   //! \copydoc SBL::IO::T_Conformation_loader
-  typedef SBL::IO::T_Conformation_loader<typename Traits::EL_sample_rep>           Conformations_loader;
+  typedef SBL::Models::T_Conformation_builder_cartesian_default<typename Traits::EL_sample_rep> Conformation_builder;
+  typedef SBL::IO::T_Conformation_loader<Conformation_builder>           Conformations_loader;
 
   struct energy_tag{};
   //! \copydoc SBL::IO::T_Numbers_file_loader

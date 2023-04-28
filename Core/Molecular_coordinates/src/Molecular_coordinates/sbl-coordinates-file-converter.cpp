@@ -1,8 +1,10 @@
 //! \sbl_add_program_to_Applications{sbl-coordinates-file-converter.exe, Convert molecular geometry files such as PDB or XTC files into point-D file format, Molecular_coordinates}
 
+#include <SBL/IO/Conformation_loader.h>
+
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/IO/Conformation_loader.h>
+
 
 typedef std::vector<double>                                    Conformation;
 typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;

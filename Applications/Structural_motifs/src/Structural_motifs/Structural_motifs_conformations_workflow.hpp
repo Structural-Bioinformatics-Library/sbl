@@ -926,7 +926,7 @@ initialize_filtration_graph_one(Pairwise_structural_alignment_module* alignment_
 {
   rigid_components_module->get_structure() = alignment_module->get_aligned_structure_1();
   alignment_module->get_first_structure_score_ordering(std::back_inserter(rigid_components_module->get_ordered_residue_pairs()));
-  //contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
+  //contact_map_module->set_file_name(s_file_loader->get_loaded_file_paths()[0]);
 }
 
 template <class Traits>
@@ -1249,7 +1249,7 @@ initialize(void)
                  Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->s_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
+  this->s_shelf.file_name_one = Self::s_file_loader->get_loaded_file_paths()[0];
   this->s_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
   this->s_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
   this->s_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
@@ -1259,7 +1259,7 @@ initialize(void)
 
 
   //Annotate the particles
-  boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
+  boost::filesystem::path p1(Self::s_file_loader->get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
   boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
   p2.replace_extension("dom");

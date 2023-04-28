@@ -295,11 +295,11 @@ PDB_residues_and_atoms_matching::parse_command_line(int argc, char **argv)
   assert(this->file_loader->get_loaded_chains(1) != ""); 
   // this->chain_ids = std::make_pair(this->file_loader->get_loaded_chains(0)[0],
   // 				   this->file_loader->get_loaded_chains(1)[0]);
-  std::vector<std::string>& chains_1 = this->file_loader->get_loaded_chains()[0];
+  const std::vector<std::string>& chains_1 = this->file_loader->get_loaded_chains()[0];
   for (auto& c : chains_1) {
     this->chain_ids1.push_back(c[0]);
   }
-  std::vector<std::string>& chains_2 = this->file_loader->get_loaded_chains()[1];
+  const std::vector<std::string>& chains_2 = this->file_loader->get_loaded_chains()[1];
   for (auto& c : chains_2) {
     this->chain_ids2.push_back(c[0]);
   }
@@ -401,7 +401,7 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::vector<Sequence> &
       std::exit(EXIT_FAILURE);
     }  
 
-  Molecular_system::Model &mol_mod1 = this->file_loader->get_geometric_model(0, this->model_number1);
+  Molecular_system::Model &mol_mod1 = this->file_loader->get_molecular_systems()[0]->get_model(this->model_number1);
   sequences1.resize(this->chain_ids1.size());
   for (unsigned i = 0; i < this->chain_ids1.size(); i++)
     {

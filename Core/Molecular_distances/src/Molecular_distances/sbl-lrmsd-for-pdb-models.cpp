@@ -9,7 +9,7 @@ typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 #include "sbl_molecular_distances_is_less_atom.hpp" // Is_less
 
 // typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom_tuple> Atoms_set;
-typedef  File_loader::Molecular_geometric_model::System::Atom Atom_type;
+typedef  File_loader::Molecular_system::Atom Atom_type;
 typedef std::set<Atom_type*, Is_less_atom_tuple<Atom_type> > Atoms_set;
   
 typedef SBL::CSB::T_Least_RMSD_cartesian<std::vector<double> > LRMSD_vector;

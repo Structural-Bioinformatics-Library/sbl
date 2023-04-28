@@ -766,7 +766,7 @@ initialize_filtration_graph_one(PSAM* alignment_module,
 {
   rigid_components_module->get_structure() = alignment_module->get_aligned_structure_1();
   alignment_module->get_first_structure_score_ordering(std::back_inserter(rigid_components_module->get_ordered_residue_pairs()));
-  //contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
+  //contact_map_module->set_file_name(s_file_loader->get_loaded_file_paths()[0]);
 }
 
 template <class Traits>
@@ -1076,9 +1076,9 @@ initialize(void)
   RMSD_comb_module& rmsd_comb_module = (RMSD_comb_module&) this->m_workflow.get_module(m_distance_computer);
 
   //Prepare the domain annotator
-  boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
+  boost::filesystem::path p1(Self::s_file_loader->get_molecular_system_loader().get_get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
-  boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_molecular_system_loader().get_input_file_name(1));
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     Self::s_annotations_loader->get_second_annotator().add_path(p1.string());
@@ -1111,7 +1111,7 @@ initialize(void)
                  Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->m_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
+  this->m_shelf.file_name_one = Self::s_file_loader->get_loaded_file_paths()[0];
   this->m_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
   this->m_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
   this->m_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;

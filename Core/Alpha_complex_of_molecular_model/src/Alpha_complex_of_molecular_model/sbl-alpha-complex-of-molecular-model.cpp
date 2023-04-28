@@ -67,8 +67,8 @@ int main(int argc, char *argv[]){
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
-                            loader.get_geometric_model().atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_molecular_systems()[0]->get_model(1).atoms_begin(),
+                            loader.get_molecular_systems()[0]->get_model(1).atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 
