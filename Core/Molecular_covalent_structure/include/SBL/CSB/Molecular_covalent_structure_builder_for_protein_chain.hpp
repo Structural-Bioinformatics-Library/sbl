@@ -1714,7 +1714,8 @@ namespace SBL {
       }
 
       // Get the last residue that is not water
-      InputIterator jt = --end;
+      InputIterator jt = end;
+      --jt;
       while((jt->second->residue_name() == "HOH") && jt != it) {
         --jt;
       }
