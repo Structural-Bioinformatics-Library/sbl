@@ -45,7 +45,7 @@ public:
   {
     assert(graph != NULL);
   }
-  inline bool operator()(const Edge& e, const Edge& f)
+  inline bool operator()(const Edge& e, const Edge& f) const
   {
     return boost::get(boost::edge_weight, *this->graph_ptr, e) < boost::get(boost::edge_weight, *this->graph_ptr, f);
   } 
