@@ -33,7 +33,17 @@ int main(int argc, char *argv[])
         msl.set_loaded_file_paths({data_dir +  "6a5j.cif"});
 
         bool b = msl.load(verbose, std::cout);
-        if(!b) {
+        if (!b) {
+            return -1;
+        }
+
+        std::vector<Molecular_system *> mss = msl.get_molecular_systems();
+        if (mss.size() != 1) {
+            return -1;
+        }
+
+        Molecular_system *ms = mss[0];
+        if (ms->number_of_models() != 20) {
             return -1;
         }
     }
