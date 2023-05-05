@@ -191,11 +191,11 @@ namespace SBL {
                 //
                 // the model number is passed to the constructor
                 // cifpp does not provide a wrapper whether its a nmr experiment
-                // nonetheless: db["pdbx_nmr_exptl"] != db.back() if nmr experiment
+                // nonetheless: db.get("pdbx_nmr_exptl") != nullptr if nmr experiment
                 auto &db = file.front();
 
                 int nb_models = 1;
-                if (db["pdbx_nmr_exptl"] != db.back()) {
+                if (db.get("pdbx_nmr_exptl") != nullptr) {
                     nb_models = db["pdbx_nmr_ensemble"].find1<int>(cif::all(), "conformers_submitted_total_number");
                 }
 
