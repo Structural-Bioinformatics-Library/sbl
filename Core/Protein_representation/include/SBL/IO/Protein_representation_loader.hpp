@@ -126,8 +126,8 @@ namespace SBL {
       //   - one set of conformations is built upon the model's chains and stored
       //   - each one of these conformations is provided to the Protein_chain_representation
       // For NMR molecular systems:
-      //   - as many sets of conformations are built upong the NMR models and stored
-      //   - the last set of conformations is provided (chain by chain) to the Protein_chain_representation
+      //   - as many sets of conformations as NMR models are built and stored
+      //   - the last set of conformations is provided (last NMR model, chain by chain) to the Protein_chain_representation
       //   This allows for updating the Protein_representation with the various available sets of conformations
       for(auto system : m_molecular_system_loader.get_molecular_systems()) {
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
@@ -139,8 +139,6 @@ namespace SBL {
         for(auto& model_i : system->models()) {
           m_molecular_covalent_structures.back().push_back(std::vector<Molecular_covalent_structure*>());
           m_molecular_conformations.back().push_back(std::vector<Molecular_conformation*>());
-          // To keep track of the Molecular_chain(s) of the Molecular_model for the construction of the Polypeptide_chain_representation
-          std::vector<typename Molecular_system_loader::Molecular_system::Chain *> chains;
           for(auto& chain_i : model_i.second.chains()) {
             m_molecular_covalent_structures.back().back().push_back(new Molecular_covalent_structure());
             auto& mcs = m_molecular_covalent_structures.back().back().back();
@@ -158,14 +156,13 @@ namespace SBL {
               coords.push_back((*it).z());
             }
             Conformation_traits::build(coords.size(), coords.begin(), coords.end(), (*mc));
-            chains.push_back(&chain_i.second);
           }
-          // Retrieve the last set of conformations and covalent structures
-          // TODO: replace with std ranges and zip
-          for(auto tup : boost::combine(chains, m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
-            //TODO: why the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
-            pr->create_chain(boost::get<0>(tup)->chain_identifier(), *(boost::get<0>(tup)), *(boost::get<1>(tup)), *(boost::get<2>(tup)));
-          }
+        }
+        // Retrieve the last set of conformations and covalent structures
+        // TODO: replace with std ranges and zip
+        for(auto tup : boost::combine(system->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
+          //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
+          pr->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
         }
       }
       return false;

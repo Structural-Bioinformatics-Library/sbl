@@ -243,6 +243,7 @@ namespace SBL {
     void
     T_Protein_representation<PolypeptideChain>::create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
     {
+      // Ensures the chain is not already present
       assert(this->m_chains.find(c) == this->m_chains.end());
       this->m_chains.insert(std::make_pair(c, Polypeptide_chain(chain, structure, C)));
     }
