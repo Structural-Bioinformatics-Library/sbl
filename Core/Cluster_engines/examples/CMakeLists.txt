@@ -17,7 +17,7 @@ if (SBL_FOUND)
     foreach(f ${TEST_DATA_SET})
       add_test(example_cluster_engine_k_means_${f}  example_cluster_engine_k_means.exe "${DATA_DIR}/${f}")
       add_test(example_cluster_engine_module_k_means_${f}  example_cluster_engine_module_k_means.exe "${DATA_DIR}/${f}" "4")
-      add_test(example_cluster_engine_Morse_theory_based_${f}  example_cluster_engine_Morse_theory_based.exe "${DATA_DIR}/${f}")
+      add_test(example_cluster_engine_Morse_theory_based_${f}  example_cluster_engine_Morse_theory_based.exe "${DATA_DIR}/${f}" "10")
       add_test(example_cluster_engine_module_MTB_${f}  example_cluster_engine_module_MTB.exe "${DATA_DIR}/${f}" "4")
     endforeach()
 

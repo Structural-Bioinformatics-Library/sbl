@@ -25,11 +25,15 @@ typedef SBL::Models::T_Points_d_file_loader<K::Point_d>               Loader;
 
 int main(int argc, char *argv[])
 {
+  if(argc < 3) {return -1;}
+
   Loader loader;
   loader.add_file_name(argv[1]);
   loader.load(true);
 
   Cluster_engine engine;
+  engine.set_number_of_neighbors(atoi(argv[2]));
+
   std::vector<std::size_t> clusters;
   engine(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(clusters));
   
