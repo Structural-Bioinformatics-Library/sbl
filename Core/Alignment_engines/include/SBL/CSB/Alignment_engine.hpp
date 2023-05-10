@@ -742,8 +742,6 @@ namespace SBL
       out << "graph Alignment{" << std::endl;
       out << "rankdir=LR;" << std::endl;
 
-      unsigned nb_gaps_1 = 0;
-      unsigned nb_gaps_2 = 0;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
 	{
 	  if(this->get_alignment()[i].first >= 0)
