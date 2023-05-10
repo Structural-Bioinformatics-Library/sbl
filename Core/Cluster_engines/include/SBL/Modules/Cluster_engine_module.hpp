@@ -134,6 +134,8 @@ namespace SBL
 
       inline std::vector<Point>*& get_points(void);
 
+      inline Cluster_engine& get_engine(void);
+
       inline std::vector<std::size_t>& get_clusters(void);
   
       //! @}
@@ -207,6 +209,14 @@ namespace SBL
     get_points(void)
     {
       return this->m_points;
+    }
+
+    template <class ModuleTraits>
+    typename T_Cluster_engine_module<ModuleTraits>::Cluster_engine&
+    T_Cluster_engine_module<ModuleTraits>::
+    get_engine(void)
+    {
+      return this->m_engine;
     }
 
     template <class ModuleTraits>
