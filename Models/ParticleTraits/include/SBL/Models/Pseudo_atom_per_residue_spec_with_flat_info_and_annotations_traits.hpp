@@ -87,7 +87,7 @@ namespace SBL
     */
     template <class Annotations = void, 
 	      class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = SBL::System_items_with_coarse_grain>
+	      class SystemItems = SBL::CSB::System_items_with_coarse_grain>
     class T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
     <T_Pseudo_atom_per_residue_spec_with_flat_info_traits<GeometricKernel, SystemItems>, 
      T_Name_and_radius_annotations<typename GeometricKernel::FT,  

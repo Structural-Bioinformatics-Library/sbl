@@ -291,8 +291,8 @@ PDB_residues_and_atoms_matching::parse_command_line(int argc, char **argv)
   this->file_loader->set_loaded_water(false);
   
   // we can only align two chains
-  assert(this->file_loader->get_loaded_chains(0) != "");
-  assert(this->file_loader->get_loaded_chains(1) != ""); 
+  assert(!this->file_loader->get_loaded_chains()[0].empty());
+  assert(!this->file_loader->get_loaded_chains()[1].empty());
   // this->chain_ids = std::make_pair(this->file_loader->get_loaded_chains(0)[0],
   // 				   this->file_loader->get_loaded_chains(1)[0]);
   const std::vector<std::string>& chains_1 = this->file_loader->get_loaded_chains()[0];
@@ -412,7 +412,7 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::vector<Sequence> &
 	  sequences1[i].push_back(Alignment_item(*it1));
     }
 
-  Molecular_system::Model &mol_mod2 = this->file_loader->get_geometric_model(1, this->model_number2);
+  Molecular_system::Model &mol_mod2 = this->file_loader->get_molecular_systems()[0]->get_model(this->model_number2);
   sequences2.resize(this->chain_ids2.size());
   for (unsigned i = 0; i < this->chain_ids2.size(); i++)
     {

@@ -231,7 +231,7 @@ namespace SBL
       public:
 
 	template <class Atom, class Point3>
-	void build(const SBL::Coarse_atom<Atom, Point3>& particle)
+	void build(const SBL::CSB::Coarse_atom<Atom, Point3>& particle)
 	{
 	  assert(!this->m_is_built);
 	  this->m_is_fake = false;
@@ -429,7 +429,7 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = SBL::Default_system_items>
+	      class SystemItems = SBL::CSB::Default_system_items>
     class T_Pseudo_atom_per_residue_spec_with_flat_info_traits
     {
 
@@ -443,14 +443,14 @@ namespace SBL
       typedef typename Geometric_kernel::FT                        FT;
 
       //! \brief Representation of a molecular system using the SBL library.
-      typedef SBL::Molecular_system<SystemItems,
+      typedef SBL::CSB::Molecular_system<SystemItems,
 				      typename Geometric_kernel::Point_3>   Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                               Atom_base;
 
       //! \brief Rerpesentation of a coarse atom of a molecular system.
-      typedef SBL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
+      typedef SBL::CSB::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
       typedef T_Pseudo_atom_per_residue_spec_with_flat_info<FT>                  Particle_type;
 
@@ -485,7 +485,7 @@ namespace SBL
 	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	    if(it->residue_name().compare("HOH") != 0)
 	      it->create_coarse_atoms(creator);
-	  out = std::copy(SBL::coarse_atoms_begin(model), SBL::coarse_atoms_end(model), out);
+	  out = std::copy(SBL::CSB::coarse_atoms_begin(model), SBL::CSB::coarse_atoms_end(model), out);
 	  return out;
 	}
     
@@ -502,7 +502,7 @@ namespace SBL
   
 	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	    it->create_coarse_atoms(creator);
-	  out = std::copy(SBL::coarse_atoms_begin(model), SBL::coarse_atoms_end(model), out);
+	  out = std::copy(SBL::CSB::coarse_atoms_begin(model), SBL::CSB::coarse_atoms_end(model), out);
 	  return out;
 	}
     

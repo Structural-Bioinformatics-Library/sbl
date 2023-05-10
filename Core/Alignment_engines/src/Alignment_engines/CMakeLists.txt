@@ -1,6 +1,6 @@
 project(Binding_affinity_prediction)
 
-set(SBL_USE_LIBS CGAL Boost Seqan)
+set(SBL_USE_LIBS CGAL Boost Seqan cifpp)
 
 find_package(SBL)
 
