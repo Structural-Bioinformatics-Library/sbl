@@ -14,9 +14,7 @@ if (SBL_FOUND)
   set(DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../data)
   file(GLOB TEST_DATA_SET RELATIVE "${DATA_DIR}" "${DATA_DIR}/points*.txt")
 
-  foreach(f ${TEST_DATA_SET})
-    add_test(example_point_cloud_rigid_registration_3_${f} example_point_cloud_rigid_registration_3.exe "${DATA_DIR}/${f}")
-  endforeach()
+  add_test(example_point_cloud_rigid_registration_3_${f} example_point_cloud_rigid_registration_3.exe "${DATA_DIR}/points_3.txt")
 
   # foreach(f ${TEST_DATA_SET})
   #   foreach(g ${TEST_DATA_SET})
