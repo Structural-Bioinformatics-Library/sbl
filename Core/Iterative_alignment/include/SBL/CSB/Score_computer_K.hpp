@@ -329,7 +329,7 @@ namespace SBL
           if (k == 0) continue;
 
           //To handle borders:
-          if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
+          if (!CA_i.is_in_segment(k) || !CA_j.is_in_segment(k))
             continue;
 
           double squared_distance = CGAL::squared_distance(CA_i[k], CA_j[k]);
@@ -353,7 +353,7 @@ namespace SBL
           if(k == 0) continue;
 
           //To handle borders:
-          if (!CA_i.is_in_segment(k) | !CA_j.is_in_segment(k))
+          if (!CA_i.is_in_segment(k) || !CA_j.is_in_segment(k))
             continue;
 
           double squared_distance = CGAL::squared_distance(CA_i.get_virtual_atom(k), CA_j.get_virtual_atom(k));

@@ -443,7 +443,7 @@ namespace SBL
       //set the run type
       this->set_run_type(more_than_one_chain);
       //read the chain mapping if necessary
-      if(more_than_one_chain & (this->m_proteins.size() > 2) & (Self::s_chain_matching_filename.compare("ALL") != 0))
+      if(more_than_one_chain & (this->m_proteins.size() > 2) && (Self::s_chain_matching_filename.compare("ALL") != 0))
         this->read_chain_mapping();
     };
 
@@ -520,7 +520,7 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return !(this->m_proteins.empty()) & (!this->m_protein_maps.empty());
+      return !(this->m_proteins.empty()) && (!this->m_protein_maps.empty());
     };
 
     template <class ModuleTraits>
@@ -1181,7 +1181,7 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::
     compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
-      if(struct_one.size() < 4 | struct_two.size() < 4)
+      if(struct_one.size() < 4 || struct_two.size() < 4)
         return std::make_pair(0, 0);
 
       std::vector<double> coord_one, coord_two;
