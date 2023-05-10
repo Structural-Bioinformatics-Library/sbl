@@ -36,6 +36,8 @@
 
 #include <boost/serialization/base_object.hpp>
 
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
+
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
 #include <CGAL/Cartesian_d.h>

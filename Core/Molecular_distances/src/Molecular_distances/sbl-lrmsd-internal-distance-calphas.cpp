@@ -14,7 +14,7 @@ typedef SBL::IO::T_Molecular_system_loader<>                 PDB_loader;
 class Euclidean_distance
 {
 public:
-  typedef ESBTL::CGAL::EPIC_kernel_with_atom::Point_3 Point;
+  typedef SBL::CSB::EPIC_kernel_with_atom::Point_3 Point;
   FT operator()(const Point& p, const Point& q)
   {
     FT x = p.x() - q.x();
@@ -60,25 +60,25 @@ void parse_command_line(int argc, char*argv[], std::string& filename, std::strin
 
 }
 
-void make_distances_per_chain(const PDB_loader::Molecular_geometric_model& model)
+void make_distances_per_chain(const PDB_loader::Molecular_system::Model& model)
 {
-  std::multimap<char, const typename PDB_loader::Molecular_geometric_model::System::Atom*> calphas;
-  for(PDB_loader::Molecular_geometric_model::Atoms_const_iterator
+  std::multimap<char, const typename PDB_loader::Molecular_system::Atom*> calphas;
+  for(PDB_loader::Molecular_system::Model::Atoms_const_iterator
 	it = model.atoms_begin(); it != model.atoms_end(); it++)
     if(it->atom_name().compare("CA") == 0)
       calphas.insert(std::make_pair(it->residue().chain().chain_identifier(), &*it));
 
   Euclidean_distance distance;
-  std::multimap<char, const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator it = calphas.begin();
-  std::multimap<char, const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator end = calphas.upper_bound(it->first);
+  std::multimap<char, const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator it = calphas.begin();
+  std::multimap<char, const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator end = calphas.upper_bound(it->first);
   while(it != calphas.end())
     {
       std::ostringstream oss;
       oss << "internal_distances_" << it->first << ".txt";
       std::ofstream out(oss.str().c_str());
 
-      for(std::multimap<char, const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator jt = it; jt != end; jt++)
-	for(std::multimap<char, const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator kt = jt; kt != end; kt++)
+      for(std::multimap<char, const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator jt = it; jt != end; jt++)
+	for(std::multimap<char, const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator kt = jt; kt != end; kt++)
 	  if(jt != kt)
 	    out << jt->second->residue().chain().chain_identifier() << jt->second->residue().residue_sequence_number()
 		<< " "
@@ -93,18 +93,18 @@ void make_distances_per_chain(const PDB_loader::Molecular_geometric_model& model
     }        
 }
 
-void make_all_distances(const PDB_loader::Molecular_geometric_model& model)
+void make_all_distances(const PDB_loader::Molecular_system::Model& model)
 {
-  std::list<const PDB_loader::Molecular_geometric_model::System::Atom*> calphas;
-  for(PDB_loader::Molecular_geometric_model::Atoms_const_iterator
+  std::list<const PDB_loader::Molecular_system::Model::System::Atom*> calphas;
+  for(PDB_loader::Molecular_system::Model::Atoms_const_iterator
 	it = model.atoms_begin(); it != model.atoms_end(); it++)
     if(it->atom_name().compare("CA") == 0)
       calphas.push_back(&*it);
   
   Euclidean_distance distance;
   std::ofstream out("internal_distances_all.txt");
-  for(std::list<const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator it = calphas.begin(); it != calphas.end(); it++)
-    for(std::list<const PDB_loader::Molecular_geometric_model::System::Atom*>::const_iterator jt = it; jt != calphas.end(); jt++)
+  for(std::list<const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator it = calphas.begin(); it != calphas.end(); it++)
+    for(std::list<const PDB_loader::Molecular_system::Model::System::Atom*>::const_iterator jt = it; jt != calphas.end(); jt++)
       if(it != jt)
 	out << (*it)->residue().chain().chain_identifier() << (*it)->residue().residue_sequence_number()
 	    << " "
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, filename, mode);
   
   PDB_loader loader;
-  loader.add_input_file_name(filename);
+  loader.set_loaded_file_paths({filename});
   std::string message;
   if(!loader.check_options(message))
     {

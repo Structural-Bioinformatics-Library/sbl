@@ -244,7 +244,7 @@ initialize(void)
   
   TGB_module& tgb_module = (TGB_module&)this->m_workflow.get_module(this->m_tgb);
   
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader->get_number_of_data() > 1)
+  if(this->m_conf_loader->get_conformations().size() > 1 && this->m_energy_loader->get_number_of_data() > 1)
     {
       tgb_module.get_minima() = &this->m_conf_loader->get_geometric_model_ensemble(0);
       tgb_module.get_transitions() = &this->m_conf_loader->get_geometric_model_ensemble(1);
