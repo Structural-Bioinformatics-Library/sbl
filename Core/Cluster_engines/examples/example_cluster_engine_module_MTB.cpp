@@ -31,12 +31,15 @@ typedef SBL::Models::T_Points_d_file_loader<Traits::Point>  Loader;
 
 int main(int argc, char *argv[])
 {
+  if (argc < 3) { return -1; }
+
   Loader loader;
   loader.add_file_name(argv[1]);
   loader.load(true);
 
   Cluster_engine_module module;
   module.get_points() = &loader.get_data();
+  module.get_engine().set_number_of_neighbors(atoi(argv[2]));
   module.run(true, std::cout);
   module.report("example_");
   
