@@ -748,7 +748,6 @@ namespace SBL
 	    out << "V" << i << "[label=\"" << this->m_sos_1[this->get_alignment()[i].first].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
 	  else
 	    {
-	      nb_gaps_1++;
 	      out << "V" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
 	    }
 	  if(i > 0)
@@ -759,7 +758,6 @@ namespace SBL
 	    out << "U" << i << "[label=\"" << this->m_sos_2[this->get_alignment()[i].second].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
 	  else
 	    {
-	      nb_gaps_2++;
 	      out << "U" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
 	    }
 	  if(i > 0)
