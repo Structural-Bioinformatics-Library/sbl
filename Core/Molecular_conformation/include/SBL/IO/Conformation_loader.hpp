@@ -159,30 +159,32 @@ namespace SBL {
         void
         T_Conformation_loader<Conformation_builder_>::
         load_conformations_from_xtc_files() {
-            m_conformations.push_back(std::vector<>Conformation>());
-            t_fileio * in = open_xtc(file_name.c_str(), "r");
-            int natoms;
-            int64_t step;
-            float time;
-            matrix box;
-            rvec* x;
-            float prec;
-            gmx_bool bOK;
-            read_first_xtc(in, &natoms, &step, &time, box, &x, &prec, &bOK);
-            while(read_next_xtc(in, natoms, &step, &time, box, x, &prec, &bOK)) {
-                try {
-                    std::vector<FT> coordinates;
-                    for(int i = 0; i < natoms; i++) {
-                        coordinates.push_back(x[i][0]);
-                        coordinates.push_back(x[i][1]);
-                        coordinates.push_back(x[i][2]);
+            for (auto f : s_xtc_file_names) {
+                m_conformations.push_back(std::vector<Conformation>());
+                t_fileio * in = open_xtc(f.c_str(), "r");
+                int natoms;
+                int64_t step;
+                float time;
+                matrix box;
+                rvec* x;
+                float prec;
+                gmx_bool bOK;
+                read_first_xtc(in, &natoms, &step, &time, box, &x, &prec, &bOK);
+                while(read_next_xtc(in, natoms, &step, &time, box, x, &prec, &bOK)) {
+                    try {
+                        std::vector<FT> coordinates;
+                        for(int i = 0; i < natoms; i++) {
+                            coordinates.push_back(x[i][0]);
+                            coordinates.push_back(x[i][1]);
+                            coordinates.push_back(x[i][2]);
+                        }
+                        m_conformations.back().push_back(m_builder(coordinates.size(), coordinates.begin(), coordinates.end()));
+                    } catch(std::exception e) {
+                        std::cerr << "Problem while parsing file: " << f << std::endl;
                     }
-                    m_conformations.back().push_back(m_builder(coordinates.size(), coordinates.begin(), coordinates.end()));
-                } catch(std::exception e) {
-                    std::cerr << "Problem while parsing file: " << f << std::endl;
                 }
+                close_xtc(in);
             }
-            close_xtc(in);
 
             return;
         }
