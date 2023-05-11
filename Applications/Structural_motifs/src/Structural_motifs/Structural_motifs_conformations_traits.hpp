@@ -126,7 +126,7 @@
 #include "Filtration_graph_CD.hpp"
 #endif
 
-#include "residue_to_one_letter_code.hpp"
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
 
 #include "Structure.hpp"
 
