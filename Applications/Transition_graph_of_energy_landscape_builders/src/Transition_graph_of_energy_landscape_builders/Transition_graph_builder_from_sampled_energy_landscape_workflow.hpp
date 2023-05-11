@@ -246,8 +246,8 @@ initialize(void)
   
   if(this->m_conf_loader->get_conformations().size() > 1 && this->m_energy_loader->get_number_of_data() > 1)
     {
-      tgb_module.get_minima() = &this->m_conf_loader->get_geometric_model_ensemble(0);
-      tgb_module.get_transitions() = &this->m_conf_loader->get_geometric_model_ensemble(1);
+      tgb_module.get_minima() = &this->m_conf_loader->get_conformations()[0];
+      tgb_module.get_transitions() = &this->m_conf_loader->get_conformations()[1];
       tgb_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
 
       if(this->m_weights_loader->get_number_of_data() > 0)
@@ -267,16 +267,16 @@ initialize(void)
   
   NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
 
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 0 && this->m_energy_loader->get_number_of_data() > 0)
+  if(this->m_conf_loader->get_conformations().size() > 0 && this->m_energy_loader->get_number_of_data() > 0)
     {
-      nng_module.get_points() = &this->m_conf_loader->get_geometric_model_ensemble(0);
+      nng_module.get_points() = &this->m_conf_loader->get_conformations()[0];
       for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
 	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_points())[i], this->m_energy_loader->get_data(0)[i]);
     }
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader->get_number_of_data() > 1 &&
+  if(this->m_conf_loader->get_conformations().size() > 1 && this->m_energy_loader->get_number_of_data() > 1 &&
      this->m_sample_to_quench_loader->get_number_of_data() == 1)
     {
-      nng_module.get_additional_points() = &this->m_conf_loader->get_geometric_model_ensemble(1);
+      nng_module.get_additional_points() = &this->m_conf_loader->get_conformations()[1];
       for(unsigned i = 0; i < nng_module.get_additional_points()->size(); i++)
 	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_additional_points())[i], this->m_energy_loader->get_data(1)[i]);
       nng_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);

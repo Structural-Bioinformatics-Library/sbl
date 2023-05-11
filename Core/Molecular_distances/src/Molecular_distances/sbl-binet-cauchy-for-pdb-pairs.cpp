@@ -8,7 +8,7 @@ typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 #include "sbl_molecular_distances_is_less_atom.hpp" // Is_less
 
 // typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom_tuple> Atoms_set;
-typedef  File_loader::Molecular_geometric_model::System::Atom Atom_type;
+typedef  File_loader::Molecular_system::Atom Atom_type;
 typedef std::set<Atom_type*, Is_less_atom_tuple<Atom_type> > Atoms_set;
    
 int main(int argc, char *argv[])
@@ -36,14 +36,12 @@ int main(int argc, char *argv[])
     }
 
   Atoms_set atoms_1(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_molecular_systems()[0]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[0]->get_model(1).atoms_end(); it++)
+  for(File_loader::Molecular_system::Model::Atoms_iterator it = loader.get_molecular_systems()[0]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[0]->get_model(1).atoms_end(); it++)
     {
       switch(grain_mode)
 	{
   case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
-	case 1 : if ((it->atom_name().compare("CA") == 0) ||
-               (it->atom_name().compare("N") == 0) ||
-               (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
+	case 1 : if ((it->atom_name().compare("CA") == 0) ||(it->atom_name().compare("N") == 0) || (it->atom_name().compare("C") == 0) ) atoms_1.insert(&*it); break;
 	case 2 : if(it->element().compare("H") != 0) atoms_1.insert(&*it); break;
 	case 3 : atoms_1.insert(&*it); break;
 	default : assert(false);
@@ -51,7 +49,7 @@ int main(int argc, char *argv[])
     }
 
   Atoms_set atoms_2(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_molecular_systems()[1]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[1]->get_model(1).atoms_end(); it++)
+  for(File_loader::Molecular_system::Model::Atoms_iterator it = loader.get_molecular_systems()[1]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[1]->get_model(1).atoms_end(); it++)
     {
       switch(grain_mode)
         {

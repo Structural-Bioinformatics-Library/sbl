@@ -31,8 +31,7 @@ typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_
 
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-typedef SBL::IO::T_Protein_representation_loader
-<Protein_representation, Covalent_structure_builder>           Loader;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Loader;
 
 
 void parse_command_line(int argc, char *argv[], Loader& loader)
@@ -72,7 +71,7 @@ void stats_chain(Polypeptide_chain_representation& P){
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
       if((*it).is_hetatm())
-	std::cout << ESBTL::PDB::get_atom_pdb_format(*it) << std::endl;
+	std::cout << SBL::PDB::get_atom_pdb_reduced_format(*it) << std::endl;
       //counting elements
       std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
@@ -225,7 +224,7 @@ int main(int argv, char** argc){
   if(!b)
     return -1;
 
-  Protein_representation& prot = loader.get_protein(0);
+  Protein_representation& prot = *(loader.get_protein_representations()[0]);
 
   for(Protein_representation::Polypeptide_chains_iterator
 	it = prot.chains_begin(); it != prot.chains_end(); it++)

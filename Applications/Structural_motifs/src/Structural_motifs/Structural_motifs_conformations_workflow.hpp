@@ -161,7 +161,7 @@ public:
   //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
-  typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;
+  typedef typename Molecular_model::Chain::Residues_iterator                                                                          Residues_iterator;
 
   typedef typename Traits::Intersection_graph                                                                                  Intersection_graph;
 
@@ -804,7 +804,7 @@ add_workflow_options()
     ("use-sfd-filtration",
      boost::program_options::bool_switch(&this->s_sfd_filtration)->default_value(false),
      "Use the space filling model filtration rather than the conserved distances. ");
-  this->m_workflow.add_options(this->m_options, false);
+  this->m_workflow.add_options_xrt(this->m_options, false);
 
 }
 
@@ -1249,8 +1249,8 @@ initialize(void)
                  Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->s_shelf.file_name_one = Self::s_file_loader->get_loaded_file_paths()[0];
-  this->s_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
+  this->s_shelf.file_name_one = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0];
+  this->s_shelf.file_name_two = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1];
   this->s_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
   this->s_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 
@@ -1259,9 +1259,9 @@ initialize(void)
 
 
   //Annotate the particles
-  boost::filesystem::path p1(Self::s_file_loader->get_loaded_file_paths()[0]);
+  boost::filesystem::path p1(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
-  boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1]);
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     s_annotations_loader->get_second_annotator().add_path(p1.string());

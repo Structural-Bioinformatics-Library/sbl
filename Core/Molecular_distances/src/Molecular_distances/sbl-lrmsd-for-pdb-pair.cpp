@@ -2,6 +2,8 @@
 
 #include <fstream>
 
+#include <boost/format.hpp>
+
 #include <SBL/IO/Molecular_system_loader.h>
 typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
@@ -39,7 +41,7 @@ int main(int argc, char *argv[])
 
   // First atom set : filtered from the first geometic model, depending on the grain mode
   Atoms_set atoms_1(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator 
+  for(File_loader::Molecular_system::Model::Atoms_iterator
 	it = loader.get_molecular_systems()[0]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[0]->get_model(1).atoms_end(); it++){
       switch(grain_mode)
 	{
@@ -54,7 +56,7 @@ int main(int argc, char *argv[])
     }
   // Second atom set : filtered from the first geometic model, depending on the grain mode
   Atoms_set atoms_2(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator 
+  for(File_loader::Molecular_system::Model::Atoms_iterator
 	it = loader.get_molecular_systems()[1]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[1]->get_model(1).atoms_end(); it++){
       switch(grain_mode)
         {

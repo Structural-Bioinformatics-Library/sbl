@@ -157,7 +157,7 @@ public:
   //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
-  typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;
+  typedef typename Molecular_model::Chain::Residues_iterator                                                                   Residues_iterator;
 
   //! The so called alpha complex
   typedef typename Traits::Alpha_complex                                                                                       Alpha_complex;
@@ -630,7 +630,7 @@ add_workflow_options()
     ("use-sfd-filtration",
      boost::program_options::bool_switch(&this->s_sfd_filtration)->default_value(false),
      "Use the space filling model filtration rather than the conserved distances. ");
-  this->m_workflow.add_options(this->m_options, false);
+  this->m_workflow.add_options_xrt(this->m_options, false);
   
 }
 
@@ -1020,7 +1020,6 @@ load_particles(Structure& pc, Structure_builder builder, InputIterator begin, In
 
       //Locate all disulfide bonds and add them to the filter
       Disulfide_bonds_finder dbf;
-      typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
       predicate.add_disulfide_bonds(dbf.get_disulfide_bonds().begin(), dbf.get_disulfide_bonds().end());
@@ -1076,9 +1075,9 @@ initialize(void)
   RMSD_comb_module& rmsd_comb_module = (RMSD_comb_module&) this->m_workflow.get_module(m_distance_computer);
 
   //Prepare the domain annotator
-  boost::filesystem::path p1(Self::s_file_loader->get_molecular_system_loader().get_get_loaded_file_paths()[0]);
+  boost::filesystem::path p1(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
-  boost::filesystem::path p2(Self::s_file_loader->get_molecular_system_loader().get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1]);
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     Self::s_annotations_loader->get_second_annotator().add_path(p1.string());
@@ -1111,8 +1110,8 @@ initialize(void)
                  Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->m_shelf.file_name_one = Self::s_file_loader->get_loaded_file_paths()[0];
-  this->m_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
+  this->m_shelf.file_name_one = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0];
+  this->m_shelf.file_name_two = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1];
   this->m_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
   this->m_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 

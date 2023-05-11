@@ -35,23 +35,21 @@ int main(int argc, char *argv[])
 
   std::vector<std::vector<double> > conformations;
   
-  for(std::size_t i = 1; i <= loader.get_number_of_models_in_loaded_PDB(0); i++)
+  for(std::size_t i = 1; i <= loader.get_molecular_systems()[0]->number_of_models(); i++)
     {
       std::set<char> chains;
-      for(File_loader::Molecular_geometric_model::Chains_iterator it = loader.get_geometric_model(0, i).chains_begin(); it != loader.get_geometric_model(0, i).chains_end(); it++)
+      for(File_loader::Molecular_system::Model::Chains_iterator it = loader.get_molecular_systems()[0]->get_model(i).chains_begin(); it != loader.get_molecular_systems()[0]->get_model(i).chains_end(); it++)
 	chains.insert(it->chain_identifier());
       
       // Atoms_set atoms(Is_less_atom(chains.begin(), chains.end()));
       Atoms_set atoms(skip_chain_ids);
       
-      for(File_loader::Molecular_geometric_model::Atoms_iterator it = loader.get_geometric_model(0, i).atoms_begin(); it != loader.get_geometric_model(0, i).atoms_end(); it++)
+      for(File_loader::Molecular_system::Model::Atoms_iterator it = loader.get_molecular_systems()[0]->get_model(i).atoms_begin(); it != loader.get_molecular_systems()[0]->get_model(i).atoms_end(); it++)
 	{
 	  switch(grain_mode)
 	    {
 	    case 0 : if(it->atom_name().compare("CA") == 0) atoms.insert(&*it); break;
-	    case 1 : if ((it->atom_name().compare("CA") == 0) ||
-			 (it->atom_name().compare("N") == 0) ||
-			 (it->atom_name().compare("C") == 0) ) atoms.insert(&*it); break;
+	    case 1 : if ((it->atom_name().compare("CA") == 0) || (it->atom_name().compare("N") == 0) || (it->atom_name().compare("C") == 0) ) atoms.insert(&*it); break;
 	    case 2 : if(it->element().compare("H") != 0) atoms.insert(&*it); break;
 	    case 3 : atoms.insert(&*it); break;
 	    default : assert(false);

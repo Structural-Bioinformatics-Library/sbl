@@ -156,7 +156,7 @@ int main(int argv, char** argc){
   if(options.pdb_fn.compare("") != 0)
     {
       Covalent_structure_loader structure_loader;
-      structure_loader.add_input_file_name(options.pdb_fn);
+      structure_loader.set_loaded_file_paths({options.pdb_fn});
       structure_loader.set_coarse_level(0);
       structure_loader.load(true, std::cout); 
       Covalent_structure_builder builder;

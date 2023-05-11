@@ -351,7 +351,6 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   assert(std::distance(begin, end) > 0);
   assert(begin->dimension() % 3 == 0);
 
-  unsigned n = std::distance(begin, end); // number of conformations
   unsigned dim = begin->dimension();      // dimension of the space of conformations
 
   // one matrix per conformation

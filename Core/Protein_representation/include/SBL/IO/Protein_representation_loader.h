@@ -23,7 +23,7 @@
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_system_loader.h>
 
 namespace SBL {
   namespace IO {

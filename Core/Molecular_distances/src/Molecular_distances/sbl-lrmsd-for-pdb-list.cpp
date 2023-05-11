@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     return 1;
   
   std::vector<std::vector<double> > lrmsds;
-  run_all_against_all(loader.get_geometric_model_ensemble(0).begin(), loader.get_geometric_model_ensemble(0).end(), std::back_inserter(lrmsds));
+  run_all_against_all(loader.get_conformations()[0].begin(), loader.get_conformations()[0].end(), std::back_inserter(lrmsds));
   for(unsigned i = 0; i < lrmsds.size(); i++)
     for(unsigned j = 0; j < lrmsds[i].size(); j++)
       {

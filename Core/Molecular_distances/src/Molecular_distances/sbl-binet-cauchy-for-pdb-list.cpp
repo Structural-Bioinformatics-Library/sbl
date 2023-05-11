@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     return 1;
   
   std::vector<std::vector<double> > structural_scores;
-  run_all_against_all(loader.get_geometric_model_ensemble(0).begin(), loader.get_geometric_model_ensemble(0).end(), std::back_inserter(structural_scores));
+  run_all_against_all(loader.get_conformations()[0].begin(), loader.get_conformations()[0].end(), std::back_inserter(structural_scores));
   for(unsigned i = 0; i < structural_scores.size(); i++)
     for(unsigned j = 0; j < structural_scores[i].size(); j++)
       {

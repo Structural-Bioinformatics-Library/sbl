@@ -59,13 +59,12 @@ namespace SBL
             typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
             typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-            typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
+            typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Covalent_structure> Covalent_structure_builder;
             typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 
             typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-            typedef SBL::IO::T_Protein_representation_loader
-            <Protein_representation, Covalent_structure_builder>           Protein_representation_loader;
+            typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
             typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
             //! [typedefs]
@@ -121,15 +120,15 @@ namespace SBL
               //! [loading pdb]
               //Loads the covalent structure and the conformation from a PDB file.
               Protein_representation_loader loader;
+              typename Protein_representation_loader::Molecular_system_loader& prl_msl = loader.get_molecular_system_loader();
               NT::set_default_precision(NT::get_default_precision()*m_precision);
-              loader.add_input_pdb_file(m_pdb_file_path);
-              loader.set_allow_incomplete_chains(true);
-              loader.set_occupancy_factor(3);
+              prl_msl.set_loaded_file_paths({m_pdb_file_path});
+              prl_msl.set_loaded_occupancy_mode(3);
               //loader.set_loaded_chains("C");
               bool b = loader.load(verbose, std::cout);
               if(!b)
                 return false;
-              m_prot = loader.get_protein(0);
+              m_prot = *(loader.get_protein_representations()[0]);
               get_loop_solutions get_soltns;
               //! [loading]
               int buffer_res_index=0;

@@ -47,7 +47,7 @@ namespace SBL
       typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
       typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
+      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Covalent_structure> Covalent_structure_builder;
 
       typedef std::vector<double>                                                               Conformation;
 
@@ -60,8 +60,7 @@ namespace SBL
 
       typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-      typedef SBL::IO::T_Protein_representation_loader
-      <Protein_representation, Covalent_structure_builder>           Protein_representation_loader;
+      typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
 
       // Potential energy unit system
       typedef double                                                                                    FT;
@@ -85,11 +84,11 @@ namespace SBL
       static std::string s_force_field_file;
 
   public:
-      boost::program_options::options_description add_options(void)const;
+      boost::program_options::options_description add_options(void) const override;
 
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
-      inline bool check_options(std::string& message);
+      inline bool check_options(std::string& message) const override;
 
   };
 
@@ -101,7 +100,7 @@ namespace SBL
 
   boost::program_options::options_description
   Internal_cartesian_file_converter::
-  add_options(void)const
+  add_options(void) const
   {
     boost::program_options::options_description options("Conformations loader");
     options.add_options()
@@ -127,7 +126,7 @@ namespace SBL
 
   bool
   Internal_cartesian_file_converter::
-  check_options(std::string& message)
+  check_options(std::string& message) const
   {
       std::ostringstream oss;
       oss << "Error: ";
@@ -148,15 +147,15 @@ namespace SBL
   {
     //Loads the covalent structure and the conformation from a PDB file.
     Protein_representation_loader loader;
-    loader.add_input_pdb_file(s_pdb_file_name);
-    loader.set_allow_incomplete_chains(true);
+    typename Protein_representation_loader::Molecular_system_loader& prl_msl = loader.get_molecular_system_loader();
+    prl_msl.set_loaded_file_paths({s_pdb_file_name});
+    prl_msl.set_loaded_occupancy_mode(3);
 
-    loader.set_occupancy_factor(3);
-    //loader.set_loaded_chains("C");
-    bool b = loader.load(false);
-    if(!b)
-      return false;
-    Protein_representation& prot = loader.get_protein(0);
+    bool b = loader.load(false, out);
+    if (!b) { return false; }
+
+    Protein_representation& prot = *(loader.get_protein_representations()[0]);
+
     boost::filesystem::path path(s_pdb_file_name);
     std::string pdbtag=path.stem().string();
     if(this->s_dihedral_angles_file_name=="")
