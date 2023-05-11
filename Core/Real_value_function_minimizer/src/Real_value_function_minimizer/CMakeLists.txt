@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS LBFGSpp RapidXML CGAL Boost Eigen MPFR GMP)
+set(SBL_USE_LIBS LBFGSpp RapidXML CGAL Boost Eigen MPFR GMP cifpp)
 
 find_package(SBL)
 
