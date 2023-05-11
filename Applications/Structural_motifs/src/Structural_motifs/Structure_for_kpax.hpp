@@ -374,6 +374,23 @@ public:
 
 };//end class T_Structure
 
+namespace boost {
+  namespace serialization {
+    template <class Archive, class Alignment_residue>
+    inline void serialize(Archive& ar,  T_Structure_from_alignment_residue<Alignment_residue>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure_from_alignment_residue<Alignment_residue>::Base>(p), flags);
+    }
+
+    template<class Archive, class Residue_type, class CanonizedSegment>
+    inline void serialize(Archive& ar,  T_Structure<Residue_type, CanonizedSegment>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure<Residue_type, CanonizedSegment>::Base>(p), flags);
+    }
+
+  }//end namespace serialization
+}//end namespace boost
+
 template <class PolypeptideChain>
 class T_Structure_builder_for_kpax
 {
