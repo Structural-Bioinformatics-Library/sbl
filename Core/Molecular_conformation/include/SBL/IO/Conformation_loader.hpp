@@ -222,7 +222,7 @@ namespace SBL {
             this->load_conformations_from_molecular_systems();
             this->load_conformations_from_point_files();
 #ifdef SBL_WITH_GROMACS
-            this)>load_conformations_from_xtc_files();
+            this->load_conformations_from_xtc_files();
 #endif
 
             if(verbose) {
