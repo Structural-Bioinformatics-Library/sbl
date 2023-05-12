@@ -33,45 +33,35 @@ public:
 typedef SBL::Modules::T_Buried_surface_area_without_label_module<Module_traits>               BSA_module;
 
 int main(int argc, char *argv[]){
-  if(argc < 2)
-      return -1;
+  if(argc < 2) { return -1; }
 
-  //Loads a PDB file.
   Molecular_system_loader loader;
   loader.set_loaded_file_paths({argv[1]});
   bool b = loader.load(true, std::cout);
 
-  if(!b) {
-    return -1;
-  }
+  if(!b) { return -1; }
 
-  if(loader.get_molecular_systems().size() < 1) {
-    return -1;
-  }
+  if(loader.get_molecular_systems().size() < 1) { return -1; }
 
   Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
 
-  if(ms->models().size() < 1) {
-    return -1;
-  }
+  if(ms->models().size() < 1) { return -1; }
 
-  Molecular_system_loader::Molecular_system::Model model = ms->get_model(1);
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
   std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(), model.atoms_end());
-  for(unsigned i = 0; i < atoms.size(); i++)
-    annotator(atoms[i]);
+  for(unsigned i = 0; i < atoms.size(); i++) { annotator(atoms[i]); }
+
 
   //Builds the alpha-complex of the loaded atoms.
   Module_traits::Alpha_complex::Triangulation T(atoms.begin(), atoms.end());
   Module_traits::Alpha_complex A(T);
 
   //for each chain in the input molecule, run the BSA module:
-  for(Particle_traits::Molecular_system::Model::Chains_iterator it = model.chains_begin();
-      it != model.chains_end(); it++)
-    {
+  for(Particle_traits::Molecular_system::Model::Chains_iterator it = model.chains_begin(); it != model.chains_end(); it++) {
       BSA_module bsa_module;
       bsa_module.get_alpha_complex() = &A;
       bsa_module.get_is_in_partner().m_chain = (*it).chain_identifier();
