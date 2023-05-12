@@ -24,27 +24,19 @@ struct Is_in_chain_C
 {bool operator()(Particle_traits::Particle_type& p)const{return (p.chain_identifier() == 'C');}};
 
 int main(int argc, char *argv[]){
-  if(argc < 2)
-      return -1;
+  if(argc < 2) { return -1; }
 
-  //Loads a PDB file.
   Molecular_system_loader loader;
   loader.set_loaded_file_paths({argv[1]});
   bool b = loader.load(true, std::cout);
 
-  if(!b) {
-    return -1;
-  }
+  if(!b) { return -1; }
 
-  if(loader.get_molecular_systems().size() < 1) {
-    return -1;
-  }
+  if(loader.get_molecular_systems().size() < 1) { return -1; }
 
   Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
 
-  if(ms->models().size() < 1) {
-    return -1;
-  }
+  if(ms->models().size() < 1) { return -1; }
 
   Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
@@ -52,8 +44,8 @@ int main(int argc, char *argv[]){
   Particle_annotator annotator;
   annotator.load(true, std::cout);
   std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(), model.atoms_end());
-  for(unsigned i = 0; i < atoms.size(); i++)
-    annotator(atoms[i]);
+  for(unsigned i = 0; i < atoms.size(); i++) { annotator(atoms[i]); }
+
 
   //Builds the alpha-complex of the loaded atoms.
   Triangulation T(atoms.begin(), atoms.end());
