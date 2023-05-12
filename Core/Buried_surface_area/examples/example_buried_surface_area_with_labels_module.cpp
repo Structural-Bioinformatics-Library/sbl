@@ -34,36 +34,27 @@ public:
 typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Module_traits>                BSA_module;
 
 int main(int argc, char *argv[]){
-  if(argc < 2)
-      return -1;
+  if(argc < 2) { return -1; }
 
-  //Loads a PDB file.
   Molecular_system_loader loader;
   loader.set_loaded_file_paths({argv[1]});
   bool b = loader.load(true, std::cout);
 
-  if(!b) {
-    return -1;
-  }
+  if(!b) { return -1; }
 
-  if(loader.get_molecular_systems().size() < 1) {
-    return -1;
-  }
+  if(loader.get_molecular_systems().size() < 1) { return -1; }
 
   Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
 
-  if(ms->models().size() < 1) {
-    return -1;
-  }
+  if(ms->models().size() < 1) { return -1; }
 
-  Molecular_system_loader::Molecular_system::Model model = ms->get_model(1);
+  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
   std::vector<Particle_traits::Particle_type> atoms(model.atoms_begin(), model.atoms_end());
-  for(unsigned i = 0; i < atoms.size(); i++)
-    annotator(atoms[i]);
+  for(unsigned i = 0; i < atoms.size(); i++) { annotator(atoms[i]); }
 
   //Builds the alpha-complex of the loaded atoms.
   Module_traits::Alpha_complex::Triangulation T(atoms.begin(), atoms.end());
@@ -73,8 +64,7 @@ int main(int argc, char *argv[]){
   SBL::Models::Chain_label_traits::Primitive_label_classifier chain_label_classifier;
   SBL::Models::No_label_traits::Primitive_label_classifier    no_label_classifier;
   SBL::Models::Extra_label_traits::Primitive_label_classifier extra_label_classifier;
-  for(Module_traits::Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); it != A.finite_vertices_end(); it++)
-    it->get_particle().set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
+  for(Module_traits::Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); it != A.finite_vertices_end(); it++) { it->get_particle().set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier); }
 
   //initialize and run the BSA module with the labelled alpha-complex
   BSA_module bsa_module;
