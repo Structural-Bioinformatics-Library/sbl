@@ -51,7 +51,7 @@ build-osx-develop:
 build-osx-amr64-develop:
   stage: build
   tags:
-      - osx
+      - osx-arm64
   only:
       - develop
       - feature/mmcif
