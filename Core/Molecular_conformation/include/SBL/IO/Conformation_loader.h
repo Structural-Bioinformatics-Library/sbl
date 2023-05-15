@@ -75,7 +75,7 @@ namespace SBL {
             inline T_Conformation_loader(void);
 
         public:
-            virtual boost::program_options::options_description add_options(void) const override;
+            virtual boost::program_options::options_description add_options(void) override;
             virtual bool check_options(std::string& message) const override;
             inline bool load(unsigned verbose, std::ostream& out) override;
             std::string get_output_prefix(void) const override;
@@ -92,12 +92,11 @@ namespace SBL {
             inline void save_conformations(void);
 
         public:
-            SET_AND_GET_STATIC(point_file_names, std::vector<std::string>);
+            SET_AND_GET(point_file_names, std::vector<std::string>);
 #ifdef SBL_WITH_GROMACS
-            SET_AND_GET_STATIC(xtc_file_names, std::vector<std::string>);
+            SET_AND_GET(xtc_file_names, std::vector<std::string>);
 #endif
-            SET_AND_GET_STATIC(pdb_to_points, bool);
-
+            SET_AND_GET(pdb_to_points, bool);
         private:
             std::string get_output_prefix_from_pdb(const std::string& file_name) const;
             std::string get_output_prefix_from_points(const std::string& file_name) const;
@@ -109,15 +108,16 @@ namespace SBL {
 #endif
 
         protected:
-            DECLARE_STATIC(point_file_names, std::vector<std::string>);
+            std::vector<std::string> m_point_file_names = {};
 #ifdef SBL_WITH_GROMACS
-            DECLARE_STATIC(xtc_file_names, std::vector<std::string>);
+            std::vector<std::string> m_xtc_file_names = {};
 #endif
-            DECLARE_STATIC(pdb_to_points, bool);
+            bool m_pdb_to_points = false;
 
             Molecular_system_loader m_molecular_system_loader;
             //TODO: there was a vector of builders before...
             Conformation_builder m_builder;
+        protected:
             std::vector<std::vector<Conformation>> m_conformations;
         }; // class T_Conformation_loader
     } // namespace IO

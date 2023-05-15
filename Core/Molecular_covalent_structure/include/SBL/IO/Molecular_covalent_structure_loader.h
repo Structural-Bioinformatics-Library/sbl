@@ -70,7 +70,7 @@ namespace SBL {
       SET_AND_GET_STATIC(without_disulfide_bonds, bool);
 
     public:
-      virtual boost::program_options::options_description add_options(void) const override;
+      virtual boost::program_options::options_description add_options(void) override;
       virtual bool check_options(std::string& message) const override;
       bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
       std::string get_name(void)const override;

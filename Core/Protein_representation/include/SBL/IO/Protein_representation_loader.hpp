@@ -102,7 +102,7 @@ namespace SBL {
     template <class Protein_representation_>
     boost::program_options::options_description
     T_Protein_representation_loader<Protein_representation_>
-    ::add_options(void) const {
+    ::add_options(void) {
       auto molecular_system_loader_options = m_molecular_system_loader.add_options();
 
       return molecular_system_loader_options;

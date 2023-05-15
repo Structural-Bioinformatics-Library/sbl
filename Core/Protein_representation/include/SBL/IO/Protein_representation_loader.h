@@ -70,7 +70,7 @@ namespace SBL {
       std::vector<Protein_representation*> m_protein_representations;  // Systems
 
     public:
-      virtual boost::program_options::options_description add_options(void) const override;
+      virtual boost::program_options::options_description add_options(void) override;
       virtual bool check_options(std::string& message) const override;
       bool load(unsigned verbose, std::ostream& out) override;
       std::string get_name(void) const override;

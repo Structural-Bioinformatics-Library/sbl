@@ -2,21 +2,6 @@
 
 namespace SBL {
     namespace IO {
-
-        template <class ConformationBuilder>
-        std::vector<std::string>
-        T_Conformation_loader<ConformationBuilder>::s_point_file_names = {};
-
-#ifdef SBL_WITH_GROMACS
-        template <class Conformation_builder_>
-        std::vector<std::string>
-        T_Conformation_loader<Conformation_builder_>::s_xtc_file_names = {};
-#endif
-
-        template <class Conformation_builder_>
-        bool
-        T_Conformation_loader<Conformation_builder_>::s_pdb_to_points = false;
-
         template <class Conformation_builder_>
         T_Conformation_loader<Conformation_builder_>::T_Conformation_loader(void) : Base()
         {}
@@ -41,22 +26,22 @@ namespace SBL {
 
         template <class Conformation_builder_>
         boost::program_options::options_description
-        T_Conformation_loader<Conformation_builder_>::add_options(void) const {
+        T_Conformation_loader<Conformation_builder_>::add_options(void) {
             auto molecular_system_loader_options = m_molecular_system_loader.add_options();
 
             boost::program_options::options_description options("Conformations loader");
             options.add_options()
                     ("points-file",
-                            boost::program_options::value<std::vector<std::string> >(&Self::s_point_file_names),
+                            boost::program_options::value<std::vector<std::string>>(&m_point_file_names),
                             "File listing the conformations in Point_d format.")
 
 #ifdef SBL_WITH_GROMACS
                     ("xtc-file",
-                            boost::program_options::value<std::vector<std::string> >(&Self::s_xtc_file_names),
+                            boost::program_options::value<std::vector<std::string>>(&m_xtc_file_names),
                             "File listing the conformations in xtc format (see Gromacs).")
 #endif
                     ("save-ensembles",
-                            boost::program_options::bool_switch(&Self::s_pdb_to_points)->implicit_value(true)->default_value(false),
+                            boost::program_options::bool_switch(&m_pdb_to_points)->implicit_value(true)->default_value(false),
                             "Save each loaded ensemble in Point_d format in a plain text file.");
             molecular_system_loader_options.add(options);
 
@@ -72,8 +57,8 @@ namespace SBL {
 
             prefix_oss << m_molecular_system_loader.get_output_prefix();
 
-            // for(unsigned i = 0; i < Self::s_point_file_names.size(); i++) {
-            //     prefix_oss << this->get_output_prefix_from_points(Self::s_point_file_names[i]);
+            // for(unsigned i = 0; i < Self::m_point_file_names.size(); i++) {
+            //     prefix_oss << this->get_output_prefix_from_points(Self::m_point_file_names[i]);
             // }
 
             return prefix_oss.str();
@@ -92,12 +77,12 @@ namespace SBL {
         check_options(std::string& message) const {
             m_molecular_system_loader.check_options(message);
 
-//             for(unsigned i = 0; i < Self::s_point_file_names.size(); i++)
-//                 if(!this->check_options(Self::s_point_file_names[i], message))
+//             for(unsigned i = 0; i < Self::m_point_file_names.size(); i++)
+//                 if(!this->check_options(Self::m_point_file_names[i], message))
 //                     return false;
 // #ifdef SBL_WITH_GROMACS
-//             for(unsigned i = 0; i < Self::s_xtc_file_names.size(); i++)
-//                 if(!this->check_options(Self::s_xtc_file_names[i], message))
+//             for(unsigned i = 0; i < Self::m_xtc_file_names.size(); i++)
+//                 if(!this->check_options(Self::m_xtc_file_names[i], message))
 //                     return false;
 // #endif
 
@@ -132,7 +117,7 @@ namespace SBL {
         T_Conformation_loader<Conformation_builder_>::
         load_conformations_from_point_files() {
             typedef SBL::Models::T_Conformation_traits<Conformation> Conformation_traits;
-            for (auto f : s_point_file_names) {
+            for (auto f : m_point_file_names) {
                 m_conformations.push_back(std::vector<Conformation>());
                 std::ifstream in(f.c_str());
                 while(!in.eof()) {
@@ -159,7 +144,7 @@ namespace SBL {
         void
         T_Conformation_loader<Conformation_builder_>::
         load_conformations_from_xtc_files() {
-            for (auto f : s_xtc_file_names) {
+            for (auto f : m_xtc_file_names) {
                 m_conformations.push_back(std::vector<Conformation>());
                 t_fileio * in = open_xtc(f.c_str(), "r");
                 int natoms;
@@ -230,7 +215,7 @@ namespace SBL {
                 this->statistics(out);
             }
 
-            if(Self::s_pdb_to_points) {
+            if(Self::m_pdb_to_points) {
                 if(verbose)
                     out << "Save loaded ensembles as plain text file listing Point_d..." << std::endl;
                 this->save_conformations();

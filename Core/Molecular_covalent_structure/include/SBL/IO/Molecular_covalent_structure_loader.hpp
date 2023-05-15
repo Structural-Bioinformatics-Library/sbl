@@ -18,7 +18,7 @@ namespace SBL {
     template <class Molecular_covalent_structure_builder_>
     boost::program_options::options_description
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    add_options(void) const {
+    add_options(void) {
       auto base_options = Base::add_options();
 
       boost::program_options::options_description options("Covalent structures loader");

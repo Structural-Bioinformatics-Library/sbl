@@ -22,7 +22,6 @@
 
 namespace SBL {
     namespace IO {
-        // TODO: remove template from class and provide it only for build(_systems) and get(_system)
         // TODO: verbose should be a general flag to the class with different level ?
         // SBL::verbosity ? -> m_verbose 0 -> 3 exists dans Module_based_workflow
         typedef CSB::Molecular_system<CSB::Default_system_items, CSB::EPIC_kernel_with_atom::Point_3> Default_molecular_system;
@@ -38,8 +37,7 @@ namespace SBL {
             virtual ~T_Molecular_system_loader(void);
 
         public:
-            //TODO: rethink the design of the add_options
-            virtual boost::program_options::options_description add_options(void) const override;
+            virtual boost::program_options::options_description add_options(void) override;
             virtual bool check_options(std::string& message) const override;
             bool load(unsigned verbose, std::ostream& out) override;
             std::string get_name(void) const override;
@@ -51,19 +49,18 @@ namespace SBL {
             void check_validity(void) const;
 
         public:
-            // TODO: boost_program option to decouple to avoid static members
-            SET_AND_GET_STATIC(loaded_file_paths, std::vector<std::string>);
-            SET_AND_GET_STATIC(loaded_chains, std::vector<std::vector<std::string>>);
+            SET_AND_GET(loaded_file_paths, std::vector<std::string>);
+            SET_AND_GET(loaded_chains, std::vector<std::vector<std::string>>);
             // TODO: filter base of model number
             // TODO: handle wrong model id
-            SET_AND_GET_STATIC(loaded_models, std::vector<std::size_t>);
-            SET_AND_GET_STATIC(loaded_water, bool);
-            SET_AND_GET_STATIC(loaded_hetatms, bool);
-            SET_AND_GET_STATIC(loaded_hydrogens, bool);
-            SET_AND_GET_STATIC(loaded_alternate_selected, char);
-            SET_AND_GET_STATIC(loaded_b_factor_limit, double);
-            SET_AND_GET_STATIC(loaded_occupancy_mode, unsigned);
-            SET_AND_GET_STATIC(pdb_checker, unsigned);
+            SET_AND_GET(loaded_models, std::vector<std::size_t>);
+            SET_AND_GET(loaded_water, bool);
+            SET_AND_GET(loaded_hetatms, bool);
+            SET_AND_GET(loaded_hydrogens, bool);
+            SET_AND_GET(loaded_alternate_selected, char);
+            SET_AND_GET(loaded_b_factor_limit, double);
+            SET_AND_GET(loaded_occupancy_mode, unsigned);
+            SET_AND_GET(pdb_checker, unsigned);
 
         protected:
             // TODO: the build method really should return Molecular_systems with a move,
@@ -72,17 +69,22 @@ namespace SBL {
             void load_molecular_systems(void);
 
         protected:
-            DECLARE_STATIC(loaded_file_paths, std::vector<std::string>);
-            DECLARE_STATIC(loaded_chains, std::vector<std::vector<std::string>>);
-            DECLARE_STATIC(loaded_models, std::vector<std::size_t>);
-            DECLARE_STATIC(loaded_water, bool);
-            DECLARE_STATIC(loaded_hetatms, bool);
-            DECLARE_STATIC(loaded_hydrogens, bool);
-            DECLARE_STATIC(loaded_alternate_selected, char);
-            DECLARE_STATIC(loaded_b_factor_limit, double);
-            DECLARE_STATIC(loaded_occupancy_mode, unsigned);
-            DECLARE_STATIC(pdb_checker, unsigned);
+            std::vector<Molecular_system*> m_molecular_systems;
 
+        protected:
+            // Option variables
+            std::vector<std::string> m_loaded_file_paths = {};
+            std::vector<std::vector<std::string>> m_loaded_chains = {};
+            std::vector<std::size_t> m_loaded_models = {1};
+            bool m_loaded_water = false;
+            bool m_loaded_hetatms = false;
+            bool m_loaded_hydrogens = false;
+            char m_loaded_alternate_selected = ' ';
+            unsigned m_loaded_occupancy_mode = 2;
+            double m_loaded_b_factor_limit = 80;
+            unsigned m_pdb_checker = 0;
+
+            // Verbose variables
             std::vector<bool>        m_file_exist;
             //! Number of actually discarded atoms for each loaded PDB file (not the sum of all discarded atoms in each category).
             std::vector<std::size_t> m_atm_discarded;
@@ -106,8 +108,6 @@ namespace SBL {
             std::vector<std::vector<std::string>> m_atoms_not_full_occupancy;
             std::vector<int>                      m_atoms_null_occupancy;
             std::vector<char>                     m_selected_altlocs;
-
-            std::vector<Molecular_system*> m_molecular_systems;
         };
     } // namespace IO
 } // namespace SBL

@@ -4,17 +4,6 @@
 
 namespace SBL {
     namespace IO {
-        template <typename Molecular_system_> std::vector<std::string> T_Molecular_system_loader<Molecular_system_>::s_loaded_file_paths = {};
-        template <typename Molecular_system_> std::vector<std::vector<std::string>> T_Molecular_system_loader<Molecular_system_>::s_loaded_chains = {};
-        template <typename Molecular_system_> std::vector<std::size_t> T_Molecular_system_loader<Molecular_system_>::s_loaded_models = {1};
-        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_water = false;
-        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hetatms = false;
-        template <typename Molecular_system_> bool T_Molecular_system_loader<Molecular_system_>::s_loaded_hydrogens = false;
-        template <typename Molecular_system_> char T_Molecular_system_loader<Molecular_system_>::s_loaded_alternate_selected = ' ';
-        template <typename Molecular_system_> unsigned T_Molecular_system_loader<Molecular_system_>::s_loaded_occupancy_mode = 2;
-        template <typename Molecular_system_> double T_Molecular_system_loader<Molecular_system_>::s_loaded_b_factor_limit = 80;
-        template <typename Molecular_system_> unsigned T_Molecular_system_loader<Molecular_system_>::s_pdb_checker = 0;
-
         //TODO: Dandling helper function (exported because in hpp), while we would better want that in a d->.
         //TODO : Should this be a specialization of a given Molecular_system ?
         template <typename Molecular_system_>
@@ -68,31 +57,31 @@ namespace SBL {
 
         template <class Molecular_system_>
         boost::program_options::options_description
-        T_Molecular_system_loader<Molecular_system_>::add_options(void) const {
+        T_Molecular_system_loader<Molecular_system_>::add_options(void) {
             boost::program_options::options_description options("PDB loader");
             options.add_options()
                     ("filename,f",
-                            boost::program_options::value<std::vector<std::string> >(&this->s_loaded_file_paths),
+                            boost::program_options::value<std::vector<std::string> >(&m_loaded_file_paths),
                             "PDB file path.")
-                    ("water",                            boost::program_options::bool_switch(&this->s_loaded_water)->implicit_value(true)->default_value(true),
+                    ("water",                            boost::program_options::bool_switch(&this->m_loaded_water)->implicit_value(true)->default_value(true),
                             "Load water molecules (default is true).")
-                    ("hetatoms",                            boost::program_options::bool_switch(&this->s_loaded_hetatms)->implicit_value(true)->default_value(false),
+                    ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatms)->implicit_value(true)->default_value(false),
                             "Load hetero-atoms (default is false).")
-                    ("hydrogens",                            boost::program_options::bool_switch(&this->s_loaded_hydrogens)->implicit_value(true)->default_value(false),
+                    ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens)->implicit_value(true)->default_value(false),
                             "Load hydrogens (default is false).")
-                    ("alternate,a",                            boost::program_options::value<char>(&this->s_loaded_alternate_selected)->default_value(' '),
+                    ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected)->default_value(' '),
                             "Alternate coordinates: alternative to be used (default is : first found is used).")
-                    ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->s_loaded_occupancy_mode)->default_value(2),
+                    ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode)->default_value(2),
                             "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
-                    ("B-factor-limit,B",                            boost::program_options::value<double>(&this->s_loaded_b_factor_limit)->default_value(80, "80"),
+                    ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit)->default_value(80, "80"),
                             "Threshold for temperature factors (default max value is 80).")
                     ("load-chains",
-                            boost::program_options::value<std::vector<std::vector<std::string>> >(&this->s_loaded_chains),
+                            boost::program_options::value<std::vector<std::vector<std::string>> >(&this->m_loaded_chains),
                             "Subsets of chains to be loaded, one subset for each file.")
                     ("load-models",
-                            boost::program_options::value<std::vector<std::size_t> >(&this->s_loaded_models),
+                            boost::program_options::value<std::vector<std::size_t> >(&this->m_loaded_models),
                             "Subset of models to be loaded.")
-                    ("pdb-checker",                            boost::program_options::value<unsigned>(&this->s_pdb_checker)->default_value(0),
+                    ("pdb-checker",                            boost::program_options::value<unsigned>(&this->m_pdb_checker)->default_value(0),
                             "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
 
             return options;
@@ -105,21 +94,21 @@ namespace SBL {
             //TODO : finish, but also improve...
             std::ostringstream oss;
             oss << "Error: ";
-            if(s_loaded_file_paths.empty()) {
+            if(m_loaded_file_paths.empty()) {
                 oss << " You have to provide a input file name.";
                 message = oss.str();
                 return false;
             }
 
-            if(s_loaded_occupancy_mode > 5) {
+            if(m_loaded_occupancy_mode > 5) {
                 oss << " You have to specify a valid occupancy mode.";
                 message = oss.str();
                 return false;
             }
 
             // Ensure that the chains to load are provided for all files
-            if(!s_loaded_chains.empty()) {
-                if(s_loaded_chains.size() != s_loaded_file_paths.size()) {
+            if(!m_loaded_chains.empty()) {
+                if(m_loaded_chains.size() != m_loaded_file_paths.size()) {
                     oss << " If chains are provided, the number of sets of chains must match the number of files.";
                     message = oss.str();
                     return false;
@@ -141,7 +130,7 @@ namespace SBL {
 
             this->load_molecular_systems();
 
-            if(s_pdb_checker > 0) {
+            if(m_pdb_checker > 0) {
                 if(verbose) {
                     out << "Checking PDB file..." << std::endl;
                 }
@@ -159,7 +148,7 @@ namespace SBL {
         void
         T_Molecular_system_loader<Molecular_system_>::load_molecular_systems(void) {
             // TODO: SBL assumes ids are integers while the mmcif specs suggest chars are allowed : to verify
-            std::size_t nb_fp = s_loaded_file_paths.size();
+            std::size_t nb_fp = m_loaded_file_paths.size();
             this->m_file_exist = std::vector<bool>(nb_fp, false);
             this->m_temp_discarded = std::vector<std::size_t>(nb_fp, 0);
             this->m_chain_discarded = std::vector<std::size_t>(nb_fp, 0);
@@ -170,7 +159,7 @@ namespace SBL {
             this->m_h_discarded = std::vector<std::size_t>(nb_fp, 0);
 
             std::size_t s_i = 0;
-            for(auto& fp : this->s_loaded_file_paths) {
+            for(auto& fp : this->m_loaded_file_paths) {
 
                 std::filesystem::path file_path(fp);
                 if (!std::filesystem::exists(file_path)) {
@@ -199,17 +188,17 @@ namespace SBL {
                 }
 
                 // Count hydrogen atoms to filter
-                if (!s_loaded_hydrogens) {
+                if (!m_loaded_hydrogens) {
                     m_h_discarded[s_i] = db["atom_site"].count(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
                 }
 
                 // Count high "temperature" atoms to filter
-                m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
+                m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
 
-                if(!s_loaded_chains.empty()) {
-                    if (!s_loaded_chains[s_i].empty()) {
+                if(!m_loaded_chains.empty()) {
+                    if (!m_loaded_chains[s_i].empty()) {
                         cif::condition condition;
-                        for (std::string& c : s_loaded_chains[s_i]) {
+                        for (std::string& c : m_loaded_chains[s_i]) {
                             cif::condition temp = cif::key("auth_asym_id") != c;
                             condition = operator and(std::move(condition), std::move(temp));
                         }
@@ -218,21 +207,21 @@ namespace SBL {
                 }
 
                 // Count water molecule atoms to filter
-                if (!s_loaded_water) {
+                if (!m_loaded_water) {
                     m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
                 }
 
                 // Count heteroatoms to filter
-                if (!s_loaded_hetatms) {
+                if (!m_loaded_hetatms) {
                     m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
                 }
 
                 // Count alternate location atom to discard
                 // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
-                if (s_loaded_occupancy_mode == OP_ALL) {
+                if (m_loaded_occupancy_mode == OP_ALL) {
                     // By default, cif loads all atoms regardless of the occupancy factor
                     //do nothing
-                } else if (s_loaded_occupancy_mode == OP_NONE) {
+                } else if (m_loaded_occupancy_mode == OP_NONE) {
                     std::size_t nb = db["atom_site"].count(cif::key("label_alt_id") != ".");
                     m_alt_discarded[s_i] = nb;
                 } else {
@@ -252,12 +241,12 @@ namespace SBL {
                             // MAX : take the minimal B  factor, if equal, take the first one
                             // MIN : ?
                             //max policy
-                            if (s_loaded_occupancy_mode == OP_MAX) {
+                            if (m_loaded_occupancy_mode == OP_MAX) {
                                 auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
                                 std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
                                 m_alt_discarded[s_i] += nb;
                             }
-                            if (s_loaded_occupancy_mode == OP_MIN) {
+                            if (m_loaded_occupancy_mode == OP_MIN) {
                                 auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
                                 std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
                                 m_alt_discarded[s_i] += nb;
@@ -267,18 +256,18 @@ namespace SBL {
                 }
 
                 // Filter hydrogen atoms
-                if (!s_loaded_hydrogens) {
+                if (!m_loaded_hydrogens) {
                    m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
                 }
 
                 // Filter high "temperature" atoms
-                m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > s_loaded_b_factor_limit);
+                m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
 
                 // Filter atoms based on chain id (not residues)
-                if(!s_loaded_chains.empty()) {
-                    if (!s_loaded_chains[s_i].empty()) {
+                if(!m_loaded_chains.empty()) {
+                    if (!m_loaded_chains[s_i].empty()) {
                         cif::condition condition;
-                        for (std::string& c : s_loaded_chains[s_i]) {
+                        for (std::string& c : m_loaded_chains[s_i]) {
                             cif::condition temp = cif::key("auth_asym_id") != c;
                             condition = operator and(std::move(condition), std::move(temp));
                         }
@@ -287,21 +276,21 @@ namespace SBL {
                 }
 
                 // Filter water-molecules
-                if (!s_loaded_water) {
+                if (!m_loaded_water) {
                     m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
                 }
 
                 // Filter hetatoms
-                if (!s_loaded_hetatms) {
+                if (!m_loaded_hetatms) {
                     m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
                 }
 
                 // Filter alternate location atoms
                 // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
-                if (s_loaded_occupancy_mode == OP_ALL) {
+                if (m_loaded_occupancy_mode == OP_ALL) {
                     // By default, cif loads all atoms regardless of the occupancy factor
                     //do nothing
-                } else if (s_loaded_occupancy_mode == OP_NONE) {
+                } else if (m_loaded_occupancy_mode == OP_NONE) {
                     m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_alt_id") != ".");
                 } else {
                     // get list of residues id with alternate atoms
@@ -317,11 +306,11 @@ namespace SBL {
                         }
                         for (const auto& atom_id : atom_with_alt) {
                             //max policy
-                            if (s_loaded_occupancy_mode == OP_MAX) {
+                            if (m_loaded_occupancy_mode == OP_MAX) {
                                 auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
                                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
                             }
-                            if (s_loaded_occupancy_mode == OP_MIN) {
+                            if (m_loaded_occupancy_mode == OP_MIN) {
                                 auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
                                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
                             }
@@ -406,8 +395,8 @@ namespace SBL {
         T_Molecular_system_loader<Molecular_system_>::get_output_prefix(void) const {
             std::ostringstream prefix_oss;
 
-            if(s_loaded_occupancy_mode != 2) {
-                prefix_oss << "_p_" << s_loaded_occupancy_mode << "_";
+            if(m_loaded_occupancy_mode != 2) {
+                prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
             }
 
             //TODO: to finalize
@@ -471,7 +460,7 @@ namespace SBL {
             out << "Details for each file:" << std::endl;
 
             unsigned i = 0;
-            for(auto& file_path : s_loaded_file_paths)
+            for(auto& file_path : m_loaded_file_paths)
             {
                 out << "-- file " << (i+1) << " " << file_path << ":" << std::endl;
                 out << "-- -- File exists: " << (m_file_exist[i] ? "Yes" : "No") << std::endl;
