@@ -22,5 +22,14 @@ TYPE& NAME(){                         \
 #define DECLARE_STATIC(NAME,TYPE)               \
   static TYPE s_##NAME;                         \
 
+
+#define SET_AND_GET(NAME,TYPE)    \
+  void set_##NAME(const TYPE& v) {  \
+    m_##NAME = v;                     \
+  }                               \
+  const TYPE& get_##NAME() const{   \
+    return m_##NAME;                  \
+  }                               \
+
 #define NO_CHARGE 66
 #define NO_FLOAT std::numeric_limits<double>::max()
