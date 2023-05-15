@@ -355,13 +355,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
@@ -622,7 +622,7 @@ namespace SBL
     template <class ModuleTraits, class OutputArchive>
     boost::program_options::options_description 
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Surface Area and Volume");
       //In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
@@ -663,7 +663,7 @@ namespace SBL
     template <class ModuleTraits, class OutputArchive>
     bool
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    check_options(std::string& message)const
+    check_options(std::string& message) const
     {
       if(Self::s_volume_viewer_name.compare("none") != 0 && Self::s_volume_viewer_name.compare("vmd") != 0 && Self::s_volume_viewer_name.compare("pymol") != 0)
 	{
@@ -676,7 +676,7 @@ namespace SBL
     template <class ModuleTraits, class OutputArchive>
     std::string
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    get_output_prefix(void)const
+    get_output_prefix(void) const
     {
       std::string prefix = "";
       if(Base::has_options())

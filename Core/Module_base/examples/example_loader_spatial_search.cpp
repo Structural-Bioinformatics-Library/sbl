@@ -18,14 +18,14 @@ class Points_loader : public SBL::IO::Loader_base
 {
 public:
   std::vector<Traits::Point_2> points;
-  static std::string filename;
-  boost::program_options::options_description add_options(void)const 
+  std::string filename = "";
+  boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options("Points Loader");
     options.add_options()("points", boost::program_options::value<std::string>(&filename), "Input 2D points filename");
     return options;
   }
-  bool load(unsigned verbose, std::ostream& out)
+  bool load(unsigned verbose, std::ostream& out) override
   {
     std::ifstream in(filename.c_str());
     while(!in.eof())
@@ -38,8 +38,6 @@ public:
     return true;
   }
 };
-
-std::string Points_loader::filename = "";
 
 typedef SBL::Modules::T_Spatial_search_module<Traits> Spatial_search_module;
 

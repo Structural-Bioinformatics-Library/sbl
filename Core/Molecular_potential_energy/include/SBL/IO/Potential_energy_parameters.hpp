@@ -431,7 +431,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::IO::Loader_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::IO::Loader_base::load
       inline bool load(unsigned verbose = 0, std::ostream& out = std::cout);
@@ -823,7 +823,7 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits, class FT>
     boost::program_options::options_description
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, FT>::add_options(void)const
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, FT>::add_options(void)
     {
 
       boost::program_options::options_description options("Force Fields Parameters loader");

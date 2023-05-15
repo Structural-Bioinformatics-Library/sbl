@@ -7,44 +7,42 @@ class Numbers_file_loader : public SBL::IO::Loader_base
 {
 public:
   typedef SBL::IO::Loader_base Base;  // First, define required types
-  static std::string       s_file_name;                       // Name of the file to load
-  std::vector<unsigned> m_numbers;                    // Output type: vector of natural numbers
+  std::string m_o_file_name = ""; // Name of the file to load
+  std::vector<unsigned> m_numbers; // Output type: vector of natural numbers
 
   Numbers_file_loader(void) : Base()  {}
-  boost::program_options::options_description add_options(void)const
+  boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options("Numbers Loader Options");
     options.add_options()
-      ("numbers-file,f", boost::program_options::value<std::string>(&Numbers_file_loader::s_file_name), 
+      ("numbers-file,f", boost::program_options::value<std::string>(&m_o_file_name),
        "Input file listing integers");
     return options;
   }
 
 
-  const std::vector<unsigned>& get_numbers(void)const { return this->m_numbers;  }
+  const std::vector<unsigned>& get_numbers(void) const { return this->m_numbers;  }
 
   //Reimplement the load method of the base class
-  bool load(unsigned verbose, std::ostream& out){
-    std::ifstream in(Numbers_file_loader::s_file_name.c_str());
+  bool load(unsigned verbose, std::ostream& out) override {
+    std::ifstream in(m_o_file_name.c_str());
     std::copy(std::istream_iterator<unsigned>(in), std::istream_iterator<unsigned>(), 
 	      std::back_inserter(this->m_numbers));
     in.close();
     return true;
   }
 
-  std::string get_output_prefix(void)const {return "";}
+  std::string get_output_prefix(void) const override {return "";}
 
-  bool check_options(std::string& message)const{ 
-    if(Numbers_file_loader::s_file_name.compare("") == 0)
+  bool check_options(std::string& message) const override {
+    if(m_o_file_name.compare("") == 0)
       message = "Error: you have to provide an input file name !";
-    return (Numbers_file_loader::s_file_name.compare("") != 0);}
+    return (m_o_file_name.compare("") != 0);}
 
 
-  std::string get_name(void)const {return "Numbers_file_loader";}
+  std::string get_name(void) const override {return "Numbers_file_loader";}
 
 };
-
-std::string Numbers_file_loader::s_file_name = "";
 
 typedef SBL::Modules::Module_based_workflow Workflow;
 
@@ -63,7 +61,7 @@ int main(int argc, char *argv[])
 
   workflow.parse_command_line(argc, argv);
   workflow.load();
-  Factorial_module::s_number = loader->get_numbers().front();
+  static_cast<Factorial_module *>(&workflow.get_module(v))->m_o_number = loader->get_numbers().front();
   workflow.start();
 
   return 0;

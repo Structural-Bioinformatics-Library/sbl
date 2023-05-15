@@ -142,7 +142,7 @@ namespace SBL {
     public:
 
       //! Runs the module following the input options.
-      void run(unsigned verbose = 0, std::ostream& out = std::cout)
+      void run(unsigned verbose = 0, std::ostream& out = std::cout) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -164,7 +164,7 @@ namespace SBL {
       }
 
       //! Reports high-level statistics on the module.
-      void statistics(std::ostream& out)
+      void statistics(std::ostream& out) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -176,7 +176,7 @@ namespace SBL {
       }
       
       //! Returns the name of the package.
-      std::string get_name(void)const
+      std::string get_name(void) const override
       {
 	return this->get_template_module()->get_name();
       }
@@ -188,25 +188,25 @@ namespace SBL {
     public:
 
       //! Const access to the options' description of the module.
-      boost::program_options::options_description add_options(void)const 
+      boost::program_options::options_description add_options(void) override
       {
       	return this->get_template_module()->add_options();
       }
 
       //! Checks that the input options' values are coherent.
-      bool check_options(std::string& message)const
+      bool check_options(std::string& message) const override
       {
 	return this->get_template_module()->check_options(message);
       }
 
       //! Returns a prefix that concatains the input line options used when running the module.
-      std::string get_output_prefix(void)const
+      std::string get_output_prefix(void) const override
       {
 	return this->get_template_module()->get_output_prefix();
       }
 
       //! Reports the output and statistics in output files.
-      void report(const std::string& prefix) 
+      void report(const std::string& prefix) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -227,7 +227,7 @@ namespace SBL {
 
     private:
 
-      bool is_modules_collection(void)const
+      bool is_modules_collection(void) const override
       {
 	return true;
       }

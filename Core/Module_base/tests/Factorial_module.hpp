@@ -32,16 +32,16 @@ public:
 
   //First, define the input and output types
   
-  static int  s_number;   //Input type: natural number  
+  int m_o_number = -1;   //Input type: natural number
 
-  unsigned    m_factorial;//Output type: for the factorial
+  unsigned m_factorial = 1; //Output type: for the factorial
 
-  int         m_number;
+  int m_number = -1;
 
   //Second, define the command line options of the module
 
   T_Factorial_module(void)
-    : SBL::Modules::Module_base(), m_factorial(1), m_number(-1)
+    : SBL::Modules::Module_base()
   {
   }
 
@@ -50,42 +50,39 @@ public:
   {
   }
 
-  boost::program_options::options_description add_options(void)const
+  boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options("Factorial Options");
     options.add_options()
-      ("number,n", boost::program_options::value<int>(&T_Factorial_module<Dummy>::s_number), "Input number whose factorial is computed");
+      ("number,n", boost::program_options::value<int>(&m_o_number), "Input number whose factorial is computed");
     return options;
   }
 
   // Third, re-implement the required functions, which are virtual in the base class
-  void run(unsigned verbose, std::ostream& out)
+  void run(unsigned verbose, std::ostream& out) override
   {
     if(m_number < 0)
-      m_number =  T_Factorial_module<Dummy>::s_number;
+      m_number =  m_o_number;
     this->m_factorial = 1;
     for(int i = 1; i <= m_number; i++)
       this->m_factorial *= i;
   }
 
-  bool is_runnable(void)const
+  bool is_runnable(void) const override
   {
-    return T_Factorial_module<Dummy>::s_number >= 0;
+    return m_o_number >= 0;
   }
 
-  void statistics(std::ostream& out)
+  void statistics(std::ostream& out) override
   {
     out << "Factorial of " << m_number << " is: " << this->m_factorial << std::endl;
   }
 
-  std::string get_name(void)const
+  std::string get_name(void) const override
   {
     return "T_Factorial_module";
   }
 
 };//end Factorial_module
-
-template <class Dummy>
-int T_Factorial_module<Dummy>::s_number = -1;
 
 class Factorial_module : public T_Factorial_module<>{};

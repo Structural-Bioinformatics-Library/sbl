@@ -32,16 +32,16 @@ public:
 
   //First, define the input and output types
   
-  static int         s_number_1;   //Input type: natural number  
+  int         m_o_number_1 = -1;   //Input type: natural number
   
-  static int         s_number_2;   //Input type: natural number  
+  int         m_o_number_2 = -1;   //Input type: natural number
 
-  unsigned    m_combinatorial;//Output type: for the factorial
+  unsigned    m_combinatorial = 1;//Output type: for the factorial
 
   //Second, define the command line options of the module
 
   T_Combinatorial_module(void)
-    : SBL::Modules::Module_base(), m_combinatorial(1)
+    : SBL::Modules::Module_base()
   {
   }
 
@@ -49,55 +49,47 @@ public:
   {
   }
 
-  boost::program_options::options_description add_options(void)const
+  boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options("Combinatorial Options");
     options.add_options()
-      ("upper", boost::program_options::value<int>(&T_Combinatorial_module<Dummy>::s_number_1), "Input upper number")
-      ("lower", boost::program_options::value<int>(&T_Combinatorial_module<Dummy>::s_number_2), "Input lower number");
+      ("upper", boost::program_options::value<int>(&m_o_number_1), "Input upper number")
+      ("lower", boost::program_options::value<int>(&m_o_number_2), "Input lower number");
     return options;
   }
 
   // Third, re-implement the required functions, which are virtual in the base class
 
-  void run(unsigned verbose, std::ostream& out)
+  void run(unsigned verbose, std::ostream& out) override
   {
     int f1 = 1;
-    for(int i = 1; i <= T_Combinatorial_module<Dummy>::s_number_1; i++)
+    for(int i = 1; i <= m_o_number_1; i++)
       f1 *= i;
     int f2 = 1;
-    for(int i = 1; i <= T_Combinatorial_module<Dummy>::s_number_2; i++)
+    for(int i = 1; i <= m_o_number_2; i++)
       f2 *= i;
     int f3 = 1;
-    for(int i = 1; i <= (T_Combinatorial_module<Dummy>::s_number_1 - T_Combinatorial_module<Dummy>::s_number_2); i++)
+    for(int i = 1; i <= (m_o_number_1 - m_o_number_2); i++)
       f3 *= i;
 
     this->m_combinatorial = f1 / (f2*f3);
   }
 
-  bool is_runnable(void)const
+  bool is_runnable(void) const override
   {
-    return T_Combinatorial_module<Dummy>::s_number_1 > 0 && T_Combinatorial_module<Dummy>::s_number_2 >= 0 && T_Combinatorial_module<Dummy>::s_number_1 > T_Combinatorial_module<Dummy>::s_number_2;
+    return m_o_number_1 > 0 && m_o_number_2 >= 0 && m_o_number_1 > m_o_number_2;
   }
 
-  void statistics(std::ostream& out)
+  void statistics(std::ostream& out) override
   {
-    out << "Combinatorial of " << T_Combinatorial_module<Dummy>::s_number_1 << " over " << T_Combinatorial_module<Dummy>::s_number_2 << " is: " << this->m_combinatorial << std::endl;
+    out << "Combinatorial of " << m_o_number_1 << " over " << m_o_number_2 << " is: " << this->m_combinatorial << std::endl;
   }
 
-  std::string get_name(void)const
+  std::string get_name(void) const override
   {
     return "T_Combinatorial_module";
   }
 
 };//end Combinatorial_module
-
-
-template <class Dummy>
-int T_Combinatorial_module<Dummy>::s_number_1 = -1;
-
-template <class Dummy>
-int T_Combinatorial_module<Dummy>::s_number_2 = -1;
-
 
 class Combinatorial_module : public T_Combinatorial_module<> {};

@@ -321,13 +321,13 @@ namespace SBL {
 
     public:
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void)const override;
 
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! @}
       //! \name Optional Requirements
@@ -340,9 +340,9 @@ namespace SBL {
       //XRT: ADDED FUNCTION
       void add_options_xrt(boost::program_options::options_description* options, bool pre_module);
 
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       //! @}
       //! \name Based Options
