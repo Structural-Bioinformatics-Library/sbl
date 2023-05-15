@@ -84,7 +84,7 @@ namespace SBL {
       }
 
       //! Virtual method for adding options to the module.
-      virtual boost::program_options::options_description add_options(void) const
+      virtual boost::program_options::options_description add_options(void)
       {
         return boost::program_options::options_description();
       }
