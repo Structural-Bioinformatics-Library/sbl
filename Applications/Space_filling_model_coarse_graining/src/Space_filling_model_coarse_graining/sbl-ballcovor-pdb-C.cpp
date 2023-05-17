@@ -21,7 +21,7 @@ private:
 
   std::vector<std::pair<std::string, std::vector<Particle_SBL> > > m_divided_systems;
 
-  static std::vector<std::string>                                    s_constrained_residues;
+  std::vector<std::string> m_o_constrained_residues;
 
 public:
 
@@ -30,12 +30,12 @@ public:
   {
   }
 
-  inline boost::program_options::options_description add_options(void)const
+  inline boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options = Molecular_geometry_loader_base::add_options();
     options.add_options()
       ("constrain-residues,C", 
-       boost::program_options::value<std::vector<std::string> >(&Molecular_geometry_loader::s_constrained_residues), 
+       boost::program_options::value<std::vector<std::string> >(&m_o_constrained_residues),
        "List of residues to constrained (name or serial number)");
     return options;
   }
@@ -70,15 +70,15 @@ public:
   {
     std::ostringstream oss_res; 
     oss_res << residue.residue_sequence_number();
-    for(unsigned i = 0; i < Molecular_geometry_loader::s_constrained_residues.size(); i++)
-      if(residue.residue_name().compare(Molecular_geometry_loader::s_constrained_residues[i]) == 0)	
+    for(unsigned i = 0; i < m_o_constrained_residues.size(); i++)
+      if(residue.residue_name().compare(m_o_constrained_residues[i]) == 0)
 	return true;
-      else if(oss_res.str().compare(Molecular_geometry_loader::s_constrained_residues[i]) == 0)
+      else if(oss_res.str().compare(m_o_constrained_residues[i]) == 0)
 	return true;
     return false;
   }
 
-  inline bool load(unsigned verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out) override
   {
     bool b = Molecular_geometry_loader_base::load(verbose, out);
 
@@ -120,8 +120,6 @@ public:
   }
 
 };
-
-std::vector<std::string> Molecular_geometry_loader::s_constrained_residues;
 
 class Particles_builder
 {

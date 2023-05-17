@@ -76,15 +76,15 @@ namespace SBL
        Unit_system_traits, FT>                                    Potential_energy_parameters_loader;
 
   private:
-      static std::vector<std::string>  s_file_names;
-      static std::string s_pdb_file_name;
-      static std::string s_bond_lengths_file_name;
-      static std::string s_bond_angles_file_name;
-      static std::string s_dihedral_angles_file_name;
-      static std::string s_force_field_file;
+    std::string m_o_pdb_file_name = "";
+    std::string m_o_bond_lengths_file_name = "";
+    std::string m_o_bond_angles_file_name = "";
+    std::string m_o_dihedral_angles_file_name = "";
+    std::string m_o_force_field_file = "";
+
 
   public:
-      boost::program_options::options_description add_options(void) const override;
+      boost::program_options::options_description add_options(void) override;
 
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
@@ -92,32 +92,28 @@ namespace SBL
 
   };
 
-  std::string Internal_cartesian_file_converter::s_pdb_file_name;
-  std::string Internal_cartesian_file_converter::s_bond_lengths_file_name;
-  std::string Internal_cartesian_file_converter::s_bond_angles_file_name;
-  std::string Internal_cartesian_file_converter::s_dihedral_angles_file_name;
-  std::string Internal_cartesian_file_converter::s_force_field_file;
+
 
   boost::program_options::options_description
   Internal_cartesian_file_converter::
-  add_options(void) const
+  add_options(void)
   {
     boost::program_options::options_description options("Conformations loader");
     options.add_options()
       ("pdb-file",
-       boost::program_options::value<std::string>(&Self::s_pdb_file_name),
+       boost::program_options::value<std::string>(&m_o_pdb_file_name),
        "File listing the covalent graph structure and the position of atoms for the CC to IC conversion.")
       ("bond-lengths-file",
-       boost::program_options::value<std::string>(&Self::s_bond_lengths_file_name)->default_value(""),
+       boost::program_options::value<std::string>(&m_o_bond_lengths_file_name)->default_value(""),
        "File containing space separated atom ids for each Bond and it's value.")
     ("bond-angles-file",
-     boost::program_options::value<std::string>(&Self::s_bond_angles_file_name)->default_value(""),
+     boost::program_options::value<std::string>(&m_o_bond_angles_file_name)->default_value(""),
      "File containing space separated atom ids for each bond angles and it's value.")
     ("dihedral-angles-file",
-     boost::program_options::value<std::string>(&Self::s_dihedral_angles_file_name)->default_value(""),
+     boost::program_options::value<std::string>(&m_o_dihedral_angles_file_name)->default_value(""),
      "File containing space separated atom ids for each dihedral angle and it's value.")
     ("force-field-file",
-    boost::program_options::value<std::string>(&Self::s_force_field_file)->default_value(""),
+    boost::program_options::value<std::string>(&m_o_force_field_file)->default_value(""),
     "xml file containing the equilirium bond length and angles.");
 
     return options;
@@ -131,7 +127,7 @@ namespace SBL
       std::ostringstream oss;
       oss << "Error: ";
 
-      if(this->s_pdb_file_name=="")
+      if(this->m_o_pdb_file_name == "")
         {
           oss << " You have to provide a pdb file using pdb-file";
           message = oss.str();
@@ -148,7 +144,7 @@ namespace SBL
     //Loads the covalent structure and the conformation from a PDB file.
     Protein_representation_loader loader;
     typename Protein_representation_loader::Molecular_system_loader& prl_msl = loader.get_molecular_system_loader();
-    prl_msl.set_loaded_file_paths({s_pdb_file_name});
+    prl_msl.set_loaded_file_paths({m_o_pdb_file_name});
     prl_msl.set_loaded_occupancy_mode(3);
 
     bool b = loader.load(false, out);
@@ -156,9 +152,9 @@ namespace SBL
 
     Protein_representation& prot = *(loader.get_protein_representations()[0]);
 
-    boost::filesystem::path path(s_pdb_file_name);
+    boost::filesystem::path path(m_o_pdb_file_name);
     std::string pdbtag=path.stem().string();
-    if(this->s_dihedral_angles_file_name=="")
+    if(m_o_dihedral_angles_file_name=="")
     {
         //Compute the internal coordinates
        Internal_coordinates ic;
@@ -263,10 +259,10 @@ namespace SBL
         }
         Potential_energy_parameters_loader parameters_loader;
         //load potential energy parameters if used
-        if(this->s_bond_lengths_file_name=="" || this->s_bond_angles_file_name=="")
+        if(this->m_o_bond_lengths_file_name=="" || this->m_o_bond_angles_file_name=="")
             {
             //! [Loading force field parameters]
-            parameters_loader.set_file_name(s_force_field_file);
+            parameters_loader.set_file_name(m_o_force_field_file);
             parameters_loader.set_is_nanometer(true);//Amber metric scale in nanometer
             parameters_loader.set_is_degree(false);//Amber angles in radian
             parameters_loader.set_is_kilojoule(true);//Amber constants are for joule, not calories
@@ -278,7 +274,7 @@ namespace SBL
                 return false;
         }
         // Define bond lengths from equilibrium
-        if(this->s_bond_lengths_file_name=="")
+        if(this->m_o_bond_lengths_file_name == "")
         {
             for(std::map<Covalent_structure::Bond_rep, double>::iterator it=bond_distances.begin();it!=bond_distances.end();it++)
                 bond_distances[it->first]=parameters_loader.get_equilibrium_bond_length(S, it->first).value();
@@ -289,7 +285,7 @@ namespace SBL
 
             Covalent_structure::Bond_rep b;
             double length;
-            std::ifstream bin(s_bond_lengths_file_name);
+            std::ifstream bin(m_o_bond_lengths_file_name);
             std::string line;
             while (std::getline(bin, line))
               {
@@ -313,7 +309,7 @@ namespace SBL
             bin.close();
         }
         // Define bond angles from equilibrium
-        if(this->s_bond_angles_file_name=="")
+        if(this->m_o_bond_angles_file_name == "")
         {
             for(std::map<Covalent_structure::Bond_angle_rep, double>::iterator it=bond_angles.begin();it!=bond_angles.end();it++)
                 bond_angles[it->first]=parameters_loader.get_equilibrium_bond_angle(S, it->first).value();
@@ -323,7 +319,7 @@ namespace SBL
         {
             Covalent_structure::Bond_angle_rep ba;
             double angle;
-            std::ifstream ba_in(s_bond_angles_file_name);
+            std::ifstream ba_in(m_o_bond_angles_file_name);
             std::string line;
             while (std::getline(ba_in, line))
               {
@@ -352,7 +348,7 @@ namespace SBL
         Covalent_structure::Dihedral_angles_iterator it = S.dihedral_angles_begin();
         Covalent_structure::Torsion_angle_rep da=(*it);
         double angle;
-        std::ifstream da_in(s_dihedral_angles_file_name);
+        std::ifstream da_in(m_o_dihedral_angles_file_name);
         std::string line;
         while (std::getline(da_in, line))
           {

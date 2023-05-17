@@ -139,15 +139,14 @@ namespace SBL
       Alignment_engine*    m_engine;
 
       //Parameters
-  
       //! Viewer type (pymol, vmd or none)
-      static std::string          s_molecular_viewer_name;
+      std::string          m_o_molecular_viewer_name = "none";
 
       //! Type of length to consider for percentage computations
-      static Sequence_length_type s_length_type;
+      Sequence_length_type m_o_length_type  = Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
 
       //! Standard substitution matrix
-      static SBL::CSB::Alignment_substitution_matrix_type s_matrix_type;
+      SBL::CSB::Alignment_substitution_matrix_type m_o_matrix_type = SBL::CSB::BLOSUM_62;
   
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -211,13 +210,13 @@ namespace SBL
       inline bool is_runnable(void) const override;
   
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::add_options
       inline boost::program_options::options_description add_options() override;
   
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
   
       //! @}
       //! \name Optional Requirements
@@ -226,27 +225,16 @@ namespace SBL
     public:
   
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
   
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
   
       //! @}
   
     };//end class T_Alignment_sequences_module
 
     //Implementation
-
-    template <class ModuleTraits, class AlignmentEngineSequences>
-    std::string T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::s_molecular_viewer_name = "none";
-
-    template <class ModuleTraits, class AlignmentEngineSequences>
-    typename T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::Sequence_length_type
-    T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::s_length_type = T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::Alignment_engine::ALIGNMENT_SEQUENCE_LENGTH;
-    
-    template <class ModuleTraits, class AlignmentEngineSequences>
-    SBL::CSB::Alignment_substitution_matrix_type
-    T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::s_matrix_type = SBL::CSB::BLOSUM_62;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -338,7 +326,7 @@ namespace SBL
       if(this->m_engine != NULL)
 	delete this->m_engine;
       this->m_engine = new Alignment_engine(*this->m_seq_1, *this->m_seq_2, this->m_algorithm);
-      this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
+      this->m_engine->set_standard_substitution_matrix(m_o_matrix_type);
       this->m_engine->align();
     }
 
@@ -355,7 +343,7 @@ namespace SBL
     T_Alignment_sequences_module<ModuleTraits, AlignmentEngineSequences>::
     statistics(std::ostream& out)
     {
-      this->m_engine->statistics(out, Self::s_length_type);
+      this->m_engine->statistics(out, m_o_length_type);
     }
 
     template <class ModuleTraits, class AlignmentEngineSequences>
@@ -374,13 +362,13 @@ namespace SBL
       boost::program_options::options_description options("Alignment Engine");
       options.add_options()
 	("substitution-matrix", 
-	 boost::program_options::value<SBL::CSB::Alignment_substitution_matrix_type>(&Self::s_matrix_type), 
+	 boost::program_options::value<SBL::CSB::Alignment_substitution_matrix_type>(&m_o_matrix_type),
 	 "One of the standard substitution matrix:\n-- blosum30\n-- blosum45\n-- blosum62 (default)\n-- blosum80\n-- pam40\n-- pam120\n-- pam200\n-- pam250\n-- vtml200")
 	("alignment-viewer", 
-	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name), 
+	 boost::program_options::value<std::string>(&m_o_molecular_viewer_name),
 	 "Which program should be used to show the results (vmd, pymol or none)")
 	("percentage-length-type", 
-	 boost::program_options::value<Sequence_length_type>(&Self::s_length_type), 
+	 boost::program_options::value<Sequence_length_type>(&m_o_length_type),
 	 "Length type used for computing identity and similarity scores : alignment (default), smallest, largest or mean");
 
       return options;
@@ -418,7 +406,7 @@ namespace SBL
       std::ofstream* pymol_out = NULL;
       SBL::IO::PyMOL_viewer* pymol_viewer = NULL;
       
-      if(Self::s_molecular_viewer_name.compare("vmd") == 0)
+      if(m_o_molecular_viewer_name == "vmd")
 	{
     	  vmd_out = new std::ofstream(f_name_vmd_1.c_str());
 	  vmd_viewer = new SBL::IO::VMD_viewer(*vmd_out);
@@ -434,7 +422,7 @@ namespace SBL
 	  delete vmd_viewer;
 	  delete vmd_out;	  
 	}
-      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
+      else if(m_o_molecular_viewer_name == "pymol")
 	{
     	  pymol_out = new std::ofstream(f_name_pymol_1.c_str());
 	  pymol_viewer = new SBL::IO::PyMOL_viewer(*pymol_out);

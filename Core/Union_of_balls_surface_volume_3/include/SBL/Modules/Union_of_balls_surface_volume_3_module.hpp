@@ -325,7 +325,7 @@ namespace SBL
     public:
 
       //! Const reference to the output surface area and volume computation.
-      inline const Union_of_balls_surface_volume_3& get_surface_volume(void)const;
+      inline const Union_of_balls_surface_volume_3& get_surface_volume(void) const;
 
       //! Reference to the output surface area and volume computation.
       inline Union_of_balls_surface_volume_3& get_surface_volume(void);
@@ -337,16 +337,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -364,7 +364,7 @@ namespace SBL
       inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       //! @}
       //! \name Internal Methods
