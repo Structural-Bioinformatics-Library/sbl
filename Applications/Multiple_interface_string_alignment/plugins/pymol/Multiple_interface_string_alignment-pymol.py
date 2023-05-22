@@ -11,6 +11,8 @@ from pymol.plugins import addmenuitemqt
 from pymol import gui
 
 from PyQt5 import QtGui, QtPrintSupport, QtCore
+from PyQt5.QtCore import QThread, QObject, pyqtSignal
+from PyQt5.QtWidgets import QProgressBar
 
 import numpy as np
 import pandas as pd
@@ -28,6 +30,114 @@ from SBL.Multiple_interface_string_alignment import MISA_preprocessor
 from SBL.Multiple_interface_string_alignment import MISA_constructor
 from SBL.Colored_MISA import cMISA_constructor
 from SBL.Colored_MISA import cMISA_recorder
+
+class Worker(QObject):
+    updated = pyqtSignal(int)  # Signal emitted when the task is advancing
+    html_text_updated = pyqtSignal(str) # Signal emitted when the result html text is generated
+    finished = pyqtSignal(int)  # Signal emitted when the task is finished : 0 for sucess, 1 for failure
+
+    plugin = None
+
+    def run(self):
+        self.updated.emit(0)
+
+        if not self.plugin.filename :
+            self.finished.emit(1)
+            return
+
+        with open(self.plugin.filename, "r") as file:
+            for l in file :
+                # don't fetch if already loaded
+                # The following loads all mentionned pdb files (as *.pdb)
+                extension = ".pdb"
+                match = re.search(r'(?<=\b)\w+(?=' + re.escape(extension) + r'\b)', l)
+                if match:
+                    pdb = match.group(0)
+                    objects = pymol.cmd.get_names("objects")
+                    if pdb not in objects:
+                        pymol.cmd.fetch(pdb, type="pdb")
+
+            if not os.path.isdir('./Multiple_interface_string_aligment') :
+                os.mkdir('./Multiple_interface_string_aligment')
+
+            odir = "./Multiple_interface_string_aligment"
+            input_dir = '.'
+
+            raw_dir = os.path.join(odir, 'raw-data/')
+            idir = odir
+            pdir = odir
+            odir = odir
+            rdir = odir
+            vdir = odir
+            adir = odir
+
+            verbose = 0
+
+            for directory in [input_dir, idir, pdir, odir, rdir, vdir, raw_dir, adir]:
+                if not os.path.exists(directory):
+                    os.mkdir(directory)
+
+            preprocessor = MISA_preprocessor(self.plugin.filename, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
+            file_specs, pdb_complexes, pdb_id2path, windows = preprocessor.run()
+
+            self.updated.emit(20)
+
+            pymol_files = glob.glob(os.path.join(odir, "./*__interfaces.py"))
+            for f in pymol_files :
+                fi = re.findall('f_(.*?)__', f)
+                ps = re.findall('P_(.*?)__', f)
+                # Hypothesis : only two partners
+                pref = fi[0] + "_P_" + ps[0] + "__P_" + ps[1] + "__"
+
+                file_handle = open(f, 'r')
+                file_lines = file_handle.readlines()
+                file_handle.close()
+
+                for l_i, line in enumerate(file_lines):
+                    file_lines[l_i] = re.sub('''AB_Interface''', pref + '''AB_Interface''', line)
+                for l_i, line in enumerate(file_lines):
+                    file_lines[l_i] = re.sub('''AB_Partner_A''', pref + '''AB_Partner_A''', line)
+                for l_i, line in enumerate(file_lines):
+                    file_lines[l_i] = re.sub('''AB_Partner_B''', pref + '''AB_Partner_B''', line)
+
+                file_handle = open(f, 'w')
+                file_handle.writelines(file_lines)
+                file_handle.close()
+
+                pymol.cmd.load(f)
+
+                pymol.cmd.refresh()
+
+            self.updated.emit(40)
+
+            constructor  = MISA_constructor(pdir, idir, odir, adir, verbose, 'misa-demo', [], file_specs, pdb_complexes, pdb_id2path, windows)
+            all_MISA     = constructor.run()
+
+            self.updated.emit(70)
+
+            c_constructor = cMISA_constructor(verbose, all_MISA, idir, vdir, odir, pdb_id2path, 2)
+            all_cMISA    = c_constructor.run()
+
+            self.updated.emit(90)
+
+            c_constructor = cMISA_constructor(verbose, all_MISA, idir, vdir, odir, pdb_id2path, 2)
+            c_recorder    = cMISA_recorder(verbose, 'misa-demo', all_cMISA, odir, True)
+            c_recorder.run()
+            file_paths = glob.glob(os.path.join(odir, "./*.html"))
+
+            html_text = ""
+            for fp in file_paths :
+                file = QtCore.QFile(fp);
+                file.open(QtCore.QFile.ReadOnly | QtCore.QFile.Text);
+                ts_file = QtCore.QTextStream(file);
+                html_text += ts_file.readAll()
+            self.html_text_updated.emit(html_text)
+
+        self.updated.emit(100)
+
+        self.finished.emit(0)
+
+        return
 
 class PluginGui():
     def __init__(self):
@@ -47,6 +157,18 @@ class PluginGui():
 
     def exec(self):
         if self.dialog is None :
+            # Thread
+            self.thread = QThread()
+            self.worker = Worker()
+            self.worker.moveToThread(self.thread)
+            self.worker.finished.connect(self.finish)
+            self.worker.finished.connect(self.thread.quit)
+            self.worker.updated.connect(self.update_progress)
+            self.worker.html_text_updated.connect(self.update_html_text)
+            self.thread.started.connect(self.worker.run)
+            #self.worker.finished.connect(self.worker.deleteLater)
+            #self.thread.finished.connect(self.thread.deleteLater)
+
             # Intro
             self.dialog_introduction_layout = QtWidgets.QVBoxLayout()
             label = QtWidgets.QLabel("Alignments of strings coding properties of a.a. found at protein-protein interfaces.")
@@ -64,9 +186,12 @@ class PluginGui():
             self.run_button.setStyleSheet("background-color : green")
             self.run_button.clicked.connect(self._on_run_button_clicked)
 
+            self.progress_bar = QProgressBar()
+
             self.dialog_parameters_layout = QtWidgets.QFormLayout()
             self.dialog_parameters_layout.addRow("MISA input file", self.file_dialog_button)
             self.dialog_parameters_layout.addRow("", self.run_button)
+            self.dialog_parameters_layout.addRow("", self.progress_bar)
 
             self.printer = QtPrintSupport.QPrinter(QtPrintSupport.QPrinter.HighResolution)
             self.printer.setFullPage(True)
@@ -113,91 +238,28 @@ class PluginGui():
 
     def _on_run_button_clicked(self):
         self._reset()
-
         self.run_button.setText("Running...")
         self.run_button.setDisabled(True)
-        self.run_button.setStyleSheet("background-color : red")
+        self.run_button.setStyleSheet("background-color : orange")
 
-        if not self.filename :
-            return
+        self.worker.plugin = self
+        self.thread.start()
 
-        with open(self.filename, "r") as file:
-            for l in file :
-                # don't fetch if already loaded
-                # TODO: use regexp instead
-                pdb = l.split(' ')[0].split('.')[0]
-                objects = pymol.cmd.get_names("objects")
-                if pdb not in objects:
-                    pymol.cmd.fetch(pdb, type="pdb")
+    def finish(self, value):
+        if value == 0:
+            self.run_button.setText("Run")
+            self.run_button.setDisabled(False)
+            self.run_button.setStyleSheet("background-color : green")
+        else :
+            self.plugin.run_button.setText("Failed")
+            self.plugin.run_button.setDisabled(False)
+            self.run_button.setStyleSheet("background-color : red")
 
-            if not os.path.isdir('./Multiple_interface_string_aligment') :
-                os.mkdir('./Multiple_interface_string_aligment')
+    def update_progress(self, value):
+        self.progress_bar.setValue(value)
 
-            odir = "./Multiple_interface_string_aligment"
-            input_dir = '.'
-
-            raw_dir = os.path.join(odir, 'raw-data/')
-            idir = odir
-            pdir = odir
-            odir = odir
-            rdir = odir
-            vdir = odir
-            adir = odir
-
-            verbose = 0
-
-            for directory in [input_dir, idir, pdir, odir, rdir, vdir, raw_dir, adir]:
-                if not os.path.exists(directory):
-                    os.mkdir(directory)
-
-            preprocessor = MISA_preprocessor(self.filename, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
-            file_specs, pdb_complexes, pdb_id2path, windows = preprocessor.run()
-
-            pymol_files = glob.glob(os.path.join(odir, "./*__interfaces.py"))
-            for f in pymol_files :
-                fi = re.findall('f_(.*?)__', f)
-                ps = re.findall('P_(.*?)__', f)
-                # Hypothesis : only two partners
-                pref = fi[0] + "_P_" + ps[0] + "__P_" + ps[1] + "__"
-
-                file_handle = open(f, 'r')
-                file_lines = file_handle.readlines()
-                file_handle.close()
-
-                for l_i, line in enumerate(file_lines):
-                    file_lines[l_i] = re.sub('''AB_Interface''', pref + '''AB_Interface''', line)
-                for l_i, line in enumerate(file_lines):
-                    file_lines[l_i] = re.sub('''AB_Partner_A''', pref + '''AB_Partner_A''', line)
-                for l_i, line in enumerate(file_lines):
-                    file_lines[l_i] = re.sub('''AB_Partner_B''', pref + '''AB_Partner_B''', line)
-
-                file_handle = open(f, 'w')
-                file_handle.writelines(file_lines)
-                file_handle.close()
-
-                pymol.cmd.load(f)
-
-                pymol.cmd.refresh()
-
-            constructor  = MISA_constructor(pdir, idir, odir, adir, verbose, 'misa-demo', [], file_specs, pdb_complexes, pdb_id2path, windows)
-            all_MISA     = constructor.run()
-
-            c_constructor = cMISA_constructor(verbose, all_MISA, idir, vdir, odir, pdb_id2path, 2)
-            all_cMISA    = c_constructor.run()
-
-            c_recorder    = cMISA_recorder(verbose, 'misa-demo', all_cMISA, odir, True)
-            c_recorder.run()
-            file_path = glob.glob(os.path.join(odir, "./*.html"))[0]
-
-            if file_path :
-                file = QtCore.QFile(file_path);
-                file.open(QtCore.QFile.ReadOnly | QtCore.QFile.Text);
-                ts_file = QtCore.QTextStream(file);
-                self.textedit.setHtml(ts_file.readAll())
-
-        self.run_button.setText("Run")
-        self.run_button.setDisabled(False)
-        self.run_button.setStyleSheet("background-color : green")
+    def update_html_text(self, html_text):
+        self.textedit.setHtml(html_text)
 
 plugin_gui = None
 def __init_plugin__(app=None):
