@@ -41,17 +41,34 @@ class ComplexesWidget(QtWidgets.QWidget):
         self.setLayout(self.complexes_layout)
 
         self.plus_button = QtWidgets.QPushButton()
+        self.plus_button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.plus_button.setText("+")
 
         self.complexes_layout.addWidget(self.plus_button)
 
         self.plus_button.clicked.connect(self.on_plus_button_clicked)
 
-        self.widgets = []
+        self.complex_widgets = []
 
     def on_plus_button_clicked(self) :
-        self.complexes_layout.addWidget(ComplexWidget())
+        complex_widget = ComplexWidget()
 
+        self.complex_widgets.append(complex_widget)
+
+        self.complexes_layout.addWidget(complex_widget)
+
+    def get_configuration_as_text(self) :
+        text = "[MISA Configuration]\n"
+        text += "\n"
+        for cw in self.complex_widgets :
+            name = cw.partner_name.text()
+            chains_A = cw.partner_chains_A.selectedItems()
+            chains_B = cw.partner_chains_B.selectedItems()
+            for c_A in chains_A :
+                for c_B in chains_B :
+                    text += name + ".pdb (A, " + c_A.text() + ", DocA, docA) (B, " + c_B.text() + ", DocB, docB)\n"
+        return text
+    
 class ComplexWidget(QtWidgets.QWidget):
     def __init__(self):
 
@@ -73,6 +90,8 @@ class ComplexWidget(QtWidgets.QWidget):
         self.complex_layout.addWidget(self.partner_chains_B)
 
         self.partner_name.returnPressed.connect(self.on_partner_name_returnPressed)
+        self.partner_chains_A.itemSelectionChanged.connect(self.on_partner_chains_A_itemSelectionChanged)
+        self.partner_chains_B.itemSelectionChanged.connect(self.on_partner_chains_B_itemSelectionChanged)
 
         self.previous_pdb_name = None
 
@@ -94,6 +113,34 @@ class ComplexWidget(QtWidgets.QWidget):
             self.partner_chains_B.addItems(pymol.cmd.get_chains(pdb_name))
             self.previous_pdb_name = r
 
+    def update_chain_colors(self) :
+        pdb_name = self.partner_name.text()
+
+        chains = set(pymol.cmd.get_chains(pdb_name))
+        selected_chains_A = set([e.text() for e in self.partner_chains_A.selectedItems()])
+        selected_chains_B = set([e.text() for e in self.partner_chains_B.selectedItems()])
+
+        for c in chains :
+            pymol.cmd.color("grey", pdb_name + " and chain " + c)
+
+        for c_A in selected_chains_A :
+            pymol.cmd.color("blue", pdb_name + " and chain " + c_A)
+
+        for c_B in selected_chains_B :
+            pymol.cmd.color("red", pdb_name + " and chain " + c_B)
+
+        #If there is a double selection ?
+        double_selection = selected_chains_A.intersection(selected_chains_B)
+        for c_D in double_selection :
+            pymol.cmd.color("purple", pdb_name + " and chain " + c_D)
+
+    def on_partner_chains_A_itemSelectionChanged(self) :
+        self.update_chain_colors()
+
+    def on_partner_chains_B_itemSelectionChanged(self) :
+        self.update_chain_colors()
+
+
 class Worker(QObject):
     updated = pyqtSignal(int)  # Signal emitted when the task is advancing
     html_text_updated = pyqtSignal(str) # Signal emitted when the result html text is generated
@@ -104,11 +151,18 @@ class Worker(QObject):
     def run(self):
         self.updated.emit(0)
 
-        if not self.plugin.filename :
-            self.finished.emit(1)
-            return
+        if not os.path.isdir('./Multiple_interface_string_aligment') :
+            os.mkdir('./Multiple_interface_string_aligment')
 
-        with open(self.plugin.filename, "r") as file:
+        odir = "./Multiple_interface_string_aligment"
+        input_dir = '.'
+
+        config_path = os.path.join(odir, "MISA_config.txt")
+        f = open(config_path, "w")
+        f.write(self.plugin.complexes_pane.get_configuration_as_text())
+        f.close()
+
+        with open(config_path, "r") as file:
             for l in file :
                 # don't fetch if already loaded
                 # The following loads all mentionned pdb files (as *.pdb)
@@ -119,12 +173,6 @@ class Worker(QObject):
                     objects = pymol.cmd.get_names("objects")
                     if pdb not in objects:
                         pymol.cmd.fetch(pdb, type="pdb")
-
-            if not os.path.isdir('./Multiple_interface_string_aligment') :
-                os.mkdir('./Multiple_interface_string_aligment')
-
-            odir = "./Multiple_interface_string_aligment"
-            input_dir = '.'
 
             raw_dir = os.path.join(odir, 'raw-data/')
             idir = odir
@@ -140,7 +188,7 @@ class Worker(QObject):
                 if not os.path.exists(directory):
                     os.mkdir(directory)
 
-            preprocessor = MISA_preprocessor(self.plugin.filename, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
+            preprocessor = MISA_preprocessor(config_path, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
             file_specs, pdb_complex, pdb_id2path, windows = preprocessor.run()
 
             self.updated.emit(20)
@@ -173,7 +221,7 @@ class Worker(QObject):
 
             self.updated.emit(40)
 
-            constructor  = MISA_constructor(pdir, idir, odir, adir, verbose, 'misa-demo', [], file_specs, pdb_complexes, pdb_id2path, windows)
+            constructor  = MISA_constructor(pdir, idir, odir, adir, verbose, 'misa-demo', [], file_specs, pdb_complex, pdb_id2path, windows)
             all_MISA     = constructor.run()
 
             self.updated.emit(70)
@@ -239,14 +287,17 @@ class PluginGui():
             self.dialog_introduction_layout.addWidget(label)
 
             #Inputs
-            self.file_dialog = QtWidgets.QFileDialog(self.dialog)
-            self.file_dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFile)
-            self.file_dialog.setNameFilters(["MISA file (*.txt)"]);
-            self.file_dialog_button = QtWidgets.QPushButton('Browse', self.dialog)
-            self.file_dialog_button.clicked.connect(self._on_file_dialog_button_clicked)
+            self.load_file_dialog = QtWidgets.QFileDialog(self.dialog)
+            self.load_file_dialog.setFileMode(QtWidgets.QFileDialog.FileMode.ExistingFile)
+            self.load_file_dialog.setNameFilters(["MISA file (*.txt)"]);
+            self.load_file_dialog_button = QtWidgets.QPushButton('Load MISA configuration file', self.dialog)
+            self.load_file_dialog_button.clicked.connect(self._on_load_file_dialog_button_clicked)
 
             ## Dynamic complex selections
             self.complexes_pane = ComplexesWidget()
+
+            self.save_file_dialog_button = QtWidgets.QPushButton('Save MISA configuration file', self.dialog)
+            self.save_file_dialog_button.clicked.connect(self._on_save_file_dialog_button_clicked)
 
             self.run_button = QtWidgets.QPushButton('Run', self.dialog)
             self.run_button.setStyleSheet("background-color : green")
@@ -254,10 +305,12 @@ class PluginGui():
 
             self.progress_bar = QProgressBar()
 
-            self.dialog_parameters_layout = QtWidgets.QFormLayout()
-            self.dialog_parameters_layout.addRow("MISA input file", self.file_dialog_button)
-            self.dialog_parameters_layout.addRow("", self.run_button)
-            self.dialog_parameters_layout.addRow("", self.progress_bar)
+            self.dialog_parameters_layout = QtWidgets.QVBoxLayout()
+            self.dialog_parameters_layout.addWidget(self.load_file_dialog_button)
+            self.dialog_parameters_layout.addWidget(self.complexes_pane)
+            self.dialog_parameters_layout.addWidget(self.save_file_dialog_button)
+            self.dialog_parameters_layout.addWidget(self.run_button)
+            self.dialog_parameters_layout.addWidget(self.progress_bar)
 
             self.printer = QtPrintSupport.QPrinter(QtPrintSupport.QPrinter.HighResolution)
             self.printer.setFullPage(True)
@@ -278,7 +331,6 @@ class PluginGui():
             self.dialog_results_pane.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
             self.dialog_left_layout = QtWidgets.QVBoxLayout()
-            self.dialog_left_layout.addWidget(self.complexes_pane)
             self.dialog_left_layout.addWidget(self.dialog_introduction_pane)
             self.dialog_left_layout.addWidget(self.dialog_parameters_pane)
             self.dialog_left_pane = QtWidgets.QWidget()
@@ -294,11 +346,18 @@ class PluginGui():
 
         self.dialog.show()
 
-    def _on_file_dialog_button_clicked(self):
-        self.file_dialog.exec()
-        self.filename = self.file_dialog.selectedFiles()[0]
-        self.file_dialog_button.setText(os.path.basename(self.filename))
-        self.file_dialog_button.setToolTip(self.filename)
+    def _on_load_file_dialog_button_clicked(self):
+        self.load_file_dialog.exec()
+        self.filename = self.load_file_dialog.selectedFiles()[0]
+        self.load_file_dialog_button.setText(os.path.basename(self.filename))
+        self.load_file_dialog_button.setToolTip(self.filename)
+
+    def _on_save_file_dialog_button_clicked(self):
+        file_name = QtWidgets.QFileDialog.getSaveFileName(None, "Save MISA configuration", "", "Text file (*.txt)")
+        if file_name[0] != '':
+            f = open(file_name[0], "w")
+            f.write(self.complexes_pane.get_configuration_as_text())
+            f.close()
 
     def _reset(self):
         return
@@ -308,6 +367,8 @@ class PluginGui():
         self.run_button.setText("Running...")
         self.run_button.setDisabled(True)
         self.run_button.setStyleSheet("background-color : orange")
+        self.load_file_dialog_button.setDisabled(True)
+        self.complexes_pane.setDisabled(True)
 
         self.worker.plugin = self
         self.thread.start()
@@ -317,10 +378,18 @@ class PluginGui():
             self.run_button.setText("Run")
             self.run_button.setDisabled(False)
             self.run_button.setStyleSheet("background-color : green")
+
+            self.load_file_dialog_button.setDisabled(False)
+            self.complexes_pane.setDisabled(False)
+            pymol.cmd.reset()
+
         else :
-            self.plugin.run_button.setText("Failed")
-            self.plugin.run_button.setDisabled(False)
+            self.run_button.setText("Failed")
+            self.run_button.setDisabled(False)
             self.run_button.setStyleSheet("background-color : red")
+
+            self.load_file_dialog_button.setDisabled(False)
+            self.complexes_pane.setDisabled(False)
 
     def update_progress(self, value):
         self.progress_bar.setValue(value)
