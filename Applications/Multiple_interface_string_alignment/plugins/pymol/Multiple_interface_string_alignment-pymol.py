@@ -140,7 +140,6 @@ class ComplexWidget(QtWidgets.QWidget):
     def on_partner_chains_B_itemSelectionChanged(self) :
         self.update_chain_colors()
 
-
 class Worker(QObject):
     updated = pyqtSignal(int)  # Signal emitted when the task is advancing
     html_text_updated = pyqtSignal(str) # Signal emitted when the result html text is generated
@@ -151,11 +150,12 @@ class Worker(QObject):
     def run(self):
         self.updated.emit(0)
 
-        if not os.path.isdir('./Multiple_interface_string_aligment') :
-            os.mkdir('./Multiple_interface_string_aligment')
-
         odir = "./Multiple_interface_string_aligment"
         input_dir = '.'
+
+        if os.path.isdir(odir) :
+            shutil.rmtree(odir)
+        os.mkdir(odir)
 
         config_path = os.path.join(odir, "MISA_config.txt")
         f = open(config_path, "w")
@@ -295,6 +295,9 @@ class PluginGui():
 
             ## Dynamic complex selections
             self.complexes_pane = ComplexesWidget()
+            self.complexes_pane_scroller = QtWidgets.QScrollArea()
+            self.complexes_pane_scroller.setWidgetResizable(True)
+            self.complexes_pane_scroller.setWidget(self.complexes_pane)
 
             self.save_file_dialog_button = QtWidgets.QPushButton('Save MISA configuration file', self.dialog)
             self.save_file_dialog_button.clicked.connect(self._on_save_file_dialog_button_clicked)
@@ -307,7 +310,7 @@ class PluginGui():
 
             self.dialog_parameters_layout = QtWidgets.QVBoxLayout()
             self.dialog_parameters_layout.addWidget(self.load_file_dialog_button)
-            self.dialog_parameters_layout.addWidget(self.complexes_pane)
+            self.dialog_parameters_layout.addWidget(self.complexes_pane_scroller)
             self.dialog_parameters_layout.addWidget(self.save_file_dialog_button)
             self.dialog_parameters_layout.addWidget(self.run_button)
             self.dialog_parameters_layout.addWidget(self.progress_bar)
@@ -336,9 +339,13 @@ class PluginGui():
             self.dialog_left_pane = QtWidgets.QWidget()
             self.dialog_left_pane.setLayout(self.dialog_left_layout)
             self.dialog_left_pane.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Expanding)
+
             self.dialog_layout = QtWidgets.QHBoxLayout()
-            self.dialog_layout.addWidget(self.dialog_left_pane)
-            self.dialog_layout.addWidget(self.dialog_results_pane)
+            self.dialog_splitter = QtWidgets.QSplitter()
+            self.dialog_splitter.addWidget(self.dialog_left_pane)
+            self.dialog_splitter.addWidget(self.dialog_results_pane)
+            self.dialog_layout.addWidget(self.dialog_splitter)
+
 
             self.dialog = QtWidgets.QWidget()
             self.dialog.setWindowTitle('Multiple interface string alignment')
