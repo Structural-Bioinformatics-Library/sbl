@@ -31,6 +31,69 @@ from SBL.Multiple_interface_string_alignment import MISA_constructor
 from SBL.Colored_MISA import cMISA_constructor
 from SBL.Colored_MISA import cMISA_recorder
 
+class ComplexesWidget(QtWidgets.QWidget):
+    def __init__(self):
+
+        super().__init__()
+
+        self.complexes_layout = QtWidgets.QHBoxLayout()
+        self.complexes_layout.setDirection(QtWidgets.QBoxLayout.RightToLeft)
+        self.setLayout(self.complexes_layout)
+
+        self.plus_button = QtWidgets.QPushButton()
+        self.plus_button.setText("+")
+
+        self.complexes_layout.addWidget(self.plus_button)
+
+        self.plus_button.clicked.connect(self.on_plus_button_clicked)
+
+        self.widgets = []
+
+    def on_plus_button_clicked(self) :
+        self.complexes_layout.addWidget(ComplexWidget())
+
+class ComplexWidget(QtWidgets.QWidget):
+    def __init__(self):
+
+        super().__init__()
+
+        self.complex_layout = QtWidgets.QVBoxLayout()
+        self.setLayout(self.complex_layout)
+
+        self.partner_name = QtWidgets.QLineEdit(self)
+
+        self.partner_chains_A = QtWidgets.QListWidget(self)
+        self.partner_chains_A.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+
+        self.partner_chains_B = QtWidgets.QListWidget(self)
+        self.partner_chains_B.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+
+        self.complex_layout.addWidget(self.partner_name)
+        self.complex_layout.addWidget(self.partner_chains_A)
+        self.complex_layout.addWidget(self.partner_chains_B)
+
+        self.partner_name.returnPressed.connect(self.on_partner_name_returnPressed)
+
+        self.previous_pdb_name = None
+
+    def on_partner_name_returnPressed(self):
+        pdb_name = self.partner_name.text()
+
+        if self.previous_pdb_name != None :
+            pymol.cmd.delete(self.previous_pdb_name)
+            self.partner_chains_A.clear()
+            self.partner_chains_B.clear()
+
+            self.previous_pdb_name = None
+
+        r = pymol.cmd.fetch(pdb_name, type="pdb", async_=0)
+        if r != -1:
+            pymol.cmd.refresh()
+            objects = pymol.cmd.get_names("objects")
+            self.partner_chains_A.addItems(pymol.cmd.get_chains(pdb_name))
+            self.partner_chains_B.addItems(pymol.cmd.get_chains(pdb_name))
+            self.previous_pdb_name = r
+
 class Worker(QObject):
     updated = pyqtSignal(int)  # Signal emitted when the task is advancing
     html_text_updated = pyqtSignal(str) # Signal emitted when the result html text is generated
@@ -78,7 +141,7 @@ class Worker(QObject):
                     os.mkdir(directory)
 
             preprocessor = MISA_preprocessor(self.plugin.filename, idir, pdir, True, vdir, True, verbose, 4, pymol_export=True)
-            file_specs, pdb_complexes, pdb_id2path, windows = preprocessor.run()
+            file_specs, pdb_complex, pdb_id2path, windows = preprocessor.run()
 
             self.updated.emit(20)
 
@@ -182,6 +245,9 @@ class PluginGui():
             self.file_dialog_button = QtWidgets.QPushButton('Browse', self.dialog)
             self.file_dialog_button.clicked.connect(self._on_file_dialog_button_clicked)
 
+            ## Dynamic complex selections
+            self.complexes_pane = ComplexesWidget()
+
             self.run_button = QtWidgets.QPushButton('Run', self.dialog)
             self.run_button.setStyleSheet("background-color : green")
             self.run_button.clicked.connect(self._on_run_button_clicked)
@@ -212,6 +278,7 @@ class PluginGui():
             self.dialog_results_pane.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
             self.dialog_left_layout = QtWidgets.QVBoxLayout()
+            self.dialog_left_layout.addWidget(self.complexes_pane)
             self.dialog_left_layout.addWidget(self.dialog_introduction_pane)
             self.dialog_left_layout.addWidget(self.dialog_parameters_pane)
             self.dialog_left_pane = QtWidgets.QWidget()
