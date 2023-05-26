@@ -68,6 +68,59 @@ class ComplexesWidget(QtWidgets.QWidget):
                 for c_B in chains_B :
                     text += name + ".pdb (A, " + c_A.text() + ", DocA, docA) (B, " + c_B.text() + ", DocB, docB)\n"
         return text
+
+    def set_configuration_as_text(self, text) :
+        data = dict()
+        i = 0
+        for l in text :
+            if i < 2 :
+                i += 1
+                continue
+
+            extension = ".pdb"
+
+            els = l.split(" ")
+            name = els[0].replace(".pdb", "")
+
+            if name not in data :
+                data[name] = dict()
+                data[name]['A'] = []
+                data[name]['B'] = []
+
+            A = els[2].strip("()").replace(",", "")
+            data[name]['A'].append(A)
+
+            # There may only be one partner (i.e. protein unbound form)
+            if len(els) > 5 :
+                B = els[6].strip("()").replace(",", "")
+                data[name]['B'].append(B)
+
+        for e in data.items() :
+            complex_widget = ComplexWidget()
+
+            self.complex_widgets.append(complex_widget)
+
+            self.complexes_layout.addWidget(complex_widget)
+
+            self.complex_widgets.append(complex_widget)
+
+            complex_widget.partner_name.setText(e[0])
+            r = pymol.cmd.fetch(e[0], type="pdb", async_=0)
+            if r != -1:
+                pymol.cmd.refresh()
+                complex_widget.partner_chains_A.addItems(pymol.cmd.get_chains(e[0]))
+                complex_widget.partner_chains_B.addItems(pymol.cmd.get_chains(e[0]))
+
+            for i in range(complex_widget.partner_chains_A.count()) :
+                item = complex_widget.partner_chains_A.item(i)
+                if item.text() in e[1]['A'] :
+                    item.setSelected(True)
+
+            for i in range(complex_widget.partner_chains_B.count()) :
+                item = complex_widget.partner_chains_B.item(i)
+                if item.text() in e[1]['B'] :
+                    item.setSelected(True)
+
     
 class ComplexWidget(QtWidgets.QWidget):
     def __init__(self):
@@ -108,7 +161,6 @@ class ComplexWidget(QtWidgets.QWidget):
         r = pymol.cmd.fetch(pdb_name, type="pdb", async_=0)
         if r != -1:
             pymol.cmd.refresh()
-            objects = pymol.cmd.get_names("objects")
             self.partner_chains_A.addItems(pymol.cmd.get_chains(pdb_name))
             self.partner_chains_B.addItems(pymol.cmd.get_chains(pdb_name))
             self.previous_pdb_name = r
@@ -298,7 +350,7 @@ class PluginGui():
             self.complexes_pane_scroller = QtWidgets.QScrollArea()
             self.complexes_pane_scroller.setWidgetResizable(True)
             self.complexes_pane_scroller.setWidget(self.complexes_pane)
-
+            
             self.save_file_dialog_button = QtWidgets.QPushButton('Save MISA configuration file', self.dialog)
             self.save_file_dialog_button.clicked.connect(self._on_save_file_dialog_button_clicked)
 
@@ -358,6 +410,10 @@ class PluginGui():
         self.filename = self.load_file_dialog.selectedFiles()[0]
         self.load_file_dialog_button.setText(os.path.basename(self.filename))
         self.load_file_dialog_button.setToolTip(self.filename)
+
+        with open(self.filename, "r") as file:
+            self.complexes_pane.set_configuration_as_text(file.readlines())
+
 
     def _on_save_file_dialog_button_clicked(self):
         file_name = QtWidgets.QFileDialog.getSaveFileName(None, "Save MISA configuration", "", "Text file (*.txt)")
