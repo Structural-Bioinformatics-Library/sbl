@@ -36,10 +36,13 @@ class ComplexesWidget(QtWidgets.QWidget):
 
         super().__init__()
 
-        self.complexes_layout = QtWidgets.QHBoxLayout()
+        self.complexes_layout = QtWidgets.QHBoxLayout(self)
         self.complexes_layout.setDirection(QtWidgets.QBoxLayout.RightToLeft)
         self.setLayout(self.complexes_layout)
 
+        self.init()
+
+    def init(self) :
         self.plus_button = QtWidgets.QPushButton()
         self.plus_button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.plus_button.setText("+")
@@ -49,6 +52,18 @@ class ComplexesWidget(QtWidgets.QWidget):
         self.plus_button.clicked.connect(self.on_plus_button_clicked)
 
         self.complex_widgets = []
+
+    def clear(self):
+        # Removes proteins
+        pymol.cmd.delete('all')
+
+        self.plus_button.deleteLater()
+
+        for cw in self.complex_widgets :
+            cw.deleteLater()
+
+        # Initialize again
+        self.init()
 
     def on_plus_button_clicked(self) :
         complex_widget = ComplexWidget()
@@ -70,6 +85,9 @@ class ComplexesWidget(QtWidgets.QWidget):
         return text
 
     def set_configuration_as_text(self, text) :
+
+        self.clear()
+
         data = dict()
         i = 0
         for l in text :
