@@ -73,7 +73,11 @@ class ComplexesWidget(QtWidgets.QWidget):
         self.complexes_layout.addWidget(complex_widget)
 
     def get_configuration_as_text(self) :
-        text = "[MISA Configuration]\n"
+        text = "[MISA Configuration"
+        for rs in self.residue_selection :
+            text += " (" + str(rs[0]) + ", " + str(rs[1]) + ")"
+        text += "]"
+        text += "\n"
         text += "\n"
         for cw in self.complex_widgets :
             name = cw.partner_name.text()
@@ -89,8 +93,17 @@ class ComplexesWidget(QtWidgets.QWidget):
         self.clear()
 
         data = dict()
+
         i = 0
+
         for l in text :
+            if i == 0 :
+                pattern = r"\((.*?)\)"
+                matches = re.findall(pattern, l)
+                for m in matches :
+                    split = m.split(",")
+                    self.residue_selection.append([int(split[0]), int(split[1])])
+
             if i < 2 :
                 i += 1
                 continue
