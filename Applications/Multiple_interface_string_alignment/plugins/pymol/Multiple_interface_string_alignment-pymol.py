@@ -53,6 +53,8 @@ class ComplexesWidget(QtWidgets.QWidget):
 
         self.complex_widgets = []
 
+        self.residue_selection = []
+
     def clear(self):
         # Removes proteins
         pymol.cmd.delete('all')
@@ -79,22 +81,30 @@ class ComplexesWidget(QtWidgets.QWidget):
         text += "]"
         text += "\n"
         text += "\n"
+
         for cw in self.complex_widgets :
             name = cw.partner_name.text()
-            chains_A = cw.partner_chains_A.selectedItems()
-            chains_B = cw.partner_chains_B.selectedItems()
-            for c_A in chains_A :
-                for c_B in chains_B :
-                    text += name + ".pdb (A, " + c_A.text() + ", DocA, docA) (B, " + c_B.text() + ", DocB, docB)\n"
+            chain_A = cw.partner_chains_A.currentItem()
+            chain_B = cw.partner_chains_B.currentItem()
+
+            if chain_A and chain_B :
+                text += name + ".pdb (A, " + chain_A.text() + ", DocA, docA) (B, " + chain_B.text() + ", DocB, docB)\n"
+            elif chain_A:
+                text += name + ".pdb (A, " + chain_A.text() + ", DocA, docA)\n"
+            else :
+                #We could potentially consider chain_B as chain_A if only chain_B is provided
+                print("Missing chain for parnter A.")
+
         return text
 
     def set_configuration_as_text(self, text) :
 
         self.clear()
 
-        data = dict()
+        data = []
 
         i = 0
+
 
         for l in text :
             if i == 0 :
@@ -113,23 +123,17 @@ class ComplexesWidget(QtWidgets.QWidget):
             els = l.split(" ")
             name = els[0].replace(".pdb", "")
 
-            if name not in data :
-                data[name] = dict()
-                data[name]['A'] = []
-                data[name]['B'] = []
-
-            A = els[2].strip("()").replace(",", "")
-            data[name]['A'].append(A)
+            chain_A = els[2].strip("()").replace(",", "")
 
             # There may only be one partner (i.e. protein unbound form)
+            chain_B = None
             if len(els) > 5 :
-                B = els[6].strip("()").replace(",", "")
-                data[name]['B'].append(B)
+                chain_B = els[6].strip("()").replace(",", "")
 
-        for e in data.items() :
+            data.append([name, chain_A, chain_B])
+
+        for e in data :
             complex_widget = ComplexWidget()
-
-            self.complex_widgets.append(complex_widget)
 
             self.complexes_layout.addWidget(complex_widget)
 
@@ -144,15 +148,17 @@ class ComplexesWidget(QtWidgets.QWidget):
 
             for i in range(complex_widget.partner_chains_A.count()) :
                 item = complex_widget.partner_chains_A.item(i)
-                if item.text() in e[1]['A'] :
-                    item.setSelected(True)
+                if item.text() == e[1] :
+                    complex_widget.partner_chains_A.setCurrentItem(item)
+                    # item.setSelected(True)
 
-            for i in range(complex_widget.partner_chains_B.count()) :
-                item = complex_widget.partner_chains_B.item(i)
-                if item.text() in e[1]['B'] :
-                    item.setSelected(True)
+            if e[2]:
+                for i in range(complex_widget.partner_chains_B.count()) :
+                    item = complex_widget.partner_chains_B.item(i)
+                    if item.text() == e[2] :
+                        complex_widget.partner_chains_B.setCurrentItem(item)
+                        # item.setSelected(True)
 
-    
 class ComplexWidget(QtWidgets.QWidget):
     def __init__(self):
 
@@ -164,10 +170,8 @@ class ComplexWidget(QtWidgets.QWidget):
         self.partner_name = QtWidgets.QLineEdit(self)
 
         self.partner_chains_A = QtWidgets.QListWidget(self)
-        self.partner_chains_A.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
 
         self.partner_chains_B = QtWidgets.QListWidget(self)
-        self.partner_chains_B.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
 
         self.complex_layout.addWidget(self.partner_name)
         self.complex_layout.addWidget(self.partner_chains_A)
@@ -438,13 +442,14 @@ class PluginGui():
 
     def _on_load_file_dialog_button_clicked(self):
         self.load_file_dialog.exec()
-        self.filename = self.load_file_dialog.selectedFiles()[0]
-        self.load_file_dialog_button.setText(os.path.basename(self.filename))
-        self.load_file_dialog_button.setToolTip(self.filename)
+        selected_files = self.load_file_dialog.selectedFiles()
+        if len(self.load_file_dialog.selectedFiles()) > 0 :
+            self.filename = selected_files[0]
+            self.load_file_dialog_button.setText(os.path.basename(self.filename))
+            self.load_file_dialog_button.setToolTip(self.filename)
 
-        with open(self.filename, "r") as file:
-            self.complexes_pane.set_configuration_as_text(file.readlines())
-
+            with open(self.filename, "r") as file:
+                self.complexes_pane.set_configuration_as_text(file.readlines())
 
     def _on_save_file_dialog_button_clicked(self):
         file_name = QtWidgets.QFileDialog.getSaveFileName(None, "Save MISA configuration", "", "Text file (*.txt)")
