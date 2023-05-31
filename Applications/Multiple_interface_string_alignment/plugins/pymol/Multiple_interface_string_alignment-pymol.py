@@ -408,15 +408,18 @@ class PluginGui():
             self.textedit = QtWidgets.QTextEdit()
             self.textedit.setReadOnly(True)
 
+            self.save_result_button = QtWidgets.QPushButton('Save results', self.dialog)
+            self.save_result_button.clicked.connect(self._on_save_result_button_clicked)
+
             self.dialog_results_layout = QtWidgets.QVBoxLayout()
             self.dialog_results_layout.addWidget(self.textedit)
+            self.dialog_results_layout.addWidget(self.save_result_button)
 
             self.dialog_introduction_pane = QtWidgets.QWidget()
             self.dialog_introduction_pane.setLayout(self.dialog_introduction_layout)
             self.dialog_parameters_pane = QtWidgets.QWidget()
             self.dialog_parameters_pane.setLayout(self.dialog_parameters_layout)
             self.dialog_results_pane = QtWidgets.QWidget()
-
             self.dialog_results_pane.setLayout(self.dialog_results_layout)
             self.dialog_results_pane.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
@@ -495,6 +498,14 @@ class PluginGui():
 
     def update_html_text(self, html_text):
         self.textedit.setHtml(html_text)
+
+    def _on_save_result_button_clicked(self):
+        file_name = QtWidgets.QFileDialog.getSaveFileName(None, "Save results", "", "HTML file (*.html)")
+        if file_name[0] != '':
+            f = open(file_name[0], "w")
+            f.write(self.textedit.toHtml())
+            f.close()
+
 
 plugin_gui = None
 def __init_plugin__(app=None):
