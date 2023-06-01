@@ -87,6 +87,7 @@ class ComplexesWidget(QtWidgets.QWidget):
             chain_A = cw.partner_chains_A.currentItem()
             chain_B = cw.partner_chains_B.currentItem()
 
+            # The letter of the complex partner is ignored (meaning C, D = A, B)
             if chain_A and chain_B :
                 text += name + ".pdb (A, " + chain_A.text() + ", DocA, docA) (B, " + chain_B.text() + ", DocB, docB)\n"
             elif chain_A:
@@ -444,15 +445,16 @@ class PluginGui():
         self.dialog.show()
 
     def _on_load_file_dialog_button_clicked(self):
-        self.load_file_dialog.exec()
-        selected_files = self.load_file_dialog.selectedFiles()
-        if len(self.load_file_dialog.selectedFiles()) > 0 :
-            self.filename = selected_files[0]
-            self.load_file_dialog_button.setText(os.path.basename(self.filename))
-            self.load_file_dialog_button.setToolTip(self.filename)
+        if self.load_file_dialog.exec() :
+            selected_files = self.load_file_dialog.selectedFiles()
+            if len(self.load_file_dialog.selectedFiles()) > 0 :
+                self.filename = selected_files[0]
+                self.load_file_dialog_button.setText(os.path.basename(self.filename))
+                self.load_file_dialog_button.setToolTip(self.filename)
 
-            with open(self.filename, "r") as file:
-                self.complexes_pane.set_configuration_as_text(file.readlines())
+                with open(self.filename, "r") as file:
+                    self.complexes_pane.set_configuration_as_text(file.readlines())
+
 
     def _on_save_file_dialog_button_clicked(self):
         file_name = QtWidgets.QFileDialog.getSaveFileName(None, "Save MISA configuration", "", "Text file (*.txt)")
