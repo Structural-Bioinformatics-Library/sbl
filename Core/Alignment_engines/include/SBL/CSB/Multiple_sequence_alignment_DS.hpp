@@ -46,8 +46,11 @@ namespace SBL
       typedef std::vector<UnitRep>  Row_type;
       typedef std::vector<Row_type> MSA_type;
 
-      Sequence_to_index_map m_seq_to_index;// map a sequence name to the index  of its row in the MSA
-      MSA_type m_MSA;                      // 2D array representing the MSA
+      // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
+      Sequence_to_index_map m_seq_to_index;
+
+      // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
+      MSA_type m_MSA;                      
       
     public:
       // Silly constructor to show how to allocate data structures dynamically
