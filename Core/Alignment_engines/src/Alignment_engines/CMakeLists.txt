@@ -8,6 +8,6 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})
 
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-match-PDB-residues-and-atoms)
+    create_sbl_application(sbl-match-PDB-residues-and-atoms sbl-test-msa-ds)
   endif()
 endif()

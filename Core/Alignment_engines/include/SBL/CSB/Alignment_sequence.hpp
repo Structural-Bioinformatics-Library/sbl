@@ -51,10 +51,8 @@
 
 namespace SBL
 {
-
   namespace CSB
   {
-
     //List of classes
     template <class ResidueBase>  class T_Alignment_residue;
     template <class ResidueBase>  class T_Alignment_sequence;
