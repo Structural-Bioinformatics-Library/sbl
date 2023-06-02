@@ -4,7 +4,7 @@
 #include <string>
 #include <boost/program_options.hpp>
 
-#include <SBL/CSB/Multiple_sequence_alignment_ds.hpp>
+#include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 
 
 int main (int argc, char **argv)
