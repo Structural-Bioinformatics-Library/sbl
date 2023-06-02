@@ -9,7 +9,7 @@
 
 int main (int argc, char **argv)
 {
-  typedef T_Multiple_sequence_alignment_DS<std::string, char> MSA_type;
+  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, char, float> MSA_type;
   
   MSA_type msa(5, 50);// 5 sequences of length 50
 

@@ -40,19 +40,19 @@ namespace SBL
 
     template<class SeqRep, class UnitRep, class Score> class T_Multiple_sequence_alignment_DS
     {
-      protected:
+    protected:
       typedef std::vector<UnitRep>  Row_type;
-      typedef std::vector<Row_type> m_MSA;
- 
+      typedef std::vector<Row_type> MSA_type;
 
+      MSA_type m_MSA;
+      
     public:
       // Silly constructor to show how to allocate data structures dynamically
       // https://stackoverflow.com/questions/71817529/how-to-dynamically-allocate-a-2d-stdarray-in-c-or-why-i-should-not-use-it
       T_Multiple_sequence_alignment_DS(unsigned n, unsigned m){
 	m_MSA.resize(n);
-	for (auto& row : m_MSA)  {
-	  row.resize(colCount);
-	}	  
+	for (auto& row : m_MSA) 
+	  row.resize(m);
       }
       
       
