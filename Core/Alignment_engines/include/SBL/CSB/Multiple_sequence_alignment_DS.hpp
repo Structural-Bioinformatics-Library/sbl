@@ -62,7 +62,9 @@ namespace SBL
 	  row.resize(m);
       }
       
-      
+      // Load the MSA from a file
+      void load(std::string fname);
+
     };
  } // end namespace CSB
 } // end namespace SBL
