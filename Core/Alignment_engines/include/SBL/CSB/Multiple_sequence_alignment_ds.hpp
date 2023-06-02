@@ -33,23 +33,27 @@ namespace SBL
 {
   namespace CSB
   {
-    // SeqRep: type used to represent the sequence, typically a string
+    // SeqName: type used to represent the sequence, typically a string
     // Unit: type used to represent the units: string (Arginine), letter (K), etc
     // Score: score per column, typically a float/double
-    template<class SeqRep, class UnitRep, class Score> class T_Multiple_sequence_alignment_DS;
+    template<class SeqName, class UnitRep, class Score> class T_Multiple_sequence_alignment_DS;
 
-    template<class SeqRep, class UnitRep, class Score> class T_Multiple_sequence_alignment_DS
+    template<class SeqName, class UnitRep, class Score> class T_Multiple_sequence_alignment_DS
     {
     protected:
+      typedef std::map<SeqName, unsigned> Sequence_to_index_map;
+      
       typedef std::vector<UnitRep>  Row_type;
       typedef std::vector<Row_type> MSA_type;
 
-      MSA_type m_MSA;
+      Sequence_to_index_map m_seq_to_index;// map a sequence name to the index  of its row in the MSA
+      MSA_type m_MSA;                      // 2D array representing the MSA
       
     public:
       // Silly constructor to show how to allocate data structures dynamically
       // https://stackoverflow.com/questions/71817529/how-to-dynamically-allocate-a-2d-stdarray-in-c-or-why-i-should-not-use-it
       T_Multiple_sequence_alignment_DS(unsigned n, unsigned m){
+	// prepare DS to accommodate
 	m_MSA.resize(n);
 	for (auto& row : m_MSA) 
 	  row.resize(m);
