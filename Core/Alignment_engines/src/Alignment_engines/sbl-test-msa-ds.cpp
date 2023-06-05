@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+#include <boost/algorithm/string.hpp>
 #include <boost/program_options.hpp>
 
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
@@ -53,19 +54,23 @@ class Residue_three_letter_code
 {
   public :
     typedef char Unit;
-    inline static const std::regex m_rgx = std::regex("([\\w\\-]{3})");
+    inline static const std::regex m_rgx = std::regex("([\\w]{3}|\\-)");
     static Unit to_unit(std::string s){
-      return s[0];
+      if (s[0] == '-') return '-';
+      return three_letter_code_to_one_letter_code.at(boost::to_upper_copy<std::string>(s));
     }
+  
+  private :
+    inline static const std::map<std::string, char> three_letter_code_to_one_letter_code {{"CYS",'C'},{"ASP",'D'},{"SER",'S'},{"GLN",'Q'},{"LYS",'K'},{"ILE",'I'},{"PRO",'P'},{"THR",'T'},{"PHE",'F'},{"ASN",'N'},{"GLY",'G'},{"HIS",'H'},{"LEU",'L'},{"ARG",'R'},{"TRP",'W'},{"ALA",'A'},{"VAL",'V'},{"GLU",'E'},{"TYR",'Y'},{"MET",'M'}};
 };
 
 int main (int argc, char **argv)
 {
   typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Nucleotide_code, float> MSA_Nucl;
   typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_one_letter_code, float> MSA_one_letter_code;
-  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, std::string, float> MSA_type_three_letter_code;
+  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_three_letter_code, float> MSA_type_three_letter_code;
   
-  MSA_one_letter_code msa(std::stoi(std::string(argv[2])), std::stoi(std::string(argv[3])));// 5 sequences of length 50
+  MSA_type_three_letter_code msa(std::stoi(std::string(argv[2])), std::stoi(std::string(argv[3])));// 5 sequences of length 50
 
   std::cout << argv[1]<<"\n\n\n";
 
