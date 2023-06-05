@@ -38,9 +38,24 @@ namespace SBL
 {
   namespace CSB
   {
-    // SeqName: type used to represent the sequence, typically a string
-    // UnitRep: type used to represent the units: string (Arginine), letter (K), etc
-    // Score: score per column, typically a float/double
+    /*
+    Code to parse Fasta files containing aligned sequences
+    parser works in two modes :
+    - the number of sequences and their length is known, in which case the parser enforces that the file contains the correct number of sequences of correct size
+    - the number of sequences and their length is unknown in which case the parser enforces that all sequences all have the same size as the first sequence of the file
+
+    The parser is parametrized by 3 classes :
+    SeqName: type used to represent the sequence, typically a string
+    Score: score per column, typically a float/double
+    UnitRep: type used to represent the units: string (Arginine), letter (K), etc
+
+
+    UnitRep must holds :
+    - the type `Unit` used to represent each unit in the vectors
+    - a regex that matches each token that correspond to a Unit
+    - a function `to_unit` that takes a token (a string) and returns a Unit
+
+    */
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS;
 
