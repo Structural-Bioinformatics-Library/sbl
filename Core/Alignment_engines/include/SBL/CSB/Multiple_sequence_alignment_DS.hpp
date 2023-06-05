@@ -66,11 +66,16 @@ namespace SBL
       // Dico of regex to split an input string
       std::regex m_rgx;
 
+      unsigned nb_sequence;
+      unsigned length_sequence;
+
     public:
       // Silly constructor to show how to allocate data structures dynamically
       // https://stackoverflow.com/questions/71817529/how-to-dynamically-allocate-a-2d-stdarray-in-c-or-why-i-should-not-use-it
       T_Multiple_sequence_alignment_DS(unsigned n, unsigned m)
       {
+        nb_sequence = n;
+        length_sequence = m;
         // prepare DS to accommodate
         v_index_to_map.resize(n);
         m_MSA.resize(n);
@@ -78,10 +83,13 @@ namespace SBL
           row.resize(m);
         
         m_rgx = UnitRep::m_rgx;
+      }
 
-        // m_rgx_1 = std::regex("(\\w)");
-        // m_rgx_3 = std::regex("([\\w]{3})");
-        // std::regex rgx("(\\w\\w\\w)");ngcpp
+      T_Multiple_sequence_alignment_DS() {
+        nb_sequence = 0;
+        length_sequence = 0;
+
+        m_rgx = UnitRep::m_rgx;
       }
 
       // Load the MSA from a file
@@ -101,11 +109,42 @@ namespace SBL
       unsigned sequence_index {0};
       unsigned unit_index {0};
 
+      bool sequence_length_known = (length_sequence != 0);
+      bool nb_sequence_known = (nb_sequence != 0);
+
       for (std::string line ; std::getline(ifs,line);){
         if (line[0] == '>'){
           SeqName name = line.substr(1);
+          if (nb_sequence_known){
+            if (sequence_index >= nb_sequence){
+              std::cout << "Too much sequences were found in MSA file\n";
+              exit(0);
+            }
+            v_index_to_map[sequence_index] = name;
+          }
+          else {
+            v_index_to_map.push_back(name);
+            m_MSA.push_back(Row_type());
+            if (sequence_length_known){
+              m_MSA[sequence_index].resize(length_sequence);
+            }
+          }
           m_seq_to_index[name] = sequence_index;
-          v_index_to_map[sequence_index] = name;
+
+          if(!sequence_length_known && (sequence_index == 1)){
+            if (unit_index == 0){
+              std::cout << "First sequence is empty\n";
+              exit(0);
+            }
+            sequence_length_known = true;
+            length_sequence = unit_index;
+            for (auto &row : m_MSA)
+              row.resize(length_sequence);
+          }
+          if (sequence_length_known && sequence_index != 0 && unit_index<length_sequence){
+            std::cout << " sequence of index " << sequence_index-1 << " is too short\n";
+            exit(0);
+          }
           ++sequence_index;
           unit_index = 0;
         }
@@ -114,13 +153,41 @@ namespace SBL
           std::sregex_token_iterator ite;
           for (; itb != ite; ++itb)
           {
-            //std::cout << *itb << '\n';
-            m_MSA[sequence_index-1][unit_index] = UnitRep::to_unit((*itb).str());
+            if (sequence_length_known){
+              if (unit_index >= length_sequence){
+                std::cout << " sequence of index " << sequence_index-1 << " is too long\n";
+                exit(0);
+              }
+              m_MSA[sequence_index-1][unit_index] = UnitRep::to_unit((*itb).str());
+            }
+            else {
+              m_MSA[sequence_index-1].push_back(UnitRep::to_unit((*itb).str()));
+            }
+            
             ++unit_index;
           }
           
         }
 
+      }
+      if (sequence_index == 0){
+        std::cout << "no sequences found\n";
+        exit(0);
+      }
+      if (sequence_index == 1){
+        std::cout << "only one sequence found\n";
+        exit(0);
+      }
+      if (unit_index<length_sequence){
+          std::cout << " sequence of index " << sequence_index-1 << " is too short\n";
+          exit(0);
+        }
+      if (nb_sequence_known && sequence_index!=nb_sequence){
+        std::cout << "not enough sequences\n";
+        exit(0);
+      }
+      if (!nb_sequence_known){
+        nb_sequence = sequence_index;
       }
     }
 

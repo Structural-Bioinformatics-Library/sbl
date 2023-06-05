@@ -70,7 +70,20 @@ int main (int argc, char **argv)
   typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_one_letter_code, float> MSA_one_letter_code;
   typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_three_letter_code, float> MSA_type_three_letter_code;
   
-  MSA_type_three_letter_code msa(std::stoi(std::string(argv[2])), std::stoi(std::string(argv[3])));// 5 sequences of length 50
+  MSA_one_letter_code msa;
+
+  std::cout << argc;
+
+  if (argc == 4){
+    msa = MSA_one_letter_code(std::stoi(std::string(argv[2])), std::stoi(std::string(argv[3])));
+  }
+  else if (argc == 2){
+        msa = MSA_one_letter_code();
+  }
+  else {
+    std::cout << "Incorrect number of argument\n";
+    exit(0);
+  }
 
   std::cout << argv[1]<<"\n\n\n";
 
