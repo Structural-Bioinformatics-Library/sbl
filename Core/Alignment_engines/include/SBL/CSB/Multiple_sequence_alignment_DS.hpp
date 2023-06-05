@@ -113,7 +113,7 @@ namespace SBL
       bool nb_sequence_known = (nb_sequence != 0);
 
       for (std::string line ; std::getline(ifs,line);){
-        if (line[0] == '>'){
+        if (line[0] == '>'){ // name line
           SeqName name = line.substr(1);
           if (nb_sequence_known){
             if (sequence_index >= nb_sequence){
@@ -136,6 +136,9 @@ namespace SBL
               std::cout << "First sequence is empty\n";
               exit(0);
             }
+
+            // after the first line, we know the length of the sequences
+            // we can resize all the vectors accordingly
             sequence_length_known = true;
             length_sequence = unit_index;
             for (auto &row : m_MSA)
@@ -148,7 +151,7 @@ namespace SBL
           ++sequence_index;
           unit_index = 0;
         }
-        else {
+        else { // sequence line
           std::sregex_token_iterator itb(line.begin(), line.end(), m_rgx);
           std::sregex_token_iterator ite;
           for (; itb != ite; ++itb)
