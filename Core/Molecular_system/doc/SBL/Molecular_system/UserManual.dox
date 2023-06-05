@@ -1,12 +1,11 @@
 /**
-\sbl_new_CSB_package{Molecular_sytem, F. Cazals and S. Loriot and C. Le Breton, A package providing classes to store and architecture molecular data in a structured manner.}
+\sbl_new_CSB_package{Molecular_system, F. Cazals and S. Loriot and C. Le Breton, A package providing classes to store and architecture molecular data in a structured manner.}
 */
 
 /**
 \sbl_start_package_user_manual{Molecular_system}
 
 \sbl_add_logo_legend{Molecular_system}
-
 \sbl_add_authors{F. Cazals and S. Loriot and C. Le Breton}
 
 \tableofcontents
@@ -14,11 +13,43 @@
 \section sec-Molecular_system-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> To write down <b> </p>
+<p> This package allows to load and store molecular systems from PDB and mmCIF files. </p>
+
+<p> A Molecular system, in the context of a PDB (Protein Data Bank) or mmCIF (macromolecular Crystallographic Information File) file, refers to a representation of biomolecules such as proteins, nucleic acids, or complexes thereof. It serves as a hierarchical data structure that organizes and stores the information extracted from these files in a standardized format. </p>
+
+<p> A Molecular system represents a filtered version of the biomolecular entity described in the file. It includes a subset of the information extracted and organized from the file. The Molecular system selectively captures and stores relevant data necessary for structural analysis and modeling. It provides a systematic and organized framework to represent and navigate through the various components of the biomolecule. </p>
+
+<p> At the highest level of the hierarchy, the Molecular system acts as a container for one or more Molecular models. A Molecular model represents a particular instantiation of the biomolecule. For techniques like X-ray crystallography or Cryo-Electron Microscopy, typically, a single model is present, while for Nuclear Magnetic Resonance (NMR) studies, multiple models may exist, representing an ensemble of conformations. </p>
+
+<p> Each Molecular model contains one or more Molecular chains. A Molecular chain represents a distinct polypeptide (or nucleotide, while not yet supported) chain within the biomolecule. It serves as a container for Molecular residues. </p>
+
+<p> Molecular residues are units that form the structural components of the biomolecule, such as amino acids in proteins (or nucleotides in nucleic acids, while not yet supported). They are organized within Molecular chains and further contain Molecular atoms. </p>
+
+<p> Molecular atoms represent individual atoms within the biomolecule, such as carbon, nitrogen, oxygen, etc. They possess properties like Cartesian coordinates, which define their positions in three-dimensional space. </p>
+
+<p> By following this hierarchical representation, a Molecular system allows for the structured storage and retrieval of information related to biomolecules described in PDB or mmCIF files. It facilitates efficient navigation, analysis, and manipulation of the biomolecular data, enabling various computational and modeling tasks in the field of structural biology and bioinformatics. </p>
+
 
 \section sec-Molecular_system-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li SBL::IO::T_Molecular_system_loader: the loader, which processes files in pdb and mmcif format.
+\li SBL::IO::T_Molecular_system_loader is the loader for molecular systems, either aquired experimentally or by simulation. It processes files in PDB and mmCIF format. After successful loading, it gives access to a container of SBL::CSB::Molecular_system items.
 
+\li SBL::CSB::Molecular_system is essentially a container for Molecular_model items. It provides nested iterators over the items it contains, up to the Molecular_atom.
+
+\li SBL::CSB::Molecular_model is essentially a container for Molecular_chain items, it provides nested iterators over the items it contains, up to the Molecular_atom item. Usually, there is one model within a Molecular_system for X-ray crystallography, Cryo-Electron Microscopy, and several models for Nuclear Magnetic Resonance.
+
+\li SBL::CSB::Molecular_chain is essentially a container for Molecular_residue items. It provides nested iterators over the items it contains, up to the Molecular_atom.
+
+\li SBL::CSB::Molecular_residue is essentially a container for Molecular_atom items. It provides iterators for the Molecular_atom items it contains.
+
+\li SBL::CSB::Molecular_atom describes the atom properties, particularly its Cartesian coordinates.
+
+Several sets of these molecular items are provided in the SBL:
+\li A default version of the Molecular\_system items is provided as the Default\_system\_items struct.
+\li System_items_with_coarse_grain is a more refined version that redefines Molecular_residue, replacing it with a Coarse_residue which inherits the default Molecular_residue. It allows working with geometrical approximations by providing a coarse-grained definition of molecular models and is used, for instance, in Space_filling_model_coarse_graining.
+
+<p> Since each of the molecular items is templated by the Molecular_system, it is possible to determine the type of each item based on the others. For instance, with a reference to a Molecular_atom, the Molecular_residue, Molecular_chain, Molecular_model, and Molecular_system to which it belongs can be inferred and retrieved. </p>
+
+\sbl_end_package_user_manual{Molecular_system}
 */
