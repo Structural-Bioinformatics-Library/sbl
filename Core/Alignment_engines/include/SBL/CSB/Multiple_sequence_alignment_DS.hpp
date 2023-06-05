@@ -25,38 +25,38 @@
 #ifndef _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_HPP_
 #define _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_HPP_
 
+#include <iostream>
+
 #include <map>
 #include <vector>
 #include <array>
 #include <regex>
+
+#include <fstream>
 
 namespace SBL
 {
   namespace CSB
   {
     // SeqName: type used to represent the sequence, typically a string
-    // Unit: type used to represent the units: string (Arginine), letter (K), etc
+    // UnitRep: type used to represent the units: string (Arginine), letter (K), etc
     // Score: score per column, typically a float/double
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS;
-
-    enum Split_mode
-    {
-      By_letter,
-      By_triple
-    };
 
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS
     {
     protected:
       typedef std::map<SeqName, unsigned> Sequence_to_index_map;
-
-      typedef std::vector<UnitRep> Row_type;
+      typedef std::vector<SeqName> Index_to_sequence_vec;
+      typedef typename UnitRep::Unit Unit_type;
+      typedef std::vector<Unit_type> Row_type;
       typedef std::vector<Row_type> MSA_type;
 
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
+      Index_to_sequence_vec v_index_to_map;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -64,8 +64,7 @@ namespace SBL
       // https://en.cppreference.com/w/cpp/regex/regex_token_iterator
       // https://en.cppreference.com/w/cpp/regex
       // Dico of regex to split an input string
-      std::regex m_rgx_1;
-      std::regex m_rgx_3;
+      std::regex m_rgx;
 
     public:
       // Silly constructor to show how to allocate data structures dynamically
@@ -73,29 +72,72 @@ namespace SBL
       T_Multiple_sequence_alignment_DS(unsigned n, unsigned m)
       {
         // prepare DS to accommodate
+        v_index_to_map.resize(n);
         m_MSA.resize(n);
         for (auto &row : m_MSA)
           row.resize(m);
+        
+        m_rgx = UnitRep::m_rgx;
 
-        m_rgx_1 = std::regex("(\\w)");
-        m_rgx_3 = std::regex("([\\w]{3})");
-        // std::regex rgx("(\\w\\w\\w)");
+        // m_rgx_1 = std::regex("(\\w)");
+        // m_rgx_3 = std::regex("([\\w]{3})");
+        // std::regex rgx("(\\w\\w\\w)");ngcpp
       }
 
       // Load the MSA from a file
-      void load(std::string fname)
-      {
-        std::string test = "ABCDEFGHIJ";
+      void load(std::string fname);
 
-        std::sregex_token_iterator itb(test.begin(), test.end(), m_rgx_3);
-        std::sregex_token_iterator ite;
-        for (; itb != ite; ++itb)
-        {
-          std::cout << *itb << '\n';
-        }
-      }
+      // Print the MSA
+      void print();
+
     };
-  } // end namespace CSB
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    ::load(std::string fname)
+    {
+      std::ifstream ifs(fname);
+
+      unsigned sequence_index {0};
+      unsigned unit_index {0};
+
+      for (std::string line ; std::getline(ifs,line);){
+        if (line[0] == '>'){
+          SeqName name = line.substr(1);
+          m_seq_to_index[name] = sequence_index;
+          v_index_to_map[sequence_index] = name;
+          ++sequence_index;
+          unit_index = 0;
+        }
+        else {
+          std::sregex_token_iterator itb(line.begin(), line.end(), m_rgx);
+          std::sregex_token_iterator ite;
+          for (; itb != ite; ++itb)
+          {
+            //std::cout << *itb << '\n';
+            m_MSA[sequence_index-1][unit_index] = UnitRep::to_unit((*itb).str());
+            ++unit_index;
+          }
+          
+        }
+
+      }
+    }
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    ::print()
+    {
+      for(unsigned i = 0; i< m_MSA.size() ; ++i){
+        std::cout << v_index_to_map[i] << "\n";
+        for (Unit_type unit : m_MSA[i]){
+          std::cout << unit;
+        }
+        std::cout << "\n";
+      }
+    }
+
+ } // end namespace CSB
 } // end namespace SBL
 
 #endif
