@@ -1,0 +1,24 @@
+/**
+\sbl_new_CSB_package{Molecular_sytem, F. Cazals and S. Loriot and C. Le Breton, A package providing classes to store and architecture molecular data in a structured manner.}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_system}
+
+\sbl_add_logo_legend{Molecular_system}
+
+\sbl_add_authors{F. Cazals and S. Loriot and C. Le Breton}
+
+\tableofcontents
+
+\section sec-Molecular_system-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b> To write down <b> </p>
+
+\section sec-Molecular_system-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li SBL::IO::T_Molecular_system_loader: the loader, which processes files in pdb and mmcif format.
+
+*/
