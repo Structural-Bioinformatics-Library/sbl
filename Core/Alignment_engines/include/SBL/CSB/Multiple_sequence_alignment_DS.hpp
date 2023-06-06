@@ -71,7 +71,7 @@ namespace SBL
 
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
-      Index_to_sequence_vec v_index_to_map;
+      Index_to_sequence_vec m_index_to_map;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -81,34 +81,34 @@ namespace SBL
       // Dico of regex to split an input string
       std::regex m_rgx;
 
-      unsigned nb_sequence;
-      unsigned length_sequence;
+      unsigned m_nb_sequence = 0;
+      unsigned m_length_sequence = 0;
 
     public:
       // Silly constructor to show how to allocate data structures dynamically
       // https://stackoverflow.com/questions/71817529/how-to-dynamically-allocate-a-2d-stdarray-in-c-or-why-i-should-not-use-it
       T_Multiple_sequence_alignment_DS(unsigned n, unsigned m)
       {
-        nb_sequence = n;
-        length_sequence = m;
+        m_nb_sequence = n;
+        m_length_sequence = m;
         // prepare DS to accommodate
-        v_index_to_map.resize(n);
+        m_index_to_map.resize(n);
         m_MSA.resize(n);
-        for (auto &row : m_MSA)
+        for (auto &row : m_MSA){
           row.resize(m);
-        
+        }
         m_rgx = UnitRep::m_rgx;
       }
 
       T_Multiple_sequence_alignment_DS() {
-        nb_sequence = 0;
-        length_sequence = 0;
+        m_nb_sequence = 0;
+        m_length_sequence = 0;
 
         m_rgx = UnitRep::m_rgx;
       }
 
       // Load the MSA from a file
-      void load(std::string fname);
+      bool load(std::string fname);
 
       // Print the MSA
       void print();
@@ -116,52 +116,54 @@ namespace SBL
     };
 
     template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
     ::load(std::string fname)
     {
       std::ifstream ifs(fname);
 
-      unsigned sequence_index {0};
-      unsigned unit_index {0};
+      unsigned sequence_index = 0;
+      unsigned unit_index =0;
 
-      bool sequence_length_known = (length_sequence != 0);
-      bool nb_sequence_known = (nb_sequence != 0);
+      bool sequence_length_known = (m_length_sequence != 0);
+      bool m_nb_sequence_known = (m_nb_sequence != 0);
 
       for (std::string line ; std::getline(ifs,line);){
         if (line[0] == '>'){ // name line
           SeqName name = line.substr(1);
-          if (nb_sequence_known){
-            if (sequence_index >= nb_sequence){
-              std::cout << "Too much sequences were found in MSA file\n";
-              exit(0);
+          if (m_nb_sequence_known){
+            if (sequence_index >= m_nb_sequence){
+              std::cerr << "Too many sequences were found in MSA file\n" << std::endl;
+              return false;
             }
-            v_index_to_map[sequence_index] = name;
+            m_index_to_map[sequence_index] = name;
           }
           else {
-            v_index_to_map.push_back(name);
+            m_index_to_map.push_back(name);
             m_MSA.push_back(Row_type());
             if (sequence_length_known){
-              m_MSA[sequence_index].resize(length_sequence);
+              m_MSA[sequence_index].resize(m_length_sequence);
             }
           }
           m_seq_to_index[name] = sequence_index;
 
           if(!sequence_length_known && (sequence_index == 1)){
             if (unit_index == 0){
-              std::cout << "First sequence is empty\n";
-              exit(0);
+              std::cerr << "First sequence is empty\n" << std::endl;
+              return false;
             }
 
-            // after the first line, we know the length of the sequences
+            // when reading the second line starting with a '>',
+            // we just finished reading the first sequence,
+            // thus, we know the length of the sequences
             // we can resize all the vectors accordingly
             sequence_length_known = true;
-            length_sequence = unit_index;
+            m_length_sequence = unit_index;
             for (auto &row : m_MSA)
-              row.resize(length_sequence);
+              row.resize(m_length_sequence);
           }
-          if (sequence_length_known && sequence_index != 0 && unit_index<length_sequence){
-            std::cout << " sequence of index " << sequence_index-1 << " is too short\n";
-            exit(0);
+          if (sequence_length_known && sequence_index != 0 && unit_index<m_length_sequence){
+            std::cerr << " sequence of index " << sequence_index-1 << " is too short\n" << std::endl;
+            return false;
           }
           ++sequence_index;
           unit_index = 0;
@@ -172,9 +174,9 @@ namespace SBL
           for (; itb != ite; ++itb)
           {
             if (sequence_length_known){
-              if (unit_index >= length_sequence){
-                std::cout << " sequence of index " << sequence_index-1 << " is too long\n";
-                exit(0);
+              if (unit_index >= m_length_sequence){
+                std::cerr << " sequence of index " << sequence_index-1 << " is too long\n" << std::endl;
+                return false;
               }
               m_MSA[sequence_index-1][unit_index] = UnitRep::to_unit((*itb).str());
             }
@@ -189,24 +191,26 @@ namespace SBL
 
       }
       if (sequence_index == 0){
-        std::cout << "no sequences found\n";
-        exit(0);
+        std::cerr << "no sequences found\n" << std::endl;
+        return false;
       }
       if (sequence_index == 1){
-        std::cout << "only one sequence found\n";
-        exit(0);
+        std::cerr << "only one sequence found\n" << std::endl;
+        return false;
       }
-      if (unit_index<length_sequence){
-          std::cout << " sequence of index " << sequence_index-1 << " is too short\n";
-          exit(0);
+      if (unit_index<m_length_sequence){
+          std::cerr << " sequence of index " << sequence_index-1 << " is too short\n" << std::endl;
+          return false;
         }
-      if (nb_sequence_known && sequence_index!=nb_sequence){
-        std::cout << "not enough sequences\n";
-        exit(0);
+      if (m_nb_sequence_known && sequence_index!=m_nb_sequence){
+        std::cerr << "not enough sequences\n" << std::endl;
+        return false;
       }
-      if (!nb_sequence_known){
-        nb_sequence = sequence_index;
+      if (!m_nb_sequence_known){
+        m_nb_sequence = sequence_index;
       }
+
+      return true;
     }
 
     template<class SeqName, class UnitRep, class Score> 
@@ -214,7 +218,7 @@ namespace SBL
     ::print()
     {
       for(unsigned i = 0; i< m_MSA.size() ; ++i){
-        std::cout << v_index_to_map[i] << "\n";
+        std::cout << m_index_to_map[i] << "\n";
         for (Unit_type unit : m_MSA[i]){
           std::cout << unit;
         }

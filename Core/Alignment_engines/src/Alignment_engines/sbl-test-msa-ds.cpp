@@ -64,11 +64,12 @@ class Residue_three_letter_code
     inline static const std::map<std::string, char> three_letter_code_to_one_letter_code {{"CYS",'C'},{"ASP",'D'},{"SER",'S'},{"GLN",'Q'},{"LYS",'K'},{"ILE",'I'},{"PRO",'P'},{"THR",'T'},{"PHE",'F'},{"ASN",'N'},{"GLY",'G'},{"HIS",'H'},{"LEU",'L'},{"ARG",'R'},{"TRP",'W'},{"ALA",'A'},{"VAL",'V'},{"GLU",'E'},{"TYR",'Y'},{"MET",'M'}};
 };
 
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Nucleotide_code, float> MSA_Nucl;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_one_letter_code, float> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_three_letter_code, float> MSA_type_three_letter_code;
+
 int main (int argc, char **argv)
 {
-  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Nucleotide_code, float> MSA_Nucl;
-  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_one_letter_code, float> MSA_one_letter_code;
-  typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, Residue_three_letter_code, float> MSA_type_three_letter_code;
   
   MSA_one_letter_code msa;
 
