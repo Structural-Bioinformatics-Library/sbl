@@ -96,7 +96,6 @@ namespace SBL{
 
 
 /**
-  * \defgroup coarse_creator Coarse grain creator
   * This module gathers all objects provided to create coarse grain atoms from a residue.
   * Such an object must be a class of the following type:
   * \code
