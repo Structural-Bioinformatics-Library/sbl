@@ -222,7 +222,7 @@ namespace SBL
         for (Unit_type unit : m_MSA[i]){
           std::cout << unit;
         }
-        std::cout << "\n";
+        std::cout << std::endl;
       }
     }
 

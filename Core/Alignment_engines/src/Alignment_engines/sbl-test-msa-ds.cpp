@@ -88,9 +88,9 @@ int main (int argc, char **argv)
 
   std::cout << argv[1]<<"\n\n\n";
 
-  msa.load(std::string(argv[1]));
-
-  msa.print();
+  if (msa.load(std::string(argv[1]))) {
+    msa.print();
+  }
 
 /*
   PDB_residues_and_atoms_matching matcher;
