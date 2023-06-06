@@ -27,3 +27,4 @@ dependencies:
     - r
     - jupyter
     - gnuplot
+    - libcifpp
