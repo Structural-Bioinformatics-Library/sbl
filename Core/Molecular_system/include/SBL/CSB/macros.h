@@ -4,16 +4,16 @@
   private:                            \
   TYPE NAME##_;                       \
 public:                               \
-/*!
- * \brief Get the value of NAME.
- * \return The value of NAME.
+/*!                                   \
+ * \brief Get the value of NAME.      \
+ * \return The value of NAME.         \
  */                                   \
 const TYPE& NAME() const{             \
   return NAME##_;                     \
 }                                     \
-/*!
- * \brief Set the value of NAME.
- * \param value The new value of NAME.
+/*!                                   \
+ * \brief Set the value of NAME.      \
+ * \param value The new value of NAME.\
  */                                   \
 TYPE& NAME(){                         \
   return NAME##_;                     \
