@@ -25,7 +25,7 @@
 
 <p> Molecular residues are units that form the structural components of the biomolecule, such as amino acids in proteins (or nucleotides in nucleic acids, while not yet supported). They are organized within Molecular chains and further contain Molecular atoms. </p>
 
-<p> Molecular atoms represent individual atoms within the biomolecule, such as carbon, nitrogen, oxygen, etc. They possess properties like Cartesian coordinates, which define their positions in three-dimensional space. </p>
+<p> Molecular atoms represent individual atoms within the biomolecule, such as carbon, nitrogen, oxygen, etc in the most classical sense. Nonetheless, they can represent larger components (assembly of atoms, or particles in alternative computational models). They possess properties like Cartesian coordinates, which define their positions in three-dimensional space. </p>
 
 <p> By following this hierarchical representation, a Molecular system allows for the structured storage and retrieval of information related to biomolecules described in PDB or mmCIF files. It facilitates efficient navigation, analysis, and manipulation of the biomolecular data, enabling various computational and modeling tasks in the field of structural biology and bioinformatics. </p>
 
