@@ -3,6 +3,7 @@ channels:
   - sbl
   - conda-forge
   - biobuilds
+  - bioconda
 
 dependencies:
     - cmake >=3.16.0
