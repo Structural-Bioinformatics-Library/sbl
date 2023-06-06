@@ -30,10 +30,7 @@
 //
 // Author(s)     :  Sébastien Loriot
 
-
-
-#ifndef SBL_COARSE_CREATORS_H
-#define SBL_COARSE_CREATORS_H
+#pragma once
 
 #include <limits>
 
@@ -42,7 +39,7 @@ namespace SBL{
  * Check if an atom belong to the backbone of a protein. The check is done
  * on the atom name. An atom is considered to belong to the backbone if its atom name
  * is either \c N, \c C, \c CA, \c OXT or \c O.
- * @tparam Atom must represent an atom, global function ESBTL::get_atom_name and ESBTL::get_is_hetatm,
+ * @tparam Atom must represent an atom, global function SBL::get_atom_name and SBL::get_is_hetatm,
  * both taking an object of this type must exits.
  * @param atom represents an atom.
  */
@@ -264,13 +261,6 @@ public:
 
 template<class Residue,class FT_>
 const std::string
-Coarse_creator_closest_to_barycenter<Residue,FT_>::info_=
-"Coarse model using one pseudo-atom centered at the atom closest to the barycenter of the side-chain and the C-alpha of each residue";
-
-
-
-
+Coarse_creator_closest_to_barycenter<Residue,FT_>::info_ = "Coarse model using one pseudo-atom centered at the atom closest to the barycenter of the side-chain and the C-alpha of each residue";
 
 } //namespace SBL
-
-#endif //SBL_COARSE_CREATORS_H
