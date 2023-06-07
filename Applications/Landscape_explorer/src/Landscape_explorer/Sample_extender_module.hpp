@@ -253,13 +253,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose = 0, std::ostream& out = std::cout);
+      inline void run(unsigned verbose = 0, std::ostream& out = std::cout) override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
     //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -268,19 +268,19 @@ namespace SBL
     public:
 
       ///! \copydoc SBL::Modules::Module_base::add_options                                                                                              
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options                                                                                    
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix                                                                                
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
       
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
       
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
     private:
 
@@ -405,7 +405,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description
     T_Sample_extender_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Sample Extender");
 

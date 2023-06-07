@@ -190,14 +190,14 @@ namespace SBL
 	return true;
       }
 
-      inline boost::program_options::options_description add_options(void)const
+      inline boost::program_options::options_description add_options(void) override
       {
 	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
 
-      inline bool check_options(std::string& message)const
+      inline bool check_options(std::string& message) const override
       {
 	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  return true;
@@ -212,7 +212,7 @@ namespace SBL
 	return true;
       }
 
-      inline std::string get_output_prefix(void)const
+      inline std::string get_output_prefix(void) const override
       {
 	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  return "";
@@ -222,7 +222,7 @@ namespace SBL
 	return prefix_oss.str();
       }
 
-      inline bool load(unsigned verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out) override
       {
 	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  {
@@ -255,7 +255,7 @@ namespace SBL
 	  return NULL;
       }
 
-      inline std::string get_name(void)const
+      inline std::string get_name(void) const override
       { 
 	return "SBL::Models::T_Name_annotator_for_atoms";
       }

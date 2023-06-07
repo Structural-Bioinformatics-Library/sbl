@@ -176,19 +176,19 @@ namespace SBL
     public:
 
       //! \copydoc SBL::IO::Loader_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(unsigned verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::IO::Loader_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Internal Methods
@@ -197,7 +197,7 @@ namespace SBL
     private:
 
       //! Print high level statistics on all the loaded 3D spheres.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out) const;
 
       //! @}
 
@@ -274,7 +274,7 @@ namespace SBL
     template <class Sphere3, class Point3>
     boost::program_options::options_description
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("3D spheres loader");
       options.add_options()

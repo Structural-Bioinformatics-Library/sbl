@@ -417,7 +417,7 @@ private:
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
   {
     std::ifstream in(Self::s_init_filename.c_str());
-    bool is_corrupted = false;
+    // bool is_corrupted = false;
     std::size_t dim = 0;
     // while(!in.eof() && !is_corrupted)
     //   {
@@ -429,7 +429,7 @@ private:
 	  }
 	if(dim == 0)
 	  {
-	    is_corrupted = true;
+	    // is_corrupted = true;
 	    delete s;
 	  }
 	else

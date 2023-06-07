@@ -350,14 +350,16 @@ namespace SBL
       for(typename Transition_graph_traits::Transition_states_iterator it = Transition_graph_traits::transition_states(*this->m_G).first;
 	  it != Transition_graph_traits::transition_states(*this->m_G).second; it++){
 	// cycle detected if the two minima attached to this saddle are identical -- same index
-	if(Transition_graph_traits::minima(*it, *this->m_G).first == Transition_graph_traits::minima(*it, *this->m_G).second)
+        if(Transition_graph_traits::minima(*it, *this->m_G).first == Transition_graph_traits::minima(*it, *this->m_G).second) {
 	  // insert min into map, with value 1
-	  if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, *this->m_G).first) == this->m_nb_bananas_per_minimum.end())
-	    this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, *this->m_G).first, 1));
+	  if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, *this->m_G).first) == this->m_nb_bananas_per_minimum.end()) {
+	   this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, *this->m_G).first, 1));
+    }
 	  // increment num of loops for this min
-	  else
+	  else {
 	    this->m_nb_bananas_per_minimum[Transition_graph_traits::minima(*it, *this->m_G).first]++;
-
+    }
+    }
 	if(components[Transition_graph_traits::minima(*it, *this->m_G).first] == largest_cc)
 	  this->m_nb_bananas_in_largest_cc++;
       }
