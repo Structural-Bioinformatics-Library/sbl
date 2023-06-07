@@ -138,7 +138,7 @@ namespace SBL
     public:
 
       //! Just to add options on the command line
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void);
       
       //! @}
       //! \name Internal functions
@@ -232,7 +232,7 @@ namespace SBL
     template <class Graph>
     boost::program_options::options_description
     T_Tree_solver<Graph>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options;
       return options;

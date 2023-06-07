@@ -199,7 +199,7 @@ namespace SBL
     public:
 
       // //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      // inline std::string get_output_prefix(void)const;
+      // inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix) override;

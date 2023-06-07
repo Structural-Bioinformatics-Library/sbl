@@ -419,13 +419,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -434,9 +434,9 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
-      inline boost::program_options::options_description add_options();
+      inline boost::program_options::options_description add_options() override;
 
       //! @}
 
@@ -533,13 +533,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -548,7 +548,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
     };//end class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
 
@@ -643,13 +643,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -658,7 +658,7 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
     };//end class T_Morse_theory_based_analyzer_for_weighted_graph_module
 

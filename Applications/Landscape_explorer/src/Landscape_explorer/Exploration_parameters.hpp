@@ -402,7 +402,7 @@ private:
 
 public:
 
-  inline boost::program_options::options_description add_options(void)const
+  inline boost::program_options::options_description add_options(void)
   {
     boost::program_options::options_description options("Landscape Explorer Parameters");
 

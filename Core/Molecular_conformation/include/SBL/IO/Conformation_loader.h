@@ -80,13 +80,12 @@ namespace SBL {
             inline bool load(unsigned verbose, std::ostream& out) override;
             std::string get_output_prefix(void) const override;
             std::string get_name(void) const override;
+            void statistics(std::ostream& out);
 
             const std::vector<std::vector<Conformation>>& get_conformations(void) const;
             std::vector<std::vector<Conformation>>& get_conformations(void);
 
             Molecular_system_loader& get_molecular_system_loader(void);
-
-            inline void statistics(std::ostream& out);
 
             //TODO: why here ? Should be externalized
             inline void save_conformations(void);

@@ -378,7 +378,7 @@ private:
 
 public:
 
-  //! \copydoc SBL::Modules::Module_base::add_options(void)const
+  //! \copydoc SBL::Modules::Module_base::add_options(void)
   inline boost::program_options::options_description add_options(void) override;
 
   //! \copydoc SBL::Modules::Module_base::check_options

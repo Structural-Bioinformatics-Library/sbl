@@ -431,7 +431,6 @@ void Data_gen::run()
   
   //dump_samples_into_text_file(all_samples, ofname_txt);// text file
 
-#pragma message("Dump of xml file for ipe is commented. Uncomment it if needed and be sure that the file ipe-template.xml is in the same directory than the program")
   // dump_xml_file_for_ipe(ofname_ipe);     // ipe file
 
   // dump the xml graph to be loaded by greedy.exe

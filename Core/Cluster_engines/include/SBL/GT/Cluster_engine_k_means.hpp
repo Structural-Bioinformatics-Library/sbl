@@ -639,18 +639,18 @@ namespace SBL
     template <class PointType, class VectorType, class Distance>
     T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_plus_plus(void)
-      : m_rd(),
-	m_rng(this->m_rd()),
-	m_ref()
+      : m_ref(),
+        m_rd(),
+        m_rng(this->m_rd())
     {
     }
 
     template <class PointType, class VectorType, class Distance>
     T_Cluster_engine_k_means_point_selector_plus_plus<PointType, VectorType, Distance>::
     T_Cluster_engine_k_means_point_selector_plus_plus(int generator)
-    : m_rd(),
-      m_rng(generator),
-      m_ref(generator)
+    :m_ref(generator),
+      m_rd(),
+      m_rng(generator)
     {
     }
 

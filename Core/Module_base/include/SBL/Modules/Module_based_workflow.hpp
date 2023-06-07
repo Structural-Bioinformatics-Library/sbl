@@ -335,7 +335,7 @@ namespace SBL {
 
     public:
 
-      // inline bool check_options(std::string& message)const;
+      // inline bool check_options(std::string& message) const override;
 
       //XRT: ADDED FUNCTION
       void add_options_xrt(boost::program_options::options_description* options, bool pre_module);

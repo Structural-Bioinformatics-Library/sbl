@@ -117,7 +117,7 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! Return the name of the input file when only one is given.
       inline const std::string& get_input_file_name(void)const;
@@ -149,13 +149,13 @@ namespace SBL
     
     public:
 
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Internal
@@ -165,7 +165,7 @@ namespace SBL
       
       inline std::string get_output_prefix_from_mol(const std::string& file_name)const;
 
-      inline bool check_options(const std::string& file_name, std::string& message)const;
+      inline bool check_options(const std::string& file_name, std::string& message) const;
 
       inline bool load_covalent_structure_from_mol(const std::string& mol_file_name);
       
@@ -183,7 +183,7 @@ namespace SBL
     template <class MolecularCovalentStructure>
     boost::program_options::options_description
     T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Covalent structures loader");
       options.add_options()

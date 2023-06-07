@@ -157,16 +157,16 @@ namespace SBL
       inline Self* clone(void)const;
   
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable() const;
 
       //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out){std::cout << "Statistics: to be implemented" << std::endl; };
@@ -293,7 +293,7 @@ namespace SBL
     template <class ModuleTraits, template<class G = typename ModuleTraits::Graph> class TSolutionComputer>
     boost::program_options::options_description 
     T_D_Family_matching_module<ModuleTraits, TSolutionComputer>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("K-Family matching module");
       options.add(this->m_computer->add_options());

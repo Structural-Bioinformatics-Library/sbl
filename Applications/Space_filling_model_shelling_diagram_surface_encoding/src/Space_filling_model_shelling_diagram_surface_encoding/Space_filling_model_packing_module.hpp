@@ -113,14 +113,14 @@ namespace SBL
     
     public:
 
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! Report the alpha-complex in an output file.
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
     
