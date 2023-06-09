@@ -31,6 +31,7 @@
 #include <vector>
 #include <array>
 #include <regex>
+#include <boost/algorithm/string.hpp>
 
 #include <fstream>
 
@@ -69,9 +70,20 @@ namespace SBL
       typedef std::vector<Unit_type> Row_type;
       typedef std::vector<Row_type> MSA_type;
 
+      // types for the the alignment index to chain index table
+      typedef std::vector<unsigned> Alignment_index_to_chain_index;
+      typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_index_table;
+
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
       Index_to_sequence_vec m_index_to_map;
+
+      // The Unit that code for a missing unit in the alignment, typically a "-"
+      Unit_type m_alignment_unit;
+
+      // Table to look up the index of a Unit within a sequence
+      // from the index of this Unit within the alignment
+      Alignment_index_to_chain_index_table m_alignment_i_to_chain_i;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -98,6 +110,7 @@ namespace SBL
           row.resize(m);
         }
         m_rgx = UnitRep::m_rgx;
+        m_alignment_unit = UnitRep::m_alignment_unit;
       }
 
       T_Multiple_sequence_alignment_DS() {
@@ -105,6 +118,7 @@ namespace SBL
         m_length_sequence = 0;
 
         m_rgx = UnitRep::m_rgx;
+        m_alignment_unit = UnitRep::m_alignment_unit;
       }
 
       // Load the MSA from a file
@@ -112,6 +126,16 @@ namespace SBL
 
       // Print the MSA
       void print();
+
+      void print_alignment_index_to_chain_index();
+
+      unsigned get_nb_sequences(){ return m_nb_sequence;}
+      unsigned get_length_sequences(){ return m_length_sequence;}
+
+    private:
+      // Compute the table to look up the index of a Unit within a sequence
+      // from the index of this Unit within the alignment
+      void compute_alignment_index_to_chain_index();
 
     };
 
@@ -210,6 +234,8 @@ namespace SBL
         m_nb_sequence = sequence_index;
       }
 
+      compute_alignment_index_to_chain_index();
+
       return true;
     }
 
@@ -225,6 +251,99 @@ namespace SBL
         std::cout << std::endl;
       }
     }
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    ::print_alignment_index_to_chain_index()
+    {
+      for(unsigned i = 0; i< m_nb_sequence ; ++i){
+        std::cout << m_index_to_map[i] << "\n";
+        for (unsigned chain_i : m_alignment_i_to_chain_i[i]){
+          std::cout << chain_i<<" ";
+        }
+        std::cout << std::endl;
+      }
+    }
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    ::compute_alignment_index_to_chain_index()
+    {
+      m_alignment_i_to_chain_i.resize(m_nb_sequence);
+      for (unsigned j = 0;j<m_nb_sequence;++j){
+        m_alignment_i_to_chain_i[j].resize(m_length_sequence);
+        unsigned chain_i = 0;
+        for (unsigned alignment_i = 0;alignment_i<m_length_sequence;++alignment_i){
+
+          if(m_MSA[j][alignment_i] != m_alignment_unit){
+            ++chain_i;
+          }
+
+          m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+        }
+      }
+    }
+
+
+
+    class Nucleotide_code
+    {
+      public :
+        typedef char Unit;
+        inline static const std::regex m_rgx = std::regex("([\\w\\-])");
+        inline static const Unit m_alignment_unit = '-';
+        static Unit to_unit(std::string s){
+          char c = s[0];
+          switch (c){
+                case 'A':
+                case 'a':
+                    return 'A';
+                    break;
+                case 'C':
+                case 'c':
+                    return 'C';
+                    break;
+                case 'T':
+                case 't':
+                    return 'T';
+                    break;
+                case 'G':
+                case 'g':
+                    return 'G';
+                case '-':
+                  return '-';
+                default :
+                  std::cout << "Unrecognized character while parsing";
+                  return '?';
+            }
+        }
+    };
+
+    class Residue_one_letter_code
+    {
+      public :
+        typedef char Unit;
+        inline static const std::regex m_rgx = std::regex("([\\w\\-])");
+        inline static const Unit m_alignment_unit = '-';
+        static Unit to_unit(std::string s){
+          return s[0];
+        }
+    };
+
+    class Residue_three_letter_code
+    {
+      public :
+        typedef char Unit;
+        inline static const std::regex m_rgx = std::regex("([\\w]{3}|\\-)");
+        inline static const Unit m_alignment_unit = '-';
+        static Unit to_unit(std::string s){
+          if (s[0] == '-') return '-';
+          return three_letter_code_to_one_letter_code.at(boost::to_upper_copy<std::string>(s));
+        }
+      
+      private :
+        inline static const std::map<std::string, char> three_letter_code_to_one_letter_code {{"CYS",'C'},{"ASP",'D'},{"SER",'S'},{"GLN",'Q'},{"LYS",'K'},{"ILE",'I'},{"PRO",'P'},{"THR",'T'},{"PHE",'F'},{"ASN",'N'},{"GLY",'G'},{"HIS",'H'},{"LEU",'L'},{"ARG",'R'},{"TRP",'W'},{"ALA",'A'},{"VAL",'V'},{"GLU",'E'},{"TYR",'Y'},{"MET",'M'}};
+    };
 
  } // end namespace CSB
 } // end namespace SBL
