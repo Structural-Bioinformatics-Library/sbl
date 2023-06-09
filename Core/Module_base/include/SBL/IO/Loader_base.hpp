@@ -99,10 +99,10 @@ namespace SBL
     public:
 
       //! Loads the data.
-      virtual bool load(unsigned verbose, std::ostream& out) override {return true;};
+      virtual bool load(unsigned verbose, std::ostream& out) {return true;};
 
       //! Return the name of the class itself.
-      virtual std::string get_name(void) const override {return "SBL::Modules::Loader_base";}
+      virtual std::string get_name(void) const {return "SBL::Modules::Loader_base";}
 
       //! \name Management
       //! @{
