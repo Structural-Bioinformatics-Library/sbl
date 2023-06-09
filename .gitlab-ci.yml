@@ -50,7 +50,7 @@ build-linux-develop:
 build-osx-64-develop:
   stage: build
   tags:
-      - osx
+      - osx-64
   only:
       -  develop
       - feature/mmcif
