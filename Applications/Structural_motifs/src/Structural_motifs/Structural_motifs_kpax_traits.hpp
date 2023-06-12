@@ -372,30 +372,30 @@ struct T_Structural_motifs_traits
   //! A residue set. Basic building block for the Hasse diagram of the results
   struct Residue_set 
   {
-    list<unsigned> indices;
-    set<unsigned> residues;
-
+    list<unsigned> motif_indices; // indices of the motifs, in case it was discovered several times
+    set<unsigned> residues; // residues in this motif
+    
     Residue_set(){};
 
-    Residue_set(unsigned i, set<unsigned> res) : residues(res) {indices.push_back(i); }; 
+    Residue_set(unsigned i, set<unsigned> res) : residues(res) {motif_indices.push_back(i); }; 
 
     friend std::ostream& operator<<(std::ostream& out, const Residue_set& S)
     {
-      typename list<unsigned>::const_iterator it = S.indices.begin();
+      typename list<unsigned>::const_iterator it = S.motif_indices.begin();
       out << "(" << *it;
       it++;
-      for(; it != S.indices.end(); it++)
+      for(; it != S.motif_indices.end(); it++)
         out << ", " << *it;
       out << ")";
       return out;
     }
 
-    void push_back_indices(list<unsigned> added_indices)
+    void push_back_indices(list<unsigned> added_motif_indices)
     {
-      for(typename std::list<unsigned>::iterator it = added_indices.begin();
-          it != added_indices.end();
+      for(typename std::list<unsigned>::iterator it = added_motif_indices.begin();
+          it != added_motif_indices.end();
           it++)
-        indices.push_back(*it);
+        motif_indices.push_back(*it);
     }
   };
 
@@ -410,6 +410,7 @@ struct T_Structural_motifs_traits
   };
 
   //! Representation of the DAG, and data structure for the output in DOT format.
+  //! Note that the vertex property is the set of residues -- and edge property the default template param
   typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Residue_set>            DAG;
   
 };//end Traits class 

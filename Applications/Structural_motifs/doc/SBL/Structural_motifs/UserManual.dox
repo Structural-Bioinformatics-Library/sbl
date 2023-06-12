@@ -26,11 +26,16 @@ large values  between two structures possibly obliterates regions
 of smaller size and with a much better structural conservation.
 
 This package provides a method identifying locally conserved
-<em>structural motifs</em> shared by two polypeptide chains whose structure is
-known. In a nutshell, a structural motif
+<em>hierarchical structural motifs</em> shared by two polypeptide chains whose structure is
+known. In a nutshell:
+
+\li A structural motif
 consists in two sets of a.a., one on each structure, such that
 the \eql{\lrmsd} of the motif is significantly smaller than that associated
 with a global alignment between the two structures:
+
+\li For each structure, all the motifs reported form a partially ordered set, which can be
+represented using a directed acyclic graph (or Hasse diagram).
 
 \anchor eq-lrmsdratio
 \sbl_begin{equation}
@@ -56,6 +61,7 @@ interchangeably; likewise, structural motif and motif are used
 interchangeably.
 
 \subsection sec-Structural_motifs-step-one Step 1: Computing the seed alignment and its scores
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider two polypeptide chains \eql{A} and \eql{B} of length
 \eql{n_A} and \eql{n_B}.  Also consider a <em>seed</em> alignment
@@ -89,6 +95,7 @@ between \eql{\Calpha} between the two structures.
 
 
 \subsection sec-Structural_motifs-step-two Step 2: Building the filtration and its space filling diagram
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In mathematics, a filtration is a (finite) sequence of nested
 spaces \cite edelsbrunner2010computational .  Our method uses a
@@ -242,6 +249,7 @@ the package \sbl_ref_package{Iterative_alignment}).
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Structural_motifs-impl-exe Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As explained above, the detection of motifs hinges on two ingredients:
 
@@ -302,48 +310,181 @@ ranges and the residue sequence number ranges (examples below).
 \sbl_program_option{--load-domains, The domains spec file. Domains are defined as residue sequence number ranges. }
 \sbl_end{options}
 
-<p> Example command line for two conformations--launched from the demos directory:
-\verbatim
-sbl-structural-motifs-conformations.exe --dist-threshold 10 --lrmsd-threshold 0.5 --size-diff 5 --allow-incomplete-chains       --pdb-file data/1SVB.pdb --chains A --pdb-file data/1URZ.pdb --chains A --directory-output exple-conformations-cd  -v 2
-\endverbatim
 
-<p> Example command line for two proteins--launched from the demos directory:
-\verbatim
-sbl-structural-motifs-chains-kpax.exe --motif-size 10 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file fatcat2003/1FXI.pdb --chains A --pdb-file fatcat2003/1UBQ.pdb --chains A --directory-output exple-proteins-cd -v 2
-\endverbatim
 
 \sbl_begin{remark} If no domains are specified using the --load-domains option,
 the executable searches for a file with the same prefix as the PDB file but with
 the .dom extension in the PDB file directory.  \sbl_end{remark}
 
-<b>Main output. </b>
-The output provides statistics for all the structural motifs that were found
-along with a PyMol script that can be used to visualize them:
+<b>Main output. </b> 
+As stated in Introduction, we report motifs for each structure. Each motif
+is identified by a unique <em>motif id </em>.
 
-\li Run log, txt file, suffix log.txt: main log file
+The main files output are as follows:
 
-\li Alignment file, txt file, suffix __alignment.txt :  the initial alignment, for re-running purposes.
+<ul>
+<li>
+Motifs file, xml file, suffix __persistent_motifs.xml : 
+XML Archive of all the found structural motifs. The archive
+provides two pieces of information.
+First, one finds statistics on the  global alignment between the two chains.
+Second next, one finds the following pieces  of information for every structural motif:
+<ul>
+<li>motif index (tag motif_index)</li>
+<li>motif size (alignment_size)</li>
+<li>motif persistence (first_motif_persistence, second_motif_persistence)</li>
+<li>motif lRMSD and dRMSD (tags lrmsd and drmsd)</li>
+<li>residues involved in the motif (tags first_motif_resids, second_motif_resids).</li>
+</ul>
+</li>
 
-\li Motifs, xml file, suffix __persistent_motifs.xml : XML Archive of all the found structural motifs.
 Nb: the python module Structural_motifs defines classes to parse this file and retrive
 the information on motifs. See also the script sbl-structural-motifs-analyzer.py, described below.
 
-\li Motifs graph, xml file, suffix motif_graph.xml:
-XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible})
 
-\li Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot:
+\tored{serialization seen in the file *persistent_motifs.xml  done by
+class SBL::Modules::T_Pairwise_structural_alignment_module
+from file Pairwise_structural_alignment_module.hpp}
+
+<li> Motifs diagram, GraphViz file, suffix hasse_diagram_one.dot:
 Hasse diagram of motifs. Each motif is identified with a unique index.
+</li>
 
-\li Pymol scripts, python file, suffix .py: one script for each structural
-motif, as discussed below.
+<li> (todo) Motifs graph, xml file, suffix motif_graph.xml:
+XML Archive of the so-called motif graph (see \sbl_ref_package{Molecular_distances_flexible})
+</li>
 
-\sbl_begin_fig{Results_blocks.png, Rigid blocks: Two main blocks found by the executable, fig-rigid-blocks-results, 300}
+<li>Pymol scripts, python file, suffix .py: one script for each structural
+motif, as discussed below.</li>
+</ul>
 
-Images generated using the outputted pymol scripts.
-\sbl_end_fig
+Additional files of interest are:
+<ul>
+<li> Log file (if option --log used), suffix log.txt: main log file.</li>
+<li> Alignment file, txt file, suffix __alignment.txt :  the initial alignment, for re-running purposes.
+</li>
+</ul>
+
+
+\subsection sec-structural-motifs-using-example-one Example one: motifs for conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As a first example, we illustrate  the conformational change undergone a
+prototypical class II fusion protein, from the tick-borne encephalitis virus. The ectodomain
+of this protein was crystallized both in soluble form (PDB: 1SVB, 395 residues) and in
+postfusion conformation (PDB: 1URZ,  401 residues). 
+
+For these structures, the identity alignment identifies 376 a.a., with a reference lRMSD of 1.13 -- see yellow lines on Fig. \ref fig-rigid-blocks-confs .
+
+We run the executable as follows:
+\verbatim
+./sbl-structural-motifs-conformations.exe  --motif-size 30 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file pdb/1svb.pdb --chains A --pdb-file pdb/1urz.pdb --chains A --log -d 1svb-1urz
+\endverbatim
+and generate the plots with
+\verbatim
+sbl-structural-motifs-analyzer.py -d 1svb-1urz
+\endverbatim
+
+
+\anchor fig-rigid-blocks-confs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1svb-1urz-size-vs-lrmsd-scatter-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD </b>
+</td></tr>
+</table>
+</center>
+
+\anchor fig-hasse-confs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1svb-1urz-sbl-structural-motifs-conformations__hasse_diagram_one.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Hasse diagram for the nested-ness of domains in the comparison 1svb vs 1urz.</b>
+The labels x; (y,z) in a node read as follows: x is the number of residues in the motif; (y,z) are the motif indices,
+as reported in the persistent_motifs.xml xml file.
+An arrow between two motifs indicates the inclusion for the corresponding amino acid sets.
+</td></tr>
+</table>
+</center>
+
+The following comments are in order:
+
+<br><p><b> Scatter plot.</b>
+Fig. \ref fig-rigid-blocks-confs
+
+<br><p><b> Hasse diagram.</b>
+Fig. \ref fig-hasse-confs
+
+
+
+\subsection sec-structural-motifs-using-example-two Example two: motifs for homologous chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As a second illustration, we compare two proteins 1n75 (chain A, 468
+residues) and 3afh (chain A, 488 residues).
+
+For these structures, the reference alignment involves 
+431 a.a., for a  lRMSD of 2.05 -- yellow lines on Fig. \ref fig-rigid-blocks-chains .
+
+\verbatim
+sbl-structural-motifs-chains-kpax.exe  --motif-size 30 --lrmsd-threshold 0.8 --allow-incomplete-chains -p 4 --pdb-file pdb/1n75.pdb --chains A --pdb-file pdb/3afh.pdb --chains A --log -d 1n75-3afh
+\endverbatim
+and generate the plots with
+\verbatim
+sbl-structural-motifs-analyzer.py -d 1n75-3afh
+\endverbatim
+
+
+\anchor fig-rigid-blocks-chains
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1n75-3afh-size-vs-lrmsd-scatter-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Rigid blocks for 1n75/chain A vs 3afh/chain A: size (number of a.a.) versus lRMSD </b>
+</td></tr>
+</table>
+</center>
+
+
+\anchor fig-hasse-chains
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1n75-3afh-sbl-structural-motifs-chains-kpax__hasse_diagram_one.png" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Hasse diagram for the nested-ness of domains in the comparison of 1n75 vs 3afh.</b>
+The labels x; (y,z) in a node read as follows: x is the number of residues in the motif; (y,z) are the motif indices,
+as reported in the persistent_motifs.xml xml file.
+An arrow between two motifs indicates the inclusion for the corresponding amino acid sets.
+</td></tr>
+</table>
+</center>
+
+
+
+
+<br><p><b> Scatter plot.</b>
+
+Fig. \ref fig-rigid-blocks-chains
+
+<br><p><b> Hasse diagram.</b>
+Fig. \ref fig-hasse-chains
+
+
+
 
 
 \subsection sec-Structural_motifs-impl-pymol Using the PyMol scripts
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To further investigate each structural motif, the executable outputs PyMol scripts.
 In order to run the script corresponding to, say motif 8, in the previous run, the user should follow these steps:
@@ -370,11 +511,13 @@ PyMol scripts for viewing the final iterative alignment are also outputted (sbl-
 \sbl_end{remark}
 
 \subsection sec-Structural_motifs-impl-vmd Using the VMD script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To be developed.
 
 
 \subsection sec-Structural_motifs-impl-python Using python scripts
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The package provides two python scripts:
 
@@ -467,6 +610,7 @@ Symmetric differences, items:
 The implementation is straight-forward: each step described in the previous section is computed in a module, which are all linked together in the following workflow.
 
 \subsection sec-Structural_motifs-impl-main Main classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The package \sbl_ref_package{Structural_motifs} uses two novel data structures, the filtration graphs.
 These were implemented in the classes:
@@ -496,6 +640,7 @@ structure. .
 These two classes allow to switch between the different types of filtration.
 
 \subsection sec-Structural_motifs-impl-mod Modules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The package \sbl_ref_package{Structural_motifs} is centered around two main new modules:
 
