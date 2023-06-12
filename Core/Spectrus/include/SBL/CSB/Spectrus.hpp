@@ -43,6 +43,8 @@
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
 #include <SBL/CSB/Spectral_prefactors.hpp>
 
+enum Fluctuations_mode {Spectrus_ENM, Specturs_multiple_conformations};
+
 template <class SpectrusTraitsClass>
 class T_Spectrus{
   // Types
@@ -75,6 +77,7 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
 
   static bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
+  Fluctuations_mode   m_fluctuations_mode;
   
   // Private declarations
   Polypeptide_chain_representation& m_pcr; // nb: 
@@ -131,10 +134,16 @@ public:
       std::cout << "Begin T_Elastic_network_model" << std::endl;
       enm.fill_Hessian_from_contacts();
       std::cout << "End fill_Hessian_from_contacts" << std::endl;
-      enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
-      std::cout << "End compute_normal_modes" << std::endl;
-      enm.compute_atomic_fluctuations();
-      std::cout << "End compute_atomic_fluctuations" << std::endl;
+
+      if (m_fluctuations_mode == Spectrus_ENM){
+	enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+	std::cout << "End compute_normal_modes" << std::endl;
+	enm.compute_atomic_fluctuations();
+	std::cout << "End compute_atomic_fluctuations" << std::endl;
+      }else{
+	// matrix from the multiple structures
+      }
+
       const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
 
       // Step 3: similarity matrix from fluctuations
