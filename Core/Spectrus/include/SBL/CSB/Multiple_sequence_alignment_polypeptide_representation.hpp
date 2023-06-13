@@ -69,4 +69,8 @@ public :
 
     return pdb_id+"_"+chains;
   }
+
+  Polypeptide_representation& get_chain(unsigned chain_index){
+    return m_pcr_vec[chain_index];
+  }
 };

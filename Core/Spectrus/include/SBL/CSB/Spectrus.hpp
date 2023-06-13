@@ -4,35 +4,34 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Edoardo Sarti  <edoardo.sarti@inria.fr>
-//                
-//                
+//
+//
 
 // TESTED WITH: ./sbl-spectrus.exe --pdb-file ~/Downloads/1vbw.pdb  -p 4
-
 
 #ifndef _SBL_SPECTRUS_HPP_
 #define _SBL_SPECTRUS_HPP_
 
 #include <iostream>
 #include <eigen3/Eigen/Core>
-#include <eigen3/Eigen/LU>  // for determinant
-#include <eigen3/Eigen/SVD> 
+#include <eigen3/Eigen/LU> // for determinant
+#include <eigen3/Eigen/SVD>
 #include <boost/program_options.hpp>
 
 #include <boost/random.hpp>
@@ -43,21 +42,30 @@
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
 #include <SBL/CSB/Spectral_prefactors.hpp>
 
-enum Fluctuations_mode {Spectrus_ENM, Specturs_multiple_conformations};
+#include<SBL/CSB/Multiple_sequence_alignment_polypeptide_representation.hpp>
+
+
+enum Fluctuations_mode
+{
+  Spectrus_ENM,
+  Specturs_multiple_conformations
+};
 
 template <class SpectrusTraitsClass>
-class T_Spectrus{
+class T_Spectrus
+{
   // Types
 public:
   typedef T_Spectrus<SpectrusTraitsClass> Self;
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
-  
+
   // xfc: see file Polypeptide_chain_representation.hpp
   typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Point_3 Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-  
+  typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
+
   // For contact map construction
   typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
@@ -67,84 +75,112 @@ public:
 
   typedef std::list<unsigned> Domain_type;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
-  
+
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_laplacian;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, 1>     Vector;//xfc
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_generic;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_laplacian;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_sample;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
+  typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
-  static bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
-  Fluctuations_mode   m_fluctuations_mode;
-  
+  bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
+  Fluctuations_mode m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
+
   // Private declarations
-  Polypeptide_chain_representation& m_pcr; // nb: 
+  // std::vector<Polypeptide_chain_representation &> &m_pcr_vec; // nb:
+  // Multiple_sequence_alignment &m_msa;
+
+  Multiple_sequence_alignment_polypeptide_representation& m_msa_pcr;
+
   Matrix_laplacian m_laplacian;
   Matrix_sample sample_coords;
   Matrix_generic contact_matrix;
   SC_graph_type m_g;
 
   // Algo paramsk
-  double m_cm_dist_threshold; // Distance threshold used to build the contact map
+  double m_cm_dist_threshold = 7.5; // Distance threshold used to build the contact map
 
   // Public interface
-  T_Spectrus(Polypeptide_chain_representation& pcr) : m_pcr(pcr), m_cm_dist_threshold(7.5)  {}
-  
-  // Route as in Spectrus: 
+  T_Spectrus(Multiple_sequence_alignment_polypeptide_representation& msa_pcr,bool use_hessian, bool use_ENM) : 
+    Hessian_ENM(use_hessian),
+    m_msa_pcr(msa_pcr)
+  {
+    if (use_ENM){
+      m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
+    }
+    else {
+      m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
+    }
+  }
+
+  T_Spectrus(Multiple_sequence_alignment_polypeptide_representation& msa_pcr,bool use_hessian) : 
+    Hessian_ENM(use_hessian),
+    m_msa_pcr(msa_pcr)
+  {
+    if (m_msa_pcr.get_nb_sequences() == 1){
+      m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
+    }
+    else {
+      m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
+    }
+  }
+
+  // Route as in Spectrus:
   // 1. Find contact maps: external
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
-  void compute_similarity_matrix(const Matrix_fluctuations& mf);
+  void compute_similarity_matrix(const Matrix_fluctuations &mf);
+
+  void compute_fluctuation_matrix(Matrix_fluctuations &matrix_fluctuations);
 
   // 4. Spectral clustering for a given value of k: external
-  void compute_graph(const Matrix_generic& m_matrix);
+  void compute_graph(const Matrix_generic &m_matrix);
 
-  // todo change into workflow
-  // call the previous functions
-  void doit_all(){
-    //Spectral_prefactor sp;
-    //sp.compute_prefactors();
-    //return;
-
+  Elastic_network_model build_ENM(Polypeptide_chain_representation &chain){
     // Step 1
-    Atoms_contact_finder contacts_finder(m_pcr, m_cm_dist_threshold);
+    Atoms_contact_finder contacts_finder(chain, m_cm_dist_threshold);
 
     // Step 2: build ENM
     // Spring constants
     Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 0)); //2.
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 0)); // 2.
     stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
-    
-    Elastic_network_model enm(m_pcr, contacts_finder.get_contacts(), stiffnesses);
 
-    if (Hessian_ENM) {
+    return Elastic_network_model(chain, contacts_finder.get_contacts(), stiffnesses);
+  }
+
+  void spectral_clustering(){
+    Spectral_clust sc(m_g);
+    sc.preprocess();
+    std::vector<double> scores;
+    for (unsigned k = 2; k < 21; k++)
+    {
+      sc.k_means(k);
+    }
+  }
+
+  void doit_all_ENM(){
+    Elastic_network_model enm = build_ENM(m_msa_pcr.get_chain(0));
+
+    if (Hessian_ENM)
+    {
       enm.compute_contact_matrix();
       contact_matrix = enm.get_contact_matrix();
       compute_graph(contact_matrix);
-      Spectral_clust sc(m_g);
-      sc.preprocess();
-      std::vector< double > scores;
-      for (unsigned k = 2; k < 21; k++){
-        sc.k_means(k);
-      }
     }
-    else {
+    else
+    {
       std::cout << "Begin T_Elastic_network_model" << std::endl;
       enm.fill_Hessian_from_contacts();
       std::cout << "End fill_Hessian_from_contacts" << std::endl;
 
-      if (m_fluctuations_mode == Spectrus_ENM){
-	enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
-	std::cout << "End compute_normal_modes" << std::endl;
-	enm.compute_atomic_fluctuations();
-	std::cout << "End compute_atomic_fluctuations" << std::endl;
-      }else{
-	// matrix from the multiple structures
-      }
-
-      const Matrix_fluctuations& matrix_fluctuations = enm.get_fluctuations_matrix();
+      enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+      std::cout << "End compute_normal_modes" << std::endl;
+      enm.compute_atomic_fluctuations();
+      std::cout << "End compute_atomic_fluctuations" << std::endl;
+      const Matrix_fluctuations &matrix_fluctuations = enm.get_fluctuations_matrix();
 
       // Step 3: similarity matrix from fluctuations
       compute_similarity_matrix(matrix_fluctuations);
@@ -152,22 +188,39 @@ public:
 
       // Step 4: spectral clustering
       compute_graph(m_laplacian);
-      Spectral_clust sc(m_g);
-      sc.preprocess();
-      std::vector< double > scores;
-      for (unsigned k = 2; k < 21; k++){
-        sc.k_means(k);
-      }
+    }
+    spectral_clustering();
+  }
+
+  void doit_all_NO_NEM(){
+    // Compute fluctuation based on multiple polypeptides
+    Matrix_fluctuations matrix_fluctuations;
+    compute_fluctuation_matrix(matrix_fluctuations);
+    // Step 3: similarity matrix from fluctuations
+    compute_similarity_matrix(matrix_fluctuations);
+    std::cout << "End compute_similarity_matrix" << std::endl;
+
+    // Step 4: spectral clustering
+    compute_graph(m_laplacian);
+  }
+
+  // todo change into workflow
+  // call the previous functions
+  void doit_all()
+  {
+    if (m_fluctuations_mode == Spectrus_ENM)
+    {
+      doit_all_ENM();
+    }
+    else
+    {
+      doit_all_NO_NEM();
     }
   }
 };
-// use as:
-// if (Self::Hessian_ENM)
-template <class SpectrusTraitsClass>
-bool T_Spectrus<SpectrusTraitsClass>::Hessian_ENM = false;
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations& mf) 
+void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations &mf)
 {
   // calculate median
   /*
@@ -179,53 +232,115 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
   }
   */
   Vector_ENM mf_flat = Eigen::Map<const Vector_ENM>(mf.data(), mf.size());
-  //Vector mf_flat = mf.reshaped().eval();
+  // Vector mf_flat = mf.reshaped().eval();
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
-  if( mf_flat.size()%2==0 ) {
-    mf_median = (mf_flat(int(mf_flat.size()/2)) + mf_flat(int(mf_flat.size()/2-1))) /2.0;
+  if (mf_flat.size() % 2 == 0)
+  {
+    mf_median = (mf_flat(int(mf_flat.size() / 2)) + mf_flat(int(mf_flat.size() / 2 - 1))) / 2.0;
   }
-  else {
-    mf_median = mf_flat(mf_flat.size()/2);
+  else
+  {
+    mf_median = mf_flat(mf_flat.size() / 2);
   }
 
   // fill laplacian matrix
-  //std::cout << "MF_MEDIAN " << mf_median << std::endl;
+  // std::cout << "MF_MEDIAN " << mf_median << std::endl;
   m_laplacian = Matrix_laplacian::Zero(mf.rows(), mf.cols());
-  for (unsigned i = 0; i < mf.rows(); i++) {
-    for (unsigned j = i; j < mf.cols(); j++) {
-      m_laplacian(i,j) = exp(-pow(mf(i,j),2)/(2.*pow(mf_median,2)));
-      //std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
-      //std::cout << "LAPLACIAN " << i << " " << j << " " << m_laplacian(i,j) << std::endl;
+  for (unsigned i = 0; i < mf.rows(); i++)
+  {
+    for (unsigned j = i; j < mf.cols(); j++)
+    {
+      m_laplacian(i, j) = exp(-pow(mf(i, j), 2) / (2. * pow(mf_median, 2)));
+      // std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
+      // std::cout << "LAPLACIAN " << i << " " << j << " " << m_laplacian(i,j) << std::endl;
     }
   }
-
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic& m_matrix) {
+void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matrix)
+{
   // WARNING: this builds a CLIQUE due to the form of the similarity matrix!!
 
   unsigned dim = m_matrix.rows();
 
   // add vertices
-  std::vector<SCG_vertex>  vces(dim);
-  for (unsigned i=0; i<dim; i++) {
+  std::vector<SCG_vertex> vces(dim);
+  for (unsigned i = 0; i < dim; i++)
+  {
     vces[i] = add_vertex(m_g);
   }
 
   // add edges
   SCG_edge e;
-  for (unsigned i=0; i<dim; i++) {
-    for (unsigned j=i+1; j<dim; j++) {
+  for (unsigned i = 0; i < dim; i++)
+  {
+    for (unsigned j = i + 1; j < dim; j++)
+    {
       e = add_edge(vces[i], vces[j], m_g).first;
-      std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i,j) << std::endl;
-      m_g[e].weight = m_matrix(i,j); // the lower the weight, the more important the link!!
+      std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i, j) << std::endl;
+      m_g[e].weight = m_matrix(i, j); // the lower the weight, the more important the link!!
     }
   }
 }
 
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix(Matrix_fluctuations &matrix_fluctuations)
+{
+  unsigned dim = m_msa_pcr.get_alignment_length();
+  Matrix_generic sum = Matrix_generic::Zero(dim, dim);
+  Matrix_generic sum_squared = Matrix_generic::Zero(dim, dim);
+  Matrix_int nb_observation = Matrix_int::Zero(dim, dim);
 
+  for (unsigned chain_index = 0; chain_index<m_msa_pcr.get_nb_sequences();++chain_index)
+  {
+    Polypeptide_chain_representation &pcr = m_msa_pcr.get_chain(chain_index);
 
+    std::vector<Point_xyz_with_atom> C_alphas;
+    std::map<int, unsigned> Resid_to_serial;
+
+    C_alphas.reserve(pcr.get_number_of_residues()); // set the capacity ... not the size !
+    unsigned counter = 0;
+    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr.calphas_begin(); it != pcr.calphas_end(); it++)
+    {
+      // Coordinates and pointer to the atom
+      Point_xyz_with_atom p(pcr.get_x(*it), pcr.get_y(*it), pcr.get_z(*it), &(*it));
+      C_alphas.push_back(p);
+      Resid_to_serial.insert(std::pair<int,unsigned>(p.get_atom()->residue_sequence_number(), counter));
+      counter++;
+    }
+
+    assert(C_alphas.capacity() == C_alphas.size());
+    assert(C_alphas.size() == m_msa_pcr.get_sequence_length(chain_index));
+
+    for (unsigned i = 0; i < m_msa_pcr.get_alignment_length(); ++i)
+    {
+      for (unsigned j = i; j < m_msa_pcr.get_alignment_length(); ++j)
+      {
+        if (m_msa_pcr.unit_exist(chain_index, i) && m_msa_pcr.unit_exist(chain_index, j))
+        {
+          const Atom *atom_i = C_alphas[m_msa_pcr.alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          const Atom *atom_j = C_alphas[m_msa_pcr.alignment_index_to_sequence_index(chain_index,j)].get_atom();
+
+          double distance = CGAL::squared_distance(pcr.get_coordinates(*atom_i), pcr.get_coordinates(*atom_j));
+
+          ++nb_observation(i, j);
+          sum(i, j) += distance;
+          sum_squared(i, j) += distance * distance;
+        }
+      }
+    }
+  }
+  for (unsigned i = 0; i < m_msa_pcr.get_alignment_length(); ++i)
+  {
+    for (unsigned j = i; j < m_msa_pcr.get_alignment_length(); ++j)
+    {
+      double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
+      matrix_fluctuations(i, j) = fluctuation;
+      matrix_fluctuations(j, i) = fluctuation;
+    }
+  }
+}
 
 #endif

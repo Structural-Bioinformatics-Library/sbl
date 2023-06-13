@@ -14,13 +14,13 @@
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
-#include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
+//#include<SBL/CSB/Multiple_sequence_alignment_polypeptide_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Protein_representation_loader.h>
-#include <SBL/CSB/Spectrus_no_ENM.hpp>
+#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/CSB/Spectrus.hpp>
 
 // Existing
 //i===============================================================================
@@ -35,16 +35,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 
 typedef std::vector<double>                                                               Conformation;
 
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
-<Conformation, Covalent_structure>                                                        Internal_coordinates;
-
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
-
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 
 
 class Spectrus_traits_class_sbl{
@@ -52,7 +43,7 @@ class Spectrus_traits_class_sbl{
   typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
 
 };
-typedef T_Spectrus_no_enm<Spectrus_traits_class_sbl, MSA_one_letter_code> Spectrus_no_enm;
+typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 
 
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm)
@@ -63,8 +54,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_path_file,f", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file")
-    ("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
+    //("pdb_path_file,f", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file")
+    //("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -129,7 +120,7 @@ bool load_pdb_path_file(std::string& pdb_path_file, std::vector<std::string>& pd
 
 int main(int argv, char** argc){
   
-  Loader loader;
+  //Loader loader;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm);
 
@@ -139,50 +130,52 @@ int main(int argv, char** argc){
   }
   std::string msa_file_path = vm["msa_file"].as<std::string>();
 
-  MSA_one_letter_code msa;
-  if (!msa.load(msa_file_path)){
+  Multiple_sequence_alignment_polypeptide_representation msa_pcr;
+  if (!msa_pcr.load(msa_file_path)){
     return -1;
   }
 
-  msa.print();
-  msa.print_alignment_index_to_chain_index();
+  msa_pcr.print();
+  msa_pcr.print_alignment_index_to_chain_index();
   
 
-  std::vector<std::string> pdb_file_path_vec;
+  // std::vector<std::string> pdb_file_path_vec;
 
-  if (vm.count("pdb_directory")){
-    std::string pdb_directory = vm["pdb_directory"].as<std::string>();
-    load_pdb_directory(pdb_directory,pdb_file_path_vec);
-  }
+  // if (vm.count("pdb_directory")){
+  //   std::string pdb_directory = vm["pdb_directory"].as<std::string>();
+  //   load_pdb_directory(pdb_directory,pdb_file_path_vec);
+  // }
 
-  if (vm.count("pdb_path_file")){
-    std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
-    load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
-  }
+  // if (vm.count("pdb_path_file")){
+  //   std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
+  //   load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
+  // }
   
-  std::cout << "Pdb files found : \n";
-  for (auto& path : pdb_file_path_vec ){
-    std::cout << path << "\n";
-  }
-  std::cout << std::endl;
+  // std::cout << "Pdb files found : \n";
+  // for (auto& path : pdb_file_path_vec ){
+  //   std::cout << path << "\n";
+  // }
+  // std::cout << std::endl;
 
-  auto& msl = loader.get_molecular_system_loader();
-  msl.set_loaded_file_paths(pdb_file_path_vec);
+  // auto& msl = loader.get_molecular_system_loader();
+  // msl.set_loaded_file_paths(pdb_file_path_vec);
   
 
-  bool b = loader.load(true, std::cout);
-  if(!b) {
-    std::cout << "error while loading pdb files" << std::endl;
-    return -1;
-  }
+  // bool b = loader.load(true, std::cout);
+  // if(!b) {
+  //   std::cout << "error while loading pdb files" << std::endl;
+  //   return -1;
+  // }
 
-  // Let's assume each pdb file only contains one polypeptide
-  // Todo : ask which polypeptide to use in the input
+  // // Let's assume each pdb file only contains one polypeptide
+  // // Todo : ask which polypeptide to use in the input
 
-  std::vector<Polypeptide_chain_representation &> chains;
-  for (Protein_representation* prot : loader.get_protein_representations()){
-    chains.push_back(prot->chains_begin()->second);
-  }
+  // std::vector<Polypeptide_chain_representation &> chains;
+  // for (Protein_representation* prot : loader.get_protein_representations()){
+  //   chains.push_back(prot->chains_begin()->second);
+  // }
 
-  Spectrus_no_enm spectrus (chains,msa);
+  Spectrus spectrus (msa_pcr,false,false);
+
+  spectrus.doit_all();
 }

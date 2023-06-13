@@ -133,7 +133,19 @@ namespace SBL
       void print_alignment_index_to_chain_index();
 
       unsigned get_nb_sequences(){ return m_nb_sequence;}
-      unsigned get_length_sequences(){ return m_length_sequence;}
+      unsigned get_alignment_length(){ return m_length_sequence;}
+
+      unsigned alignment_index_to_sequence_index(unsigned chain_index,unsigned alignment_index){
+        return m_alignment_i_to_chain_i[chain_index][alignment_index];
+      }
+
+      bool unit_exist(unsigned chain_index,unsigned alignment_index){
+        return (m_MSA[chain_index][alignment_index] != m_alignment_unit);
+      }
+
+      unsigned get_sequence_length(unsigned chain_index){
+        return m_alignment_i_to_chain_i[chain_index][m_length_sequence-1]+1;
+      }
 
     private:
       // Compute the table to look up the index of a Unit within a sequence

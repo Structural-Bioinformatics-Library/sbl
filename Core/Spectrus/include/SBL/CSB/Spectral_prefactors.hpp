@@ -74,6 +74,7 @@ void Spectral_prefactor::d_muller(unsigned dim, unsigned npoints, Matrix_sample&
   sample_coords = Matrix_sample::Zero(dim, npoints);
 
   for (unsigned i = 0; i < npoints; i++) {
+    sqd = 0;
     for (unsigned j = 0; j < dim; j++) {
       g[j] = var_nor();
       sqd += g[j]*g[j];

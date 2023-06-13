@@ -64,7 +64,7 @@ class T_Elastic_network_model{
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-  typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;//used to find contacts and reused here
+  typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom; //used to find contacts and reused here
   typedef typename std::list<SBL::CSB::Contact_map> Contact_maps_list;
 
   typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
@@ -155,8 +155,8 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
-      unsigned ii = ij.first -1;
-      unsigned jj = ij.second -1;
+      // unsigned ii = ij.first -1;
+      // unsigned jj = ij.second -1;
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
       std::cout << "fill_Hessian_from_contacts CONTACT " << idi << " " << idj << std::endl;
@@ -214,7 +214,7 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
   Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
-  unsigned dim = m_H.diagonalSize();
+  // unsigned dim = m_H.diagonalSize();
 
   //MatrixU U = svd.matrixU();
   //MatrixU Ut = svd.matrixV(); // H is square
@@ -299,8 +299,8 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(){
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
-      unsigned ii = ij.first -1;
-      unsigned jj = ij.second -1;
+      // unsigned ii = ij.first -1;
+      // unsigned jj = ij.second -1;
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
       std::cout << "CONTACT " << idi << " " << idj << std::endl;
