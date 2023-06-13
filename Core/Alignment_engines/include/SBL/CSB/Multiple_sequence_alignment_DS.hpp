@@ -35,6 +35,7 @@
 
 #include <fstream>
 
+// todo: check const for functions and arguments
 namespace SBL
 {
   namespace CSB
@@ -80,7 +81,7 @@ namespace SBL
       Index_to_sequence_vec m_index_to_map;
 
       // The Unit that code for a missing unit in the alignment, typically a "-"
-      Unit_type m_alignment_unit;
+      Unit_type m_alignment_blank_unit;
 
       // Table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment
@@ -111,7 +112,7 @@ namespace SBL
           row.resize(m);
         }
         m_rgx = UnitRep::m_rgx;
-        m_alignment_unit = UnitRep::m_alignment_unit;
+        m_alignment_blank_unit = UnitRep::m_alignment_blank_unit;
       }
 
       T_Multiple_sequence_alignment_DS() {
@@ -119,16 +120,16 @@ namespace SBL
         m_length_sequence = 0;
 
         m_rgx = UnitRep::m_rgx;
-        m_alignment_unit = UnitRep::m_alignment_unit;
+        m_alignment_blank_unit = UnitRep::m_alignment_blank_unit;
       }
 
-      // Load the MSA from a file
+      // Load the MSA from a file, and stores the result into m_MSA
+      // Returns true if no error was observed
+      // Possible errors: one seq. too short; too many sequences
       bool load(std::string fname);
 
-      virtual SeqName parse_name_line(std::string name_line);
-
       // Print the MSA
-      void print();
+      void print() const;
 
       void print_alignment_index_to_chain_index();
 
@@ -140,7 +141,7 @@ namespace SBL
       }
 
       bool unit_exist(unsigned chain_index,unsigned alignment_index){
-        return (m_MSA[chain_index][alignment_index] != m_alignment_unit);
+        return (m_MSA[chain_index][alignment_index] != m_alignment_blank_unit);
       }
 
       unsigned get_sequence_length(unsigned chain_index){
@@ -151,19 +152,11 @@ namespace SBL
       // Compute the table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment
       void compute_alignment_index_to_chain_index();
-
     };
 
+    
     template<class SeqName, class UnitRep, class Score> 
-    SeqName T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
-    ::parse_name_line(std::string line)
-    {
-      return line.substr(1);
-    }
-
-    template<class SeqName, class UnitRep, class Score> 
-    bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
-    ::load(std::string fname)
+    bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::load(std::string fname)
     {
       std::ifstream ifs(fname);
 
@@ -174,9 +167,12 @@ namespace SBL
       bool m_nb_sequence_known = (m_nb_sequence != 0);
 
       for (std::string line ; std::getline(ifs,line);){
-        if (line[0] == '#'){continue;}
+        if (line[0] == '#') {continue;}
+	
         if (line[0] == '>'){ // name line
-          SeqName name = parse_name_line(line);
+          SeqName name = line.substr(1);
+
+	  // The constructor with num of sequences n and m was called
           if (m_nb_sequence_known){
             if (sequence_index >= m_nb_sequence){
               std::cerr << "Too many sequences were found in MSA file\n" << std::endl;
@@ -184,6 +180,7 @@ namespace SBL
             }
             m_index_to_map[sequence_index] = name;
           }
+	  // n and m unknown: learned on the fly
           else {
             m_index_to_map.push_back(name);
             m_MSA.push_back(Row_type());
@@ -192,34 +189,34 @@ namespace SBL
             }
           }
           m_seq_to_index[name] = sequence_index;
-
+	  
+	  // after the first sequence, a  sequence length >0  is expected
           if(!sequence_length_known && (sequence_index == 1)){
             if (unit_index == 0){
               std::cerr << "First sequence is empty\n" << std::endl;
               return false;
             }
-
-            // when reading the second line starting with a '>',
-            // we just finished reading the first sequence,
-            // thus, we know the length of the sequences
-            // we can resize all the vectors accordingly
-            sequence_length_known = true;
-            m_length_sequence = unit_index;
-            for (auto &row : m_MSA)
-              row.resize(m_length_sequence);
+            // // when reading the second line starting with a '>',
+            // // we just finished reading the first sequence,
+            // // thus, we know the length of the sequences
+            // // we can resize all the vectors accordingly
+            // sequence_length_known = true;
+            // m_length_sequence = unit_index;
+            // for (auto &row : m_MSA)
+            //   row.resize(m_length_sequence);
           }
-          if (sequence_length_known && sequence_index != 0 && unit_index<m_length_sequence){
+
+          if (sequence_index > 0 && unit_index<m_length_sequence){
             std::cerr << " sequence of index " << sequence_index-1 << " is too short\n" << std::endl;
             return false;
           }
-          ++sequence_index;
+          sequence_index++;
           unit_index = 0;
         }
         else { // sequence line
           std::sregex_token_iterator itb(line.begin(), line.end(), m_rgx);
           std::sregex_token_iterator ite;
-          for (; itb != ite; ++itb)
-          {
+          for (; itb != ite; ++itb){
             if (sequence_length_known){
               if (unit_index >= m_length_sequence){
                 std::cerr << " sequence of index " << sequence_index-1 << " is too long\n" << std::endl;
@@ -233,10 +230,9 @@ namespace SBL
             
             ++unit_index;
           }
-          
         }
+      }// end for: iterations on lines
 
-      }
       if (sequence_index == 0){
         std::cerr << "no sequences found\n" << std::endl;
         return false;
@@ -262,9 +258,9 @@ namespace SBL
       return true;
     }
 
+    // todo replace a some operator << with an output stream; const
     template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
-    ::print()
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print()
     {
       for(unsigned i = 0; i< m_MSA.size() ; ++i){
         std::cout << m_index_to_map[i] << "\n";
@@ -276,8 +272,7 @@ namespace SBL
     }
 
     template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
-    ::print_alignment_index_to_chain_index()
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_alignment_index_to_chain_index()
     {
       for(unsigned i = 0; i< m_nb_sequence ; ++i){
         std::cout << m_index_to_map[i] << "\n";
@@ -289,8 +284,7 @@ namespace SBL
     }
 
     template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
-    ::compute_alignment_index_to_chain_index()
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_alignment_index_to_chain_index()
     {
       m_alignment_i_to_chain_i.resize(m_nb_sequence);
       for (unsigned j = 0;j<m_nb_sequence;++j){
@@ -298,7 +292,7 @@ namespace SBL
         unsigned chain_i = 0;
         for (unsigned alignment_i = 0;alignment_i<m_length_sequence;++alignment_i){
 
-          if(m_MSA[j][alignment_i] != m_alignment_unit){
+          if(m_MSA[j][alignment_i] != m_alignment_blank_unit){
             ++chain_i;
           }
 
@@ -308,13 +302,14 @@ namespace SBL
     }
 
 
-
+    // Class retrieving a one letter (char) representation of a nucleotide
     class Nucleotide_code
     {
       public :
         typedef char Unit;
         inline static const std::regex m_rgx = std::regex("([\\w\\-])");
-        inline static const Unit m_alignment_unit = '-';
+        inline static const Unit m_alignment_blank_unit = '-';
+
         static Unit to_unit(std::string s){
           char c = s[0];
           switch (c){
@@ -342,23 +337,27 @@ namespace SBL
         }
     };
 
+    // Class retrieving a one letter (char) representation of a residue
     class Residue_one_letter_code
     {
       public :
         typedef char Unit;
         inline static const std::regex m_rgx = std::regex("([\\w\\-])");
-        inline static const Unit m_alignment_unit = '-';
+        inline static const Unit m_alignment_blank_unit = '-';
+      
         static Unit to_unit(std::string s){
           return s[0];
         }
     };
 
+    // Class converting a 3 lettre rep of a residue into a one letter (char) representation
     class Residue_three_letter_code
     {
       public :
         typedef char Unit;
         inline static const std::regex m_rgx = std::regex("([\\w]{3}|\\-)");
-        inline static const Unit m_alignment_unit = '-';
+        inline static const Unit m_alignment_blank_unit = '-';
+
         static Unit to_unit(std::string s){
           if (s[0] == '-') return '-';
           return three_letter_code_to_one_letter_code.at(boost::to_upper_copy<std::string>(s));

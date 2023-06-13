@@ -107,12 +107,8 @@ public:
     Hessian_ENM(use_hessian),
     m_msa_pcr(msa_pcr)
   {
-    if (use_ENM){
-      m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
-    }
-    else {
-      m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
-    }
+    if (use_ENM)  m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
+    else          m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
   }
 
   T_Spectrus(Multiple_sequence_alignment_polypeptide_representation& msa_pcr,bool use_hessian) : 
@@ -138,19 +134,6 @@ public:
   // 4. Spectral clustering for a given value of k: external
   void compute_graph(const Matrix_generic &m_matrix);
 
-  Elastic_network_model build_ENM(Polypeptide_chain_representation &chain){
-    // Step 1
-    Atoms_contact_finder contacts_finder(chain, m_cm_dist_threshold);
-
-    // Step 2: build ENM
-    // Spring constants
-    Spring_constants_order_vec stiffnesses;
-    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 0)); // 2.
-    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
-
-    return Elastic_network_model(chain, contacts_finder.get_contacts(), stiffnesses);
-  }
-
   void spectral_clustering(){
     Spectral_clust sc(m_g);
     sc.preprocess();
@@ -161,7 +144,19 @@ public:
     }
   }
 
+  // 1 chain
   void doit_all_ENM(){
+
+    // Step 1
+    Atoms_contact_finder contacts_finder(chain, m_cm_dist_threshold);
+
+    // Step 2: build ENM
+    // Spring constants
+    Spring_constants_order_vec stiffnesses;
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 0)); // 2.
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
+
+    // return Elastic_network_model(chain, contacts_finder.get_contacts(), stiffnesses);
     Elastic_network_model enm = build_ENM(m_msa_pcr.get_chain(0));
 
     if (Hessian_ENM)
@@ -192,6 +187,7 @@ public:
     spectral_clustering();
   }
 
+  // Several chains
   void doit_all_NO_NEM(){
     // Compute fluctuation based on multiple polypeptides
     Matrix_fluctuations matrix_fluctuations;
