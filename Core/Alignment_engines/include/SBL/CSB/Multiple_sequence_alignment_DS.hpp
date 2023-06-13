@@ -64,6 +64,7 @@ namespace SBL
     class T_Multiple_sequence_alignment_DS
     {
     protected:
+      typedef SeqName SeqName_type;
       typedef std::map<SeqName, unsigned> Sequence_to_index_map;
       typedef std::vector<SeqName> Index_to_sequence_vec;
       typedef typename UnitRep::Unit Unit_type;
@@ -124,6 +125,8 @@ namespace SBL
       // Load the MSA from a file
       bool load(std::string fname);
 
+      virtual SeqName parse_name_line(std::string name_line);
+
       // Print the MSA
       void print();
 
@@ -140,6 +143,13 @@ namespace SBL
     };
 
     template<class SeqName, class UnitRep, class Score> 
+    SeqName T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
+    ::parse_name_line(std::string line)
+    {
+      return line.substr(1);
+    }
+
+    template<class SeqName, class UnitRep, class Score> 
     bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>
     ::load(std::string fname)
     {
@@ -152,8 +162,9 @@ namespace SBL
       bool m_nb_sequence_known = (m_nb_sequence != 0);
 
       for (std::string line ; std::getline(ifs,line);){
+        if (line[0] == '#'){continue;}
         if (line[0] == '>'){ // name line
-          SeqName name = line.substr(1);
+          SeqName name = parse_name_line(line);
           if (m_nb_sequence_known){
             if (sequence_index >= m_nb_sequence){
               std::cerr << "Too many sequences were found in MSA file\n" << std::endl;
