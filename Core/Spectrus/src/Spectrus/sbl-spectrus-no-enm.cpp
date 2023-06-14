@@ -66,6 +66,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
     ("pdb_path_file,f", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file")
+    ("mode", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
     //("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
@@ -138,6 +139,7 @@ bool load_pdb_path_file(
   }
   return true;
 }
+
 
 int main(int argv, char** argc){
   

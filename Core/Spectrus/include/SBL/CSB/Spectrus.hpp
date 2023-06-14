@@ -43,11 +43,8 @@
 #include <SBL/CSB/Spectral_prefactors.hpp>
 
 
-enum Fluctuations_mode
-{
-  Spectrus_ENM,
-  Specturs_multiple_conformations
-};
+
+enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_hessian, Spectrus_ENM_fluctuations};
 
 template <class SpectrusTraitsClass>
 class T_Spectrus
@@ -84,14 +81,15 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
-  bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
-  Fluctuations_mode m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
+  // todo remove Hessian_ENM
+  // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
+  Spectrus_mode  m_mode;
 
   // Private declarations
   // std::vector<Polypeptide_chain_representation &> &m_pcr_vec; // nb:
   // Multiple_sequence_alignment &m_msa;
 
-  Multiple_sequence_alignment& m_msa;
+  Multiple_sequence_alignment* m_msa;
   std::vector<Polypeptide_chain_representation>& m_pcr_vec;
 
   Matrix_similarity m_similarity;
@@ -100,48 +98,38 @@ public:
   // Algo paramsk
   double m_cm_dist_threshold = 7.5; // Distance threshold used to build the contact map
 
-  // Public interface
-  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Multiple_sequence_alignment& msa,bool use_hessian, bool use_ENM) : 
-    Hessian_ENM(use_hessian),
-    m_msa(msa),
+  // Public interface: no ENM here
+  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Multiple_sequence_alignment& msa) : 
+    m_msa(NULL),
     m_pcr_vec(pcr_vec)
   {
-    if (use_ENM)  m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
-    else          m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
+    m_fluctuations_mode = Spectrus_mode::Spectrus_MSA;
 
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Multiple_sequence_alignment& msa,bool use_hessian) : 
+  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Spectrus_mode amode) : 
     Hessian_ENM(use_hessian),
-    m_msa(msa),
-    m_pcr_vec(pcr_vec)
+    m_msa(NULL),
+    m_pcr_vec(pcr_vec),
+    m_mode(amode)
   {
-    if (m_msa.get_nb_sequences() == 1){
-      m_fluctuations_mode = Fluctuations_mode::Spectrus_ENM;
-    }
-    else {
-      m_fluctuations_mode = Fluctuations_mode::Specturs_multiple_conformations;
-    }
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(Polypeptide_chain_representation& pcr, bool use_hessian) : 
+  T_Spectrus(Polypeptide_chain_representation& pcr, Spectrus_mode amode) : 
     Hessian_ENM(use_hessian),
-    m_msa(),
-    m_pcr_vec(),
-    m_fluctuations_mode(Fluctuations_mode::Spectrus_ENM)
+    m_msa(NULL),
+    m_mode(amode)
   {
     m_pcr_vec.push_back(pcr);
   }
 
-
+  ~T_Spectrus(){if (m_msa != NULL) {delete m_msa; m_msa = NULL;} }
+  
   bool input_is_valid() const;
-
   void compute_fluctuation_matrix();
-
   Elastic_network_model build_ENM(Polypeptide_chain_representation);
-
   Matrix_fluctuations& compute_fluctuation_matrix_ENM();
   Matrix_fluctuations& compute_fluctuation_matrix_no_ENM();
 
@@ -165,7 +153,9 @@ public:
     }
     else {
       // When Hessian_ENM is false we compute a fluctuation matrix
+      
       Matrix_fluctuations& matrix_fluctuations = (m_fluctuations_mode == Spectrus_ENM) ? compute_fluctuation_matrix_ENM() : compute_fluctuation_matrix_no_ENM();
+      // todo call function compute_atomic_fluctuations(Matrix_fluctuations& F)
 
       // if (m_fluctuations_mode == Spectrus_ENM)
       // {
@@ -213,7 +203,7 @@ typename T_Spectrus<SpectrusTraitsClass>::Matrix_fluctuations& T_Spectrus<Spectr
   std::cout << "End compute_normal_modes" << std::endl;
   enm.compute_atomic_fluctuations();
   std::cout << "End compute_atomic_fluctuations" << std::endl;
-  return enm.get_fluctuations_matrix();
+  return enm.get_fluctuations_matrix(matrix);
 }
 
 template <class SpectrusTraitsClass>
@@ -221,7 +211,7 @@ bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
 {
   if (
     m_fluctuations_mode == Fluctuations_mode::Specturs_multiple_conformations && 
-    m_pcr_vec.size() != m_msa.get_nb_sequences()){
+    m_pcr_vec.size() != m_msa->get_nb_sequences()){
     std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment" << std::endl;
     return false;
   }
@@ -317,14 +307,14 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matr
 template <class SpectrusTraitsClass>
 typename T_Spectrus<SpectrusTraitsClass>::Matrix_fluctuations& T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
 {
-  unsigned dim = m_msa.get_alignment_length();
+  unsigned dim = m_msa->get_alignment_length();
 
   Matrix_fluctuations matrix_fluctuations = Matrix_fluctuations::Zero(dim,dim);
   Matrix_generic sum = Matrix_generic::Zero(dim, dim);
   Matrix_generic sum_squared = Matrix_generic::Zero(dim, dim);
   Matrix_int nb_observation = Matrix_int::Zero(dim, dim);
 
-  for (unsigned chain_index = 0; chain_index<m_msa.get_nb_sequences();++chain_index)
+  for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index)
   {
     Polypeptide_chain_representation &pcr = m_pcr_vec[chain_index];
 
@@ -343,16 +333,16 @@ typename T_Spectrus<SpectrusTraitsClass>::Matrix_fluctuations& T_Spectrus<Spectr
     }
 
     assert(C_alphas.capacity() == C_alphas.size());
-    assert(C_alphas.size() == m_msa.get_sequence_length(chain_index));
+    assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
-    for (unsigned i = 0; i < m_msa.get_alignment_length(); ++i)
+    for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
     {
-      for (unsigned j = i; j < m_msa.get_alignment_length(); ++j)
+      for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
       {
-        if (m_msa.unit_exist(chain_index, i) && m_msa.unit_exist(chain_index, j))
+        if (m_msa->unit_exist(chain_index, i) && m_msa->unit_exist(chain_index, j))
         {
-          const Atom *atom_i = C_alphas[m_msa.alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = C_alphas[m_msa.alignment_index_to_sequence_index(chain_index,j)].get_atom();
+          const Atom *atom_i = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          const Atom *atom_j = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double distance = CGAL::squared_distance(pcr.get_coordinates(*atom_i), pcr.get_coordinates(*atom_j));
 
@@ -363,9 +353,9 @@ typename T_Spectrus<SpectrusTraitsClass>::Matrix_fluctuations& T_Spectrus<Spectr
       }
     }
   }
-  for (unsigned i = 0; i < m_msa.get_alignment_length(); ++i)
+  for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
   {
-    for (unsigned j = i; j < m_msa.get_alignment_length(); ++j)
+    for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
     {
       double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
       matrix_fluctuations(i, j) = fluctuation;
