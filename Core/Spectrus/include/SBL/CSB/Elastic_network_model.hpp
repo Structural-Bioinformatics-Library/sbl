@@ -86,7 +86,7 @@ private:
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
-  Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
+  //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Matrix_generic contact_matrix;
   Vector m_eigenvalues;
   MatrixU m_eigenvectors;
@@ -104,8 +104,8 @@ public:
   void compute_contact_matrix();
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
-  void compute_atomic_fluctuations();
-  Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
+  void compute_atomic_fluctuations(Matrix_fluctuations& F);
+  //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
   Matrix_generic& get_contact_matrix() { return contact_matrix;}
 };//end T_Elastic_network_model
 
@@ -228,9 +228,9 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 
 
 template <class PCRep>
-void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations()
+void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctuations& F)
 {
-  m_F = Matrix_fluctuations::Zero(int(m_eigenvectors.rows()/3), int(m_eigenvectors.cols()/3));
+  //m_F = Matrix_fluctuations::Zero(int(m_eigenvectors.rows()/3), int(m_eigenvectors.cols()/3));
   double u_ki, u_kj, fluct;
   for (unsigned i = 0; i < m_eigenvectors.rows()/3 -6; i++) {
     for (unsigned j = i; j < m_eigenvectors.cols()/3 -6; j++) {
