@@ -105,8 +105,8 @@ public:
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations();
-  const Matrix_fluctuations& get_fluctuations_matrix() const { return m_F;}
-  const Matrix_generic& get_contact_matrix() const { return contact_matrix;}
+  Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
+  Matrix_generic& get_contact_matrix() { return contact_matrix;}
 };//end T_Elastic_network_model
 
 

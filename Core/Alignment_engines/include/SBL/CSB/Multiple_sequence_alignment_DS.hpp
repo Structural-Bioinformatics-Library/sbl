@@ -260,7 +260,7 @@ namespace SBL
 
     // todo replace a some operator << with an output stream; const
     template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print()
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print() const
     {
       for(unsigned i = 0; i< m_MSA.size() ; ++i){
         std::cout << m_index_to_map[i] << "\n";
