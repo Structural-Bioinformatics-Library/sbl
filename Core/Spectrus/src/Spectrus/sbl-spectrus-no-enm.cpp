@@ -57,7 +57,7 @@ class Spectrus_traits_class_sbl{
 typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,Spectrus_mode& spectrus_mode)
 {
   boost::program_options::options_description description("Options");
 
@@ -65,13 +65,36 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_path_file,f", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file")
+    ("pdb_path_file,f", boost::program_options::value<std::string>()->required(), "File containing on each line the path of a pdb file")
     ("mode", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
     //("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
+
+  if (vm.count("mode")){
+    const std::map<std::string,Spectrus_mode> mode_string_to_mode = {
+      {"MSA", Spectrus_mode::Spectrus_MSA},
+      {"ENM-Hessian",Spectrus_mode::Spectrus_ENM_hessian},
+      {"ENM-fluctuat",Spectrus_mode::Spectrus_ENM_fluctuations}
+    };
+    try{
+      spectrus_mode = mode_string_to_mode.at(vm["mode"].as<std::string>());
+    }
+    catch(const std::out_of_range& e){
+      std::cerr << "Unkown mode" << std::endl;
+      help = true;
+    }
+  }
+  if (vm.count("msa_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    std::cerr << "Please provide a msa file with --msa_file" << std::endl;
+    help = true;
+  }
+  if (vm.count("msa_file")==0 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
+    std::cerr << "--msa_file was provided but the mode provided does not require a msa file\n"
+      << "msa file will not be used" << std::endl;
+  }
 
   if(argc == 1 || help)
     {
@@ -142,41 +165,16 @@ bool load_pdb_path_file(
 
 
 int main(int argv, char** argc){
-  
-  Loader loader;
+
   boost::program_options::variables_map vm;
-  parse_command_line(argv, argc, vm);
-
-  if (vm.count("msa_file")!=1){
-    std::cerr << "Specify 1 msa file" << std::endl;
-    return -1;
-  }
-  std::string msa_file_path = vm["msa_file"].as<std::string>();
-
-  MSA_one_letter_code msa;
-  if (!msa.load(msa_file_path)){
-    return -1;
-  }
-
-  msa.print();
-  msa.print_alignment_index_to_chain_index();
-  
+  Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  parse_command_line(argv, argc, vm, spectrus_mode);
 
   std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
-
-  // if (vm.count("pdb_directory")){
-  //   std::string pdb_directory = vm["pdb_directory"].as<std::string>();
-  //   load_pdb_directory(pdb_directory,pdb_file_path_vec);
-  // }
-
-  if (vm.count("pdb_path_file")!=1){
-    std::cerr << "specify 1 pdb path file" << std::endl;
-  }
-
   std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
   load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
 
-
+  Loader loader;
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   for (auto& path_chain_pair : pdb_file_path_vec ){
@@ -202,7 +200,20 @@ int main(int argv, char** argc){
     chains.push_back(loader.get_protein(i).chains_begin()->second);
   }
 
-  Spectrus spectrus (chains,&msa);
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    std::string msa_file_path = vm["msa_file"].as<std::string>();
+    MSA_one_letter_code msa;
+    if (!msa.load(msa_file_path)){
+      return -1;
+    }
+    msa.print();
+    msa.print_alignment_index_to_chain_index();
 
-  spectrus.doit_all();
+    Spectrus spectrus (chains,&msa);
+    spectrus.doit_all();
+  }
+  else{
+    Spectrus spectrus (chains,spectrus_mode);
+    spectrus.doit_all();
+  }
 }
