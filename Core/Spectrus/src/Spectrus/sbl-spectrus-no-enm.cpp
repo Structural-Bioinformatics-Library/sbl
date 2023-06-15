@@ -202,7 +202,7 @@ int main(int argv, char** argc){
     chains.push_back(loader.get_protein(i).chains_begin()->second);
   }
 
-  Spectrus spectrus (chains,msa,false,false);
+  Spectrus spectrus (chains,&msa);
 
   spectrus.doit_all();
 }

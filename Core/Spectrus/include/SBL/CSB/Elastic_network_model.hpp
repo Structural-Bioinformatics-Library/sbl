@@ -87,7 +87,6 @@ private:
   const Spring_constants_order_vec& m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
-  Matrix_generic contact_matrix;
   Vector m_eigenvalues;
   MatrixU m_eigenvectors;
 
@@ -101,12 +100,12 @@ public:
     m_contacts(contacts),
     m_stiffnesses(stiffnesses) {}
 
-  void compute_contact_matrix();
+  void compute_contact_matrix(Matrix_generic& contact_matrix);
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
   //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
-  Matrix_generic& get_contact_matrix() { return contact_matrix;}
+  //Matrix_generic& get_contact_matrix() { return contact_matrix;}
 };//end T_Elastic_network_model
 
 
@@ -248,7 +247,7 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
         }
       }
       std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
-      m_F(i,j) = m_F(j,i) = sqrt(fluct);
+      F(i,j) = F(j,i) = sqrt(fluct);
     }
   }
 }
@@ -268,7 +267,7 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
 // std::cerr << "done with matrix\n";  
 
 template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_contact_matrix(){
+void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& contact_matrix){
 
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
@@ -285,7 +284,6 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(){
   assert( C_alphas.capacity() == C_alphas.size() );
 
   unsigned dim = C_alphas.size();
-  contact_matrix = Matrix_generic::Zero(dim, dim);
 
   std::cout << "dim " << dim << std::endl;
 
