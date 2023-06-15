@@ -172,6 +172,19 @@ namespace SBL
         if (line[0] == '>'){ // name line
           SeqName name = line.substr(1);
 
+	  // after the first sequence, a  sequence length >0  is expected
+          if(!sequence_length_known && (sequence_index == 1)){
+            if (unit_index == 0){
+              std::cerr << "First sequence is empty\n" << std::endl;
+              return false;
+            }
+            // when reading the second line starting with a '>',
+            // we just finished reading the first sequence,
+            // thus, we know the length of the sequences
+            sequence_length_known = true;
+            m_length_sequence = unit_index;
+          }
+
 	  // The constructor with num of sequences n and m was called
           if (m_nb_sequence_known){
             if (sequence_index >= m_nb_sequence){
@@ -189,22 +202,6 @@ namespace SBL
             }
           }
           m_seq_to_index[name] = sequence_index;
-	  
-	  // after the first sequence, a  sequence length >0  is expected
-          if(!sequence_length_known && (sequence_index == 1)){
-            if (unit_index == 0){
-              std::cerr << "First sequence is empty\n" << std::endl;
-              return false;
-            }
-            // // when reading the second line starting with a '>',
-            // // we just finished reading the first sequence,
-            // // thus, we know the length of the sequences
-            // // we can resize all the vectors accordingly
-            // sequence_length_known = true;
-            // m_length_sequence = unit_index;
-            // for (auto &row : m_MSA)
-            //   row.resize(m_length_sequence);
-          }
 
           if (sequence_index > 0 && unit_index<m_length_sequence){
             std::cerr << " sequence of index " << sequence_index-1 << " is too short\n" << std::endl;
