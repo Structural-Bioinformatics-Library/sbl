@@ -158,6 +158,13 @@ template <class GraphType>
 class T_Spectral_clustering{
 public:
   typedef GraphType Graph_type;
+  typedef struct Scores
+  {
+    unsigned k;
+    double score1;
+    double score2;
+  } Scores;
+  
 
 private:
   Graph_type m_graph;
@@ -190,7 +197,7 @@ public:
   double get_graph_volume() const {return m_volume;}
   
   // run k-means on the unit sphere S^k
-  void k_means(unsigned k);
+  void k_means(unsigned k,Scores& scores);
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
   // cluster for all values of k in the range low_k, high_k
@@ -292,7 +299,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 
 
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::k_means(unsigned k){
+void T_Spectral_clustering<GraphType>::k_means(unsigned k,Scores& scores){
   compute_unit_vectors(k);
   
   K_means_Sd km;
@@ -324,6 +331,9 @@ void T_Spectral_clustering<GraphType>::k_means(unsigned k){
   double score  =  km.get_distance_variance(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
   double score2 =  km.get_ave_ratio_distances_NN1_NN2(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
   std::cout << "Spectral clust scores are: " << k << " " << score << " " << score2 << "\n" << std::flush;
+  scores.k = k;
+  scores.score1 = score;
+  scores.score2 = score2;
 }
 
 #endif

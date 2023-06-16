@@ -143,6 +143,9 @@ public:
   void compute_fluctuation_matrix_ENM(Matrix_fluctuations&);
   void compute_fluctuation_matrix_no_ENM(Matrix_fluctuations&);
 
+  void save_scores(std::vector<Spectral_clust::Scores>&);
+
+
 
   void compute_similarity_matrix(const Matrix_fluctuations &mf);
 
@@ -192,13 +195,29 @@ public:
     std::cout << "End compute_graph" << std::endl;
     Spectral_clust sc(m_g);
     //sc.preprocess(); preprocess already called in constructor
-    std::vector<double> scores;
+
+    std::vector<Spectral_clust::Scores> scores_vec;
     for (unsigned k = 2; k < 21; k++)
     {
-      sc.k_means(k);
+      Spectral_clust::Scores scores;
+      sc.k_means(k,scores);
+      scores_vec.push_back(scores);
     }
+    save_scores(scores_vec);
+
   }
 };
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<SpectrusTraitsClass>::Spectral_clust::Scores>& scores_vec)
+{
+  std::ofstream out_scores("scores.csv");
+  out_scores << "k,distance_variance,ave_ratio_distances_NN1_NN2";
+  for (T_Spectrus<SpectrusTraitsClass>::Spectral_clust::Scores scores : scores_vec){
+    out_scores << "\n" << scores.k << "," << scores.score1 << "," << scores.score2;
+  }
+  out_scores << std::endl;
+}
 
 // 1 chain
 template <class SpectrusTraitsClass>
