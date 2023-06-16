@@ -1,3 +1,7 @@
+./sbl-spectrus-no-enm.exe -f ../../../demos/Spectrus/data/7kgq.pdb -c A -s ENM-Hessian
+
+
+
 # TESTS
 
 #################################
