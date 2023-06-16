@@ -65,8 +65,10 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_path_file,f", boost::program_options::value<std::string>()->required(), "File containing on each line the path of a pdb file")
-    ("mode", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
+    ("pdb_file,f", boost::program_options::value<std::string>(), "path to a sing pdb file")
+    ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
+    ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
+    ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
     //("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
@@ -91,9 +93,29 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     std::cerr << "Please provide a msa file with --msa_file" << std::endl;
     help = true;
   }
-  if (vm.count("msa_file")==0 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
+  if (vm.count("pdb_path_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    std::cerr << "Please provide a pdb path file with --pdb_path_file" << std::endl;
+    help = true;
+  }
+  if (vm.count("msa_file")==1 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
     std::cerr << "--msa_file was provided but the mode provided does not require a msa file\n"
       << "msa file will not be used" << std::endl;
+  }
+  if (vm.count("pdb_file")==0 && vm.count("pdb_path_file")==0){
+    std::cerr << "Please provide a pdb file with --pdb_file" << std::endl;
+    help = true;
+  }
+  if (vm.count("pdb_file")==1 && vm.count("pdb_path_file")==1){
+    std::cerr << "Please provide a pdb file with --pdb_file" << std::endl;
+    help = true;
+  }
+  if (vm.count("pdb_file")==1 && vm.count("chain")!=1){
+    std::cerr << "Please provide a chain to select in pdb_file with --chain" << std::endl;
+    help = true;
+  }
+  if (vm.count("pdb_file")!=1 && vm.count("chain")==1){
+    std::cerr << "When using --pdb_path_file, the chains selected must be specified in the pdb path file" << std::endl;
+    help = true;
   }
 
   if(argc == 1 || help)
@@ -171,8 +193,17 @@ int main(int argv, char** argc){
   parse_command_line(argv, argc, vm, spectrus_mode);
 
   std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
-  std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
-  load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
+
+  if (vm.count("pdb_path_file")){
+    std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
+    load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
+  }
+  else {
+    pdb_file_path_vec.push_back(
+      std::make_pair(
+        vm["pdb_file"].as<std::string>(),
+        vm["chain"].as<std::string>()));
+  }
 
   Loader loader;
   std::cout << "Pdb files found : \n";
