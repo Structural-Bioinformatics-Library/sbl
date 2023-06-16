@@ -1,4 +1,4 @@
-#pragma once
+<#pragma once
 
 #include <cif++.hpp>
 
@@ -6,6 +6,16 @@ namespace SBL {
     namespace IO {
         //TODO: Dandling helper function (exported because in hpp), while we would better want that in a d->.
         //TODO : Should this be a specialization of a given Molecular_system ?
+
+        /*!
+         * @brief Adds a CIF atom or hetatom to a SBL residue.
+         *
+         * This function adds a CIF atom or hetatom to a SBL residue.
+         *
+         * @param cif_atom The CIF atom to be added.
+         * @param sbl_residue The SBL residue to which the CIF atom / hetatom will be added.
+         * @param is_hetatm flag indicating whether the atom is a heteroatom.
+         */
         template <typename Molecular_system_>
         void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system_::Residue& sbl_residue, bool is_hetatm)
         {
@@ -27,7 +37,7 @@ namespace SBL {
             int charge = cif_atom.get_property_int("pdbx_formal_charge");
             std::string symbol = cif_atom.get_property("type_symbol");
 
-            // TODO : attempt to introduce a concept on members x, y, z (and awsociated constructor)
+            // TODO : attempt to introduce a concept on members x, y, z (and associated constructor)
             typename Molecular_system_::Atom atom(x, y, z, &sbl_residue);
             atom.is_hetatm() = is_hetatm;
             atom.atom_serial_number() = std::stoi(id);
@@ -43,10 +53,16 @@ namespace SBL {
             return;
         }
 
+        /*!
+         * @brief Default constructor.
+         */
         template<typename Molecular_system_>
         T_Molecular_system_loader<Molecular_system_>::T_Molecular_system_loader()
         {};
 
+        /*!
+         * @brief Destructor.
+         */
         template<typename Molecular_system_>
         T_Molecular_system_loader<Molecular_system_>::~T_Molecular_system_loader() {
             for(unsigned i = 0; i < m_molecular_systems.size(); i++) {
@@ -55,6 +71,10 @@ namespace SBL {
             m_molecular_systems.clear();
         };
 
+        /*!
+         * \copydoc SBL::Modules::T_Module_option_description::add_options
+         * @brief Adds options specific to the "PDB loader" to the option parser and also as command line arguments.
+         */
         template <class Molecular_system_>
         boost::program_options::options_description
         T_Molecular_system_loader<Molecular_system_>::add_options(void) {
@@ -87,11 +107,14 @@ namespace SBL {
             return options;
         }
 
+        /*!
+         * \copydoc SBL::Modules::T_Module_option_description::check_options
+         */
         template <class Molecular_system_>
         bool
         T_Molecular_system_loader<Molecular_system_>::
         check_options(std::string& message) const {
-            //TODO : finish, but also improve...
+            //TODO : to finish, but also to improve...
             std::ostringstream oss;
             oss << "Error: ";
             if(m_loaded_file_paths.empty()) {
@@ -114,10 +137,15 @@ namespace SBL {
                     return false;
                 }
             }
-
             return true;
         }
 
+        /*!
+         * \copydoc SBL::IO::Loader_base::load
+         * @brief Loads the molecular systems.
+         *
+         * This function loads the molecular systems based on the specified options.
+         */
         template <class Molecular_system_>
         bool
         T_Molecular_system_loader<Molecular_system_>::
@@ -144,6 +172,9 @@ namespace SBL {
             return true;
         }
 
+        /*!
+         * @brief Loads the molecular systems from the specified files taking into account all the provided options.
+         */
         template <class Molecular_system_>
         void
         T_Molecular_system_loader<Molecular_system_>::load_molecular_systems(void) {
@@ -384,12 +415,18 @@ namespace SBL {
             return;
         }
 
+        /*!
+         * \copydoc SBL::IO::Loader_base::get_name
+         */
         template <typename Molecular_system_>
         std::string
         T_Molecular_system_loader<Molecular_system_>::get_name(void) const {
             return "SBL::IO::T_Molecular_system_loader";
         }
 
+        /*!
+         * \copydoc SBL::Modules::T_Module_option_description::get_output_prefix
+         */
         template <typename Molecular_system_>
         std::string
         T_Molecular_system_loader<Molecular_system_>::get_output_prefix(void) const {
@@ -404,6 +441,12 @@ namespace SBL {
             return prefix_oss.str();
         }
 
+        /*!
+         * @brief Performs validity / sanity checks on the loaded PDB file.
+         *
+         * It notably controls that each residue as a Calpha, and identify missing residues in the sequence.
+         * As it returns void, it is only interesting as an informational purpose.
+         */
         template <typename Molecular_system_>
         void
         T_Molecular_system_loader<Molecular_system_>::check_validity(void) const
@@ -446,12 +489,26 @@ namespace SBL {
             }
         }
 
+        /*!
+         * @brief Retrieves the molecular systems loaded from the PDB file(s).
+         *
+         * This function returns a constant reference to the vector containing the molecular systems loaded from the PDB file(s).
+         *
+         * @return A constant reference to the vector of molecular systems.
+         */
         template <typename Molecular_system_>
         inline const std::vector<Molecular_system_*>& T_Molecular_system_loader<Molecular_system_>::get_molecular_systems(void) const
         {
             return m_molecular_systems;
         }
 
+        /*!
+         * @brief Prints statistics about the loaded PDB files.
+         *
+         * This function prints statistics about the loaded PDB files, including the number of files, their details, and various counts related to the loaded molecular systems.
+         *
+         * @param out The output stream to which the statistics will be printed.
+         */
         template <typename Molecular_system_>
         void
         T_Molecular_system_loader<Molecular_system_>::statistics(std::ostream& out) const
