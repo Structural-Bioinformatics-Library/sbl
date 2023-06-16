@@ -11,7 +11,6 @@ if(SBL_FOUND)
   
     create_sbl_application(sbl-spectrus) 
     create_sbl_application(sbl-spectral)
-    create_sbl_application(sbl-spectrus-no-enm)
 
     create_sbl_application(test)
   endif()
