@@ -229,7 +229,7 @@ namespace SBL
 	return GetOptionName()().compare("") != 0;
       }
 
-      inline boost::program_options::options_description add_options(void)const
+      inline boost::program_options::options_description add_options(void)
       {
 	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
@@ -357,7 +357,7 @@ namespace SBL
 	return false;
       }
 
-      inline boost::program_options::options_description add_options(void)const
+      inline boost::program_options::options_description add_options(void)
       {
 	boost::program_options::options_description options;
 	return options;

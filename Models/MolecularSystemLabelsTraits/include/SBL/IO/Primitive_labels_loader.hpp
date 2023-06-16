@@ -176,16 +176,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(unsigned verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::IO::Loader_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -193,8 +193,8 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::IO::Loader_base::add_options(void)const
-      inline boost::program_options::options_description add_options(void)const;
+      //! \copydoc SBL::IO::Loader_base::add_options(void)
+      inline boost::program_options::options_description add_options(void) override;
 
       //! @}
       
@@ -278,7 +278,7 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     bool
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    check_options(std::string& message)const
+    check_options(std::string& message) const
     {
       if(!this->m_partner_classifier.check_options(message))
 	return false;
@@ -293,7 +293,7 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     std::string 
      T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    get_output_prefix(void)const
+    get_output_prefix(void) const
     {
       return this->m_partner_classifier.get_output_prefix() + this->m_mediator_classifier.get_output_prefix() + this->m_extra_classifier.get_output_prefix();
     }
@@ -301,7 +301,7 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     std::string
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    get_name(void)const
+    get_name(void) const
     {
       return "SBL::IO::T_Primitive_labels_loader";
     }
@@ -309,7 +309,7 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     boost::program_options::options_description
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("System's Labels Loader");
       this->m_partner_classifier.set_options(options);

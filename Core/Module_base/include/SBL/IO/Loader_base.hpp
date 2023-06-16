@@ -102,7 +102,7 @@ namespace SBL
       virtual bool load(unsigned verbose, std::ostream& out) {return true;};
 
       //! Return the name of the class itself.
-      virtual std::string get_name(void)const {return "SBL::Modules::Loader_base";}
+      virtual std::string get_name(void) const {return "SBL::Modules::Loader_base";}
 
       //! \name Management
       //! @{

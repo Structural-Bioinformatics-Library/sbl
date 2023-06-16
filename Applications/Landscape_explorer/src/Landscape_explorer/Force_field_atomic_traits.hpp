@@ -63,7 +63,7 @@ public:
     
     static std::string s_force_field;
 
-    boost::program_options::options_description add_options(void)const
+    boost::program_options::options_description add_options(void) override
     {
       boost::program_options::options_description options("Force Fields Parameters loader");
       options.add_options()
@@ -76,7 +76,7 @@ public:
       return options;
     }
     
-    bool check_options(std::string& message)const
+    bool check_options(std::string& message) const override
     {
       bool b = Base::check_options(message);
       if(b)
@@ -91,7 +91,7 @@ public:
       return b;
     }
     
-    bool load(unsigned verbose, std::ostream& out)
+    bool load(unsigned verbose, std::ostream& out) override
     {
       if(s_force_field.compare("amber") == 0)
 	{

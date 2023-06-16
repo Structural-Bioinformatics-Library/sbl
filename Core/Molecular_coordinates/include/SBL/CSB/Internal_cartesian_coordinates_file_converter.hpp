@@ -177,7 +177,7 @@ namespace SBL
             dihedral_angle_output << "#Atom ids dihedral angle(radii)" << std::endl;
             //output all bond atom ids and length
             // Correct map TODO fix in covalent builder
-            Covalent_structure::Particle_rep p;
+            // Covalent_structure::Particle_rep p;
             Covalent_structure S=P.get_covalent_structure();
             for(Covalent_structure::Bonds_iterator b_it = S.bonds_begin(); b_it != S.bonds_end(); b_it++)
             {

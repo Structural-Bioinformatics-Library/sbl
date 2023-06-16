@@ -121,7 +121,7 @@ namespace SBL
     public:
 
       //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -130,9 +130,9 @@ namespace SBL
     public:
 
       //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
-      inline std::string get_name(void)const{return "SBL::IO::T_Numbers_file_loader";}
+      inline std::string get_name(void) const override {return "SBL::IO::T_Numbers_file_loader";}
 
       //! @}
       //! \name Data Management
@@ -165,11 +165,11 @@ namespace SBL
       inline std::vector<FT>& get_data(void);
 
       //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
       //! Print high level statistics on the loaded spheres.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out) const;
 
       //! @}
 
@@ -193,7 +193,7 @@ namespace SBL
     template <class FT, class Tag>
     boost::program_options::options_description
     T_Numbers_file_loader<FT, Tag>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options(this->m_tag);
       this->get_options()->add_options()

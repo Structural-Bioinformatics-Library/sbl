@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
   std::ofstream outDegreeDemand(nameDegreeDemand.c_str());
 
   std::ofstream out("msf.txt");
-  unsigned nb_first_vertices = loader.get_data(0).size();
+  // unsigned nb_first_vertices = loader.get_data(0).size();
   for(unsigned i = 0; i < msf.size(); i++)
     {
     unsigned index_1 = boost::source(msf[i], G);

@@ -269,14 +269,14 @@ namespace SBL
 	return true;
       }
 
-      inline boost::program_options::options_description add_options(void)const
+      inline boost::program_options::options_description add_options(void) override
       {
 	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
 
-      inline bool check_options(std::string& message)const
+      inline bool check_options(std::string& message) const override
       {
 	if(Self::s_radii_file_name.compare("") != 0)
 	  {
@@ -300,7 +300,7 @@ namespace SBL
 	return true;
       }
 
-      inline std::string get_output_prefix(void)const
+      inline std::string get_output_prefix(void) const override
       {
 	std::ostringstream prefix_oss;
 	if(Self::s_radii_file_name.compare("") != 0)
@@ -319,7 +319,7 @@ namespace SBL
 	return prefix_oss.str();
       }
 
-      inline bool load(unsigned verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out) override
       {
 	if(Self::s_radii_file_name.compare("") == 0)
 	  {
@@ -343,7 +343,7 @@ namespace SBL
 	return true;
       }
 
-      inline std::string get_name(void)const
+      inline std::string get_name(void) const override
       { 
 	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
       }

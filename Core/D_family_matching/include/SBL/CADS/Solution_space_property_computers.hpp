@@ -175,7 +175,7 @@ namespace SBL
       //! The program options depend on the solution space, so it is mandatory that
       //! each of the property computers have an add_options function (even
       //! if in this case we do not add any options).
-      boost::program_options::options_description add_options(void)const
+      boost::program_options::options_description add_options(void)
       {
         boost::program_options::options_description options;
         return options;
@@ -313,7 +313,7 @@ namespace SBL
       
       //! In this case we need propgram options to parameterize when the
       //! Stop condition is met. 
-      boost::program_options::options_description add_options(void)const
+      boost::program_options::options_description add_options(void)
       {
         boost::program_options::options_description options;
         

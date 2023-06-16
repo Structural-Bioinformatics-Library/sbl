@@ -341,19 +341,19 @@ namespace SBL
 			   typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle v,
 			   OutputIterator out)const
     {
-      unsigned n = 0;
-      unsigned accepted = 0;
+      // unsigned n = 0;
+      // unsigned accepted = 0;
       double r = CGAL::sqrt(CGAL::to_double((v->point().weight() + alpha_complex.get_alpha())));
       for(InputIterator it = begin; it != end; it++)
 	{
-	  n++;
+	  // n++;
 	  Point_3 p(v->point().point().x() + it->x()*r, v->point().point().y() + it->y()*r, v->point().point().z() + it->z()*r);
 	  if(v == alpha_complex.nearest_power_vertex(p, v->cell()))
 	    {
 	      *out = typename OutputIterator::container_type::value_type
 		(CGAL::to_double(p.x()), CGAL::to_double(p.y()), CGAL::to_double(p.z()));
 	      out++;
-	      accepted++;
+	      // accepted++;
 	    }
 	}
       return out;

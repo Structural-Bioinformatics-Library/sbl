@@ -96,7 +96,7 @@ namespace SBL
           double& get_precision_factor(){return m_precision;}
           std::vector<Point>& get_P0(){return m_P0;}
 
-          boost::program_options::options_description add_options(void)const
+          boost::program_options::options_description add_options(void)
           {
             boost::program_options::options_description options("Constraints Loader");
             options.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")

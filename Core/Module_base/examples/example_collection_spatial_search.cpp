@@ -20,7 +20,7 @@ class Points_loader : public SBL::IO::Loader_base
 public:
   std::vector<std::vector<Traits::Point_2> > points;
   static std::vector<std::string> filenames;
-  boost::program_options::options_description add_options(void)const 
+  boost::program_options::options_description add_options(void) 
   {
     boost::program_options::options_description options("Points Loader");
     options.add_options()("points", boost::program_options::value<std::vector<std::string> >(&filenames), "Input 2D points filename");

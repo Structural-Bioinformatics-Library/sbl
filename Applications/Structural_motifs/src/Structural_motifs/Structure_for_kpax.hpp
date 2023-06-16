@@ -128,10 +128,10 @@ public:
       m_sse_type(other.m_sse_type),
       m_segment(other.m_segment),
       m_virtual_atoms(other.m_virtual_atoms),
-      m_n(other.m_n),
-      m_border(false),
       m_calpha_rank(other.m_calpha_rank),
-      m_score(other.m_score)
+      m_score(other.m_score),
+      m_n(other.m_n),
+      m_border(false)
   {
   }
 

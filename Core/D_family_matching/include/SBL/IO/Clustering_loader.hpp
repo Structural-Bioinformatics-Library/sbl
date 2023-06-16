@@ -111,19 +111,19 @@ namespace SBL
     public:
   
       //! \copydoc SBL::IO::Loader_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
   
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(unsigned verbose, std::ostream& out);
+      inline bool load(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::IO::Loader_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
   
       //! \copydoc SBL::IO::Loader_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
   
       //! \copydoc SBL::IO::Loader_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       inline Clustering& get_clustering(unsigned index) {return this->m_clusterings[index]; };
   
@@ -162,7 +162,7 @@ namespace SBL
     template <class Clustering>
     boost::program_options::options_description
     T_Clustering_loader<Clustering>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Clustering loader");
       options.add_options()
@@ -239,7 +239,7 @@ namespace SBL
     T_Clustering_loader<Clustering>::
     build()
     {
-      assert(s_filenames.size() > 0 & s_filenames.size() < 3);
+      assert(s_filenames.size() > 0 && s_filenames.size() < 3);
       if(s_filenames.size() == 1)
         return this->read_two_clusterings_one_file();
       return this->read_one_clustering_per_file();
