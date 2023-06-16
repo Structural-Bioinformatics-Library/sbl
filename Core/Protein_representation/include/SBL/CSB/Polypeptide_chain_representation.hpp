@@ -2416,8 +2416,10 @@ namespace SBL
     {
       for(Particles_iterator it = this->particles_begin(); it != this->particles_end(); it++){
         this->m_atomId_to_particleRep[(*this)[*it]->atom_serial_number()] = *it;
+        std::cout << (*this)[*it]->atom_serial_number() << "\n";
         this->m_covalent_structure.set_particle_position((*it),m_atomId_to_particleRep.size()-1);
       }
+      std::cout << std::endl;
     };
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -3003,7 +3005,7 @@ namespace SBL
     get_x(const Atom& a)const
     {
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_x(this->m_conformation, p);
@@ -3016,7 +3018,7 @@ namespace SBL
     get_y(const Atom& a)const
     {
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_y(this->m_conformation, p);
@@ -3028,8 +3030,12 @@ namespace SBL
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_z(const Atom& a)const
     {
+      for(typename AtomId_to_particleRep_map_type::const_iterator iter = this->m_atomId_to_particleRep.begin(); iter != this->m_atomId_to_particleRep.end(); ++iter)
+      {
+      std::cout << iter->first << " " << std::endl;
+      }
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_z(this->m_conformation, p);
@@ -3042,7 +3048,7 @@ namespace SBL
     get_x(const Atom& a)
     {
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_x(this->m_conformation, p);
@@ -3055,7 +3061,7 @@ namespace SBL
     get_y(const Atom& a)
     {
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_y(this->m_conformation, p);
@@ -3068,7 +3074,7 @@ namespace SBL
     get_z(const Atom& a)
     {
       if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+	std::cerr << "Warning : atom "<< a.atom_serial_number()<<" not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_z(this->m_conformation, p);
     }
