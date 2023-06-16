@@ -197,11 +197,13 @@ public:
     //sc.preprocess(); preprocess already called in constructor
 
     std::vector<Spectral_clust::Scores> scores_vec;
-    for (unsigned k = 2; k < 21; k++)
-    {
+    std::vector<std::size_t> clusters;
+    
+    for (unsigned k = 2; k < 21; k++){
       Spectral_clust::Scores scores;
-      sc.k_means(k,scores);
+      sc.k_means(k, &clusters);
       scores_vec.push_back(scores);
+      clusters.clear();
     }
     save_scores(scores_vec);
 

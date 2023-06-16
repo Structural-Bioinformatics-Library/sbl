@@ -158,13 +158,7 @@ template <class GraphType>
 class T_Spectral_clustering{
 public:
   typedef GraphType Graph_type;
-  typedef struct Scores
-  {
-    unsigned k;
-    double score1;
-    double score2;
-  } Scores;
-  
+
 
 private:
   Graph_type m_graph;
@@ -197,7 +191,8 @@ public:
   double get_graph_volume() const {return m_volume;}
   
   // run k-means on the unit sphere S^k
-  void k_means(unsigned k,Scores& scores);
+  K_means_scores k_means(unsigned k, std::vector<std::size_t>* p_clusters=NULL);
+  
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
   // cluster for all values of k in the range low_k, high_k
@@ -297,43 +292,50 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
   }
 }
 
-
+  // two modes: return the clusters in p_cluster, or dump them into a file
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::k_means(unsigned k,Scores& scores){
+K_means_scores T_Spectral_clustering<GraphType>::k_means(unsigned k, std::vector<std::size_t>* p_clusters){
   compute_unit_vectors(k);
   
   K_means_Sd km;
-  std::vector<std::size_t> clusters;// for each point: index of its cluster
+  std::vector<std::size_t>* l_clusters;// for each point: index of its cluster
+
+  // prepare the DS used for the output
+  if (p_clusters  == NULL)
+    l_clusters = new std::vector<std::size_t>;
+  else
+    l_clusters = p_clusters;
   // todo: retrieve NN1 from kmeans itself ???
   
+  // run the algorithm for the value of k specified
   km.set_k(k);
-  km.set_mode("plusplus");
-  // km.set_mode("random");
-  km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(clusters));
+  km.set_mode("plusplus");// km.set_mode("random");
+  km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
   
-  // dump cluster indices into file
-  char clusters_fn[20];
-  sprintf(clusters_fn, "clusters_%03d.txt", k);
-  std::ofstream out_clusters(clusters_fn);
-  km.dump_clusters(clusters.begin(), clusters.end(), out_clusters);
-  out_clusters.close();
-  
+  // p_cluster is NULL: dump cluster indices into file
+  if (p_clusters  == NULL){
+    char clusters_fn[20];
+    sprintf(clusters_fn, "clusters_%03d.txt", k);
+    std::ofstream out_clusters(clusters_fn);
+    km.dump_clusters(l_clusters->begin(), l_clusters->end(), out_clusters);
+    out_clusters.close();
+  }
+
   // retrieve centers of masses, and compe the sum of intra clusters variances
+  std::vector<typename K_means_Sd::Center_of_mass> centers;
+  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
+
   char centers_fn[20];
   sprintf(centers_fn, "centers_%03d.txt", k);
   std::ofstream out_centers(centers_fn);  
-  std::vector<typename K_means_Sd::Center_of_mass> centers;
-  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
   km.dump_centers(centers.begin(), centers.end(), out_centers);
   out_centers.close();
   
-  // Variance of distances to centers
-  double score  =  km.get_distance_variance(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
-  double score2 =  km.get_ave_ratio_distances_NN1_NN2(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
-  std::cout << "Spectral clust scores are: " << k << " " << score << " " << score2 << "\n" << std::flush;
-  scores.k = k;
-  scores.score1 = score;
-  scores.score2 = score2;
+  if (p_clusters  == NULL)
+    delete l_clusters;
+  
+  // stdev of distances to centers + ration of distances to first 2 NN
+  return km.get_kmeans_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
 }
 
 #endif

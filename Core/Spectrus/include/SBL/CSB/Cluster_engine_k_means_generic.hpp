@@ -125,6 +125,21 @@ namespace SBL
        }
     */
 
+  class K_means_scores
+  {
+    protected:
+    unsigned m_k;
+    double m_stdev;
+    double m_dist_ratio;
+
+    public:
+    K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.) {}
+    
+    void set_scores(unsigned ak, double stdev, double distance_ratio){ k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio;}
+  };
+  
+
+
     // template <class PointType, class VectorType, class Distance, class CenterOfMass>
     template <class KMTraits>
     class T_Cluster_engine_k_means
@@ -207,10 +222,13 @@ namespace SBL
       
       // todo: check these functions
       template <class InputIterator>
-      inline FT get_distance_variance(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      inline FT get_distance_stdev(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
 
       template <class InputIterator>
       inline FT get_ave_ratio_distances_NN1_NN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      template <class InputIterator>
+      K_means_scores get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+
       //! @}
       //! \name Print
       //! @{
@@ -406,7 +424,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
     T_Cluster_engine_k_means<KMTraits>::
-    get_distance_variance(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
+    get_distance_stdev(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
       FT sum = 0;
       std::size_t i = 0;
@@ -429,7 +447,14 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 		Distance()(*it, centers[m_point_to_NN2_index[i]].get());
       return sum/i;
     }
-    
+    template <class KMTraits>
+    template <class InputIterator>
+     K_means_scores T_Cluster_engine_k_means<KMTraits>::
+    get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
+      return K_means_scores(Self::s_k, get_distance_stdev(begin, end, centers),  get_ave_ratio_distances_NN1_NN2(begin, end, centers));
+    }
+
+
     // Empty clusters can happen due to poor initialization
     //https://user.ceng.metu.edu.tr/~tcan/ceng465_f1314/Schedule/KMeansEmpty.html
     template <class KMTraits>
