@@ -84,7 +84,7 @@ private:
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
   
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
-  const Spring_constants_order_vec& m_stiffnesses;
+  const Spring_constants_order_vec m_stiffnesses;
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Vector m_eigenvalues;

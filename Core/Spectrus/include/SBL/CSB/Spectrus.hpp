@@ -89,8 +89,12 @@ public:
   // std::vector<Polypeptide_chain_representation &> &m_pcr_vec; // nb:
   // Multiple_sequence_alignment &m_msa;
 
-  Multiple_sequence_alignment* m_msa;
-  std::vector<Polypeptide_chain_representation>& m_pcr_vec;
+  Multiple_sequence_alignment* m_msa = nullptr;
+  std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
+
+  // These object are only valid if mode = ENM
+  Atoms_contact_finder* m_contacts_finder = nullptr;
+  Elastic_network_model* m_elastic_network_model = nullptr;
 
   Matrix_fluctuations m_fluctuation;
   Matrix_similarity m_similarity;
@@ -100,7 +104,7 @@ public:
   double m_cm_dist_threshold = 7.5; // Distance threshold used to build the contact map
 
   // Public interface: no ENM here
-  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Multiple_sequence_alignment* msa) : 
+  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa) : 
     m_mode(Spectrus_mode::Spectrus_MSA),
     m_msa(msa),
     m_pcr_vec(pcr_vec)
@@ -108,7 +112,7 @@ public:
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(std::vector<Polypeptide_chain_representation>& pcr_vec, Spectrus_mode amode) :
+  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Spectrus_mode amode) :
     m_mode(amode),
     m_msa(NULL),
     m_pcr_vec(pcr_vec)
@@ -116,18 +120,26 @@ public:
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(Polypeptide_chain_representation& pcr, Spectrus_mode amode) :
+  T_Spectrus(Polypeptide_chain_representation* pcr, Spectrus_mode amode) :
     m_msa(NULL),
     m_mode(amode)
   {
     m_pcr_vec.push_back(pcr);
   }
 
-  //~T_Spectrus(){if (m_msa != NULL) {delete m_msa; m_msa = NULL;} }
+  ~T_Spectrus(){
+    if (m_contacts_finder != nullptr){
+      delete m_contacts_finder;
+      m_contacts_finder = nullptr;
+    }
+    if (m_elastic_network_model != nullptr){
+      delete m_elastic_network_model;
+      m_elastic_network_model = nullptr;
+    }
+  }
   
   bool input_is_valid() const;
-  void compute_fluctuation_matrix();
-  Elastic_network_model build_ENM(Polypeptide_chain_representation);
+  void build_ENM(Polypeptide_chain_representation*);
   void compute_fluctuation_matrix_ENM(Matrix_fluctuations&);
   void compute_fluctuation_matrix_no_ENM(Matrix_fluctuations&);
 
@@ -143,12 +155,13 @@ public:
     // Step 1 : Compute a similarity matrix
     if (m_mode == Spectrus_mode::Spectrus_ENM_hessian)//Spectrus_mode {Spectrus_MSA, Spectrus_ENM_hessian, Spectrus_ENM_fluctuations
     {
-      Elastic_network_model enm = build_ENM(m_pcr_vec[0]);
-      unsigned dim = m_pcr_vec[0].get_number_of_residues();
+      build_ENM(m_pcr_vec[0]);
+      unsigned dim = m_pcr_vec[0]->get_number_of_residues();
       m_similarity = Matrix_generic::Zero(dim, dim);
       // in the Hessian ENM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering
-      enm.compute_contact_matrix(m_similarity);
+      m_elastic_network_model->compute_contact_matrix(m_similarity);
+
     }
     else {
       // When Hessian_ENM is false we compute a fluctuation matrix
@@ -156,7 +169,7 @@ public:
 
       if (m_mode == Spectrus_mode::Spectrus_ENM_fluctuations)
       {
-        unsigned dim = m_pcr_vec[0].get_number_of_residues();
+        unsigned dim = m_pcr_vec[0]->get_number_of_residues();
         m_fluctuation = Matrix_fluctuations::Zero(dim,dim);
         // ENM case : Fluctuations are derived from the ENM
         compute_fluctuation_matrix_ENM(m_fluctuation);
@@ -175,6 +188,7 @@ public:
 
     // Step 4: spectral clustering for a given value of k: external
     compute_graph(m_similarity);
+
     std::cout << "End compute_graph" << std::endl;
     Spectral_clust sc(m_g);
     //sc.preprocess(); preprocess already called in constructor
@@ -195,15 +209,15 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluc
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
 
-  Elastic_network_model enm = build_ENM(m_pcr_vec[0]);
+  build_ENM(m_pcr_vec[0]);
 
   std::cout << "Begin T_Elastic_network_model" << std::endl;
-  enm.fill_Hessian_from_contacts();
+  m_elastic_network_model->fill_Hessian_from_contacts();
   std::cout << "End fill_Hessian_from_contacts" << std::endl;
 
-  enm.compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+  m_elastic_network_model->compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
   std::cout << "End compute_normal_modes" << std::endl;
-  enm.compute_atomic_fluctuations(fluctuation);
+  m_elastic_network_model->compute_atomic_fluctuations(fluctuation);
   std::cout << "End compute_atomic_fluctuations" << std::endl;
 }
 
@@ -261,10 +275,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
 }
 
 template <class SpectrusTraitsClass>
-typename T_Spectrus<SpectrusTraitsClass>::Elastic_network_model T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation chain){
+void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
   // Step 1
-  Atoms_contact_finder contacts_finder(chain, m_cm_dist_threshold);
-
+  m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
@@ -272,7 +285,7 @@ typename T_Spectrus<SpectrusTraitsClass>::Elastic_network_model T_Spectrus<Spect
   stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
 
   // return
-  return Elastic_network_model(chain, contacts_finder.get_contacts(), stiffnesses);
+  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
 }
   
 
@@ -315,17 +328,17 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
 
   for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index)
   {
-    Polypeptide_chain_representation &pcr = m_pcr_vec[chain_index];
+    Polypeptide_chain_representation *pcr = m_pcr_vec[chain_index];
 
     std::vector<Point_xyz_with_atom> C_alphas;
     std::map<int, unsigned> Resid_to_serial;
 
-    C_alphas.reserve(pcr.get_number_of_residues()); // set the capacity ... not the size !
+    C_alphas.reserve(pcr->get_number_of_residues()); // set the capacity ... not the size !
     unsigned counter = 0;
-    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr.calphas_begin(); it != pcr.calphas_end(); it++)
+    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
     {
       // Coordinates and pointer to the atom
-      Point_xyz_with_atom p(pcr.get_x(*it), pcr.get_y(*it), pcr.get_z(*it), &(*it));
+      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
       C_alphas.push_back(p);
       Resid_to_serial.insert(std::pair<int,unsigned>(p.get_atom()->residue_sequence_number(), counter));
       counter++;
@@ -343,7 +356,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
           const Atom *atom_i = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
-          double distance = CGAL::squared_distance(pcr.get_coordinates(*atom_i), pcr.get_coordinates(*atom_j));
+          double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
 
           ++nb_observation(i, j);
           sum(i, j) += distance;

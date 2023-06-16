@@ -226,9 +226,9 @@ int main(int argv, char** argc){
     return -1;
   }
 
-  std::vector<Polypeptide_chain_representation> chains;
+  std::vector<Polypeptide_chain_representation*> chains;
   for (unsigned i = 0; i< loader.get_number_of_loaded_proteins();i++){
-    chains.push_back(loader.get_protein(i).chains_begin()->second);
+    chains.push_back(&(loader.get_protein(i).chains_begin()->second));
   }
 
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){

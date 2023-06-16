@@ -1,5 +1,5 @@
 ./sbl-spectrus-no-enm.exe -f ../../../demos/Spectrus/data/7kgq.pdb -c A -s ENM-Hessian
-
+./sbl-spectrus-no-enm.exe -p ../../../demos/Spectrus/data/acrb_pdb.txt -m ../../../demos/Spectrus/data/acrb_msa.afa
 
 
 # TESTS
