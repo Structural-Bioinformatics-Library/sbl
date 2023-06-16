@@ -42,19 +42,57 @@ namespace SBL {
             typedef T_Molecular_system_loader<Molecular_system> Self;
 
         public:
+            /*!
+             * @brief Default constructor.
+             */
             T_Molecular_system_loader(void);
+
+            /*!
+             * @brief Destructor.
+             */
             virtual ~T_Molecular_system_loader(void);
 
         public:
+            /*!
+             * \copydoc SBL::Modules::T_Module_option_description::add_options
+             * @brief Adds options specific to the "PDB loader" to the option parser and also as command line arguments.
+             */
             virtual boost::program_options::options_description add_options(void) override;
+            /*!
+             * \copydoc SBL::Modules::T_Module_option_description::check_options
+             */
             virtual bool check_options(std::string& message) const override;
-            bool load(unsigned verbose, std::ostream& out) override;
-            std::string get_name(void) const override;
+            /*!
+             * \copydoc SBL::Modules::T_Module_option_description::get_output_prefix
+             */
             std::string get_output_prefix(void) const override;
-
+            /*!
+             * \copydoc SBL::IO::Loader_base::load
+             * @brief Loads the molecular systems.
+             * This function loads the molecular systems based on the specified options.
+             */
+            bool load(unsigned verbose, std::ostream& out) override;
+            /*!
+             * \copydoc SBL::IO::Loader_base::get_name
+             */
+            std::string get_name(void) const override;
+            /*!
+             * @brief Retrieves the molecular systems loaded from the PDB file(s).
+             * This function returns a constant reference to the vector containing the molecular systems loaded from the PDB file(s).
+             * @return A constant reference to the vector of molecular systems.
+             */
             inline const std::vector<Molecular_system*>& get_molecular_systems(void) const;
-
+            /*!
+             * @brief Prints statistics about the loaded PDB files.
+             * This function prints statistics about the loaded PDB files, including the number of files, their details, and various counts related to the loaded molecular systems.
+             * @param out The output stream to which the statistics will be printed.
+             */
             void statistics(std::ostream& out) const;
+            /*!
+             * @brief Performs validity / sanity checks on the loaded PDB file.
+             * It notably controls that each residue as a Calpha, and identify missing residues in the sequence.
+             * As it returns void, it is only interesting as an informational purpose.
+             */
             void check_validity(void) const;
 
         public:
@@ -75,6 +113,9 @@ namespace SBL {
             // TODO: the build method really should return Molecular_systems with a move,
             // there is no reason for the T_Molecular_system_loader to take responsability
             // for the storage of the molecular systems
+            /*!
+             * @brief Loads the molecular systems from the specified files taking into account all the provided options.
+             */
             void load_molecular_systems(void);
 
         protected:
