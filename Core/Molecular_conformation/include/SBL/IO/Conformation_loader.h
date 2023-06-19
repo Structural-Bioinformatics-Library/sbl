@@ -402,5 +402,3 @@ namespace SBL {
     }
   } // namespace IO
 } // namespace SBL
-
-#include "Conformation_loader.hpp"

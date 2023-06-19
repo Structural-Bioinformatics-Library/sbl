@@ -1,0 +1,25 @@
+/**
+\sbl_new_CSB_package{Molecular_conformation, F. Cazals and T. Dreyfus, A package providing classes to store biomolecules conformations.}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_conformation}
+
+\sbl_add_logo_legend{Molecular_conformation}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-Molecular_conformation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p> To be written </p>
+
+
+\section sec-Molecular_conformation-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p> To be written </p>
+
+\sbl_end_package_user_manual{Molecular_conformation}
+*/
