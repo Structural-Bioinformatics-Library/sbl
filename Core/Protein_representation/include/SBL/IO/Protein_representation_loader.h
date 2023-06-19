@@ -50,8 +50,6 @@ namespace SBL {
       typedef Protein_representation_ Protein_representation;
       typedef SBL::IO::T_Molecular_system_loader<typename Protein_representation_::Polypeptide_chain::Particle_traits::Molecular_system> Molecular_system_loader;
 
-      ~T_Protein_representation_loader(void);
-
     private:
       typedef T_Protein_representation_loader<Protein_representation> Self;
 
@@ -62,12 +60,8 @@ namespace SBL {
 
       typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Molecular_covalent_structure> Molecular_covalent_structure_builder;
 
-    private:
-      Molecular_system_loader m_molecular_system_loader;
-
-      std::vector<std::vector<std::vector<Molecular_covalent_structure*>>> m_molecular_covalent_structures; // Systems -> Models -> Chains
-      std::vector<std::vector<std::vector<Molecular_conformation*>>> m_molecular_conformations; // Systems -> Models -> Chains
-      std::vector<Protein_representation*> m_protein_representations;  // Systems
+    public:
+      ~T_Protein_representation_loader(void);
 
     public:
       virtual boost::program_options::options_description add_options(void) override;
@@ -85,6 +79,13 @@ namespace SBL {
       bool load_protein_representations(unsigned verbose, std::ostream& out);
 // TODO : gather_missing_residues missing make_covalent_structure_conformation_mapping and add_water methods (they are in the Molecular_covalent_structure so they probably make no sense here)
       inline void statistics(std::ostream& out);
+
+    private:
+      Molecular_system_loader m_molecular_system_loader;
+
+      std::vector<std::vector<std::vector<Molecular_covalent_structure*>>> m_molecular_covalent_structures; // Systems -> Models -> Chains
+      std::vector<std::vector<std::vector<Molecular_conformation*>>> m_molecular_conformations; // Systems -> Models -> Chains
+      std::vector<Protein_representation*> m_protein_representations;  // Systems
     }; // class T_Protein_representation_loader
   } // namespace IO
 } // namespace SBL
