@@ -122,6 +122,13 @@ namespace SBL {
        * @brief Loads the molecular systems from the specified files taking into account all the provided options.
        */
       void load_molecular_systems(void);
+      /*!
+     * @brief Adds a CIF atom or hetatom to a SBL residue.
+     * This function adds a CIF atom or hetatom to a SBL residue.
+     * @param cif_atom The CIF atom to be added.
+     * @param sbl_residue The SBL residue to which the CIF atom / hetatom will be added.
+     * @param is_hetatm flag indicating whether the atom is a heteroatom.
+     */
       void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system::Residue& sbl_residue, bool is_hetatm);
 
     protected:
@@ -166,15 +173,6 @@ namespace SBL {
       std::vector<char>                     m_selected_altlocs;
     };
 
-    /*!
-     * @brief Adds a CIF atom or hetatom to a SBL residue.
-     *
-     * This function adds a CIF atom or hetatom to a SBL residue.
-     *
-     * @param cif_atom The CIF atom to be added.
-     * @param sbl_residue The SBL residue to which the CIF atom / hetatom will be added.
-     * @param is_hetatm flag indicating whether the atom is a heteroatom.
-     */
     template <typename Molecular_system_>
     void T_Molecular_system_loader<Molecular_system_>::add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system_::Residue& sbl_residue, bool is_hetatm)
     {
@@ -212,8 +210,6 @@ namespace SBL {
       return;
     }
 
-
-    // \relates T_Molecular_system_loader< Molecular_system_ >::T_Molecular_system_loader(void)
     template<typename Molecular_system_>
     T_Molecular_system_loader<Molecular_system_>::T_Molecular_system_loader()
     {};
