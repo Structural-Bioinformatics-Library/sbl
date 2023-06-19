@@ -626,8 +626,8 @@ LOOKUP_CACHE_SIZE      = 0
 # normally produced when WARNINGS is set to YES.
 # The default value is: NO.
 
-#xfc was NO
-EXTRACT_ALL            = YES 
+# NB: with YES, local methods in cpp/hpp files get added to the general/global index 
+EXTRACT_ALL            = NO 
 
 # If the EXTRACT_PRIVATE tag is set to YES, all private members of a class will
 # be included in the documentation.
@@ -651,7 +651,8 @@ EXTRACT_PACKAGE        = NO
 # included in the documentation.
 # The default value is: NO.
 
-EXTRACT_STATIC         = YES
+# xfc: back to NO
+EXTRACT_STATIC         = NO
 
 # If the EXTRACT_LOCAL_CLASSES tag is set to YES, classes (and structs) defined
 # locally in source files will be included in the documentation. If set to NO,
@@ -918,8 +919,8 @@ CITE_BIB_FILES         = "abs.bib" \
                          "abs-sub.bib" \
 			 "abs-misc.bib" \
                          "biogeom.bib" \
-                         "mcs.bib" \
-                         "geom.bib"
+                         "mcs.bib"
+
 
 #---------------------------------------------------------------------------
 # Configuration options related to warning and progress messages

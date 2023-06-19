@@ -29,7 +29,9 @@
 /** \file Iterative_aligner.hpp
     \brief Given two structures, align them using the iterative strategy described in ADDREF  
     \author F. Cazals and T. Dreyfus and R. Tetley
-    \details 
+    \details  This package implements the Kpax algo by Dave Ritche et al,
+    see the paper Fast protein structure alignment using {G}aussian overlap scoring paper,
+    Bioinformatics, 2012
     <b>Namespace</b>: None\n
 
     <b>Dependency level</b>: 0\n
@@ -89,29 +91,21 @@ namespace SBL
     public:
 
       typedef StructureType                                                    Structure_type;
-
       typedef ScoreComputer                                                    Score_computer;
-
       typedef SeederType                                                       Seeder;
-
       typedef T_Iterative_aligner<Structure_type, Seeder, Score_computer>      Self;
 
       typedef typename CGAL::Cartesian<double>::Point_3                        Point_3;
-
       typedef typename CGAL::Cartesian<double>::Point_2                        Point_2;
 
       typedef std::pair<int, int>                                              Aligned_pair;
-
       typedef std::vector<Aligned_pair>                                        Alignment_type;
 
       typedef double                                                           Score_type;
-
       typedef std::pair<Score_type, Alignment_type>                            DP_matrix_item;
-
       typedef std::vector<DP_matrix_item>                                      DP_matrix;
 
       typedef std::vector<Point_3>                                             Point_cloud;
-
       typedef SBL::GT::T_Point_cloud_rigid_registration_3<>                    Point_cloud_rigid_registration_3;
 
       typedef typename Seeder::Seed_type                                       Seed_type;
@@ -156,6 +150,8 @@ namespace SBL
       //! The maximum number of iterations
       static unsigned s_num_iterations;
       
+      //! The max distance between C_alpha carbons: see kpax paper, section 2.6
+      static double s_max_Calpha_dist;
     public:
 
       inline T_Iterative_aligner() {};
@@ -206,6 +202,11 @@ namespace SBL
     template <class StructureType, class Seeder, class ScoreComputer>
     unsigned
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_num_iterations = 10000;
+
+    // The max distance between C_alpha carbons: see kpax paper, section 2.6: taken to 7 or 8 Angs.
+    template <class StructureType, class Seeder, class ScoreComputer>
+    double 
+    T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::s_max_Calpha_dist = 7;
 
     template <class StructureType, class Seeder, class ScoreComputer>
     template <class OutputIterator>
@@ -327,21 +328,22 @@ namespace SBL
       for(std::size_t i = 0; i < cloud_2.size(); i++)
         t_cloud_2.push_back(registered_points[i]);
 
-      //after first registration we keep the calphas whose distance is smaller than 7 angstroms
+      //after first registration we keep the calphas whose distance is smaller than 
+      // s_max_Calpha_dist = 7 angstroms in Dave's implementation !?
       Point_cloud filtered_cloud_1, filtered_cloud_2;
-      for(std::size_t i = 0; i < cloud_1.size(); i++)
-        {
-          if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], t_cloud_2[i])) < 7)
-            {
+      for(std::size_t i = 0; i < cloud_1.size(); i++){
+          if(CGAL::sqrt(CGAL::squared_distance(cloud_1[i], t_cloud_2[i])) < s_max_Calpha_dist){
               filtered_cloud_1.push_back(cloud_1[i]);
               filtered_cloud_2.push_back(cloud_2[i]);
             }
         }
 
-      //The seed was unfruitful
-      if(filtered_cloud_2.empty())
-        return false;
-
+      //The seed was unfruitful: we need 4 points to compute a rigid motion
+      // NB, xfc Feb 2023: the following test was  not stringent enough
+      // if(filtered_cloud_2.empty())   return false;
+      if(filtered_cloud_2.size() < 4)    
+	return false;
+      
       //Get the reference centroid (for the following transformation)
       Point_3 centroid_2 = CGAL::centroid(filtered_cloud_2.begin(), filtered_cloud_2.end());
 
@@ -559,7 +561,7 @@ namespace SBL
 	  
 	  //if(verbose == 1 || verbose == 3) log << "Current iteration " << i << " " << lRMSD << "\n";
 	  if(verbose == 1 || verbose == 3) log <<  boost::str(boost::format("(%s, %.5f, %d) ") % i % lRMSD % this->m_D[opt].second.size());
-        }
+        }// for s_num_iterations
     };
 
     template <class StructureType, class Seeder, class ScoreComputer>
@@ -600,9 +602,7 @@ namespace SBL
       out << this->m_seed_iterations.size() << " seeds" << std::endl;
       out << "Number of iterations per seed: " << std::endl;
       unsigned no_convergence = 0;
-      for(typename std::vector<unsigned>::const_iterator it = this->m_seed_iterations.begin();
-          it != this->m_seed_iterations.end();
-          it++)
+      for(typename std::vector<unsigned>::const_iterator it = this->m_seed_iterations.begin(); it != this->m_seed_iterations.end(); it++)
         if(*it >= Self::s_num_iterations)
           no_convergence++;
         else
@@ -612,9 +612,7 @@ namespace SBL
 
       //To perform pareto calculations
       std::ofstream out_score("score_points.txt");
-      for(typename std::vector<Point_2>::const_iterator it = this->m_score_points.begin();
-          it != this->m_score_points.end();
-          it++)
+      for(typename std::vector<Point_2>::const_iterator it = this->m_score_points.begin(); it != this->m_score_points.end(); it++)
         out_score << it->x() << " " << it->y() << std::endl;
       out_score.close();
 
