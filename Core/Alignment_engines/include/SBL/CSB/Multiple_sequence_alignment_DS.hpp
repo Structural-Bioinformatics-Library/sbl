@@ -148,6 +148,10 @@ namespace SBL
         return m_alignment_i_to_chain_i[chain_index][m_length_sequence-1]+1;
       }
 
+      SeqName get_sequence_name(unsigned chain_index){
+        return m_index_to_map[chain_index];
+      }
+
     private:
       // Compute the table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment

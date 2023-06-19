@@ -29,6 +29,8 @@
 #define _SBL_SPECTRUS_HPP_
 
 #include <iostream>
+#include <sstream>
+
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/LU> // for determinant
 #include <eigen3/Eigen/SVD>
@@ -71,6 +73,7 @@ public:
 
   typedef std::list<unsigned> Domain_type;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
+  typedef Spectral_clust::K_means_scores Scores;
 
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
@@ -143,7 +146,8 @@ public:
   void compute_fluctuation_matrix_ENM(Matrix_fluctuations&);
   void compute_fluctuation_matrix_no_ENM(Matrix_fluctuations&);
 
-  void save_scores(std::vector<Spectral_clust::Scores>&);
+  void save_scores(std::vector<Scores>&);
+  void save_clusters(unsigned, std::vector<std::size_t>&);
 
 
 
@@ -196,27 +200,67 @@ public:
     Spectral_clust sc(m_g);
     //sc.preprocess(); preprocess already called in constructor
 
-    std::vector<Spectral_clust::Scores> scores_vec;
+    std::vector<Scores> scores_vec;
     std::vector<std::size_t> clusters;
     
     for (unsigned k = 2; k < 21; k++){
-      Spectral_clust::Scores scores;
+      Scores scores;
       sc.k_means(k, &clusters);
       scores_vec.push_back(scores);
+      save_clusters(k,clusters);
       clusters.clear();
     }
     save_scores(scores_vec);
-
   }
 };
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<SpectrusTraitsClass>::Spectral_clust::Scores>& scores_vec)
+void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& scores_vec)
+{
+  if (m_msa == nullptr){
+
+    std::ostringstream file_name_stream;
+    file_name_stream << "cluster_" << k << ".txt";
+    std::ofstream out_clusters(file_name_stream.str());
+    bool first_line = true;
+    for (std::size_t clust : scores_vec){
+      if (first_line) {
+        first_line = false;
+      }
+      else {
+        out_clusters << "\n";
+      }
+      out_clusters << clust;
+    }
+
+  }
+  else {
+    for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
+      std::ostringstream file_name_stream;
+      file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
+      std::ofstream out_clusters(file_name_stream.str());
+
+      bool first_line = true;
+      for (unsigned i=0 ; i < m_msa->get_sequence_length(chaini) ; i++){
+        if (first_line) {
+          first_line = false;
+        }
+        else {
+          out_clusters << "\n";
+        }
+        out_clusters << scores_vec[m_msa->alignment_index_to_sequence_index(chaini,i)];
+      }
+    }
+  }
+}
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<SpectrusTraitsClass>::Scores>& scores_vec)
 {
   std::ofstream out_scores("scores.csv");
-  out_scores << "k,distance_variance,ave_ratio_distances_NN1_NN2";
-  for (T_Spectrus<SpectrusTraitsClass>::Spectral_clust::Scores scores : scores_vec){
-    out_scores << "\n" << scores.k << "," << scores.score1 << "," << scores.score2;
+  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2";
+  for (T_Spectrus<SpectrusTraitsClass>::Scores scores : scores_vec){
+    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio();
   }
   out_scores << std::endl;
 }

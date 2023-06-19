@@ -97,6 +97,7 @@ namespace SBL
   namespace GT
   { 
     template <class KMTraits>  class T_Cluster_engine_k_means;
+    class K_means_scores;
     
     /**
        \sbl_add_package_main_class{Cluster_engines, T_Cluster_engine_k_means,
@@ -125,19 +126,24 @@ namespace SBL
        }
     */
 
-  class K_means_scores
-  {
-    protected:
-    unsigned m_k;
-    double m_stdev;
-    double m_dist_ratio;
+    class K_means_scores
+    {
+      protected:
+      unsigned m_k;
+      double m_stdev;
+      double m_dist_ratio;
 
-    public:
-    K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.) {}
+      public:
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio) {}
+      
+      void set_scores(unsigned ak, double stdev, double distance_ratio){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio;}
+
+      unsigned get_k(){ return m_k;}
+      double get_stdev(){ return m_stdev;}
+      double get_dist_ratio(){ return m_dist_ratio;}
+    };
     
-    void set_scores(unsigned ak, double stdev, double distance_ratio){ k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio;}
-  };
-  
 
 
     // template <class PointType, class VectorType, class Distance, class CenterOfMass>

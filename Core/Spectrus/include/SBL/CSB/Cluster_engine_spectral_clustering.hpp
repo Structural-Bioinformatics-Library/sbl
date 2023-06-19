@@ -158,6 +158,7 @@ template <class GraphType>
 class T_Spectral_clustering{
 public:
   typedef GraphType Graph_type;
+  typedef SBL::GT::K_means_scores K_means_scores;
 
 
 private:
@@ -294,7 +295,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 
   // two modes: return the clusters in p_cluster, or dump them into a file
 template <class GraphType>
-K_means_scores T_Spectral_clustering<GraphType>::k_means(unsigned k, std::vector<std::size_t>* p_clusters){
+typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<GraphType>::k_means(unsigned k, std::vector<std::size_t>* p_clusters){
   compute_unit_vectors(k);
   
   K_means_Sd km;
