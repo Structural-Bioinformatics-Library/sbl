@@ -98,9 +98,14 @@ namespace SBL
 
     public:
 
-      //! Loads the data.
+      /*!
+       * @brief Load function
+       * @param verbose Verbosity level.
+       * @param[out] out Output stream.
+       * @return True if loading is successful, false otherwise.
+       * Function to call to execute the main function of a Loader
+       */
       virtual bool load(unsigned verbose, std::ostream& out) {return true;};
-
       //! Return the name of the class itself.
       virtual std::string get_name(void) const {return "SBL::Modules::Loader_base";}
 
