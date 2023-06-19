@@ -33,7 +33,7 @@ namespace SBL {
   namespace IO {
     /**
        \sbl_add_package_main_class{Protein_representation,T_Protein_representation_loader,
-       Loader for proteins from PDB files using SBL,
+       Loader for proteins from PDB and mmCIF files using SBL,
        \tparam ProteinRepresentation A model of SBL::CSB::T_Protein_representation
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
