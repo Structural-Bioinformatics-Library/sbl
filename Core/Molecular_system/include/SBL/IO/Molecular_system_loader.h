@@ -57,7 +57,6 @@ namespace SBL {
         public:
             /*!
              * \copydoc SBL::Modules::T_Module_option_description::add_options
-             * \relates SBL::IO::T_Molecular_system_loader::add_options
              * @brief Adds options specific to the "PDB loader" to the option parser and also as command line arguments.
              */
             virtual boost::program_options::options_description add_options(void) override;
@@ -72,6 +71,9 @@ namespace SBL {
             /*!
              * \copydoc SBL::IO::Loader_base::load
              * @brief Loads the molecular systems.
+             * @param verbose Verbosity level.
+             * @param[out] out Output stream.
+             * @return True if loading is successful, false otherwise.
              * This function loads the molecular systems based on the specified options.
              */
             bool load(unsigned verbose, std::ostream& out) override;
