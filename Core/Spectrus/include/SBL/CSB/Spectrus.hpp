@@ -30,6 +30,7 @@
 
 #include <iostream>
 #include <sstream>
+#include <cmath>
 
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/LU> // for determinant
@@ -349,6 +350,12 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
     for (unsigned j = i; j < mf.cols(); j++)
     {
       m_similarity(i, j) = exp(-pow(mf(i, j), 2) / (2. * pow(mf_median, 2)));
+
+      if (std::isnan(m_similarity(i, j))){
+        std::cerr << "nan : "<<i<<" "<<j<<std::endl;
+      }
+
+      assert( ! std::isnan(m_similarity(i, j)));
       // std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
       // std::cout << "LAPLACIAN " << i << " " << j << " " << m_similarity(i,j) << std::endl;
     }
@@ -436,7 +443,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
           const Atom *atom_j = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-	  assert( ! isnan(distance) );
+	  assert( ! std::isnan(distance) );
 	  
           ++nb_observation(i, j);
           sum(i, j) += distance;
@@ -447,7 +454,11 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
     for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
     {
       double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
-      assert( ! isnan(fluctuation) );
+      
+      if (nb_observation(i,j) == 0){
+        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations";
+      }
+      assert( ! std::isnan(fluctuation) );
       
       matrix_fluctuations(i, j) = fluctuation;
       matrix_fluctuations(j, i) = fluctuation;

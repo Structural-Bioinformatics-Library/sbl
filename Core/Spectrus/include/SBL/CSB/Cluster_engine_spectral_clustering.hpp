@@ -299,7 +299,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   compute_unit_vectors(k);
   
   K_means_Sd km;
-  std::vector<std::size_t>* l_clusters;// for each point: index of its cluster
+  std::vector<std::size_t>* l_clusters = NULL;// for each point: index of its cluster
 
   // prepare the DS used for the output
   if (p_clusters  == NULL)
