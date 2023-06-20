@@ -413,7 +413,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
 
     std::vector<Point_xyz_with_atom> C_alphas;
     std::map<int, unsigned> Resid_to_serial;
-
+    
     C_alphas.reserve(pcr->get_number_of_residues()); // set the capacity ... not the size !
     unsigned counter = 0;
     for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
@@ -429,32 +429,29 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
     assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
     for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
-    {
       for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
-      {
         if (m_msa->unit_exist(chain_index, i) && m_msa->unit_exist(chain_index, j))
         {
           const Atom *atom_i = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-
+	  assert( ! isnan(distance) );
+	  
           ++nb_observation(i, j);
           sum(i, j) += distance;
           sum_squared(i, j) += distance * distance;
         }
-      }
-    }
   }
   for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
-  {
     for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
     {
       double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
+      assert( ! isnan(fluctuation) );
+      
       matrix_fluctuations(i, j) = fluctuation;
       matrix_fluctuations(j, i) = fluctuation;
     }
-  }
 }
 
 #endif
