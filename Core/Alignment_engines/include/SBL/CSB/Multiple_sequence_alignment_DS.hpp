@@ -74,7 +74,9 @@ namespace SBL
 
       // types for the the alignment index to chain index table
       typedef std::vector<unsigned> Alignment_index_to_chain_index;
+      typedef std::vector<unsigned> Chain_index_to_alignment_index;
       typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_index_table;
+      typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
 
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
@@ -86,6 +88,7 @@ namespace SBL
       // Table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment
       Alignment_index_to_chain_index_table m_alignment_i_to_chain_i;
+      Chain_index_to_alignment_index_table m_chain_i_to_alignment_i;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -140,6 +143,10 @@ namespace SBL
         return m_alignment_i_to_chain_i[chain_index][alignment_index];
       }
 
+      unsigned sequence_index_to_alignment_index(unsigned chain_index,unsigned sequence_index){
+        return m_chain_i_to_alignment_i[chain_index][sequence_index];
+      }
+
       bool unit_exist(unsigned chain_index,unsigned alignment_index){
         return (m_MSA[chain_index][alignment_index] != m_alignment_blank_unit);
       }
@@ -156,6 +163,8 @@ namespace SBL
       // Compute the table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment
       void compute_alignment_index_to_chain_index();
+      void compute_chain_index_to_alignment_index();
+      void invert_vec(const Alignment_index_to_chain_index&, Chain_index_to_alignment_index&);
     };
 
     
@@ -255,6 +264,7 @@ namespace SBL
       }
 
       compute_alignment_index_to_chain_index();
+      compute_chain_index_to_alignment_index();
 
       return true;
     }
@@ -282,7 +292,30 @@ namespace SBL
         }
         std::cout << std::endl;
       }
+    
     }
+
+    // inverts m_alignment_i_to_chain_i :
+    // for each pair m_alignment_i_to_chain_i[i] = j
+    // creates a par m_chain_i_to_alignment_i[j] = i
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_chain_index_to_alignment_index()
+    {
+      m_chain_i_to_alignment_i.resize(m_nb_sequence);
+      for (unsigned j=0; j<m_nb_sequence; j++){
+        m_chain_i_to_alignment_i[j].resize(get_sequence_length(j));
+        invert_vec(m_alignment_i_to_chain_i[j],m_chain_i_to_alignment_i[j]);
+        
+      }
+    }
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::invert_vec(const Alignment_index_to_chain_index& ali_seqi, Chain_index_to_alignment_index& seqi_ali){
+      for (unsigned alignment_i = 0; alignment_i < ali_seqi.size(); alignment_i++){
+        seqi_ali[ali_seqi[alignment_i]] = alignment_i;
+      }
+    }
+
 
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_alignment_index_to_chain_index()
@@ -297,7 +330,13 @@ namespace SBL
             ++chain_i;
           }
 
-          m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+          if (chain_i != 0){
+            m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+          }
+          else{
+            m_alignment_i_to_chain_i[j][alignment_i] = 0;
+          }
+          
         }
       }
     }
