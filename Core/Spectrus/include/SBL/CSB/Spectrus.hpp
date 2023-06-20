@@ -193,6 +193,22 @@ public:
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
 
+    std::cout << "\n\n FLUCTUATION\n";
+    for (unsigned i=0;i<m_fluctuation.rows();i++){
+      for (unsigned j=0;j<m_fluctuation.cols();j++){
+        std::cout << m_fluctuation(i,j) << " ";
+      }
+      std::cout << std::endl;
+    }
+
+    std::cout << "\n\n SIMILARITY\n";
+    for (unsigned i=0;i<m_similarity.rows();i++){
+      for (unsigned j=0;j<m_similarity.cols();j++){
+        std::cout << m_similarity(i,j) << " ";
+      }
+      std::cout << std::endl;
+    }
+
     // Step 4: spectral clustering for a given value of k: external
     compute_graph(m_similarity);
 
@@ -215,7 +231,7 @@ public:
 };
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& scores_vec)
+void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& clusters)
 {
   if (m_msa == nullptr){
 
@@ -223,7 +239,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
     file_name_stream << "cluster_" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
-    for (std::size_t clust : scores_vec){
+    for (std::size_t clust : clusters){
       if (first_line) {
         first_line = false;
       }
@@ -248,7 +264,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
         else {
           out_clusters << "\n";
         }
-        out_clusters << scores_vec[m_msa->alignment_index_to_sequence_index(chaini,i)];
+        out_clusters << clusters[m_msa->sequence_index_to_alignment_index(chaini,i)];
       }
     }
   }
@@ -375,7 +391,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matr
     for (unsigned j = i + 1; j < dim; j++)
     {
       e = add_edge(vces[i], vces[j], m_g).first;
-      std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i, j) << std::endl;
+      //std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i, j) << std::endl;
       m_g[e].weight = m_matrix(i, j); // the lower the weight, the more important the link!!
     }
   }
