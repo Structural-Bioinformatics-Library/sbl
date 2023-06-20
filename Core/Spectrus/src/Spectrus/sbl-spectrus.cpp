@@ -378,6 +378,7 @@ int main(int argv, char** argc){
   loader.set_loaded_hetatoms(false);
   loader.set_loaded_water(false);
   loader.set_allow_incomplete_chains(true);
+  loader.set_occupancy_factor(1);
   
   bool b = loader.load(true, std::cout);
   if(!b) {
