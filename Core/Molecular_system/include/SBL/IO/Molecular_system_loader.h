@@ -71,9 +71,6 @@ namespace SBL {
       /*!
        * \copydoc SBL::IO::Loader_base::load
        * @brief Loads the molecular systems.
-       * @param verbose Verbosity level.
-       * @param[out] out Output stream.
-       * @return True if loading is successful, false otherwise.
        * This function loads the molecular systems based on the specified options.
        */
       bool load(unsigned verbose, std::ostream& out) override;
@@ -82,7 +79,7 @@ namespace SBL {
        */
       std::string get_name(void) const override;
       /*!
-       * @brief Retrieves the molecular systems loaded from the PDB file(s).
+       * @brief Retrieves the molecular systems loaded from the PDB / mmCIF file(s).
        * This function returns a constant reference to the vector containing the molecular systems loaded from the PDB file(s).
        * @return A constant reference to the vector of molecular systems.
        */
@@ -144,7 +141,7 @@ namespace SBL {
       bool m_loaded_hydrogens = false;
       char m_loaded_alternate_selected = ' ';
       unsigned m_loaded_occupancy_mode = 2;
-      double m_loaded_b_factor_limit = 80;
+      double m_loaded_b_factor_limit = std::numeric_limits<double>::max();
       unsigned m_pdb_checker = 0;
 
       // Verbose variables
@@ -352,6 +349,10 @@ namespace SBL {
         if (db.get("pdbx_nmr_exptl") != nullptr) {
           nb_models = db["pdbx_nmr_ensemble"].find1<int>(cif::all(), "conformers_submitted_total_number");
         }
+
+        //TODO : filter by model number similarily to what is done to chains
+
+        //TODO : load SS bonds
 
         // Count hydrogen atoms to filter
         if (!m_loaded_hydrogens) {
