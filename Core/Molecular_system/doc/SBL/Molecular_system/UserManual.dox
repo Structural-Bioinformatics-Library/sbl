@@ -13,6 +13,12 @@
 \section sec-Molecular_system-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Molecular_system-hierarchy Hierarchical organization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\fc{<p> By following this hierarchical representation, a Molecular system allows for the structured storage and retrieval of information related to biomolecules described in PDB or mmCIF files. It facilitates efficient navigation, analysis, and manipulation of the biomolecular data, enabling various computational and modeling tasks in the field of structural biology and bioinformatics. </p>}
+
 
 <p> This package allows to load and store molecular systems from PDB and mmCIF files. </p>
 
@@ -34,16 +40,28 @@ Molecular system > Molecular model > Molecular chain > Molecular residue > Molec
 
 
 
+\subsection sec-Molecular_system-atom-filtering Input files and filtering of atoms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+A molecular system is based on the atomic information provided in PDB or mmCIF files.
+The following filtering options are provided for these pieces of information:
 
-<p> By following this hierarchical representation, a Molecular system allows for the structured storage and retrieval of information related to biomolecules described in PDB or mmCIF files. It facilitates efficient navigation, analysis, and manipulation of the biomolecular data, enabling various computational and modeling tasks in the field of structural biology and bioinformatics. </p>
+\fc{Come: precise what happens for each piece of information -- for the default}
+
+\li model selection -- applies for  NMR input files only
+\li chain selection
+\li water molecules 
+\li hetero-atoms
+\li alternate locations
+\li B factor limit
+\li occupancy mode
 
 
 \section sec-Molecular_system-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-Molecylar_system-classes Classes
+\subsection sec-Molecular_system-classes Classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -61,7 +79,7 @@ Molecular system > Molecular model > Molecular chain > Molecular residue > Molec
 
 
 
-\subsection sec-Molecylar_system-defaults Defaults and variants
+\subsection sec-Molecular_system-defaults Defaults and variants
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Several sets of these molecular items are provided in the SBL:
@@ -70,20 +88,44 @@ Several sets of these molecular items are provided in the SBL:
 
 <p> Since each of the molecular items is templated by the Molecular_system, it is possible to determine the type of each item based on the others. For instance, with a reference to a Molecular_atom, the Molecular_residue, Molecular_chain, Molecular_model, and Molecular_system to which it belongs can be inferred and retrieved. </p>
 
-\subsection sec-Molecylar_system-todo Todo
+\subsection sec-Molecular_system-todo Connexions to other important classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{we need to comment on the following}
+\li relationship to covalent structure
+\sbl_ref_package{Molecular_covalent_structure}.  A molecular covalent
+structure is a graph whose vertices have properties 
+called <em> particle info</em>. 
+
+In the simplest case, this piece of info is a string.  For a protein
+SBL::CSB::Particle_info_for_protein contains a pointer to an instance
+of SBL::CSB::Molecular_atom . 
+
+* NB: the pointer is null if the atom is
+absent from the input file, e.g. a hydrogen atom.
+*  \sbl_ref_package{Molecular_covalent_structure}
+
+\fc{todo Come: in covalent structure: what happens if alt locs for the same atom: which is picked?}
+
+\li relationship to molecular conformations
+\sbl_ref_package{Molecular_conformation}.
+
+A molecular model corresponds to one conformation...
+
+\fc{Come: draft mol coords}
+
+
+\li relationship to  protein rep \sbl_ref_package{Protein_representation}.
+
+links atoms in the covalent structure to coordinates in the conformation. (num atoms can be larger than embdded atoms.)
+construction from PDB or mmCIF file: atomic coordinates to build the molecular conformation.
+in the course of a simulation, the coordinates evolve, while the covalent structure does not.k
+\fc{fc: this is explained, find where}
+
 
 \li various fields of atom lines in PDB/mmCIF files: which are those loaded:  SSE, SS bonds, others
 \sbl_ref_package{Pointwise_interactions}
 
-\li relationship to covalent structure \sbl_ref_package{Molecular_covalent_structure} 
-
-\li relationship to  protein rep \sbl_ref_package{Protein_representation}
-
-\li relationship to molecular conformations
-\sbl_ref_package{Molecular_conformation}
+\fc{Come : SS bonds: where to they go in the covalent structure?}
 
 \li Labels. 
 The previous hierarchy does not take into account
