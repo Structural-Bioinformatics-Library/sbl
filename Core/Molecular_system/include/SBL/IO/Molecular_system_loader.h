@@ -103,7 +103,7 @@ namespace SBL {
       SET_AND_GET(loaded_chains, std::vector<std::vector<std::string>>);
       // TODO: filter base of model number
       // TODO: handle wrong model id
-      SET_AND_GET(loaded_models, std::vector<std::size_t>);
+      SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
       SET_AND_GET(loaded_water, bool);
       SET_AND_GET(loaded_hetatms, bool);
       SET_AND_GET(loaded_hydrogens, bool);
@@ -121,6 +121,10 @@ namespace SBL {
        */
       void load_molecular_systems(void);
       /*!
+       * @brief Deletes instances of molecular systems allocated by the loader
+       */
+      void delete_molecular_systems(void);
+      /*!
      * @brief Adds a CIF atom or hetatom to a SBL residue.
      * This function adds a CIF atom or hetatom to a SBL residue.
      * @param cif_atom The CIF atom to be added.
@@ -135,8 +139,16 @@ namespace SBL {
     protected:
       // Option variables
       std::vector<std::string> m_loaded_file_paths = {};
+      //! For each file, one can select a different subset of chains, which will be the same for all possible models extracted from the file
+      //! By default, all chains are loaded for all files
+      //! If no chain is provided for a given file, then all chains are loaded
+      //! The hypothesis is that if the user doesn't want to load any chain, it's better not to add the file at all
       std::vector<std::vector<std::string>> m_loaded_chains = {};
-      std::vector<std::size_t> m_loaded_models = {1};
+      //! For each file, one can select a different subset of models
+      //! By  default, all models are loaded for all files
+      //! If no model id provided for a given file, then all models are loaded
+      //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all
+      std::vector<std::vector<std::size_t>> m_loaded_models = {};
       bool m_loaded_water = false;
       bool m_loaded_hetatms = false;
       bool m_loaded_hydrogens = false;
@@ -152,6 +164,8 @@ namespace SBL {
       // TODO: if no water and no htm, should we count removed water as removed htm ? yes
       // TODO: problem, if we remove h because HOH, we wont remove it as hydrogen
       // TODO: all to be discarded have to be counted first
+      //! Number of discarded atom for not beeing in loaded models.
+      std::vector<std::size_t> m_model_discarded;
       //! Number of discarded atom for not beeing in loaded chains.
       std::vector<std::size_t> m_chain_discarded;
       //! Number of discarded atom for having a too great B factor for each loaded PDB file.
@@ -214,11 +228,16 @@ namespace SBL {
 
     template<typename Molecular_system_>
     T_Molecular_system_loader<Molecular_system_>::~T_Molecular_system_loader() {
+      this->delete_molecular_systems();
+    };
+
+    template<typename Molecular_system_>
+    void T_Molecular_system_loader<Molecular_system_>::delete_molecular_systems() {
       for(unsigned i = 0; i < m_molecular_systems.size(); i++) {
         delete m_molecular_systems[i];
       }
       m_molecular_systems.clear();
-    };
+    }
 
     template <class Molecular_system_>
     boost::program_options::options_description
@@ -244,7 +263,7 @@ namespace SBL {
               boost::program_options::value<std::vector<std::vector<std::string>> >(&this->m_loaded_chains),
               "Subsets of chains to be loaded, one subset for each file.")
           ("load-models",
-              boost::program_options::value<std::vector<std::size_t> >(&this->m_loaded_models),
+              boost::program_options::value<std::vector<std::vector<std::size_t>> >(&this->m_loaded_models),
               "Subset of models to be loaded.")
           ("pdb-checker",                            boost::program_options::value<unsigned>(&this->m_pdb_checker)->default_value(0),
               "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
@@ -271,10 +290,18 @@ namespace SBL {
         return false;
       }
 
-      // Ensure that the chains to load are provided for all files
+      // Ensures that the chains to load, if provided, are provided for all files
       if(!m_loaded_chains.empty()) {
         if(m_loaded_chains.size() != m_loaded_file_paths.size()) {
           oss << " If chains are provided, the number of sets of chains must match the number of files.";
+          message = oss.str();
+          return false;
+        }
+      }
+        // Ensures that the models to load, if provided, are provided for all files
+      if(!m_loaded_models.empty()) {
+        if(m_loaded_models.size() != m_loaded_file_paths.size()) {
+          oss << " If model ids are provided, the number of sets of model ids must match the number of files.";
           message = oss.str();
           return false;
         }
@@ -292,6 +319,7 @@ namespace SBL {
         return false;
       }
 
+      this->delete_molecular_systems();
       this->load_molecular_systems();
 
       if(m_pdb_checker > 0) {
@@ -315,6 +343,7 @@ namespace SBL {
       std::size_t nb_fp = m_loaded_file_paths.size();
       this->m_file_exist = std::vector<bool>(nb_fp, false);
       this->m_temp_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_model_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_chain_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_atm_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_htm_discarded = std::vector<std::size_t>(nb_fp, 0);
@@ -351,7 +380,17 @@ namespace SBL {
           nb_models = db["pdbx_nmr_ensemble"].find1<int>(cif::all(), "conformers_submitted_total_number");
         }
 
-        //TODO : filter by model number similarily to what is done to chains
+        // check_options ensures that the models to load, if provided, are provided for all files
+        if(!m_loaded_models.empty()) {
+          if (!m_loaded_models[s_i].empty()) {
+            cif::condition model_condition;
+            for (std::size_t m_i : m_loaded_models[s_i]) {
+              cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+              model_condition = operator and(std::move(model_condition), std::move(temp));
+            }
+            m_model_discarded[s_i] = db["atom_site"].count(std::move(model_condition));
+          }
+        }
 
         //TODO : load SS bonds
 
@@ -431,6 +470,18 @@ namespace SBL {
         // Filter high "temperature" atoms
         m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
 
+        // Filter atoms based on model id
+        if(!m_loaded_models.empty()) {
+          if (!m_loaded_models[s_i].empty()) {
+            cif::condition condition;
+            for (std::size_t m_i : m_loaded_models[s_i]) {
+              cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+              condition = operator and(std::move(condition), std::move(temp));
+            }
+            m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
+          }
+        }
+
         // Filter atoms based on chain id (not residues)
         if(!m_loaded_chains.empty()) {
           if (!m_loaded_chains[s_i].empty()) {
@@ -493,6 +544,7 @@ namespace SBL {
 
           cif::mm::structure s(file, m_i);
 
+          // TODO : should empty models be added or not ?
           typename Molecular_system::Model& model = system->get_or_create_model(m_i);
           //  /////////////////////
           // cif "polymers" are similar to sbl "chains"
@@ -502,7 +554,8 @@ namespace SBL {
             // get_auth_asym_id() Is the PDB chain ID according to cif documentation
             // get_auth_asym_id() is a string while SBL expects a char
 
-            //TODO: how to handle PROPERLY empty chains (no residue = no atom?)
+            // TODO: how to handle PROPERLY empty chains (no residue = no atom?)
+            // TODO : should empty chains be added or not ?
             bool no_residue = true;
             for (auto& m : p) {
               if (!m.atoms().empty()) {
@@ -523,6 +576,7 @@ namespace SBL {
               // ///////////////////////
 
               // Empty residues are not added to the Molecular_system
+              // TODO : should empty residues be added or not ?
               if (m.atoms().empty()) {
                 continue;
               }
