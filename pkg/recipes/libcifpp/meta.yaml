@@ -22,10 +22,9 @@ build:
 
 requirements:
   build:
-    - ninja
     - cmake
+    - ninja
     - {{ compiler('cxx') }}
-
   host:
     - boost-cpp
 
