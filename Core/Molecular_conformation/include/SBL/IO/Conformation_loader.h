@@ -1,7 +1,7 @@
 #pragma once
 
-/** \file Conformations_file_loader.h
-    \brief Application allowing to load conformations from a list of PDB files using ESBTL, or from a plain txt file listing the conformations as Point_d.
+/** \file Conformation_loader.h
+    \brief Application allowing to load conformations from a list of PDB / mmCIF files, or from a plain txt file listing the conformations as Point_d.
     \author Frederic Cazals and Tom Dreyfus
     \details
     <b>Namespace</b>: None\n
@@ -44,20 +44,17 @@
 
 namespace SBL {
   namespace IO {
-    /**
-       \sbl_add_package_main_class{MolecularGeometryLoader, T_Conformations_file_loader,
-       Application allowing to load conformations from a list of PDB / cif files using SBL\, or from a plain txt file listing the conformations as Point_d.,
-
-       It combines the options from the SBL::IO::Molecular_system_loader and the SBL::Models::T_Points_d_file_loader.
-       To programmatically load a conformation from a PDB / mmCIF file, one must add the file to the molecular system loader : "conformation_loader.get_molecular_system_loader().set_loaded_file_paths({"path_to_my_file"});".
-       To load from the application command line, PDB / mmCIF files can be added as : "-f "path_to_my_file""".
-
-       \tparam ConformationBuilder Functor building a conformation from a dD point or a molecular model from the SBL.
-       }
-    */
-
     typedef Models::T_Conformation_builder_cartesian_default<CGAL::Cartesian_d<CSB::EPIC_kernel_with_atom::FT>::Point_d> Default_conformation_builder;
 
+    /*!
+     * @brief Class for loading conformations from a list of PDB / cif files, or from a plain txt file listing the conformations as Point_d.
+
+     * It combines the options from the SBL::IO::Molecular_system_loader and the SBL::Models::T_Points_d_file_loader.
+     * To programmatically load a conformation from a PDB / mmCIF file, one must add the file to the molecular system loader : "conformation_loader.get_molecular_system_loader().set_loaded_file_paths({"path_to_my_file"});".
+     * To load from the application command line, PDB / mmCIF files can be added as : "-f "path_to_my_file""".
+
+     * \tparam ConformationBuilder Functor building a conformation from a dD point or a molecular model from the SBL.
+     */
     template <class Conformation_builder_ = Default_conformation_builder>
     class T_Conformation_loader : public Loader_base
     {

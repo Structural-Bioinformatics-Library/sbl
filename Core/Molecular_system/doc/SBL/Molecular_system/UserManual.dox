@@ -65,7 +65,7 @@ The following filtering options are provided for these pieces of information:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\li SBL::IO::T_Molecular_system_loader is the loader for molecular systems, either aquired experimentally or by simulation. It processes files in PDB and mmCIF format. After successful loading, it gives access to a container of SBL::CSB::Molecular_system items.
+\li SBL::IO::T_Molecular_system_loader is the loader for molecular systems, either acquired experimentally or by simulation. It processes files in PDB and mmCIF format. After successful loading, it gives access to a container of SBL::CSB::Molecular_system items.
 
 \li SBL::CSB::Molecular_system is essentially a container for Molecular_model items. It provides nested iterators over the items it contains, up to the Molecular_atom.
 

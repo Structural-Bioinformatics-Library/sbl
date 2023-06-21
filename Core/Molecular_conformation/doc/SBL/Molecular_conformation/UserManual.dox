@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_conformation, F. Cazals and T. Dreyfus, A package providing classes to store biomolecules conformations.}
+\sbl_new_CSB_package{Molecular_conformation, F. Cazals and T. Dreyfus, A package providing classes to store biomolecule conformations.}
 */
 
 /**
@@ -13,13 +13,21 @@
 \section sec-Molecular_conformation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p> To be written </p>
+Molecular conformations are essential not only for understanding the structure of biomolecules but also its relation to the function. Molecular conformations are providing a basis for gaining insights into folding, dynamics, interactions with other molecules, and biological activity.
 
+Experimental techniques such as X-ray crystallography, NMR spectroscopy, and cryoEM are commonly used to obtain information about molecular conformations. These techniques provide data that allow to determine the positions of atoms or residues in the molecule and reconstruct its three-dimensional structure. Nonetheless, this data is carries uncertainties, and atom positions might be missing or deemed unliable and therefore absent.
+
+Molecular dynamics simulations also play a crucial role in providing molecular conformations. By simulating the motion of atoms over time, one can observe the dynamic behavior of biomolecules and analyze different conformational states. It enables the study of processes such as protein folding, ligand binding, and conformational changes associated with biological function.
 
 \section sec-Molecular_conformation-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p> To be written </p>
+\subsection sec-Molecular_conformation-classes Classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li SBL::IO::T_Conformation_loader is the loader for molecular conformations, either acquired experimentally or by simulation. It processes files either in PDB and mmCIF format, or point files (SBL data format), or GROMACS conformation format (if found upon compilation). After successful loading, it gives access to a container of conformations.
+
+Conformations can be encoded in several ways, which are described by traits, provided within the \sec-ConformationTraits-introduction Models package.
 
 \sbl_end_package_user_manual{Molecular_conformation}
 */
