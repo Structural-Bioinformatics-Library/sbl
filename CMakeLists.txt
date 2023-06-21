@@ -4,6 +4,9 @@ project(sbl)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# unary_function is required by boost and seqan, but xcode does not provide it by defaults in newer versions to enable it, set this flag : _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION")
+
 # NOTE: Temporarily getting rid of messed up build output
 # TODO: Fix evey warning
 # if(APPLE)
