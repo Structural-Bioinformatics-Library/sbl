@@ -96,6 +96,8 @@ public:
   Multiple_sequence_alignment* m_msa = nullptr;
   std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
 
+  std::vector<std::pair<unsigned,unsigned>> m_residues_never_coexist;
+
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
@@ -221,8 +223,7 @@ public:
     std::vector<std::size_t> clusters;
     
     for (unsigned k = 2; k < 21; k++){
-      Scores scores;
-      sc.k_means(k, &clusters);
+      Scores scores = sc.k_means(k, &clusters);
       scores_vec.push_back(scores);
       save_clusters(k,clusters);
       clusters.clear();
@@ -354,10 +355,23 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
       if (std::isnan(m_similarity(i, j))){
         std::cerr << "nan : "<<i<<" "<<j<<std::endl;
       }
-
-      assert( ! std::isnan(m_similarity(i, j)));
       // std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
       // std::cout << "LAPLACIAN " << i << " " << j << " " << m_similarity(i,j) << std::endl;
+    }
+  }
+
+  // if a pair of residues never coexist,
+  // their similarity is set to 0 
+  for(auto pair_residue : m_residues_never_coexist){
+    m_similarity(pair_residue.first,pair_residue.second) = 0.0;
+  }
+
+  // check that the matrix doesn't contain nan
+  for (unsigned i = 0; i < mf.rows(); i++)
+  {
+    for (unsigned j = i; j < mf.cols(); j++)
+    {
+      assert( ! std::isnan(m_similarity(i, j)));
     }
   }
 }
@@ -433,6 +447,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
     }
 
     assert(C_alphas.capacity() == C_alphas.size());
+    if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
+      std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb";
+    }
     assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
     for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
@@ -453,12 +470,14 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
   for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
     for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
     {
+      
       double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
       
       if (nb_observation(i,j) == 0){
+        m_residues_never_coexist.push_back(std::make_pair(i,j));
         std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations";
       }
-      assert( ! std::isnan(fluctuation) );
+      //assert( ! std::isnan(fluctuation) );
       
       matrix_fluctuations(i, j) = fluctuation;
       matrix_fluctuations(j, i) = fluctuation;
