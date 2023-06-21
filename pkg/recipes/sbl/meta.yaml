@@ -16,12 +16,12 @@ requirements:
   host:
     - libcifpp
     - python
-    - boost>=1.78.0
+    - boost
     - gmp
     - mpfr
     - mpfi
     - eigen
-    - cgal >=5.0
+    - cgal >=5.5
     - rapidxml
     - doxygen
     - graphviz
@@ -34,7 +34,7 @@ requirements:
   run:
     - libcifpp
     - python
-    - boost>=1.78.0
+    - boost
     - hmmer
     - clustalomega 
     - muscle
