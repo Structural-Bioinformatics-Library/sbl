@@ -22,11 +22,11 @@ build:
 
 requirements:
   build:
-    - {{ compiler('c') }}
-    - {{ compiler('cxx') }}
-    - boost-cpp
     - cmake
-    - make
+    - ninja
+    - {{ compiler('cxx') }}
+  host:
+    - boost-cpp
 
 about:
   home: https://github.com/PDB-REDO/libcifpp

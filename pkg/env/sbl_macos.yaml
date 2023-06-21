@@ -21,6 +21,7 @@ dependencies:
     - seqan-library
     - flann
     - lbfgspp
+    - libcifpp
     - hmmer
     - clustalomega
     - muscle
