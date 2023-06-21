@@ -46,7 +46,9 @@ import json
 ## Cleaning/Trimming the string before use
 ## Endline characters are removed, double spaces to single spaces, space at the
 ## beginning of the line are removed
-def clean_string(st):
+class MCI_string_tools:
+    @staticmethod
+    def clean_string(st):
 
     # We remove the final '\n' character if any
     ch = st.replace('\n','')
@@ -317,7 +319,7 @@ class MCI_specification:
             raise ValueError('No BEGIN-TYPES tag found in file '+self.filename)
 
         for ch in fhandle:
-            ch = clean_string(ch) # a line with a oligomer set
+            ch = MCI_string_tools.clean_string(ch) # a line with a oligomer set
             if ch.startswith('END-TYPES'):
                 break
             elif ch=='': # if we have an emptyline, we continue
@@ -354,7 +356,7 @@ class MCI_specification:
         #ch = fhandle.next() # because first line contains the number of oligomer sets
         cindex = 0
         for ch in fhandle:
-            ch = clean_string(ch) # a line with a oligomer set
+            ch = MCI_string_tools.clean_string(ch) # a line with a oligomer set
             if ch.startswith('END-OLIGOMERS'):
                 break
             elif ch=='': # if we have an emptyline, we continue

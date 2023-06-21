@@ -1,0 +1,45 @@
+/**
+\page sbl-publications Publications
+
+\brief In the following, we provide a list
+of publications describing or using software components from the SBL:
+
+\li General reference: \cite cazals2017structural
+
+\li Space-filling models: applications relying on molecular models
+  represented as unions of balls.  The corresponding applications deal
+  with interface identification and interface modeling
+\cite   cazals2010modeling, interface comparison 
+\cite  malod-dognin2012characterizing, atomic packing studies 
+\cite  cazals2011computing, and coarse graining \cite cazals2014greedy.
+
+\li  Conformational analyses: applications dealing with
+  conformational ensembles, sampling, and energy landscapes. In
+  addition to various molecular
+  distances \cite cazals2019characterizing, various packages are
+  offered to explore and compare energy landscapes \cite cazals2015conformational,
+\cite roth2016hybridizing,
+  landscapes \cite cazals2015conformational,
+  compute densities of states \cite chevallier2020wang-landau, 
+study tripeptides \cite odonnell2022tripeptide,
+design   move sets for protein backbones  \cite odonnell2023geometric, \cite odonnell2023enhanced .
+
+\li Large assemblies: packages dealing with low resolution models of  systems
+  involving multiple subunits.  The main application deals with
+  connectivity inference using native mass spectrometry data \cite agarwal2013connectivity,agarwal2015unveiling.
+
+\li Integrated analyses: analysis combining several of the tools
+  just mentioned. In addition to MISAs, the specific tasks addressed
+  encompass binding affinity
+  predictions \cite chevallier2020wang-landau, modeling molecular
+  machines involving rigid domains connected by flexible
+  linkers \cite simsir2021studying.
+
+\li Algorithmic packages. Various papers provide low level algorithms used in application
+packages, including:
+computing statistics on angles \cite cazals2021frechet,
+computing the volume of a union of balls \cite cazals2011computing,
+comparing clustering \cite cazals2019comparing
+comparing high dimensional distributions \cite cazals2015beyond.
+
+*/

@@ -64,6 +64,10 @@ i.e. \sbl_ref{sbl-applications-sfm}.
 \subsection def-molecular-system Molecular Systems
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{we have:
+\sbl_ref_package{Molecular_system}   and \sbl_ref_package{MolecularSystemLabelsTraits}  ;
+suggestion: rename the old Molecular system to Molecular labelling}
+
 
 A <b> molecular system </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
@@ -163,6 +167,9 @@ one.  When loading the data from a PDB file, it is possible to define
 which fields of a PDB file will be used, and how the different data
 structures will be filled with these fields.
 
+\sbl_ref_package{Molecular_system}
+
+\sbl_begin{red}
 The hierarchy of data structures in the \ESBTL library, from bottom
 to top, is the following one:
 
@@ -194,6 +201,7 @@ split into pieces, in which case, there are as many systems as pieces.
 
 Given a system, an iterator to visit its models is provided.
 </ul>
+\sbl_end{red}
 
 \sbl_begin{remark}(Advanced)
 There are subtle differences differences between the \SBL and the \ESBTL 

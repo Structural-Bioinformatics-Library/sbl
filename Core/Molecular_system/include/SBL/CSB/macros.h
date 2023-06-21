@@ -4,9 +4,36 @@
   private:                            \
   TYPE NAME##_;                       \
 public:                               \
+/*!                                   \
+ * \brief Get the value of NAME.      \
+ * \return The value of NAME.         \
+ */                                   \
 const TYPE& NAME() const{             \
   return NAME##_;                     \
 }                                     \
+/*!                                   \
+ * \brief Set the value of NAME.      \
+ * \param value The new value of NAME.\
+ */                                   \
+TYPE& NAME(){                         \
+  return NAME##_;                     \
+}
+
+#define DECLARE_SET_AND_ACCESS(NAME,TYPE,VALUE) \
+  private:                            \
+  TYPE NAME##_ = VALUE;               \
+public:                               \
+/*!
+ * \brief Get the value of NAME.
+ * \return The value of NAME.
+ */                                   \
+const TYPE& NAME() const{             \
+  return NAME##_;                     \
+}                                     \
+/*!
+ * \brief Set the value of NAME.
+ * \param value The new value of NAME.
+ */                                   \
 TYPE& NAME(){                         \
   return NAME##_;                     \
 }

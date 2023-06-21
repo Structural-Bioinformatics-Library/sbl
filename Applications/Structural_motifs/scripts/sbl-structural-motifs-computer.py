@@ -45,7 +45,7 @@ from SBL.PALSE import *
 
 from SBL.Structural_motifs import *
 
-from optparse import OptionParser
+import argparse
 import scipy.stats as stat
 from scipy import ndimage
 import numpy as np
@@ -61,59 +61,69 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
+# Project
+#i################################################################################
+
+class Project:
+
+    def __init__(self, options):
+        self.options = options
+        self.run()
+
+    def run(self):
+
+        # 3. Update of the default DS
+        smgo = Structural_motifs_general_options()
+        smgo.update_options(self.options)
+
+        # 4. Compute
+        #smo = Structural_motifs_general_options()
+        #smo.set_options(smgo)
+        computer = Structural_motifs_computer_for_list(smgo)
+        computer.run()
+        print(str(computer))
+
+        # parse
+        sms = Structural_motifs_sets(computer.get_res_triples())
+
+        # plot
+        ren = Structural_motifs_renderer(computer.get_res_triples())
+        ren.render_pairwise_comparison_one_aligner(computer.get_res_triples()[0])
+
+        # pass all as aligner
+        #render_aggregate_scatter_plot(computer.get_res_triples())
+        # ../python3/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt
+
 
 #options
 #i################################################################################
 
-
-parser = OptionParser()
-parser.add_option("-i", "--input-dir", dest="input_dir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
-parser.add_option("-f", "--file", dest="input_list", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
-
+parser = argparse.ArgumentParser(description='My parser')
+parser.add_argument("-i", "--input-dir", dest="input_dir",  default="pdb", help="Directory containing the PDB files. Deifault is pdb")
+parser.add_argument("-f", "--file", dest="input_list", metavar="FILE", help="Input file name, one 4-tuple per line ie (pdbid, chain, pdbid, chain)")
 
 
-#parser.add_option("-a", "--aligner", dest="aligner",  default="kpax", help="Aligner: kpax, apurva, two (ie kpax+apurva), three (ie kpax+apurva+fatcat)")
-parser.add_option("-M", "--mode", dest="mode",  default="kpax", help="conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)")
 
-parser.add_option("-D", "--use-sfd", action="store_true", dest="use_sfd", default=False, help="Use space filling diagram")
-parser.add_option("-p", "--occupancy", dest="occupancy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
-parser.add_option("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
+#parser.add_argument("-a", "--aligner", dest="aligner",  default="kpax", help="Aligner: kpax, apurva, two (ie kpax+apurva), three (ie kpax+apurva+fatcat)")
+parser.add_argument("-M", "--mode", dest="mode",  default="proteins-kpax", help="conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)")
 
-parser.add_option("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")
-parser.add_option("-d", action="store_true", dest="dry", default=False, help="Dry ie do not run")
+parser.add_argument("-D", "--use-sfd", action="store_true", dest="use_sfd", default=False, help="Use space filling diagram")
+parser.add_argument("-p", "--occupancy-policy", dest="occupancy_policy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
+parser.add_argument("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
 
-
-parser.add_option("-m", "--min-motif-size", dest="min_motif_size",  default="10", help="Min motif size")
-parser.add_option("-l", "--lrmsd-ratio", dest="lrmsd_ratio",  default="0.8", help="lRMSD ratio")
-parser.add_option("-P", "--PD-dist-threshold", dest="pd_dist_threshold",  default="0.8", help="PD distance threshold")
-
-parser.add_option("-o", "--output-dir", dest="odir_root",  default="results", help="Output dir for results files and plots")
-
-# 2. Map of options chosen by the user
-(options, args) = parser.parse_args()
-options_map = vars(options)
-
-# 3. Update of the default DS
-smgo = Structural_motifs_general_options()
-smgo.update_options(options_map)
-
-# 4. Compute
-#smo = Structural_motifs_general_options()
-#smo.set_options(smgo)
-
-computer = Structural_motifs_computer_for_list(smgo)
-computer.run()
-print(str(computer))
-
-# parse
-sms = Structural_motifs_sets(computer.get_res_triples())
-
-# plot
-ren = Structural_motifs_renderer(computer.get_res_triples())
-ren.render_pairwise_comparison_one_aligner(computer.get_res_triples()[0])
+parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")
+parser.add_argument("-d", action="store_true", dest="dry", default=False, help="Dry ie do not run")
 
 
-# pass all as aligner
-#render_aggregate_scatter_plot(computer.get_res_triples())
+parser.add_argument("-m", "--min-motif-size", dest="min_motif_size",  default="10", help="Min motif size")
+parser.add_argument("-l", "--lrmsd-ratio", dest="lrmsd_ratio",  default="0.8", help="lRMSD ratio")
+parser.add_argument("-P", "--PD-dist-threshold", dest="pd_dist_threshold",  default="0.8", help="PD distance threshold")
 
-# ../python3/sbl-structural-motifs-computer.py -i fatcat2003 -f fatcat2003/fatcat2003-small.txt
+parser.add_argument("-o", "--output-dir", dest="odir_root",  default="results", help="Output dir for results files and plots")
+
+
+options = parser.parse_args()
+# https://docs.python.org/3/library/argparse.html
+options = vars(options) # conversion to dictionary
+proj   = Project(options)
+proj.run()

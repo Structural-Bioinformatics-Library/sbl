@@ -160,13 +160,10 @@ namespace SBL
       std::pair<double, double>                                         m_persistence_two;
 
       double                                                            m_lRMSD;
-
       double                                                            m_lRMSD_ratio;
-
       double                                                            m_dRMSD;
 
       double                                                            m_seq_identity_percentage;
-
       double                                                            m_seq_similarity_percentage; 
 
       unsigned                                                          m_alignment_size;
@@ -343,7 +340,13 @@ namespace SBL
 
       //! Creates a list of all the domains which particles belong to
       inline void create_domains_list(std::list<string>& domains, const Structure& particles);
-
+      
+      //! Creates a list of unique resids in the structure
+      inline  void  create_atom_serial_numbers_list(std::list<unsigned>& atomsids, const Structure& structure);
+      
+      //! Creates a list of unique resids in the structure
+      inline  void  create_resids_list(std::list<unsigned>& resids, const Structure& structure);
+      
       inline void update_aligned_structure_1();
 
       inline void update_aligned_structure_2();
@@ -641,21 +644,38 @@ namespace SBL
       std::list<string> domains_one, domains_two;
       create_domains_list(domains_one, *this->get_first_structure());
       create_domains_list(domains_two, *this->get_second_structure());
-
-      ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
-      ar & boost::serialization::make_nvp("first_motif_persistence", this->m_persistence_one);
-      ar & boost::serialization::make_nvp("first_motif_atoms", this->m_aligned_residues_1);
-      ar & boost::serialization::make_nvp("first_motif_domains", domains_one);
-      //ar & boost::serialization::make_nvp("first_motif_number_cc", m_num_cc_one);
-      ar & boost::serialization::make_nvp("second_motif_persistence", this->m_persistence_two);
-      ar & boost::serialization::make_nvp("second_motif_atoms", this->m_aligned_residues_2);
-      ar & boost::serialization::make_nvp("second_motif_domains", domains_two);
-      //ar & boost::serialization::make_nvp("second_motif_number_cc", m_num_cc_two);
+      
+      std::list<unsigned> atoms_one, atoms_two;
+      create_atom_serial_numbers_list(atoms_one, *m_aligned_residues_1);
+      create_atom_serial_numbers_list(atoms_two, *m_aligned_residues_2);
+      
+      std::list<unsigned> resids_one, resids_two;
+      create_resids_list(resids_one, *m_aligned_residues_1);
+      create_resids_list(resids_two, *m_aligned_residues_2);
+      
+      // global info/stats
       ar & boost::serialization::make_nvp("alignment_size", this->m_alignment_size);
       ar & boost::serialization::make_nvp("lrmsd", this->m_lRMSD);
       ar & boost::serialization::make_nvp("drmsd", this->m_dRMSD);
       ar & boost::serialization::make_nvp("seq_similarity", this->m_seq_similarity_percentage);
       ar & boost::serialization::make_nvp("seq_identity", this->m_seq_identity_percentage);
+      ar & boost::serialization::make_nvp("motif_index", this->m_motif_index);
+      
+      // first motif
+      ar & boost::serialization::make_nvp("first_motif_persistence", this->m_persistence_one);
+      ar & boost::serialization::make_nvp("first_motif_resids", resids_one);
+      // ar & boost::serialization::make_nvp("first_motif_atom_serial_numbers", atoms_one);
+      // ar & boost::serialization::make_nvp("first_motif_atoms", this->m_aligned_residues_1);//xml too heavy
+      ar & boost::serialization::make_nvp("first_motif_domains", domains_one);
+      //ar & boost::serialization::make_nvp("first_motif_number_cc", m_num_cc_one);
+      
+      // second motif
+      ar & boost::serialization::make_nvp("second_motif_persistence", this->m_persistence_two);
+      ar & boost::serialization::make_nvp("second_motif_resids", resids_two);
+      // ar & boost::serialization::make_nvp("second_motif_atom_serial_numbers", atoms_two);
+      // ar & boost::serialization::make_nvp("second_motif_atoms", this->m_aligned_residues_2);//xml too heavy
+      ar & boost::serialization::make_nvp("second_motif_domains", domains_two);
+      //ar & boost::serialization::make_nvp("second_motif_number_cc", m_num_cc_two);
     };
 
     template<class ModuleTraits, class AlignmentEngine>
@@ -668,6 +688,36 @@ namespace SBL
       }
       domains.sort();
       domains.unique();
+    };
+
+
+     //! Creates a list of unique resids in the structure
+      template<class ModuleTraits, class AlignmentEngine>
+      void 
+      T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
+      create_atom_serial_numbers_list(std::list<unsigned>& atomids, const Structure& structure)
+    {
+      for(typename Structure::const_iterator it = structure.begin(); it != structure.end(); it++){
+	auto itb = it->residue()->atoms_begin(), ite = it->residue()->atoms_end();
+	for(; itb != ite; itb++)
+	  atomids.push_back(itb->atom_serial_number()); 
+      }
+      atomids.sort();
+      atomids.unique();//should be useless
+    };   
+
+    // To be called with m_aligned_residues_1 and m_aligned_residues_2
+    template<class ModuleTraits, class AlignmentEngine>
+    void 
+    T_Pairwise_structural_alignment_module<ModuleTraits, AlignmentEngine>::
+    create_resids_list(std::list<unsigned>& resids, const Structure& structure)
+    {
+      for(typename Structure::const_iterator it = structure.begin(); it != structure.end(); it++){
+        resids.push_back(it->residue()->residue_sequence_number());
+	char c = it->residue()->insertion_code();//todo: make sure they are correct; serialize them
+      }
+      resids.sort();
+      resids.unique();
     };
 
     template <class ModuleTraits, class AlignmentEngine>
