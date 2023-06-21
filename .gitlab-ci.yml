@@ -62,7 +62,7 @@ build-osx-64-develop:
   variables:
       GIT_STRATEGY: clone
 
-build-osx-amr64-develop:
+build-osx-arm64-develop:
   stage: build
   tags:
       - osx-arm64
