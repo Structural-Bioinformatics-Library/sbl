@@ -1,3 +1,5 @@
+#!python3
+
 import os
 import sys
 
@@ -5,7 +7,7 @@ pdb_fn = sys.argv[1]
 clusters_fn = sys.argv[2]
 
 resids = []
-with open(pdb_fn) as pf:
+with open(pdb_fn,'r') as pf:
     for line in pf:
         if line.startswith("ATOM") and line[13:15]=="CA":
             resid = line[22:26].strip()
@@ -15,7 +17,7 @@ with open(pdb_fn) as pf:
             resids.append(line[22:26].strip())
 
 clusters = []
-with open(clusters_fn) as cf:
+with open(clusters_fn,"r") as cf:
     for line in cf:
         if line.strip():
             clusters.append(line.strip())
