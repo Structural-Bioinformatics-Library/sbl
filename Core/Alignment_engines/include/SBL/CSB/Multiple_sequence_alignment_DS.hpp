@@ -94,7 +94,9 @@ namespace SBL
 
 
       Number_missing_residues_per_position m_nb_missing_residue_per_position;
-      unsigned m_valid_alignment_length;
+      unsigned m_valid_alignment_length = 0;
+      int m_valid_threshold = 0;
+      Alignment_index_to_chain_index_table m_valid_alignment_i_to_chain_i;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -144,6 +146,7 @@ namespace SBL
 
       unsigned get_nb_sequences(){ return m_nb_sequence;}
       unsigned get_alignment_length(){ return m_alignment_length;}
+      unsigned get_valid_alignment_length(){ return m_valid_alignment_length;}
 
       unsigned alignment_index_to_sequence_index(unsigned chain_index,unsigned alignment_index){
         return m_alignment_i_to_chain_i[chain_index][alignment_index];
@@ -174,6 +177,7 @@ namespace SBL
       void compute_nb_missing_residue_per_position();
       void compute_valid_alignment_index_to_chain_index();
       void compute_valid_chain_index_to_alignment_index();
+      void compute_valid_alignment_length()
     };
 
     
@@ -367,8 +371,24 @@ namespace SBL
 
     // a position is considered valid if less than n sequences have a blank unit at this position
     template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_length()
+    {
+      nb_valid_residues_count = 0;
+      for (auto nb_missing : m_nb_missing_residue_per_position){
+        if (nb_missing<m_valid_threshold){
+          nb_valid_residues_count++;
+        }
+      }
+      m_valid_alignment_length = nb_valid_residues_count;
+    }
+
+    // a position is considered valid if less than n sequences have a blank unit at this position
+    template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_index_to_chain_index()
     {
+      m_valid_alignment_length.resize(get_nb_sequences());
+      for (auto& valid_alignm)
+      get_valid_alignment_length()
 
     }
 
