@@ -45,20 +45,22 @@
 namespace SBL {
   namespace IO {
     typedef Models::T_Conformation_builder_cartesian_default<CGAL::Cartesian_d<CSB::EPIC_kernel_with_atom::FT>::Point_d> Default_conformation_builder;
-
     /*!
-     * @brief Class for loading conformations from a list of PDB / cif files, or from a plain txt file listing the conformations as Point_d.
-     * It combines the options from the SBL::IO::T_Molecular_system_loader and the SBL::Models::T_Points_d_file_loader.
-     * To programmatically load a conformation from a PDB / mmCIF file, one must add the file to the molecular system loader :
-     * \verbatim
-       T_Conformation_loader<Default_conformation_builder> conformation_loader;
-       conformation_loader.get_molecular_system_loader().set_loaded_file_paths({"path_to_my_file"});
-       \endverbatim
-     * To load from the application command line, PDB / mmCIF files can be added as :
-     * \verbatim
-       myapplication -f "path_to_my_file"
-       \endverbatim
-     * \tparam Conformation_builder_ : Functor building a conformation from a dD point or a molecular model from the SBL.
+      \sbl_add_package_main_class{Molecular_conformation,
+      \class T_Conformation_loader,
+      \brief Class for loading conformations from a list of PDB / cif files\, or from a plain txt file listing the conformations as Point_d,
+      \details It combines the options from the SBL::IO::T_Molecular_system_loader and the SBL::Models::T_Points_d_file_loader.
+      To programmatically load a conformation from a PDB / mmCIF file\, one must add the file to the molecular system loader :
+      \verbatim
+      T_Conformation_loader<Default_conformation_builder> conformation_loader;
+      conformation_loader.get_molecular_system_loader().set_loaded_file_paths({"path_to_my_file"});
+      \endverbatim
+      To load from the application command line\, PDB / mmCIF files can be added as :
+      \verbatim
+      myapplication -f "path_to_my_file"
+      \endverbatim
+      \tparam Conformation_builder_ : Functor building a conformation from a dD point or a molecular model from the SBL.
+      }
      */
     template <class Conformation_builder_ = Default_conformation_builder>
     class T_Conformation_loader : public Loader_base

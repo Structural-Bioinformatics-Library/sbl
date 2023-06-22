@@ -33,7 +33,8 @@ namespace SBL {
       \sbl_add_package_main_class{Molecular_system,
       \class T_Molecular_system_loader,
       \brief Class for loading molecular systems,
-      \details This class provides functionality for loading molecular systems using various options. These options act as filters on the atoms / heteroatoms to load
+      \details This class provides functionality for loading molecular systems using various options.
+      These options act as filters on the atoms / heteroatoms to load
       \tparam Molecular_system_ The type of molecular system to load
       }
      */
