@@ -17,10 +17,13 @@
 namespace SBL {
   namespace CSB {
     /*!
-     * A class representing a molecular system.
-     * \tparam Items The class that provides the type definitions for different components of the molecular system.
-     * \tparam Point A point type with coordinates and const access methods x(), y(), and z().
-     */
+      \sbl_add_package_main_class{Molecular_system,
+      \class Molecular_system,
+      \brief A class representing a molecular system,
+      \tparam Items The class that provides the type definitions for different components of the molecular system
+      \tparam Point A point type with coordinates and const access methods x()\, y()\, and z()
+      }
+    */
     template <class Items, class Point>
     class Molecular_system{
       typedef Molecular_system<Items, Point> Self;

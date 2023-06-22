@@ -30,12 +30,12 @@ namespace SBL {
     typedef CSB::Molecular_system<CSB::Default_system_items, CSB::EPIC_kernel_with_atom::Point_3> Default_molecular_system;
 
     /*!
-     * @brief Class for loading molecular systems.
-     *
-     * This class provides functionality for loading molecular systems using various options.
-     * These options act as filters on the atoms / heteroatoms to load.
-     *
-     * @tparam Molecular_system_ The type of molecular system to load.
+      \sbl_add_package_main_class{Molecular_system,
+      \class T_Molecular_system_loader,
+      \brief Class for loading molecular systems,
+      \details This class provides functionality for loading molecular systems using various options. These options act as filters on the atoms / heteroatoms to load
+      \tparam Molecular_system_ The type of molecular system to load
+      }
      */
     template<typename Molecular_system_ = Default_molecular_system>
     class T_Molecular_system_loader : public Loader_base

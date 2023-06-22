@@ -7,9 +7,13 @@
 
 namespace SBL {
   namespace CSB {
-/** A class representing a model.
- * \tparam System_ is a system (like ESBTL::Molecular_system for example).
- */
+    /*!
+      \sbl_add_package_main_class{Molecular_system,
+      \class Molecular_model,
+      \brief A class representing a molecular model,
+      \tparam System The class representing a molecular system\, providing the type definitions for its various components
+      }
+    */
     template<class System_>
     class Molecular_model {
 

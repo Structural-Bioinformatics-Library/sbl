@@ -6,9 +6,13 @@
 
 namespace SBL {
   namespace CSB {
-    /** A class representing a chain.
-     * \tparam System is a system (like ESBTL::Molecular_system for example).
-     */
+    /*!
+      \sbl_add_package_main_class{Molecular_system,
+      \class Molecular_chain,
+      \brief A class representing a molecular chain,
+      \tparam System The class representing a molecular system\, providing the type definitions for its various components
+      }
+    */
     template<class System>
     class Molecular_chain{
     public:

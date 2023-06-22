@@ -4,10 +4,14 @@
 
 namespace SBL {
   namespace CSB {
-/** A class representing an atom.
- * \tparam System_ is a system (like ESBTL::Molecular_system for example).
- * \tparam Point is a point type with coordinates const access methods x(), y() and z().
- */
+    /*!
+      \sbl_add_package_main_class{Molecular_system,
+      \class Molecular_atom,
+      \brief A class representing a molecular atom,
+      \tparam System The class representing a molecular system\, providing the type definitions for its various components
+      \tparam Point A point type with coordinates and const access methods x()\, y()\, and z()
+      }
+    */
     template<class System_,class Point>
     class Molecular_atom: public Point{
     public:
