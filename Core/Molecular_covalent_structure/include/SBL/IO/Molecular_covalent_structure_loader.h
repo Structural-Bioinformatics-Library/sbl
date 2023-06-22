@@ -44,6 +44,11 @@ namespace SBL {
                     SBL::CSB::Default_system_items>>>>
     Default_molecular_covalent_structure_builder;
 
+      // TODO : SEQRES ou Sequence donnée par les atomes si complète ou problème
+      // TODO : Quelles sont les atoms auxquels on peut accéder ?
+      // TODO :   Soit pas dans le PDB parce que les atomes n'y sont pas
+      // TODO :   Soit parce qu'ils ont été filtrés
+
     template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
     class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
     {

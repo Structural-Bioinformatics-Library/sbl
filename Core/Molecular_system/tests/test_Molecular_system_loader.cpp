@@ -41,7 +41,7 @@ int main(int argc, char *argv[])
     }
 
     {
-        // Test opening a file containing alternate locations
+        // Test filtering by model id
         Molecular_system_loader msl;
         msl.set_loaded_file_paths({data_dir + "6a5j.cif", data_dir + "1vfb.pdb"});
         // Fails because no model provided for 1vfb
@@ -61,6 +61,45 @@ int main(int argc, char *argv[])
             }
         }
         if(exp_nb_atoms!=nb_atoms) { return -1; }
+    }
+
+    {
+        // Test filtering by temperature
+        Molecular_system_loader msl;
+        // There are 11 atoms in the file
+        msl.set_loaded_file_paths({data_dir + "test_data_1.pdb"});
+        // 1. Hydrogens are not loaded by default (3 hydrogens are present in the file)
+        msl.set_loaded_hydrogens(true);
+        // 2. Using default temperature (numeric_limits::max)
+        {
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { return -1; }
+            std::vector<std::size_t> exp_nb_atoms{11};
+            std::vector<std::size_t> nb_atoms;
+            // Retrieve the models and control the atom count
+            for(auto* system : msl.get_molecular_systems()) {
+                for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_atoms.push_back((*model_i).number_of_atoms());
+                }
+            }
+            if(exp_nb_atoms!=nb_atoms) { return -1; }
+        }
+
+        // 2. Using a temperature factor only leaving 3 H atoms
+        msl.set_loaded_b_factor_limit(21);
+        {
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { return -1; }
+            std::vector<std::size_t> exp_nb_atoms{3};
+            std::vector<std::size_t> nb_atoms;
+            // Retrieve the models and control the atom count
+            for(auto* system : msl.get_molecular_systems()) {
+                for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_atoms.push_back((*model_i).number_of_atoms());
+                }
+            }
+            if(exp_nb_atoms!=nb_atoms) { return -1; }
+        }
     }
 
     {
