@@ -15,7 +15,7 @@
 
 Molecular conformations are essential not only for understanding the structure of biomolecules but also its relation to the function. Molecular conformations are providing a basis for gaining insights into folding, dynamics, interactions with other molecules, and biological activity.
 
-Experimental techniques such as X-ray crystallography, NMR spectroscopy, and cryoEM are commonly used to obtain information about molecular conformations. These techniques provide data that allow to determine the positions of atoms or residues in the molecule and reconstruct its three-dimensional structure. Nonetheless, this data is carries uncertainties, and atom positions might be missing or deemed unliable and therefore absent.
+Experimental techniques such as X-ray crystallography, NMR spectroscopy, and cryoEM are commonly used to obtain information about molecular conformations. These techniques provide data that allow to determine the positions of atoms or residues in the molecule and reconstruct its three-dimensional structure. Nonetheless, this data carries uncertainties, and atom positions might be missing or deemed unreliable and therefore absent.
 
 Molecular dynamics simulations also play a crucial role in providing molecular conformations. By simulating the motion of atoms over time, one can observe the dynamic behavior of biomolecules and analyze different conformational states. It enables the study of processes such as protein folding, ligand binding, and conformational changes associated with biological function.
 
