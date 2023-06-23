@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     typedef SBL::CSB::Molecular_system<SBL::CSB::Default_system_items, SBL::CSB::EPIC_kernel_with_atom::Point_3> Molecular_system;
     typedef SBL::IO::T_Molecular_system_loader<Molecular_system> Molecular_system_loader;
 
-    unsigned verbose = 0;
+    unsigned verbose = 3;
     {
         // Test opening different file formats
         Molecular_system_loader msl;
@@ -64,41 +64,98 @@ int main(int argc, char *argv[])
     }
 
     {
-        // Test filtering by temperature
+        // Test filtering by chain id
         Molecular_system_loader msl;
-        // There are 11 atoms in the file
         msl.set_loaded_file_paths({data_dir + "test_data_1.pdb"});
-        // 1. Hydrogens are not loaded by default (3 hydrogens are present in the file)
+        // 1. Hydrogens are not loaded by default (8 hydrogens are present in the file)
         msl.set_loaded_hydrogens(true);
-        // 2. Using default temperature (numeric_limits::max)
+
         {
+            // 2. By not providing chains, all chains should be loaded
             bool b = msl.load(verbose, std::cout);
             if(!b) { return -1; }
-            std::vector<std::size_t> exp_nb_atoms{11};
+            std::vector<std::size_t> exp_nb_chains{2};
+            std::vector<std::size_t> exp_nb_atoms{25};
+            std::vector<std::size_t> nb_chains;
             std::vector<std::size_t> nb_atoms;
             // Retrieve the models and control the atom count
             for(auto* system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_chains.push_back((*model_i).number_of_chains());
                     nb_atoms.push_back((*model_i).number_of_atoms());
                 }
             }
+            if(exp_nb_chains!=nb_chains) { return -1; }
             if(exp_nb_atoms!=nb_atoms) { return -1; }
         }
 
-        // 2. Using a temperature factor only leaving 3 H atoms
-        msl.set_loaded_b_factor_limit(21);
         {
+            // 2. By not providing only one chain out of two, only one chain should be loaded
+            msl.set_loaded_chains({{"A"}});
             bool b = msl.load(verbose, std::cout);
             if(!b) { return -1; }
-            std::vector<std::size_t> exp_nb_atoms{3};
+            std::vector<std::size_t> exp_nb_chains{1};
+            std::vector<std::size_t> exp_nb_atoms{11};
+            std::vector<std::size_t> nb_chains;
             std::vector<std::size_t> nb_atoms;
             // Retrieve the models and control the atom count
             for(auto* system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_chains.push_back((*model_i).number_of_chains());
                     nb_atoms.push_back((*model_i).number_of_atoms());
                 }
             }
+            if(exp_nb_chains!=nb_chains) { return -1; }
             if(exp_nb_atoms!=nb_atoms) { return -1; }
+        }
+
+    }
+
+    {
+        // Test filtering by temperature
+        Molecular_system_loader msl;
+        // There are 25 atoms in the file
+        msl.set_loaded_file_paths({data_dir + "test_data_1.pdb"});
+        // 1. Hydrogens are not loaded by default (8 hydrogens are present in the file)
+        msl.set_loaded_hydrogens(true);
+
+        {
+            // 2. Using default temperature (numeric_limits::max)
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { return -1; }
+            std::vector<std::size_t> exp_nb_atoms{25};
+            std::vector<std::size_t> exp_nb_residues{2};
+            std::vector<std::size_t> nb_atoms;
+            std::vector<std::size_t> nb_residues;
+            // Retrieve the models and control the atom count
+            for(auto* system : msl.get_molecular_systems()) {
+                for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_atoms.push_back((*model_i).number_of_atoms());
+                    nb_residues.push_back((*model_i).number_of_residues());
+                }
+            }
+            if(exp_nb_atoms!=nb_atoms) { return -1; }
+            if(exp_nb_residues!=nb_residues) { return -1; }
+        }
+
+        {
+            // 2. Using a temperature factor only leaving 2 (0 in first residue and 2 in second) H atoms
+            msl.set_loaded_b_factor_limit(19);
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { return -1; }
+            std::vector<std::size_t> exp_nb_atoms{2};
+            std::vector<std::size_t> exp_nb_residues{1};
+            std::vector<std::size_t> nb_atoms;
+            std::vector<std::size_t> nb_residues;
+            // Retrieve the models and control the atom count
+            for(auto* system : msl.get_molecular_systems()) {
+                for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
+                    nb_atoms.push_back((*model_i).number_of_atoms());
+                    nb_residues.push_back((*model_i).number_of_residues());
+                }
+            }
+            if(exp_nb_atoms!=nb_atoms) { return -1; }
+            if(exp_nb_residues!=nb_residues) { return -1; }
         }
     }
 
