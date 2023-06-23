@@ -95,7 +95,7 @@ namespace SBL
 
       Number_missing_residues_per_position m_nb_missing_residue_per_position;
       unsigned m_valid_alignment_length = 0;
-      int m_valid_threshold = 0;
+      unsigned m_valid_threshold = 0;
       Alignment_index_to_chain_index_table m_valid_alignment_i_to_chain_i;
 
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
@@ -143,6 +143,7 @@ namespace SBL
       void print() const;
 
       void print_alignment_index_to_chain_index();
+      void print_valid_alignment_index_to_chain_index();
 
       unsigned get_nb_sequences(){ return m_nb_sequence;}
       unsigned get_alignment_length(){ return m_alignment_length;}
@@ -168,16 +169,40 @@ namespace SBL
         return m_index_to_map[chain_index];
       }
 
+      bool is_position_valid(unsigned i){
+        return m_nb_missing_residue_per_position[i] <= m_valid_threshold;
+      }
+
+      void setup_valid_alignment(unsigned valid_threshold = 0){
+        m_valid_threshold = valid_threshold;
+        compute_nb_missing_residue_per_position();
+        compute_valid_alignment_length();
+        compute_valid_alignment_index_to_chain_index();
+      }
+
     private:
       // Compute the table to look up the index of a Unit within a sequence
-      // from the index of this Unit within the alignment
+      // from the index of this Unit within the alignment.
       void compute_alignment_index_to_chain_index();
+
+      // Compute the table to loop up the index of a Unit within the alignment
+      // from its index within a particular sequence.
       void compute_chain_index_to_alignment_index();
+
+      // utils to easily compute chain_index_to_alignment_index from alignment_index_to_chain_index
+      // the output vector must have already been resized to the correct length.
       void invert_vec(const Alignment_index_to_chain_index&, Chain_index_to_alignment_index&);
+
+      // Compute a vector that associate to each position in the alignment, the
+      // number of time this position is blank in a sequence.
       void compute_nb_missing_residue_per_position();
+
+      //void compute_valid_chain_index_to_alignment_index();
+      void compute_valid_alignment_length();
+
+      // Compute the table to look up the index of a Unit within a sequence
+      // from the index of this Unit within the valid alignment.
       void compute_valid_alignment_index_to_chain_index();
-      void compute_valid_chain_index_to_alignment_index();
-      void compute_valid_alignment_length()
     };
 
     
@@ -298,14 +323,25 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_alignment_index_to_chain_index()
     {
-      for(unsigned i = 0; i< m_nb_sequence ; ++i){
+      for(unsigned i = 0; i< get_nb_sequences() ; ++i){
         std::cout << m_index_to_map[i] << "\n";
         for (unsigned chain_i : m_alignment_i_to_chain_i[i]){
           std::cout << chain_i<<" ";
         }
         std::cout << std::endl;
       }
-    
+    }
+
+    template<class SeqName, class UnitRep, class Score> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_valid_alignment_index_to_chain_index()
+    {
+      for(unsigned i = 0; i< get_nb_sequences() ; ++i){
+        std::cout << m_index_to_map[i] << "\n";
+        for (unsigned chain_i : m_valid_alignment_i_to_chain_i[i]){
+          std::cout << chain_i<<" ";
+        }
+        std::cout << std::endl;
+      }
     }
 
     // inverts m_alignment_i_to_chain_i :
@@ -373,9 +409,9 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_length()
     {
-      nb_valid_residues_count = 0;
-      for (auto nb_missing : m_nb_missing_residue_per_position){
-        if (nb_missing<m_valid_threshold){
+      unsigned nb_valid_residues_count = 0;
+      for (unsigned i=0; i<get_alignment_length(); i++ ){
+        if (is_position_valid(i)){
           nb_valid_residues_count++;
         }
       }
@@ -386,17 +422,30 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_index_to_chain_index()
     {
-      m_valid_alignment_length.resize(get_nb_sequences());
-      for (auto& valid_alignm)
-      get_valid_alignment_length()
-
+      // allocate the table of valid_alignment index to chain index
+      m_valid_alignment_i_to_chain_i.resize(get_nb_sequences());
+      for (auto& valid_alignment : m_valid_alignment_i_to_chain_i ){
+        valid_alignment.resize(get_valid_alignment_length());
+      }
+      
+      // copies the values of m_alignment_i_to_chain_i into m_valid_alignment_i_to_chain_i
+      // skipping the positions in the alignment that are not valid
+      unsigned valid_index = 0;
+      for (unsigned i = 0; i<get_alignment_length(); i++ ){
+        if (is_position_valid(i)){
+          for (unsigned chain_i = 0; chain_i<get_nb_sequences();chain_i++){
+            m_valid_alignment_i_to_chain_i[chain_i][valid_index] = m_alignment_i_to_chain_i[chain_i][i];
+          }
+          valid_index++;
+        }
+      }
     }
 
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_chain_index_to_alignment_index()
-    {
+    // template<class SeqName, class UnitRep, class Score> 
+    // void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_chain_index_to_alignment_index()
+    // {
 
-    }
+    // }
 
     // Class retrieving a one letter (char) representation of a nucleotide
     class Nucleotide_code

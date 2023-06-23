@@ -15,31 +15,30 @@ int main (int argc, char **argv)
 {
   
   MSA_one_letter_code msa;
+  unsigned valid_threshold = 0;
 
-  std::cout << argc;
-
-  if (argc == 4){
-    msa = MSA_one_letter_code(std::stoi(std::string(argv[2])), std::stoi(std::string(argv[3])));
+  if (argc == 3){
+    valid_threshold = std::stoi(argv[2]);
   }
-  else if (argc == 2){
-        msa = MSA_one_letter_code();
-  }
-  else {
+  if (argc != 2 && argc != 3) {
     std::cout << "Incorrect number of argument\n";
-    exit(0);
+    return 0;
   }
 
-  std::cout << argv[1]<<"\n\n\n";
+  std::cout << "Valid threshold set to " << valid_threshold << "\n";
+  std::cout << "MSA file set to " << argv[1]<<"\n\n" << std::endl;
 
-  if (msa.load(std::string(argv[1]))) {
-    msa.print();
-    msa.print_alignment_index_to_chain_index();
+
+  if (! msa.load(std::string(argv[1]))) {
+    return 0;
   }
 
-/*
-  PDB_residues_and_atoms_matching matcher;
-  matcher.parse_command_line(argc, argv);
-  matcher.align();
-*/
-  return 0;
+
+  msa.print();
+  msa.print_alignment_index_to_chain_index();
+
+  msa.setup_valid_alignment(valid_threshold);
+  msa.print_valid_alignment_index_to_chain_index();
+
+  return 1;
 }
