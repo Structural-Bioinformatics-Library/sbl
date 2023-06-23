@@ -70,7 +70,6 @@ build-osx-arm64-develop:
       - develop
       - feature/mmcif
   script:
-      - conda build purge
       - export SBL_VERSION=`cat VERSION`
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
   variables:
