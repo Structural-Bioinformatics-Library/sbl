@@ -65,9 +65,22 @@ Amongst these three aspects, this package solely handles the
 topological ones.
 
 
-\subsection covalent-ds-default-optimized Covalent data structures: default and optimized
+\subsection covalent-ds-default-optimized Covalent data structures: 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+\sbl_begin{red}
+<p><b>Atoms and embedded atoms.</b></p>
+As said above, the covalent structure represents the graph of a molecule.
+For example, for a polypeptide chain, this graph links the amino acids together.
+However, in a classical structure obtained by say X ray crystallography, selected atoms may be missing -- e.g.
+hydrogen atoms or atoms located in flexible regions.
+Such are atoms are found in the covalent structure, but their geometry is not accessible. They are
+termed <em>un-embedded</em>. More detailed are provided below for the construction of a covalent structure
+for proteins.
+\sbl_end{red}
+
+<p><b> Default and optimized.</b></p>
 When the covalent structure is used to compute the potential energy
 and the gradient of the energy of a large number of conformations, it
 becomes necessary to optimize its traversal -- and the calculation of
