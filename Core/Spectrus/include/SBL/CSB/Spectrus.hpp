@@ -186,7 +186,7 @@ public:
       }
       else
       {
-        unsigned dim = m_msa->get_alignment_length();
+        unsigned dim = m_msa->get_valid_alignment_length();
         m_fluctuation = Matrix_fluctuations::Zero(dim,dim);
         // Multiple polypeptide case : Fluctuation are derived from multiple structures
         compute_fluctuation_matrix_no_ENM(m_fluctuation);
@@ -266,7 +266,13 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
         else {
           out_clusters << "\n";
         }
-        out_clusters << clusters[m_msa->sequence_index_to_alignment_index(chaini,i)];
+        if (m_msa->is_position_valid(m_msa->sequence_index_to_alignment_index(chaini,i))){
+          out_clusters << clusters[m_msa->sequence_index_to_valid_alignment_index(chaini,i)];
+        }
+        else {
+          out_clusters << "-";
+        }
+        
       }
     }
   }
@@ -362,9 +368,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
 
   // if a pair of residues never coexist,
   // their similarity is set to 0 
-  for(auto pair_residue : m_residues_never_coexist){
-    m_similarity(pair_residue.first,pair_residue.second) = 0.0;
-  }
+  // for(auto pair_residue : m_residues_never_coexist){
+  //   m_similarity(pair_residue.first,pair_residue.second) = 0.0;
+  // }
 
   // check that the matrix doesn't contain nan
   for (unsigned i = 0; i < mf.rows(); i++)
@@ -423,7 +429,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matr
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_fluctuations& matrix_fluctuations)
 {
-  unsigned dim = m_msa->get_alignment_length();
+  unsigned dim = m_msa->get_valid_alignment_length();
   Matrix_generic sum = Matrix_generic::Zero(dim, dim);
   Matrix_generic sum_squared = Matrix_generic::Zero(dim, dim);
   Matrix_int nb_observation = Matrix_int::Zero(dim, dim);
@@ -452,30 +458,37 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
     }
     assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
-    for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
-      for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
-        if (m_msa->unit_exist(chain_index, i) && m_msa->unit_exist(chain_index, j))
+    for (unsigned i = 0; i < dim; ++i)
+      for (unsigned j = i; j < dim; ++j)
+        if (
+          m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) && 
+          m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
-          const Atom *atom_i = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = C_alphas[m_msa->alignment_index_to_sequence_index(chain_index,j)].get_atom();
+          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
 	  assert( ! std::isnan(distance) );
 	  
-          ++nb_observation(i, j);
+          nb_observation(i, j)++;
           sum(i, j) += distance;
           sum_squared(i, j) += distance * distance;
         }
+        else {
+          std::cerr << "stop" << std::endl;
+        }
   }
-  for (unsigned i = 0; i < m_msa->get_alignment_length(); ++i)
-    for (unsigned j = i; j < m_msa->get_alignment_length(); ++j)
+  for (unsigned i = 0; i < dim; ++i)
+    for (unsigned j = i; j < dim; ++j)
     {
       
       double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
       
       if (nb_observation(i,j) == 0){
         m_residues_never_coexist.push_back(std::make_pair(i,j));
-        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations";
+        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
+        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and " 
+        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
       }
       //assert( ! std::isnan(fluctuation) );
       

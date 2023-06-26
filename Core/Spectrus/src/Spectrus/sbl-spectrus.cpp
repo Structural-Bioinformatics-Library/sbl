@@ -397,8 +397,13 @@ int main(int argv, char** argc){
     if (!msa.load(msa_file_path)){
       return -1;
     }
+    std::cout << "MSA\n";
     msa.print();
+    std::cout << "\nalignment_index_to_chain_index\n";
     msa.print_alignment_index_to_chain_index();
+    msa.setup_valid_alignment(0);
+    std::cout << "\nvalid_alignment_index_to_chain_index\n";
+    msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains,&msa);
     spectrus.doit_all();
