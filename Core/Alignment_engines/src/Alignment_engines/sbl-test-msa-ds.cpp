@@ -34,10 +34,13 @@ int main (int argc, char **argv)
   }
 
 
+  std::cout << "MSA\n";
   msa.print();
+  std::cout << "\nalignment_index_to_chain_index\n";
   msa.print_alignment_index_to_chain_index();
 
   msa.setup_valid_alignment(valid_threshold);
+  std::cout << "\nvalid_alignment_index_to_chain_index\n";
   msa.print_valid_alignment_index_to_chain_index();
 
   return 1;

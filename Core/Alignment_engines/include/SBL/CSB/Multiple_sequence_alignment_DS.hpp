@@ -384,7 +384,7 @@ namespace SBL
 
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::invert_vec(const Alignment_index_to_chain_index& ali_seqi, Chain_index_to_alignment_index& seqi_ali){
-      for (unsigned alignment_i = 0; alignment_i < ali_seqi.size(); alignment_i++){
+      for (unsigned alignment_i = ali_seqi.size()-1; alignment_i != static_cast<unsigned>(-1); alignment_i--){
         seqi_ali[ali_seqi[alignment_i]] = alignment_i;
       }
     }
