@@ -64,7 +64,7 @@ int main(int argc, char *argv[])
         msl.set_loaded_models({{1,3}, {1}});
         b = msl.load(verbose, std::cout);
         if(!b) { return -1; }
-        std::vector<std::size_t> exp_nb_atoms{109, 0, 109, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2731};
+        std::vector<std::size_t> exp_nb_atoms{109, 109, 2731};
         std::vector<std::size_t> nb_atoms;
         // Retrieve the models and control the atom count
         for(auto* system : msl.get_molecular_systems()) {

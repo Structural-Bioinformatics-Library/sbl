@@ -70,6 +70,10 @@ namespace SBL {
        * \copydoc SBL::IO::Loader_base::load
        * @brief Loads the molecular systems.
        * This function loads the molecular systems based on the specified options.
+       * Returns false if the options are not consistent with each other.
+       * Returns true otherwise, even if a filepath is incorrect.
+       *
+       * May trigger runtime error for malformed files.
        */
       bool load(unsigned verbose, std::ostream& out) override;
       /*!
@@ -98,8 +102,6 @@ namespace SBL {
     public:
       SET_AND_GET(loaded_file_paths, std::vector<std::string>);
       SET_AND_GET(loaded_chains, std::vector<std::vector<std::string>>);
-      // TODO: filter base of model number
-      // TODO: handle wrong model id
       SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
       SET_AND_GET(loaded_water, bool);
       SET_AND_GET(loaded_hetatms, bool);
@@ -535,13 +537,19 @@ namespace SBL {
 
         Molecular_system *system = new Molecular_system(s_i);
 
-        //  pdbx_PDB_model_num starts at 1
-        for (std::size_t m_i = 1; m_i <= nb_models; ++m_i) {
+        // Get unique model ids once filtering has been applied
+        std::set<std::size_t> model_ids;
+        auto &atom_site = file.front()["atom_site"];
+        for(const auto& a : atom_site) {
+          model_ids.insert(a["pdbx_PDB_model_num"].as<int>());
+        }
 
-          // TODO : check for missing model id (1, 2, 4..) and see if it works
+        //  pdbx_PDB_model_num starts at 1
+        for (std::size_t m_i : model_ids) {
+
           cif::mm::structure s(file, m_i);
 
-          // TODO : should empty models be added or not ?
+          // Empty models (without valid atoms) are defacto not added because they are not part of the list of models
           typename Molecular_system::Model& model = system->get_or_create_model(m_i);
           //  /////////////////////
           // cif "polymers" are similar to sbl "chains"
