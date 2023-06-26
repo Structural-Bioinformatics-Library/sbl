@@ -20,9 +20,21 @@ int main(int argc, char *argv[])
         // Test opening different file formats
         Molecular_system_loader msl;
         msl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
-
+        // TODO : should we return false if only one or several files are missing ?
         bool b = msl.load(verbose, std::cout);
         if(!b) { return -1; }
+
+        // The inexistant file does not lead to the creation of a molecular system (even empty)
+        std::vector<Molecular_system *> mss = msl.get_molecular_systems();
+        if (mss.size() != 4) { return -1; }
+
+        // Ensures correct number of disulfite bridges
+        std::vector<std::size_t> exp_nb_ss_bonds = {6, 6, 6, 6};
+        std::vector<std::size_t> nb_ss_bonds;
+        for(auto* system : msl.get_molecular_systems()) {
+            nb_ss_bonds.push_back(system->number_of_ss_bonds());
+        }
+        if(nb_ss_bonds != exp_nb_ss_bonds) { return -1; }
     }
 
     {

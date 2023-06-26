@@ -313,7 +313,7 @@ namespace SBL {
     template <class Molecular_system_>
     bool
     T_Molecular_system_loader<Molecular_system_>::
-    load (unsigned verbose, std::ostream& out) {
+    load(unsigned verbose, std::ostream& out) {
       std::string message;
       if(!this->check_options(message)) {
         std::cerr << message << std::endl;
@@ -339,7 +339,8 @@ namespace SBL {
 
     template <class Molecular_system_>
     void
-    T_Molecular_system_loader<Molecular_system_>::load_molecular_systems(void) {
+    T_Molecular_system_loader<Molecular_system_>::
+    load_molecular_systems(void) {
       // TODO: SBL assumes ids are integers while the mmcif specs suggest chars are allowed : to verify
       std::size_t nb_fp = m_loaded_file_paths.size();
       this->m_file_exist = std::vector<bool>(nb_fp, false);
@@ -392,8 +393,6 @@ namespace SBL {
             m_model_discarded[s_i] = db["atom_site"].count(std::move(model_condition));
           }
         }
-
-        //TODO : load SS bonds
 
         // Count hydrogen atoms to filter
         if (!m_loaded_hydrogens) {
@@ -543,6 +542,7 @@ namespace SBL {
         //  pdbx_PDB_model_num starts at 1
         for (std::size_t m_i = 1; m_i <= nb_models; ++m_i) {
 
+          // TODO : check for missing model id (1, 2, 4..) and see if it works
           cif::mm::structure s(file, m_i);
 
           // TODO : should empty models be added or not ?
@@ -601,9 +601,25 @@ namespace SBL {
             }
           }
         }
+
+      // Retrieve and add the SS bonds to the molecular system
+      // TODO : SS bonds are added system wise, while they might be to consider model wise ?
+      std::size_t ss_i = 0;
+      for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
+        std::string chainID1, chainID2;
+        int seqNum1, seqNum2;
+
+        cif::tie(chainID1, seqNum1, chainID2, seqNum2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id");
+        // TODO : make sure that index is ss_bon wise
+        // TODO : add_ss_bond should tag the bond with set_system function
+        system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, "CYS", chainID2[0], seqNum2));
+      }
+
         m_molecular_systems.push_back(system);
+
         ++s_i;
       }
+
       return;
     }
 

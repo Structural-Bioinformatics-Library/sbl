@@ -26,7 +26,6 @@ namespace SBL {
       System* system;
 
     public:
-
       //common
       DECLARE_AND_ACCESS(index,int)
       DECLARE_AND_ACCESS(first_residue_name,std::string)
@@ -39,23 +38,16 @@ namespace SBL {
       //Construction
 
       public:
-
-      template<class Line_format>
-      Molecular_SS_bond(const Line_format& line_format,const std::string& line, System* sys)
-      : system(sys)
+      Molecular_SS_bond(System* sys, int index, const std::string& first_residue_name, char first_residue_chain, int fist_residue_id, const std::string& second_residue_name, char second_residue_chain, int second_residue_id)
+      : system(sys),
+        index_(index),
+        first_residue_name_(first_residue_name),
+        first_residue_chain_(first_residue_chain),
+        first_residue_id_(fist_residue_id),
+        second_residue_name_(second_residue_name),
+        second_residue_chain_(second_residue_chain),
+        second_residue_id_(second_residue_id)
       {
-        if(line_format.get_record_name(line).compare("SSBOND") == 0)
-        {
-          index_ = line_format.get_ssbond_index(line);
-          first_residue_name_ = line_format.get_ssbond_first_residue_name(line);
-          first_residue_chain_ = line_format.get_ssbond_first_residue_chain(line);
-          first_residue_id_ = line_format.get_ssbond_first_residue_id(line);
-          second_residue_name_ = line_format.get_ssbond_second_residue_name(line);
-          second_residue_chain_ = line_format.get_ssbond_second_residue_chain(line);
-          second_residue_id_ = line_format.get_ssbond_second_residue_id(line);
-        }
-        else
-          assert(false);
       }
 
       //take informations from another data structure and complete with knowledge of the system
