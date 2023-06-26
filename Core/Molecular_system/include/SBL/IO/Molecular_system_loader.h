@@ -112,9 +112,6 @@ namespace SBL {
       SET_AND_GET(pdb_checker, unsigned);
 
     protected:
-      // TODO: the build method really should return Molecular_systems with a move,
-      // there is no reason for the T_Molecular_system_loader to take responsability
-      // for the storage of the molecular systems
       /*!
        * @brief Loads the molecular systems from the specified files taking into account all the provided options.
        */
@@ -160,9 +157,6 @@ namespace SBL {
       std::vector<bool>        m_file_exist;
       //! Number of actually discarded atoms for each loaded PDB file (not the sum of all discarded atoms in each category).
       std::vector<std::size_t> m_atm_discarded;
-      // TODO: if no water and no htm, should we count removed water as removed htm ? yes
-      // TODO: problem, if we remove h because HOH, we wont remove it as hydrogen
-      // TODO: all to be discarded have to be counted first
       //! Number of discarded atom for not beeing in loaded models.
       std::vector<std::size_t> m_model_discarded;
       //! Number of discarded atom for not beeing in loaded chains.
@@ -423,6 +417,7 @@ namespace SBL {
 
         // Count alternate location atom to discard
         // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
+        // TODO : remove OP_ALL
         if (m_loaded_occupancy_mode == OP_ALL) {
           // By default, cif loads all atoms regardless of the occupancy factor
           //do nothing
@@ -561,6 +556,7 @@ namespace SBL {
 
             // TODO: how to handle PROPERLY empty chains (no residue = no atom?)
             // TODO : should empty chains be added or not ?
+            // TODO : NO but complain, and document
             bool no_residue = true;
             for (auto& m : p) {
               if (!m.atoms().empty()) {
@@ -582,6 +578,7 @@ namespace SBL {
 
               // Empty residues are not added to the Molecular_system
               // TODO : should empty residues be added or not ?
+              // TODO : NO, document
               if (m.atoms().empty()) {
                 continue;
               }
@@ -608,6 +605,7 @@ namespace SBL {
 
       // Retrieve and add the SS bonds to the molecular system
       // TODO : SS bonds are added system wise, while they might be to consider model wise ?
+      // TODO : for molecular dynamics can't be broken
       std::size_t ss_i = 0;
       for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
         std::string chainID1, chainID2;
@@ -641,6 +639,8 @@ namespace SBL {
       if(m_loaded_occupancy_mode != 2) {
         prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
       }
+
+      // Add filename (not full path),hydrogen, water, b_factor, ...
 
       //TODO: to finalize
 

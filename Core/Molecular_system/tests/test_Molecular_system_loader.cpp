@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
         // Test opening different file formats
         Molecular_system_loader msl;
         msl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
-        // TODO : should we return false if only one or several files are missing ?
+
         bool b = msl.load(verbose, std::cout);
         if(!b) { return -1; }
 
