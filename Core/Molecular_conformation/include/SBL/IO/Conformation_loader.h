@@ -44,7 +44,7 @@
 
 namespace SBL {
   namespace IO {
-    typedef Models::T_Conformation_builder_cartesian_default<CGAL::Cartesian_d<CSB::EPIC_kernel_with_atom::FT>::Point_d> Default_conformation_builder;
+    typedef Models::T_Conformation_builder_cartesian_default<typename CGAL::Cartesian_d<double>::Point_d> Default_conformation_builder;
     /*!
       \sbl_add_package_main_class{Molecular_conformation,
       \class T_Conformation_loader,

@@ -14,7 +14,7 @@ typedef SBL::IO::T_Molecular_system_loader<>                 PDB_loader;
 class Euclidean_distance
 {
 public:
-  typedef SBL::CSB::EPIC_kernel_with_atom::Point_3 Point;
+  typedef PDB_loader::Molecular_system::Atom::Point_3 Point;
   FT operator()(const Point& p, const Point& q)
   {
     FT x = p.x() - q.x();
