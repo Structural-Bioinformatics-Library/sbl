@@ -719,6 +719,9 @@ namespace SBL {
           out << "-- -- Number of loaded SS bonds: " << m_molecular_systems[i]->number_of_ss_bonds() << std::endl;
 
           //stats on discarded atoms / hetatoms / hydrogens
+          out << "-- -- Number of discarded atoms based on model id (all models): " << m_model_discarded[i] << std::endl;
+          out << "-- -- Number of discarded atoms based on chain id (all models): " << m_chain_discarded[i] << std::endl;
+          out << "-- -- Number of discarded atoms based on b factor beeing too high (all models): " << m_temp_discarded[i] << std::endl;
           out << "-- -- Number of discarded waters (all models): " << m_hoh_discarded[i] << std::endl;
           out << "-- -- Number of discarded hetatoms (all models): " << m_htm_discarded[i] << std::endl;
           out << "-- -- Number of discarded hydrogens (all models): " << m_h_discarded[i] << std::endl;
