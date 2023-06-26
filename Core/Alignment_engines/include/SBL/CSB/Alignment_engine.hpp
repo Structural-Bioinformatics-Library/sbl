@@ -490,7 +490,6 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align()
     {
-      this->m_alignment.empty();
       this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment));
     }
 
@@ -498,7 +497,6 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align(unsigned verbose, std::ostream& out)
     {
-      this->m_alignment.empty();
       this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment), verbose, out);
     }
     
