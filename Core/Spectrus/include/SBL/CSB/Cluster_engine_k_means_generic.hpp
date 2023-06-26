@@ -90,6 +90,10 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef __PREFACTOR_HPP__
+#include <SBL/CSB/prefactor.hpp>
+#endif
+
 #include <SBL/CSB/Cluster_engine_k_means_seed_selectors.hpp>
 
 namespace SBL
@@ -179,6 +183,8 @@ namespace SBL
       // vectors used to store the index of the first and second NN
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
+
+      Prefactor m_prefactor;
 
       //! @}
       //! \name Constructors
@@ -449,15 +455,17 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	      sum += Distance()(*it, centers[m_point_to_NN1_index[i]].get()) /
-		Distance()(*it, centers[m_point_to_NN2_index[i]].get());
+	      sum += Distance()(*it, centers[m_point_to_NN2_index[i]].get()) / 
+        Distance()(*it, centers[m_point_to_NN1_index[i]].get());
       return sum/i;
     }
+
     template <class KMTraits>
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
     get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
-      return K_means_scores(Self::s_k, get_distance_stdev(begin, end, centers),  get_ave_ratio_distances_NN1_NN2(begin, end, centers));
+      auto ave_ratio_distances_NN1_NN2 = get_ave_ratio_distances_NN1_NN2(begin, end, centers);
+      return K_means_scores(Self::s_k, get_distance_stdev(begin, end, centers), ave_ratio_distances_NN1_NN2 );// / m_prefactor.get_prefactor_mean(Self::s_k)
     }
 
 
