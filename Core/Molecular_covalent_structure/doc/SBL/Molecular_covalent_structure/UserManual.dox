@@ -70,6 +70,41 @@ topological ones.
 
 
 \sbl_begin{red}
+
+<p><b>Specification for proteins.</b></p>
+The covalent structure of a protein is a graph, possibly with several connected components.
+
+We first consider the case of a single polypeptide chain:
+
+\li PDB/mmCIF file with sequence specification. the CS is build from the amino acid sequence provided
+in the input file, on  a per chain basis. It is therefore complete in the sense where all a.a. are present in the CS.
+
+\li PDB/mmCIF file listing atoms only. The resids associated with the atoms are used to infer the a.a. sequence of that chain.
+In this case, one faces two subcases:
+(i) the a.a. sequence is contiguous: if so, the CS contains a unique connected component.
+
+(ii) the a.a. sequence is  not contiguous (e.g. in the presence of gaps associated with flexible loops): the CS contains one connected
+component for each contiguous subsequence.
+
+Consider now the case of  a protein  involving several chains, possibly linked by S-S bridges:
+
+Connected components: S-S bridges induced merges between those associated with individual chains may have been merged if inter-chain S-S are present.
+
+Questions: what are the accessors
+
+* access the CS as a whole -- this is the complete graph.
+* access the <a HREF="https://en.wikipedia.org/wiki/Induced_subgraph"> Induced subgraph</a> defined by an atom set -- that may belong to one or several chains.
+
+\fc{Come: check whether we used nested properties or bundled properties from the BGL???}
+
+\sbl_begin{remark}
+An important piece of information for certain tasks is the enumeration of loops in the CS. 
+This is e.g. the case when sampling conformations of multiloop structures \cite coutsias2016exhaustive .
+This task is taken care of by the package  XXX.
+\sbl_end{remark}
+
+
+
 <p><b>Atoms and embedded atoms.</b></p>
 As said above, the covalent structure represents the graph of a molecule.
 For example, for a polypeptide chain, this graph links the amino acids together.
