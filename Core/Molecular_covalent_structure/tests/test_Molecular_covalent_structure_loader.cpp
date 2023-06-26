@@ -70,7 +70,7 @@ int main(int argc, char *argv[]) {
         mcsl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
         mcsl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
         mcsl.set_loaded_chains({{"A, B"}});
-        mcsl.set_loaded_models({1});
+        mcsl.set_loaded_models({{1}});
         mcsl.set_loaded_water(true);
         mcsl.set_loaded_hydrogens(false);
         // Added
