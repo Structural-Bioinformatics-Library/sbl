@@ -69,7 +69,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
-    //("pdb_directory,d", boost::program_options::value<std::string>(), "Path to a directory containing all the pdb files")
+    ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -126,30 +126,30 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 }
 
 // never used anymore
-bool load_pdb_directory(std::string& pdb_directory, std::vector<std::string>& pdb_file_path_vec)
-{
-  std::filesystem::path pdb_dir_path(pdb_directory);
-  std::filesystem::directory_entry pdb_dir_entry(pdb_dir_path);
-  if (!pdb_dir_entry.exists() || !pdb_dir_entry.is_directory()){
-    std::cerr << "Pdb directory is invalid" << std::endl;
-    return false;
-  }
-  unsigned file_count = 0;
-  for (std::filesystem::directory_entry pdb_entry : std::filesystem::directory_iterator(pdb_dir_path)){
-    if (pdb_entry.is_regular_file() && pdb_entry.path().extension() == ".pdb"){
-      std::cout << "addind " << std::filesystem::canonical(pdb_entry.path()) << std::endl;
-      pdb_file_path_vec.push_back(std::filesystem::canonical(pdb_entry.path()).string());
-      ++file_count;
-    }
-  }
+// bool load_pdb_directory(std::string& pdb_directory, std::vector<std::string>& pdb_file_path_vec)
+// {
+//   std::filesystem::path pdb_dir_path(pdb_directory);
+//   std::filesystem::directory_entry pdb_dir_entry(pdb_dir_path);
+//   if (!pdb_dir_entry.exists() || !pdb_dir_entry.is_directory()){
+//     std::cerr << "Pdb directory is invalid" << std::endl;
+//     return false;
+//   }
+//   unsigned file_count = 0;
+//   for (std::filesystem::directory_entry pdb_entry : std::filesystem::directory_iterator(pdb_dir_path)){
+//     if (pdb_entry.is_regular_file() && pdb_entry.path().extension() == ".pdb"){
+//       std::cout << "addind " << std::filesystem::canonical(pdb_entry.path()) << std::endl;
+//       pdb_file_path_vec.push_back(std::filesystem::canonical(pdb_entry.path()).string());
+//       ++file_count;
+//     }
+//   }
 
-  if (file_count == 0){
-    std::cerr << "pdb directory is empty" << std::endl;
-    return false;
-  }
+//   if (file_count == 0){
+//     std::cerr << "pdb directory is empty" << std::endl;
+//     return false;
+//   }
 
-  return true;
-}
+//   return true;
+// }
 
 bool load_pdb_path_file(
   std::string& pdb_path_file, 
@@ -364,6 +364,23 @@ int main(int argv, char** argc){
         vm["chain"].as<std::string>()));
   }
 
+
+  std::filesystem::path result_dir_path;
+  if (vm.count("result_dir")){
+    result_dir_path = std::filesystem::path(vm["result_dir"].as<std::string>());
+  }
+  else {
+    result_dir_path = std::filesystem::path("./results");
+  }
+
+  if (!std::filesystem::directory_entry(result_dir_path).is_directory()){
+    if (!std::filesystem::create_directories(result_dir_path)){
+      std::cerr << "error creating directory " << result_dir_path << std::endl;
+      return -1;
+    }
+  }
+  std::string result_dir = std::filesystem::canonical(result_dir_path).string();
+
   Loader loader;
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
@@ -405,12 +422,12 @@ int main(int argv, char** argc){
     std::cout << "\nvalid_alignment_index_to_chain_index\n";
     msa.print_valid_alignment_index_to_chain_index();
 
-    Spectrus spectrus (chains,&msa);
+    Spectrus spectrus (chains,&msa,result_dir);
     spectrus.doit_all();
   }
   else{
     stats_chain(*chains[0]);
-    Spectrus spectrus (chains,spectrus_mode);
+    Spectrus spectrus (chains,spectrus_mode,result_dir);
     spectrus.doit_all();
   }
 }

@@ -85,6 +85,8 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
+  std::string m_result_dir;
+
   // todo remove Hessian_ENM
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
   Spectrus_mode  m_mode;
@@ -110,7 +112,8 @@ public:
   double m_cm_dist_threshold = 7.5; // Distance threshold used to build the contact map
 
   // Public interface: no ENM here
-  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa) : 
+  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa,std::string result_dir) : 
+    m_result_dir(result_dir),
     m_mode(Spectrus_mode::Spectrus_MSA),
     m_msa(msa),
     m_pcr_vec(pcr_vec)
@@ -118,7 +121,8 @@ public:
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Spectrus_mode amode) :
+  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Spectrus_mode amode,std::string result_dir) : 
+    m_result_dir(result_dir),
     m_mode(amode),
     m_msa(NULL),
     m_pcr_vec(pcr_vec)
@@ -126,7 +130,8 @@ public:
     if (!input_is_valid()) exit(0);
   }
 
-  T_Spectrus(Polypeptide_chain_representation* pcr, Spectrus_mode amode) :
+  T_Spectrus(Polypeptide_chain_representation* pcr, Spectrus_mode amode,std::string result_dir) : 
+    m_result_dir(result_dir),
     m_msa(NULL),
     m_mode(amode)
   {
@@ -238,6 +243,9 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
   if (m_msa == nullptr){
 
     std::ostringstream file_name_stream;
+    if (m_result_dir.size() != 0){
+      file_name_stream << m_result_dir << "/";
+    }
     file_name_stream << "cluster_" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
@@ -255,6 +263,9 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
   else {
     for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
       std::ostringstream file_name_stream;
+      if (m_result_dir.size() != 0){
+        file_name_stream << m_result_dir << "/";
+      }
       file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
 
@@ -281,7 +292,13 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<SpectrusTraitsClass>::Scores>& scores_vec)
 {
-  std::ofstream out_scores("scores.csv");
+  std::ostringstream file_name_stream;
+  if (m_result_dir.size() != 0){
+    file_name_stream << m_result_dir << "/";
+  }
+  file_name_stream << "scores.csv";
+
+  std::ofstream out_scores(file_name_stream.str());
   out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2";
   for (T_Spectrus<SpectrusTraitsClass>::Scores scores : scores_vec){
     out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio();
