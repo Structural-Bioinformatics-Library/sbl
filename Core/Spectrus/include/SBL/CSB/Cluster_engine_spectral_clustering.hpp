@@ -123,7 +123,12 @@ typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 class Distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
-    return std::acos( u.dot(v) );
+    double tmp = u.dot(v), dot = tmp;
+    if (tmp<-1)
+      dot = -1;
+    else if (tmp>1)
+      dot = 1;
+    return std::acos( dot );
   }
 };
 
@@ -308,7 +313,9 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     l_clusters = p_clusters;
   // todo: retrieve NN1 from kmeans itself ???
   
+  // xfc debug
   // run the algorithm for the value of k specified
+  km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));

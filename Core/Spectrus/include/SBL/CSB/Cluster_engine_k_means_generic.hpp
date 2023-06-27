@@ -183,6 +183,7 @@ namespace SBL
       // vectors used to store the index of the first and second NN
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
+      unsigned m_pt_index_debug;// to know which point is being assigned to a center
 
       Prefactor m_prefactor;
 
@@ -358,7 +359,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       return std::copy(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), out);
     }
 
-    // Return the index--in the vector centers--of the center grabbing point p
+    // Return the indices of the first 2 NN
     template <class KMTraits>
     std::pair<std::size_t,std::size_t> T_Cluster_engine_k_means<KMTraits>::
     assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)
@@ -374,10 +375,13 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       for(std::size_t i = 0 ; i < centers.size(); i++)
 	{
 	  d = Distance()(p, centers[i].get());
-	  // update dmin_NN1
+	  // update NN1 and NN2
 	  if (d < dmin_NN1){
-	      dmin_NN1 = d;
-	      dmin_NN1_index = i;
+	    // former NN1 becomes NN2
+	    dmin_NN2 = dmin_NN1; dmin_NN2_index = dmin_NN1_index;
+	    
+	    // update NN1
+	    dmin_NN1 = d; dmin_NN1_index = i;
 	    }
 	  // possibly update dmin_NN2
 	  else 	  if (d < dmin_NN2){
@@ -388,6 +392,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       
       // add point to that center
       centers[dmin_NN1_index].add_next(p);
+      // std::cerr << boost::format("%d %d;; %d %.6f; %d %.6f\n") % Self::s_k % m_pt_index_debug % dmin_NN1_index % dmin_NN1 % dmin_NN2_index % dmin_NN2;
       return std::make_pair(dmin_NN1_index, dmin_NN2_index); 
     }
 
@@ -403,8 +408,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::size_t num_changes = (iteration_index == 0) ? n : 0;
     
       // For each point, find its center, and store the information
+      m_pt_index_debug = 0;
       for(InputIterator it = begin; it != end; it++, i++){
-	auto NN12 = this->assign_point_to_center(*it, centers);
+	auto NN12 = this->assign_point_to_center(*it, centers); m_pt_index_debug++;
 	std::size_t dmin_NN1_index = NN12.first;
 	
 	// store/update the second NN in any case
