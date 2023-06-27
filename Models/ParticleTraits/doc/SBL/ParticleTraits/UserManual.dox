@@ -54,7 +54,7 @@ and \ref sec-ParticleTraits-models-pseudo),
 
 \li decorate particles with biophysical properties (section \ref sec-ParticleTraits-models-annotations)
 
-\li assign particles to  molecular systems (see section \ref def-molecular-system)
+\li assign particles to  molecular systems using labels (see section \ref def-molecular-labels)
 
 
 

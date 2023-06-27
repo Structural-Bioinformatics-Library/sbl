@@ -16,60 +16,92 @@ We now introduce the general terminology used throughout the library.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Generalities: Molecular Structures, Geometry and Systems
+\section sec-SSM  Molecular systems: molecules,  covalent structures, embeddings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection def-molecular-structure Molecular structure
+
+\subsection def-molecular-tryptic  Molecular systems and molecules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p><b> Molecular systems.</b></p>
+Our journey starts with collections of atoms/particles, handled
+using the package \sbl_ref_package{Molecular_system}.
 
+<p><b> Molecular labels.</b></p>
+To form groups of atoms, one uses 
+<em>molecular labels</em>, see 
+\ref def-molecular-labels
+and \sbl_ref_package{MolecularSystemLabelsTraits}.
 
+<p><b> Covalent structures. </b></p>
+Molecules are made of bonds connecting atoms, which yields a natural
+encoding in terms of graphs,
+as done in the package 
+\sbl_ref_package{Molecular_covalent_structure} 
+(class  SBL::CSB::T_Molecular_covalent_structure).
 
-A <b> molecular structure </b> is a representation of one or more
-molecules made of <b> particles </b>, namely atoms, or pseudo-atoms
-for coarse-grain models.  The description of a molecular structure has
-two components: the \sbl_ref{def-molecular-geometric-model} and the
-\sbl_ref{def-molecular-system}, as described below.
+In general, the graph associated with a molecular system
+contains as many connected components as individual molecules.
 
-<p>In short:
-<center>
-  <b>Molecular structure = Molecular Geometric Model + Molecular System.
-    </b>
-</center>
-
-\subsection def-molecular-geometric-model Molecular Geometric Model
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-By <b> molecular geometric model </b>, we refer to the three-dimensional
-arrangement of the particles constituting a molecule or a complex.
-
-Practically, we consider two classes of representations for molecular geometries:
-
+The topological representation of a molecular system makes it possible to:
 <ul>
-<li> representations based on \ref sec-SFM, i.e. collections of balls.</li>
-
-<li> representations based on \ref sec-CA "Conformations", i.e D-dimensional points with Cartesian or internal coordinates.</li>
+<li> iterate on molecules,</li>
+<li> iterate on particles, bonds, bond angles and torsion angles,</li>
+<li> report tuples (pairs, triples, quadruples) used to compute
+potential energies,</li>
 </ul>
 
+<p><b> Conformations and geometric information.</b></p>
+The <em>geometry</em> of a molecule corresponds to the 3D embedding of
+the molecular graph, yielding the notion of a <em>molecular
+conformation</em> \sbl_ref_package{Molecular_conformation}
+(class  SBL::Models::T_Geometric_conformation_traits::Conformation).
+Practically, this geometric information is used in two main classes of applications:
+
+<ul>
+<li> Collections of atoms: a first group  of applications,
+see \sbl_ref{sbl-applications-sfm}, 
+merely require the positions and radii of these atoms. Such models
+are called <em>space filling models</em>, see
+ \ref sec-SFM. 
+</li>
+
+<li> Conformations via internal coordinates: a second group of applications,
+see \sbl_ref{sbl-applications-conf},
+require geometric information associated to the covalent graph,
+via so-called internal coordinates corresponding
+to bond lengths, valence angles, and torsion angles.
+These coordinates are handled via the package 
+see \sbl_ref_package{Molecular_coordinates}.
+</li>
+</ul>
+
+\fc{mention loaders...
 For the input / output operations on these molecular geometric models,
-see section \ref file-loader-models-conformation .
+see section \ref file-loader-models-conformation .}
 
-In the \SBL, models are typically used in applications gathered in
-eponymous parts. For example, space filling models, defined in section
-\ref sec-SFM, are used in the part of the library using such models
-i.e. \sbl_ref{sbl-applications-sfm}.
+<p><b> Annotations from biochemistry and chemistry.</b></p>
+The manipulation of molecules requires
+annotations, be they from biology or chemistry. The following packages are of
+interest: 
+
+\li the package
+  \sbl_ref_package{Molecular_potential_energy}
+provides annotations from which potential energies are computed.
+
+\li the package \sbl_ref_package{Pointwise_interactions} 
+provides annotations such as disulfide bonds are salt bridges.
+
+\fc{??? concept \sbl_tparam{ParticleInfo}, as detailed below. ???}
 
 
-\subsection def-molecular-system Molecular Systems
+
+
+
+\subsection def-molecular-labels Molecular Labeling
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{we have:
-\sbl_ref_package{Molecular_system}   and \sbl_ref_package{MolecularSystemLabelsTraits}  ;
-suggestion: rename the old Molecular system to Molecular labelling}
-
-
-A <b> molecular system </b> is a grouping of the particles of a
+A <b> molecular labeling </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
 have specific properties, or when one wishes to investigate
 interactions between such groups.

@@ -17,50 +17,6 @@
 \subsection covalent-intro-description Describing a molecule: topology, geometry, biochemistry
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The description of a molecule encompasses several aspects:
-
-<ul>
-
-<li> <em>topology defined as a <b> molecular graph</b></em>: the
-vertices of the graph are the particles namely atoms or pseudo-atoms
-for coarse grain models; the edges of the graph are the covalent bonds
-connecting the particles.
-
-Note that the graph may not be connected, which corresponds to several
-molecules.
-
-See also \ref end-user-tuto-data-biomolecules for a discussion of topology
-issues with respect to molecular data formats.
-
-The topological representation of a molecule allows one to:</li>
-<ul>
-<li> iterate on molecules,</li>
-<li> iterate on particles, bonds, bond angles and torsion angles,</li>
-<li> report tuples (pairs, triples, quadruples) used to compute
-potential energies,</li>
-</ul>
-The topology is handled by the class SBL::CSB::T_Molecular_covalent_structure 
-
-<li> <em>geometry</em>: the conformation i.e. the embedding in three
-  dimensions of the molecular graph. The geometric representation of a
-  molecule allows one to convert back and forth between Cartesian and
-  internal coordinate representations, and to compute partial
-  derivatives of potential energies wrt coordinates when performing
-  energy minimization. The default representation is in cartesian
-  coordinates with the class
-  SBL::Models::T_Geometric_conformation_traits::Conformation
-  .  These coordinates can be converted into internal coordinates as
-  explained in the package \sbl_ref_package{Molecular_coordinates} 
-</li>
-
-<li> <em>biochemistry</em>: the properties qualifying the particles, from which
-  potential energies are computed, see the package
-  \sbl_ref_package{Molecular_potential_energy}.  It is handled by the
-  concept \sbl_tparam{ParticleInfo}, as detailed below.  </li>
-
-
-</ul>
-
 Amongst these three aspects, this package solely handles the
 topological ones.
 
