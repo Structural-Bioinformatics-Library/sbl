@@ -188,12 +188,7 @@ namespace SBL {
     template <typename Molecular_system_>
     void T_Molecular_system_loader<Molecular_system_>::add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system_::Residue& sbl_residue, bool is_hetatm)
     {
-      // db[atom_id].get<std::string, std::string, std::string, char, double, double, double, double, int>("group_PDB", "id", "label_atom_id", "label_alt_id", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv ", "pdbx_formal_charge");
-      // Atom can be constructed with double type
-      // TODO: Should a converter to FT type be used here ?
-      // get_property returns a default value if the key is absent
-      // TODO: Should key be checked first -> yes
-      // TODO: What should be done if an application requires a specific set of attributes and some are missing ? LineFormat was handy to handle this.
+      // Atom can be constructed with double type, since it inherits Point_3 / Point_d and converters from double are provided
       double x = cif_atom.get_property_float("Cartn_x");
       double y = cif_atom.get_property_float("Cartn_y");
       double z = cif_atom.get_property_float("Cartn_z");
@@ -206,7 +201,6 @@ namespace SBL {
       int charge = cif_atom.get_property_int("pdbx_formal_charge");
       std::string symbol = cif_atom.get_property("type_symbol");
 
-      // TODO : attempt to introduce a concept on members x, y, z (and associated constructor)
       typename Molecular_system_::Atom atom(x, y, z, &sbl_residue);
       atom.is_hetatm() = is_hetatm;
       atom.atom_serial_number() = std::stoi(id);
@@ -275,7 +269,6 @@ namespace SBL {
     bool
     T_Molecular_system_loader<Molecular_system_>::
     check_options(std::string& message) const {
-      //TODO : to finish, but also to improve...
       std::ostringstream oss;
       oss << "Error: ";
       if(m_loaded_file_paths.empty()) {
@@ -475,17 +468,22 @@ namespace SBL {
               atom_with_alt.insert(atom_label);
             }
             for (const auto& atom_id : atom_with_alt) {
-              // TODO: when MAX or MIN only one alternate should remain
+              // TODO
+              // When MAX or MIN only one alternate should remain
               // MAX : take the minimal B  factor, if equal, take the first one
-              // MIN : ?
+              // MIN : take the minimal B  factor, if equal, take the first one
               //max policy
               if (m_loaded_occupancy_mode == OP_MAX) {
+                // get the max occupancy factor of all alternates for one atom
                 auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // count all alternates that are not at the max occupancy factor
                 std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
                 m_alt_discarded[s_i] += nb;
               }
               if (m_loaded_occupancy_mode == OP_MIN) {
+                // get the min occupancy factor of all alternates for one atom
                 auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // count all alternates that are not at the min occupancy factor
                 std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
                 m_alt_discarded[s_i] += nb;
               }
@@ -558,10 +556,12 @@ namespace SBL {
               //max policy
               if (m_loaded_occupancy_mode == OP_MAX) {
                 auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // erase all alternates that are not at the max occupancy factor
                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
               }
               if (m_loaded_occupancy_mode == OP_MIN) {
                 auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // erase all alternates that are not at the min occupancy factor
                 m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
               }
             }
