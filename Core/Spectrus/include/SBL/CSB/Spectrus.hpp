@@ -85,7 +85,19 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
-  std::string m_result_dir;
+private:
+  // parameters
+
+  // where to put the output files
+  std::string m_result_dir = "";
+
+  // number of time to run k_means for each k to find the best clustering
+  unsigned m_number_replication_k_means = 10;
+
+  // Distance threshold used to build the contact map
+  double m_cm_dist_threshold = 7.5;
+
+  unsigned m_max_k = 20;
 
   // todo remove Hessian_ENM
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
@@ -108,8 +120,8 @@ public:
   Matrix_similarity m_similarity;
   SC_graph_type m_g;
 
-  // Algo paramsk
-  double m_cm_dist_threshold = 7.5; // Distance threshold used to build the contact map
+
+public :
 
   // Public interface: no ENM here
   T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa,std::string result_dir) : 
@@ -225,13 +237,26 @@ public:
     //sc.preprocess(); preprocess already called in constructor
 
     std::vector<Scores> scores_vec;
-    std::vector<std::size_t> clusters;
     
-    for (unsigned k = 2; k < 21; k++){
-      Scores scores = sc.k_means(k, &clusters);
-      scores_vec.push_back(scores);
-      save_clusters(k,clusters);
-      clusters.clear();
+    std::cout << "Performing k_means" << std::endl;
+    for (unsigned k = 2; k <= m_max_k; k++){
+      std::cout << "k = " << k << std::endl;
+      std::vector<std::size_t> best_clusters;
+      Scores best_score = sc.k_means(k, &best_clusters);
+
+      for (unsigned i = 0; i< m_number_replication_k_means-1; i++){
+        std::cout << i << "/" << m_number_replication_k_means << " ";
+        std::vector<std::size_t> clusters;
+        Scores scores = sc.k_means(k, &clusters);
+        if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+          best_score = scores;
+          best_clusters = std::move(clusters);
+        }
+      }
+      
+      scores_vec.push_back(best_score);
+      save_clusters(k,best_clusters);
+      best_clusters.clear();
     }
     save_scores(scores_vec);
   }
