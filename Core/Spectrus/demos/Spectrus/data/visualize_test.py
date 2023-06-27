@@ -33,8 +33,13 @@ for i in range(len(resids)):
 print("mol new {0}".format(os.path.abspath(pdb_fn)))
 
 for cl in cl_rid:
-    print("mol representation Licorice 0.300000 12.000000 12.000000")
-    print("mol color ColorID {0}".format(cl))
+    if cl == "-":
+        print("mol representation Lines 0.300000 12.000000 12.000000")
+        print("mol color ColorID 32")
+    else :
+        print("mol representation Licorice 0.300000 12.000000 12.000000")
+        print("mol color ColorID {0}".format(cl))
+
     print("mol selection {{resid {0}}}".format(" ".join(sorted(list(cl_rid[cl])))))
     print("mol material Opaque")
     print("mol addrep top")
