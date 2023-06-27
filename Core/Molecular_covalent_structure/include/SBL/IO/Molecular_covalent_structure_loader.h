@@ -27,12 +27,11 @@
 
 namespace SBL {
     namespace IO {
-    /**
-       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader_from_PDB,
-       Loader for covalent structures from PDB files using SBL,
-
-       Loader for covalent structures from PDB files using SBL; For now\, it loads everything except heteroatoms and water molecules.
-
+    /*!
+       \sbl_add_package_main_class{Molecular_covalent_structure,
+       \class T_Molecular_covalent_structure_loader,
+       \brief Loader for covalent structures from PDB files using SBL,
+       \details Loader for covalent structures from PDB files using SBL; For now\, it loads everything except heteroatoms and water molecules.
        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
        }
     */
