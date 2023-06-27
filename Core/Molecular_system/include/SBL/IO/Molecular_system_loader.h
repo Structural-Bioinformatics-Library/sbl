@@ -31,6 +31,11 @@ namespace SBL {
       \brief Class for loading molecular systems,
       \details This class provides functionality for loading molecular systems using various options.
       These options act as filters on the atoms / heteroatoms to load.
+      The requirements on the files are the following :
+      \li Cartesian coordinates x\, y\, z : while it could make sense in a SBL::IO::T_Molecular_covalent_structure_loader to not have any cartesian coordinate\, for a molecular system it is of no sense\, since Molecular_atom need to be positioned
+      \li Ids : atom serial number must be provided. It should not be strickly required as one could infer a meaningful implicit sequence of ordered serial numbers. Espcially if no alternate locations are provided\, or all occupancy factors are equal to 1. Since it would lead to heavy checks in any but these cases\, atom serial numbers are required in the file.
+      \li Chain ids\, residue ids : they are also required to build a Molecular_system.
+      \li If alternate locations are provided\, occupancy factors must as well be provided.
       \tparam Molecular_system_ The type of molecular system to load
       }
      */
@@ -155,6 +160,8 @@ namespace SBL {
 
       // Verbose variables
       std::vector<bool>        m_file_exist;
+      //! Number of files that were discarded because they did not exhibit the minimum set of required variables
+      std::vector<bool>        m_file_is_valid;
       //! Number of actually discarded atoms for each loaded PDB file (not the sum of all discarded atoms in each category).
       std::vector<std::size_t> m_atm_discarded;
       //! Number of discarded atom for not beeing in loaded models.
@@ -333,9 +340,9 @@ namespace SBL {
     void
     T_Molecular_system_loader<Molecular_system_>::
     load_molecular_systems(void) {
-      // TODO: SBL assumes ids are integers while the mmcif specs suggest chars are allowed : to verify
       std::size_t nb_fp = m_loaded_file_paths.size();
       this->m_file_exist = std::vector<bool>(nb_fp, false);
+      this->m_file_is_valid = std::vector<bool>(nb_fp, false);
       this->m_temp_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_model_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_chain_discarded = std::vector<std::size_t>(nb_fp, 0);
@@ -368,6 +375,37 @@ namespace SBL {
         // cifpp does not provide a wrapper whether its a nmr experiment
         // nonetheless: db.get("pdbx_nmr_exptl") != nullptr if nmr experiment
         auto &db = file.front();
+
+        // Ensure the file has the minimal requirements for building a Molecular_system
+        // Cartesian coordinates x, y, z : while it could make sense in a Molecular_covalent_structure reader to not have any cartesian coordinate, for a molecular system it is of no sense, since Molecular_atom need to be positioned.
+        std::size_t xs = db["atom_site"].count(cif::key("Cartn_x") != cif::null);
+        std::size_t ys = db["atom_site"].count(cif::key("Cartn_y") != cif::null);
+        std::size_t zs = db["atom_site"].count(cif::key("Cartn_z") != cif::null);
+        if (xs == 0 || ys == 0 || zs == 0) {
+          std::cerr << "The full x, y, z set of coordinates could not be retrieved from the file. It is deemed invalid." << std::endl;
+          continue;
+        }
+        // Ids : atom serial number must be provided. It should not be strickly required as one could infer a meaningful implicit sequence of ordered serial numbers. Espcially if no alternate locations are provided, or all occupancy factors are equal to 1. Since it would lead to heavy checks in any but these cases, we force the presence of atom serial numbers in the file.
+        std::size_t ids = db["atom_site"].count(cif::key("id") != cif::null);
+        if (ids == 0) {
+          std::cerr << "The atom serial number could not be retrieved from the file. It is deemed invalid." << std::endl;
+          continue;
+        }
+        // Chain id, residue id are also required to build a Molecular_system
+        std::size_t chain_ids = db["atom_site"].count(cif::key("label_entity_id") != cif::null);
+        std::size_t res_ids = db["atom_site"].count(cif::key("label_seq_id") != cif::null);
+        if (chain_ids == 0 || res_ids == 0) {
+          std::cerr << "The chain ids and res ids could not be retrieved from the file. It is deemed invalid." << std::endl;
+          continue;
+        }
+        // If alternate location are provided, occupancy factors must as well be provided
+        std::size_t alts = db["atom_site"].count(cif::key("label_alt_id") != cif::null);
+        std::size_t occs = db["atom_site"].count(cif::key("occupancy") != cif::null);
+        if(alts != 0 && occs == 0) {
+          std::cerr << "While alternate locations could be retrieved, no occupancy factor is present in the file. It is deemed invalid." << std::endl;
+              continue;
+        }
+        this->m_file_is_valid[s_i] = true;
 
         int nb_models = 1;
         if (db.get("pdbx_nmr_exptl") != nullptr) {
@@ -707,7 +745,8 @@ namespace SBL {
       {
         out << "-- file " << (i+1) << " " << file_path << ":" << std::endl;
         out << "-- -- File exists: " << (m_file_exist[i] ? "Yes" : "No") << std::endl;
-        if (!m_file_exist[i]) {
+        out << "-- -- File is valid: " << (m_file_is_valid[i] ? "Yes" : "No") << std::endl;
+        if (!m_file_exist[i] || !m_file_is_valid[i]) {
           //Do nothing;
         } else {
           out << "-- -- Number of models: " << m_molecular_systems[i]->number_of_models() << std::endl;
