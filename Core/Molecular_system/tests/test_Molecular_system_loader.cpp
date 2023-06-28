@@ -205,8 +205,16 @@ int main(int argc, char *argv[])
         msl.set_loaded_water(true);
         msl.set_loaded_hydrogens(false);
 
-        std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes_hetatoms_no_hydrogens_no_a_yes_p_2__B_max_";
-        if(exp_output_prefix != msl.get_output_prefix()) { return -1; }
+        {
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes_hetatoms_no_hydrogens_no_a_yes_p_2__B_max_";
+            if(exp_output_prefix != msl.get_output_prefix()) { return -1; }
+        }
+
+        {
+            msl.set_loaded_b_factor_limit(30);
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes_hetatoms_no_hydrogens_no_a_yes_p_2__B_30_";
+            if(exp_output_prefix != msl.get_output_prefix()) { return -1; }
+        }
     }
     return 0;
 }
