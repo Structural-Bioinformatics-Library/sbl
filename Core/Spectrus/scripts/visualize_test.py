@@ -17,10 +17,12 @@ with open(pdb_fn,'r') as pf:
             resids.append(line[22:26].strip())
 
 clusters = []
+original_spectrus = (clusters_fn.find("-labels.dat") != -1)
+
 with open(clusters_fn,"r") as cf:
     for line in cf:
-        if line.strip():
-            clusters.append(line.strip())
+        if line.strip() and line[0] != "#":
+            clusters.append(line.split()[1].strip() if original_spectrus else line.strip())
 
 if len(resids) != len(clusters):
     print("ERROR", len(resids), len(clusters), file=sys.stderr)
@@ -29,6 +31,8 @@ for i in range(len(resids)):
     if clusters[i] not in cl_rid:
         cl_rid[clusters[i]] = set()
     cl_rid[clusters[i]].add(resids[i])
+
+print(cl_rid,file=sys.stderr)
 
 print("mol new {0}".format(os.path.abspath(pdb_fn)))
 
