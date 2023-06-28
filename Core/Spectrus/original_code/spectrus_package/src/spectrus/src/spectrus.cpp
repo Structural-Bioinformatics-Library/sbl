@@ -52,8 +52,6 @@ std::vector<T> flatten(const std::vector<std::vector<T> >& v) {
     return result;
 }
 
-
-
 /// MAIN ///
 
 int main(int argc, char* argv[])
@@ -172,7 +170,6 @@ int main(int argc, char* argv[])
     // compute the distance fluctuation matrix from normal modes
     ModesToFluctMatrix(fname, n_atoms, decimation, n_modes, cm, fluct);
   }
-  
  
   // compute the median
   double median;
@@ -217,6 +214,17 @@ int main(int argc, char* argv[])
       exit(1);
     }
   }
+
+  // dump similarity matrix
+  std::ofstream out_matrix("similarity_matrix.txt");
+  for(int i=0; i<n_atoms; ++i) {
+    out_matrix << i <<" "<< i << " "<< 1. << "\n";
+    for(int cj=0; cj<cm[i].size(); ++cj) {
+      size_t j = cm[i][cj];
+      if (j<i) out_matrix << i <<" "<< j << " "<< sim_matrix[i][cj] << "\n";
+    }
+  }
+  
   
   // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
   mylib::SymmetricSparseMatrix<double> laplacian_matrix(n_atoms);

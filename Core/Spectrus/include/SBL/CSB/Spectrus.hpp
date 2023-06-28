@@ -53,7 +53,7 @@ template <class SpectrusTraitsClass>
 class T_Spectrus
 {
   // Types
-public:
+  public:
   typedef T_Spectrus<SpectrusTraitsClass> Self;
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
@@ -85,7 +85,7 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
-private:
+  private:
   // parameters
 
   // where to put the output files
@@ -121,7 +121,7 @@ private:
   SC_graph_type m_g;
 
 
-public :
+  public :
 
   // Public interface: no ENM here
   T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa,std::string result_dir) : 
@@ -169,7 +169,7 @@ public :
   void save_scores(std::vector<Scores>&);
   void save_clusters(unsigned, std::vector<std::size_t>&);
 
-
+  void dump_matrix(Matrix_generic, std::string );
 
   void compute_similarity_matrix(const Matrix_fluctuations &mf);
 
@@ -229,6 +229,8 @@ public :
       std::cout << std::endl;
     }
 
+    dump_matrix(m_similarity,"similarity.txt");
+
     // Step 4: spectral clustering for a given value of k: external
     compute_graph(m_similarity);
 
@@ -245,7 +247,6 @@ public :
       Scores best_score = sc.k_means(k, &best_clusters);
 
       for (unsigned i = 0; i< m_number_replication_k_means-1; i++){
-        std::cout << i << "/" << m_number_replication_k_means << " ";
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
         if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
@@ -261,6 +262,23 @@ public :
     save_scores(scores_vec);
   }
 };
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic m,std::string fname ){
+  std::ostringstream file_name_stream;
+    if (m_result_dir.size() != 0){
+      file_name_stream << m_result_dir << "/";
+    }
+    file_name_stream << fname;
+    std::ofstream out_matrix(file_name_stream.str());
+    for (unsigned i = 0; i< m.rows();i++){
+      for (unsigned j = 0; j< m.cols();j++){
+        out_matrix << m(i,j) << " ";
+      }
+      out_matrix << "\n";
+    }
+}
+
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& clusters)
