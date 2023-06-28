@@ -2,7 +2,7 @@
 
 /**
    \file Molecular_covalent_structure_builder_for_proteins.hpp
-   \brief Builds a covalent structure from a given molecular structure.
+   \brief Builds a covalent structure from a given molecular model.
    \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
@@ -28,9 +28,9 @@ namespace SBL {
 
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder_for_proteins,
-       Builds a covalent structure from a given structure.,
+       Builds a covalent structure from a given model.,
 
-       \details Builds a covalent structure from a given structure. It
+       \details Builds a covalent structure from a given model. It
        can handle different level of coarse graining\, where vertices
        may represent any atom\, heavy atom or residues. The input is a
        map from chain identifiers to list of pairs (res_id\, res_name)
@@ -183,11 +183,11 @@ namespace SBL {
       
     public:
 
-      //! Builds the covalent structure from a structure, that is a
+      //! Builds the covalent structure from a modelecular model, that is a
       //! map from chain ids to a collection of residues, them selves
       //! represented by pairs of id / name.
-      template <class Structure>
-      inline bool operator()(Structure& structure, Molecular_covalent_structure& S)const;
+      template <class Molecular_model>
+      inline bool operator()(Molecular_model& model, Molecular_covalent_structure& S)const;
 
       //! Adds a water molecule to the covalent structure and returns
       //! the oxygen / HOH particle.
@@ -1845,18 +1845,18 @@ namespace SBL {
     }
     
     template <class Molecular_covalent_structure>
-    template <class Structure>
+    template <class Molecular_model>
     bool
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
-    operator()(Structure& structure, Molecular_covalent_structure& S)const
+    operator()(Molecular_model& model, Molecular_covalent_structure& S)const
     {
       bool b = true;
-      for(typename Structure::Chains_iterator it = structure.chains_begin(); it != structure.chains_end() && b; it++)
+      for(typename Molecular_model::Chains_iterator it = model.chains_begin(); it != model.chains_end() && b; it++)
       {
-        //Sort the residues by the atomic serial number of their first atom. This is necessary to sort residues with insertion code since there are not ordered in the structure.
+        //Sort the residues by the atomic serial number of their first atom. This is necessary to sort residues with insertion code since there are not ordered in the model.
 
-        std::map<int, typename Structure::Chain::Residue*> residues;
-        for(typename Structure::Chain::Residues_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
+        std::map<int, typename Molecular_model::Chain::Residue*> residues;
+        for(typename Molecular_model::Chain::Residues_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++)
         {
           if(!(*(*jt).atoms_begin()).is_hetatm()) {
             residues.insert(std::make_pair((*(*jt).atoms_begin()).atom_serial_number(), &*jt));
