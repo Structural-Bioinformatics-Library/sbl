@@ -214,9 +214,6 @@ namespace SBL {
       static const Model& dereference (typename Model_container::const_iterator it) {return it->second;}
       static Model& dereference (typename Model_container::iterator it) {return it->second;}
 
-      /*! @addtogroup grp_iters
-      * @{
-      */
       typedef typename std::list<Secondary_structure_element>::iterator       Helices_iterator;
       typedef typename std::list<Secondary_structure_element>::const_iterator Helices_const_iterator;
       typedef typename std::set<std::string>::iterator Sheet_identifiers_iterator;
@@ -287,8 +284,6 @@ namespace SBL {
         \return A const iterator pointing to the end of the models.
       **/
       Models_const_iterator models_end() const {return Models_const_iterator(model_container_.end());  }
-
-      /*! @}*/
     };
 
 //global access functions

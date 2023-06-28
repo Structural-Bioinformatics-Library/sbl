@@ -152,7 +152,6 @@ namespace SBL{
 
 /** Object defining iterator types over coarse grain residue of a model
  * \tparam Model is the type of the model coarse grain atoms are read.
- * \ingroup grp_iters
  */
     template <class Model>
     struct Coarse_atoms_iterators{
@@ -160,29 +159,25 @@ namespace SBL{
       typedef internal::Coarse_atom_from_model<Model,false>  iterator;
     };
 
-/** Return the first iterator over coarse grain atoms of a model (const version).
- * \ingroup grp_iters*/
+/** Return the first iterator over coarse grain atoms of a model (const version).*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::const_iterator coarse_atoms_begin(const Model& model){
       return typename Coarse_atoms_iterators<Model>::const_iterator(model);
     }
 
-/** Return the past-end iterator over coarse grain atoms of a model (const version).
- * \ingroup grp_iters*/
+/** Return the past-end iterator over coarse grain atoms of a model (const version). */
     template <class Model>
     typename Coarse_atoms_iterators<Model>::const_iterator coarse_atoms_end(const Model& model){
       return typename Coarse_atoms_iterators<Model>::const_iterator(model,true);
     }
 
-/** Return the first iterator over coarse grain atoms of a model.
- * \ingroup grp_iters*/
+/** Return the first iterator over coarse grain atoms of a model.*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::iterator  coarse_atoms_begin(Model& model){
       return typename Coarse_atoms_iterators<Model>::iterator(model);
     }
 
-/** Return the past-end iterator over coarse grain atoms of a model.
- * \ingroup grp_iters*/
+/** Return the past-end iterator over coarse grain atoms of a model.*/
     template <class Model>
     typename Coarse_atoms_iterators<Model>::iterator coarse_atoms_end(Model& model){
       return typename Coarse_atoms_iterators<Model>::iterator(model,true);
