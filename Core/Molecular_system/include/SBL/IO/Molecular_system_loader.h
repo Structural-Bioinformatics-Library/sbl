@@ -30,12 +30,17 @@ namespace SBL {
       \class T_Molecular_system_loader,
       \brief Class for loading molecular systems,
       \details This class provides functionality for loading molecular systems using various options.
-      These options act as filters on the atoms / heteroatoms to load.
       The requirements on the files are the following :
       \li Cartesian coordinates x\, y\, z : while it could make sense in a SBL::IO::T_Molecular_covalent_structure_loader to not have any cartesian coordinate\, for a molecular system it is of no sense\, since Molecular_atom need to be positioned
       \li Ids : atom serial number must be provided. It should not be strickly required as one could infer a meaningful implicit sequence of ordered serial numbers. Espcially if no alternate locations are provided\, or all occupancy factors are equal to 1. Since it would lead to heavy checks in any but these cases\, atom serial numbers are required in the file.
       \li Chain ids\, residue ids : they are also required to build a Molecular_system.
       \li If alternate locations are provided\, occupancy factors must as well be provided.
+      The various options act as filters on the atoms / heteroatoms to load.
+      If no model id are provided, all models are loaded.
+      If no chain id are provided, all chains are loaded.
+      Residues for which all atoms have been filtered are not added to the molecular system.
+      Chains for which all residues have been filtered are not added to the molecular system.
+      Models for which all chains have been filtered is still added to the molecular system.
       \tparam Molecular_system_ The type of molecular system to load
       }
      */
@@ -592,9 +597,7 @@ namespace SBL {
             // get_auth_asym_id() Is the PDB chain ID according to cif documentation
             // get_auth_asym_id() is a string while SBL expects a char
 
-            // TODO: how to handle PROPERLY empty chains (no residue = no atom?)
-            // TODO : should empty chains be added or not ?
-            // TODO : NO but complain, and document
+            // Empty chains are not added to the model
             bool no_residue = true;
             for (auto& m : p) {
               if (!m.atoms().empty()) {
@@ -615,8 +618,6 @@ namespace SBL {
               // ///////////////////////
 
               // Empty residues are not added to the Molecular_system
-              // TODO : should empty residues be added or not ?
-              // TODO : NO, document
               if (m.atoms().empty()) {
                 continue;
               }
@@ -642,16 +643,14 @@ namespace SBL {
         }
 
       // Retrieve and add the SS bonds to the molecular system
-      // TODO : SS bonds are added system wise, while they might be to consider model wise ?
-      // TODO : for molecular dynamics can't be broken
+      // SS bonds are added system wise for bio / chemical concerns
+      // It is highly unlikely that the bond is broken through molecular dynamics and all models of a system should share these bonds
       std::size_t ss_i = 0;
       for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
         std::string chainID1, chainID2;
         int seqNum1, seqNum2;
 
         cif::tie(chainID1, seqNum1, chainID2, seqNum2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id");
-        // TODO : make sure that index is ss_bon wise
-        // TODO : add_ss_bond should tag the bond with set_system function
         system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, "CYS", chainID2[0], seqNum2));
       }
 
@@ -678,9 +677,66 @@ namespace SBL {
         prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
       }
 
-      // Add filename (not full path),hydrogen, water, b_factor, ...
+      if (m_loaded_file_paths.size() < 5) {
+        for (auto& fp : m_loaded_file_paths) {
+          std::filesystem::path file_path(fp);
+          std::string fps = file_path.stem().string();
+          // Removes heading and trailing "
+          prefix_oss << "_f_" << fps.substr(0, fps.size());
+        }
+          prefix_oss << "_";
+      } else {
+        prefix_oss << "_f_too_many_files_";
+      }
 
-      //TODO: to finalize
+      if (m_loaded_chains.size() < 5) {
+        for (auto& cs : m_loaded_chains) {
+          prefix_oss << "_c";
+          for (auto& c : cs) {
+            prefix_oss << "_" << c;
+          }
+        }
+        prefix_oss << "_";
+      } else {
+        prefix_oss << "_c_too_many_chains_";
+      }
+
+      prefix_oss << "_water_";
+      if (m_loaded_water) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+
+      prefix_oss << "_hetatoms_";
+      if (m_loaded_hetatms) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+
+      prefix_oss << "_hydrogens_";
+      if (m_loaded_hydrogens) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+
+      prefix_oss << "_a_";
+      if (m_loaded_alternate_selected) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+
+      prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
+
+      prefix_oss << "_B_";
+      if(m_loaded_b_factor_limit == std::numeric_limits<double>::max()) {
+        prefix_oss << "max_";
+      } else {
+        prefix_oss << m_loaded_b_factor_limit << "_";
+      }
 
       return prefix_oss.str();
     }
@@ -691,9 +747,7 @@ namespace SBL {
     {
       for (auto s : m_molecular_systems) {
         for (auto m = s->models_begin(); m != s->models_end(); ++m) {
-          //Count the number of residues, check that each residue has
-          //a C alpha, and compares the res ids to the number of
-          //residues.
+          // Count the number of residues, check that each residue has a C alpha, and compares the res ids to the number of residues.
           std::set<int> res_ids;
           for (auto r = m->residues_begin(); r != m->residues_end(); ++r) {
             res_ids.insert(r->residue_sequence_number());

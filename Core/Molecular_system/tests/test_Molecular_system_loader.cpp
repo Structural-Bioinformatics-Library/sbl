@@ -179,9 +179,7 @@ int main(int argc, char *argv[])
         msl.set_loaded_hydrogens(false);
 
         bool b = msl.load(verbose, std::cout);
-        if(!b) {
-            return -1;
-        }
+        if(!b) { return -1; }
     }
 
     {
@@ -190,16 +188,25 @@ int main(int argc, char *argv[])
         msl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
         msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_ALL);
         msl.set_loaded_chains({{"A, B"}});
-        //TODO this might fails if no model id provided (since not compulsory)
         msl.set_loaded_models({{1}});
         msl.set_loaded_water(true);
         msl.set_loaded_hydrogens(false);
 
         bool b = msl.load(verbose, std::cout);
-        if(!b) {
-            return -1;
-        }
+        if(!b) { return -1; }
     }
 
+    {
+        // Check output_prefix
+        Molecular_system_loader msl;
+        msl.set_loaded_file_paths({data_dir + "1zir.cif.gz", data_dir + "1vfb.pdb"});
+        msl.set_loaded_chains({{"A"}, {"A"}});
+        msl.set_loaded_models({{1}, {1}});
+        msl.set_loaded_water(true);
+        msl.set_loaded_hydrogens(false);
+
+        std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes_hetatoms_no_hydrogens_no_a_yes_p_2__B_max_";
+        if(exp_output_prefix != msl.get_output_prefix()) { return -1; }
+    }
     return 0;
 }
