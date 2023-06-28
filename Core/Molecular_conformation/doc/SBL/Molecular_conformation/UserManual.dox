@@ -28,8 +28,7 @@ these classes, the  following remarks are in order:
 
 \li The mapping between an atom id/particle id and the entry in the Molecular_conformation
 is handled in the class
-SBL::CSB::Polypeptide_chain_representation.
-
+SBL::CSB::Polypeptide_chain_representation from \sbl_ref_package{Protein_representation}.
 
 
 \li The conversion between Cartesian coordinates and internal coordinates is handled
@@ -114,25 +113,10 @@ class over this data structure.</li>
 
 
 
-\subsection sec-Molecular_conformation-concepts Concepts
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\sbl_begin{red}
-More precisely, it provides a unique <em> Traits </em> class listing
-types and static methods, that is definable for any data structure
-that could represent a the conformation. In this way, any data
-structure that could fit the concept of a conformation can be used by
-simply implementing this unique Traits class for this target data
-structure. Technically, this feature is
-called <a href="https://en.wikipedia.org/wiki/Partial_template_specialization">
-Partial Template Specialization </a>.
-\sbl_end{red}
-
 \subsection sec-Molecular_conformation-spec Specification and classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
+<p><b>Plain conformations.</b><p>
 A model of a conformation can virtually be any type, provided that the
 class SBL::Models::T_Conformation_traits\<\sbl_tparam{Conformation}\>
 is defined for this type. A simple STL vector of float can be a
@@ -153,21 +137,20 @@ complete data structure allowing geometric manipulations -- e.g. manipulations
 involving point, vectors, etc.</li>
 </ul>
 
-In some circumstances, a more complete data structure is required :
+<p><b>Lifted conformations.</b><p>
+The potential energy landscape of a molecule is just one example where
+one associated a  <em>height </em>  to a given conformation.
 
-<ul>
-
-<li> when the conformation is elevated with a height -- which may e.g. represent
-a potential energy, this height needs
-to be attached to the conformation; the
-files<em>SBL/Models/Conformation_traits_with_height.hpp</em> and
+This possibility is implemented by the class
+<em>SBL/Models/Conformation_traits_with_height.hpp</em> and
 <em>SBL/Models/Conformation_traits_with_implicit_height.hpp</em>
 partially defines the data structures
 SBL::Models::T_Conformation_with_height and
 SBL::Models::T_Conformation_with_implicit_height and traits class over
 these data structures.</li>
 
-<li> when the potential energy needs to be computed over a
+<p><b>Conformations and potential energy.</b><p>
+When  the potential energy needs to be computed over a
 conformation, its covalent structure needs to be attached to the
 conformation; the
 file<em>SBL/Models/Conformation_traits_with_covalent_structure.hpp</em>
@@ -179,7 +162,6 @@ class over this data structure.</li>
 
 \subsection sec-Molecular_conformation-classes-new New classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 Note that in the cases above, the data structures are minimalistic and
 can be easy replaced by any other data structures, provided the right
@@ -233,6 +215,23 @@ serialized / deserialized the conformation, C is the conformation, and
 flags is a long integer flag for versioning the archive. See <a
 href="http://www.boost.org/doc/libs/1_60_0/libs/serialization/doc/index.html">Boost
 Serialization</a> for more details.
+
+
+\subsection sec-Molecular_conformation-concepts Concepts
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\sbl_begin{red}
+More precisely, it provides a unique <em> Traits </em> class listing
+types and static methods, that is definable for any data structure
+that could represent a the conformation. In this way, any data
+structure that could fit the concept of a conformation can be used by
+simply implementing this unique Traits class for this target data
+structure. Technically, this feature is
+called <a href="https://en.wikipedia.org/wiki/Partial_template_specialization">
+Partial Template Specialization </a>.
+\sbl_end{red}
+
 
 
 \subsection sec-Molecular_conformation-loaders Loaders
