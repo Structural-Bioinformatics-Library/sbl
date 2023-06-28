@@ -285,7 +285,7 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     load_molecular_covalent_structures(void) {
-      for (auto s : Base::m_molecular_systems) {
+      for (auto* s : Base::m_molecular_systems) {
         this->m_molecular_covalent_structures.push_back(std::vector<Molecular_covalent_structure>());
         for (auto i_m : s->models()) {
           std::vector<std::pair<char, int>> missing_residues;
