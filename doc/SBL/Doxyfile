@@ -397,10 +397,12 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_end{1}=</div><br/>" \
                          "sbl_comment{1}=" \
                          "tored{1}=<b class= tored>\1</b>" \
+                         "togreen{1}=<b class= togreen>\1</b>" \
                          "toblue{1}=<b class= toblue>\1</b>" \
                          "togray{1}=<b class= togray>\1</b>" \
                          "fc{1}=\sbl_begin{red}FC says: \1\sbl_end{red}" \
                          "td{1}=\sbl_begin{blue}TD says: \1\sbl_end{blue}" \
+                         "clb{1}=\sbl_begin{blue}CLB says: \1\sbl_end{blue}" \
                          "old{1}=<b class= strike>\1</b>" \
                          "sbl_label{1}=\anchor \1" \
                          "sbl_ref{1}=\ref \1" \
