@@ -22,58 +22,50 @@ Let's introduce the general terminology used throughout the library.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Molecular systems.</b></p>
-\clb{Tone of the sentence not appropriate in this section}
 Our journey starts with collections of atoms/particles, handled
 using the package \sbl_ref_package{Molecular_system}.
 
-<p><b> Molecular labels.</b></p>
-\clb{<em>Molecular labels</em> (\ref def-molecular-labels
-and \sbl_ref_package{MolecularSystemLabelsTraits}) are used to assign and tag atoms to atom groups}
-To form groups of atoms, one uses 
-<em>molecular labels</em>, see 
-\ref def-molecular-labels
-and \sbl_ref_package{MolecularSystemLabelsTraits}.
+<p><b> Molecular labels.</b></p>  Several tasks require defining
+groups of atoms, e.g. identifying rigid regions within a molecule,
+studying the interface between two partners, etc.  We define groups
+such groups of atoms using <em>molecular labels</em>, 
+see \ref def-molecular-labels and
+\sbl_ref_package{MolecularSystemLabelsTraits}.
 
 <p><b> Covalent structures. </b></p>
-\clb{Molecules are made of bonds connecting atoms for which graphs yield a naturnal encoding...}
 Molecules are made of bonds connecting atoms, which yields a natural
 encoding in terms of graphs,
 as done in the package 
 \sbl_ref_package{Molecular_covalent_structure} 
 (class  SBL::CSB::T_Molecular_covalent_structure).
 
-\clb{In general, the graph built upon a molecular system}
-\clb{Yet it's not the case : we decided we would either build on the seq res (not part of the molecular system), or reconstructued seq res from atoms).}
-In general, the graph associated with a molecular system
-contains as many connected components as individual molecules.
+In general, the graph is associated with one or several molecules; in
+this latter case, it contains as many connected components as
+individual molecules.
 
-\clb{Using the term molecular system is ambiguous... I would use the "topological representation of a biomolecule"}
-The topological representation of a molecular system makes it possible to:
-<ul>
-<li> \clb{iterate does not make much sense to non-programming audience, "traverse," "explore," or "navigate" might be preferred } iterate on molecules,</li>
-<li> \clb{iterate does not make much sense to non-programming audience} iterate on particles, bonds, bond angles and torsion angles,</li>
-<li> report tuples (pairs, triples, quadruples) used to compute
-potential energies,</li>
-</ul>
+This topological representation makes it possible to iterate on the
+ individual molecules, and within a molecule, iterate on particles,
+ bonds, bond angles and torsion angles.
 
 <p><b> Conformations and geometric information.</b></p>
-\clb{"embedding" should be defined and linked to}
-\clb{not clear wheter its partial or full embedding}
-The <em>geometry</em> of a molecule corresponds to the 3D embedding of
-the molecular graph, yielding the notion of a <em>molecular
-conformation</em> \sbl_ref_package{Molecular_conformation}
-(class  SBL::Models::T_Geometric_conformation_traits::Conformation).
+The <em>geometry</em> of a molecule corresponds to the embedding of
+the molecular graph in 3D, which is specified with the Cartesian coordinates of the atoms.
+This embedding is called 
+ <em>molecular conformation</em>
+\sbl_ref_package{Molecular_conformation} (class
+SBL::Models::T_Geometric_conformation_traits::Conformation) for short.
+
 Practically, this geometric information is used in two main classes of applications:
 
 <ul>
-<li> Collections of atoms: a first group  of applications,
+<li> Collections of atoms: this  first group  of applications,
 see \sbl_ref{sbl-applications-sfm}, 
 merely require the positions and radii of these atoms. Such models
 are called <em>space filling models</em>, see
  \ref sec-SFM. 
 </li>
-\clb{Not straightforward, elements should be rearranged to ease reading}
-<li> Conformations via internal coordinates: a second group of applications,
+
+<li> Conformations: this  second group of applications,
 see \sbl_ref{sbl-applications-conf},
 require geometric information associated to the covalent graph,
 via so-called internal coordinates corresponding
@@ -83,16 +75,11 @@ see \sbl_ref_package{Molecular_coordinates}.
 </li>
 </ul>
 
-\fc{mention loaders...
-For the input / output operations on these molecular geometric models,
-see section \ref file-loader-models-conformation .}
-\clb{Not sure loaders should be involved here}
 
 <p><b> Annotations from biochemistry and chemistry.</b></p>
-\clb{Annotations must be described, and manipulation is probably very generic}
-The manipulation of molecules requires
-annotations, be they from biology or chemistry. The following packages are of
-interest: 
+Applications in bioinformatics often require
+biological and/or biochemical annotations.
+The following packages are of interest: 
 
 \li the package
   \sbl_ref_package{Molecular_potential_energy}
@@ -101,10 +88,15 @@ provides annotations from which potential energies are computed.
 \li the package \sbl_ref_package{Pointwise_interactions}
 provides annotations such as disulfide bonds and salt bridges.
 
-\fc{??? concept \sbl_tparam{ParticleInfo}, as detailed below. ???}
 
-
-
+<p><b> Annotations from biochemistry and chemistry.</b></p>
+The coherence between the aforementioned 
+pieces of information ( molecular system,  covalent structure, conformation)
+is handled by  higher level classes, 
+including 
+SBL::CSB::Polypeptide_chain_representation
+and SBL::CSB::Protein_representation from the
+package \sbl_ref_package{Protein_representation}.
 
 
 \subsection def-molecular-labels Molecular Labeling

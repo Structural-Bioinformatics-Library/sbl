@@ -6,7 +6,7 @@
 \sbl_start_package_user_manual{Molecular_conformation}
 
 \sbl_add_logo_legend{Molecular_conformation}
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Le Breton}
 
 \tableofcontents
 
@@ -21,6 +21,25 @@ Molecular dynamics simulations also play a crucial role in providing molecular c
 
 \section sec-Molecular_conformation-impl Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Molecular_conformation-gen Generalities
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Classes in this package provide containers / data structures to store the Cartesian coordinates 
+of a collection of atoms/particles.  The following remarks are in order:
+
+\li The mapping between an atom id/particle id and the entry in the Molecular_conformation
+is handled in the class
+SBL::CSB::Polypeptide_chain_representation.
+
+\sbl_begin{comment}
+todo: mapping moved into  SBL::CSB::Protein_representation
+\sbl_end{comment}
+
+\li The conversion between Cartesian coordinates and internal coordinates is handled
+in the package \sbl_ref_package{Molecular_coordinates}.
+
 
 \subsection sec-Molecular_conformation-classes Classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
