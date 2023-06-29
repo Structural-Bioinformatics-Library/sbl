@@ -70,6 +70,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
+    ("threshold,t", boost::program_options::value<unsigned>()->default_value(10), "Distance threshold")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -423,11 +424,16 @@ int main(int argv, char** argc){
     msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains,&msa,result_dir);
+
+    spectrus.set_distance_threshold(vm["threshold"].as<unsigned>());
+
     spectrus.doit_all();
   }
   else{
     stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
+
+    spectrus.set_distance_threshold(vm["threshold"].as<unsigned>());
     spectrus.doit_all();
   }
 }

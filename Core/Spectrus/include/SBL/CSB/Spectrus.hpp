@@ -87,6 +87,7 @@ class T_Spectrus
 
   private:
   // parameters
+  // TODO : getters and setters for the parameters
 
   // where to put the output files
   std::string m_result_dir = "";
@@ -97,7 +98,12 @@ class T_Spectrus
   // Distance threshold used to build the contact map
   double m_cm_dist_threshold = 7.5;
 
+  // max k to perform k-means
   unsigned m_max_k = 20;
+
+  // all pairs of residues that have a max distance higher than m_distance_threshold
+  // have a similarity set to 0
+  unsigned m_distance_threshold = 100;
 
   // todo remove Hessian_ENM
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
@@ -118,6 +124,7 @@ class T_Spectrus
 
   Matrix_fluctuations m_fluctuation;
   Matrix_similarity m_similarity;
+  Matrix_generic m_max_distance_matrix;
   SC_graph_type m_g;
 
 
@@ -163,7 +170,7 @@ class T_Spectrus
   
   bool input_is_valid() const;
   void build_ENM(Polypeptide_chain_representation*);
-  void compute_fluctuation_matrix_ENM(Matrix_fluctuations&);
+  void compute_fluctuation_matrix_ENM(Matrix_fluctuations&,Matrix_generic&);
   void compute_fluctuation_matrix_no_ENM(Matrix_fluctuations&);
 
   void save_scores(std::vector<Scores>&);
@@ -175,6 +182,8 @@ class T_Spectrus
 
   void compute_graph(const Matrix_generic &m_matrix);
 
+  void set_distance_threshold(unsigned distance_threshold){m_distance_threshold = distance_threshold;}
+
   // todo change into workflow
   // call the previous functions
   void doit_all()
@@ -185,9 +194,11 @@ class T_Spectrus
       build_ENM(m_pcr_vec[0]);
       unsigned dim = m_pcr_vec[0]->get_number_of_residues();
       m_similarity = Matrix_generic::Zero(dim, dim);
+      m_max_distance_matrix = Matrix_generic::Zero(dim, dim);
       // in the Hessian ENM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering
       m_elastic_network_model->compute_contact_matrix(m_similarity);
+      m_elastic_network_model->compute_distance_matrix(m_max_distance_matrix);
 
     }
     else {
@@ -198,8 +209,9 @@ class T_Spectrus
       {
         unsigned dim = m_pcr_vec[0]->get_number_of_residues();
         m_fluctuation = Matrix_fluctuations::Zero(dim,dim);
+        m_max_distance_matrix = Matrix_generic::Zero(dim, dim);
         // ENM case : Fluctuations are derived from the ENM
-        compute_fluctuation_matrix_ENM(m_fluctuation);
+        compute_fluctuation_matrix_ENM(m_fluctuation,m_max_distance_matrix);
       }
       else
       {
@@ -212,22 +224,7 @@ class T_Spectrus
       compute_similarity_matrix(m_fluctuation);
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
-
-    std::cout << "\n\n FLUCTUATION\n";
-    for (unsigned i=0;i<m_fluctuation.rows();i++){
-      for (unsigned j=0;j<m_fluctuation.cols();j++){
-        std::cout << m_fluctuation(i,j) << " ";
-      }
-      std::cout << std::endl;
-    }
-
-    std::cout << "\n\n SIMILARITY\n";
-    for (unsigned i=0;i<m_similarity.rows();i++){
-      for (unsigned j=0;j<m_similarity.cols();j++){
-        std::cout << m_similarity(i,j) << " ";
-      }
-      std::cout << std::endl;
-    }
+    dump_matrix(m_fluctuation,"fluctuation.txt");
 
     dump_matrix(m_similarity,"similarity.txt");
 
@@ -351,7 +348,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<Spectru
 
 // 1 chain
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluctuations& fluctuation)
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluctuations& fluctuation,Matrix_generic& distance)
 {
   // Route as in Spectrus:
   // 1. Find contact maps: external
@@ -368,6 +365,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluc
   std::cout << "End compute_normal_modes" << std::endl;
   m_elastic_network_model->compute_atomic_fluctuations(fluctuation);
   std::cout << "End compute_atomic_fluctuations" << std::endl;
+
+  m_elastic_network_model->compute_distance_matrix(distance);
 }
 
 template <class SpectrusTraitsClass>
@@ -387,26 +386,33 @@ bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations &mf)
 {
-  // calculate median
-  /*
-  Vector_ENM mf_flat;
+  // calculate median and mean over all pairs of residues that are closer than m_distance_threshold
+  std::vector<double> mf_flat;
+  double sum = 0;
+  unsigned number_pair_close_residues = 0;
   for (unsigned i = 0; i < mf.rows(); i++) {
-    for (unsigned j = 0; j < mf.cols(); j++) {
-      mf_flat(i*mf.cols()+j) = mf(i,j);
+    for (unsigned j = i+1; j < mf.cols(); j++) {
+      if (m_max_distance_matrix(i,j) <= m_distance_threshold){
+        mf_flat.push_back(mf(i,j));
+        sum += mf(i,j);
+        number_pair_close_residues++;
+      }
     }
   }
-  */
-  Vector_ENM mf_flat = Eigen::Map<const Vector_ENM>(mf.data(), mf.size());
+  double mean = sum/number_pair_close_residues;
+
+  std::cout << "mean : "<<mean << std::endl;
+  //Vector_ENM mf_flat = Eigen::Map<const Vector_ENM>(mf.data(), mf.size());
   // Vector mf_flat = mf.reshaped().eval();
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
   if (mf_flat.size() % 2 == 0)
   {
-    mf_median = (mf_flat(int(mf_flat.size() / 2)) + mf_flat(int(mf_flat.size() / 2 - 1))) / 2.0;
+    mf_median = (mf_flat[unsigned(mf_flat.size() / 2)] + mf_flat[unsigned(mf_flat.size() / 2 - 1)]) / 2.0;
   }
   else
   {
-    mf_median = mf_flat(mf_flat.size() / 2);
+    mf_median = mf_flat[unsigned(mf_flat.size() / 2)];
   }
 
   // fill laplacian matrix
@@ -416,28 +422,19 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_flu
   {
     for (unsigned j = i; j < mf.cols(); j++)
     {
-      m_similarity(i, j) = exp(-pow(mf(i, j), 2) / (2. * pow(mf_median, 2)));
+      if (m_max_distance_matrix(i,j) > m_distance_threshold){
+        m_similarity(i, j) = 0.;
+      }
+      else {
+        m_similarity(i, j) = exp(-pow(mf(i, j), 2) / (2. * pow(mean, 2)));
+      }
 
       if (std::isnan(m_similarity(i, j))){
         std::cerr << "nan : "<<i<<" "<<j<<std::endl;
       }
+      assert( ! std::isnan(m_similarity(i, j)));
       // std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
       // std::cout << "LAPLACIAN " << i << " " << j << " " << m_similarity(i,j) << std::endl;
-    }
-  }
-
-  // if a pair of residues never coexist,
-  // their similarity is set to 0 
-  // for(auto pair_residue : m_residues_never_coexist){
-  //   m_similarity(pair_residue.first,pair_residue.second) = 0.0;
-  // }
-
-  // check that the matrix doesn't contain nan
-  for (unsigned i = 0; i < mf.rows(); i++)
-  {
-    for (unsigned j = i; j < mf.cols(); j++)
-    {
-      assert( ! std::isnan(m_similarity(i, j)));
     }
   }
 }
@@ -490,6 +487,7 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_fluctuations& matrix_fluctuations)
 {
   unsigned dim = m_msa->get_valid_alignment_length();
+  m_max_distance_matrix = Matrix_generic::Zero(dim,dim);
   Matrix_generic sum = Matrix_generic::Zero(dim, dim);
   Matrix_generic sum_squared = Matrix_generic::Zero(dim, dim);
   Matrix_int nb_observation = Matrix_int::Zero(dim, dim);
@@ -533,6 +531,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
           nb_observation(i, j)++;
           sum(i, j) += distance;
           sum_squared(i, j) += distance * distance;
+          if (distance > m_max_distance_matrix(i,j)){
+            m_max_distance_matrix(i,j) = distance;
+          }
         }
         else {
           std::cerr << "stop" << std::endl;

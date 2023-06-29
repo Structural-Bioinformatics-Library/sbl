@@ -101,6 +101,7 @@ public:
     m_stiffnesses(stiffnesses) {}
 
   void compute_contact_matrix(Matrix_generic& contact_matrix);
+  void compute_distance_matrix(Matrix_generic& distance_matrix);
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
@@ -311,6 +312,31 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
 
         contact_matrix(idi, idj) = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
       }
+    }
+  }
+}
+
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::compute_distance_matrix(Matrix_generic& distance_matrix){
+  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::vector<Point_xyz_with_atom> C_alphas;
+  std::map<int, unsigned> Resid_to_serial;
+  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
+  unsigned counter = 0;
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    C_alphas.push_back(p);
+    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
+    counter++;
+  }
+  assert( C_alphas.capacity() == C_alphas.size() );
+
+  unsigned dim = C_alphas.size();
+
+  for (unsigned i = 0; i<dim; i++){
+    for (unsigned j = i; j<dim; j++){
+      distance_matrix(i,j) = CGAL::squared_distance(m_PC.get_coordinates(*C_alphas[i].get_atom()),m_PC.get_coordinates(*C_alphas[j].get_atom()));
     }
   }
 }
