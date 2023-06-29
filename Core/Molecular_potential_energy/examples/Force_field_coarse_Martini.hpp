@@ -26,7 +26,7 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builde
 
 //Conformation definition
 typedef std::vector<FT>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef T_Conformation_builder_for_Martini<Conformation, Covalent_structure> Conformation_builder;
 typedef SBL::IO::T_Conformation_loader<Conformation_builder> Conformations_loader;
 

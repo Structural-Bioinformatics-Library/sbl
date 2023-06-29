@@ -11,7 +11,7 @@ int main(int argc, char *argv[])
     typedef SBL::IO::T_Conformation_loader<SBL::IO::Default_conformation_builder> Conformation_loader;
     typedef typename Conformation_loader::Molecular_system_loader Molecular_system_loader;
 
-    unsigned verbose = 0;
+    unsigned verbose = 3;
     {
         // Test opening different file formats
         Conformation_loader cl;

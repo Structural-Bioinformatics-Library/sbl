@@ -1,19 +1,11 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_WITH_COVALENT_STRUCTURE_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_WITH_COVALENT_STRUCTURE_HPP_
+#pragma once
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
 #include <SBL/CSB/Conformation_traits.hpp>
-#endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
-#endif
 
-
-namespace SBL
-{
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
 
     template <class ConformationBase, class CovalentStructure>
     struct T_Conformation_with_covalent_structure
@@ -101,40 +93,33 @@ namespace SBL
       }
 
     };//end class T_Conformation_traits_with_covalent_structure
-
   }//end namespace CSB
-
 }//end namespace SBL
 
-namespace std
-{
+namespace std {
 
   template <class ConformationBase, class CovalentStructure>
-  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& C)
+  std::ostream& operator<<(std::ostream& out, const SBL::CSB::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& C)
   {
     out << C.conformation;
     return out;
   }
 
   template <class ConformationBase, class CovalentStructure>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& C)
+  std::istream& operator>>(std::istream& in, SBL::CSB::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& C)
   {
     in >> C.conformation;
     return in;
   }
-}   
+} //end namespace std
 
-namespace boost 
-{
-  namespace serialization
-  {
+namespace boost {
+  namespace serialization {
+
     template<class Archive, class ConformationBase, class CovalentStructure>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::CSB::T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::serialize(ar, p.conformation, flags);
     }
-  }//end namespace serialization
-
-}//end namespace boost
-
-#endif
+  } //end namespace serialization
+} //end namespace boost

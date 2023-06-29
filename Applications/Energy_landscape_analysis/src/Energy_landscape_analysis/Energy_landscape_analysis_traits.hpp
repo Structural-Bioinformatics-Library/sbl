@@ -129,7 +129,7 @@ public:
     inline const FT& operator()(const Point& u)const
     {
       // return (*this->m_G)[u.index()].get_height();
-      return SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Nearest_neighbors_graph>::type>::get_height((*this->m_G)[u]);
+      return SBL::CSB::T_Conformation_traits<typename boost::vertex_bundle_type<Nearest_neighbors_graph>::type>::get_height((*this->m_G)[u]);
     }
   };//end class Morse_function
 

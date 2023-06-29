@@ -33,18 +33,17 @@
 
 #include <CGAL/Cartesian_d.h>
 
+#include <SBL/CSB/macros.h>
 #include <SBL/CSB/Conformation_traits.hpp>
 #include <SBL/CSB/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_builder_cartesian_default.h>
+
 #include <SBL/Models/Points_d_file_loader.hpp>
-
-#include <SBL/IO/Conformation_builder_cartesian_default.h>
 #include <SBL/IO/Molecular_system_loader.h>
-
-#include <SBL/CSB/macros.h>
 
 namespace SBL {
   namespace IO {
-    typedef Models::T_Conformation_builder_cartesian_default<typename CGAL::Cartesian_d<double>::Point_d> Default_conformation_builder;
+    typedef CSB::T_Conformation_builder_cartesian_default<typename CGAL::Cartesian_d<double>::Point_d> Default_conformation_builder;
     /*!
       \sbl_add_package_main_class{Molecular_conformation, T_Conformation_loader,
       Class for loading conformations from a list of PDB / cif files\, or from a plain txt file listing the conformations as Point_d.,
@@ -69,7 +68,7 @@ namespace SBL {
       typedef Conformation_builder_ Conformation_builder;
 
     public:
-      typedef CSB::Molecular_system<CSB::Default_system_items, typename CGAL::Simple_cartesian<typename  Models::T_Conformation_traits<typename Conformation_builder::Conformation>::FT>::Point_3> Molecular_system;
+      typedef CSB::Molecular_system<CSB::Default_system_items, typename CGAL::Simple_cartesian<typename  CSB::T_Conformation_traits<typename Conformation_builder::Conformation>::FT>::Point_3> Molecular_system;
       typedef T_Molecular_system_loader<Molecular_system> Molecular_system_loader;
 
     private:
@@ -263,7 +262,7 @@ namespace SBL {
       for (auto system : m_molecular_system_loader.get_molecular_systems()) {
         m_conformations.push_back(std::vector<Conformation>());
         for (auto item : system->models()) {
-          std::vector<typename Models::T_Conformation_traits<typename Conformation_builder_::Conformation>::FT> coordinates;
+          std::vector<typename CSB::T_Conformation_traits<typename Conformation_builder_::Conformation>::FT> coordinates;
           for(typename Self::Molecular_system::Model::Atoms_iterator it = item.second.atoms_begin(); it != item.second.atoms_end(); ++it) {
             coordinates.push_back((*it).x());
             coordinates.push_back((*it).y());
@@ -280,7 +279,7 @@ namespace SBL {
     void
     T_Conformation_loader<Conformation_builder_>::
     load_conformations_from_point_files() {
-      typedef SBL::Models::T_Conformation_traits<Conformation> Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation> Conformation_traits;
       for (auto f : m_point_file_names) {
         m_conformations.push_back(std::vector<Conformation>());
         std::ifstream in(f.c_str());
@@ -399,7 +398,7 @@ namespace SBL {
         out << "-- -- Number of conformations: " << m_conformations[i].size() << std::endl;
         out << "-- -- Dimensions of the conformations (associated to molecular model) : ";
         for(auto& c : m_conformations[i]) {
-          out << SBL::Models::T_Conformation_traits<Conformation>::dimension(c) << ", ";
+          out << SBL::CSB::T_Conformation_traits<Conformation>::dimension(c) << ", ";
         }
         out << std::endl;
       }

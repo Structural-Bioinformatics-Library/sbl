@@ -77,7 +77,7 @@ class T_Conformational_ensemble_analysis_traits
 public:
 
   typedef std::vector<typename GeometricKernel::FT> Conformation;
-  typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;                         
+  typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;                         
 
   class Distance : public DistanceFunction
   {

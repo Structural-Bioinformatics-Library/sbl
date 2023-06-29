@@ -100,7 +100,7 @@ namespace SBL
       typedef CovalentStructure                                                                            Covalent_structure;
 
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
 

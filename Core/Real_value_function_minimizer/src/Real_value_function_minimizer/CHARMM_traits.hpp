@@ -23,7 +23,7 @@ typedef SBL::Models::T_Unit_system_traits_none_AKMA<double> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
 typedef std::vector<double>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition
@@ -137,9 +137,9 @@ public:
   inline double operator()(const ConformationWithCovalentStructure& C)const
   {
     Conformation s;
-    Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-			       SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-			       SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+    Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+			       SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+			       SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 			       s);
     return Energy_evaluator::operator()(s);
   }
@@ -167,13 +167,13 @@ public:
   inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
   {
     Conformation s;
-    Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-			       SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-			       SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+    Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+			       SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+			       SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 			       s);
     std::vector<double> coords;
     gradient(s, *s_SG, coords);
-    SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+    SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
   }
 
     

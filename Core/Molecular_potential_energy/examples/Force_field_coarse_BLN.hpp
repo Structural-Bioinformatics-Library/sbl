@@ -23,8 +23,8 @@ typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_stru
 
 //Conformation definition
 typedef std::vector<FT>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
 typedef SBL::IO::T_Conformation_loader<Conformation_builder> Conformations_loader;
 
 

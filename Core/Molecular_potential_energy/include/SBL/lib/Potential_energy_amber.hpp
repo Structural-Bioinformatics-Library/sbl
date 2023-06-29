@@ -30,7 +30,7 @@ class Potential_energy_amber
 
   //Conformation definition
   typedef std::vector<FT>                                        Conformation;
-  typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
   typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
   //Covalent Structure definition

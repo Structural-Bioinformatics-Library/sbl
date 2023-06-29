@@ -1,7 +1,9 @@
 #pragma once
 
+#include <SBL/CSB/Conformation_traits.hpp>
+
 /**
-   \sbl_add_package_internal_class{MolecularGeometryLoader,T_Conformation_builder_cartesian_default,
+   \sbl_add_package_internal_class{Molecular_conformation,,T_Conformation_builder_cartesian_default,
    Default builder for conformations with cartesian coordinates,
    Default builder for conformations with cartesian coordinates
    \details Default builder for conformations with cartesian coordinates.
@@ -11,7 +13,7 @@
 */
 
 namespace SBL {
-    namespace Models {
+    namespace CSB {
         template <class Conformation_>
         class T_Conformation_builder_cartesian_default
         {
@@ -25,10 +27,10 @@ namespace SBL {
             template <class InputIterator>
             inline Conformation operator()(int dimension, InputIterator begin, InputIterator end) {
                 Conformation C;
-                SBL::Models::T_Conformation_traits<Conformation>::build(dimension, begin, end, C);
+                SBL::CSB::T_Conformation_traits<Conformation>::build(dimension, begin, end, C);
                 return C;
             }
 
         };// class T_Conformation_builder_cartesian_default
-    } // namespace IO
+    } // namespace CSB
 } // namespace SBL

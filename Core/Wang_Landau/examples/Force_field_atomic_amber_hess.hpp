@@ -27,7 +27,7 @@ typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_sy
 typedef Unit_system_traits::Molar_energy_quantity                                                 Molar_energy;
 
 typedef std::vector<FT>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
 typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
 //Covalent Structure definition

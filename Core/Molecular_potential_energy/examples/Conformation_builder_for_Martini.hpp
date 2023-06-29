@@ -51,7 +51,7 @@ class T_Conformation_builder_for_Martini
 public:
   typedef ConformationType Conformation;
 
-  typedef typename SBL::Models::T_Conformation_traits<ConformationType>::FT                    FT;
+  typedef typename SBL::CSB::T_Conformation_traits<ConformationType>::FT                    FT;
   
   static std::vector<std::pair<std::string, std::string> > s_atom_names;
   
@@ -234,7 +234,7 @@ public:
   inline ConformationType operator()(std::size_t dimension, InputIterator begin, InputIterator end)
   {
     ConformationType C;
-    SBL::Models::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
+    SBL::CSB::T_Conformation_traits<ConformationType>::build(dimension, begin, end, C);
     std::vector<FT> out;
     //From here, based on the atoms and their residue, build the pseudo atoms in Martini model
     std::string res_name = s_atom_names[0].first;
@@ -250,7 +250,7 @@ public:
 	res_name = next_res_name;
       }
     ConformationType c;
-    SBL::Models::T_Conformation_traits<ConformationType>::build(out.size(), out.begin(), out.end(), c);
+    SBL::CSB::T_Conformation_traits<ConformationType>::build(out.size(), out.begin(), out.end(), c);
     return c;
   }
 

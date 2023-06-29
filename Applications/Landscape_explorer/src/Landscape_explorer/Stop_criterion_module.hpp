@@ -178,7 +178,7 @@ namespace SBL
 
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
       
-      typedef SBL::Models::T_Conformation_traits<EL_sample_type>           Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<EL_sample_type>           Conformation_traits;
             
       typedef typename ModuleTraits::Is_lower_sample                   Is_lower_sample;
 

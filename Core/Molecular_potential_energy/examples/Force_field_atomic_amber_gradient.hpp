@@ -26,8 +26,8 @@ typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;
 typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base> Unit_system_traits;
 
 typedef std::vector<FT>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
 typedef SBL::IO::T_Conformation_loader<Conformation_builder> Conformations_loader;
 
 

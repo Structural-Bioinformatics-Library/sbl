@@ -113,7 +113,7 @@ public:
   typedef SBL::IO::Loader_base                                  Base;
 
       
-  typedef SBL::Models::T_Conformation_traits<typename std::remove_pointer<typename Distance::Point>::type>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<typename std::remove_pointer<typename Distance::Point>::type>                                     Conformation_traits;
   
   class Is_lower_sample
   {
@@ -371,7 +371,7 @@ public:
 
   typedef SBL::IO::Loader_base                                  Base;
       
-  typedef SBL::Models::T_Conformation_traits<typename Distance::Point>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<typename Distance::Point>                                     Conformation_traits;
 
     class Is_lower_sample
     {

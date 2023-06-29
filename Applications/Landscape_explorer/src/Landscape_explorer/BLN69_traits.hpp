@@ -70,9 +70,9 @@ public:
   typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
   
   typedef std::vector<K::FT>                                    Conformation_base;
-  typedef SBL::Models::T_Conformation_with_covalent_structure
+  typedef SBL::CSB::T_Conformation_with_covalent_structure
   <Conformation_base, Covalent_structure>                       Conformation; 
-  typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<Conformation>      Conformation_traits;
   
   class Internal_coordinates_to_cartesian
   {
@@ -210,7 +210,7 @@ public:
       this->ic2cart(ic, coords);
       
       ELSampleType C;
-      SBL::Models::T_Conformation_traits<ELSampleType>::build(coords.size(), coords.begin(), coords.end(), C);
+      SBL::CSB::T_Conformation_traits<ELSampleType>::build(coords.size(), coords.begin(), coords.end(), C);
       return C;
     }
         
@@ -251,9 +251,9 @@ public:
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
       Conformation s;
-      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-    				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+      Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+    				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+    				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
     				 s);
       Conformation_traits::set_covalent_structure(s, *s_S);
       return Energy_evaluator::operator()(s);
@@ -322,13 +322,13 @@ public:
     inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
     {
       Conformation s;
-      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+      Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 				 s);
       std::vector<K::FT> coords;
       gradient(s, *s_S, coords);
-      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+      SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
     }
       
     template <class ConformationWithCovalentStructure>
@@ -360,11 +360,11 @@ public:
 namespace SBL
 {
   template <class Conf, class E>
-  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >
+  class T_Conformation_to_PDB<SBL::CSB::T_Conformation_with_implicit_height<Conf, E> >
   {
   public:
-    typedef SBL::Models::T_Conformation_with_implicit_height<Conf, E> Conformation;
-    typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+    typedef SBL::CSB::T_Conformation_with_implicit_height<Conf, E> Conformation;
+    typedef SBL::CSB::T_Conformation_traits<Conformation>      Conformation_traits;
     static BLN69_traits::Covalent_structure* s_S;
     std::ostream& operator()(const Conformation& C, std::ostream& out)const
     {
@@ -409,7 +409,7 @@ namespace SBL
     }      
   };
   template <class Conf, class E>
-  typename BLN69_traits::Covalent_structure* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<Conf, E> >::s_S = NULL;
+  typename BLN69_traits::Covalent_structure* T_Conformation_to_PDB<SBL::CSB::T_Conformation_with_implicit_height<Conf, E> >::s_S = NULL;
 }//end namespace SBL
 
 #endif

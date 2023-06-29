@@ -80,8 +80,8 @@ namespace boost
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
-      	  std::list<typename Kernel::FT> coords(SBL::Models::T_Conformation_traits<CGAL::Point_d<Kernel> >::begin(p),
-				       SBL::Models::T_Conformation_traits<CGAL::Point_d<Kernel> >::end(p));
+      	  std::list<typename Kernel::FT> coords(SBL::CSB::T_Conformation_traits<CGAL::Point_d<Kernel> >::begin(p),
+				       SBL::CSB::T_Conformation_traits<CGAL::Point_d<Kernel> >::end(p));
       	  ar & boost::serialization::make_nvp("coordinates", coords);
       	}
     }
@@ -93,7 +93,7 @@ namespace boost
       	{
       	  std::list<double> coords;
       	  ar & boost::serialization::make_nvp("coordinates", coords);
-      	  p = SBL::Models::T_Conformation_traits<CGAL::Point_d<Kernel> >::build(coords.size(), coords.begin(), coords.end());
+      	  p = SBL::CSB::T_Conformation_traits<CGAL::Point_d<Kernel> >::build(coords.size(), coords.begin(), coords.end());
       	}
     }
 
@@ -104,7 +104,4 @@ namespace boost
     }
 
   }//end namespace serialization
-
 }//end namespace boost
-
-#endif

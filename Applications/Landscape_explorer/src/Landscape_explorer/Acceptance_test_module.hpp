@@ -110,7 +110,7 @@ namespace SBL
 
       typedef SBL::CSB::T_Metropolis_predicate<FT>                     Metropolis_predicate;
       
-  typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
       
       //Attributes
       //! \name Attributes

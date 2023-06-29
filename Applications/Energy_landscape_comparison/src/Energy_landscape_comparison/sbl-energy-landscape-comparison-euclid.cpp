@@ -8,8 +8,8 @@
 #include <CGAL/Cartesian_d.h>
 
 typedef std::vector<double> EL_sample_base;
-typedef SBL::Models::T_Conformation_with_height<EL_sample_base, double> EL_sample;
-typedef SBL::Models::T_Conformation_traits<EL_sample>              Conformation_traits;
+typedef SBL::CSB::T_Conformation_with_height<EL_sample_base, double> EL_sample;
+typedef SBL::CSB::T_Conformation_traits<EL_sample>              Conformation_traits;
 typedef CGAL::Cartesian_d<double> K;
 
 class Distance

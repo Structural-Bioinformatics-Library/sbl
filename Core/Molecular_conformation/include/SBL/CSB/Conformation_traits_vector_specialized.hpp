@@ -1,48 +1,19 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_SPECIALIZED_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_SPECIALIZED_HPP_
+#pragma once
 
-#ifndef _STL_IOSTREAM_H_
-#define _STL_IOSTREAM_H_
 #include <iostream>
-#endif
-
-#ifndef _STL_LIST_H_
-#define _STL_LIST_H_
 #include <list>
-#endif
-
-#ifndef _STL_VECTOR_H_
-#define _STL_VECTOR_H_
 #include <vector>
-#endif
-
-#ifndef _STL_FSTREAM_H_
-#define _STL_FSTREAM_H_
 #include <fstream>
-#endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
-#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
-#define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
-#endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
 #include <SBL/CSB/Conformation_traits.hpp>
-#endif
 
-namespace SBL
-{
-  namespace CSB
-  {
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+
+namespace SBL {
+  namespace CSB {
 
     template <class NT>
     struct T_Conformation_as_vector : public std::vector<NT>
@@ -109,15 +80,13 @@ namespace SBL
       }
 
     };//end class T_Conformation_traits
-    
   }//end namespace Models
-
 }//end namespace SBL
 
 namespace std 
 {
   template <class FT>
-  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_as_vector<FT>& C)
+  std::ostream& operator<<(std::ostream& out, const SBL::CSB::T_Conformation_as_vector<FT>& C)
       {
 	out << C.size();
 	for(std::size_t i = 0; i < C.size(); i++)
@@ -126,7 +95,7 @@ namespace std
       }
 
   template <class FT>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_as_vector<FT>& C)
+  std::istream& operator>>(std::istream& in, SBL::CSB::T_Conformation_as_vector<FT>& C)
   {
     std::size_t dim;
     in >> dim;
@@ -147,41 +116,35 @@ namespace std
 
 }
 
-namespace boost 
-{
-
-  namespace serialization
-  {
+namespace boost {
+  namespace serialization {
     
     template <class Archive, class FT>
-    inline void save(Archive& ar, const SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void save(Archive& ar, const SBL::CSB::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
-      	  std::list<FT> coords(SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::begin(p),
-			       SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::end(p));
+      	  std::list<FT> coords(SBL::CSB::T_Conformation_traits<SBL::CSB::T_Conformation_as_vector<FT> >::begin(p),
+			       SBL::CSB::T_Conformation_traits<SBL::CSB::T_Conformation_as_vector<FT> >::end(p));
       	  ar & boost::serialization::make_nvp("coordinates", coords);
       	}
     }
 
     template <class Archive, class FT>
-    inline void load(Archive& ar,  SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void load(Archive& ar,  SBL::CSB::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
       	  std::list<double> coords;
       	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
+	  SBL::CSB::T_Conformation_traits<SBL::CSB::T_Conformation_as_vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
       	}
     }
     template<class Archive, class FT>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::CSB::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }
     
   }//end namespace serialization
-
 }//end namespace boost
-
-#endif

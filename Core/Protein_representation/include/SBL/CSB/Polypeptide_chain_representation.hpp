@@ -147,7 +147,7 @@ namespace SBL {
 
     private:
 
-      typedef SBL::Models::T_Conformation_traits<ConformationType>                  Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType>                  Conformation_traits;
 
       typedef typename Molecular_covalent_structure::Particle_info_traits           Particle_info_traits;
 

@@ -212,7 +212,7 @@ public:
   {
     assert(graph != NULL);
 
-    FT dimension = SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Graph>::type>::dimension((*graph)[u]);
+    FT dimension = SBL::CSB::T_Conformation_traits<typename boost::vertex_bundle_type<Graph>::type>::dimension((*graph)[u]);
     FT dimension_sum = 0;
     for(FT i = 1; i <= boost::out_degree(u, *graph); i++)
       dimension_sum += std::pow(i, ((FT)2)/dimension);

@@ -177,7 +177,7 @@ namespace SBL
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
-  typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
       
 #ifdef IS_SAMPLE_MOLECULE
@@ -299,7 +299,7 @@ namespace SBL
     public:
       typedef EL_sample_type            Point;
 
-      typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
       typedef typename Conformation_traits::FT                                                     FT;
       inline FT operator()(const Point& p, const Point& q)const
       {

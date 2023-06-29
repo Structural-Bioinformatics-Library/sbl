@@ -79,7 +79,7 @@ namespace SBL
 
     public:
   
-      typedef SBL::Models::T_Conformation_traits<ConformationType> Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType> Conformation_traits;
   
       typedef typename Conformation_traits::FT                     FT;
 

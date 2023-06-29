@@ -38,9 +38,9 @@ typedef FF_traits::Gradient_evaluator                          Gradient_evaluato
 
 //This covalent structure has to be initialized properly.
 
-typedef SBL::Models::T_Conformation_with_implicit_height
+typedef SBL::CSB::T_Conformation_with_implicit_height
 <Sample_type, Energy_evaluator>             EL_sample_type;
-typedef SBL::Models::T_Conformation_traits
+typedef SBL::CSB::T_Conformation_traits
 <EL_sample_type>             EL_sample_traits;
 
 typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;

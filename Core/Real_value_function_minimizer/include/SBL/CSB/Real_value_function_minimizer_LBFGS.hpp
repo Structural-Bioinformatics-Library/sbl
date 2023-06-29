@@ -80,7 +80,7 @@ namespace SBL
 
       typedef PointType                                                                       Point;
       
-      typedef SBL::Models::T_Conformation_traits<Point>                                      Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Point>                                      Conformation_traits;
       
       typedef typename Conformation_traits::FT                                               FT;
 

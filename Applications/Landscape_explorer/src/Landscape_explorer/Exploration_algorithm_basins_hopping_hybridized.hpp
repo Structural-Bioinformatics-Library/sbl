@@ -83,7 +83,7 @@ public:
       SELECTOR_HYBRID
     };
   
-  typedef SBL::Models::T_Conformation_traits<typename SampleSelectorBH::EL_sample_type>                                     Conformation_traits;         
+  typedef SBL::CSB::T_Conformation_traits<typename SampleSelectorBH::EL_sample_type>                                     Conformation_traits;         
   
 private:
   

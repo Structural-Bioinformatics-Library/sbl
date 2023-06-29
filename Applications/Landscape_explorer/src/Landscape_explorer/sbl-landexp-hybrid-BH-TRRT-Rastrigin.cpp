@@ -34,9 +34,9 @@ typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
 
 typedef std::vector<FT> Conformation;
-typedef SBL::Models::T_Conformation_with_implicit_height
+typedef SBL::CSB::T_Conformation_with_implicit_height
 <Conformation, Get_height>                                       EL_sample_type;
-typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
+typedef SBL::CSB::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
 
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 

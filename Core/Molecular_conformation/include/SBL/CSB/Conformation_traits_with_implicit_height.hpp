@@ -1,18 +1,10 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_WITH_IMPLICIT_HEIGHT_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_WITH_IMPLICIT_HEIGHT_HPP_
+#pragma once
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
 #include <SBL/CSB/Conformation_traits.hpp>
-#endif
-
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_WITH_HEIGHT_HPP_
 #include <SBL/CSB/Conformation_traits_with_height.hpp>
-#endif
 
-namespace SBL
-{
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
 
     template <class ConformationBase, class HeightFunctor>
     struct T_Conformation_with_implicit_height
@@ -101,41 +93,31 @@ namespace SBL
       }
       
     };
-      
   }//end namespace CSB
-
 }//end namespace SBL
 
-namespace std
-{
-
+namespace std {
   template <class ConformationBase, class HeightFunctor>
-  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
+  std::ostream& operator<<(std::ostream& out, const SBL::CSB::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
   {
     out << C.conformation;
     return out;
   }
 
   template <class ConformationBase, class HeightFunctor>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
+  std::istream& operator>>(std::istream& in, SBL::CSB::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
   {
     in >> C.conformation;
     return in;
   }
 }   
 
-namespace boost 
-{
-
-  namespace serialization
-  {
+namespace boost {
+  namespace serialization {
     template<class Archive, class HeightFunctor, class ConformationBase>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_implicit_height<HeightFunctor, ConformationBase>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::CSB::T_Conformation_with_implicit_height<HeightFunctor, ConformationBase>& p, typename boost::serialization::version_type flags)
     {
-      boost::serialization::serialize(ar, boost::serialization::base_object<SBL::Models::T_Conformation_with_height<ConformationBase, typename HeightFunctor::FT> >(p), flags);
+      boost::serialization::serialize(ar, boost::serialization::base_object<SBL::CSB::T_Conformation_with_height<ConformationBase, typename HeightFunctor::FT> >(p), flags);
     }
   }//end namespace serialization
-
 }//end namespace boost
-
-#endif

@@ -1,14 +1,9 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_WITH_HEIGHT_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_WITH_HEIGHT_HPP_
+#pragma once
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
 #include <SBL/CSB/Conformation_traits.hpp>
-#endif
 
-namespace SBL
-{
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
 
     template <class ConformationBase, class HeightType>
     struct T_Conformation_with_height
@@ -105,42 +100,37 @@ namespace SBL
     };//end class T_Conformation_traits_with_height
 
   }//end namespace CSB
-
 }//end namespace SBL
 
-namespace std
-{
+namespace std {
 
   template <class ConformationBase, class FT>
-  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_with_height<ConformationBase, FT>& C)
+  std::ostream& operator<<(std::ostream& out, const SBL::CSB::T_Conformation_with_height<ConformationBase, FT>& C)
   {
     out << C.conformation;
     return out;
   }
 
   template <class ConformationBase, class FT>
-  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_with_height<ConformationBase, FT>& C)
+  std::istream& operator>>(std::istream& in, SBL::CSB::T_Conformation_with_height<ConformationBase, FT>& C)
   {
     in >> C.conformation;
     return in;
   }
 }   
 
-namespace boost 
-{
-
-  namespace serialization
-  {
+namespace boost {
+  namespace serialization {
     
     template <class Archive, class ConformationBase, class HeightType>
-    inline void save(Archive& ar, const SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
+    inline void save(Archive& ar, const SBL::CSB::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::save(ar, p.conformation, flags);
       ar & boost::serialization::make_nvp("height", p.height);
     }
 
     template <class Archive, class ConformationBase, class HeightType>
-    inline void load(Archive& ar,  SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
+    inline void load(Archive& ar,  SBL::CSB::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::load(ar, p.conformation, flags);
       HeightType h;
@@ -150,13 +140,10 @@ namespace boost
     }
 
     template<class Archive, class ConformationBase, class HeightType>
-    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::CSB::T_Conformation_with_height<ConformationBase, HeightType>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }
 
   }//end namespace serialization
-
 }//end namespace boost
-
-#endif

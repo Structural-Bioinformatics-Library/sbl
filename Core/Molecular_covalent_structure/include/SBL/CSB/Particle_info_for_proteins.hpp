@@ -232,20 +232,20 @@ namespace SBL {
 	template <class Conformation, class CovalentStructure>
 	void operator()(const CovalentStructure& S, const Conformation& C, typename CovalentStructure::Particle_rep p, std::ostream& out)const
 	{
-	  typename Models::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
-	  typename Models::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
-	  typename Models::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
-	  typename Models::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
-	  typename Models::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
-	  typename Models::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
+	  typename CSB::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
     // TODO : To reintroduce
 	  //out << Models::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
-	  const_cast<typename Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
 	}
 	template <class Conformation, class CovalentStructure>
 	void operator()(const CovalentStructure& S, const Conformation& C, std::ostream& out)const

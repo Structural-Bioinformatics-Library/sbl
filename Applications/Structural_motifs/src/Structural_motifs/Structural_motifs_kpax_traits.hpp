@@ -215,7 +215,7 @@ struct T_Structural_motifs_traits
 
   //------------------------- Protein representation -------------------------------------//
 
-  typedef SBL::Models::T_Conformation_as_vector<double>                                                              Conformation;
+  typedef SBL::CSB::T_Conformation_as_vector<double>                                                              Conformation;
 
   //Particle info with SBL (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;

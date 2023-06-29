@@ -131,8 +131,8 @@ namespace boost
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
-      	  std::list<FT> coords(SBL::Models::T_Conformation_traits<std::vector<FT> >::begin(p),
-			       SBL::Models::T_Conformation_traits<std::vector<FT> >::end(p));
+      	  std::list<FT> coords(SBL::CSB::T_Conformation_traits<std::vector<FT> >::begin(p),
+			       SBL::CSB::T_Conformation_traits<std::vector<FT> >::end(p));
       	  ar & boost::serialization::make_nvp("coordinates", coords);
       	}
     }
@@ -144,7 +144,7 @@ namespace boost
       	{
       	  std::list<double> coords;
       	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  SBL::Models::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
+	  SBL::CSB::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
       	}
     }
     template<class Archive, class FT>

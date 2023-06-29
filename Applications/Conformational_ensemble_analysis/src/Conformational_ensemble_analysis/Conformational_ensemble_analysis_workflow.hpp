@@ -94,7 +94,7 @@ class T_Conformational_ensemble_analysis_workflow
 public:
 
   //! \copydoc SBL::IO::T_Conformation_loader
-  typedef SBL::IO::T_Conformation_loader<SBL::Models::T_Conformation_builder_cartesian_default<typename Traits::Conformation>>            Conformations_loader;
+  typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::Conformation>>            Conformations_loader;
 
   //! \copydoc SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module
   typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module<Traits> Sampling_diversity_module;

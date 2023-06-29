@@ -153,7 +153,7 @@ namespace SBL
 
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
       
-      typedef SBL::Models::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<EL_sample_type>                                     Conformation_traits;
 
       typedef typename Exploration_algorithm::EL_sample_rep            EL_sample_rep;
       

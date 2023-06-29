@@ -37,7 +37,7 @@ class T_Morse_theory_based_analyzer_for_conformations_workflow
 
 public:
 
-  typedef SBL::Models::T_Conformation_builder_cartesian_default<typename Traits::Point_d> Conformation_builder;
+  typedef SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::Point_d> Conformation_builder;
 
   typedef SBL::IO::T_Conformation_loader<Conformation_builder>           Points_d_loader;
 

@@ -100,7 +100,7 @@ namespace SBL
 
       typedef Conformation                                                                 Point;
 
-      typedef SBL::Models::T_Conformation_traits<Point>                               Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Point>                               Conformation_traits;
 
       typedef NT                                                                           FT;
 

@@ -91,7 +91,7 @@ namespace SBL
 
       typedef T_Moveset_atomic<ConformationType> Self;
 
-      typedef SBL::Models::T_Conformation_traits<ConformationType>                                     Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType>                                     Conformation_traits;
       typedef typename Conformation_traits::FT                                                     FT;
 
       typedef boost::mt19937                     RNG_type;

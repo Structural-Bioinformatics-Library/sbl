@@ -41,7 +41,7 @@ namespace SBL
         //computes coordinates and outputs a modifed pdb file
     public:
         //! [typedefs]
-        typedef SBL::Models::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
+        typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
         typedef Conformation_traits::Conformation            Conformation;
         typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
         typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_loop_solutions;

@@ -50,7 +50,7 @@ public:
   };//end class Covalent_structure_builder
 
   typedef std::vector<K::FT>                                        Conformation_base;
-  typedef SBL::Models::T_Conformation_with_covalent_structure
+  typedef SBL::CSB::T_Conformation_with_covalent_structure
   <Conformation_base, Covalent_structure>                           Conformation;
   
   typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure>  Bonds_visitor;
@@ -97,7 +97,7 @@ public:
     inline FT operator()(double* const C)const
     {
       Conformation c;
-      SBL::Models::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), c);
+      SBL::CSB::T_Conformation_traits<Conformation>::build(Self::s_S->get_number_of_embedded_particles()*3, C, C+(Self::s_S->get_number_of_embedded_particles()*3), c);
       return Energy_evaluator::operator()(c);
     }
     
@@ -144,7 +144,7 @@ public:
     {
       std::vector<typename K::FT> coords;
       gradient(C, *s_S, coords);
-      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+      SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
     }
 
     template <class ConformationWithCovalentStructure>
@@ -164,7 +164,7 @@ public:
       for(unsigned i = 0; i < s_S->get_number_of_embedded_particles()*3; i++)
 	coords.push_back(C[i]);
       Conformation s;
-      SBL::Models::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
+      SBL::CSB::T_Conformation_traits<Conformation>::build(coords.size(), coords.begin(), coords.end(), s);
       Gradient_evaluator::operator()(s, G);
     }
     

@@ -100,7 +100,7 @@ namespace SBL
 
       typedef typename CovalentStructure::Torsion_angle_rep        Torsion_angle_rep;
 
-      typedef Models::T_Conformation_traits<Conformation>          Conformation_traits;
+      typedef CSB::T_Conformation_traits<Conformation>          Conformation_traits;
 
       typedef typename Conformation_traits::FT                     FT;
 

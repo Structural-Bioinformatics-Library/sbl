@@ -94,7 +94,7 @@ public:
 
   typedef ELSampleType                                                                         EL_sample_type;
 
-  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
 
   typedef std::vector<EL_sample_type*>                                                         Samples_container;
@@ -226,7 +226,7 @@ public:
 
   typedef ELSampleType EL_sample_type;
 
-  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
 private:
   
@@ -369,7 +369,7 @@ public:
 
   typedef ELSampleType                                     EL_sample_type;
 
-  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
   
 private:
