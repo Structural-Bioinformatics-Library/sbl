@@ -80,10 +80,16 @@ class T_Spectrus
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_generic;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_similarity;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_sample;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
+
+  // Sparce matrix
+  typedef Eigen::SparseMatrix<double> Matrix_sparse;
+  typedef Eigen::Triplet<double> Triplet_matrix_elem;
+
+  // To access C alphas by their indices
+  typedef std::vector<Point_xyz_with_atom> Index_to_C_alpha;
+  typedef std::vector<Index_to_C_alpha> Index_to_C_alpha_table;
 
   private:
   // parameters
@@ -109,9 +115,9 @@ class T_Spectrus
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
   Spectrus_mode  m_mode;
 
-  // Private declarations
-  // std::vector<Polypeptide_chain_representation &> &m_pcr_vec; // nb:
-  // Multiple_sequence_alignment &m_msa;
+  //Data structures
+
+  Index_to_C_alpha_table m_index_to_C_alpha_table;
 
   Multiple_sequence_alignment* m_msa = nullptr;
   std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
@@ -122,8 +128,8 @@ class T_Spectrus
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
 
-  Matrix_fluctuations m_fluctuation;
-  Matrix_similarity m_similarity;
+  Matrix_sparse m_fluctuation;
+  Matrix_sparse m_similarity;
   Matrix_generic m_max_distance_matrix;
   SC_graph_type m_g;
 
@@ -170,17 +176,17 @@ class T_Spectrus
   
   bool input_is_valid() const;
   void build_ENM(Polypeptide_chain_representation*);
-  void compute_fluctuation_matrix_ENM(Matrix_fluctuations&,Matrix_generic&);
-  void compute_fluctuation_matrix_no_ENM(Matrix_fluctuations&);
+  void compute_fluctuation_matrix_ENM();
+  void compute_fluctuation_matrix_no_ENM();
 
   void save_scores(std::vector<Scores>&);
   void save_clusters(unsigned, std::vector<std::size_t>&);
 
   void dump_matrix(Matrix_generic, std::string );
 
-  void compute_similarity_matrix(const Matrix_fluctuations &mf);
+  void compute_similarity_matrix();
 
-  void compute_graph(const Matrix_generic &m_matrix);
+  void compute_graph();
 
   void set_distance_threshold(unsigned distance_threshold){m_distance_threshold = distance_threshold;}
 
@@ -188,6 +194,10 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
+    // Step 0 : Compute the max distance between each residues to optimize out the 
+    // pairs that we will never consider
+    compute_max_distance_matrix();
+
     // Step 1 : Compute a similarity matrix
     if (m_mode == Spectrus_mode::Spectrus_ENM_hessian)//Spectrus_mode {Spectrus_MSA, Spectrus_ENM_hessian, Spectrus_ENM_fluctuations
     {
@@ -198,7 +208,6 @@ class T_Spectrus
       // in the Hessian ENM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering
       m_elastic_network_model->compute_contact_matrix(m_similarity);
-      m_elastic_network_model->compute_distance_matrix(m_max_distance_matrix);
 
     }
     else {
@@ -211,17 +220,15 @@ class T_Spectrus
         m_fluctuation = Matrix_fluctuations::Zero(dim,dim);
         m_max_distance_matrix = Matrix_generic::Zero(dim, dim);
         // ENM case : Fluctuations are derived from the ENM
-        compute_fluctuation_matrix_ENM(m_fluctuation,m_max_distance_matrix);
+        compute_fluctuation_matrix_ENM();
       }
       else
       {
-        unsigned dim = m_msa->get_valid_alignment_length();
-        m_fluctuation = Matrix_fluctuations::Zero(dim,dim);
         // Multiple polypeptide case : Fluctuation are derived from multiple structures
-        compute_fluctuation_matrix_no_ENM(m_fluctuation);
+        compute_fluctuation_matrix_no_ENM();
       }
       // Step 3: similarity matrix from fluctuations
-      compute_similarity_matrix(m_fluctuation);
+      compute_similarity_matrix();
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
     dump_matrix(m_fluctuation,"fluctuation.txt");
@@ -229,7 +236,7 @@ class T_Spectrus
     dump_matrix(m_similarity,"similarity.txt");
 
     // Step 4: spectral clustering for a given value of k: external
-    compute_graph(m_similarity);
+    compute_graph();
 
     std::cout << "End compute_graph" << std::endl;
     Spectral_clust sc(m_g);
@@ -348,7 +355,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<Spectru
 
 // 1 chain
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluctuations& fluctuation,Matrix_generic& distance)
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 {
   // Route as in Spectrus:
   // 1. Find contact maps: external
@@ -363,10 +370,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM(Matrix_fluc
 
   m_elastic_network_model->compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
   std::cout << "End compute_normal_modes" << std::endl;
-  m_elastic_network_model->compute_atomic_fluctuations(fluctuation);
+  m_elastic_network_model->compute_atomic_fluctuations(m_fluctuation);
   std::cout << "End compute_atomic_fluctuations" << std::endl;
-
-  m_elastic_network_model->compute_distance_matrix(distance);
 }
 
 template <class SpectrusTraitsClass>
@@ -384,59 +389,47 @@ bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
 // Compute a matrix of similarity from a matrix of dissimilarity
 // by passing each value into a decreasing function
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix(const Matrix_fluctuations &mf)
+void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix()
 {
   // calculate median and mean over all pairs of residues that are closer than m_distance_threshold
   std::vector<double> mf_flat;
   double sum = 0;
   unsigned number_pair_close_residues = 0;
-  for (unsigned i = 0; i < mf.rows(); i++) {
-    for (unsigned j = i+1; j < mf.cols(); j++) {
-      if (m_max_distance_matrix(i,j) <= m_distance_threshold){
-        mf_flat.push_back(mf(i,j));
-        sum += mf(i,j);
-        number_pair_close_residues++;
-      }
+  
+  for (int k=0; k<m_fluctuation.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
+      mf_flat.push_back(it.value());
+      sum += it.value();
+      number_pair_close_residues++;
     }
-  }
+  
   double mean = sum/number_pair_close_residues;
 
-  std::cout << "mean : "<<mean << std::endl;
-  //Vector_ENM mf_flat = Eigen::Map<const Vector_ENM>(mf.data(), mf.size());
-  // Vector mf_flat = mf.reshaped().eval();
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
-  if (mf_flat.size() % 2 == 0)
-  {
+  if (mf_flat.size() % 2 == 0){
     mf_median = (mf_flat[unsigned(mf_flat.size() / 2)] + mf_flat[unsigned(mf_flat.size() / 2 - 1)]) / 2.0;
   }
-  else
-  {
+  else{
     mf_median = mf_flat[unsigned(mf_flat.size() / 2)];
   }
 
-  // fill laplacian matrix
-  // std::cout << "MF_MEDIAN " << mf_median << std::endl;
-  m_similarity = Matrix_similarity::Zero(mf.rows(), mf.cols());
-  for (unsigned i = 0; i < mf.rows(); i++)
-  {
-    for (unsigned j = i; j < mf.cols(); j++)
-    {
-      if (m_max_distance_matrix(i,j) > m_distance_threshold){
-        m_similarity(i, j) = 0.;
-      }
-      else {
-        m_similarity(i, j) = exp(-pow(mf(i, j), 2) / (2. * pow(mean, 2)));
-      }
+  std::cout << "fluctuation mean : "<<mean << std::endl;
+  std::cout << "fluctuation median : "<<mf_median << std::endl;
+
+  // fill similarity matrix
+  m_similarity = Matrix_sparse(m_fluctuation);
+  for (int k=0; k<m_fluctuation.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
+      double similarity = exp(-pow(it.value(), 2) / (2. * pow(mean, 2)));
 
       if (std::isnan(m_similarity(i, j))){
         std::cerr << "nan : "<<i<<" "<<j<<std::endl;
       }
       assert( ! std::isnan(m_similarity(i, j)));
-      // std::cout << "MF " << i << " " << j << " " << mf(i,j) << std::endl;
-      // std::cout << "LAPLACIAN " << i << " " << j << " " << m_similarity(i,j) << std::endl;
+      it.valueRef() = similarity;
+      //m_similarity.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
     }
-  }
 }
 
 template <class SpectrusTraitsClass>
@@ -455,7 +448,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matrix)
+void T_Spectrus<SpectrusTraitsClass>::compute_graph()
 {
   // WARNING: this builds a CLIQUE due to the form of the similarity matrix!!
 
@@ -468,36 +461,23 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph(const Matrix_generic &m_matr
     vces[i] = add_vertex(m_g);
   }
 
-  // add edges
-  SCG_edge e;
-  for (unsigned i = 0; i < dim; i++)
-  {
-    for (unsigned j = i + 1; j < dim; j++)
-    {
-      e = add_edge(vces[i], vces[j], m_g).first;
-      //std::cout << "EDGE " << i << " " << j << " MATRIX " << m_matrix(i, j) << std::endl;
-      m_g[e].weight = m_matrix(i, j); // the lower the weight, the more important the link!!
+  for (int k=0; k<m_similarity.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
+      SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
+      m_g[e].weight = it.value();
     }
-  }
 }
 
-// Compute the standard deviation of the distance of each pair of residues over
-// all structures given
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_fluctuations& matrix_fluctuations)
-{
-  unsigned dim = m_msa->get_valid_alignment_length();
-  m_max_distance_matrix = Matrix_generic::Zero(dim,dim);
-  Matrix_generic sum = Matrix_generic::Zero(dim, dim);
-  Matrix_generic sum_squared = Matrix_generic::Zero(dim, dim);
-  Matrix_int nb_observation = Matrix_int::Zero(dim, dim);
+void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
+  m_index_to_C_alpha_table.resize(m_pcr_vec.size());
 
-  for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index)
-  {
-    Polypeptide_chain_representation *pcr = m_pcr_vec[chain_index];
+  unsigned chain_index = 0;
+  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
 
+    Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+    
     std::vector<Point_xyz_with_atom> C_alphas;
-    std::map<int, unsigned> Resid_to_serial;
     
     C_alphas.reserve(pcr->get_number_of_residues()); // set the capacity ... not the size !
     unsigned counter = 0;
@@ -506,7 +486,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
       // Coordinates and pointer to the atom
       Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
       C_alphas.push_back(p);
-      Resid_to_serial.insert(std::pair<int,unsigned>(p.get_atom()->residue_sequence_number(), counter));
       counter++;
     }
 
@@ -516,8 +495,18 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
     }
     assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
-    for (unsigned i = 0; i < dim; ++i)
-      for (unsigned j = i; j < dim; ++j)
+  chain_index++;
+  }
+}
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix()
+{
+  m_max_distance_matrix = Matrix_generic::Zero(dim,dim);
+  for (unsigned i = 0; i < dim; ++i)
+    for (unsigned j = i; j < dim; ++j)
+      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
+        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         if (
           m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) && 
           m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
@@ -526,36 +515,77 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM(Matrix_f
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-	  assert( ! std::isnan(distance) );
-	  
-          nb_observation(i, j)++;
-          sum(i, j) += distance;
-          sum_squared(i, j) += distance * distance;
+          assert( ! std::isnan(distance) );
+          
           if (distance > m_max_distance_matrix(i,j)){
             m_max_distance_matrix(i,j) = distance;
           }
         }
-        else {
-          std::cerr << "stop" << std::endl;
-        }
-  }
-  for (unsigned i = 0; i < dim; ++i)
-    for (unsigned j = i; j < dim; ++j)
-    {
-      
-      double fluctuation = std::sqrt(sum_squared(i, j) / nb_observation(i, j) - (sum(i, j) * sum(i, j)) / (nb_observation(i, j) * nb_observation(i, j)));
-      
-      if (nb_observation(i,j) == 0){
-        m_residues_never_coexist.push_back(std::make_pair(i,j));
-        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
-        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and " 
-        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
       }
-      //assert( ! std::isnan(fluctuation) );
+
+}
+
+// Compute the standard deviation of the distance of each pair of residues over
+// all structures given
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
+{
+  unsigned dim = m_msa->get_valid_alignment_length();
+
+  //To efficiently construct an Eigen Sparse Matrix, we need
+  //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
+  std::vector<Triplet_matrix_elem> sparce_matrix_triplet;
+  sparce_matrix_triplet.reserve(dim*dim); // at most dim^2 values
+
+  for (unsigned i = 0; i < dim; ++i)
+    for (unsigned j = i; j < dim; ++j){
+      if (m_max_distance_matrix(i,j)  <= m_distance_threshold){
+        unsigned nb_observation = 0;
+        double sum = 0.;
+        double sum_squared = 0.;
+
+        for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
+          Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+          if (
+            m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) && 
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
+          {
+            const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+            const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+
+            double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+            assert( ! std::isnan(distance) );
       
-      matrix_fluctuations(i, j) = fluctuation;
-      matrix_fluctuations(j, i) = fluctuation;
+            nb_observation++;
+            sum += distance;
+            sum_squared += pow(distance,2);
+          }
+        }
+
+        // check for pairs of residues that never coexist and need to be considered when computing fluctuations
+        if (nb_observation == 0){
+          m_residues_never_coexist.push_back(std::make_pair(i,j));
+          std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
+          std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and " 
+          << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+        }
+        assert(nb_observation != 0);
+        if (nb_observation == 1){
+          m_residues_never_coexist.push_back(std::make_pair(i,j));
+          std::cerr << "residues "<<i<<" and "<<j<<" only once in the same chains. Unable to compute their distance fluctuations\n";
+          std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and " 
+          << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+        } 
+        assert(nb_observation != 1);
+        
+        double fluctuation = std::sqrt(sum_squared / nb_observation - pow(sum / nb_observation(i, j),2));
+
+        sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,v_ij));
+      }
     }
+  
+  m_fluctuation = Matrix_sparse(dim,dim);
+  m_fluctuation.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end());
 }
 
 #endif

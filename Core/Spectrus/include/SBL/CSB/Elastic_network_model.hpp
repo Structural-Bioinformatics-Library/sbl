@@ -75,8 +75,12 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
+
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     MatrixU;
   typedef Eigen::Matrix<double, Eigen::Dynamic, 1>                  Vector;
+
+  // Sparce matrix
+  typedef Eigen::SparseMatrix<double> Matrix_sparse;
 
 private:
   // References to the objects used to avoid copying; const since we only read
@@ -101,7 +105,6 @@ public:
     m_stiffnesses(stiffnesses) {}
 
   void compute_contact_matrix(Matrix_generic& contact_matrix);
-  void compute_distance_matrix(Matrix_generic& distance_matrix);
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
@@ -253,6 +256,32 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
   }
 }
 
+template <class PCRep>
+void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse& F)
+{
+  double u_ki, u_kj, fluct;
+  for (int k=0; k<F.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(F,k); it; ++it){
+      fluct = 0.;
+      unsigned i = it.row();
+      unsigned j = it.col();
+      for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
+        //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
+        //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
+        //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
+        for (unsigned h = 0; h < 3; h++) {
+          u_ki = m_eigenvectors(3*i+h,k);
+          u_kj = m_eigenvectors(3*j+h,k);
+          fluct += u_ki*u_ki/(m_eigenvalues(k));
+          fluct += u_kj*u_kj/(m_eigenvalues(k)); 
+          fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
+        }
+      }
+      // std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
+      it.valueRef() = sqrt(fluct);
+    }
+}
+
   // generate similarity matrix
   // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
 
@@ -312,31 +341,6 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
 
         contact_matrix(idi, idj) = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
       }
-    }
-  }
-}
-
-template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_distance_matrix(Matrix_generic& distance_matrix){
-  // collect all Calphas in chain P: repeating this linear time operation is not an issue
-  std::vector<Point_xyz_with_atom> C_alphas;
-  std::map<int, unsigned> Resid_to_serial;
-  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
-  unsigned counter = 0;
-  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
-    // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
-    C_alphas.push_back(p);
-    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
-    counter++;
-  }
-  assert( C_alphas.capacity() == C_alphas.size() );
-
-  unsigned dim = C_alphas.size();
-
-  for (unsigned i = 0; i<dim; i++){
-    for (unsigned j = i; j<dim; j++){
-      distance_matrix(i,j) = CGAL::squared_distance(m_PC.get_coordinates(*C_alphas[i].get_atom()),m_PC.get_coordinates(*C_alphas[j].get_atom()));
     }
   }
 }
