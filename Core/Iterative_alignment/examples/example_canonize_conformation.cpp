@@ -4,7 +4,7 @@
 #include <CGAL/Cartesian.h>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 #include <SBL/CSB/Canonize_conformation.hpp>
 #include <SBL/CSB/Default_system_items.hpp>

@@ -49,7 +49,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_

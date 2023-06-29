@@ -8,7 +8,7 @@
 #include <boost/graph/connected_components.hpp>
 #include <boost/graph/kruskal_min_spanning_tree.hpp>
 #include <boost/progress.hpp>
-#include <SBL/Models/Conformation_traits_point_d.hpp> 
+#include <SBL/CSB/Conformation_traits_point_d.hpp> 
 
 typedef CGAL::Cartesian_d<double> K;
 typedef K::Point_d                Point_d;

@@ -2,8 +2,8 @@
 
 #include <boost/serialization/utility.hpp>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_height.hpp>
 
 #include "Transition_graph_builder_from_sampled_energy_landscape_traits.hpp"
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"

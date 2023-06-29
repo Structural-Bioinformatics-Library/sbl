@@ -55,7 +55,7 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
 
 namespace SBL
 {

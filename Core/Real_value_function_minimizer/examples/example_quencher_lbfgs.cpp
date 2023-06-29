@@ -1,5 +1,5 @@
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 #include <map>
 #include <iostream>

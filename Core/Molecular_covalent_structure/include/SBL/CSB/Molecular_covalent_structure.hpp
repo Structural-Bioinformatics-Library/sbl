@@ -92,7 +92,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_

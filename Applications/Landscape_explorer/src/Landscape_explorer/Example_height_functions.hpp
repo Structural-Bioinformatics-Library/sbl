@@ -46,7 +46,7 @@
 #include <CGAL/number_type_config.h>
 #endif
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 //List of classes
 template <class NumberType> class T_Himmelblau_function_traits;

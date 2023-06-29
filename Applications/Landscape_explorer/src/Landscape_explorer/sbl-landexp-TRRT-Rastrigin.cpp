@@ -9,8 +9,8 @@
 #include <SBL/GT/NN_linear_scan.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_TRRT_with_quench.hpp"
 #include "Exploration_parameters.hpp"

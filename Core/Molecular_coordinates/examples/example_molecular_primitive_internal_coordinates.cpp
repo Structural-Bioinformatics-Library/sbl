@@ -9,7 +9,7 @@
 #include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Conformation definition
 typedef std::vector<double> Conformation;

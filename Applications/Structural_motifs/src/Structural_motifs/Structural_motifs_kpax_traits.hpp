@@ -115,7 +115,7 @@
 //used in complex workflows (problems with serialization). Use
 //Conformation_as_vector, that is a specialization of vector instead
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_SPECIALIZED_HPP_
-#include <SBL/Models/Conformation_traits_vector_specialized.hpp>
+#include <SBL/CSB/Conformation_traits_vector_specialized.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_

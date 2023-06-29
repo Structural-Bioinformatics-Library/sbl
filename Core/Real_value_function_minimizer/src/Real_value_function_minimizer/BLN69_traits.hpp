@@ -1,8 +1,8 @@
 #ifndef _BLN69_TRAITS_HPP_
 #define _BLN69_TRAITS_HPP_
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_covalent_structure.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>

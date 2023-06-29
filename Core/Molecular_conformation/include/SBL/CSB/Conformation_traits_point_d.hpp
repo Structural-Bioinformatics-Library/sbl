@@ -1,49 +1,20 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_POINT_D_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_POINT_D_HPP_
+#pragma once
 
-#ifndef _CGAL_CARTESIAN_D_H_
-#define _CGAL_CARTESIAN_D_H_
-#include <CGAL/Cartesian_d.h>
-#endif
-
-#ifndef _STL_IOSTREAM_H_
-#define _STL_IOSTREAM_H_
 #include <iostream>
-#endif
-
-#ifndef _STL_LIST_H_
-#define _STL_LIST_H_
 #include <list>
-#endif
-
-#ifndef _STL_FSTREAM_H_
-#define _STL_FSTREAM_H_
 #include <fstream>
-#endif
 
-#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
-#define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
-#define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>
-#endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
-#endif
+#include <CGAL/Cartesian_d.h>
 
-namespace SBL
-{
-  namespace Models
-  {
-    
+#include <SBL/CSB/Conformation_traits.hpp>
+
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
+
+namespace SBL {
+  namespace CSB {
     template <class Kernel>
     class T_Conformation_traits<CGAL::Point_d<Kernel> >
     {
@@ -95,9 +66,7 @@ namespace SBL
       } 
 
     };//end class T_Conformation_traits
-    
-  }//end namespace Models
-
+  }//end namespace CSB
 }//end namespace SBL
 
 namespace boost 

@@ -2,7 +2,7 @@
 #define _SBL_MODELS_CONFORMATION_TRAITS_WITH_COVALENT_STRUCTURE_HPP_
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
@@ -12,7 +12,7 @@
 
 namespace SBL
 {
-  namespace Models
+  namespace CSB
   {
 
     template <class ConformationBase, class CovalentStructure>
@@ -102,7 +102,7 @@ namespace SBL
 
     };//end class T_Conformation_traits_with_covalent_structure
 
-  }//end namespace Models
+  }//end namespace CSB
 
 }//end namespace SBL
 

@@ -4,8 +4,8 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
-#include <SBL/Models/Conformation_traits_point_d.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Works with primitive types
 

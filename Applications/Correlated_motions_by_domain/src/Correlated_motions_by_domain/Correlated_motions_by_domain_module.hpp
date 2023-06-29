@@ -110,7 +110,7 @@
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //List of classes
 template <class ModuleTraits>

@@ -33,8 +33,8 @@
 
 #include <CGAL/Cartesian_d.h>
 
-#include <SBL/Models/Conformation_traits.hpp>
-#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
 #include <SBL/IO/Conformation_builder_cartesian_default.h>
@@ -46,9 +46,9 @@ namespace SBL {
   namespace IO {
     typedef Models::T_Conformation_builder_cartesian_default<typename CGAL::Cartesian_d<double>::Point_d> Default_conformation_builder;
     /*!
-      \sbl_add_package_main_class{Molecular_conformation,
-      \class T_Conformation_loader,
-      \brief Class for loading conformations from a list of PDB / cif files\, or from a plain txt file listing the conformations as Point_d,
+      \sbl_add_package_main_class{Molecular_conformation, T_Conformation_loader,
+      Class for loading conformations from a list of PDB / cif files\, or from a plain txt file listing the conformations as Point_d.,
+      Class for loading conformations from a list of PDB / cif files\, or from a plain txt file listing the conformations as Point_d
       \details It combines the options from the SBL::IO::T_Molecular_system_loader and the SBL::Models::T_Points_d_file_loader.
       To programmatically load a conformation from a PDB / mmCIF file\, one must add the file to the molecular system loader :
       \verbatim

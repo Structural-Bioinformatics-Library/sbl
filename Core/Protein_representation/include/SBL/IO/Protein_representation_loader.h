@@ -25,7 +25,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 #include <SBL/IO/Molecular_system_loader.h>
 

@@ -72,7 +72,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Use Apurva structure for the identity comparison, since it is the
 //simplest one and we do not want to duplicate the code.

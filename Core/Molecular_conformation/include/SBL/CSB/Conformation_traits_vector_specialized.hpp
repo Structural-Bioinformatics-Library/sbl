@@ -1,5 +1,5 @@
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
-#define _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
+#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_SPECIALIZED_HPP_
+#define _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_SPECIALIZED_HPP_
 
 #ifndef _STL_IOSTREAM_H_
 #define _STL_IOSTREAM_H_
@@ -36,26 +36,34 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 namespace SBL
 {
-  namespace Models
+  namespace CSB
   {
+
+    template <class NT>
+    struct T_Conformation_as_vector : public std::vector<NT>
+    {
+      T_Conformation_as_vector() : std::vector<NT>() {}
+      template <class InputIterator>
+      T_Conformation_as_vector(InputIterator begin, InputIterator end) : std::vector<NT>(begin, end) {}
+    };
     
     template <class NT>
-    class T_Conformation_traits<std::vector<NT> >
+    class T_Conformation_traits<T_Conformation_as_vector<NT> >
     {
 
     public:
 
-      typedef T_Conformation_traits<std::vector<NT> >                       Self;
+      typedef T_Conformation_traits<T_Conformation_as_vector<NT> >                       Self;
 
       typedef NT                                              FT;
 
-      typedef std::vector<FT>                                 Conformation;
-
+      typedef T_Conformation_as_vector<FT>                    Conformation;
+      
       typedef typename Conformation::const_iterator           Coordinates_const_iterator;
 
       static std::size_t dimension(const Conformation& C)
@@ -109,7 +117,7 @@ namespace SBL
 namespace std 
 {
   template <class FT>
-  std::ostream& operator<<(std::ostream& out, const std::vector<FT>& C)
+  std::ostream& operator<<(std::ostream& out, const SBL::Models::T_Conformation_as_vector<FT>& C)
       {
 	out << C.size();
 	for(std::size_t i = 0; i < C.size(); i++)
@@ -118,7 +126,7 @@ namespace std
       }
 
   template <class FT>
-  std::istream& operator>>(std::istream& in, std::vector<FT>& C)
+  std::istream& operator>>(std::istream& in, SBL::Models::T_Conformation_as_vector<FT>& C)
   {
     std::size_t dim;
     in >> dim;
@@ -146,28 +154,28 @@ namespace boost
   {
     
     template <class Archive, class FT>
-    inline void save(Archive& ar, const std::vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void save(Archive& ar, const SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
-      	  std::list<FT> coords(SBL::Models::T_Conformation_traits<std::vector<FT> >::begin(p),
-			       SBL::Models::T_Conformation_traits<std::vector<FT> >::end(p));
+      	  std::list<FT> coords(SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::begin(p),
+			       SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::end(p));
       	  ar & boost::serialization::make_nvp("coordinates", coords);
       	}
     }
 
     template <class Archive, class FT>
-    inline void load(Archive& ar,  std::vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void load(Archive& ar,  SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       if(!SBL::IO::is_main_archive(ar))
       	{
       	  std::list<double> coords;
       	  ar & boost::serialization::make_nvp("coordinates", coords);
-	  SBL::Models::T_Conformation_traits<std::vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
+	  SBL::Models::T_Conformation_traits<SBL::Models::T_Conformation_as_vector<FT> >::build(coords.size(), coords.begin(), coords.end(), p);
       	}
     }
     template<class Archive, class FT>
-    inline void serialize(Archive& ar,  std::vector<FT>& p, typename boost::serialization::version_type flags)
+    inline void serialize(Archive& ar,  SBL::Models::T_Conformation_as_vector<FT>& p, typename boost::serialization::version_type flags)
     {
       split_free(ar, p, flags); 
     }

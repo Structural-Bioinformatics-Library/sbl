@@ -22,7 +22,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/pdb.h>
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 namespace SBL {
   namespace CSB {

@@ -19,9 +19,7 @@ int main(int argc, char *argv[])
         msl.set_loaded_file_paths({data_dir + "1vfb.cif", data_dir + "1vfb.cif.gz", data_dir + "1vfb.pdb" , data_dir + "1vfb.pdb.gz", data_dir + "inexistent.cif"});
 
         bool b = cl.load(verbose, std::cout);
-        if(!b) {
-            return -1;
-        }
+        if(!b) { return -1; }
     }
 
     {

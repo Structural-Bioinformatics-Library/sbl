@@ -51,7 +51,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 #endif
 
-#include<SBL/Models/Conformation_traits_vector.hpp>
+#include<SBL/CSB/Conformation_traits_vector.hpp>
 
 //List of classes
 template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>

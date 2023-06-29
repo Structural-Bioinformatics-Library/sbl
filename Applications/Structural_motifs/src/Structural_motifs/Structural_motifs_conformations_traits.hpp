@@ -95,8 +95,8 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_point_d.hpp>
-//#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
+//#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_

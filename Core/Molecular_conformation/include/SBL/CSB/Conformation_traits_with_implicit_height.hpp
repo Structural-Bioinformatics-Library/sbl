@@ -2,16 +2,16 @@
 #define _SBL_MODELS_CONFORMATION_TRAITS_WITH_IMPLICIT_HEIGHT_HPP_
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_WITH_HEIGHT_HPP_
-#include <SBL/Models/Conformation_traits_with_height.hpp>
+#include <SBL/CSB/Conformation_traits_with_height.hpp>
 #endif
 
 namespace SBL
 {
-  namespace Models
+  namespace CSB
   {
 
     template <class ConformationBase, class HeightFunctor>
@@ -102,7 +102,7 @@ namespace SBL
       
     };
       
-  }//end namespace Models
+  }//end namespace CSB
 
 }//end namespace SBL
 

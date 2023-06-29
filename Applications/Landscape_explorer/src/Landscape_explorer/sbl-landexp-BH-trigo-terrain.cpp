@@ -9,8 +9,8 @@
 #include <CGAL/Cartesian.h>
 
 //Explorer
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_parameters.hpp"

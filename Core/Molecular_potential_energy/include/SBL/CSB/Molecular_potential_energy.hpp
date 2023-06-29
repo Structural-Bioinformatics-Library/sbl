@@ -68,7 +68,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_

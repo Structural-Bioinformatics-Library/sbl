@@ -14,7 +14,7 @@
 #include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
 
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/IO/Conformation_loader.h>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>

@@ -58,7 +58,7 @@
 
 #include <boost/archive/xml_oarchive.hpp>
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 namespace SBL
 {

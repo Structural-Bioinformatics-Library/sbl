@@ -10,7 +10,7 @@
 #include <SBL/IO/Molecular_covalent_structure_loader.h>
 #include <SBL/IO/Conformation_loader.h>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Conformation definition
 typedef std::vector<double> Conformation;

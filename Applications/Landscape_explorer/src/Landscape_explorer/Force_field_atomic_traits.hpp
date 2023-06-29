@@ -4,9 +4,9 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_covalent_structure.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/IO/Conformation_loader.h>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>

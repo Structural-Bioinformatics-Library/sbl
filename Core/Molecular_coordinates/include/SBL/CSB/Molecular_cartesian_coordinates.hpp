@@ -65,7 +65,7 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 namespace SBL
 {

@@ -14,7 +14,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 //#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping_with_energy_filter.hpp"

@@ -1,8 +1,8 @@
 #ifndef _BLN69_TRAITS_HPP_
 #define _BLN69_TRAITS_HPP_
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_covalent_structure.hpp>
 
 #include <SBL/Models/Geometric_particle_traits.hpp>
 
@@ -14,7 +14,7 @@
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/CSB/Particle_info_string.hpp>

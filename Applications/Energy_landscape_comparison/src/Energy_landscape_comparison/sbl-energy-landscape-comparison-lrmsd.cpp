@@ -3,8 +3,8 @@
 #include "Energy_landscape_comparison_traits.hpp"
 #include "Energy_landscape_comparison_workflow.hpp"
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_height.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <CGAL/Cartesian_d.h>
 

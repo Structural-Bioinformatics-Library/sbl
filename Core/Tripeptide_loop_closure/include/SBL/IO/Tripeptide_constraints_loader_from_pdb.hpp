@@ -11,7 +11,7 @@
 #include <limits>
 #include <CGAL/CORE/Expr.h>
 #include <CGAL/Gmpfr.h>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Gmpfi.h>

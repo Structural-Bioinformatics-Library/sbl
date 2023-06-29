@@ -45,7 +45,7 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#include<SBL/Models/Conformation_traits.hpp>
+#include<SBL/CSB/Conformation_traits.hpp>
 
 
 //List of classes

@@ -3,7 +3,7 @@
 #include <SBL/IO/Conformation_loader.h>
 
 #include <SBL/Modules/Module_based_workflow.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 
 typedef std::vector<double>                                    Conformation;

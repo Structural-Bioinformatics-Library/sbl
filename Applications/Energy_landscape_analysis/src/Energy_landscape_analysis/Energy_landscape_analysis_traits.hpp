@@ -51,7 +51,7 @@
 #include <SBL/IO/Transition_graph_serialize.hpp>
 #endif
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 //IO
 
