@@ -17,7 +17,7 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_traits<std::vector<NT>> </b>
+        \li <b> T_Conformation_traits<std::vector<NT>> </b> : class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
       @}
     */
     /*!
@@ -25,6 +25,11 @@ namespace SBL {
       \tparam NT
       This class must also be documented
     */
+/**
+\sbl_add_package_main_class{Molecular_conformation, T_Conformation_traits, 
+class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type
+}
+*/
     template <class NT>
     class T_Conformation_traits<std::vector<NT>>
     {

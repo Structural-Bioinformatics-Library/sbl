@@ -16,7 +16,7 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>> </b>
+        \li <b> T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>> </b>: provides the struct   SBL::CSB::T_Conformation_with_height which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits
       @}
     */
     /*!

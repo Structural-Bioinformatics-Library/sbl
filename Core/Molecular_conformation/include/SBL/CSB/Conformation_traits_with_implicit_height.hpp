@@ -8,9 +8,10 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_with_implicit_height </b>
+        \li <b> T_Conformation_with_implicit_height </b> : provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
       @}
     */
+
     /*!
       \ingroup Molecular_conformation-ref-manual
       \tparam ConformationBase
@@ -33,21 +34,17 @@ namespace SBL {
 
     public:
 
-      typedef T_Conformation_traits
-      <T_Conformation_with_implicit_height
-       <ConformationBase, HeightFunctor> >                        Self;
+      typedef T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor> >         Self;
 
       typedef T_Conformation_traits<ConformationBase>             Conformation_base_traits;
       
-      typedef T_Conformation_with_implicit_height
-      <ConformationBase, HeightFunctor>                           Conformation;
+      typedef T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>                           Conformation;
       
       typedef typename Conformation_base_traits::FT               FT;
 
       typedef typename HeightFunctor::FT                          Height_type;
       
-      typedef typename Conformation_base_traits::
-	Coordinates_const_iterator                                Coordinates_const_iterator;
+      typedef typename Conformation_base_traits::Coordinates_const_iterator                                Coordinates_const_iterator;
       
     public:
 

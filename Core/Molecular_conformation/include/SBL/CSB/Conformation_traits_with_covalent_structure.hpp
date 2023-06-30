@@ -10,7 +10,9 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-      \li <b> T_Conformation_with_covalent_structure </b>
+      \li <b> T_Conformation_with_covalent_structure </b> : provides the struct SBL::CSB::T_Conformation_with_covalent_structure
+which enhances a conformation with a covalent structure e.g.  from the package 
+\sbl_ref_package{Molecular_covalent_structure}. NB: the  covalent structure is used to compute the potential energy of a molecular conformation.
       @}
     */
     /*!
