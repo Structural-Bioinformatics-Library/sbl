@@ -81,6 +81,7 @@ public:
 
   // Sparce matrix
   typedef Eigen::SparseMatrix<double> Matrix_sparse;
+  typedef Eigen::Triplet<double> Triplet_matrix_elem;
 
 private:
   // References to the objects used to avoid copying; const since we only read
@@ -105,9 +106,12 @@ public:
     m_stiffnesses(stiffnesses) {}
 
   void compute_contact_matrix(Matrix_generic& contact_matrix);
+  void compute_contact_matrix(Matrix_sparse&);
   void fill_Hessian_from_contacts();
   void compute_normal_modes();
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
+
+  void compute_atomic_fluctuations(Matrix_sparse& F);
   //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
   //Matrix_generic& get_contact_matrix() { return contact_matrix;}
 };//end T_Elastic_network_model
@@ -342,6 +346,65 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
         contact_matrix(idi, idj) = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
       }
     }
+  }
+}
+
+
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& contact_matrix){
+
+  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::vector<Point_xyz_with_atom> C_alphas;
+  std::map<int, unsigned> Resid_to_serial;
+  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
+  unsigned counter = 0;
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    C_alphas.push_back(p);
+    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
+    counter++;
+  }
+  assert( C_alphas.capacity() == C_alphas.size() );
+
+  unsigned dim = C_alphas.size();
+
+  std::cout << "dim " << dim << std::endl;
+
+
+  std::vector<Triplet_matrix_elem> sparce_matrix_triplet;
+  sparce_matrix_triplet.reserve(dim*(dim-1)/2); // at most m_dim^2 values
+
+  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
+  for (; v_itb != v_ite; v_itb++) {
+    const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
+    double k_spring = v_itb->second;
+    std::cout << "stiffness " << k_spring << std::endl;
+
+    SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    for ( ; itb != ite; itb++){
+      unsigned kk = *itb;
+      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
+      // unsigned ii = ij.first -1;
+      // unsigned jj = ij.second -1;
+      unsigned idi = Resid_to_serial.at(ij.first);
+      unsigned idj = Resid_to_serial.at(ij.second);
+      std::cout << "CONTACT " << idi << " " << idj << std::endl;
+
+      // if (contact_matrix(idi, idj) == 0. && idi != idj) { // what is the purpose of this line ?
+      SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+      SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+      const Atom* atom_i = calpha_i.get_atom();
+      const Atom* atom_j = calpha_j.get_atom();
+
+
+      double distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+
+      sparce_matrix_triplet.push_back(Triplet_matrix_elem(idi,idj,k_spring));
+    }
+
+    contact_matrix = Matrix_sparse(dim,dim);
+    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end());
   }
 }
 
