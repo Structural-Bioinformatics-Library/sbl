@@ -15,12 +15,15 @@
 namespace SBL {
   namespace CSB {
     /*!
-      \sbl_add_package_main_class{Molecular_conformation, T_Conformation_traits\<std::vector\<NT\>\>,
-      TODO,
-      TODO
-      \details TODO.
-      TODO TODO
-      }
+      \addtogroup Molecular_conformation-package
+      @{
+        \li <b> T_Conformation_traits<std::vector<NT>> </b>
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam NT
+      This class must also be documented
     */
     template <class NT>
     class T_Conformation_traits<std::vector<NT>>

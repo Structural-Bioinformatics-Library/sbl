@@ -8,12 +8,15 @@
 namespace SBL {
   namespace CSB {
     /*!
-      \sbl_add_package_main_class{Molecular_conformation, T_Conformation_traits,
-      TODO,
-      TODO
-      \details TODO.
-      TODO TODO
-      }
+      \addtogroup Molecular_conformation-package
+      @{
+        \li <b> T_Conformation_traits<Conformation> </b>
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam Conformation
+      This class must also be documented
      */
     template <class Conformation>
     class T_Conformation_traits

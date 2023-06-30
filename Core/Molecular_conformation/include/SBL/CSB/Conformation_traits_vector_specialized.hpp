@@ -22,9 +22,19 @@ namespace SBL {
       template <class InputIterator>
       T_Conformation_as_vector(InputIterator begin, InputIterator end) : std::vector<NT>(begin, end) {}
     };
-    
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+      \li <b> T_Conformation_traits<T_Conformation_as_vector<NT>> </b>
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam NT
+      This class must also be documented
+    */
     template <class NT>
-    class T_Conformation_traits<T_Conformation_as_vector<NT> >
+    class T_Conformation_traits<T_Conformation_as_vector<NT>>
     {
 
     public:

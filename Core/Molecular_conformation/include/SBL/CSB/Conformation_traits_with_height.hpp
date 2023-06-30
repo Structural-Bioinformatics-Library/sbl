@@ -13,9 +13,20 @@ namespace SBL {
       bool               has_height;
       T_Conformation_with_height() : conformation(), height(0), has_height(false) {}
     };
-
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+        \li <b> T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>> </b>
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam ConformationBase
+      \tparam HeightType
+      This class must also be documented
+    */
     template <class ConformationBase, class HeightType>
-    class T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType> >
+    class T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>>
     {
 
     public:

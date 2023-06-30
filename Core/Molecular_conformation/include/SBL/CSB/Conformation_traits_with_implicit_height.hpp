@@ -5,7 +5,18 @@
 
 namespace SBL {
   namespace CSB {
-
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+        \li <b> T_Conformation_with_implicit_height </b>
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam ConformationBase
+      \tparam HeightFunctor
+      This class must also be documented
+    */
     template <class ConformationBase, class HeightFunctor>
     struct T_Conformation_with_implicit_height
     {
