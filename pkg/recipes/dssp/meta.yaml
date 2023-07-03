@@ -1,0 +1,32 @@
+{% set version = "4.2.2.1" %}
+
+package:
+  name: dssp
+  version: {{ version }}
+
+source:
+  git_url: https://github.com/PDB-REDO/dssp
+  git_tag: "v{{ version }}"
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - cmake
+    - make
+    - libcifpp
+    - libmcfp
+
+  run:
+    - libcifpp
+    - libmcfp
+
+about:
+  home: https://github.com/PDB-REDO/dssp
+  license: BSD-2-Clause
+  license_file: LICENSE
+  license_family: BSD
+  summary: Rewrite of DSSP, now offering full mmCIF support.
