@@ -66,22 +66,22 @@ a plain text file listing D-dimensional points.
 \subsection sec-Molecular_conformation-gen Overall specification
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A model of a conformation can virtually be any type, provided that the
-class SBL::CSB::T_Conformation_traits\<\sbl_tparam{Conformation}\>
-is defined for this type. 
+\sbl_begin{comment}
+More precisely, it provides a unique <em> Traits </em> class listing
+types and static methods, that is definable for any data structure
+that could represent a the conformation. In this way, any data
+structure that could fit the concept of a conformation can be used by
+simply implementing this unique Traits class for this target data
+structure. 
+\sbl_end{comment}
 
+A model of a conformation can virtually be any type, yet, it has to provide
+ a  number of operations. In practice,
+this compliance is achieved 
+via 
+<a href="https://en.wikipedia.org/wiki/Partial_template_specialization"> Partial Template Specialization </a>, applied to the class   SBL::CSB::T_Conformation_traits\<\sbl_tparam{Conformation}\> .
 
-Conformation_traits.hpp : empty class which is specialized   by the classes below.
-provides the class SBL::CSB::T_Conformation_traits.
-
-
-Note that in the cases above, the data structures are minimalistic and
-can be easy replaced by any other data structures, provided the right
-traits class. For exemple, if one wants to use the type
-<em>std::list\<double\></em> as a conformation type (not recommanded
-due to the random access time), one has to define the class
-SBL::CSB::T_Conformation_traits\<std::list\<double\>\> with the
-types and static methods :
+The types and operations  that must be provided are:
 
 \li <em>FT</em> representing the number type used for the coordinates,
 
@@ -97,14 +97,13 @@ types and static methods :
 
 \li <em>at(C, i)</em> returning ith coordinate of C,
 
-
-dimension dim and coordinates defined in the range (begin, end),
+\li <em>build(dim, begin, end, C)</em> builds the conformation C of dimension dim and coordinates defined in the range (begin, end),
 
 \li <em>build(C, c)</em> builds the conformation c from the
 conformation C.
 
-There are two particular cases where the conformation needs to be
-enriched :
+In the SBL, there  are two particular cases where the conformation needs to be
+enhanced--see details below:
 
 \li when the conformation is elevated : the supplemental static method
 <em>get_height(C)</em> returns the height of C, and the static method
@@ -130,32 +129,29 @@ href="http://www.boost.org/doc/libs/1_60_0/libs/serialization/doc/index.html">Bo
 Serialization</a> for more details.
 \sbl_end{remark}
 
-\sbl_begin{red}
-More precisely, it provides a unique <em> Traits </em> class listing
-types and static methods, that is definable for any data structure
-that could represent a the conformation. In this way, any data
-structure that could fit the concept of a conformation can be used by
-simply implementing this unique Traits class for this target data
-structure. Technically, this feature is
-called <a href="https://en.wikipedia.org/wiki/Partial_template_specialization">
-Partial Template Specialization </a>.
-\sbl_end{red}
 
 
+\sbl_begin{comment}
+Note that in the cases above, the data structures are minimalistic and
+can be easy replaced by any other data structures, provided the right
+traits class. For exemple, if one wants to use the type
+<em>std::list\<double\></em> as a conformation type (not recommanded
+due to the random access time), one has to define the class
+SBL::CSB::T_Conformation_traits\<std::list\<double\>\> 
+\sbl_end{comment}
 
 
 
 \subsection sec-Molecular_conformation-confs-coords Conformations with coordinates
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_point_d.hpp  :   
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_point_d.hpp</em>:   
 class specializing SBL::CSB::T_Conformation_traits
 by storing the conformation 
 as  Point_d; that is the  3n Cartesian coordinates are sequentially stored in the Point_d     
 <a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Point__d.html">CGAL Point_d</a>
 
-Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_vector.hpp : 
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_vector.hpp</em>:
 class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
 
 \sbl_begin{comment}
@@ -169,14 +165,13 @@ SBL::CSB::T_Conformation_as_vector
 \subsection sec-Molecular_conformation-confs-enh Enhanced conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_height.hpp
-T_Conformation_with_height :
-provides the struct   SBL::CSB::T_Conformation_with_height which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_height.hpp</em>:
+provides the struct   SBL::CSB::T_Conformation_with_height  which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits.
 
-Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_implicit_height.hpp
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_implicit_height.hpp<em>:
 provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
 
-Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_covalent_structure.hpp:
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_covalent_structure.hpp</em>:
 provides the struct SBL::CSB::T_Conformation_with_covalent_structure
 which enhances a conformation with a covalent structure e.g.  from the package 
 \sbl_ref_package{Molecular_covalent_structure}. NB: the  covalent structure is used to compute the potential energy of a molecular conformation.
