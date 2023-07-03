@@ -1,0 +1,42 @@
+{% set version = "5.0.8" %}
+
+package:
+  name: libcifpp
+  version: {{ version }}
+
+source:
+  git_url: https://github.com/PDB-REDO/libcifpp
+  git_tag: "v{{ version }}"
+  patches:
+    - patches/0001-Force-using-boost-for-regexing.patch  # [linux]
+
+test:
+  commands:
+    - test -e $PREFIX/lib/libcifpp.dylib # [osx]
+    - test -e $PREFIX/lib/libcifpp.so    # [linux]
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('libcifpp', max_pin='x.x') }}
+
+requirements:
+  build:
+    - cmake
+    - ninja
+    - {{ compiler('cxx') }}
+  host:
+    - boost-cpp
+
+about:
+  home: https://github.com/PDB-REDO/libcifpp
+  license: BSD-2-Clause
+  license_file: LICENSE
+  license_family: BSD
+  summary: Library containing code to manipulate mmCIF and PDB files
+
+extra:
+  recipe-maintainers:
+    - multimeric
+  skip-lints:
+    - uses_vcs_url
