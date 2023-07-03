@@ -1,0 +1,23 @@
+package:
+  name: sbl-pymol
+  version: {{ environ.get('SBL_VERSION', '1.4.xx') }}
+
+source:
+  path: ../../..
+
+build:
+  number: 0
+
+requirements:
+  build:
+
+  run:
+    - pymol-open-source
+    - sbl
+
+
+about:
+  home: http://sbl.inria.fr/
+  license: Inria
+  license_file: ../../../LICENSE.txt
+  summary: Pymol plugins of the Template C++ / Python API for developping structural bioinformatics applications.
