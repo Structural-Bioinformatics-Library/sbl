@@ -24,8 +24,8 @@ namespace SBL {
     struct T_Conformation_with_covalent_structure
     {
       ConformationBase   conformation;
-      CovalentStructure* covalent_structure;
-      T_Conformation_with_covalent_structure() : conformation(), covalent_structure(NULL) {}
+      CovalentStructure* covalent_structure = nullptr;
+      T_Conformation_with_covalent_structure() {}
     };
 
     /*!
@@ -44,77 +44,69 @@ namespace SBL {
     class T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure> >
     {
 
-
     public:
 
-      typedef T_Conformation_traits
-      <T_Conformation_with_covalent_structure<ConformationBase,
-					      CovalentStructure> > Self; 
+      typedef T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>> Self;
       
-      typedef T_Conformation_with_covalent_structure
-      <ConformationBase, CovalentStructure>                        Conformation;
+      typedef T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure> Conformation;
 
-      typedef T_Conformation_traits<ConformationBase>              Conformation_base_traits;
+      typedef T_Conformation_traits<ConformationBase> Conformation_base_traits;
       
-      typedef typename Conformation_base_traits::FT                FT;
+      typedef typename Conformation_base_traits::FT FT;
 
-      typedef CovalentStructure                                    Covalent_structure;
+      typedef CovalentStructure Covalent_structure;
       
-      typedef typename Conformation_base_traits::
-	Coordinates_const_iterator                                Coordinates_const_iterator;
+      typedef typename Conformation_base_traits::Coordinates_const_iterator                                Coordinates_const_iterator;
 
       
     public:
 
       static std::size_t dimension(const Conformation& C)
       {
-	return Conformation_base_traits::dimension(C.conformation);
+        return Conformation_base_traits::dimension(C.conformation);
       }
 
       static Coordinates_const_iterator begin(const Conformation& C)
       {
-	return Conformation_base_traits::begin(C.conformation);
+        return Conformation_base_traits::begin(C.conformation);
       }
 
       static Coordinates_const_iterator end(const Conformation& C)
       {
-	return Conformation_base_traits::end(C.conformation);
+        return Conformation_base_traits::end(C.conformation);
       }
 
       static const FT& at(const Conformation& C, std::size_t i)
       {
-	return Conformation_base_traits::at(C.conformation, i);
+        return Conformation_base_traits::at(C.conformation, i);
       }
 
       static FT& at(Conformation& C, std::size_t i)
       {
-	return Conformation_base_traits::at(C.conformation, i);
+        return Conformation_base_traits::at(C.conformation, i);
       }
 
       template <class InputIterator>
       static void build(std::size_t dim, InputIterator begin, InputIterator end, Conformation& C)
       {
-	C.covalent_structure = NULL;
-	Conformation_base_traits::build(dim, begin, end,C.conformation);
+        C.covalent_structure = NULL;
+        Conformation_base_traits::build(dim, begin, end,C.conformation);
       }
 
       template <class ConformationType>
       static void build(const ConformationType& C, ConformationType& c)
       {
-	T_Conformation_traits<ConformationType>::build(T_Conformation_traits<ConformationType>::dimension(C),
-						       T_Conformation_traits<ConformationType>::begin(C),
-						       T_Conformation_traits<ConformationType>::end(C),
-						       c);
+        T_Conformation_traits<ConformationType>::build(T_Conformation_traits<ConformationType>::dimension(C), T_Conformation_traits<ConformationType>::begin(C), T_Conformation_traits<ConformationType>::end(C), c);
       }
 
       static void set_covalent_structure(Conformation& C, Covalent_structure& S)
       {
-	C.covalent_structure = &S;
+        C.covalent_structure = &S;
       }
 
       static const Covalent_structure& get_covalent_structure(const Conformation& C)
       {
-	return *C.covalent_structure;
+        return *C.covalent_structure;
       }
 
     };//end class T_Conformation_traits_with_covalent_structure
@@ -136,6 +128,7 @@ namespace std {
     in >> C.conformation;
     return in;
   }
+
 } //end namespace std
 
 namespace boost {
@@ -146,5 +139,6 @@ namespace boost {
     {
       boost::serialization::serialize(ar, p.conformation, flags);
     }
+
   } //end namespace serialization
 } //end namespace boost

@@ -5,10 +5,11 @@
 
 namespace SBL {
   namespace CSB {
+
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_with_implicit_height </b> : provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
+      \li <b> T_Conformation_with_implicit_height </b> : provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
       @}
     */
 
@@ -46,15 +47,15 @@ namespace SBL {
 
     public:
 
-      typedef T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor> >         Self;
+      typedef T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>> Self;
 
-      typedef T_Conformation_traits<ConformationBase>             Conformation_base_traits;
+      typedef T_Conformation_traits<ConformationBase> Conformation_base_traits;
       
-      typedef T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>                           Conformation;
+      typedef T_Conformation_with_implicit_height<ConformationBase, HeightFunctor> Conformation;
       
-      typedef typename Conformation_base_traits::FT               FT;
+      typedef typename Conformation_base_traits::FT FT;
 
-      typedef typename HeightFunctor::FT                          Height_type;
+      typedef typename HeightFunctor::FT Height_type;
       
       typedef typename Conformation_base_traits::Coordinates_const_iterator                                Coordinates_const_iterator;
       
@@ -62,61 +63,58 @@ namespace SBL {
 
       static std::size_t dimension(const Conformation& C)
       {
-	return Conformation_base_traits::dimension(C.conformation);
+        return Conformation_base_traits::dimension(C.conformation);
       }
 
       static Coordinates_const_iterator begin(const Conformation& C)
       {
-	return Conformation_base_traits::begin(C.conformation);
+        return Conformation_base_traits::begin(C.conformation);
       }
 
       static Coordinates_const_iterator end(const Conformation& C)
       {
-	return Conformation_base_traits::end(C.conformation);
+        return Conformation_base_traits::end(C.conformation);
       }
 
       static const FT& at(const Conformation& C, std::size_t i)
       {
-	return Conformation_base_traits::at(C.conformation, i);
+        return Conformation_base_traits::at(C.conformation, i);
       }
 
       static FT& at(Conformation& C, std::size_t i)
       {
-	return Conformation_base_traits::at(C.conformation, i);
+        return Conformation_base_traits::at(C.conformation, i);
       }
 
       template <class InputIterator>
       static void build(std::size_t dim, InputIterator begin, InputIterator end, Conformation& C)
       {
-	Conformation_base_traits::build(dim, begin, end, C.conformation);
-	C.height = C.height_functor(C.conformation);
-	C.has_height = true;
+        Conformation_base_traits::build(dim, begin, end, C.conformation);
+        C.height = C.height_functor(C.conformation);
+        C.has_height = true;
       }
       
       template <class ConformationType>
       static void build(const ConformationType& C, ConformationType& c)
       {
-	T_Conformation_traits<ConformationType>::build(T_Conformation_traits<ConformationType>::dimension(C),
-						       T_Conformation_traits<ConformationType>::begin(C),
-						       T_Conformation_traits<ConformationType>::end(C),
-						       c);
+        T_Conformation_traits<ConformationType>::build(T_Conformation_traits<ConformationType>::dimension(C), T_Conformation_traits<ConformationType>::begin(C), T_Conformation_traits<ConformationType>::end(C), c);
       }
       
       static const Height_type& get_height(Conformation& C)
       {
-	if(!C.has_height)
-	  {
-	    C.height = C.height_functor(C.conformation);
-	    C.has_height = true;
-	  }
-	return C.height;
+        if(!C.has_height) {
+          C.height = C.height_functor(C.conformation);
+          C.has_height = true;
+        }
+        return C.height;
       }
-      
     };
+
   }//end namespace CSB
 }//end namespace SBL
 
 namespace std {
+
   template <class ConformationBase, class HeightFunctor>
   std::ostream& operator<<(std::ostream& out, const SBL::CSB::T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>& C)
   {
@@ -130,14 +128,15 @@ namespace std {
     in >> C.conformation;
     return in;
   }
-}   
+} //end namespace std
 
 namespace boost {
   namespace serialization {
+
     template<class Archive, class HeightFunctor, class ConformationBase>
     inline void serialize(Archive& ar,  SBL::CSB::T_Conformation_with_implicit_height<HeightFunctor, ConformationBase>& p, typename boost::serialization::version_type flags)
     {
       boost::serialization::serialize(ar, boost::serialization::base_object<SBL::CSB::T_Conformation_with_height<ConformationBase, typename HeightFunctor::FT> >(p), flags);
     }
-  }//end namespace serialization
-}//end namespace boost
+  } //end namespace serialization
+} //end namespace boost

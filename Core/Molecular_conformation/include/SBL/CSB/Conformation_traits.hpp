@@ -7,6 +7,7 @@
 
 namespace SBL {
   namespace CSB {
+
     /*!
       \addtogroup Molecular_conformation-package
       @{
@@ -23,5 +24,6 @@ namespace SBL {
     class T_Conformation_traits
     {
     }; //end class T_Conformation_traits
+
   } //end namespace CSB
 } //end namespace SBL
