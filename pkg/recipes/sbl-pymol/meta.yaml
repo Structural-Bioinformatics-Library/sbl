@@ -14,6 +14,7 @@ requirements:
   run:
     - pymol-open-source
     - sbl
+    - dssp>=4.2
 
 
 about:
