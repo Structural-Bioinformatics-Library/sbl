@@ -14,7 +14,7 @@ requirements:
     - {{ compiler('cxx') }}
 
   host:
-    - libcifpp
+    - libcifpp>=5.1
     - python
     - boost
     - gmp
@@ -32,7 +32,7 @@ requirements:
     - lbfgspp
 
   run:
-    - libcifpp
+    - libcifpp>=5.1
     - python
     - boost
     - hmmer
