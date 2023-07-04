@@ -17,19 +17,14 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_traits<std::vector<NT>> </b> : class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
+        \li <b> T_Conformation_traits<std::vector<NT>></b>: class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
       @}
     */
     /*!
       \ingroup Molecular_conformation-ref-manual
-      \tparam NT
-      This class must also be documented
+      \tparam NT Coordinate data type
+      \brief Class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
     */
-/**
-\sbl_add_package_main_class{Molecular_conformation, T_Conformation_traits, 
-class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type
-}
-*/
     template <class NT>
     class T_Conformation_traits<std::vector<NT>>
     {
@@ -44,9 +39,6 @@ class specializing SBL::CSB::T_Conformation_traits by storing the conformation a
 
       typedef typename Conformation::const_iterator           Coordinates_const_iterator;
 
-      /*!
-       * \returns the number of elements in the conformation
-       */
       static std::size_t dimension(const Conformation& C)
       {
 	return C.size();

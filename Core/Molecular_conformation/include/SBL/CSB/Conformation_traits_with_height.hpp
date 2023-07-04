@@ -5,25 +5,38 @@
 namespace SBL {
   namespace CSB {
 
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+        \li <b> T_Conformation_with_height </b>: provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height.
+      @}
+    */
+
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam ConformationBase A conformation with coordinates
+      \tparam HeightType A numerical type encoding the height of the conformation
+      provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height.
+    */
     template <class ConformationBase, class HeightType>
     struct T_Conformation_with_height
     {
       ConformationBase   conformation;
-      HeightType         height;
-      bool               has_height;
-      T_Conformation_with_height() : conformation(), height(0), has_height(false) {}
+      HeightType         height = 0;
+      bool               has_height = false;
+      T_Conformation_with_height() {}
     };
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>> </b>: provides the struct   SBL::CSB::T_Conformation_with_height which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits
+        \li <b> T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>> </b>: provides the struct SBL::CSB::T_Conformation_with_height which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits.
       @}
     */
     /*!
       \ingroup Molecular_conformation-ref-manual
-      \tparam ConformationBase
-      \tparam HeightType
-      This class must also be documented
+      \tparam ConformationBase A conformation with coordinates
+      \tparam HeightType A numerical type encoding the height of the conformation
+      Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a height. (SBL::CSB::T_Conformation_with_height).
     */
     template <class ConformationBase, class HeightType>
     class T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>>

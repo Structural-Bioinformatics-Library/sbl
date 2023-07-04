@@ -10,13 +10,14 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-        \li <b> T_Conformation_traits<Conformation> </b>
+        \li <b> T_Conformation_traits<Conformation></b>: traits class to be specialized.
       @}
     */
     /*!
       \ingroup Molecular_conformation-ref-manual
       \tparam Conformation
-      This class must also be documented
+      \brief Traits class to be specialized.
+      \details See examples of specialization: SBL::CSB::T_Conformation_traits<std::vector<NT>>, SBL::CSB::T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>>...
      */
     template <class Conformation>
     class T_Conformation_traits

@@ -18,20 +18,16 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-      \li <b> T_Conformation_traits<CGAL::Point_d<Kernel>> </b>: class specializing SBL::CSB::T_Conformation_traits by storing the conformation  as  Point_d.
+      \li <b> T_Conformation_traits<CGAL::Point_d<Kernel>></b>: class specializing SBL::CSB::T_Conformation_traits by storing the conformation as Point_d.
       @}
     */
 
     /*!
       \ingroup Molecular_conformation-ref-manual
-      \tparam Kernel
-      This class must also be documented
+      \tparam Kernel Numerical type used ton encode the coordinates
+      \brief Class specializing SBL::CSB::T_Conformation_traits by storing the conformation as Point_d.
+      \details Class specializing SBL::CSB::T_Conformation_traits by storing the conformation as Point_d.
      */
-/**
-\sbl_add_package_main_class{Molecular_conformation, T_Conformation_traits,
-class specializing SBL::CSB::T_Conformation_traits by storing the conformation  as  Point_d
-}
-*/
     template <class Kernel>
     class T_Conformation_traits<CGAL::Point_d<Kernel> >
     {

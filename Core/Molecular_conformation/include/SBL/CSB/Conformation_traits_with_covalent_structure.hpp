@@ -10,16 +10,15 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-      \li <b> T_Conformation_with_covalent_structure </b> : provides the struct SBL::CSB::T_Conformation_with_covalent_structure
-which enhances a conformation with a covalent structure e.g.  from the package 
-\sbl_ref_package{Molecular_covalent_structure}. NB: the  covalent structure is used to compute the potential energy of a molecular conformation.
+      \li <b> T_Conformation_with_covalent_structure </b> : provides the struct SBL::CSB::T_Conformation_with_covalent_structure which enhances a conformation with a covalent structure e.g. from the package \sbl_ref_package{Molecular_covalent_structure}. NB: the  covalent structure is used to compute the potential energy of a molecular conformation.
       @}
     */
     /*!
       \ingroup Molecular_conformation-ref-manual
       \tparam ConformationBase
       \tparam CovalentStructure
-      This class must also be documented
+      \brief Class enhancing a conformation with a covalent structure e.g. from the package \sbl_ref_package{Molecular_covalent_structure}.
+      \details Class enhancing a conformation with a covalent structure e.g. from the package \sbl_ref_package{Molecular_covalent_structure}. NB: the covalent structure is used to compute the potential energy of a molecular conformation.
     */
     template <class ConformationBase, class CovalentStructure>
     struct T_Conformation_with_covalent_structure
@@ -29,6 +28,18 @@ which enhances a conformation with a covalent structure e.g.  from the package
       T_Conformation_with_covalent_structure() : conformation(), covalent_structure(NULL) {}
     };
 
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+      \li <b> T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>>: Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a molecular covalent structure (SBL::CSB::T_Conformation_with_covalent_structure).
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam ConformationBase
+      \tparam CovalentStructure
+      \brief  Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a molecular covalent structure (SBL::CSB::T_Conformation_with_covalent_structure).
+    */
     template <class ConformationBase, class CovalentStructure>
     class T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure> >
     {

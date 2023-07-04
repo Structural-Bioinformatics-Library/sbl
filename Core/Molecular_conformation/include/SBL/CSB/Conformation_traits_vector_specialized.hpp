@@ -25,13 +25,12 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-      \li <b> T_Conformation_traits<T_Conformation_as_vector<NT>> </b>
+      \li <b> T_Conformation_traits<T_Conformation_as_vector<NT>> </b> : deprecated.
       @}
     */
     /*!
       \ingroup Molecular_conformation-ref-manual
-      \tparam NT
-      This class must also be documented
+      This class is deprecated and should not be used.
     */
     template <class NT>
     class T_Conformation_traits<T_Conformation_as_vector<NT>>

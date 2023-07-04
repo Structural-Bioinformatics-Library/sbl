@@ -14,22 +14,34 @@ namespace SBL {
 
     /*!
       \ingroup Molecular_conformation-ref-manual
-      \tparam ConformationBase
-      \tparam HeightFunctor
-      This class must also be documented
+      \tparam ConformationBase A conformation with coordinates
+      \tparam HeightFunctor A functor applied to the conformation height when retrieving the height
+      \details Provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
     */
     template <class ConformationBase, class HeightFunctor>
     struct T_Conformation_with_implicit_height
     {
       ConformationBase   conformation;
-      typename HeightFunctor::FT height;
-      bool               has_height;
+      typename HeightFunctor::FT height = 0;
+      bool               has_height = false;
       HeightFunctor      height_functor;
-      T_Conformation_with_implicit_height() : conformation(), height(0), has_height(false), height_functor() {}
+      T_Conformation_with_implicit_height() {}
     };
 
-    template <class HeightFunctor, class ConformationBase>
-    class T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor> >
+    /*!
+      \addtogroup Molecular_conformation-package
+      @{
+      \li <b> T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>>: Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a height and a function applying onto the height. (SBL::CSB::T_Conformation_with_implicit_height).
+      @}
+    */
+    /*!
+      \ingroup Molecular_conformation-ref-manual
+      \tparam ConformationBase A conformation with coordinates
+      \tparam HeightFunctor A functor applied to the conformation height when retrieving the height
+      \brief Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a height and a function applying onto the height. (SBL::CSB::T_Conformation_with_implicit_height).
+    */
+    template <class ConformationBase, class HeightFunctor>
+    class T_Conformation_traits<T_Conformation_with_implicit_height<ConformationBase, HeightFunctor>>
     {
 
     public:
