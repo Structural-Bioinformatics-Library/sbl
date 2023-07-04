@@ -16,7 +16,7 @@ namespace SBL {
       \ingroup Molecular_conformation-ref-manual
       \tparam ConformationBase A conformation with coordinates
       \tparam HeightType A numerical type encoding the height of the conformation
-      provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height.
+      \brief provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height.
     */
     template <class ConformationBase, class HeightType>
     struct T_Conformation_with_height
@@ -36,7 +36,7 @@ namespace SBL {
       \ingroup Molecular_conformation-ref-manual
       \tparam ConformationBase A conformation with coordinates
       \tparam HeightType A numerical type encoding the height of the conformation
-      Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a height. (SBL::CSB::T_Conformation_with_height).
+      \brief Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a height. (SBL::CSB::T_Conformation_with_height).
     */
     template <class ConformationBase, class HeightType>
     class T_Conformation_traits<T_Conformation_with_height<ConformationBase, HeightType>>

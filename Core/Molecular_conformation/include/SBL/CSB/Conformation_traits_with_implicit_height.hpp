@@ -17,7 +17,7 @@ namespace SBL {
       \ingroup Molecular_conformation-ref-manual
       \tparam ConformationBase A conformation with coordinates
       \tparam HeightFunctor A functor applied to the conformation height when retrieving the height
-      \details Provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
+      \brief Provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
     */
     template <class ConformationBase, class HeightFunctor>
     struct T_Conformation_with_implicit_height
