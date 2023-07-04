@@ -1,4 +1,4 @@
-{% set version = "5.0.8" %}
+{% set version = "5.1.0" %}
 
 package:
   name: libcifpp
@@ -8,7 +8,7 @@ source:
   git_url: https://github.com/PDB-REDO/libcifpp
   git_tag: "v{{ version }}"
   patches:
-    - patches/0001-Force-using-boost-for-regexing.patch  # [linux]
+    - patches/0001-Add-missing-cstdint-include.patch  # [linux]
 
 test:
   commands:
@@ -24,6 +24,7 @@ requirements:
   build:
     - cmake
     - ninja
+    - eigen
     - {{ compiler('cxx') }}
   host:
     - boost-cpp
