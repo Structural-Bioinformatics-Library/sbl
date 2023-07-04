@@ -16,7 +16,7 @@ requirements:
   host:
     - libcifpp>=5.1
     - python
-    - boost
+    - boost>=1.78
     - gmp
     - mpfr
     - mpfi
@@ -34,7 +34,7 @@ requirements:
   run:
     - libcifpp>=5.1
     - python
-    - boost
+    - boost>=1.78
     - hmmer
     - clustalomega 
     - muscle
