@@ -24,9 +24,9 @@ requirements:
   build:
     - cmake
     - ninja
-    - eigen
     - {{ compiler('cxx') }}
   host:
+    - eigen
     - boost-cpp
 
 about:
