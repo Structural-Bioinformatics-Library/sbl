@@ -6,7 +6,8 @@ build-linux-master:
       -  master
   script:
       - export SBL_VERSION=`cat VERSION`
-      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN  2>&1 | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
   variables:
       GIT_STRATEGY: clone
 
@@ -18,7 +19,8 @@ build-osx-64-master:
       -  master
   script:
       - export SBL_VERSION=`cat VERSION`
-      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN  2>&1 | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
   variables:
       GIT_STRATEGY: clone
 
@@ -30,7 +32,8 @@ build-osx-arm64-master:
       -  master
   script:
       - export SBL_VERSION=`cat VERSION`
-      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN  2>&1 | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
+      - mamba build --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
   variables:
       GIT_STRATEGY: clone
 
@@ -44,7 +47,8 @@ build-linux-develop:
   script:
       - conda build purge
       - export SBL_VERSION=`cat VERSION`.dev
-      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
   variables:
       GIT_STRATEGY: clone
 
@@ -58,7 +62,8 @@ build-osx-64-develop:
   script:
       - conda build purge
       - export SBL_VERSION=`cat VERSION`.dev
-      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl | tee -a ~/compilation_job_${CI_JOB_ID}.log
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
   variables:
       GIT_STRATEGY: clone
 
@@ -72,5 +77,6 @@ build-osx-arm64-develop:
   script:
       - export SBL_VERSION=`cat VERSION`.dev
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
+      - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl-pymol
   variables:
       GIT_STRATEGY: clone
