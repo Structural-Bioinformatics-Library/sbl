@@ -49,8 +49,13 @@ build-linux-develop:
       - export SBL_VERSION=`cat VERSION`.dev
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
+      - mkdir linux-64
+      - cp /builds/miniconda3/conda-bld/linux-64/*.tar.bz2 ./linux-64/
+  artifacts:
+    paths:
+      - linux-64/
   variables:
-      GIT_STRATEGY: clone
+    GIT_STRATEGY: clone
 
 build-osx-64-develop:
   stage: build
@@ -64,6 +69,11 @@ build-osx-64-develop:
       - export SBL_VERSION=`cat VERSION`.dev
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
+      - mkdir osx-64
+      - cp /Users/ci/miniforge3/conda-bld/osx-64/*.tar.bz2 ./osx-64/
+  artifacts:
+    paths:
+      - osx-64/
   variables:
       GIT_STRATEGY: clone
 
@@ -78,5 +88,21 @@ build-osx-arm64-develop:
       - export SBL_VERSION=`cat VERSION`.dev
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl-pymol
+      - mkdir osx-arm64
+      - cp /Users/ci/miniconda3/conda-bld/osx-arm64/*.tar.bz2 ./osx-arm64/
+  artifacts:
+    paths:
+      - osx-arm64/
   variables:
       GIT_STRATEGY: clone
+
+deploy-all:
+  stage: deploy
+  tags:
+      - deploy
+      - conda
+  only:
+      - develop
+      - feature/mmcif
+  script:
+      - /home/conda/conda-tools/bin/deploy-conda -d sbl-dev
