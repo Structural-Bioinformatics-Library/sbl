@@ -170,7 +170,7 @@ class MISA_preprocessor:
             assert exe != None
         except:
             print('sbl-intervor-ABW-atomic.exe not in PATH')
-        cmd = "%s -f %s -P %s -P %s --output-prefix -p %s --directory %s --verbose %s --bsa" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
+        cmd = "%s -f %s -P %s -P %s --water --output-prefix -p %s --directory %s --verbose %s --bsa" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
         if pymol_export :
             cmd += " --interface-viewer pymol"
         if self.verbose in [1,3]:
@@ -189,7 +189,7 @@ class MISA_preprocessor:
             for pdbid, chains in list_indiv_partners:
                 #output_prefix = 'pdbid_%s_chains_%s' % (pdbid, chains)
                 #cmd = "%s -f %s --load-chains %s -o %s -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, output_prefix, self.p, self.vdir, str(self.verbose))
-                cmd = "%s -f %s --load-chains %s --output-prefix -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, self.p, self.vdir, str(self.verbose))
+                cmd = "%s -f %s --load-chains %s --water --output-prefix -p %s --directory %s --verbose %s" %(exe, pdb_id2path[pdbid], chains, self.p, self.vdir, str(self.verbose))
                 if self.verbose in [1,3]:
                     print(cmd)
                 os.system(cmd)

@@ -189,8 +189,8 @@ class PluginGui():
                "--verbose",
                "--log"]
         cmd += ["--filename", self.filename]
-        if not self.water_molecules_cb.isChecked():
-            cmd += ["--no-water"]
+        if self.water_molecules_cb.isChecked():
+            cmd += ["--water"]
         if self.hetatoms_cb.isChecked():
             cmd += ["--hetatoms"]
         if self.sampler_cb.isChecked():

@@ -346,7 +346,6 @@ class PluginGui():
         self.file_dialog_button = None
         self.filename = None
         self.run_button = None
-        self.water_molecules_cb = None
         self.hetatoms_cb = None
         self.sampler_cb = None
         self.sampling_epsilon_sb = None

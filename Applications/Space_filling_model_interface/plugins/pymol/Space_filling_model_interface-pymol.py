@@ -203,6 +203,7 @@ class PluginGui():
                "--verbose",
                "--directory", ".",
                "-p",  "4",
+               "--water",
                "--interface-viewer", "pymol"]
 
         cmd += ["--filename", self.filename]

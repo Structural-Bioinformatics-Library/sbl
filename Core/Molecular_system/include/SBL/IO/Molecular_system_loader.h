@@ -246,9 +246,9 @@ namespace SBL {
           ("filename,f",
               boost::program_options::value<std::vector<std::string> >(&m_loaded_file_paths),
               "PDB file path.")
-          ("water",                            boost::program_options::bool_switch(&this->m_loaded_water)->implicit_value(true)->default_value(true),
-              "Load water molecules (default is true).")
-          ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatms)->implicit_value(true)->default_value(false),
+          ("water",                            boost::program_options::bool_switch(&this->m_loaded_water),
+              "Load water molecules (default is false).")
+          ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatms),
               "Load hetero-atoms (default is false).")
           ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens)->implicit_value(true)->default_value(false),
               "Load hydrogens (default is false).")
