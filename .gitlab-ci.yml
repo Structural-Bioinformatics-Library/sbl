@@ -50,7 +50,8 @@ build-linux-develop:
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
       - mkdir linux-64
-      - cp /builds/miniconda3/conda-bld/linux-64/*.tar.bz2 ./linux-64/
+      - cp `ls -t /builds/miniconda3/conda-bld/linux-64/sbl-[0-9]*.tar.bz2*| head -n1` ./linux-64/
+      - cp `ls -t /builds/miniconda3/conda-bld/linux-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./linux-64/
   artifacts:
     paths:
       - linux-64/
@@ -70,7 +71,8 @@ build-osx-64-develop:
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
       - mkdir osx-64
-      - cp /Users/ci/miniforge3/conda-bld/osx-64/*.tar.bz2 ./osx-64/
+      - cp `ls -t /Users/ci/miniforge3/conda-bld/osx-64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-64/
+      - cp `ls -t /Users/ci/miniforge3/conda-bld/osx-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-64/
   artifacts:
     paths:
       - osx-64/
@@ -89,7 +91,8 @@ build-osx-arm64-develop:
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
       - mamba build --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl-pymol
       - mkdir osx-arm64
-      - cp /Users/ci/miniconda3/conda-bld/osx-arm64/*.tar.bz2 ./osx-arm64/
+      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-arm64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-arm64/
+      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-arm64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-arm64/
   artifacts:
     paths:
       - osx-arm64/
