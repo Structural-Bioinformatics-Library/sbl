@@ -40,10 +40,7 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _BOOST_PROGRESS_HPP_
-#define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
-#endif
+#include <boost/timer/progress_display.hpp>
 
 namespace SBL
 {
