@@ -1,7 +1,0 @@
-# s_diff_vol_sogt1 s_diff_vol_not_int_bur
-
-# Prediction per sample (row) and repeats (columns)):
-9.32358421415 
-12.9542295393 
-11.5144165662 
-6.40148581176 
