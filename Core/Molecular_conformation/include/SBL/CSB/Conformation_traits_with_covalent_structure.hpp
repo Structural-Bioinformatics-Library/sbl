@@ -31,7 +31,7 @@ namespace SBL {
     /*!
       \addtogroup Molecular_conformation-package
       @{
-      \li <b> T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>>: Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a molecular covalent structure (SBL::CSB::T_Conformation_with_covalent_structure).
+      \li <b>T_Conformation_traits<T_Conformation_with_covalent_structure<ConformationBase, CovalentStructure>></b>: Class specializing SBL::CSB::T_Conformation_traits by storing the conformation enhanced by a molecular covalent structure (SBL::CSB::T_Conformation_with_covalent_structure).
       @}
     */
     /*!
