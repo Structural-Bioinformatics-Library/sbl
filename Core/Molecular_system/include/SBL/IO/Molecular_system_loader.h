@@ -405,11 +405,6 @@ namespace SBL {
         }
         this->m_file_is_valid[s_i] = true;
 
-        int nb_models = 1;
-        if (db.get("pdbx_nmr_exptl") != nullptr) {
-          nb_models = db["pdbx_nmr_ensemble"].find1<int>(cif::all(), "conformers_submitted_total_number");
-        }
-
         // check_options ensures that the models to load, if provided, are provided for all files
         if(!m_loaded_models.empty()) {
           if (!m_loaded_models[s_i].empty()) {
