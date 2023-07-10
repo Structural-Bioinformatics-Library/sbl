@@ -48,7 +48,7 @@
 
 
 
-enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_hessian, Spectrus_ENM_fluctuations};
+enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_stiffness, Spectrus_ENM_fluctuations};
 
 template <class SpectrusTraitsClass>
 class T_Spectrus
@@ -110,7 +110,7 @@ class T_Spectrus
 
   // all pairs of residues that have a max distance higher than m_distance_threshold
   // have a similarity set to 0
-  unsigned m_distance_threshold = 100;
+  double m_distance_threshold = 100;
 
   // todo remove Hessian_ENM
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
@@ -130,6 +130,8 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
+  double m_non_covalent_stiffness = 1.;
+  double m_covalent_stiffness = 2.;
 
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
@@ -192,7 +194,9 @@ class T_Spectrus
 
   void compute_graph();
 
-  void set_distance_threshold(unsigned distance_threshold){m_distance_threshold = distance_threshold;}
+  void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
+  void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness = non_covalent_stiffness;}
+  void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness = covalent_stiffness;}
 
   void compute_index_to_C_alpha_table();
 
@@ -212,7 +216,7 @@ class T_Spectrus
     // pairs that we will never consider
     switch (m_mode)
     {
-    case Spectrus_mode::Spectrus_ENM_hessian:
+    case Spectrus_mode::Spectrus_ENM_stiffness:
     case Spectrus_mode::Spectrus_ENM_fluctuations:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
       compute_max_distance_matrix_ENM();
@@ -225,7 +229,7 @@ class T_Spectrus
 
 
     // Step 1 : Compute a similarity matrix
-    if (m_mode == Spectrus_mode::Spectrus_ENM_hessian){
+    if (m_mode == Spectrus_mode::Spectrus_ENM_stiffness){
       build_ENM(m_pcr_vec[0]);
       // in the Hessian ENM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering
@@ -274,7 +278,7 @@ class T_Spectrus
       for (unsigned i = 0; i< m_number_replication_k_means-1; i++){
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
-        if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+        if (scores.get_stdev() > best_score.get_stdev()){
           best_score = scores;
           best_clusters = std::move(clusters);
         }
@@ -385,9 +389,9 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<Spectru
   file_name_stream << "scores.csv";
 
   std::ofstream out_scores(file_name_stream.str());
-  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2";
+  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn";
   for (T_Spectrus<SpectrusTraitsClass>::Scores scores : scores_vec){
-    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio();
+    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<","<<scores.get_BIC()<<","<<scores.get_sum_nlogn()<<","<<scores.get_sum_logn();
   }
   out_scores << std::endl;
 }
@@ -477,8 +481,9 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, 2.));
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, 1.));
+  std::cout << "Stiffnesses : " << m_covalent_stiffness << " " << m_non_covalent_stiffness<< std::endl;
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_covalent_stiffness));
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_non_covalent_stiffness));
 
   // return
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
@@ -646,7 +651,7 @@ void T_Spectrus<SpectrusTraitsClass>::fill_neighbours_sparse_matrix(Matrix_spars
   sparce_matrix_triplet.reserve(m_dim*m_dim); // at most m_dim^2 values
 
   for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i; j < m_dim; ++j){
+    for (unsigned j = i+1; j < m_dim; ++j){
       if (m_max_distance_matrix(i,j)  <= m_distance_threshold){
         sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.));
       }

@@ -68,9 +68,11 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("pdb_file,f", boost::program_options::value<std::string>(), "path to a sing pdb file")
     ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
-    ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Hessian, ENM-fluctuat")
+    ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Stiffness, ENM-Fluctuat")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
-    ("threshold,t", boost::program_options::value<unsigned>()->default_value(10), "Distance threshold")
+    ("threshold,t", boost::program_options::value<double>()->default_value(100.), "Distance threshold")
+    ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds")
+    ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -79,8 +81,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   if (vm.count("mode")){
     const std::map<std::string,Spectrus_mode> mode_string_to_mode = {
       {"MSA", Spectrus_mode::Spectrus_MSA},
-      {"ENM-Hessian",Spectrus_mode::Spectrus_ENM_hessian},
-      {"ENM-fluctuat",Spectrus_mode::Spectrus_ENM_fluctuations}
+      {"ENM-Stiffness",Spectrus_mode::Spectrus_ENM_stiffness},
+      {"ENM-Fluctuat",Spectrus_mode::Spectrus_ENM_fluctuations}
     };
     try{
       spectrus_mode = mode_string_to_mode.at(vm["mode"].as<std::string>());
@@ -425,7 +427,7 @@ int main(int argv, char** argc){
 
     Spectrus spectrus (chains,&msa,result_dir);
 
-    spectrus.set_distance_threshold(vm["threshold"].as<unsigned>());
+    spectrus.set_distance_threshold(vm["threshold"].as<double>());
 
     spectrus.doit_all();
   }
@@ -433,7 +435,10 @@ int main(int argv, char** argc){
     stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
-    spectrus.set_distance_threshold(vm["threshold"].as<unsigned>());
+    spectrus.set_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
+    spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
+
     spectrus.doit_all();
   }
 }

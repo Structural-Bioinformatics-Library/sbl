@@ -315,10 +315,22 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   
   // xfc debug
   // run the algorithm for the value of k specified
-  km.set_seed(10);
+  //km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
+
+
+  char data_points_fn[20];
+  sprintf(data_points_fn, "vector_%03d.txt", k);
+  std::ofstream out_data_points(data_points_fn);
+  for (auto& point : m_unit_vecs_Rk){
+    for (unsigned i=0; i<point.rows(); i++){
+      out_data_points << point[i] << " ";
+    }
+    out_data_points << "\n";
+  }
+  out_data_points.close();
   
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){

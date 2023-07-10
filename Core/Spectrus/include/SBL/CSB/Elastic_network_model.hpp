@@ -404,7 +404,7 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& conta
     }
 
     contact_matrix = Matrix_sparse(dim,dim);
-    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end());
+    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end(),[] (const double &a,const double &b) { return b; });
   }
 }
 

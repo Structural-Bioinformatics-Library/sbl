@@ -136,16 +136,22 @@ namespace SBL
       unsigned m_k;
       double m_stdev;
       double m_dist_ratio;
+      double m_BIC;
+      double m_sum_nlogn;
+      double m_sum_logn;
 
       public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio) {}
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_sum_nlogn(0.), m_sum_logn(0.) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, double sum_nlogn, double sum_logn) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_BIC(BIC), m_sum_nlogn(sum_nlogn), m_sum_logn(sum_logn) {}
       
-      void set_scores(unsigned ak, double stdev, double distance_ratio){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio;}
+      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double sum_nlogn, double sum_logn){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_BIC = BIC; m_sum_nlogn = sum_nlogn; m_sum_logn = sum_logn;}
 
       unsigned get_k(){ return m_k;}
       double get_stdev(){ return m_stdev;}
       double get_dist_ratio(){ return m_dist_ratio;}
+      double get_BIC(){ return m_BIC;}
+      double get_sum_nlogn(){ return m_sum_nlogn;}
+      double get_sum_logn(){ return m_sum_logn;}
     };
     
 
@@ -184,6 +190,9 @@ namespace SBL
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
       unsigned m_pt_index_debug;// to know which point is being assigned to a center
+
+      std::size_t m_dim = 0; // number of dimensions of the data points
+      std::size_t m_nb_data_points = 0; // number of data points
 
       Prefactor m_prefactor;
 
@@ -312,12 +321,14 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
-      std::size_t n = std::distance(begin, end);
-      assert(n >= Self::s_k);
+      m_nb_data_points = std::distance(begin, end);
+      assert(m_nb_data_points >= Self::s_k);
+
+      m_dim = begin->rows();
       
       // prepare the vectors to store the indices of the first and second NN of each data  point
-      m_point_to_NN1_index.resize(n, 0);
-      m_point_to_NN2_index.resize(n, 0);
+      m_point_to_NN1_index.resize(m_nb_data_points, 0);
+      m_point_to_NN2_index.resize(m_nb_data_points, 0);
       
       std::vector<Center_of_mass> centers; // todo xfc: make centers a data members to avoid recomputing at the end
       // random selector
@@ -447,8 +458,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
-      return sqrt(sum/i);
+        sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
+      return sqrt(sum/(m_nb_data_points*m_dim));
     }
 
     // sum of ratios between distances from two clostes centers
@@ -470,8 +481,27 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
     get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
-      auto normalized_ave_ratio_distances_NN1_NN2 = m_prefactor.get_prefactor_mean(Self::s_k) /get_ave_ratio_distances_NN1_NN2(begin, end, centers);
-      return K_means_scores(Self::s_k, get_distance_stdev(begin, end, centers), normalized_ave_ratio_distances_NN1_NN2);
+      auto normalized_ave_ratio_distances_NN1_NN2 = 1./get_ave_ratio_distances_NN1_NN2(begin, end, centers);
+      auto distance_stdev = get_distance_stdev(begin, end, centers);
+
+
+      std::vector<unsigned> cluster_size(Self::s_k,0);
+      unsigned i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	      cluster_size[m_point_to_NN1_index[i]]++;
+      
+      double sum_nlogn = 0;
+      for (unsigned i = 0; i<Self::s_k; i++){
+        sum_nlogn += cluster_size[i] * log(cluster_size[i]);
+      }
+      double sum_logn = 0;
+      for (unsigned i = 0; i<Self::s_k; i++){
+        sum_logn += log(cluster_size[i]);
+      }
+
+      auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
+      
+      return K_means_scores(Self::s_k, distance_stdev, normalized_ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn);
     }
 
 
@@ -535,8 +565,14 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const
     {
-      for(InputIterator it = begin; it != end; it++)
-	out << it->get() << std::endl;
+      for(InputIterator it = begin; it != end; it++){
+        auto& point = it->get();
+        for (unsigned i=0; i < point.rows() ; i++){
+	        out << point[i] << " ";
+        }
+        out << "\n";
+      }
+        
       return out;
     }
 
