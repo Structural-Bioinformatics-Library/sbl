@@ -32,4 +32,4 @@ dependencies:
     - r
     - jupyter
     - gnuplot
-    - libcifpp
+    - libcifpp>=5.1

@@ -1,3 +1,5 @@
+cdt_name: cos7 # [linux]
+
 MACOSX_DEPLOYMENT_TARGET:  # [osx and x86_64]
   - '10.15'                # [osx and x86_64]
 MACOSX_SDK_VERSION:        # [osx and x86_64]

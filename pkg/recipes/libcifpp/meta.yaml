@@ -8,8 +8,9 @@ source:
   git_url: https://github.com/PDB-REDO/libcifpp
   git_tag: "v{{ version }}"
   patches:
-    - patches/0001-Add-missing-cstdint-include.patch  # [linux]
-
+    - patches/0001-Force-using-boost-for-regexing.patch  # [linux]
+    - patches/0001-MissingInclude.patch # [linux]
+    - patches/0001-FixPrefixSubstitution.patch # [linux]
 test:
   commands:
     - test -e $PREFIX/lib/libcifpp.dylib # [osx]
@@ -22,12 +23,15 @@ build:
 
 requirements:
   build:
-    - cmake
+    - cmake>=3.20
     - ninja
+    - sysroot_linux-64 2.17 # [linux]
     - {{ compiler('cxx') }}
+
   host:
     - eigen
     - boost-cpp
+    - zlib
 
 about:
   home: https://github.com/PDB-REDO/libcifpp
