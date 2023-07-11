@@ -577,14 +577,43 @@ namespace SBL {
                 }
                 for (const auto& m_a : atoms) {
                   if (m_a != max_atom) {
-                    std::size_t nb_erased = db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
+                    db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
                   }
                 }
               }
               if (m_loaded_occupancy_mode == OP_MIN) {
-                auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // erase all alternates that are not at the min occupancy factor
-                m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
+                // get the min occupancy factor of all alternates for one atom
+                double min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
+                // Get all alternates that are at the max occupancy factor
+                // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
+                // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
+                // Instead it is manually handled to retrieve all concerned atoms :
+                const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
+
+                // // if there are several atoms at the maximal occupancy factor
+                std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
+                std::set<std::tuple<std::string, std::string, std::string, double, double>> min_atoms;
+                for(const auto& a : atom_label) {
+                  atoms.insert(a);
+                  if(std::get<3>(a) == min ) {
+                    min_atoms.insert(a);
+                  }
+                }
+                double min_b_factor = std::numeric_limits<double>::max();
+                std::tuple<std::string, std::string, std::string, double, double> min_atom;
+                for (const auto& m_a : min_atoms) {
+                  double m_min_b_factor = std::get<4>(m_a);
+                  if (m_min_b_factor < min_b_factor) {
+                    min_atom = m_a;
+                    min_b_factor = m_min_b_factor;
+                  }
+                }
+                for (const auto& m_a : atoms) {
+                  if (m_a != min_atom) {
+                    db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
+                  }
+                }
               }
             }
           }

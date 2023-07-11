@@ -261,8 +261,27 @@ int main(int argc, char *argv[])
 
             bool b = msl.load(verbose, std::cout);
             if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            auto& model = msl.get_molecular_systems()[0]->get_model(1);
+
+            std::set<std::size_t> kept_ids = {16, 19, 25};
+            std::size_t nb_kept_ids = 0;
+            std::size_t exp_nb_kept_ids = 3;
+
+            std::set<std::size_t> removed_ids = {16, 20, 21, 26};
+
+            Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
+            const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
+            while (++a_begin != a_end) {
+                if(removed_ids.find((*a_begin).atom_serial_number()) != removed_ids.end()) {
+                }
+                if(kept_ids.find((*a_begin).atom_serial_number()) != kept_ids.end()) {
+                    nb_kept_ids += 1;
+                }
+            }
+            if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
         }
     }
-    std::cerr << "return 0 " << std::endl;
+
     return 0;
 }
