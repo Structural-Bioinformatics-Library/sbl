@@ -449,13 +449,16 @@ namespace SBL {
 
         // Count alternate location atom to discard
         // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
-        // TODO : remove OP_ALL
         if (m_loaded_occupancy_mode == OP_ALL) {
           // By default, cif loads all atoms regardless of the occupancy factor
           // regarless of the existence of an alternate location
           // does nothing
+        } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
+          // By default, cif loads all atoms regardless of the occupancy factor
+          // regarless of the existence of an alternate location
+          // does nothing
         } else if (m_loaded_occupancy_mode == OP_NONE) {
-          // OP_NONE : accept only if there is no occupancy
+          // OP_NONE : accept ONLY if there is no occupancy
           // regarless of the existence of an alternate location
           std::size_t nb = db["atom_site"].count(cif::key("occupancy") != std::string());
           m_alt_discarded[s_i] = nb;
@@ -530,7 +533,12 @@ namespace SBL {
         // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
         if (m_loaded_occupancy_mode == OP_ALL) {
           // By default, cif loads all atoms regardless of the occupancy factor
-          //do nothing
+          // regarless of the existence of an alternate location
+          // Does nothing
+        } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
+          // By default, cif loads all atoms regardless of the occupancy factor
+          // regarless of the existence of an alternate location
+          // Does nothing
         } else if (m_loaded_occupancy_mode == OP_NONE) {
           m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("occupancy") != std::string());
         } else {

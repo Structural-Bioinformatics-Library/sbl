@@ -3,14 +3,16 @@
 namespace SBL {
   namespace IO {
     //! Enumeration of the different policies for the occupancy of an atom.
-    //
+    // It involves occupancy factors, alternate locations and b factor limit
     enum Occ_pol
     {
-      // TODO : remove OP_ALL and say why not needed
-      OP_ALL = 1, //  all kind of occupancy is accepted
-      // TODO : If no occupancy factor in the pdb file set occupancy to 1.
-      OP_FORBIDDEN = 2,// there is no occupancy, no used
-      OP_NONE = 3, // accept only if there is no occupancy.
+      // Do not discard atoms based on occupancy factor
+      OP_ALL = 1,
+      // There is no occupancy, not used
+      // Behaves as OP_ALL
+      OP_FORBIDDEN = 2,
+      // Accept only if there is no occupancy
+      OP_NONE = 3,
       // Accept only alternate atoms with their maximal occupancy,
       // if several values are at the maximal occupancy take the alternate with the minimal b factor
       // if several values with the minimal b factor, take the first value
@@ -19,7 +21,8 @@ namespace SBL {
       // if several values are at the maximal occupancy take the alternate with the minimal b factor
       // if several values with the minimal b factor, take the first value
       OP_MIN = 5,
-      OP_LIST = 6 // not used
+      // Not used, nor considered
+      OP_LIST = 6
     };
   } // namespace IO
 } // namespace SBL
