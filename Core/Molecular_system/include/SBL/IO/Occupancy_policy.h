@@ -11,8 +11,14 @@ namespace SBL {
       // TODO : If no occupancy factor in the pdb file set occupancy to 1.
       OP_FORBIDDEN = 2,// there is no occupancy, no used
       OP_NONE = 3, // accept only if there is no occupancy.
-      OP_MAX = 4, // accept only atoms with their maximal occupancy
-      OP_MIN = 5, // accept only atoms with their minimal occupancy
+      // Accept only alternate atoms with their maximal occupancy,
+      // if several values are at the maximal occupancy take the alternate with the minimal b factor
+      // if several values with the minimal b factor, take the first value
+      OP_MAX = 4,
+      // Accept only alternate atoms with their minimal occupancy,
+      // if several values are at the maximal occupancy take the alternate with the minimal b factor
+      // if several values with the minimal b factor, take the first value
+      OP_MIN = 5,
       OP_LIST = 6 // not used
     };
   } // namespace IO
