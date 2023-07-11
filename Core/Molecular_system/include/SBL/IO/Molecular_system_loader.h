@@ -159,7 +159,8 @@ namespace SBL {
       bool m_loaded_hetatms = false;
       bool m_loaded_hydrogens = false;
       char m_loaded_alternate_selected = ' ';
-      unsigned m_loaded_occupancy_mode = 2;
+      //! By default, loads the alternate atom with the max occupancy factor
+      unsigned m_loaded_occupancy_mode = OP_MAX;
       double m_loaded_b_factor_limit = std::numeric_limits<double>::max();
       unsigned m_pdb_checker = 0;
 
@@ -254,8 +255,8 @@ namespace SBL {
               "Load hydrogens (default is false).")
           ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected)->default_value(' '),
               "Alternate coordinates: alternative to be used (default is : first found is used).")
-          ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode)->default_value(2),
-              "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbidden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+          ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode),
+              "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbidden)\n -p 3 (none)\n -p 4 (max, default)\n -p 5 (min)\n")
           ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit)->default_value(80, "80"),
               "Threshold for temperature factors (default max value is 80).")
           ("load-chains",
@@ -451,9 +452,12 @@ namespace SBL {
         // TODO : remove OP_ALL
         if (m_loaded_occupancy_mode == OP_ALL) {
           // By default, cif loads all atoms regardless of the occupancy factor
-          //do nothing
+          // regarless of the existence of an alternate location
+          // does nothing
         } else if (m_loaded_occupancy_mode == OP_NONE) {
-          std::size_t nb = db["atom_site"].count(cif::key("label_alt_id") != ".");
+          // OP_NONE : accept only if there is no occupancy
+          // regarless of the existence of an alternate location
+          std::size_t nb = db["atom_site"].count(cif::key("occupancy") != std::string());
           m_alt_discarded[s_i] = nb;
         } else {
           // get list of residues id with alternate atoms
@@ -468,24 +472,13 @@ namespace SBL {
               atom_with_alt.insert(atom_label);
             }
             for (const auto& atom_id : atom_with_alt) {
-              // TODO
               // When MAX or MIN only one alternate should remain
               // MAX : take the minimal B  factor, if equal, take the first one
               // MIN : take the minimal B  factor, if equal, take the first one
               //max policy
-              if (m_loaded_occupancy_mode == OP_MAX) {
-                // get the max occupancy factor of all alternates for one atom
-                auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // count all alternates that are not at the max occupancy factor
-                std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
-                m_alt_discarded[s_i] += nb;
-              }
-              if (m_loaded_occupancy_mode == OP_MIN) {
-                // get the min occupancy factor of all alternates for one atom
-                auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // count all alternates that are not at the min occupancy factor
-                std::size_t nb = db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != min);
-                m_alt_discarded[s_i] += nb;
+              if (m_loaded_occupancy_mode == OP_MAX || m_loaded_occupancy_mode == OP_MIN) {
+                // Counting OP_MAX or OP_MIN : there should only remain one atom (either with max or min), therefore the number of atoms to remove is nb_alts - 1.
+                m_alt_discarded[s_i] +=           db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".") - 1;
               }
             }
           }
@@ -539,7 +532,7 @@ namespace SBL {
           // By default, cif loads all atoms regardless of the occupancy factor
           //do nothing
         } else if (m_loaded_occupancy_mode == OP_NONE) {
-          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_alt_id") != ".");
+          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("occupancy") != std::string());
         } else {
           // get list of residues id with alternate atoms
           std::set<std::string> res_with_alts;
@@ -555,9 +548,38 @@ namespace SBL {
             for (const auto& atom_id : atom_with_alt) {
               //max policy
               if (m_loaded_occupancy_mode == OP_MAX) {
-                auto max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // erase all alternates that are not at the max occupancy factor
-                m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
+                // get the max occupancy factor of all alternates for one atom
+                double max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
+                // Get all alternates that are at the max occupancy factor
+                // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
+                // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
+                // Instead it is manually handled to retrieve all concerned atoms :
+                const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
+
+                // // if there are several atoms at the maximal occupancy factor
+                std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
+                std::set<std::tuple<std::string, std::string, std::string, double, double>> max_atoms;
+                for(const auto& a : atom_label) {
+                  atoms.insert(a);
+                  if(std::get<3>(a) == max ) {
+                    max_atoms.insert(a);
+                  }
+                }
+                double min_b_factor = std::numeric_limits<double>::max();
+                std::tuple<std::string, std::string, std::string, double, double> max_atom;
+                for (const auto& m_a : max_atoms) {
+                  double m_min_b_factor = std::get<4>(m_a);
+                  if (m_min_b_factor < min_b_factor) {
+                    max_atom = m_a;
+                    min_b_factor = m_min_b_factor;
+                  }
+                }
+                for (const auto& m_a : atoms) {
+                  if (m_a != max_atom) {
+                    std::size_t nb_erased = db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
+                  }
+                }
               }
               if (m_loaded_occupancy_mode == OP_MIN) {
                 auto min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
@@ -668,10 +690,6 @@ namespace SBL {
     T_Molecular_system_loader<Molecular_system_>::get_output_prefix(void) const {
       std::ostringstream prefix_oss;
 
-      if(m_loaded_occupancy_mode != 2) {
-        prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
-      }
-
       if (m_loaded_file_paths.size() < 5) {
         for (auto& fp : m_loaded_file_paths) {
           std::filesystem::path file_path(fp);
@@ -702,6 +720,7 @@ namespace SBL {
       } else {
         prefix_oss << "no";
       }
+      prefix_oss << "_";
 
       prefix_oss << "_hetatoms_";
       if (m_loaded_hetatms) {
@@ -709,6 +728,7 @@ namespace SBL {
       } else {
         prefix_oss << "no";
       }
+      prefix_oss << "_";
 
       prefix_oss << "_hydrogens_";
       if (m_loaded_hydrogens) {
@@ -716,6 +736,7 @@ namespace SBL {
       } else {
         prefix_oss << "no";
       }
+      prefix_oss << "_";
 
       prefix_oss << "_a_";
       if (m_loaded_alternate_selected) {
@@ -723,6 +744,7 @@ namespace SBL {
       } else {
         prefix_oss << "no";
       }
+      prefix_oss << "_";
 
       prefix_oss << "_p_" << m_loaded_occupancy_mode << "_";
 
