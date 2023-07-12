@@ -34,7 +34,7 @@ requirements:
   run:
     - libcifpp>=5.1
     - python
-    - boost>=1.78
+    - boost=1.82
     - hmmer
     - clustalomega 
     - muscle

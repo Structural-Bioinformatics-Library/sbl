@@ -5,14 +5,14 @@ channels:
   - biobuilds
 
 dependencies:
-    - cmake >=3.16.0
+    - cmake>=3.16.0
     - python
-    - boost
+    - boost=1.82
     - gmp
     - mpfr
     - mpfi
     - eigen
-    - cgal >=5.5
+    - cgal>=5.5
     - rapidxml
     - doxygen
     - graphviz
@@ -21,7 +21,6 @@ dependencies:
     - seqan-library
     - flann
     - lbfgspp
-    - libcifpp
     - hmmer
     - clustalomega
     - muscle
@@ -29,3 +28,4 @@ dependencies:
     - r
     - jupyter
     - gnuplot
+    - libcifpp>=5.1.0
