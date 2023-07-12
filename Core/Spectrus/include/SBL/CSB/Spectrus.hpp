@@ -612,7 +612,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-          assert( ! std::isnan(distance) );
+          assert( ! std::isnan(square_distance) );
     
           nb_observation++;
           sum += sqrt(square_distance);
