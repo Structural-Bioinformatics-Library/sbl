@@ -427,8 +427,6 @@ the  CMAKE_INSTALL_PREFIX, see below):
 \li the include directory of each package is copied in the
     /usr/include directory,
 
-\li the include directory of the ESBTL library is copied into the /usr/include directory,
-
 \li the Python source code of Python packages is copied into /usr/lib/python,
 
 \li the compiled programs and python scripts are copied into /usr/bin,
@@ -554,19 +552,20 @@ It is possible to create static versions of the programs by setting to ON the cm
 \endverbatim
 
 \sbl_begin{remark}
-In order to enjoy  purely static programs, all the dependencies must also
+In order to enjoy purely static programs, all the dependencies must also
 be available in static mode :
 <ul>
 <li><b>mandatory dependencies</b> :
 <ul>
-<li>\ESBTL and \Eigen  are header-only libraries; so is  \CGAL from the version 4.10 onward.</li>
+<li> \Eigen  are header-only libraries; so is  \CGAL from the version 4.10 onward.</li>
 <li> \GMP and \BOOST are generally provided by Unix systems with static versions. </li>
-<li>\MPFR  (and \CGAL before the version 4.10) require a local static compilation if not provided by the OS.</li>
+<li> \MPFR (and \CGAL before the version 4.10) require a local static compilation if not provided by the OS.</li>
+<li> \libcifpp reauire a manual static build as it is provided as shared in the sbl conda channel
 </ul>
 </li>
 <li><b>specific dependencies</b> :
 <ul>
-<li>\seqan, \LBFGSpp and \rapidxml are header-only libraries. </li>
+<li> \seqan, \LBFGSpp and \rapidxml are header-only libraries. </li>
 <li> \FLANN is generally provided by Unix systems with a static version. </li>
 <li> \Ipopt and \Gromacs require a local static compilation if not provided by the OS.</li>
 </ul>
