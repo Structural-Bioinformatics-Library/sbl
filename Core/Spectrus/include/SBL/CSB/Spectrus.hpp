@@ -110,7 +110,7 @@ class T_Spectrus
 
   // all pairs of residues that have a max distance higher than m_distance_threshold
   // have a similarity set to 0
-  double m_distance_threshold = 100;
+  double m_distance_threshold = 10.;
 
   // todo remove Hessian_ENM
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
@@ -555,7 +555,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_MSA()
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
-          double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+          double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
           
           if (distance > m_max_distance_matrix(i,j)){
@@ -578,7 +578,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
       const Atom *atom_i = C_alphas[i].get_atom();
       const Atom *atom_j = C_alphas[j].get_atom();
 
-      double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+      double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
       assert( ! std::isnan(distance) );
       
       m_max_distance_matrix(i,j) = distance;
@@ -612,12 +612,12 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
-          double distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+          double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
           assert( ! std::isnan(distance) );
     
           nb_observation++;
-          sum += distance;
-          sum_squared += pow(distance,2);
+          sum += sqrt(square_distance);
+          sum_squared += square_distance;
         }
       }
 
