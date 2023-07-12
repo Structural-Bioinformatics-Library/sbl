@@ -12,139 +12,54 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-There are four main modes to use the \SBL:
+There are three main options to use the \SBL:
 
-\li Using the SBL: Conda based packaging of the whole library (all platforms)
+\li \ref install-quick-conda
 
-\li Using the SBL via a Singularity image file (all Linux OS)
+\li Singularity image file (Linux 64)
 
-\li Using the SBL via compilation and installation (all Linux OS - advanced)
-
-\sbl_begin{remark}
-We used to support an installation via Conda. 
-This option will be reactivated as soon as possible.
-\sbl_end{remark}
+\li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
 
 
-\section install-quick-conda Using the SBL: Conda based packaging (all platforms)
+\section install-quick-conda Conda based installation (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+SBL binaries are made available publicly through the sbl channel of the anaconda.org repository: <a HREF="https://anaconda.org/sbl/">sbl channel</a>.
 
-\subsection install-sbl-conda Conda and the SBL channel
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+1. Make sure mamba is installed (if not, follow these instructions: \ref sbl-mamba-add-on).
 
-We briefly present the  <a HREF="https://anaconda.org/sbl/"> conda channel for the SBL</a>. 
+2. Create a fresh environment
+\verbatim mamba create -n <my_sbl_env> \endverbatim
+or consider using an already existing one (beware of potential dependencies mismatch during installation).
 
-<b>Delivery.</b> Using conda makes it possible to install the SBL, and
-in particular all executables, for all linux environments and MacOS. 
-We now review the required knowledge.
+3. Activate that environment of choice
+\verbatim mamba activate <my_sbl_env> \endverbatim
 
-<b>Conda and miniconda.</b>
-Conda is a cross-platform multi-language environment management
-system, see <a
-HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)">
-Conda</a> .  
-There are several distributions, including Anaconda and 
-Miniconda.
-The latter just ships the repository management system, which is
-sufficient for our purposes. Thus, visit the
-<a HREF="https://conda.io/miniconda.html"> Miniconda distribution per OS</a>
-page  and install miniconda for your operating system.
-In the sequel, we  assume that the Conda directory created is named miniconda2 .
+3. Install the sbl package (automatically alongside all of its dependencies):
+- Linux 64 :
+\verbatim mamba install sbl -c sbl -c biobuilds -c bioconda -c conda-forge -c anaconda \endverbatim
 
-<p> <b>Conda channels, the sbl chanel, conda environment, conda packages.</b>
-We briefly mention the 
-<a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/index.html"> main conda concepts</a>
-used thereafter:
+- OSX 64 :
+\verbatim mamba install sbl -c sbl -c biobuilds -c conda-forge -c anaconda \endverbatim
 
-\li  <a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/packages.html"> Conda package </a>:  a tarball providing (i) system-level libraries, (ii) python, (iii) a collection of files -- typically one or several libraries.
-
-\li <a HREF="https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/channels.html"> conda channels</a>: locations where conda packages are stored. 
-
-\li <a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/environments.html"> conda local environment </a>: location to host a set of coherent conda packages.
-
-A local environment has all required resources (libraries and
-dependencies in particular) to compile and run executables from a
-library.  It may be seen as a virtual environment, except that all
-files are located in one's Conda directory. Two nice features are the
-following ones:
-
-\li The creation of a local environment takes place in one's conda
-home directory. That is, no root privileges are required.
-
-\li The number of local environments is arbitrary, which is convenient
-to handle different versions of libraries in particular.
-
-
-<p> <b>The SBL conda channel.</b>
-<p> To distribute an environment, one creates a Conda
-channel, from which packages are distributed.
-
-\li The channel for the Structural Bioinformatics Library is
- <a HREF="https://anaconda.org/sbl/"> SBL</a>. 
-
-\li From  this channel, one easily accesses packages
-<a HREF="https://anaconda.org/sbl/repo"> packages on the SBL channel</a> .
-
-Note that the web page of a  package informs on which operating systems
-are supported.
+- OSX ARM 64 :
+\verbatim mamba install sbl -c sbl -c conda-forge -c anaconda \endverbatim
 
 \sbl_begin{remark}
-A useful resource is the 
-<a HREF="https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html"> conda cheatsheet</a>.
-\sbl_end{remark}
-
-\subsection install-sbl Installing the SBL from the Conda channel
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-In the following, we explain how to install the SBL via its conda channel. 
-See also 
-<a HREF="https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-pkgs.html"> Conda package management commands</a>.
-
-
-<br><p><b> Installing / updating the SBL package.</b>
-\li We first create an environment for the sbl, say my-sbl-conda-env:
-
-    conda create --name my-sbl-conda-env
-
-
-\li To  init and (de-) activate the my-sbl-conda-env environment:
-
-
-    conda init 
-    (OR) source /etc/profile.d/conda.{csh,zsh,etc}
-    conda activate my-sbl-conda-env
-    conda deactivate
-
-
-\li To install the sbl package, one provides the channel containing the package and also the dependencies:
-
-    conda install sbl -c sbl -c conda-forge -c biobuilds
-
-\li Likewise, the update the package
-
-    conda update -c sbl sbl
-
-
-\sbl_begin{remark}
-NB: the biobuilds package adds required dependencies, including
- \hmmer, \muscle, and \clustalomega.
+NB: the biobuilds and bioconda channels add some required dependencies, including \hmmer, \muscle, and \clustalomega.
 \sbl_end{remark}
 
 \sbl_begin{remark}
-Locations of files, examples:
-.conda/envs/my-sbl-conda-env/
-./lib/python3.9/site-packages/SBL/PALSE.py
-./bin/sbl-vorlume-pdb.exe
-include/SBL/CSB/Protein_representation.hpp 
+All \SBL binaries will be installed in the environment binary folder (<conda_path>/envs/<my_sbl_env>/bin/).
 \sbl_end{remark}
 
-
-\sbl_begin{remark} On Linux like systems, activates updates the PATH
-environment variable to hide/expose the binaries/executables, and also adds
-environment variables prefixed by CONDA 
+\sbl_begin{remark}
+To ensure the installation is complete, check that you can run the sbl-vorlume-pdb.exe from anywhere when the <my_sbl_env> is activated.
 \sbl_end{remark}
 
+\sbl_begin{remark}
+Example location of some files : <conda_path>/envs/<my_sbl_env>/lib/python3.X/site-packages/SBL/PALSE.py, <conda_path>/envs/<my_sbl_env>/bin/sbl-vorlume-pdb.exe, <conda_path>/envs/<my_sbl_env>/include/SBL/CSB/Protein_representation.hpp.
+\sbl_end{remark}
 
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -152,7 +67,6 @@ environment variables prefixed by CONDA
 \subsection install-simg-intro Singularity containerization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Singularity</b>
 <a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity</a> is a containerization
 paradigm allowing for fast, isolated, secure, and portable execution of any application
 on all Linux systems. It's more agile and reliable than a virtual machine, while being
@@ -204,9 +118,8 @@ You can browse SBL commands and library files by entering the container shell wi
     singularity shell SBL.simg
 
 
-
 \section install-dependencies Compilation dependencies  (Advanced)
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%ste%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The section presents the dependencies required  to install and compile the SBL.
 The following are two important remarks:
@@ -217,12 +130,10 @@ Install those required, in particular if you plan to compile selected packages o
 In this latter case, one may inspect the CMakeLists.txt of the pacakge, since 
 it indicates the libs used. For example:
 \verbatim
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost Eigen)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen cifpp)
 \endverbatim
 
-\li For libraries which are not fully templated, the installation 
-actually requires two distinct installations, for the lib, and for the
-development files. For example on Fedora:
+\li For libraries which are not fully templated, the installation actually requires two distinct installations, for the lib, and for the development files. For example on Fedora:
 \MPFR requires  mpfr.x86_64 and  mpfr-devel.x86_64,
 \MPFI requires  mpfi.x86_64 and  mpfi-devel.x86_64,
 etc.
@@ -246,7 +157,6 @@ Note that \GMP and \MPFR are mandatory to use  \CGAL . For each
 library, if one of them is installed in a non standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of that library.
-
 
 
 \subsubsection install-dependencies-prerequisites-optional-mpfi MPFI
@@ -300,114 +210,71 @@ environment variable needs to point to the root directory of \BOOST .
 
 \subsubsection install-dependencies-prerequisites-mandatory-CGAL CGAL
 
-The \CGAL{Computational Geometry Algorithms Library (CGAL)} provides
-various core geometric constructions.  In particular, CGAL is used in
-large number of packages in \SBLC. A number of libraries are provided
-with the \CGAL library, as the \GMP and \MPFR libraries. A detailed
-explanation on how to install the \CGAL library is provided on the <a
-href="http://doc.cgal.org/latest/Manual/installation.html">CGAL
-installation guide</a>.
+The \CGAL{Computational Geometry Algorithms Library (CGAL)} provides various core geometric constructions.
+In particular, CGAL is used in large number of packages in \SBLC. A number of libraries are provided with the \CGAL library, as the \GMP and \MPFR libraries.
+A detailed explanation on how to install the \CGAL library is provided on the <a href="http://doc.cgal.org/latest/Manual/installation.html">CGAL installation guide</a>.
 
-Note that if the \CGAL library is installed in a non standard
-location, the CGAL_DIR environment variable must point to the root
-directory of \CGAL.
+Note that if the \CGAL library is installed in a non standard location, the CGAL_DIR environment variable must point to the root directory of \CGAL.
 
 \sbl_begin{remark}
-Starting with version 4.10, CGAL needs specific tags. Parsing
-the cgal version and setting these tags is taken care of by
-cmake/Modules/SBL_UseCGAL.cmake.
+Starting with version 4.10, CGAL needs specific tags. Parsing the cgal version and setting these tags is taken care of by cmake/Modules/SBL_UseCGAL.cmake.
 \sbl_end{remark}
 
-\subsubsection install-dependencies-prerequisites-mandatory-ESBTL ESBTL
+\subsubsection install-dependencies-prerequisites-mandatory-libcifpp libcifpp
 
-The \ESBTL{Easy Structural Biology Template Library (ESBTL)}
-library is a generic C++ library (header-only) for parsing and
-managing data in a PDB file. It also provides geometric
-representations of molecules using \CGAL.
-
-The \ESBTL library is provided with the \SBL library as third
-party--no installation required. To use one's version of \ESBTL, just
-set the environment variable ESBTL_DIR to the root directory of the
-custom \ESBTL.
+<a HREF="https://github.com/PDB-REDO/libcifpp">libcifpp</a> provides the tools to parse PDB and mmCIF files.
 
 \subsubsection install-dependencies-prerequisites-mandatory-EIGEN Eigen
 
-The \Eigen library is used for linear algebra, in particular to
-    represent matrices and compute eigenvalues.
+The \Eigen library is used for linear algebra, in particular to represent matrices and compute eigenvalues.
 
-If the \Eigen is installed in a non standard location, the EIGEN_DIR
-environment variable needs to point to the root directory of the
-\Eigen library.
+If the \Eigen is installed in a non standard location, the EIGEN_DIR environment variable needs to point to the root directory of the \Eigen library.
 
 \subsection install-dependencies-opt (Specific) Optimization
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
-\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer},
-from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
+\li \Ipopt (a.k.a. coin-or-Ipopt): used in \sbl_ref_package{Real_value_function_minimizer}, from the class SBL::CSB::T_Real_value_function_minimizer_Ipopt
 
 
-\Ipopt (Interior Point OPTimizer; a.k.a. coin-or-Ipopt) is a library for non-linear
-optimization. It is used in the package
-\sbl_ref_package{Real_value_function_minimizer} for finding local
-minima of real value functions. If the library is installed in a
-non-standard location, the IPOPT_ROOT environment variable needs to
-point to the root directory of the library.
+\Ipopt (Interior Point OPTimizer; a.k.a. coin-or-Ipopt) is a library for non-linear optimization.
+It is used in the package \sbl_ref_package{Real_value_function_minimizer} for finding local
+minima of real value functions. If the library is installed in a non-standard location, the IPOPT_ROOT environment variable needs to point to the root directory of the library.
 
 \sbl_begin{remark}
-The package \sbl_ref_package{Real_value_function_minimizer} requires
-at least one of the two libraries \Ipopt or \LBFGSpp . 
+The package \sbl_ref_package{Real_value_function_minimizer} requires at least one of the two libraries \Ipopt or \LBFGSpp .
 \sbl_end{remark}
 
 \subsubsection install-dependencies-prerequisites-specific-lbfgs LBFGS++
 
-\li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer},
-from the class SBL::CSB::T_Real_value_function_minimizer_LBFGS
+\li \LBFGSpp : used in \sbl_ref_package{Real_value_function_minimizer}, from the class SBL::CSB::T_Real_value_function_minimizer_LBFGS
 
-
-\LBFGSpp (Limited-memory BFGS) is a header-only C++ library that
-implements the eponym algorithm--see the <a HREF="https://github.com/yixuan/LBFGSpp/"> Download or clone</a>  page.
-It is used in the package
-\sbl_ref_package{Real_value_function_minimizer} for finding local
-minima of real value functions. Since it is header-only, it is easy to
-install and to use, making an easy alternative to the \Ipopt
-library. If the library is installed in a non-standard location, the
-LBFGSPP_DIR environment variable needs to point to the include
-directory of the library.
+\LBFGSpp (Limited-memory BFGS) is a header-only C++ library that implements the eponym algorithm--see the <a HREF="https://github.com/yixuan/LBFGSpp/"> Download or clone</a> page.
+It is used in the package \sbl_ref_package{Real_value_function_minimizer} for finding local minima of real value functions. Since it is header-only, it is easy to install and to use, making an easy alternative to the \Ipopt library.
+If the library is installed in a non-standard location, the LBFGSPP_DIR environment variable needs to point to the include directory of the library.
 
 \sbl_begin{remark}
-The package \sbl_ref_package{Real_value_function_minimizer} requires
-at least one of the two libraries \Ipopt or \LBFGSpp . 
+The package \sbl_ref_package{Real_value_function_minimizer} requires at least one of the two libraries \Ipopt or \LBFGSpp .
 \sbl_end{remark}
 
 
 \subsubsection install-dependencies-prerequisites-specific-lp-solve LP solve
 
-\li lp_solve:  
-used in the package  \sbl_ref_package{Energy_landscape_comparison}.
+\li lp_solve: used in the package \sbl_ref_package{Energy_landscape_comparison}.
 
-The binary program lp_solve is used to solve the linear programs arising 
-when comparing energy landscapes. The environment variable
-LP_SOLVE  must be set to indicate the location of the binary.
-
+The binary program lp_solve is used to solve the linear programs arising when comparing energy landscapes. The environment variable LP_SOLVE  must be set to indicate the location of the binary.
 
 \subsection install-dependencies-seq-analysis (Specific) Biological sequence analysis
 
-
 \subsubsection install-dependencies-prerequisites-specific-seqan Seqan
-\li \seqan : used in \sbl_ref_package{Alignment_engines},
-from the class SBL::CSB::T_Alignment_engine_sequences_seqan
+\li \seqan : used in \sbl_ref_package{Alignment_engines}, from the class SBL::CSB::T_Alignment_engine_sequences_seqan
 
-\seqan is a C++ header-only library providing a collection of sequence
-alignment algorithms. It is used in the package
-\sbl_ref_package{Alignment_engines}. If the library is installed in a
-non-standard location, the SEQAN_DIR environment variable needs to
-point to the include directory of the library.
+\seqan is a C++ header-only library providing a collection of sequence alignment algorithms. It is used in the package \sbl_ref_package{Alignment_engines}.
+If the library is installed in a non-standard location, the SEQAN_DIR environment variable needs to point to the include directory of the library.
 
 \sbl_begin{remark}
-The package \sbl_ref_package{Alignment_engines} relies
-on \seqan for sequence alignments  only.
+The package \sbl_ref_package{Alignment_engines} relies on \seqan for sequence alignments only.
 \sbl_end{remark}
 
 \subsubsection install-dependencies-prerequisites-specific-muscle Muscle
@@ -421,23 +288,18 @@ used in \sbl_ref_package{FunChaT}
 
 \subsubsection install-dependencies-prerequisites-specific-hmmer HMMER
 
-\li \hmmer: a biosequence analysis tool using profile hidden Markov models;
-used in \sbl_ref_package{FunChaT}
+\li \hmmer: a biosequence analysis tool using profile hidden Markov models; used in \sbl_ref_package{FunChaT}
 
 \subsubsection install-dependencies-prerequisites-specific-phobius Phobius
 
-\li \phobius: a combined transmembrane topology and signal peptide
-predictor; used in \sbl_ref_package{FunChaT} 
-
-
+\li \phobius: a combined transmembrane topology and signal peptide predictor; used in \sbl_ref_package{FunChaT}
 
 
 \subsection install-dependencies-misc (Specific) Misc
 
 \subsubsection install-dependencies-prerequisites-specific-flann FLANN
 
-\li \FLANN : used in \sbl_ref_package{Spatial_search},
-from the class SBL::GT::T_ANN_FLANN_wrapper
+\li \FLANN : used in \sbl_ref_package{Spatial_search}, from the class SBL::GT::T_ANN_FLANN_wrapper
 
 \FLANN (Fast Library for Approximate Nearest Neighbors) is a library
 offering a collection of approximate nearest neighbor algorithms and
@@ -538,7 +400,7 @@ the source code:
 > mkdir build_sbl; cd build_sbl
 \endverbatim
 
-\li 2) Running cmake. To compile the programs during the installation,
+\li 2) Running cmake. To compile the programs,
 you can set the SBL_APPLICATIONS tag to ON. It is also possible to
 compile only part of the programs by specifying a value for
 SBL_APPLICATIONS (<em>Core</em> for all applications in Core,
@@ -652,54 +514,39 @@ export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
 \endverbatim
 \sbl_end{remark}
 
-\subsection install-advanced-examples-tests Examples and test compilation
+\subsection install-advanced-examples-tests Integration and unit test compilation
 
-Within a package from \SBLC, examples are short programs  showing the basic functionality
-provided in that package.
+<p> Within a package from \SBLC, integration tests can be viewed as short programs showing the basic functionalities provided in that package. To compile such programs, turn the SBL_INTEGRATION_TESTS to ON where running cmake. </p>
 
-<p> In addition, tests can be used in such packages, by compiling and
-  running short test programs checking various functionalities of the
-  packages. For compiling all the examples and the tests of the \SBL
-  library while installing it, just turn ON the tags SBL_EXAMPLES and
-  SBL_TESTS when running cmake:
+<p> In addition, unit tests can be used in such packages, by compiling and running short test programs checking various functionalities of the packages. For compiling all the tests of the \SBL library, just turn ON the tags SBL_UNIT_TESTS when running cmake </p>
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DSBL_EXAMPLES=ON -DSBL_TESTS=ON
+> cmake \</path/to/sbl/directory\> -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON
 > make
 \endverbatim
 
-Then, to test all the packages from \SBLC, just run the tests with the
-following command:
+Then, to exectue all tests (UNIT and INTEGRATION) for all the packages from \SBLC, just run the them with the following command:
 
 \verbatim
 > make test
 \endverbatim
 
-Note that the previous does not require any installation step since
-the examples and tests are only compiled locally and only the sources
-of the examples are installed for documentation (in /usr/share/doc).
+Note that the previous step does not require any installation step since the examples and tests are only compiled locally and only the sources of the examples are installed for documentation (in /usr/share/doc).
 
 \subsection install-advanced-compile-mode Debug vs release
 
-It is possible to compile the programs in Debug or in Release mode
-using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
-library is only made of headers and programs, we recommend the Debug
-mode only for the developers. For compiling in Debug mode, one can run
-the following command:
+It is possible to compile the programs in Debug or in Release mode using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL library is only made of headers and programs, we recommend the Debug mode only for the developers. For compiling in Debug mode, one can run the following command:
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DCMAKE_BUILD_TYPE=Debug
 > make 
 \endverbatim
 
-Note that by default, the Release mode is used. Note also that to
-debug symbols from other libraries, if these are not header-only,
-compiling them in Debug mode is mandatory.
+Note that by default, the Release mode is used. Note also that to debug symbols from other libraries, if these are not header-only, compiling them in Debug mode is mandatory.
 
 \subsection install-advanced-static Static programs
 
-It is possible to create static versions of the programs by
-setting to ON the cmake variable BUILD_STATIC_SBL:
+It is possible to create static versions of the programs by setting to ON the cmake variable BUILD_STATIC_SBL:
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DBUILD_STATIC_SBL=ON
@@ -728,14 +575,11 @@ be available in static mode :
 \sbl_end{remark}
 
 
-Note also that only the programs are compiled in static mode since the
-examples and tests are not installed. If one wants to compile static
-examples or static tests, such compilations should be done locally.
+Note also that only the programs are compiled in static mode since the examples and tests are not installed. If one wants to compile static examples or static tests, such compilations should be done locally.
 
 \subsection install-advanced-vmd Installing VMD plugins
 
-<p> The \SBL library provides \VMD plugins for visualizing the output of
-the programs (details in section \ref end-user-tuto-applis-post-VMD).
+<p> The \SBL library provides \VMD plugins for visualizing the output of the programs (details in section \ref end-user-tuto-applis-post-VMD).
 
 
 <p> It should be recalled that VMD plugins involve three ingredients:
@@ -762,50 +606,36 @@ one's home directory.
 \endverbatim
 
 
-
 \sbl_begin{remark}
-Note that the \VMD plugins do not require any compilation. That is,
-the aforementioned install merely installs .tcl files.
-These plugins call executables from the SBL,
-found from one's PATH environment variable.
+Note that the \VMD plugins do not require any compilation. That is, the aforementioned install merely installs .tcl files.
+These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
 
 \subsection install-advanced-pymol Installing PyMOL plugins
 
-The \SBL library provides also \PyMOL plugins (details in section \ref
-end-user-tuto-applis-post-pymol). The installation works as for the
-\VMD plugins, but using instead the cmake variable SBL_PYMOL_PLUGINS :
+The \SBL library provides also \PyMOL plugins (details in section \ref end-user-tuto-applis-post-pymol). The installation works as for the \VMD plugins, but using instead the cmake variable SBL_PYMOL_PLUGINS :
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DSBL_PYMOL_PLUGINS=ON
 > make ; make install
 \endverbatim
 
-The previous command looks for a folder .pymol in one's home
-directory, creates it if necessary, and installs the plugins. It
-manages the directory architecture used by \PyMOL and creates or
-updates initialization files if necessary. 
+The previous command looks for a folder .pymol in one's home directory, creates it if necessary, and installs the plugins. It manages the directory architecture used by \PyMOL and creates or updates initialization files if necessary.
 
 \sbl_begin{remark}
-Note that the \PyMOL plugins do not require any compilation. That is,
-the aforementioned install merely installs .py files.
-These plugins call executables from the SBL,
-found from one's PATH environment variable.
+Note that the \PyMOL plugins do not require any compilation. That is, the aforementioned install merely installs .py files.
+These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
 
 \subsection install-advanced-compile-doc Documentation compilation
 
-The documentation is written in \Doxygen format, and can be compiled
-as follows using the script sbl-doc-manager.py from the
-<em>scripts</em> directory at the root of the project. This script
-produces the documentation and prints out the path to the index.html
-file, to be opened with a web browser:
+The documentation is written in \Doxygen format, and can be compiled as follows using the script sbl-doc-manager.py from the <em>scripts</em> directory at the root of the project.
+This script produces the documentation and prints out the path to the index.html file, to be opened with a web browser:
 
 \verbatim
 > sbl-doc-manager.py -w <path/to/sbl/directory> -d <path/to/output/directory>
 \endverbatim
-Note that the option -w can be omitted if the environment variable
-$SBL_DIR is set.
+Note that the option -w can be omitted if the environment variable $SBL_DIR is set.
 
 \sbl_begin{remark} The documentation being written in Doxygen, it can
 be directly compiled as follows: 
