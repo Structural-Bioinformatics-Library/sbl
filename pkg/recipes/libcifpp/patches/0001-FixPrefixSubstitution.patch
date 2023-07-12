@@ -1,0 +1,38 @@
+From a8c4507927ad84a622ded8cec53f8b151a105167 Mon Sep 17 00:00:00 2001
+From: clebreto <come.le-breton@inria.fr>
+Date: Wed, 12 Jul 2023 00:20:01 +0200
+Subject: [PATCH] FixPrefixSubstitution
+
+---
+ src/utilities.cpp | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/utilities.cpp b/src/utilities.cpp
+index 5238a5b..93d18a6 100644
+--- a/src/utilities.cpp
++++ b/src/utilities.cpp
+@@ -891,7 +891,9 @@ class resource_pool
+ resource_pool::resource_pool()
+ {
+ #if defined(DATA_DIR)
+-	pushDir(DATA_DIR);
++    if (DATA_DIR) {
++        pushDir(fs::path(DATA_DIR).parent_path() / "libcifpp");
++    }
+ #endif
+ 
+ 	pushDir(getenv("LIBCIFPP_DATA_DIR"));
+@@ -901,7 +903,9 @@ resource_pool::resource_pool()
+ 		pushDir(fs::path(ccp4) / "share" / "libcifpp");
+ 
+ #if defined(CACHE_DIR)
+-	pushDir(CACHE_DIR);
++    if (CACHE_DIR) {
++        pushDir(fs::path(CACHE_DIR).parent_path() / "libcifpp");
++    }
+ #endif
+ }
+ 
+-- 
+2.40.1
+
