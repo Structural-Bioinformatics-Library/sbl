@@ -227,6 +227,7 @@ class T_Spectrus
       break;
     }
 
+    dump_matrix(m_max_distance_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
     if (m_mode == Spectrus_mode::Spectrus_ENM_stiffness){
