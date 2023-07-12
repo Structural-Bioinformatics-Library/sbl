@@ -36,8 +36,8 @@ namespace SBL {
       \li Chain ids\, residue ids : they are also required to build a Molecular_system.
       \li If alternate locations are provided\, occupancy factors must as well be provided.
       The various options act as filters on the atoms / heteroatoms to load.
-      If no model id are provided, all models are loaded.
-      If no chain id are provided, all chains are loaded.
+      If no model id are provided\, all models are loaded.
+      If no chain id are provided\, all chains are loaded.
       Residues for which all atoms have been filtered are not added to the molecular system.
       Chains for which all residues have been filtered are not added to the molecular system.
       Models for which all chains have been filtered is still added to the molecular system.
