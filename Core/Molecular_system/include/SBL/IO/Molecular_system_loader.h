@@ -110,15 +110,31 @@ namespace SBL {
       void check_validity(void) const;
 
     public:
+      //! \brief Provide a list of file paths to load, pdb and cif formats and are accepted, as well as these format compressed to gz / tar.gz.
       SET_AND_GET(loaded_file_paths, std::vector<std::string>);
+      //! \brief By default, all chains are loaded for all files
+      //! For each file, one can select a different subset of chains, which will be the same for all possible models extracted from the file.
+      //! If no chain is provided for a given file, then all chains are loaded.
+      //! The hypothesis is that if the user doesn't want to load any chain, it's better not to add the file at all.
       SET_AND_GET(loaded_chains, std::vector<std::vector<std::string>>);
+      //! \brief By default, all models are loaded for all files.
+      //! For each file, one can select a different subset of models.
+      //! If no model id provided for a given file, then all models are loaded.
+      //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all.
       SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
+      //! \brief By default, the water molecules are not loaded. Associated atoms are filtered.
       SET_AND_GET(loaded_water, bool);
+      //! \brief By default, hetero atoms are not loaded. These are filtered.
       SET_AND_GET(loaded_hetatms, bool);
+      //! \brief By default, hydrogen atoms are not loaded. These are filtered.
       SET_AND_GET(loaded_hydrogens, bool);
-      SET_AND_GET(loaded_alternate_selected, char);
-      SET_AND_GET(loaded_b_factor_limit, double);
+      //! \brief By default, the occupancy policy is set to MAX.
       SET_AND_GET(loaded_occupancy_mode, unsigned);
+      //! \brief By default, the alternate atom is chosen according to the occupancy policy. If specified, the alternate atom with alternate_selected charater will be selected.
+      SET_AND_GET(loaded_alternate_selected, char);
+      //! \brief By default, there is no limit to the b_factor (double numeric limit). Hence, by default, no atom is filtered according to this property.
+      SET_AND_GET(loaded_b_factor_limit, double);
+      //! \brief By default, no check is realized on the molecular systems.
       SET_AND_GET(pdb_checker, unsigned);
 
     protected:
@@ -143,27 +159,18 @@ namespace SBL {
       std::vector<Molecular_system*> m_molecular_systems;
 
     protected:
-      // Option variables
       std::vector<std::string> m_loaded_file_paths = {};
-      //! For each file, one can select a different subset of chains, which will be the same for all possible models extracted from the file
-      //! By default, all chains are loaded for all files
-      //! If no chain is provided for a given file, then all chains are loaded
-      //! The hypothesis is that if the user doesn't want to load any chain, it's better not to add the file at all
       std::vector<std::vector<std::string>> m_loaded_chains = {};
-      //! For each file, one can select a different subset of models
-      //! By  default, all models are loaded for all files
-      //! If no model id provided for a given file, then all models are loaded
-      //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all
       std::vector<std::vector<std::size_t>> m_loaded_models = {};
       bool m_loaded_water = false;
       bool m_loaded_hetatms = false;
       bool m_loaded_hydrogens = false;
       char m_loaded_alternate_selected = ' ';
-      //! By default, loads the alternate atom with the max occupancy factor
       unsigned m_loaded_occupancy_mode = OP_MAX;
       double m_loaded_b_factor_limit = std::numeric_limits<double>::max();
       unsigned m_pdb_checker = 0;
 
+    private:
       // Verbose variables
       std::vector<bool>        m_file_exist;
       //! Number of files that were discarded because they did not exhibit the minimum set of required variables
