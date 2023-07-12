@@ -260,7 +260,7 @@ namespace SBL {
               "Load hetero-atoms (default is false).")
           ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens),
               "Load hydrogens (default is false).")
-          ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected)->default_value(' '),
+          ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected),
               "Alternate coordinates: alternative to be used (default is : first found is used).")
           ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode),
               "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbidden)\n -p 3 (none)\n -p 4 (max, default)\n -p 5 (min)\n")
@@ -272,7 +272,7 @@ namespace SBL {
           ("load-models",
               boost::program_options::value<std::vector<std::vector<std::size_t>> >(&this->m_loaded_models),
               "Subset of models to be loaded.")
-          ("pdb-checker",                            boost::program_options::value<unsigned>(&this->m_pdb_checker)->default_value(0),
+          ("pdb-checker",                            boost::program_options::value<unsigned>(&this->m_pdb_checker),
               "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
 
       return options;
