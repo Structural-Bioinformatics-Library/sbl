@@ -43,18 +43,25 @@ Molecular system > Molecular model > Molecular chain > Molecular residue > Molec
 \subsection sec-Molecular_system-atom-filtering Input files and filtering of atoms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p><b> mmCFI and loaded pieces of information.</b>
 A molecular system is based on the atomic information provided in PDB or mmCIF files.
-The following filtering options are provided for these pieces of information:
 
-\fc{Come: precise what happens for each piece of information -- for the default}
+The following pieces of information are retrieved from a mmCIF file: 
+atomic information, SSE, SS bonds. 
 
-\li model selection -- applies for  NMR input files only
-\li chain selection
-\li water molecules 
-\li hetero-atoms
-\li alternate locations
-\li B factor limit
-\li occupancy mode
+<p><b> Filtering of atoms.</b>
+The class SBL::IO::T_Molecular_system_loader
+ from  the package \sbl_ref_package{Molecular_system} :
+implements the  following default behaviors:
+
+\li model selection -- applies for  NMR input files only: all models loaded.
+\li chain selection : all chains loaded.
+\li hydrogen atoms: not loaded.
+\li water molecules : not loaded.
+\li hetero-atoms : not loaded.
+\li occupancy mode: max value by default. Tie broken using the smallest B factor. Tie again broken with the first occurrence if needed.
+\li B factor limit: all values allowed.
+
 
 
 \section sec-Molecular_system-impl Implementation and functionalities
@@ -83,52 +90,50 @@ The following filtering options are provided for these pieces of information:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Several sets of these molecular items are provided in the SBL:
+
 \li A default version of the Molecular\_system items is provided as the Default\_system\_items struct.
+
 \li System_items_with_coarse_grain is a more refined version that redefines Molecular_residue, replacing it with a Coarse_residue which inherits the default Molecular_residue. It allows working with geometrical approximations by providing a coarse-grained definition of molecular models and is used, for instance, in Space_filling_model_coarse_graining.
 
-<p> Since each of the molecular items is templated by the Molecular_system, it is possible to determine the type of each item based on the others. For instance, with a reference to a Molecular_atom, the Molecular_residue, Molecular_chain, Molecular_model, and Molecular_system to which it belongs can be inferred and retrieved. </p>
+<p> Since each of the molecular items is templated by the
+Molecular_system, it is possible to determine the type of each item
+based on the others. For instance, with a reference to a
+Molecular_atom, the Molecular_residue, Molecular_chain,
+Molecular_model, and Molecular_system to which it belongs can be
+inferred and retrieved. </p>
 
 \subsection sec-Molecular_system-todo Connexions to other important classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li relationship to covalent structure
-\sbl_ref_package{Molecular_covalent_structure}.  A molecular covalent
-structure is a graph whose vertices have properties 
-called <em> particle info</em>. 
+<p><b>Relationship to covalent structure \sbl_ref_package{Molecular_covalent_structure}.</b>
+A molecular covalent
+structure is a graph whose vertices have properties called <em>
+particle info</em>, which in the simplest case is a string.  For a
+protein SBL::CSB::Particle_info_for_protein contains a pointer to an
+instance of SBL::CSB::Molecular_atom. (NB: this pointer is null if the
+atom is absent from the input file, e.g. a hydrogen atom.)
 
-In the simplest case, this piece of info is a string.  For a protein
-SBL::CSB::Particle_info_for_protein contains a pointer to an instance
-of SBL::CSB::Molecular_atom . 
+For a polypeptide chain, the construction of the covalent structure
+from the molecular system is possible if all amino acids are present.
+If not using the amino acid sequence is mandatory.
 
-* NB: the pointer is null if the atom is
-absent from the input file, e.g. a hydrogen atom.
-*  \sbl_ref_package{Molecular_covalent_structure}
+We also note in passing that disulfide bridges are defined
+from pairwise CYS within a prescribed distance threshold, see 
+\sbl_ref_package{Pointwise_interactions}. Note that this strategy 
+makes it possible to identify SS bonds not listed in the mmCIF file.
 
-\fc{todo Come: in covalent structure: what happens if alt locs for the same atom: which is picked?}
+<p><b>Relationship to molecular conformations \sbl_ref_package{Molecular_conformation}.</b>
+A molecular model corresponds to one conformation--setting aside alternate locations.
+A conformation can be  built from a molecular conformation, see  \sbl_ref_package{Molecular_conformation}.
 
-\li relationship to molecular conformations
-\sbl_ref_package{Molecular_conformation}.
+<p><b>Relationship to  protein representation \sbl_ref_package{Protein_representation}.</b>
+The classes  SBL::CSB::Polypeptide_chain and SBL::CSB::Protein_representation
+bridge the gap between 
+atoms in the covalent structure and  coordinates in the conformation.
+The  mapping between both is done using the chain/resid/atom ids.
+Atoms in the covalent structure devoid of coordinates are termed <em>not embedded</em>.
 
-A molecular model corresponds to one conformation...
-
-\fc{Come: draft mol coords}
-
-
-\li relationship to  protein rep \sbl_ref_package{Protein_representation}.
-
-links atoms in the covalent structure to coordinates in the conformation. (num atoms can be larger than embdded atoms.)
-construction from PDB or mmCIF file: atomic coordinates to build the molecular conformation.
-in the course of a simulation, the coordinates evolve, while the covalent structure does not.k
-\fc{fc: this is explained, find where}
-
-
-\li various fields of atom lines in PDB/mmCIF files: which are those loaded:  SSE, SS bonds, others
-\sbl_ref_package{Pointwise_interactions}
-
-\fc{Come : SS bonds: where to they go in the covalent structure?}
-
-\li Labels. 
-The previous hierarchy does not take into account
+<p><b> Labels. </b> The previous hierarchy does not take into account
 the possible assignment of chains/residues/atoms 
 to specific sub-systems or partners.
 This possibility is provided by classes from the package
