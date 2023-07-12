@@ -251,13 +251,13 @@ namespace SBL {
               "Load water molecules (default is false).")
           ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatms),
               "Load hetero-atoms (default is false).")
-          ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens)->implicit_value(true)->default_value(false),
+          ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens),
               "Load hydrogens (default is false).")
           ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected)->default_value(' '),
               "Alternate coordinates: alternative to be used (default is : first found is used).")
           ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode),
               "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbidden)\n -p 3 (none)\n -p 4 (max, default)\n -p 5 (min)\n")
-          ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit)->default_value(80, "80"),
+          ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit),
               "Threshold for temperature factors (default max value is 80).")
           ("load-chains",
               boost::program_options::value<std::vector<std::vector<std::string>> >(&this->m_loaded_chains),
