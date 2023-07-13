@@ -105,10 +105,10 @@ namespace SBL {
       inline void statistics(std::ostream& out);
 
     public:
-      SET_AND_GET_STATIC(allow_incomplete_chains, bool);
-      SET_AND_GET_STATIC(coarse_level, unsigned);
-      SET_AND_GET_STATIC(max_bond_distance, double);
-      SET_AND_GET_STATIC(without_disulfide_bonds, bool);
+      SET_AND_GET(allow_incomplete_chains, bool);
+      SET_AND_GET(coarse_level, unsigned);
+      SET_AND_GET(max_bond_distance, double);
+      SET_AND_GET(without_disulfide_bonds, bool);
 
     protected:
       void load_molecular_covalent_structures(void);
@@ -121,31 +121,22 @@ namespace SBL {
       inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
 
     protected:
-      DECLARE_STATIC(allow_incomplete_chains, bool);
-      DECLARE_STATIC(coarse_level, unsigned);
-      DECLARE_STATIC(max_bond_distance, double);
-      DECLARE_STATIC(without_disulfide_bonds, bool);
+      bool m_allow_incomplete_chains = false;
+      unsigned m_coarse_level = 0;
+      double m_max_bond_distance = 3;
+      bool m_without_disulfide_bonds = false;
 
+    private:
       std::vector<unsigned> m_number_of_ss_bonds;
       std::vector<unsigned> m_tot_number_of_ss_bonds;
       Particle_info_finder  m_info_finder;
 
+      // There are as many Molecular_covalent_structures as the total number of models
       std::vector<std::vector<Molecular_covalent_structure>> m_molecular_covalent_structures;
 
       //! @}
 
     };//end class T_Molecular_covalent_structure_loader
-    template <class Molecular_covalent_structure_builder_>
-    unsigned T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::s_coarse_level = 0;
-
-    template <class Molecular_covalent_structure_builder_>
-    double T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::s_max_bond_distance = 3;
-
-    template <class Molecular_covalent_structure_builder_>
-    bool T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::s_allow_incomplete_chains = false;
-
-    template <class Molecular_covalent_structure_builder_>
-    bool T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::s_without_disulfide_bonds = false;
 
     template <class Molecular_covalent_structure_builder_>
     boost::program_options::options_description
