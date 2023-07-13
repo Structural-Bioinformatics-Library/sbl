@@ -1,13 +1,13 @@
 #pragma once
 
 /** \file Molecular_covalent_structure_loader.hpp
-   \brief Loader for covalent structures from PDB files.
-   \author Frederic Cazals and Tom Dreyfus
-   \details
-   <b>Namespace</b>: IO\n
-   <b>Dependency level</b>: 0\n
-   <b>Dependency list</b>: None\n
-   <b>External Dependency list</b> : None\n
+    \brief Loader for covalent structures from PDB files.
+    \author Frederic Cazals and Tom Dreyfus
+    \details
+    <b>Namespace</b>: IO\n
+    <b>Dependency level</b>: 0\n
+    <b>Dependency list</b>: None\n
+    <b>External Dependency list</b> : None\n
 */
 
 #include <boost/filesystem.hpp>
@@ -26,7 +26,7 @@
 #include <SBL/CSB/macros.h>
 
 namespace SBL {
-    namespace IO {
+  namespace IO {
 
     typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<
         SBL::CSB::T_Molecular_covalent_structure<
@@ -36,19 +36,19 @@ namespace SBL {
                     SBL::CSB::Default_system_items>>>>
     Default_molecular_covalent_structure_builder;
 
-      // TODO : SEQRES ou Sequence donnée par les atomes si complète ou problème
-      // TODO : Quelles sont les atoms auxquels on peut accéder ?
-      // TODO :   Soit pas dans le PDB parce que les atomes n'y sont pas
-      // TODO :   Soit parce qu'ils ont été filtrés
-      //
-      /*!
-        \sbl_add_package_main_class{Molecular_covalent_structure,
-        \class T_Molecular_covalent_structure_loader,
-        \brief Loader for covalent structures from PDB files using SBL,
-        \details Loader for covalent structures from PDB files using SBL; For now\, it loads everything except heteroatoms and water molecules.
-        \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
-        }
-      */
+    // TODO : SEQRES ou Sequence donnée par les atomes si complète ou problème
+    // TODO : Quelles sont les atoms auxquels on peut accéder ?
+    // TODO :   Soit pas dans le PDB parce que les atomes n'y sont pas
+    // TODO :   Soit parce qu'ils ont été filtrés
+    //
+    /*!
+      \sbl_add_package_main_class{Molecular_covalent_structure,
+      \class T_Molecular_covalent_structure_loader,
+      \brief Loader for covalent structures from PDB files using SBL,
+      \details Loader for covalent structures from PDB files using SBL; For now\, it loads everything except heteroatoms and water molecules.
+      \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
+      }
+    */
     template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
     class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
     {
@@ -295,7 +295,6 @@ namespace SBL {
               return;
             }
           }
-
           Self::m_molecular_covalent_structures.back().push_back(Molecular_covalent_structure());
           Molecular_covalent_structure_builder builder(Self::m_coarse_level, Self::m_max_bond_distance);
           builder(i_m.second, Self::m_molecular_covalent_structures.back().back());
