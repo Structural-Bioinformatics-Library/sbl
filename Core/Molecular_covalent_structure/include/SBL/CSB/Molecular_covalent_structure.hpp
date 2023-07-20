@@ -1340,7 +1340,8 @@ namespace SBL
       this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
 
       // ParticleRep to linearPosition
-      this->m_particleRep_to_linearPosition.push_back(p);
+      // By default the particles are not embedded
+      this->m_particleRep_to_linearPosition.push_back(-1);
       
       return p;
     }
