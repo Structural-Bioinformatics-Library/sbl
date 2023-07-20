@@ -171,7 +171,6 @@ namespace SBL {
       unsigned m_pdb_checker = 0;
 
     private:
-      // Verbose variables
       std::vector<bool>        m_file_exist;
       //! Number of files that were discarded because they did not exhibit the minimum set of required variables
       std::vector<bool>        m_file_is_valid;
@@ -405,6 +404,7 @@ namespace SBL {
           continue;
         }
         // If alternate location are provided, occupancy factors must as well be provided
+        // TODO : We could imagine the case of rotamers where occupancy factor is not provided, in which case we would want all atoms of one rotamer regardless of the occupancy factor. If alt without occ is tolerated, then the alternated selected must be provided, and if not present for one atom, which other alternate do we consider ?
         std::size_t alts = db["atom_site"].count(cif::key("label_alt_id") != cif::null);
         std::size_t occs = db["atom_site"].count(cif::key("occupancy") != cif::null);
         if(alts != 0 && occs == 0) {
@@ -456,6 +456,8 @@ namespace SBL {
 
         // Count alternate location atom to discard
         // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
+        if (m_loaded_alternate_selected != ' ') {
+        }
         if (m_loaded_occupancy_mode == OP_ALL) {
           // By default, cif loads all atoms regardless of the occupancy factor
           // regarless of the existence of an alternate location
@@ -554,7 +556,7 @@ namespace SBL {
           for (const auto& res_id : db["atom_site"].find<std::string>(cif::key("label_alt_id") != ".", "label_seq_id")) {
             res_with_alts.insert(res_id);
           }
-          // for each residue get the list of atom with alternate location
+          // for each residue,, get the list of atom with alternate location
           for (const auto& res_id : res_with_alts) {
             std::set<std::string> atom_with_alt;
             for (const auto& atom_label : db["atom_site"].find<std::string>(cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id")) {
@@ -714,6 +716,16 @@ namespace SBL {
         cif::tie(chainID1, seqNum1, chainID2, seqNum2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id");
         system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, "CYS", chainID2[0], seqNum2));
       }
+
+      // // Retrieve and add the secondary structures to the molecular system
+      // std::cerr << "Looking for sse" << std::endl;
+      // for (auto r : db["struct_conf"].find(cif::all())) {
+      //   std::cerr << "found one" << std::endl;
+      //   std::string conf_type_id, id, beg_label_comp_id;
+      //   int pdbx_PDB_helix_id;
+      //   cif::tie(conf_type_id, id, pdbx_PDB_helix_id, beg_label_comp_id) = r.get("conf_type_id", "id", "pdbx_PDB_helix_id", "beg_label_comp_id");
+      //   std::cerr << "conf_type_id, id, beg_label_comp_id; pdbx_PDB_helix_id" << conf_type_id << " " << id << " " << beg_label_comp_id << " " << pdbx_PDB_helix_id << std::endl;
+      // }
 
         m_molecular_systems.push_back(system);
 

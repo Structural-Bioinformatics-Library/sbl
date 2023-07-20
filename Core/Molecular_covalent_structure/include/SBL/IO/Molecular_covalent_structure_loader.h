@@ -14,7 +14,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins_updated.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
@@ -36,11 +36,6 @@ namespace SBL {
                     SBL::CSB::Default_system_items>>>>
     Default_molecular_covalent_structure_builder;
 
-    // TODO : SEQRES ou Sequence donnée par les atomes si complète ou problème
-    // TODO : Quelles sont les atoms auxquels on peut accéder ?
-    // TODO :   Soit pas dans le PDB parce que les atomes n'y sont pas
-    // TODO :   Soit parce qu'ils ont été filtrés
-    //
     /*!
       \sbl_add_package_main_class{Molecular_covalent_structure,
       \class T_Molecular_covalent_structure_loader,
@@ -96,7 +91,7 @@ namespace SBL {
        * This function returns a constant reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
        * @return A constant reference to the vector of molecular covalent structures
        */
-      const std::vector<std::vector<Molecular_covalent_structure>>& get_molecular_covalent_structures(void) const;
+      const std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void) const;
       /*!
        * @brief Prints statistics about the loaded PDB files.
        * This function prints statistics about the loaded covalent structures.
@@ -116,6 +111,7 @@ namespace SBL {
     private:
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
       inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
+      inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
 
       template <class OutputIterator>
       inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
@@ -131,8 +127,8 @@ namespace SBL {
       std::vector<unsigned> m_tot_number_of_ss_bonds;
       Particle_info_finder  m_info_finder;
 
-      // There are as many Molecular_covalent_structures as the total number of models
-      std::vector<std::vector<Molecular_covalent_structure>> m_molecular_covalent_structures;
+      // There are as many Molecular_covalent_structures as the total number of systems
+      std::vector<Molecular_covalent_structure> m_molecular_covalent_structures;
 
       //! @}
 
@@ -144,6 +140,7 @@ namespace SBL {
     add_options(void) {
       auto base_options = Base::add_options();
 
+      // TODO: improve docmentation of coarse level
       boost::program_options::options_description options("Covalent structures loader");
       options.add_options()
           ("coarse-level",
@@ -165,14 +162,82 @@ namespace SBL {
     }
 
     template <class Molecular_covalent_structure_builder_>
+    std::string
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    get_output_prefix(void) const {
+      std::ostringstream prefix_oss;
+
+      //TODO: fix all the get_outputs by getting info from parents
+      // names of pdb files
+      //for(unsigned i = 0; i < Self::m_pdb_file_names.size(); i++) prefix_oss << Self::get_output_prefix_from_pdb(Self::m_pdb_file_names[i]);
+      // xfc: adding chains spec in output prefix
+      //for(unsigned i = 0; i < Self::m_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::m_loaded_chains[i];
+
+      //if(Self::m_occupancy_mode != 2)	prefix_oss << "_p_" << Self::m_occupancy_mode << "_";
+
+      return prefix_oss.str();
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    std::string
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    get_name(void) const {
+      return "SBL::IO::T_Molecular_covalent_structure_loader";
+    }
+
+
+    template <class Molecular_covalent_structure_builder_>
+    void
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder, int index) {
+      for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++) {
+        if(it->residue_name() == "HOH") {
+          typedef std::tuple<int, std::string, std::string> Residue_info;
+          Residue_info residue_info;
+          std::get<0>(residue_info) = (*it).residue_sequence_number();
+          std::get<1>(residue_info) = (*it).residue_name();
+          std::get<2>(residue_info) = (*it).chain_identifier();
+          typename Molecular_covalent_structure::Particle_rep o = builder.add_water(residue_info, structure);
+          structure.set_particle_position(o, index);
+          index++;
+        }
+      }
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    void
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder) {
+      //TODO
+      // Get first residue of backbone in the MCS, (check if H1 and H2)
+      // Or simply search for H1 and H2
+      // Get associated Nitrogen in MM, check
+      // For nitrogen atoms, chec
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    const std::vector<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure>&
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    get_molecular_covalent_structures(void) const {
+      return m_molecular_covalent_structures;
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    bool
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    check_options(std::string& message) const {
+
+      Base::check_options(message);
+
+      std::ostringstream oss;
+      oss << "Error: ";
+      return true;
+    }
+
+    template <class Molecular_covalent_structure_builder_>
     int
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure) {
-      //First initializes all mapping to -1:
-      for(unsigned i = 0; i < structure.get_number_of_particles(); i++) {
-        structure.set_particle_position(i, -1);
-      }
-
       //Second, for each particle in the model, find the corresponding
       //vertex, and set it to its index in the model, i.e its order of
       //appearence in the PDB file. We need to sort the atoms by their
@@ -185,10 +250,35 @@ namespace SBL {
       int i = 0;
       for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++) {
         //Find the atom in the structure.
+        // TODO : check for H insteand of H1 H2 H3 ?
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
         //Set its index.
         if(p.first) {
           structure.set_particle_position(p.second, i);
+          structure.get_graph()[p.second].atom = it->second;
+        } else {
+          std::cerr << "NOT FOUND" << std::endl;
+          // If H3 is not found, it means that the residue is ionised
+          if(it->second->atom_name() == "H3") {
+            std::cerr << "ionising" << std::endl;
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), "N");
+            if (n.first) {
+              std::cerr << "res_name: " << structure.get_graph()[n.second].res_name << std::endl;
+              typename SBL::CSB::T_Particle_info_traits<typename Molecular_covalent_structure::Particle_info>::Builder builder;
+              auto p = builder(structure, *(it->second), "H3", true);
+              auto h3 = structure.add_particle(p);
+              structure.add_bond(h3, n.second);
+              structure.set_particle_position(h3, i);
+              structure.get_graph()[h3].atom = it->second;
+            }
+
+            if(it->second->atom_name() == "H") {
+              std::cerr << "Still not handled." << std::endl;
+            }
+
+          }
+          std::cerr << "chain_identifier :" <<
+              it->second->residue().chain().chain_identifier() << "residue_sequence_number : " << it->second->residue().residue_sequence_number() << "insertion code :" <<  it->second->residue().insertion_code() << "atome name :" <<  it->second->atom_name() << std::endl;
         }
       }
       if(Self::m_without_disulfide_bonds) {
@@ -219,90 +309,68 @@ namespace SBL {
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder, int index) {
-      for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++) {
-        if(it->residue_name() == "HOH") {
-          typename Molecular_covalent_structure::Particle_rep o = builder.add_water(*it, structure);
-          structure.set_particle_position(o, index);
-          index++;
-        }
-      }
-    }
-
-    template <class Molecular_covalent_structure_builder_>
-    std::string
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    get_output_prefix(void) const {
-      std::ostringstream prefix_oss;
-
-      //TODO: fix all the get_outputs by getting info from parents
-      // names of pdb files
-      //for(unsigned i = 0; i < Self::m_pdb_file_names.size(); i++) prefix_oss << Self::get_output_prefix_from_pdb(Self::m_pdb_file_names[i]);
-      // xfc: adding chains spec in output prefix
-      //for(unsigned i = 0; i < Self::m_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::m_loaded_chains[i];
-
-      //if(Self::m_occupancy_mode != 2)	prefix_oss << "_p_" << Self::m_occupancy_mode << "_";
-
-      return prefix_oss.str();
-    }
-
-    template <class Molecular_covalent_structure_builder_>
-    std::string
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    get_name(void) const {
-      return "SBL::IO::T_Molecular_covalent_structure_loader";
-    }
-
-
-    template <class Molecular_covalent_structure_builder_>
-    const std::vector<std::vector<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure>>&
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    get_molecular_covalent_structures(void) const {
-      return m_molecular_covalent_structures;
-    }
-
-    template <class Molecular_covalent_structure_builder_>
-    bool
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    check_options(std::string& message) const {
-
-      Base::check_options(message);
-
-      std::ostringstream oss;
-      oss << "Error: ";
-      return true;
-    }
-
-    template <class Molecular_covalent_structure_builder_>
-    void
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     load_molecular_covalent_structures(void) {
-      for (auto* s : Base::m_molecular_systems) {
-        Self::m_molecular_covalent_structures.push_back(std::vector<Molecular_covalent_structure>());
-        for (auto i_m : s->models()) {
-          std::vector<std::pair<char, int>> missing_residues;
-          Self::gather_missing_residues(i_m.second, std::back_inserter(missing_residues));
+      typedef std::tuple<int, std::string, std::string> Residue_info;
+      // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
+      // TODO: the number of created Molecular_system might not match the number of Molecular_covalent_structures
+      std::size_t i = 0;
+      for(auto& fp : Base::m_loaded_file_paths) {
+        std::filesystem::path file_path(fp);
 
-          if(!missing_residues.empty()) {
-            std::cerr << "There are " << missing_residues.size() << " missing residues (chain id, res id):";
-            for(std::size_t i = 0; i < missing_residues.size(); i++) {
-              std::cerr << " (" << missing_residues[i].first << ", " << missing_residues[i].second << ")";
-            }
-            std::cerr << std::endl;
-
-            if(!m_allow_incomplete_chains) {
-              //TODO: all load methods should return bools ?
-              return;
-            }
-          }
-          Self::m_molecular_covalent_structures.back().push_back(Molecular_covalent_structure());
-          Molecular_covalent_structure_builder builder(Self::m_coarse_level, Self::m_max_bond_distance);
-          builder(i_m.second, Self::m_molecular_covalent_structures.back().back());
-
-          int index = Self::make_covalent_structure_conformation_mapping(i_m.second, Self::m_molecular_covalent_structures.back().back());
-
-          Self::add_water(i_m.second, Self::m_molecular_covalent_structures.back().back(), builder, index);
+        if (!std::filesystem::exists(file_path)) {
+          std::cerr << "File path: " << file_path << " does NOT exists." << std::endl;
+          continue;
         }
+
+        // In the 1vfb.cif file from the PDB, there are two fields of interest to retrieve the sequence of amino acids : _entity_poly_seq (entity_id, num, mon_id, hetero) or _pdbx_poly_seq_scheme (asym_id, entity_id, seq_id, mon_id, ndb_seq_num, pdb_seq_num, auth_seq_num, pdb_mon_id, auth_mon_id, pdb_strand_id, pdb_ins_code, hetero)
+        std::map<std::string, std::vector<Residue_info>> chain_residue_info;
+        //       "chain_id (name)"     "res_number" "res_name" "chain_id"
+        // When loading a pdb file with libcifpp with or without seqres, one is constructured
+        // asym_id correponds to the chain name
+        // entity_id correponds to the chain id
+        // num correponds to the res id on the chain
+        // mon_id corresponds to the name of the residue
+        // hetero correponds to ? (not recovered)
+
+        cif::file file = cif::pdb::read(file_path);
+        auto &db = file.front();
+
+        Residue_info residue_info;
+        //TODO : check that pdbx_poly_seq_scheme exists
+        for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
+          cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "mon_id", "pdb_strand_id");
+          // c++20
+          // if(!chain_residue_info.contains(chain_id)) {
+          if(chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
+            chain_residue_info.emplace(std::make_pair(std::get<2>(residue_info), std::vector<Residue_info>()));
+          }
+          chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
+        }
+
+        // for(auto& residue_info : chain_residue_info) {
+        //   std::cerr << residue_info.first;
+        //   for (auto& residue_info : residue_info.second) {
+        //     //TODO std::get<0>(residue_info) doesn't return the proper numerotation
+        //     std::cerr << " " << std::get<0>(residue_info) << " " << std::get<1>(residue_info) << " " << std::get<2>(residue_info) << std::endl;
+        //   }
+        // }
+
+        m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
+        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_max_bond_distance);
+        mcs_builder(chain_residue_info, m_molecular_covalent_structures.back());
+
+        auto& model = Base::m_molecular_systems[i]->get_model(1);
+
+        Self::ionise(model, Self::m_molecular_covalent_structures.back(), mcs_builder);
+
+        // There should be as many molecular systems loaded by the Molecular_system_loader as there are Molecular_covalent_structures built in the previous loop
+      // TODO : check and error message
+        int index = Self::make_covalent_structure_conformation_mapping(model, Self::m_molecular_covalent_structures[i]);
+
+        Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
+
+
+        ++i;
       }
       return;
     }
@@ -317,6 +385,7 @@ namespace SBL {
         return false;
       }
 
+      // Loads the molecular systems
       Base::load(verbose, out);
 
       Self::load_molecular_covalent_structures();
@@ -333,30 +402,19 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     statistics(std::ostream& out) {
-      out << "Number of covalent structure ensembles (associated to molecular systems): " << m_molecular_covalent_structures.size() << std::endl;
-      out << "Details for each ensemble:" << std::endl;
+      out << "-- -- Number of molecular covalent structures: " << m_molecular_covalent_structures.size() << std::endl;
 
       for(std::size_t i = 0; i < m_molecular_covalent_structures.size(); ++i) {
-        out << "-- structure " << (i + 1) << ":" << std::endl;
-        out << "-- -- Number of molecular covalent structures: " << m_molecular_covalent_structures[i].size() << std::endl;
-        std::ostringstream nb_particles;
-        std::ostringstream nb_embedded_particles;
-        std::ostringstream nb_bonds;
-        std::ostringstream nb_embedded_bonds;
-        for(auto& mcs : m_molecular_covalent_structures[i]) {
-          nb_particles << mcs.get_number_of_particles() << ", ";
-          nb_embedded_particles << mcs.get_number_of_embedded_particles() << ", ";
-          nb_bonds << mcs.get_number_of_bonds() << ", ";
-          nb_embedded_bonds << mcs.get_number_of_embedded_bonds() << ", ";
-        }
-        out << "-- -- Number of particles: " << nb_particles.str() << std::endl;
-        out << "-- -- Number of embedded particles: " << nb_embedded_particles.str() << std::endl;
-        out << "-- -- Number of bonds: " << nb_bonds.str() << std::endl;
-        out << "-- -- Number of embedded bonds: " << nb_embedded_bonds.str() << std::endl;
-        if(!Self::m_without_disulfide_bonds) {
-          //TODO handle this at the model level
-          out << "-- -- Number of built disulfide bonds: " << m_number_of_ss_bonds[i] << " / " << m_tot_number_of_ss_bonds[i] << std::endl;
-        }
+        auto& mcs = m_molecular_covalent_structures[i];
+        out << "-- Molecular covalent structure " << (i + 1) << ":" << std::endl;
+        out << "-- -- Number of particles: " << mcs.get_number_of_particles() << std::endl;
+        out << "-- -- Number of embedded particles: " << mcs.get_number_of_embedded_particles() << std::endl;
+        out << "-- -- Number of bonds: " << mcs.get_number_of_bonds() << std::endl;
+        out << "-- -- Number of embedded bonds: " <<  mcs.get_number_of_embedded_bonds() << std::endl;
+        // TODO : to reinstate
+        // if(!Self::m_without_disulfide_bonds) {
+        //   out << "-- -- Number of built disulfide bonds: " << m_number_of_ss_bonds[i] << " / " << m_tot_number_of_ss_bonds[i] << std::endl;
+        // }
       }
     }
 
