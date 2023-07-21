@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
   structure_loader_full.set_loaded_file_paths({argv[1]});
   structure_loader_full.set_coarse_level(0);//Full structure
   structure_loader_full.load(false);
-  Conformation_builder::set_atom_names(structure_loader_full.get_molecular_covalent_structures()[0][0]);
+  Conformation_builder::set_atom_names(structure_loader_full.get_molecular_covalent_structures()[0]);
 
   //TODO : Le mapping est particulier pour Martini !! A REVOIR
   
@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
   structure_loader.set_loaded_file_paths({argv[1]});
   structure_loader.set_coarse_level(3);//Martini coarse grain mode
   structure_loader.load(true, std::cout);
-  const Covalent_structure& S = structure_loader.get_molecular_covalent_structures()[0][0];
+  const Covalent_structure& S = structure_loader.get_molecular_covalent_structures()[0];
 
   //Loads a conformation file.
   Conformations_loader conformation_loader;

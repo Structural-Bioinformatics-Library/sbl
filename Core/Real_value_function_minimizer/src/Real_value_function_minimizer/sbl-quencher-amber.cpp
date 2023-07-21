@@ -160,7 +160,7 @@ int main(int argv, char** argc){
       structure_loader.set_coarse_level(0);
       structure_loader.load(true, std::cout); 
       Covalent_structure_builder builder;
-      Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0][0], S);
+      Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0], S);
     }
   Energy_evaluator::s_SE = &S;
   Gradient_evaluator::s_SG = &S;

@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
     Non_bonded_visitor::set_threshold(atof(argv[3]));
   }
   Covalent_structure S;
-  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0][0], S);
+  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0], S);
   
   //! [Loading force field parameters]
   //! [Computing gradient of potential energy]

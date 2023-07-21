@@ -120,7 +120,7 @@ int main(int argv, char** argc){
     
   Covalent_structure S;
   //Use only the first model of the first system
-  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0][0], S);
+  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0], S);
 
   Non_bonded_contributions bonded_funct;
   Bonded_contributions nbonded_funct;

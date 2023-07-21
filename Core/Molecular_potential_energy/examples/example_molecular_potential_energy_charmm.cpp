@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
   structure_loader.set_loaded_water(true);
   structure_loader.set_coarse_level(0);
   structure_loader.load(true, std::cout);
-  const Covalent_structure& S = structure_loader.get_molecular_covalent_structures()[0][0];
+  const Covalent_structure& S = structure_loader.get_molecular_covalent_structures()[0];
   //! [Creating the covalent structure]
   
   //! [Loading conformations]

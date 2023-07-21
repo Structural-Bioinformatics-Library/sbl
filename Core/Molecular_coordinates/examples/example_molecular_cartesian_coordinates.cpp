@@ -50,11 +50,11 @@ int main(int argc, char *argv[])
   auto& cs = conformation_loader.get_conformations();
 
   // Ensure that at least one covalent structure and one conformation are available
-  if (mcss.size() == 0 || cs.size() == 0 || mcss[0].size() == 0 || cs[0].size() == 0) {
+  if (mcss.size() == 0 || cs.size() == 0 || cs[0].size() == 0) {
     return -1;
   }
 
-  const Covalent_structure& S = mcss[0][0];
+  const Covalent_structure& S = mcss[0];
   const Conformation& C = cs[0][0];
 
   std::ofstream out("struct.dot");
