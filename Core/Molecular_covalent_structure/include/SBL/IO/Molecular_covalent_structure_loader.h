@@ -257,13 +257,16 @@ namespace SBL {
           structure.set_particle_position(p.second, i);
           structure.get_graph()[p.second].atom = it->second;
         } else {
-          std::cerr << "NOT FOUND" << std::endl;
           // If H3 is not found, it means that the residue is ionised
           if(it->second->atom_name() == "H3") {
-            std::cerr << "ionising" << std::endl;
             std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), "N");
             if (n.first) {
-              std::cerr << "res_name: " << structure.get_graph()[n.second].res_name << std::endl;
+              // It is supposed that ionisation can only occur on N terminal residues
+
+              if (structure.get_graph()[n.second].res_name[0] != 'N') {
+                std::cerr << "Adding H3 to non N-terminal residue" << std::endl;
+              }
+
               typename SBL::CSB::T_Particle_info_traits<typename Molecular_covalent_structure::Particle_info>::Builder builder;
               auto p = builder(structure, *(it->second), "H3", true);
               auto h3 = structure.add_particle(p);
@@ -271,14 +274,12 @@ namespace SBL {
               structure.set_particle_position(h3, i);
               structure.get_graph()[h3].atom = it->second;
             }
-
-            if(it->second->atom_name() == "H") {
-              std::cerr << "Still not handled." << std::endl;
-            }
-
           }
-          std::cerr << "chain_identifier :" <<
-              it->second->residue().chain().chain_identifier() << "residue_sequence_number : " << it->second->residue().residue_sequence_number() << "insertion code :" <<  it->second->residue().insertion_code() << "atome name :" <<  it->second->atom_name() << std::endl;
+
+          if(it->second->atom_name() == "H") {
+            std::cerr << "Still not handled." << std::endl;
+          }
+
         }
       }
       if(Self::m_without_disulfide_bonds) {
@@ -336,7 +337,12 @@ namespace SBL {
         auto &db = file.front();
 
         Residue_info residue_info;
-        //TODO : check that pdbx_poly_seq_scheme exists
+
+        if (db.get("pdbx_poly_seq_scheme") == nullptr) {
+          std::cerr << "Could not find nor reconstruct the sequence of aminoacids, the file " << file_path << " is skipped, and associated molecular system not created. " << std::endl;
+          continue;
+        }
+
         for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
           cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "mon_id", "pdb_strand_id");
           // c++20
@@ -347,29 +353,56 @@ namespace SBL {
           chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
         }
 
-        // for(auto& residue_info : chain_residue_info) {
-        //   std::cerr << residue_info.first;
-        //   for (auto& residue_info : residue_info.second) {
-        //     //TODO std::get<0>(residue_info) doesn't return the proper numerotation
-        //     std::cerr << " " << std::get<0>(residue_info) << " " << std::get<1>(residue_info) << " " << std::get<2>(residue_info) << std::endl;
-        //   }
-        // }
-
         m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
-        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_max_bond_distance);
-        mcs_builder(chain_residue_info, m_molecular_covalent_structures.back());
+        auto& mcs = Self::m_molecular_covalent_structures.back();
+
+        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level);
+        bool b = mcs_builder(chain_residue_info, mcs);
+
+        if ( !b ) { std::cerr << "The molecular covalent graph of at least one chain could not be successfully created." << std::endl; }
 
         auto& model = Base::m_molecular_systems[i]->get_model(1);
 
-        Self::ionise(model, Self::m_molecular_covalent_structures.back(), mcs_builder);
+        // TODO : need to update "index" ?
+        Self::ionise(model, mcs, mcs_builder);
 
         // There should be as many molecular systems loaded by the Molecular_system_loader as there are Molecular_covalent_structures built in the previous loop
       // TODO : check and error message
-        int index = Self::make_covalent_structure_conformation_mapping(model, Self::m_molecular_covalent_structures[i]);
+        int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
-        Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
+        if( Base::m_loaded_water == true ) {
+          Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
+        }
 
 
+        // TODO : check for contiguous backbone atoms : less than 2 agstrom between two consecutive atoms of the backbone
+        // TODO : In a first instance, we iterate on ALL the bonds
+        // TODO : could be transfered and done in the builder
+        double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
+        auto be = Self::m_molecular_covalent_structures.back().bonds_end(true);
+        for (auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true); bi != be; ++bi) {
+          auto pa = boost::source((*bi), mcs.get_graph());
+          auto pb = boost::target((*bi), mcs.get_graph());
+          auto* atom_a = mcs.get_graph()[pa].atom;
+          auto* atom_b = mcs.get_graph()[pb].atom;
+          auto dx = (atom_b->x() - atom_a->x());
+          auto dy = (atom_b->y() - atom_a->y());
+          auto dz = (atom_b->z() - atom_a->z());
+          auto d = dx * dx + dy * dy + dz * dz;
+          if (d > squared_max_bond_distance) {
+            // Retrieve the res id of both atoms
+            // If residue ids of both atoms are different : there is a missing atom in the backbone or even a missing residue
+            // If residue ids of both atoms are the same :
+
+
+            // In any case, the bond is not covalent and should be removed
+            if (Self::m_allow_incomplete_chains) {
+              boost::remove_edge(*bi, mcs.get_graph());
+            } else {
+              //TODO : to handle
+            }
+          }
+        }
         ++i;
       }
       return;
