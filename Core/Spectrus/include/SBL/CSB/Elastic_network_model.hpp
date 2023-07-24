@@ -220,6 +220,7 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes()
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
+  // Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
   Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
   // unsigned dim = m_H.diagonalSize();
 
@@ -404,7 +405,7 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& conta
     }
 
     contact_matrix = Matrix_sparse(dim,dim);
-    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end(),[] (const double &a,const double &b) { return b; });
+    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end(),[] (const double &a,const double &b) { return b>a ? b : a; });
   }
 }
 
