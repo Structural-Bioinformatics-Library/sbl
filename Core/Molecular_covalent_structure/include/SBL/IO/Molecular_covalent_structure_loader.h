@@ -103,7 +103,7 @@ namespace SBL {
       SET_AND_GET(allow_incomplete_chains, bool);
       SET_AND_GET(coarse_level, unsigned);
       SET_AND_GET(max_bond_distance, double);
-      SET_AND_GET(without_disulfide_bonds, bool);
+      SET_AND_GET(ss_bond_search, bool);
 
     protected:
       void load_molecular_covalent_structures(void);
@@ -120,7 +120,7 @@ namespace SBL {
       bool m_allow_incomplete_chains = false;
       unsigned m_coarse_level = 0;
       double m_max_bond_distance = 3;
-      bool m_without_disulfide_bonds = false;
+      bool m_ss_bond_search = false;
 
     private:
       std::vector<unsigned> m_number_of_ss_bonds;
@@ -145,16 +145,16 @@ namespace SBL {
       options.add_options()
           ("coarse-level",
               boost::program_options::value<unsigned>(&m_coarse_level),
-              "coarse level (0 : none, 1 : heavy atoms, 2 : residues)")
+              "coarse level (0 : none, 1 : heavy atoms, 2 : residues), defaults to 0")
           ("max-bond-distance",
               boost::program_options::value<double>(&m_max_bond_distance),
               "Maximal bond distance between C of a residue and N of the next residue (3 Angstrom by default)")
-          ("no-ss-bonds",
-              boost::program_options::value<bool>(&m_without_disulfide_bonds),
-              "does not perform disulfide bonds calculations")
+          ("ss-bonds-search",
+              boost::program_options::value<bool>(&m_ss_bond_search),
+              "Performs additional disulfide bonds calculations")
           ("allow-incomplete-chains",
               boost::program_options::value<bool>(&m_allow_incomplete_chains),
-              "Allows to load residues even if there are missing ones");
+              "Allows to build a Molecular covalrnt structure even if residues are missing");
 
       base_options.add(options);
 
@@ -167,13 +167,34 @@ namespace SBL {
     get_output_prefix(void) const {
       std::ostringstream prefix_oss;
 
-      //TODO: fix all the get_outputs by getting info from parents
-      // names of pdb files
-      //for(unsigned i = 0; i < Self::m_pdb_file_names.size(); i++) prefix_oss << Self::get_output_prefix_from_pdb(Self::m_pdb_file_names[i]);
-      // xfc: adding chains spec in output prefix
-      //for(unsigned i = 0; i < Self::m_loaded_chains.size(); i++)  prefix_oss << "_chains_" << Self::m_loaded_chains[i];
+      prefix_oss << Base::get_output_prefix();
 
-      //if(Self::m_occupancy_mode != 2)	prefix_oss << "_p_" << Self::m_occupancy_mode << "_";
+      prefix_oss << "_allow_incomplete_chains_";
+      if (m_allow_incomplete_chains) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+      prefix_oss << "_";
+
+      prefix_oss << "_coarse_level_" << m_coarse_level << "_";
+
+      prefix_oss << "_max_bond_distance_" << m_max_bond_distance << "_";
+
+      if (m_allow_incomplete_chains) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+      prefix_oss << "_";
+
+      prefix_oss << "_ss_bond_search_";
+      if(m_ss_bond_search) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+      prefix_oss << "_";
 
       return prefix_oss.str();
     }
@@ -258,10 +279,11 @@ namespace SBL {
           structure.get_graph()[p.second].atom = it->second;
         } else {
           // If H3 is not found, it means that the residue is ionised
+          // Since the creation of the Molecular structure from res_id only could not provide such information, it's time to add it.
           if(it->second->atom_name() == "H3") {
             std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), "N");
             if (n.first) {
-              // It is supposed that ionisation can only occur on N terminal residues
+              // It is supposed herein that ionisation can only occur on N terminal residues
 
               if (structure.get_graph()[n.second].res_name[0] != 'N') {
                 std::cerr << "Adding H3 to non N-terminal residue" << std::endl;
@@ -282,9 +304,8 @@ namespace SBL {
 
         }
       }
-      if(Self::m_without_disulfide_bonds) {
-        return i;
-      }
+
+      if(Self::m_ss_bond_search) { return i; }
 
       //Finally add disulfide bonds
       Disulfide_bonds_finder finder;
@@ -299,6 +320,7 @@ namespace SBL {
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
 
         if(p1.first && p2.first) {
+          // TODO : should we ensure that the bond is not yet present ?
           structure.add_bond(p1.second, p2.second);
           Self::m_number_of_ss_bonds.back()++;
         }
