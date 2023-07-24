@@ -186,6 +186,7 @@ class T_Spectrus
 
   void save_scores(std::vector<Scores>&);
   void save_clusters(unsigned, std::vector<std::size_t>&);
+  void permute_cluster_id(unsigned, std::vector<std::size_t>&);
 
   void dump_matrix(Matrix_generic&, std::string );
   void dump_matrix(Matrix_sparse&, std::string );
@@ -286,6 +287,7 @@ class T_Spectrus
       }
       
       scores_vec.push_back(best_score);
+      permute_cluster_id(k,best_clusters);
       save_clusters(k,best_clusters);
       best_clusters.clear();
     }
@@ -326,7 +328,29 @@ void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_sparse& m,std::string f
     }
 }
 
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector<std::size_t>& clusters)
+{
+  std::vector<size_t> center_of_mass_within_sequence(k);
+  std::vector<size_t> size_clusters(k);
+  for (size_t i = 0; i < clusters.size(); i++){
+    center_of_mass_within_sequence[clusters[i]] += i;
+    size_clusters[clusters[i]] += 1;
+  }
+  std::vector<std::pair<double,size_t>> to_sort(k);
+  for (size_t i = 0; i<k; i++){
+  to_sort[i] = std::make_pair(clusters.size() * center_of_mass_within_sequence[i]/size_clusters[i] + size_clusters[i],i);
+  }
+  std::sort(to_sort.begin(),to_sort.end());
+  std::vector<size_t> old_id_to_new_id(k);
+  for(size_t i = 0; i<k; i++){
+    old_id_to_new_id[to_sort[i].second] = i;
+  }
+  for(size_t i =0; i<clusters.size(); i++){
+    clusters[i] = old_id_to_new_id[clusters[i]];
+  }
 
+}
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& clusters)
@@ -505,8 +529,10 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph()
 
   for (int k=0; k<m_similarity.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_similarity,k); it; ++it){
-      SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
-      m_g[e].weight = it.value();
+      if (it.row() != it.col()){
+        SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
+        m_g[e].weight = it.value();
+      }
     }
 }
 
