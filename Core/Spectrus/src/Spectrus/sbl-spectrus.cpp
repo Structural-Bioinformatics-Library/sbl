@@ -73,6 +73,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
     ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds")
     ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
+    ("use_Jacobi_SVD,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -438,6 +439,7 @@ int main(int argv, char** argc){
     spectrus.set_distance_threshold(vm["threshold"].as<double>());
     spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
     spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
+    spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
 
     spectrus.doit_all();
   }

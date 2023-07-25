@@ -116,6 +116,9 @@ class T_Spectrus
   // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
   Spectrus_mode  m_mode;
 
+  // Eigensolver
+  bool m_use_BDCSVD = true;
+
   //Data structures
 
   unsigned m_dim = 0;
@@ -198,6 +201,8 @@ class T_Spectrus
   void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness = covalent_stiffness;}
+  void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
+
 
   void compute_index_to_C_alpha_table();
 
@@ -436,7 +441,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   m_elastic_network_model->fill_Hessian_from_contacts();
   std::cout << "End fill_Hessian_from_contacts" << std::endl;
 
-  m_elastic_network_model->compute_normal_modes(); // should go into compute_distance_fluctuation_matrix() ?
+  m_elastic_network_model->compute_normal_modes(m_use_BDCSVD); // should go into compute_distance_fluctuation_matrix() ?
   std::cout << "End compute_normal_modes" << std::endl;
   m_elastic_network_model->compute_atomic_fluctuations(m_fluctuation);
   std::cout << "End compute_atomic_fluctuations" << std::endl;

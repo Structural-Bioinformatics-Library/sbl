@@ -108,7 +108,7 @@ public:
   void compute_contact_matrix(Matrix_generic& contact_matrix);
   void compute_contact_matrix(Matrix_sparse&);
   void fill_Hessian_from_contacts();
-  void compute_normal_modes();
+  void compute_normal_modes(bool use_BDCSVD_solver = true);
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
 
   void compute_atomic_fluctuations(Matrix_sparse& F);
@@ -217,18 +217,31 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 }
 
 template <class PCRep>
-void  T_Elastic_network_model<PCRep>::compute_normal_modes()
+void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solver )
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
-  // Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
-  Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+  if (use_BDCSVD_solver ){
+    std::cout << "using BDCSVD eigensolver" << std::endl;
+    Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    m_eigenvectors = svd.matrixV();
+    m_eigenvalues = svd.singularValues();
+  }
+  else{
+    std::cout << "using JacobiSVD eigensolver" << std::endl;
+    Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    m_eigenvectors = svd.matrixV();
+    m_eigenvalues = svd.singularValues();
+  }
   // unsigned dim = m_H.diagonalSize();
 
   //MatrixU U = svd.matrixU();
   //MatrixU Ut = svd.matrixV(); // H is square
-  m_eigenvectors = svd.matrixV();
-  m_eigenvalues = svd.singularValues();
 
+  std::cout << "Singular Values : ";
+  for (auto lambda : m_eigenvalues ){
+	  std::cout << lambda << " ";
+  }
+  std::cout << std::endl;
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
@@ -240,10 +253,10 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
 {
   //m_F = Matrix_fluctuations::Zero(int(m_eigenvectors.rows()/3), int(m_eigenvectors.cols()/3));
   double u_ki, u_kj, fluct;
-  for (unsigned i = 0; i < m_eigenvectors.rows()/3 -6; i++) {
-    for (unsigned j = i; j < m_eigenvectors.cols()/3 -6; j++) {
+  for (unsigned i = 0; i < m_eigenvectors.rows()/3; i++) {
+    for (unsigned j = i; j < m_eigenvectors.cols()/3; j++) {
       fluct = 0.;
-      for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
+      for (unsigned k = 0; k < m_eigenvalues.size() -6; k++) {//don't take into account the 6 null eigenvalues
         //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
         //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
         //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
@@ -253,6 +266,9 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
           fluct += u_ki*u_ki/(m_eigenvalues(k));
           fluct += u_kj*u_kj/(m_eigenvalues(k)); 
           fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
+	  if (std::isnan(fluct)){
+		  std::cout << "nan : " << i << "," << j << std::endl;
+	  }
         }
       }
       std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
@@ -270,7 +286,7 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
       fluct = 0.;
       unsigned i = it.row();
       unsigned j = it.col();
-      for (unsigned k = 0; k < m_eigenvalues.size(); k++) {
+      for (unsigned k = 0; k < m_eigenvalues.size() -6; k++) {//don't take into account the 6 null eigenvalues
         //std::cout << "EIGENVALUE " << k << " " << m_eigenvalues(k) << std::endl;
         //std::cout << "EIGENVECTOR1 " << i << " " << k << " " << m_eigenvectors(i,k) << std::endl;
         //std::cout << "EIGENVECTOR2 " << j << " " << k << " " << m_eigenvectors(j,k) << std::endl;
@@ -280,6 +296,10 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
           fluct += u_ki*u_ki/(m_eigenvalues(k));
           fluct += u_kj*u_kj/(m_eigenvalues(k)); 
           fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
+	  //if (std::isnan(fluct)){
+	//	  std::cout << "nan : " << i << "," << j << std::endl;
+	  //}
+
         }
       }
       // std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
