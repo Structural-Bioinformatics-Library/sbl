@@ -220,7 +220,7 @@ void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
     for (boost::tie(ei, ei_end) = out_edges(*vi, m_graph); ei != ei_end; ++ei){
       v_degree += m_graph[ *ei ].weight;
     }
-    std::cerr  << "vdegree " << v_degree << "\n";
+    // std::cerr  << "vdegree " << v_degree << "\n";
     m_graph[*vi].degree = v_degree;
     m_volume += v_degree;
   }

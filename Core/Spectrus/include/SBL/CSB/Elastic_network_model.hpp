@@ -167,7 +167,7 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       // unsigned jj = ij.second -1;
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
-      std::cout << "fill_Hessian_from_contacts CONTACT " << idi << " " << idj << std::endl;
+      // std::cout << "fill_Hessian_from_contacts CONTACT " << idi << " " << idj << std::endl;
       //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(idi, idj) << std::endl;
       if (m_H(idi*3, idj*3) == 0. && idi != idj) {
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];

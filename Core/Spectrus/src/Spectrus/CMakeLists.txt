@@ -11,6 +11,7 @@ if(SBL_FOUND)
   
     create_sbl_application(sbl-spectrus) 
     create_sbl_application(sbl-spectral)
+    create_sbl_application(sbl-generate-prefactor)
   endif()
 endif()
 
