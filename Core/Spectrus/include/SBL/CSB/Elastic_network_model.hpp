@@ -44,6 +44,7 @@
 #include<SBL/Models/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 
+#include<chrono>
 // Map used to store the spring constant associated with each contact type 
 // from enum PC_contact_type
 //i===============================================================================
@@ -222,13 +223,19 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
   // Eigen::SVDBase<Matrix> svd(m_H);
   if (use_BDCSVD_solver ){
     std::cout << "using BDCSVD eigensolver" << std::endl;
+    std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count() << "[µs]" << std::endl;
     m_eigenvectors = svd.matrixV();
     m_eigenvalues = svd.singularValues();
   }
   else{
     std::cout << "using JacobiSVD eigensolver" << std::endl;
+    std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count() << "[µs]" << std::endl;
     m_eigenvectors = svd.matrixV();
     m_eigenvalues = svd.singularValues();
   }
