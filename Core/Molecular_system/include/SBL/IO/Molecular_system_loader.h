@@ -170,7 +170,7 @@ namespace SBL {
       double m_loaded_b_factor_limit = std::numeric_limits<double>::max();
       unsigned m_pdb_checker = 0;
 
-    private:
+    protected:
       std::vector<bool>        m_file_exist;
       //! Number of files that were discarded because they did not exhibit the minimum set of required variables
       std::vector<bool>        m_file_is_valid;
@@ -645,7 +645,7 @@ namespace SBL {
           model_ids.insert(a["pdbx_PDB_model_num"].as<int>());
         }
 
-        //  pdbx_PDB_model_num starts at 1
+        // pdbx_PDB_model_num starts at 1
         for (std::size_t m_i : model_ids) {
 
           cif::mm::structure s(file, m_i);

@@ -1280,6 +1280,7 @@ namespace SBL {
       // For now, it is treated as a first residue
       if (residue_infos.size() == 1) {
         this->make_first_residue(residue_infos[0], S, b);
+        //TODO : check for returned pair to return true or false
         return true;
       }
 
@@ -1310,8 +1311,16 @@ namespace SBL {
       // Returns true if all chains are sucessfully created, false otherwise
       bool b = true;
       // The residues are created and linked chain by chain
+      // Computing such structures is not costful, it's deemed best to try build them all, even if one chain already failed so to have a better picture of what is wrong in the input
       for(auto& residue_infos : chain_residue_info) {
-        b = this->make_residues(residue_infos.second, S);
+
+        bool b_temp = this->make_residues(residue_infos.second, S);
+
+        if (!b) {
+          std::cerr << "Chain " << residue_infos.first << " could not be built." << std::endl;
+        }
+
+        b = b_temp;
       }
 
       return b;

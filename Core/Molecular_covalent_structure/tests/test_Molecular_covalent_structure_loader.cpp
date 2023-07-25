@@ -57,19 +57,42 @@ int main(int argc, char *argv[]) {
   {
     // In this toy example, 4 particles are redudants under the default occupancy policy, leading to 32 particle to embeded
     // Also, the proline is the last residue but does not have the attributes of a last residue, namely no OXT, and nitrogen has no hydrogen attached
+    // Moreover, the file was built mixing aminoacids from different proteins, in such a way that the ASP and PRO are not one after the other but geometrically distant from one another.
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "test_data_2.pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
     mcsl.set_coarse_level(0);
+
     {
+      // In this case, set_allow_incomplete_chains defaults to false.
+      // For there are two amminoacids that are distant, the Molecular_covalent_structure cannot be built
       bool b = mcsl.load(verbose, std::cout);
 
       if (!b) { return -1; }
 
+      std::size_t exp_nb_molecular_covalent_structures = 0;
+      std::size_t nb_molecular_covalent_structures = mcsl.get_molecular_covalent_structures().size();
+      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << __LINE__ << std::endl; return -1; }
+    }
+
+    {
+      // In this case, set_allow_incomplete_chains is manually set to false..
+      // Despite a missing aminoacid (according to the residues sequence numbers (1->3)), the Molecular_covalent_structure will be built, but there won't be any connection between those. Leading to an additional connected component in the Molecular_covalent_structure.
+      mcsl.set_allow_incomplete_chains(true);
+
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      std::size_t exp_nb_molecular_covalent_structures = 1;
+      std::size_t nb_molecular_covalent_structures = mcsl.get_molecular_covalent_structures().size();
+      std::cerr << "nb_molecular_covalent_structures " << nb_molecular_covalent_structures << std::endl;
+      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << __LINE__ << std::endl; return -1; }
+
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      std::size_t exp_nb_connected_components = 2;
+      std::size_t exp_nb_connected_components = 3;
       std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
@@ -82,17 +105,13 @@ int main(int argc, char *argv[]) {
       // The first chain (ASP-PRO) counts 17 + 16 - 2 (covalent bond between residues), i.e. 31 bonds
       // The second chain count 19 bonds
       // Last residues are constructed with OXT by default, leading to ignoring the bond between the oxygen and hydrogen on the terminal C. Removing 2 from the previous count.
-      // Leading to a total of 48 bonds.
-      std::size_t exp_nb_bonds = 48;
+      // Finally, one bond is to remove because ASP and PRO are not connected
+      // TODO : Strickly speaking, it is not clear that removing a single bond is the correct way to procede, it could be expected that the OH group was reconstructed and the NH2 aswell.
+      // Leading to a total of 47 bonds.
+      std::size_t exp_nb_bonds = 47;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
       if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
-
-      //TODO Distance between ASP and PRO should lead to inconsistent chain
-    }
-    {
-      mcsl.set_allow_incomplete_chains(true);
-
     }
   }
   return 0;

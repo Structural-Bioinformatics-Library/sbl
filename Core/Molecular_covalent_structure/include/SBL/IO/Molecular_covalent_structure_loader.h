@@ -122,15 +122,15 @@ namespace SBL {
       double m_max_bond_distance = 3;
       bool m_ss_bond_search = false;
 
-    private:
+    protected:
+      std::vector<bool>     m_file_is_valid;
       std::vector<unsigned> m_number_of_ss_bonds;
       std::vector<unsigned> m_tot_number_of_ss_bonds;
       Particle_info_finder  m_info_finder;
 
+
       // There are as many Molecular_covalent_structures as the total number of systems
       std::vector<Molecular_covalent_structure> m_molecular_covalent_structures;
-
-      //! @}
 
     };//end class T_Molecular_covalent_structure_loader
 
@@ -305,24 +305,25 @@ namespace SBL {
         }
       }
 
-      if(Self::m_ss_bond_search) { return i; }
+      if (Self::m_ss_bond_search) {
 
-      //Finally add disulfide bonds
-      Disulfide_bonds_finder finder;
-      finder.add_residues(model.residues_begin(), model.residues_end());
-      finder.find_disulfide_bonds();
-      Self::m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
-      Self::m_number_of_ss_bonds.push_back(0);
+        //Finally add disulfide bonds
+        Disulfide_bonds_finder finder;
+        finder.add_residues(model.residues_begin(), model.residues_end());
+        finder.find_disulfide_bonds();
+        Self::m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
+        Self::m_number_of_ss_bonds.push_back(0);
 
-      for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
-        const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
+        for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
+          const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
 
-        if(p1.first && p2.first) {
-          // TODO : should we ensure that the bond is not yet present ?
-          structure.add_bond(p1.second, p2.second);
-          Self::m_number_of_ss_bonds.back()++;
+          if(p1.first && p2.first) {
+            // TODO : should we ensure that the bond is not yet present ?
+            structure.add_bond(p1.second, p2.second);
+            Self::m_number_of_ss_bonds.back()++;
+          }
         }
       }
 
@@ -333,17 +334,24 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     load_molecular_covalent_structures(void) {
+      std::size_t nb_fp = Base::m_loaded_file_paths.size();
+
+      m_number_of_ss_bonds.clear();
+      m_tot_number_of_ss_bonds.clear();
+      Self::m_file_is_valid = std::vector<bool>(nb_fp, false);
+
       typedef std::tuple<int, std::string, std::string> Residue_info;
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
-      // TODO: the number of created Molecular_system might not match the number of Molecular_covalent_structures
+
       std::size_t i = 0;
       for(auto& fp : Base::m_loaded_file_paths) {
-        std::filesystem::path file_path(fp);
-
-        if (!std::filesystem::exists(file_path)) {
-          std::cerr << "File path: " << file_path << " does NOT exists." << std::endl;
+        // To ensure that the number of covalent structures match the number of molecular systems, Molecular_covalent_structure are only created for valid files that lead to the generation of a Molecular_system. Because the creation of a valid Molecular_system does not enforce that the Molecular_covalent_structure will be valid, the mapping is only achieved for valid Molecular_covalent_structure (and therefore valid Molecular_system).
+        // Check if the Molecular_system_loader was able to process the file
+        if (!Base::m_file_is_valid[i]) {
           continue;
         }
+
+        std::filesystem::path file_path(fp);
 
         // In the 1vfb.cif file from the PDB, there are two fields of interest to retrieve the sequence of amino acids : _entity_poly_seq (entity_id, num, mon_id, hetero) or _pdbx_poly_seq_scheme (asym_id, entity_id, seq_id, mon_id, ndb_seq_num, pdb_seq_num, auth_seq_num, pdb_mon_id, auth_mon_id, pdb_strand_id, pdb_ins_code, hetero)
         std::map<std::string, std::vector<Residue_info>> chain_residue_info;
@@ -381,15 +389,14 @@ namespace SBL {
         Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level);
         bool b = mcs_builder(chain_residue_info, mcs);
 
-        if ( !b ) { std::cerr << "The molecular covalent graph of at least one chain could not be successfully created." << std::endl; }
+        if ( !b ) { std::cerr << "The molecular covalent graph could not be generated." << std::endl; }
 
+        // TODO : Should be changed for 1st model
         auto& model = Base::m_molecular_systems[i]->get_model(1);
 
         // TODO : need to update "index" ?
         Self::ionise(model, mcs, mcs_builder);
 
-        // There should be as many molecular systems loaded by the Molecular_system_loader as there are Molecular_covalent_structures built in the previous loop
-      // TODO : check and error message
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
         if( Base::m_loaded_water == true ) {
@@ -400,9 +407,11 @@ namespace SBL {
         // TODO : In a first instance, we iterate on ALL the bonds
         // TODO : could be transfered and done in the builder
         double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
+        auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true);
         auto be = Self::m_molecular_covalent_structures.back().bonds_end(true);
+        std::list<typename Molecular_covalent_structure::Bond_rep> edges_to_delete;
         bool is_complete = true;
-        for (auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true); bi != be; ++bi) {
+        for (; bi != be; ++bi) {
           auto pra = boost::source((*bi), mcs.get_graph());
           auto prb = boost::target((*bi), mcs.get_graph());
           auto pa = mcs.get_graph()[pra];
@@ -414,24 +423,32 @@ namespace SBL {
           auto dz = (atom_b->z() - atom_a->z());
           auto d = dx * dx + dy * dy + dz * dz;
           if (d > squared_max_bond_distance) {
-            // Retrieve the res id of both atoms
-            // If residue ids of both atoms are different : there is a missing atom in the backbone or even a missing residue
-            // If residue ids of both atoms are the same :
-            std::cerr << "There is a discontinuity in the backbone." << std::endl;
-            if (Self::m_allow_incomplete_chains) {
-              // In any case, the bond is not covalent and should be removed
-              std::cerr << "A discontinuity was introduced between : " << pa.atom_name << " of residue " << pa.res_name << " of chain " << pa.chain_id <<  " and " <<   pb.atom_name << " of residue " << pb.res_name << " of chain " << pb.chain_id << std::endl;
-              boost::remove_edge(*bi, mcs.get_graph());
-            } else {
-              std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
-              is_complete = false;
-            }
+            is_complete = false;
+            // TODO
+            // TODO : Retrieve the res id of both atoms
+            // TODO : If residue ids of both atoms are different : there is a missing atom in the backbone or even a missing residue
+            // TODO :If residue ids of both atoms are the same :
+            // std::cerr << "There is a discontinuity in the backbone." << std::endl;
+
+            // In any case, the bond is not covalent and should be removed
+            std::cerr << "A discontinuity was introduced between : " << pa.atom_name << " of residue " << pa.res_name << " of chain " << pa.chain_id <<  " and " <<   pb.atom_name << " of residue " << pb.res_name << " of chain " << pb.chain_id << std::endl;
+            edges_to_delete.emplace_back(*bi);
           }
         }
-        ++i;
-        if (!is_complete) {
+        if (!is_complete && !Self::m_allow_incomplete_chains) {
           Self::m_molecular_covalent_structures.pop_back();
+          std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
+        } else {
+          // Remove the edges from the graph
+          std::cerr << "Bonds between disjoint residues are removed." << std::endl;
+          for (auto e : edges_to_delete) {
+            boost::remove_edge(e, mcs.get_graph());
+          }
+
+          // The file is said valid since a Molecular_covalent_structure could be built upon
+          Self::m_file_is_valid[i] = true;
         }
+        ++i;
       }
       return;
     }
@@ -448,6 +465,8 @@ namespace SBL {
 
       // Loads the molecular systems
       Base::load(verbose, out);
+
+      Self::m_molecular_covalent_structures.clear();
 
       Self::load_molecular_covalent_structures();
 
