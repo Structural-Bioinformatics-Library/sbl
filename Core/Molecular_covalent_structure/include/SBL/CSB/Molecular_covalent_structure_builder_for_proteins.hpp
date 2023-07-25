@@ -1240,6 +1240,7 @@ namespace SBL {
       Particle_rep c_alpha;
       std::pair<Particle_rep, Particle_rep> bb = this->make_backbone(residue_info, S, c_alpha, -1);
       if(this->m_coarse_level < 2) {
+        // TODO : If the final residue does not have OXT, but OH instead, the OH won't be embedded
         Particle_rep ot1 = this->make_atom(residue_info, S, "O", -1);
         Particle_rep ot2 = this->make_atom(residue_info, S, "OXT", -1);
         S.add_bond(bb.second, ot1, Molecular_covalent_structure::DOUBLE_BOND);
@@ -1268,12 +1269,19 @@ namespace SBL {
     bool
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
     make_residues(const std::vector<Residue_info>& residue_infos, Molecular_covalent_structure& S) const {
+      // Hypothesis : Residues from the seqres can't be water (HOH)
 
       bool b = true;
 
-      if(residue_infos.empty()) { return false; }
+      // If an empty vector was provided, it is deemed as a error
+      if (residue_infos.empty()) { return false; }
 
-      // Suppose residues from the seqres can't be water
+      // TODO: If there is a single residue, it should be treated as a special case (first and last residue)
+      // For now, it is treated as a first residue
+      if (residue_infos.size() == 1) {
+        this->make_first_residue(residue_infos[0], S, b);
+        return true;
+      }
 
       auto bb = this->make_first_residue(residue_infos[0], S, b);
       //TODO write the loop in a nicer fashion
@@ -1287,7 +1295,8 @@ namespace SBL {
         bb = new_bb;
         ++residue_info;
       }
-      auto new_bb = this->make_last_residue((*last_residue), S, b);
+
+      auto new_bb = this->make_last_residue( (*last_residue), S, b);
       S.add_bond(bb.second, new_bb.first);
       return b;
     }

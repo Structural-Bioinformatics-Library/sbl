@@ -396,17 +396,19 @@ namespace SBL {
           Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
         }
 
-
         // TODO : check for contiguous backbone atoms : less than 2 agstrom between two consecutive atoms of the backbone
         // TODO : In a first instance, we iterate on ALL the bonds
         // TODO : could be transfered and done in the builder
         double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
         auto be = Self::m_molecular_covalent_structures.back().bonds_end(true);
+        bool is_complete = true;
         for (auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true); bi != be; ++bi) {
-          auto pa = boost::source((*bi), mcs.get_graph());
-          auto pb = boost::target((*bi), mcs.get_graph());
-          auto* atom_a = mcs.get_graph()[pa].atom;
-          auto* atom_b = mcs.get_graph()[pb].atom;
+          auto pra = boost::source((*bi), mcs.get_graph());
+          auto prb = boost::target((*bi), mcs.get_graph());
+          auto pa = mcs.get_graph()[pra];
+          auto pb = mcs.get_graph()[prb];
+          auto* atom_a = pa.atom;
+          auto* atom_b = pb.atom;
           auto dx = (atom_b->x() - atom_a->x());
           auto dy = (atom_b->y() - atom_a->y());
           auto dz = (atom_b->z() - atom_a->z());
@@ -415,17 +417,21 @@ namespace SBL {
             // Retrieve the res id of both atoms
             // If residue ids of both atoms are different : there is a missing atom in the backbone or even a missing residue
             // If residue ids of both atoms are the same :
-
-
-            // In any case, the bond is not covalent and should be removed
+            std::cerr << "There is a discontinuity in the backbone." << std::endl;
             if (Self::m_allow_incomplete_chains) {
+              // In any case, the bond is not covalent and should be removed
+              std::cerr << "A discontinuity was introduced between : " << pa.atom_name << " of residue " << pa.res_name << " of chain " << pa.chain_id <<  " and " <<   pb.atom_name << " of residue " << pb.res_name << " of chain " << pb.chain_id << std::endl;
               boost::remove_edge(*bi, mcs.get_graph());
             } else {
-              //TODO : to handle
+              std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
+              is_complete = false;
             }
           }
         }
         ++i;
+        if (!is_complete) {
+          Self::m_molecular_covalent_structures.pop_back();
+        }
       }
       return;
     }
