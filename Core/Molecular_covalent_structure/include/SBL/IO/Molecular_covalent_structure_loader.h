@@ -109,6 +109,19 @@ namespace SBL {
       void load_molecular_covalent_structures(void);
 
     private:
+
+      /*! brief Extract the sequence of aminoacids from a pdb / mmcif file
+     * details Attempts to open a pdb/mmcif file, if the register containing the sequence of aminoacids is present, the list of aminoacids is built chain by chain.
+     * returns a bool whether loading the file was sucessful and an appropriate field was found to build the sequence of residues
+     */
+      template<class Residue_info>
+      bool get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
+
+    /*!
+     * returns the number bonds added in the molecular covalent structure graph corresponding to disulfide bonds
+     */
+      std::size_t add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs);
+
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
       inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
       inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
@@ -209,7 +222,6 @@ namespace SBL {
       return "SBL::IO::T_Molecular_covalent_structure_loader";
     }
 
-
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
@@ -256,6 +268,65 @@ namespace SBL {
       std::ostringstream oss;
       oss << "Error: ";
       return true;
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    template <class Residue_info>
+    bool
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const
+    {
+      // In the 1vfb.cif file from the PDB, there are two fields of interest to retrieve the sequence of amino acids : _entity_poly_seq (entity_id, num, mon_id, hetero) or _pdbx_poly_seq_scheme (asym_id, entity_id, seq_id, mon_id, ndb_seq_num, pdb_seq_num, auth_seq_num, pdb_mon_id, auth_mon_id, pdb_strand_id, pdb_ins_code, hetero)
+      //
+      // When loading a pdb file with libcifpp with or without seqres, such fields are constructured, for example, entity_poly_seq
+      // asym_id correponds to the chain name
+      // entity_id correponds to the chain id
+      // num correponds to the res id on the chain
+      // mon_id corresponds to the name of the residue
+      // hetero correponds to ? (not recovered)
+
+      cif::file file = cif::pdb::read(file_path);
+
+      auto &db = file.front();
+
+      Residue_info residue_info;
+
+      if (db.get("pdbx_poly_seq_scheme") == nullptr) {
+        std::cerr << "Could not find nor reconstruct the sequence of aminoacids." << std::endl;
+        return false;
+      }
+
+      for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
+        cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "mon_id", "pdb_strand_id");
+        // c++20
+        // if(!chain_residue_info.contains(chain_id)) {
+        if(chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
+          chain_residue_info.emplace(std::make_pair(std::get<2>(residue_info), std::vector<Residue_info>()));
+        }
+        chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
+      }
+      return true;
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    std::size_t
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs) {
+      std::size_t number_of_ss_bonds = 0;
+
+      // Add the disulfide bonds present in the file
+      for(auto& ss_bond : ss_bonds) {
+        //TODO : inscode not present in SS_bond
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
+
+        if (p1.first && p2.first) {
+          mcs.add_bond(p1.second, p2.second);
+          number_of_ss_bonds += 1;
+        }
+      }
+
+      return number_of_ss_bonds;
     }
 
     template <class Molecular_covalent_structure_builder_>
@@ -340,12 +411,16 @@ namespace SBL {
     load_molecular_covalent_structures(void) {
       std::size_t nb_fp = Base::m_loaded_file_paths.size();
 
+      //TODO : homogeneize with the rest, is tot_number useful ?
       m_number_of_additional_ss_bonds.clear();
       m_tot_number_of_ss_bonds.clear();
+
       Self::m_file_is_valid = std::vector<bool>(nb_fp, false);
       Self::m_number_of_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
 
       typedef std::tuple<int, std::string, std::string> Residue_info;
+      //       "chain_id (name)"     "res_number" "res_name" "chain_id"
+
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
 
       std::size_t i = 0;
@@ -358,61 +433,34 @@ namespace SBL {
 
         std::filesystem::path file_path(fp);
 
-        // In the 1vfb.cif file from the PDB, there are two fields of interest to retrieve the sequence of amino acids : _entity_poly_seq (entity_id, num, mon_id, hetero) or _pdbx_poly_seq_scheme (asym_id, entity_id, seq_id, mon_id, ndb_seq_num, pdb_seq_num, auth_seq_num, pdb_mon_id, auth_mon_id, pdb_strand_id, pdb_ins_code, hetero)
         std::map<std::string, std::vector<Residue_info>> chain_residue_info;
-        //       "chain_id (name)"     "res_number" "res_name" "chain_id"
-        // When loading a pdb file with libcifpp with or without seqres, one is constructured
-        // asym_id correponds to the chain name
-        // entity_id correponds to the chain id
-        // num correponds to the res id on the chain
-        // mon_id corresponds to the name of the residue
-        // hetero correponds to ? (not recovered)
 
-        cif::file file = cif::pdb::read(file_path);
-        auto &db = file.front();
+        bool b = Self::get_residue_sequence(file_path, chain_residue_info);
 
-        Residue_info residue_info;
-
-        if (db.get("pdbx_poly_seq_scheme") == nullptr) {
-          std::cerr << "Could not find nor reconstruct the sequence of aminoacids, the file " << file_path << " is skipped, and associated molecular system not created. " << std::endl;
+        if ( !b ) {
+          std::cerr << "The file " << file_path << " is skipped, and associated molecular system not created." << std::endl;
           continue;
         }
 
-        for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-          cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "mon_id", "pdb_strand_id");
-          // c++20
-          // if(!chain_residue_info.contains(chain_id)) {
-          if(chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
-            chain_residue_info.emplace(std::make_pair(std::get<2>(residue_info), std::vector<Residue_info>()));
-          }
-          chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
-        }
-
-        m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
+        Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
 
         Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level);
-        bool b = mcs_builder(chain_residue_info, mcs);
+        b = mcs_builder(chain_residue_info, mcs);
 
-        if ( !b ) { std::cerr << "The molecular covalent graph could not be generated." << std::endl; }
+        if ( !b ) {
+          std::cerr << "The molecular covalent graph could not be generated. Skipping file." << std::endl;
+          Self::m_molecular_covalent_structures.pop_back();
+          continue;
+        }
+
+        Self::m_number_of_ss_bonds[i] += Self::add_ss_bonds(Base::m_molecular_systems[i]->get_ss_bonds(), mcs);
 
         // TODO : Should be changed for 1st model
         auto& model = Base::m_molecular_systems[i]->get_model(1);
 
         // TODO : need to update "index" ? Should ionise be a separate function ?
         Self::ionise(model, mcs, mcs_builder);
-
-        // Add the disulfide bonds present in the file
-        for(auto& ss_bond : Base::m_molecular_systems[i]->get_ss_bonds()) {
-          //TODO : inscode not present in SS_bond
-          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
-          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
-
-          if (p1.first && p2.first) {
-            mcs.add_bond(p1.second, p2.second);
-            Self::m_number_of_ss_bonds[i] += 1;
-          }
-        }
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
@@ -452,6 +500,7 @@ namespace SBL {
             edges_to_delete.emplace_back(*bi);
           }
         }
+
         if (!is_complete && !Self::m_allow_incomplete_chains) {
           Self::m_molecular_covalent_structures.pop_back();
           std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
