@@ -40,7 +40,7 @@ namespace SBL {
       \sbl_add_package_main_class{Molecular_covalent_structure,
       \class T_Molecular_covalent_structure_loader,
       \brief Loader for covalent structures from PDB files using SBL,
-      \details Loader for covalent structures from PDB files using SBL; For now\, it loads everything except heteroatoms and water molecules.
+      \details Loader for covalent structures from PDB files using SBL.
       \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
       }
     */
@@ -222,6 +222,7 @@ namespace SBL {
       return "SBL::IO::T_Molecular_covalent_structure_loader";
     }
 
+    //TODO : the way of adding water is far from being similar to how residues are added... and confuses
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::

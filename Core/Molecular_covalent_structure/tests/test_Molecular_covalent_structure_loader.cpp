@@ -41,17 +41,39 @@ int main(int argc, char *argv[]) {
     mcsl.set_loaded_water(false);
     mcsl.set_coarse_level(0);
 
-    bool b = mcsl.load(verbose, std::cout);
+    {
+      bool b = mcsl.load(verbose, std::cout);
 
-    if (!b) { return -1; }
+      if (!b) { return -1; }
 
-    auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-    std::size_t exp_nb_connected_components = 3;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
-    mcs.get_molecules(std::back_inserter(ps));
-    std::size_t nb_connected_components = ps.size();
+      std::size_t exp_nb_connected_components = 3;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      mcs.get_molecules(std::back_inserter(ps));
+      std::size_t nb_connected_components = ps.size();
 
-    if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+    }
+
+    {
+      // Check whether water molecules are added as additional components to the Molecular_covaelent_structure
+      // To load water molecules, loaded_hetatms must be set to true
+      // There are 48 water molecules, therefore 48 + 3(chain A,B,C) = 51 connected components are expected
+      mcsl.set_loaded_water(true);
+      mcsl.set_loaded_hetatms(true);
+
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+
+      std::size_t exp_nb_connected_components = 51;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      mcs.get_molecules(std::back_inserter(ps));
+      std::size_t nb_connected_components = ps.size();
+
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+    }
 
   }
   {

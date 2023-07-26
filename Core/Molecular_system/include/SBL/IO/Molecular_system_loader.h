@@ -123,6 +123,7 @@ namespace SBL {
       //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all.
       SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
       //! \brief By default, the water molecules are not loaded. Associated atoms are filtered.
+      //! To load water molecules, loaded_hetatms must be set to true
       SET_AND_GET(loaded_water, bool);
       //! \brief By default, hetero atoms are not loaded. These are filtered.
       SET_AND_GET(loaded_hetatms, bool);
