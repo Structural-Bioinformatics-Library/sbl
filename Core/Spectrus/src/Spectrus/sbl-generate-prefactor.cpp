@@ -53,12 +53,12 @@ class Prefactor_computation
     unsigned m_nb_replication = 100;
 
     unsigned m_k_min = 2;
-    unsigned m_k_max = 10;
-    unsigned m_k_step = 2;
+    unsigned m_k_max = 20;
+    unsigned m_k_step = 1;
 
     unsigned m_nb_points_min = 100;
-    unsigned m_nb_points_max = 1000;
-    unsigned m_nb_points_step = 50;
+    unsigned m_nb_points_max = 1500;
+    unsigned m_nb_points_step = 20;
 
     // private data member 
     std::random_device m_rd;
