@@ -124,8 +124,11 @@ namespace SBL {
 
     protected:
       std::vector<bool>     m_file_is_valid;
-      std::vector<unsigned> m_number_of_ss_bonds;
-      std::vector<unsigned> m_tot_number_of_ss_bonds;
+      // Number of ss bonds built upon disulfide bond information in the files
+      std::vector<std::size_t> m_number_of_ss_bonds;
+      // Number of ss bonds built upon geometrical search of bonds from embedded particles
+      std::vector<std::size_t> m_number_of_additional_ss_bonds;
+      std::vector<std::size_t> m_tot_number_of_ss_bonds;
       Particle_info_finder  m_info_finder;
 
 
@@ -306,13 +309,12 @@ namespace SBL {
       }
 
       if (Self::m_ss_bond_search) {
-
-        //Finally add disulfide bonds
+        // Bonds are searched for sulfur atoms of cysteins less than 2.1 angstrom apart
         Disulfide_bonds_finder finder;
         finder.add_residues(model.residues_begin(), model.residues_end());
         finder.find_disulfide_bonds();
         Self::m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
-        Self::m_number_of_ss_bonds.push_back(0);
+        Self::m_number_of_additional_ss_bonds.push_back(0);
 
         for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
           const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
@@ -320,9 +322,11 @@ namespace SBL {
           std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
 
           if(p1.first && p2.first) {
-            // TODO : should we ensure that the bond is not yet present ?
-            structure.add_bond(p1.second, p2.second);
-            Self::m_number_of_ss_bonds.back()++;
+            // It is first ensured that the bond is not yet present (that it was added from information provided in the file)
+            if (!boost::edge(p1.second,p2.second, structure.get_graph()).second) {
+              structure.add_bond(p1.second, p2.second);
+              Self::m_number_of_additional_ss_bonds.back()++;
+            }
           }
         }
       }
@@ -336,9 +340,10 @@ namespace SBL {
     load_molecular_covalent_structures(void) {
       std::size_t nb_fp = Base::m_loaded_file_paths.size();
 
-      m_number_of_ss_bonds.clear();
+      m_number_of_additional_ss_bonds.clear();
       m_tot_number_of_ss_bonds.clear();
       Self::m_file_is_valid = std::vector<bool>(nb_fp, false);
+      Self::m_number_of_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
 
       typedef std::tuple<int, std::string, std::string> Residue_info;
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
@@ -394,17 +399,29 @@ namespace SBL {
         // TODO : Should be changed for 1st model
         auto& model = Base::m_molecular_systems[i]->get_model(1);
 
-        // TODO : need to update "index" ?
+        // TODO : need to update "index" ? Should ionise be a separate function ?
         Self::ionise(model, mcs, mcs_builder);
+
+        // Add the disulfide bonds present in the file
+        for(auto& ss_bond : Base::m_molecular_systems[i]->get_ss_bonds()) {
+          //TODO : inscode not present in SS_bond
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
+
+          if (p1.first && p2.first) {
+            mcs.add_bond(p1.second, p2.second);
+            Self::m_number_of_ss_bonds[i] += 1;
+          }
+        }
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
-        if( Base::m_loaded_water == true ) {
+        if ( Base::m_loaded_water == true ) {
           Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
         }
 
         // TODO : check for contiguous backbone atoms : less than 2 agstrom between two consecutive atoms of the backbone
-        // TODO : In a first instance, we iterate on ALL the bonds
+        // TODO : As a first and naive implementation, we iterate on ALL the bonds
         // TODO : could be transfered and done in the builder
         double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
         auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true);
@@ -440,7 +457,7 @@ namespace SBL {
           std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
         } else {
           // Remove the edges from the graph
-          std::cerr << "Bonds between disjoint residues are removed." << std::endl;
+          std::cerr << "Bonds between too distant atoms are removed." << std::endl;
           for (auto e : edges_to_delete) {
             boost::remove_edge(e, mcs.get_graph());
           }
@@ -484,17 +501,17 @@ namespace SBL {
     statistics(std::ostream& out) {
       out << "-- -- Number of molecular covalent structures: " << m_molecular_covalent_structures.size() << std::endl;
 
-      for(std::size_t i = 0; i < m_molecular_covalent_structures.size(); ++i) {
+      for (std::size_t i = 0; i < m_molecular_covalent_structures.size(); ++i) {
         auto& mcs = m_molecular_covalent_structures[i];
-        out << "-- Molecular covalent structure " << (i + 1) << ":" << std::endl;
+        out << "-- Molecular covalent structure " << i << ":" << std::endl;
         out << "-- -- Number of particles: " << mcs.get_number_of_particles() << std::endl;
         out << "-- -- Number of embedded particles: " << mcs.get_number_of_embedded_particles() << std::endl;
         out << "-- -- Number of bonds: " << mcs.get_number_of_bonds() << std::endl;
         out << "-- -- Number of embedded bonds: " <<  mcs.get_number_of_embedded_bonds() << std::endl;
-        // TODO : to reinstate
-        // if(!Self::m_without_disulfide_bonds) {
-        //   out << "-- -- Number of built disulfide bonds: " << m_number_of_ss_bonds[i] << " / " << m_tot_number_of_ss_bonds[i] << std::endl;
-        // }
+        out << "-- -- Number of disulfide bonds: " << m_number_of_ss_bonds[i] << std::endl;
+        if (Self::m_ss_bond_search) {
+          out << "-- -- Number of addional disulfide bonds built upon geometrical search: " << m_number_of_additional_ss_bonds[i] << std::endl;
+        }
       }
     }
 

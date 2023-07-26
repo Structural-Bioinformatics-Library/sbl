@@ -185,6 +185,13 @@ namespace SBL {
       unsigned number_of_ss_bonds(void)const {
         return ss_bonds_.size();
       }
+      /*!
+       * @brief Returns the container of SS_bond (Disulfide bond)
+       * @return A const reference to the container of SS_bond (Disulfide bond)
+       */
+      const std::list<SS_bond>& get_ss_bonds(void) const {
+        return ss_bonds_;
+      }
 
     public:
       /*!
