@@ -44,9 +44,8 @@
 #include <SBL/CSB/Atoms_contacts_finder.hpp>
 #include <SBL/CSB/Elastic_network_model.hpp>
 #include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
-#include <SBL/CSB/Spectral_prefactors.hpp>
 
-
+#include <SBL/CSB/prefactor.hpp>
 
 enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_stiffness, Spectrus_ENM_fluctuations};
 
@@ -199,6 +198,7 @@ class T_Spectrus
   void compute_graph();
 
   void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
+  void set_max_k(double max_k){m_max_k = max_k;}
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness = covalent_stiffness;}
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
@@ -290,7 +290,7 @@ class T_Spectrus
           best_clusters = std::move(clusters);
         }
       }
-      
+      best_score.set_norm_dist_ratio(best_score.get_dist_ratio() / prefactor::get_value(k,best_clusters.size()));
       scores_vec.push_back(best_score);
       permute_cluster_id(k,best_clusters);
       save_clusters(k,best_clusters);
@@ -419,9 +419,9 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<Spectru
   file_name_stream << "scores.csv";
 
   std::ofstream out_scores(file_name_stream.str());
-  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn";
+  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn";
   for (T_Spectrus<SpectrusTraitsClass>::Scores scores : scores_vec){
-    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<","<<scores.get_BIC()<<","<<scores.get_sum_nlogn()<<","<<scores.get_sum_logn();
+    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<"," << scores.get_norm_dist_ratio()<<","<<scores.get_BIC()<<","<<scores.get_sum_nlogn()<<","<<scores.get_sum_logn();
   }
   out_scores << std::endl;
 }

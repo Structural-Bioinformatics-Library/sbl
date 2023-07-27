@@ -90,9 +90,6 @@
 #include <boost/program_options.hpp>
 #endif
 
-#ifndef __PREFACTOR_HPP__
-#include <SBL/CSB/prefactor.hpp>
-#endif
 
 #include <SBL/CSB/Cluster_engine_k_means_seed_selectors.hpp>
 
@@ -136,22 +133,26 @@ namespace SBL
       unsigned m_k;
       double m_stdev;
       double m_dist_ratio;
+      double m_norm_dist_ratio;
       double m_BIC;
       double m_sum_nlogn;
       double m_sum_logn;
 
       public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_sum_nlogn(0.), m_sum_logn(0.) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, double sum_nlogn, double sum_logn) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_BIC(BIC), m_sum_nlogn(sum_nlogn), m_sum_logn(sum_logn) {}
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_norm_dist_ratio(0.), m_sum_nlogn(0.), m_sum_logn(0.) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio, double norm_dist_ratio, double BIC, double sum_nlogn, double sum_logn) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_norm_dist_ratio(norm_dist_ratio), m_BIC(BIC), m_sum_nlogn(sum_nlogn), m_sum_logn(sum_logn) {}
       
-      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double sum_nlogn, double sum_logn){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_BIC = BIC; m_sum_nlogn = sum_nlogn; m_sum_logn = sum_logn;}
+      void set_scores(unsigned ak, double stdev, double distance_ratio, double norm_dist_ratio, double BIC, double sum_nlogn, double sum_logn){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_norm_dist_ratio = norm_dist_ratio; m_BIC = BIC; m_sum_nlogn = sum_nlogn; m_sum_logn = sum_logn;}
 
       unsigned get_k(){ return m_k;}
       double get_stdev(){ return m_stdev;}
       double get_dist_ratio(){ return m_dist_ratio;}
+      double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
       double get_BIC(){ return m_BIC;}
       double get_sum_nlogn(){ return m_sum_nlogn;}
       double get_sum_logn(){ return m_sum_logn;}
+
+      void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
     };
     
 
@@ -193,8 +194,6 @@ namespace SBL
 
       std::size_t m_dim = 0; // number of dimensions of the data points
       std::size_t m_nb_data_points = 0; // number of data points
-
-      Prefactor m_prefactor;
 
       //! @}
       //! \name Constructors
@@ -469,19 +468,25 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     get_ave_ratio_distances_NN1_NN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
     {
+      
+      std::vector<FT> ratios(m_nb_data_points);
       FT sum = 0;
       std::size_t i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-	      sum += Distance()(*it, centers[m_point_to_NN1_index[i]].get()) /
-        Distance()(*it, centers[m_point_to_NN2_index[i]].get());
-      return sum/i;
+	      ratios[i] = Distance()(*it, centers[m_point_to_NN2_index[i]].get()) / Distance()(*it, centers[m_point_to_NN1_index[i]].get()); 
+      if (m_nb_data_points % 2 == 0){
+        return (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
+      }
+      else {
+        return ratios[m_nb_data_points/2];
+      }
     }
 
     template <class KMTraits>
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
     get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
-      auto normalized_ave_ratio_distances_NN1_NN2 = 1./get_ave_ratio_distances_NN1_NN2(begin, end, centers);
+      auto ave_ratio_distances_NN1_NN2 = get_ave_ratio_distances_NN1_NN2(begin, end, centers);
       auto distance_stdev = get_distance_stdev(begin, end, centers);
 
 
@@ -501,7 +506,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
       
-      return K_means_scores(Self::s_k, distance_stdev, normalized_ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn);
+      return K_means_scores(Self::s_k, distance_stdev, ave_ratio_distances_NN1_NN2, 0.0,BIC,sum_nlogn,sum_logn);
     }
 
 

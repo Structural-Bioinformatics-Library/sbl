@@ -429,6 +429,7 @@ int main(int argv, char** argc){
     Spectrus spectrus (chains,&msa,result_dir);
 
     spectrus.set_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_max_k(19);
 
     spectrus.doit_all();
   }
@@ -437,6 +438,7 @@ int main(int argv, char** argc){
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
     spectrus.set_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_max_k(19);
     spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
     spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
     spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
