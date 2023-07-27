@@ -472,14 +472,19 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::vector<FT> ratios(m_nb_data_points);
       FT sum = 0;
       std::size_t i = 0;
+      FT median = 0;
       for(InputIterator it = begin; it != end; it++, i++)
 	      ratios[i] = Distance()(*it, centers[m_point_to_NN2_index[i]].get()) / Distance()(*it, centers[m_point_to_NN1_index[i]].get()); 
+
+      std::sort(ratios.begin(),ratios.end());
+
       if (m_nb_data_points % 2 == 0){
-        return (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
+        median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
       }
       else {
-        return ratios[m_nb_data_points/2];
+        median = ratios[m_nb_data_points/2];
       }
+      return median;
     }
 
     template <class KMTraits>
