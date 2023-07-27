@@ -106,26 +106,54 @@ namespace SBL {
       SET_AND_GET(ss_bond_search, bool);
 
     protected:
+      /*!
+       * \brief  Loads in m_molecular_covalent_structures the Molecular_covalent_structures
+       * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. The Molecular_covalent_structures are then updated : terminal residues can be ionised, water molecules can be added, finally, distance between atoms are controled to ensure they are within an acceptable distance or bonds between those are removed.
+       * \ returns nothing
+       */
       void load_molecular_covalent_structures(void);
 
     private:
 
-      /*! brief Extract the sequence of aminoacids from a pdb / mmcif file
-     * details Attempts to open a pdb/mmcif file, if the register containing the sequence of aminoacids is present, the list of aminoacids is built chain by chain.
-     * returns a bool whether loading the file was sucessful and an appropriate field was found to build the sequence of residues
+      /*!
+       * \brief Extract the sequence of aminoacids from a pdb / mmcif file
+       * \details Attempts to open a pdb/mmcif file, if the register containing the sequence of aminoacids is present, the list of aminoacids is built chain by chain.
+       * \returns a bool whether loading the file was sucessful and an appropriate field was found to build the sequence of residues
      */
       template<class Residue_info>
       bool get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
 
     /*!
-     * returns the number bonds added in the molecular covalent structure graph corresponding to disulfide bonds
+     * \brief Adds disulfide bonds from the file to the Molecular_covalent_structure
+     * \details Disulfide bonds can be registered in the pdb/mmcif files, in such case, they are recovered, the sulfur atoms of two bond cyteins are connected by an additional bond.
+     * \returns the number bonds added in the Molecular_covalent_structure graph corresponding to disulfide bonds
      */
       std::size_t add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs);
 
-      inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
+      /*!
+        * \brief Adds the water molecules to the Molecular_covalent_structure
+        * \details Browse the residues of the molecular model for HOH residues, when found the 3 (HOH) particles are added to the Molecular_covalent_structure, along their 2 bonds.
+        * \returns nothing
+       */
       inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
+
+    /*!
+     * brief UNINPLEMENTED Adds / Remove additional protons to the Molecular_covalent_structure
+     * details UNINPLEMENTED  Residues can have (an) additional proton(s) under some chemical conditions, these can either be absent or present when they should not in a default constructed Molecular_covalent_structure. This function match the information provided by the list of atoms of the pdb/mmcif file to correct the Molecular_covalent_structure and add / remove these additional protons.
+     * returns nothing
+     */
       inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
 
+      /*!
+       * \brief Map the atoms of the Molecular_system to the particles of the Molecular_covalent_structure
+       * \details Match all the atoms of the first Moelcular_model of each Molecular_system to their associated Molecular_covalent_structure based on their atom information (resid, chainid, aomtid). For a valid match, a reference of the atom is added to the particle, and an implicit map is built to retrieve quickly the geometrical position of the atom.
+       * returns an index.
+       */
+      inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
+
+      /*!
+       * \brief DEPRECATED Identify missing residues from geometry of the atoms
+       */
       template <class OutputIterator>
       inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
 
@@ -136,6 +164,7 @@ namespace SBL {
       bool m_ss_bond_search = false;
 
     protected:
+      // Tells whether a file could be used to build a Molecular_covalent_structure
       std::vector<bool>     m_file_is_valid;
       // Number of ss bonds built upon disulfide bond information in the files
       std::vector<std::size_t> m_number_of_ss_bonds;
