@@ -198,6 +198,11 @@ int main(int argc, char** argv){
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
+  if(argc == 1 || help){
+    std::cout << description << std::endl;
+    exit(EXIT_SUCCESS);
+  }
+
 
   Prefactor_computation pc;
 
