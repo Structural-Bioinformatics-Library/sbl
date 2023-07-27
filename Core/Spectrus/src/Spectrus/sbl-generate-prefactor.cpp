@@ -60,6 +60,8 @@ class Prefactor_computation
     unsigned m_nb_points_max = 1500;
     unsigned m_nb_points_step = 20;
 
+    std::string m_output_file_path = "prefactors.csv";
+
     // private data member 
     std::random_device m_rd;
     std::mt19937 m_gen;
@@ -86,6 +88,17 @@ class Prefactor_computation
     // public member functions
     void generate_prefactor_file();
     void set_nb_replication(unsigned nb_replication){m_nb_replication = nb_replication;}
+
+    void set_k_min(unsigned k_min ){m_k_min = k_min;}
+    void set_k_max(unsigned k_max){m_k_max = k_max;}
+    void set_k_step(unsigned k_step){m_k_step = k_step;}
+    void set_nb_points_min(unsigned nb_points_min){m_nb_points_min = nb_points_min;}
+    void set_nb_points_max(unsigned nb_points_max){m_nb_points_max = nb_points_max;}
+    void set_nb_points_step(unsigned nb_points_step){m_nb_points_step = nb_points_step;}
+
+    void set_m_output_file_path(std::string output_file_path){m_output_file_path = output_file_path;}
+
+
 };
 
 
@@ -159,14 +172,45 @@ void Prefactor_computation::generate_prefactor_file(){
 
 void Prefactor_computation::dump_prefactor(){
 
-  std::ofstream out_prefactor("prefactors.csv");  
+  std::ofstream out_prefactor(m_output_file_path);  
   out_prefactor << "k,nb_points,score\n";
   for(unsigned i = 0; i < m_k_vec.size(); i++){
     out_prefactor << m_k_vec[i] << "," << m_nb_points_vec[i] << "," << m_expected_score_vec[i] << "\n";
   }
 }
 
-int main(int argv, char** argc){
+int main(int argc, char** argv){
+  boost::program_options::variables_map vm;
+  boost::program_options::options_description description("Options");
+
+  bool help = false;
+  
+  description.add_options()
+    ("min_k,mk", boost::program_options::value<unsigned>()->default_value(2), "min k")
+    ("max_k,Mk", boost::program_options::value<unsigned>()->default_value(20), "max k")
+    ("step_k,sk", boost::program_options::value<unsigned>()->default_value(1), "step k")
+    ("min_p,mp", boost::program_options::value<unsigned>()->default_value(100), "min nb point")
+    ("max_p,Mp", boost::program_options::value<unsigned>()->default_value(1500), "max nb point")
+    ("step_p,sp", boost::program_options::value<unsigned>()->default_value(100), "step nb point")
+    ("output,o", boost::program_options::value<std::string>(), "Output file")
+    ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
+
+  boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
+  boost::program_options::notify(vm);
+
+
   Prefactor_computation pc;
+
+  pc.set_k_min(vm["min_k"].as<unsigned>()); 
+  pc.set_k_max(vm["max_k"].as<unsigned>()); 
+  pc.set_k_step(vm["step_k"].as<unsigned>()); 
+  pc.set_nb_points_min(vm["min_p"].as<unsigned>()); 
+  pc.set_nb_points_max(vm["max_p"].as<unsigned>()); 
+  pc.set_nb_points_step(vm["step_p"].as<unsigned>()); 
+
+  if (vm.count("output"))
+    pc.set_m_output_file_path(vm["output"].as<std::string>());
+
+
   pc.generate_prefactor_file();
 }
