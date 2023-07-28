@@ -33,7 +33,6 @@ int main(int argc, char *argv[])
   if(argc > 2) {
     loader.set_coarse_level(atoi(argv[2]));
   }
-  loader.set_without_disulfide_bonds(true);
   loader.set_allow_incomplete_chains(true);
   bool b = loader.load(true, std::cout);
   if(!b) {
