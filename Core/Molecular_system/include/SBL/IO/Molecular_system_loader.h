@@ -711,11 +711,11 @@ namespace SBL {
       // It is highly unlikely that the bond is broken through molecular dynamics and all models of a system should share these bonds
       std::size_t ss_i = 0;
       for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
-        std::string chainID1, chainID2;
+        std::string chainID1, chainID2, inscode1, inscode2;
         int seqNum1, seqNum2;
 
-        cif::tie(chainID1, seqNum1, chainID2, seqNum2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id");
-        system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, "CYS", chainID2[0], seqNum2));
+        cif::tie(chainID1, seqNum1, inscode1, chainID2, seqNum2, inscode2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "pdbx_ptnr2_PDB_ins_code", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id", "pdbx_ptnr2_PDB_ins_code");
+        system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, inscode1 == "" ? ' ' : inscode1[0], "CYS", chainID2[0], seqNum2,inscode2  == "" ? ' ' : inscode2[0]));
       }
 
       // // Retrieve and add the secondary structures to the molecular system

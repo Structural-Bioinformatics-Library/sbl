@@ -361,21 +361,20 @@ namespace SBL {
       // Add the disulfide bonds present in the file
       for(auto& ss_bond : ss_bonds) {
         // Retrieve the hydrogen atoms (HG) associated to the sulfur atoms (SG)
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "HG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ss_bond.first_residue_inscode(), "HG");
         // Remove SG -> HG bond and HG on first cystein
         if(hg1.first) {
           mcs.remove_particle(hg1.second);
         }
 
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "HG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ss_bond.second_residue_inscode(), "HG");
         // Remove SG -> HG bond and HG on second cystein
         if(hg2.first) {
           mcs.remove_particle(hg2.second);
         }
 
-        // TODO : inscode not present in SS_bond
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ss_bond.first_residue_inscode(), "SG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ss_bond.second_residue_inscode(), "SG");
 
         // Connect SG of first and second cysteins
         if (sg1.first && sg2.first) {
