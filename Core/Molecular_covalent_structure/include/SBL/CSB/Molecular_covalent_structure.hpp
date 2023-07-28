@@ -304,6 +304,8 @@ namespace SBL
       //! Add a new particle in the covalent structure corresponding to the ith particle in a given conformation of the molecule.
       inline Particle_rep add_particle(const Particle_info& info);
 
+      inline void remove_particle(Particle_rep rep);
+
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
       
       inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
@@ -1344,6 +1346,31 @@ namespace SBL
       this->m_particleRep_to_linearPosition.push_back(-1);
       
       return p;
+    }
+
+    template <class ParticleInfo>
+    void
+    T_Molecular_covalent_structure<ParticleInfo>::remove_particle(Particle_rep rep)
+    {
+
+      auto& info = this->m_graph[rep];
+
+      this->m_particleInfo_to_particleRep.erase(info);
+
+     this->m_particleRep_to_linearPosition.erase(this->m_particleRep_to_linearPosition.begin() + rep);
+
+      boost::clear_vertex(rep, this->m_graph);
+      // renumbers all vertices
+      boost::remove_vertex(rep, this->m_graph.m_graph);
+
+      // Renumbers all prep larger than rep to match the renumbering achieved by boost on remove_vertex
+      for(auto& a : this->m_particleInfo_to_particleRep) {
+        if(a.second > rep) {
+          --a.second;
+        }
+      }
+
+      return;
     }
 
     template <class ParticleInfo>

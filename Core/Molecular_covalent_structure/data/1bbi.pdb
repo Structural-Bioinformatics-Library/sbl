@@ -198,8 +198,7 @@ SSBOND   2 CYS A    9    CYS A   24                          1555   1555  2.01
 SSBOND   3 CYS A   12    CYS A   58                          1555   1555  2.01  
 SSBOND   4 CYS A   14    CYS A   22                          1555   1555  2.03  
 SSBOND   5 CYS A   32    CYS A   39                          1555   1555  2.01  
-SSBOND   6 CYS A   36    CYS A   51                          1555   1555  2.01  
-SSBOND   7 CYS A   36    CYS A   39                          1555   1555  2.99
+SSBOND   6 CYS A   36    CYS A   51                          1555   1555  2.01
 CISPEP   1 ASN A   18    PRO A   19          0        -0.47                     
 CISPEP   2 TYR A   45    PRO A   46          0        -0.08                     
 SITE     1  T1  2 LYS A  16  SER A  17                                          

@@ -140,8 +140,9 @@ int main(int argc, char *argv[]) {
     // 1bbi (altered: see below) contains residues with cycles and disulfide bridges
     // 1 HIS (x1), 5 PRO (x1), 2 PHE (x1), 2 TYR (x1) and 0 TRP (x2), leading to 10 cycles
     // For a total of 1037 connected particles, without cycles, one can expect 1036 bonds
-    // Actually, there are more bonds because of cycles and disulfide bridges (which are also cycles) = 1036 + 10 + 8 = 1046 + 8 = 1054 bonds
-    // One such SSBOND (nb 8) was removed from the file so it could be recovered by the geometrical search
+    // Actually, there are variation in number of bonds because of cycles, cycles in AA (10) and created by disulfide bridges (total of (-1x8) : (+1x8) for new bonds and (-2x8) for previous bonds to hydrogens) = 1036 + 10 + (8 - 16) = 1046 - 8 = 1038 bonds
+    // One such SSBOND (no 7 of original file) is clearly a mistake of reporting, the distance is too large for such a bond to occur, and forcefully connect serveral SS bonds together. It was manually removed from the file.
+    // Another bond (no 8 of originial file) was removed so that it could be unveiled by the additional search.
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "1bbi.pdb"});
     mcsl.set_loaded_hydrogens(true);
@@ -150,7 +151,7 @@ int main(int argc, char *argv[]) {
 
     {
       // In this first case no geometrical search is realized (allowing to indentify the 7 ssbonds declared in the file)
-      // Therefore 1054 - 1 = 1053 bonds are expected
+      // A total of 1038 + 2 = 1040 bonds should be identified
       bool b = mcsl.load(verbose, std::cout);
 
       if (!b) { return -1; }
@@ -163,14 +164,14 @@ int main(int argc, char *argv[]) {
 
       if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
 
-      std::size_t exp_nb_bonds = 1053;
+      std::size_t exp_nb_bonds = 1040;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
       if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
     }
     {
-      // In this second case, a geometrical search is achieved to retrieve the eigth SS bond
-      // In 1bbi, the 7th disulfide bond is more than 2.1 angstrom apart, and would not be found by geometrical search, however the 8th bond should be found, leading to finding 7 bonds, 6 being redudant with those present in the file. Therefore, 1 additional bond should be identified, leading to an expected number of bonds at 1054.
+      // In this second case, a geometrical search is achieved to retrieve the seventh SS bond.
+      // All 7 bonds can be found by geometrical search, 6 being redudant with those present in the file. Therefore, 1 additional bond should be identified, leading to an expected number of bonds at 1039.
       mcsl.set_ss_bond_search(true);
 
       bool b = mcsl.load(verbose, std::cout);
@@ -185,7 +186,7 @@ int main(int argc, char *argv[]) {
 
       if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
 
-      std::size_t exp_nb_bonds = 1054;
+      std::size_t exp_nb_bonds = 1039;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
       if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }

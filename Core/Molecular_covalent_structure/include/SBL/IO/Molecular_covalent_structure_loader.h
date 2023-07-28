@@ -100,9 +100,24 @@ namespace SBL {
       inline void statistics(std::ostream& out);
 
     public:
+      /*!
+       * \brief By default, set to false, incomplete chains are not allowed, forbidding the construction of incomplete chains and Molecular_covalent_structures
+       */
       SET_AND_GET(allow_incomplete_chains, bool);
+      /*!
+       * \brief By default, the coarse level is set to 0, loading every single atom as a particle in the Molecular_covalent_structure
+       * \details 1 for loading heavy atoms only as particles, and 2 for loading residues as particles
+       */
       SET_AND_GET(coarse_level, unsigned);
+      /*!
+       * \brief By default set to 3 angstom
+       * \details Controls the maximum distance between two bond atoms that is tolerated upon checking for incomplete chains
+       */
       SET_AND_GET(max_bond_distance, double);
+      /*!
+       * \brief By default set to false.
+       * \details If true, a geometrical search, based on the positions of sulfur atoms of cysteins will be conducted. Close enough sulfur atoms will be bond.
+       */
       SET_AND_GET(ss_bond_search, bool);
 
     protected:
@@ -160,17 +175,16 @@ namespace SBL {
     protected:
       bool m_allow_incomplete_chains = false;
       unsigned m_coarse_level = 0;
-      double m_max_bond_distance = 3;
+      double m_max_bond_distance = 3.;
       bool m_ss_bond_search = false;
 
     protected:
       // Tells whether a file could be used to build a Molecular_covalent_structure
-      std::vector<bool>     m_file_is_valid;
+      std::vector<bool> m_file_is_valid;
       // Number of ss bonds built upon disulfide bond information in the files
       std::vector<std::size_t> m_number_of_ss_bonds;
       // Number of ss bonds built upon geometrical search of bonds from embedded particles
       std::vector<std::size_t> m_number_of_additional_ss_bonds;
-      std::vector<std::size_t> m_tot_number_of_ss_bonds;
       Particle_info_finder  m_info_finder;
 
 
@@ -251,7 +265,6 @@ namespace SBL {
       return "SBL::IO::T_Molecular_covalent_structure_loader";
     }
 
-    //TODO : the way of adding water is far from being similar to how residues are added... and confuses
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
@@ -274,7 +287,9 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder) {
-      //TODO
+      // Will be implemented when required
+      // Improvements to the APBS biomolecular solvation software suite for a starter
+      //
       // Get first residue of backbone in the MCS, (check if H1 and H2)
       // Or simply search for H1 and H2
       // Get associated Nitrogen in MM, check
@@ -343,15 +358,28 @@ namespace SBL {
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs) {
       std::size_t number_of_ss_bonds = 0;
-
       // Add the disulfide bonds present in the file
       for(auto& ss_bond : ss_bonds) {
-        //TODO : inscode not present in SS_bond
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
-        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
+        // Retrieve the hydrogen atoms (HG) associated to the sulfur atoms (SG)
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "HG");
+        // Remove SG -> HG bond and HG on first cystein
+        if(hg1.first) {
+          mcs.remove_particle(hg1.second);
+        }
 
-        if (p1.first && p2.first) {
-          mcs.add_bond(p1.second, p2.second);
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "HG");
+        // Remove SG -> HG bond and HG on second cystein
+        if(hg2.first) {
+          mcs.remove_particle(hg2.second);
+        }
+
+        // TODO : inscode not present in SS_bond
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ' ', "SG");
+        std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ' ', "SG");
+
+        // Connect SG of first and second cysteins
+        if (sg1.first && sg2.first) {
+          mcs.add_bond(sg1.second, sg2.second);
           number_of_ss_bonds += 1;
         }
       }
@@ -409,29 +437,6 @@ namespace SBL {
         }
       }
 
-      if (Self::m_ss_bond_search) {
-        // Bonds are searched for sulfur atoms of cysteins less than 2.1 angstrom apart
-        Disulfide_bonds_finder finder;
-        finder.add_residues(model.residues_begin(), model.residues_end());
-        finder.find_disulfide_bonds();
-        Self::m_tot_number_of_ss_bonds.push_back(finder.get_disulfide_bonds().size());
-        Self::m_number_of_additional_ss_bonds.push_back(0);
-
-        for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
-          const  typename Disulfide_bonds_finder::Disulfide_bond& bond = finder.get_disulfide_bonds()[i];
-          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p1 = Self::m_info_finder(structure, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
-          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p2 = Self::m_info_finder(structure, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
-
-          if(p1.first && p2.first) {
-            // It is first ensured that the bond is not yet present (that it was added from information provided in the file)
-            if (!boost::edge(p1.second,p2.second, structure.get_graph()).second) {
-              structure.add_bond(p1.second, p2.second);
-              Self::m_number_of_additional_ss_bonds.back()++;
-            }
-          }
-        }
-      }
-
       return i;
     }
 
@@ -441,9 +446,8 @@ namespace SBL {
     load_molecular_covalent_structures(void) {
       std::size_t nb_fp = Base::m_loaded_file_paths.size();
 
-      //TODO : homogeneize with the rest, is tot_number useful ?
+      //TODO : homogeneize with the rest
       m_number_of_additional_ss_bonds.clear();
-      m_tot_number_of_ss_bonds.clear();
 
       Self::m_file_is_valid = std::vector<bool>(nb_fp, false);
       Self::m_number_of_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
@@ -492,6 +496,45 @@ namespace SBL {
         // TODO : need to update "index" ? Should ionise be a separate function ?
         Self::ionise(model, mcs, mcs_builder);
 
+        // TODO : to isolate
+        if (Self::m_ss_bond_search) {
+          // Bonds are searched for sulfur atoms of cysteins less than 2.1 angstrom apart
+          Disulfide_bonds_finder finder;
+          finder.add_residues(model.residues_begin(), model.residues_end());
+          finder.find_disulfide_bonds();
+          Self::m_number_of_additional_ss_bonds.push_back(0);
+
+
+          for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
+            const  typename Disulfide_bonds_finder::Disulfide_bond& bond =   finder.get_disulfide_bonds()[i];
+
+            // If HG of any cystein is found, it means that the disulfide bond has not been created yet
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "HG");
+            // Remove SG -> HG bond and HG on first cystein
+            if (hg1.first) {
+              mcs.remove_particle(hg1.second);
+            }
+
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "HG");
+            // Remove SG -> HG bond and HG on second cystein
+            if (hg2.first) {
+              mcs.remove_particle(hg2.second);
+            }
+
+            if (!hg1.first || !hg2.first) {
+              continue;
+            }
+
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
+            if(sg1.first && sg2.first) {
+              // It is first ensured that the bond is not yet present (that it was added from information provided in the file)
+                mcs.add_bond(sg1.second, sg2.second);
+                Self::m_number_of_additional_ss_bonds.back()++;
+            }
+          }
+        }
+
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
         if ( Base::m_loaded_water == true ) {
@@ -501,6 +544,7 @@ namespace SBL {
         // TODO : check for contiguous backbone atoms : less than 2 agstrom between two consecutive atoms of the backbone
         // TODO : As a first and naive implementation, we iterate on ALL the bonds
         // TODO : could be transfered and done in the builder
+        // TODO : check that atoms are embedded
         double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
         auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true);
         auto be = Self::m_molecular_covalent_structures.back().bonds_end(true);
