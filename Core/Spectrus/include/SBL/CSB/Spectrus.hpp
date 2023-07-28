@@ -132,8 +132,8 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
-  double m_non_covalent_stiffness = 1.;
-  double m_covalent_stiffness = 2.;
+  double m_non_covalent_stiffness_constant = 1.;
+  double m_covalent_stiffness_constant = 2.;
 
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
@@ -199,8 +199,8 @@ class T_Spectrus
 
   void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
   void set_max_k(double max_k){m_max_k = max_k;}
-  void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness = non_covalent_stiffness;}
-  void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness = covalent_stiffness;}
+  void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
+  void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness_constant = covalent_stiffness;}
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
 
 
@@ -511,9 +511,9 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
-  std::cout << "Stiffnesses : " << m_covalent_stiffness << " " << m_non_covalent_stiffness<< std::endl;
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_covalent_stiffness));
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_non_covalent_stiffness));
+  std::cout << "Stiffnesses : " << m_covalent_stiffness_constant << " " << m_non_covalent_stiffness_constant<< std::endl;
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_covalent_stiffness_constant));
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_non_covalent_stiffness_constant));
 
   // return
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
