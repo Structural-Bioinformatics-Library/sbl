@@ -39,7 +39,6 @@
 
 #include <SBL/CSB/Polypeptide_chain_contact_map.hpp>  // Q: is it ok o put this here??
 
-
 namespace SBL
 {
   namespace CSB
@@ -89,6 +88,53 @@ public:
   };
 
 
+// class able to parse a line of the table at the end of a DSSP file
+class DSSP_line{
+  private:
+    bool m_is_discontinuity;
+    unsigned m_res_number;
+    unsigned m_res_id;
+    char m_chain;
+    char m_amino_acid;
+    char m_ss_summary;
+    char m_3_helix;
+    char m_4_helix;
+    char m_5_helix;
+    unsigned m_bp_1;
+    unsigned m_bp_2;
+
+  public:
+    DSSP_line(std::string& line){
+      if (line[13] == '!' or line[14] == '*'){
+        m_is_discontinuity = true;
+      }
+      else {
+        m_is_discontinuity = false;
+        m_res_number = std::stoi(line.substr(0,5));
+        m_res_id = std::stoi(line.substr(5,5));
+        m_chain = line[11];
+        m_amino_acid = line[13];
+        m_ss_summary = line[16];
+        m_3_helix = line[18];
+        m_4_helix = line[19];
+        m_5_helix = line[20];
+        m_bp_1 = std::stoi(line.substr(25,4));
+        m_bp_2 = std::stoi(line.substr(29,4));
+      }
+    }
+    bool is_discontinuity() {return m_is_discontinuity;}
+    unsigned get_res_number() {return m_res_number;}
+    unsigned get_res_id() {return m_res_id;}
+    char get_chain() {return m_chain;}
+    char get_amino_acid() {return m_amino_acid;}
+    char get_ss_summary() {return m_ss_summary;}
+    char get_3_helix() {return m_3_helix;}
+    char get_4_helix() {return m_4_helix;}
+    char get_5_helix() {return m_5_helix;}
+    unsigned get_bp1() {return m_bp_1;}
+    unsigned get_bp2() {return m_bp_2;}
+
+};
 
 const int D = 3;
 
@@ -136,6 +182,10 @@ private:
   typedef CGAL::Kd_tree<Search_traits> Tree;
   typedef CGAL::Fuzzy_sphere<Search_traits> Fuzzy_sphere;
 
+  // Type to parse DSSP file
+  typedef std::pair<unsigned,unsigned> Res_pair;
+  typedef std::set<Res_pair> H_bond_set;
+
 public:
   // Desctructor
   // Constructor
@@ -158,11 +208,23 @@ public:
     std::cout << "Atoms_contacts_finder HERE TEST " << itb->first << " " << itb->second << std::endl;
   }
   */
-  
 
   //collect_Hbond_contacts(P);
   //collect_Sbridge_contacts(P);
   //collect_saltbridge_contacts(P);
+}
+
+  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold, std::string &DSSP_fname, char chain) : 
+    m_cm_dist_threshold(cm_dist_threshold)
+{
+
+  collect_covalent_contacts(P);
+  std::cout << "End collect_covalent_contacts" << std::endl;
+  collect_non_covalent_contacts(P);
+  std::cout << "End collect_non_covalent_contacts" << std::endl;
+
+  collect_Hbond_contacts_from_DSSP_file(P, DSSP_fname, chain);
+  std::cout << "End collect_Hbond_contacts_from_DSSP_file" << std::endl;
 }
 
   const Pairwise_contacts_for_polypeptide_chain& get_contacts() const {return m_PC;}
@@ -173,6 +235,9 @@ void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
 
 //Functions returning the deconded contacs -- one contact ie one std::pair
 void get_decoded_non_cov_contacts();
+
+// Function to load h-bonds from a file containing the output of dssp
+void collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::string &DSSP_fname, char chain);
 };//end T_Atoms_contacts_finder
 
 
@@ -216,6 +281,89 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
   }
 }
 
+template <class PCRep>
+void  T_Atoms_contacts_finder<PCRep>::
+collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::string &DSSP_fname, char chain){
+  std::ifstream ifs(DSSP_fname);
+
+  H_bond_set h_bond_set;
+  std::map<unsigned,unsigned> res_number_to_res_index;
+  unsigned res_index = 0;
+
+  // skip header
+  for (std::string line; std::getline(ifs,line) and line.find("#  RESIDUE AA STRUCTURE BP1 BP2") == std::string::npos;);
+
+  for (std::string line ; std::getline(ifs,line);){
+
+    // ignore comments
+    if (line[0] == '#') continue;
+
+    DSSP_line parsed_line(line);
+    
+    // ignore discontinuities
+    if (parsed_line.is_discontinuity()) continue;
+
+    // ignore other chains
+    if (parsed_line.get_chain() != chain) continue;
+
+    unsigned res_number = parsed_line.get_res_id();
+    // the index used by dssp is different from the index used by
+    // Atom Contact Finder. Indeed dssp's index is global to all chains
+    // in the pdb file, so the first residues does not always have index 0 if the
+    // considered chain is second in the pdb file
+    // therefore, we keep a map from the index used by dssp to our indices
+    res_number_to_res_index[res_number] = res_index;
+    res_index++;
+
+    if (parsed_line.get_bp1() != 0){
+      Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp1(),res_number); 
+      h_bond_set.insert(res_pair);
+    }
+    if (parsed_line.get_bp2() != 0){
+      Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp2(), res_number);
+      h_bond_set.insert(res_pair);
+    }
+    if (parsed_line.get_3_helix() == '>'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
+    }
+    if (parsed_line.get_3_helix() == '<'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 3));
+    }
+    if (parsed_line.get_3_helix() == 'X'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 3));
+    }
+    
+    if (parsed_line.get_4_helix() == '>'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 4));
+    }
+    if (parsed_line.get_4_helix() == '<'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 4));
+    }
+    if (parsed_line.get_4_helix() == 'X'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 4));
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 4));
+    }
+
+    if (parsed_line.get_5_helix() == '>'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 5));
+    }
+    if (parsed_line.get_5_helix() == '<'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 5));
+    }
+    if (parsed_line.get_5_helix() == 'X'){
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 5));
+      h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 5));
+    }
+
+    // fill m_h_bond_vec
+    for ( Res_pair res_pair : h_bond_set){
+      // unsigned res_index_1 = res_number_to_res_index[res_pair.first];
+      // unsigned res_index_2 = res_number_to_res_index[res_pair.second];
+      m_PC.add_contact(CT_HBOND, res_pair.first,res_pair.second);
+    }
+  }
+}
   }//end namespace GT
 }//end namespace CSB
 

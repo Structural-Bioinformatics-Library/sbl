@@ -65,14 +65,16 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_file,f", boost::program_options::value<std::string>(), "path to a sing pdb file")
+    ("pdb_file,f", boost::program_options::value<std::string>(), "path to a single pdb file")
     ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Stiffness, ENM-Fluctuat")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
     ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
-    ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds")
+    ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(20.), "Stiffness of covalent bonds")
     ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
+    ("h_bond_stiffness,ncs", boost::program_options::value<double>()->default_value(10.), "Stiffness of hydrogen bonds (only used if --dssp_file is set)")
+    ("dssp_file,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use_Jacobi_SVD,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
@@ -104,6 +106,10 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   if (vm.count("msa_file")==1 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
     std::cerr << "--msa_file was provided but the mode provided does not require a msa file\n"
       << "msa file will not be used" << std::endl;
+  }
+  if (vm.count("dssp_file")==1 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    std::cerr << "--dssp_file was provided but the mode provided does not require a dssp file\n"
+      << "dssp file will not be used" << std::endl;
   }
   if (vm.count("pdb_file")==0 && vm.count("pdb_path_file")==0){
     std::cerr << "Please provide a pdb file with --pdb_file" << std::endl;
@@ -441,7 +447,14 @@ int main(int argv, char** argc){
     spectrus.set_max_k(19);
     spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
     spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
+    spectrus.set_h_bond_stiffness(vm["h_bond_stiffness"].as<double>());
     spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
+
+    if(vm.count("dssp_file")){
+      spectrus.set_use_dssp(true);
+      spectrus.set_dssp_fname(vm["dssp_file"].as<std::string>());
+      spectrus.set_chain_id(vm["chain"].as<std::string>()[0]);
+    }
 
     spectrus.doit_all();
   }

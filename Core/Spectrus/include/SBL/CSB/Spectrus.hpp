@@ -111,9 +111,12 @@ class T_Spectrus
   // have a similarity set to 0
   double m_distance_threshold = 10.;
 
-  // todo remove Hessian_ENM
-  // bool Hessian_ENM; // False by default since we use the Hessian from Normal modes
   Spectrus_mode  m_mode;
+
+  // Whether the elastic network model must use a dssp file to get info about h-bonds
+  bool m_use_dssp = false;
+  std::string m_dssp_fname = "";
+  char m_chain_id = 'A';
 
   // Eigensolver
   bool m_use_BDCSVD = true;
@@ -133,7 +136,8 @@ class T_Spectrus
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
   double m_non_covalent_stiffness_constant = 1.;
-  double m_covalent_stiffness_constant = 2.;
+  double m_covalent_stiffness_constant = 20.;
+  double m_h_bond_stiffness_constant = 10.;
 
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
@@ -201,6 +205,10 @@ class T_Spectrus
   void set_max_k(double max_k){m_max_k = max_k;}
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness_constant = covalent_stiffness;}
+  void set_h_bond_stiffness(double h_bond_stiffness){m_h_bond_stiffness_constant = h_bond_stiffness;}
+  void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
+  void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
+  void set_chain_id(char chain_id){m_chain_id = chain_id;}    
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
 
 
@@ -507,13 +515,19 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix()
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
   // Step 1
-  m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
+  if (m_use_dssp)
+    m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold,m_dssp_fname,m_chain_id);
+  else
+    m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
+
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
   std::cout << "Stiffnesses : " << m_covalent_stiffness_constant << " " << m_non_covalent_stiffness_constant<< std::endl;
   stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_covalent_stiffness_constant));
   stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_non_covalent_stiffness_constant));
+  if (m_use_dssp)
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_HBOND, m_h_bond_stiffness_constant));
 
   // return
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
