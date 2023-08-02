@@ -287,8 +287,7 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
   std::ifstream ifs(DSSP_fname);
 
   H_bond_set h_bond_set;
-  std::map<unsigned,unsigned> res_number_to_res_index;
-  unsigned res_index = 0;
+  std::map<unsigned,unsigned> res_number_to_res_id;
 
   // skip header
   for (std::string line; std::getline(ifs,line) and line.find("#  RESIDUE AA STRUCTURE BP1 BP2") == std::string::npos;);
@@ -306,14 +305,11 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
     // ignore other chains
     if (parsed_line.get_chain() != chain) continue;
 
-    unsigned res_number = parsed_line.get_res_id();
-    // the index used by dssp is different from the index used by
-    // Atom Contact Finder. Indeed dssp's index is global to all chains
-    // in the pdb file, so the first residues does not always have index 0 if the
-    // considered chain is second in the pdb file
-    // therefore, we keep a map from the index used by dssp to our indices
-    res_number_to_res_index[res_number] = res_index;
-    res_index++;
+    unsigned res_number = parsed_line.get_res_number();
+    // the index used by dssp (res_number in DSSP_line) is different from the index used in
+    // the pdb file (res_id in DSSP_line).
+    // therefore, we keep a map from the index used by dssp to the pdb index
+    res_number_to_res_id[res_number] = parsed_line.get_res_id();
 
     if (parsed_line.get_bp1() != 0){
       Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp1(),res_number); 
@@ -358,9 +354,12 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
 
     // fill m_h_bond_vec
     for ( Res_pair res_pair : h_bond_set){
-      // unsigned res_index_1 = res_number_to_res_index[res_pair.first];
-      // unsigned res_index_2 = res_number_to_res_index[res_pair.second];
-      m_PC.add_contact(CT_HBOND, res_pair.first,res_pair.second);
+      try {
+        unsigned res_id_1 = res_number_to_res_id.at(res_pair.first);
+        unsigned res_id_2 = res_number_to_res_id.at(res_pair.second);
+        m_PC.add_contact(CT_HBOND, res_id_1,res_id_2);
+      }
+      catch (const std::out_of_range e){}// ignore hbonds between 2 different chains
     }
   }
 }
