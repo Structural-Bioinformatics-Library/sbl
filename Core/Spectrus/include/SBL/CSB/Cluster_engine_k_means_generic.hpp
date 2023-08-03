@@ -133,26 +133,18 @@ namespace SBL
       unsigned m_k;
       double m_stdev;
       double m_dist_ratio;
-      double m_norm_dist_ratio;
       double m_BIC;
-      double m_sum_nlogn;
-      double m_sum_logn;
 
       public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_norm_dist_ratio(0.), m_sum_nlogn(0.), m_sum_logn(0.) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio, double norm_dist_ratio, double BIC, double sum_nlogn, double sum_logn) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_norm_dist_ratio(norm_dist_ratio), m_BIC(BIC), m_sum_nlogn(sum_nlogn), m_sum_logn(sum_logn) {}
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_BIC(0.) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_BIC(BIC) {}
       
-      void set_scores(unsigned ak, double stdev, double distance_ratio, double norm_dist_ratio, double BIC, double sum_nlogn, double sum_logn){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_norm_dist_ratio = norm_dist_ratio; m_BIC = BIC; m_sum_nlogn = sum_nlogn; m_sum_logn = sum_logn;}
+      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_BIC = BIC;}
 
       unsigned get_k(){ return m_k;}
       double get_stdev(){ return m_stdev;}
       double get_dist_ratio(){ return m_dist_ratio;}
-      double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
       double get_BIC(){ return m_BIC;}
-      double get_sum_nlogn(){ return m_sum_nlogn;}
-      double get_sum_logn(){ return m_sum_logn;}
-
-      void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
     };
     
 
@@ -511,7 +503,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
       
-      return K_means_scores(Self::s_k, distance_stdev, ave_ratio_distances_NN1_NN2, 0.0,BIC,sum_nlogn,sum_logn);
+      return K_means_scores(Self::s_k, distance_stdev, ave_ratio_distances_NN1_NN2, BIC);
     }
 
 

@@ -49,6 +49,24 @@
 
 enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_stiffness, Spectrus_ENM_fluctuations};
 
+template<class K_means_score>
+class Spectrus_scores_T : public K_means_score
+{
+  protected:
+    double m_norm_dist_ratio;
+
+  public:
+    Spectrus_scores_T() : K_means_score(), m_norm_dist_ratio(0.){}
+    Spectrus_scores_T(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
+    Spectrus_scores_T(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
+
+    void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double norm_dist_ratio){set_scores(ak, stdev, distance_ratio, BIC); m_norm_dist_ratio = norm_dist_ratio;}
+
+    double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
+
+    void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
+};
+
 template <class SpectrusTraitsClass>
 class T_Spectrus
 {
@@ -75,6 +93,7 @@ class T_Spectrus
   typedef std::list<unsigned> Domain_type;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
   typedef Spectral_clust::K_means_scores Scores;
+  typedef Spectrus_scores_T<Scores> Spectrus_scores; 
 
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
@@ -190,7 +209,9 @@ class T_Spectrus
   void compute_fluctuation_matrix_ENM();
   void compute_fluctuation_matrix_no_ENM();
 
-  void save_scores(std::vector<Scores>&);
+  Spectrus_scores get_normalized_score(Scores ,unsigned ,unsigned );
+
+  void save_scores(std::vector<Spectrus_scores>&,std::string);
   void save_clusters(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
 
@@ -282,7 +303,8 @@ class T_Spectrus
     Spectral_clust sc(m_g);
     //sc.preprocess(); preprocess already called in constructor
 
-    std::vector<Scores> scores_vec;
+    std::vector<Spectrus_scores> best_scores_vec;
+    std::vector<Spectrus_scores> all_scores_vec;
     
     std::cout << "Performing k_means" << std::endl;
     for (unsigned k = 2; k <= m_max_k; k++){
@@ -297,16 +319,23 @@ class T_Spectrus
           best_score = scores;
           best_clusters = std::move(clusters);
         }
+        all_scores_vec.push_back(get_normalized_score(scores,k,best_clusters.size()));
       }
-      best_score.set_norm_dist_ratio(best_score.get_dist_ratio() / prefactor::get_value(k,best_clusters.size()));
-      scores_vec.push_back(best_score);
+      best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
+
       permute_cluster_id(k,best_clusters);
       save_clusters(k,best_clusters);
       best_clusters.clear();
     }
-    save_scores(scores_vec);
+    save_scores(best_scores_vec,"best_scores.csv");
+    save_scores(all_scores_vec,"all_scores.csv");
   }
 };
+
+template <class SpectrusTraitsClass>
+typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(Scores s,unsigned k,unsigned n){
+  return Spectrus_scores(s,s.get_dist_ratio() / prefactor::get_value(k,n));
+}
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m,std::string fname ){
@@ -418,18 +447,18 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<T_Spectrus<SpectrusTraitsClass>::Scores>& scores_vec)
+void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<Spectrus_scores>& scores_vec, std::string fname)
 {
   std::ostringstream file_name_stream;
   if (m_result_dir.size() != 0){
     file_name_stream << m_result_dir << "/";
   }
-  file_name_stream << "scores.csv";
+  file_name_stream << fname;
 
   std::ofstream out_scores(file_name_stream.str());
-  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC,sum_nlogn,sum_logn";
-  for (T_Spectrus<SpectrusTraitsClass>::Scores scores : scores_vec){
-    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<"," << scores.get_norm_dist_ratio()<<","<<scores.get_BIC()<<","<<scores.get_sum_nlogn()<<","<<scores.get_sum_logn();
+  out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC";
+  for (auto& scores : scores_vec){
+    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<"," << scores.get_norm_dist_ratio()<<","<<scores.get_BIC();
   }
   out_scores << std::endl;
 }
