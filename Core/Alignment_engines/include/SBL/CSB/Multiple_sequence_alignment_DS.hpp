@@ -99,6 +99,8 @@ namespace SBL
       Alignment_index_to_chain_index_table m_valid_alignment_i_to_chain_i;
       Chain_index_to_alignment_index_table m_chain_i_to_valid_alignment_i;
 
+      std::vector<unsigned> m_sequence_length;
+
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
 
@@ -163,7 +165,7 @@ namespace SBL
       }
 
       unsigned get_sequence_length(unsigned chain_index){
-        return m_alignment_i_to_chain_i[chain_index][m_alignment_length-1]+1;
+        return m_sequence_length[chain_index];
       }
 
       SeqName get_sequence_name(unsigned chain_index){
@@ -385,7 +387,8 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::invert_vec(const Alignment_index_to_chain_index& ali_seqi, Chain_index_to_alignment_index& seqi_ali){
       for (unsigned alignment_i = ali_seqi.size()-1; alignment_i != static_cast<unsigned>(-1); alignment_i--){
-        seqi_ali[ali_seqi[alignment_i]] = alignment_i;
+        if (ali_seqi[alignment_i] != static_cast<unsigned>(-1))
+          seqi_ali[ali_seqi[alignment_i]] = alignment_i;
       }
     }
 
@@ -394,6 +397,7 @@ namespace SBL
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_alignment_index_to_chain_index()
     {
       m_alignment_i_to_chain_i.resize(m_nb_sequence);
+      m_sequence_length.resize(m_nb_sequence);
       for (unsigned j = 0;j<m_nb_sequence;++j){
         m_alignment_i_to_chain_i[j].resize(m_alignment_length);
         unsigned chain_i = 0;
@@ -401,16 +405,19 @@ namespace SBL
 
           if(m_MSA[j][alignment_i] != m_alignment_blank_unit){
             ++chain_i;
-          }
 
-          if (chain_i != 0){
-            m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+            if (chain_i != 0){
+              m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+            }
+            else{
+              m_alignment_i_to_chain_i[j][alignment_i] = 0;
+            }
           }
           else{
-            m_alignment_i_to_chain_i[j][alignment_i] = 0;
+            m_alignment_i_to_chain_i[j][alignment_i] = static_cast<unsigned>(-1);
           }
-          
         }
+        m_sequence_length[j] = chain_i;
       }
     }
 
