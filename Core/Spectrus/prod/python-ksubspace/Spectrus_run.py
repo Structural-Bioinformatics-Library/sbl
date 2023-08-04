@@ -1,0 +1,76 @@
+from os import path
+import constant as c
+
+class Spectrus_run :
+    # A spectrus run correspond to runnimg the spectrus executable once with a set of parameters
+    # A run object is then used inside a Spectrus_experiment, which isn't much more than a set of runs.
+    #
+    # This class gather all input parameters, creates a unique folder name for the output of the run
+    # and create the command line needed to start the run
+    # In case multiple run with the same set of parameters must be done, the replication member must 
+    # be used to identify specific runs
+    #
+    # This class is also responsible for keeping track of the results paths and for parsing the results
+    def __init__(self,exp_path, dataset_name, mode, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
+        self.exp_path = exp_path
+        self.dataset_name = dataset_name
+        self.mode = mode
+        self.use_dssp = use_dssp
+        self.use_jacobi_svd = use_jacobi_svd
+        self.stiffness_const = stiffness_const 
+
+        # get dataset information
+        self.dataset = c.Datasets[self.dataset_name]
+
+
+        # Create a directory name that can identify a unique run
+        self.odir_info = ["results",self.dataset_name,self.mode]
+        if self.use_dssp:
+            self.odir_info.append("DSSP")
+
+        if self.use_jacobi_svd:
+            self.odir_info.append("JacobiSVD")
+
+        if self.replication != None:
+            self.odir_info.append(str(replication))
+
+        if self.stiffness_const != None:
+            self.odir_info.append(str(self.stiffness_const["COV"])+"_"+str(self.stiffness_const["HBOND"])+"_"+str(self.stiffness_const["NCOV"]))
+
+        self.odir_name = "_".join(self.odir_info) 
+        self.odir_path = path.join(self.exp_path,self.odir_path)
+
+        # Create the command line to run
+        self.command = [c.spectrus_executable]
+        self.command += ["--result_dir", self.odir_path]
+
+        if self.mode == "MSA":
+            self.command += ["--mode", "MSA"]
+            self.command += ["--msa_file", self.dataset.get_msa_file_path()]
+            self.command += ["--pdb_path_file", self.dataset.get_pdb_path_file_path()]
+        if self.mode == "ENM" or self.mode == "DM":
+            self.command += ["--pdb_file", self.dataset.get_pdb_file_path()]
+            self.command += ["--chain", self.dataset.get_chain()]
+
+            if self.use_dssp :
+                self.command += ["--dssp_file", self.dataset.get_dssp_file_path()]
+
+            if self.stiffness_const != None:
+                self.command += ["--covalent_stiffness", str(self.stiffness_const["COV"])]
+                self.command += ["--non_covalent_stiffness", str(self.stiffness_const["NCOV"])]
+                if self.use_dssp :
+                    self.command += ["--h_bond_stiffness", str(self.stiffness_const["HBOND"])]
+
+            if self.mode == "ENM":
+                self.command += ["--mode", "ENM"]
+                if self.use_jacobi_svd:
+                    self.command += ["--use_Jacobi_SVD"]
+            if self.mode == "DM":
+                self.command += ["--mode", "DM"]
+
+    def get_odir_name(self):
+        return self.odir_name
+    def get_odir_path(self):
+        return self.odir_path
+    def get_command(self):
+        return self.command
