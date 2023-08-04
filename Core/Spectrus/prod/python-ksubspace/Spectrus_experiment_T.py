@@ -1,0 +1,58 @@
+import argparse
+import os
+import subprocess
+
+
+
+class Spectrus_Experiment_options_T:
+    def __init__(self):
+        self.parser = argparse.ArgumentParser(description='My parser')
+
+        self.parser.add_argument("--run-mode", dest="run_mode", default="par", help="Run  mode: par (parallel:default) shell dry stats")
+        self.parser.add_argument("--experiment_output", dest="exp_path", default=None, help="Directory where the results of the experiment will be saved (default is the experiment name)")
+        self.parser.add_argument("--processes", dest="max_processes", type=int, default=2, help="Max num of processes run in parallel")
+    
+    def parse_args(self):
+        return self.parser.parse_args()
+
+
+class Spectrus_Experiment_T:
+    def __init__(self,options):
+        self.options = options
+        self.commands = []
+
+    def run_all_commands(self):
+        # run all runs in parallel
+        processes = set()
+        n = 0
+        for command in self.commands:
+            if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
+                print("About to execute ",command)
+                continue
+
+            elif self.options.run_mode == "par":
+                print("running process " + str(n)); n+=1
+                # execute in parallel using self.options.max_processes processes
+
+                processes.add(subprocess.Popen(command))
+                if len(processes) >= self.options.max_processes:
+                    # in theory:wait for the completion of a child process
+                    os.wait()
+                    # A <- A\B
+                    # poll() returns None if the process has not completed
+                    # that is, remove from the set processes those which terminated
+                    processes.difference_update([p for p in processes if p.poll()is not None])
+        # wait for the remaining processes to terminate
+        exit_codes = [p.wait() for p in processes]
+
+    def run(self):
+        self.setup_runs()
+
+        # in stat mode only the stats are performed on the data already written in the file
+        # system without running again all the runs
+        if self.options.run_mode != "stats":
+            self.run_all_commands()
+
+        self.compute_stats()
+        self.write_output()
+

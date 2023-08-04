@@ -7,15 +7,15 @@ class Spectrus_dataset :
         self.chain = chain
         self.dssp_file_path = dssp_file_path
         
-    def get_name():
+    def get_name(self):
         return self.name
-    def get_msa_file_path():
+    def get_msa_file_path(self):
         return self.msa_file_path
-    def get_pdb_path_file_path():
+    def get_pdb_path_file_path(self):
         return self.pdb_path_file_path
-    def get_pdb_file_path():
+    def get_pdb_file_path(self):
         return self.pdb_file_path
-    def get_chain():
+    def get_chain(self):
         return self.chain
-    def get_dssp_file_path():
+    def get_dssp_file_path(self):
         return self.dssp_file_path

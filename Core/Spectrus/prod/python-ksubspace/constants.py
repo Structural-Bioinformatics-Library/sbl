@@ -8,7 +8,7 @@ spectrus_executable = "sbl-spectrus.exe"
 datasets_tmp = [
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
-        name = "Acrb",
+        name = "AcrB",
         msa_file_path = "",
         pdb_path_file_path = "",
         pdb_file_path = "",

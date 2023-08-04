@@ -1,0 +1,94 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+
+from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
+from Spectrus_run import Spectrus_run 
+
+class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
+    def __init__(self):
+        super().__init__()
+        self.parser.add_argument("--dataset", dest="dataset_name", default="AcrB", help="Dataset name")
+
+        self.parser.add_argument("--h-bond-stiff-min", dest="hbond_stiff_min", type=float, default=0, help="Minimum H-bond stiffness constant to test")
+        self.parser.add_argument("--h-bond-stiff-max", dest="hbond_stiff_max", type=float, default=100, help="Maximum H-bond stiffness constant to test")
+        self.parser.add_argument("--nb-h-bond-stiff-step", dest="nb_hbond_stiff_step", type=float, default=10, help="Number of H-bond stiffness constant to test")
+
+        self.parser.add_argument("--cov-stiff-min", dest="cov_stiff_min", type=float, default=0, help="Minimum covalent bond stiffness constant to test")
+        self.parser.add_argument("--cov-stiff-max", dest="cov_stiff_max", type=float, default=100, help="Maximum covalent bond stiffness constant to test")
+        self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=float, default=10, help="Number of covalent bond stiffness constant to test")
+
+
+class Spectrus_Experiment_1(Spectrus_Experiment_T):
+    def __init__(self,options):
+        super().__init__(options)
+        if self.options.exp_path == None:
+            self.options.exp_path = "experiment_1"
+
+    def setup_runs(self):
+        # enm_run is a reference run to which the other run will be compared
+        self.enm_run = Spectrus_run(
+            exp_path = self.options.exp_path,
+            dataset_name = self.options.dataset_name,
+            mode = "ENM"
+        )
+        # add the command for the reference run
+        self.commands.append(self.enm_run.get_command())
+
+        self.h_bond_stiffness_range = list(np.linspace(self.options.hbond_stiff_min,self.options.hbond_stiff_max,self.options.nb_hbond_stiff_step))
+        self.cov_bond_stiffness_range = list(np.linspace(self.options.cov_stiff_min,self.options.cov_stiff_max,self.options.nb_cov_stiff_step))
+
+        # create runs with varying stiffness constants
+        self.dm_runs = []
+        for h_bond_stiffness in self.h_bond_stiffness_range:
+            for cov_bond_stiffness in self.cov_bond_stiffness_range:
+                self.dm_runs.append(
+                    Spectrus_run(
+                        exp_path = self.options.exp_path,
+                        dataset_name = self.options.dataset_name,
+                        mode = "DM",
+                        use_dssp = True,
+                        stiffness_const = {"NCOV" : 1, "COV" : cov_bond_stiffness, "HBOND" : h_bond_stiffness}
+                ))
+        # then, add the commands for all those runs
+        for run in self.dm_runs:
+            self.commands.append(run.get_command())
+
+    def compute_stats(self):
+        ref_clustering = self.enm_run.get_best_clustering()
+        
+        # We organise the varying parameters in a matrix
+        self.result_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range)
+        for run in self.dm_runs:
+            stiffnesses = run.stiffness_const
+            h_bond_stiffness = stiffnesses["HBOND"]
+            cov_bond_stiffness = stiffnesses["COV"]
+
+            clustering = run.get_best_clustering()
+            # we compute for each run the Variation of informatiom
+            # between its best clustering and the reference run's best
+            # clustering
+            dist = VoI(ref_clustering,clustering)
+            self.result_matrix[h_bond_stiffness][cov_bond_stiffness] = dist
+
+    def write_output(self):
+        self.save_result_matrix_plot()
+        self.save_result_matrix_file()
+
+    def save_result_matrix_plot(self):
+        ax = sns.heatmap(self.result_matrix)
+        ax.set(title="Variation of information between ENM and DM clusterings with varying stiffness constants",xlabel = "H-bond stiffness",ylabel="covalent bond stiffness")
+        ax.figure.savefig(path.join(self.exp_path, "VoI_matrix.pdf"))
+
+    def save_result_matrix_file(self):
+        self.result_matrix.to_csv(path.join(self.exp_path,"VoI_matrix.csv"))
+
+
+if __name__=="__main__":
+    options = Spectrus_Experiment_1_options().parse_args()
+
+    spectrus_Experiment_1 = Spectrus_Experiment_1(options)
+    spectrus_Experiment_1.run()

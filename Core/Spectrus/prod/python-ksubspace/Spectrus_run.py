@@ -1,5 +1,5 @@
 from os import path
-import constant as c
+import constants as c
 
 class Spectrus_run :
     # A spectrus run correspond to runnimg the spectrus executable once with a set of parameters
@@ -18,6 +18,7 @@ class Spectrus_run :
         self.use_dssp = use_dssp
         self.use_jacobi_svd = use_jacobi_svd
         self.stiffness_const = stiffness_const 
+        self.replication = replication
 
         # get dataset information
         self.dataset = c.Datasets[self.dataset_name]
@@ -38,7 +39,7 @@ class Spectrus_run :
             self.odir_info.append(str(self.stiffness_const["COV"])+"_"+str(self.stiffness_const["HBOND"])+"_"+str(self.stiffness_const["NCOV"]))
 
         self.odir_name = "_".join(self.odir_info) 
-        self.odir_path = path.join(self.exp_path,self.odir_path)
+        self.odir_path = path.join(self.exp_path,self.odir_name)
 
         # Create the command line to run
         self.command = [c.spectrus_executable]
@@ -70,7 +71,30 @@ class Spectrus_run :
 
     def get_odir_name(self):
         return self.odir_name
+
     def get_odir_path(self):
         return self.odir_path
+
     def get_command(self):
         return self.command
+
+    def get_all_scores_df(self):
+        return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
+
+    def get_best_scores_df(self):
+        return pd.read_csv(path.join(self.odir_path,"best_scores.csv"))
+
+    def get_best_k(self):
+        best_scores_df = self.get_best_scores_df()
+        return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
+
+    def get_clustering(self,k):
+        clusters_vec = []
+        with open(path.join(self.odir_path,"cluster_"+str(k)+".txt"),'r') as fh:
+            for line in fh.readlines():
+                clusters_vec.append(line.strip())
+        return clusters_vec
+    
+    def get_best_clustering(self):
+        best_k = self.get_best_k()
+        return get_clustering(best_k)
