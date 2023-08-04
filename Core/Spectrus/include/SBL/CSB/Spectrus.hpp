@@ -47,7 +47,7 @@
 
 #include <SBL/CSB/prefactor.hpp>
 
-enum Spectrus_mode {Spectrus_MSA, Spectrus_ENM_stiffness, Spectrus_ENM_fluctuations};
+enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM_fluctuations};
 
 template<class K_means_score>
 class Spectrus_scores_T : public K_means_score
@@ -251,7 +251,7 @@ class T_Spectrus
     // pairs that we will never consider
     switch (m_mode)
     {
-    case Spectrus_mode::Spectrus_ENM_stiffness:
+    case Spectrus_mode::Spectrus_DM:
     case Spectrus_mode::Spectrus_ENM_fluctuations:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
       compute_max_distance_matrix_ENM();
@@ -265,7 +265,7 @@ class T_Spectrus
     dump_matrix(m_max_distance_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
-    if (m_mode == Spectrus_mode::Spectrus_ENM_stiffness){
+    if (m_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
       // in the Hessian ENM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering

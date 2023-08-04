@@ -68,7 +68,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("pdb_file,f", boost::program_options::value<std::string>(), "path to a single pdb file")
     ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
-    ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-Stiffness, ENM-Fluctuat")
+    ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, ENM-DM, ENM-Fluctuat")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
     ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
     ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(20.), "Stiffness of covalent bonds")
@@ -84,7 +84,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   if (vm.count("mode")){
     const std::map<std::string,Spectrus_mode> mode_string_to_mode = {
       {"MSA", Spectrus_mode::Spectrus_MSA},
-      {"ENM-Stiffness",Spectrus_mode::Spectrus_ENM_stiffness},
+      {"ENM-DM",Spectrus_mode::Spectrus_DM,},
       {"ENM-Fluctuat",Spectrus_mode::Spectrus_ENM_fluctuations}
     };
     try{
