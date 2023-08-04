@@ -47,7 +47,7 @@
 
 #include <SBL/CSB/prefactor.hpp>
 
-enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM_fluctuations};
+enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
 
 template<class K_means_score>
 class Spectrus_scores_T : public K_means_score
@@ -252,7 +252,7 @@ class T_Spectrus
     switch (m_mode)
     {
     case Spectrus_mode::Spectrus_DM:
-    case Spectrus_mode::Spectrus_ENM_fluctuations:
+    case Spectrus_mode::Spectrus_ENM:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
       compute_max_distance_matrix_ENM();
       break;
@@ -278,7 +278,7 @@ class T_Spectrus
       // we only consider neighbour residues
       fill_neighbours_sparse_matrix(m_fluctuation);
 
-      if (m_mode == Spectrus_mode::Spectrus_ENM_fluctuations){
+      if (m_mode == Spectrus_mode::Spectrus_ENM){
         // ENM case : Fluctuations are derived from the ENM
         compute_fluctuation_matrix_ENM();
       }
