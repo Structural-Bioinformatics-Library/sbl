@@ -417,7 +417,7 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& conta
       // unsigned jj = ij.second -1;
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
-      std::cout << "CONTACT " << idi << " " << idj << std::endl;
+      // std::cout << "CONTACT " << idi << " " << idj << std::endl;
 
       // if (contact_matrix(idi, idj) == 0. && idi != idj) { // what is the purpose of this line ?
       SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];

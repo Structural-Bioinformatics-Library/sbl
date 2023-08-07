@@ -76,6 +76,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("h_bond_stiffness,ncs", boost::program_options::value<double>()->default_value(10.), "Stiffness of hydrogen bonds (only used if --dssp_file is set)")
     ("dssp_file,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use_Jacobi_SVD,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
+    ("verbose,v", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "print log messages")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -440,7 +441,8 @@ int main(int argv, char** argc){
     spectrus.doit_all();
   }
   else{
-    stats_chain(*chains[0]);
+    if (vm["verbose"])
+      stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
     spectrus.set_distance_threshold(vm["threshold"].as<double>());
