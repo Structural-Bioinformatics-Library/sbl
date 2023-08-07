@@ -96,7 +96,7 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
         ax.set_xticklabels(ax.get_xticklabels(), rotation=90, ha='right')
 
         ax.xaxis.set_major_formatter(formy)
-        ax.set_yticklabels(ax.get_yticklabels(), rotation=90, ha='right')
+        ax.set_yticklabels(ax.get_yticklabels(), rotation=0, ha='right')
 
         ax.set(xlabel = "H-bond stiffness",ylabel="covalent bond stiffness") # title="Variation of information between ENM and DM clusterings with varying stiffness constants",
         ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf"),bbox_inches='tight')
