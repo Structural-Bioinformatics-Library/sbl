@@ -100,3 +100,26 @@ class Spectrus_run :
     def get_best_clustering(self):
         best_k = self.get_best_k()
         return get_clustering(best_k)
+
+    def get_quality_scores_all(self):
+        return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
+
+    def get_quality_scores_best(self):
+        return pd.read_csv(path.join(self.odir_path,"best_scores.csv"))
+
+    def save_quality_score_plot(self):
+        df = self.get_quality_scores_all()
+        df["k"] = df["k"].astype(str)
+        ax = sns.boxplot(
+            df,
+            x = "k",
+            y = "ave_ratio_distances_NN1_NN2",
+            whis = 0
+        )
+        sns.lineplot(
+            df.loc[df.groupby("k")["ave_ratio_distances_NN1_NN2"].idxmax()],
+            x = "k",
+            y = "ave_ratio_distances_NN1_NN2",
+            ax = ax
+        )
+        ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf")
