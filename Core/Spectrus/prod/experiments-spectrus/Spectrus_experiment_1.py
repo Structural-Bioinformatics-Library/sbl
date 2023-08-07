@@ -83,10 +83,10 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
     def save_result_matrix_plot(self):
         ax = sns.heatmap(self.result_matrix)
         ax.set(title="Variation of information between ENM and DM clusterings with varying stiffness constants",xlabel = "H-bond stiffness",ylabel="covalent bond stiffness")
-        ax.figure.savefig(path.join(self.exp_path, "VoI_matrix.pdf"))
+        ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf"))
 
     def save_result_matrix_file(self):
-        self.result_matrix.to_csv(path.join(self.exp_path,"VoI_matrix.csv"))
+        self.result_matrix.to_csv(path.join(self.options.exp_path,"VoI_matrix.csv"))
 
 
 if __name__=="__main__":
