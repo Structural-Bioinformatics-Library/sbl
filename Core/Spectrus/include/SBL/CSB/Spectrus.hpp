@@ -315,7 +315,9 @@ class T_Spectrus
       for (unsigned i = 0; i< m_number_replication_k_means-1; i++){
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
-        if (scores.get_stdev() > best_score.get_stdev()){
+
+	// we want to select the replication with lowest residual sum of squares
+        if (scores.get_stdev() < best_score.get_stdev()){
           best_score = scores;
           best_clusters = std::move(clusters);
         }
