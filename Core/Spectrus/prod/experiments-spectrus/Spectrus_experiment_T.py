@@ -27,7 +27,7 @@ class Spectrus_Experiment_T:
         # run all runs in parallel
         processes = set()
         n = 0
-        with open(path.join(self.exp_path,"error_log_runs.txt"),"w") as error_f:
+        with open(path.join(self.options.exp_path,"error_log_runs.txt"),"w") as error_f:
             for command in self.commands:
                 if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
                     print("About to execute ",command)
