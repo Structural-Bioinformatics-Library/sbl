@@ -99,7 +99,7 @@ class Spectrus_run :
     
     def get_best_clustering(self):
         best_k = self.get_best_k()
-        return get_clustering(best_k)
+        return self.get_clustering(best_k)
 
     def get_quality_scores_all(self):
         return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
@@ -122,4 +122,4 @@ class Spectrus_run :
             y = "ave_ratio_distances_NN1_NN2",
             ax = ax
         )
-        ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf")
+        ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf"))
