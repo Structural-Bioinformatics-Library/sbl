@@ -30,7 +30,7 @@ class Spectrus_Experiment_T:
         with open(path.join(self.options.exp_path,"error_log_runs.txt"),"w") as error_f:
             for command in self.commands:
                 if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
-                    print("About to execute ",command)
+                    print("About to execute "," ".join(command))
                     continue
 
                 elif self.options.run_mode == "par":
@@ -56,6 +56,8 @@ class Spectrus_Experiment_T:
         if self.options.run_mode != "stats":
             self.run_all_commands()
 
-        self.compute_stats()
-        self.write_output()
+
+        if self.options.run_mode != "shell":
+            self.compute_stats()
+            self.write_output()
 
