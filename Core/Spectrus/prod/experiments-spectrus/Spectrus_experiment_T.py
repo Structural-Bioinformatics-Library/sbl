@@ -48,12 +48,19 @@ class Spectrus_Experiment_T:
             # wait for the remaining processes to terminate
             exit_codes = [p.wait() for p in processes]
 
+    def setup_output_dir(self):
+        if path.exists(self.options.exp_path):
+            os.system("rm "+self.options.exp_path)
+        else :
+            os.system("mkdir "+self.options.exp_path)
+
     def run(self):
         self.setup_runs()
 
         # in stat mode only the stats are performed on the data already written in the file
         # system without running again all the runs
         if self.options.run_mode != "stats":
+            self.setup_output_dir()
             self.run_all_commands()
 
 
