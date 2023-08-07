@@ -408,7 +408,7 @@ int main(int argv, char** argc){
   loader.set_allow_incomplete_chains(true);
   loader.set_occupancy_factor(1);
   
-  bool b = loader.load(true, std::cout);
+  bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if(!b) {
     std::cout << "error while loading pdb files" << std::endl;
     return -1;
