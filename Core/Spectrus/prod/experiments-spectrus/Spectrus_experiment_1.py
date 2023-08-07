@@ -85,10 +85,19 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
 
     def save_result_matrix_plot(self):
         ax = sns.heatmap(self.result_matrix)
-        ax.yaxis.set_major_formatter(StrMethodFormatter('{x:.0f}'))
-        ax.xaxis.set_major_formatter(StrMethodFormatter('{x:.0f}'))
-        # ax.set_xticklabels((f"{x:.2g}" for x in self.result_matrix.columns),rotation=90)
-        # ax.set_yticklabels((f"{x:.2g}" for x in self.result_matrix.index),rotation=0)
+
+        def formx(x,pos):
+            return f"{self.h_bond_stiffness_range[int(x)]:.3g}"
+            
+        def formy(x,pos):
+            return f"{self.cov_bond_stiffness_range[int(x)]:.3g}"
+
+        ax.yaxis.set_major_formatter(formx)
+        ax.set_xticklabels(ax.get_xticklabels(), rotation=90, ha='right')
+
+        ax.xaxis.set_major_formatter(formy)
+        ax.set_yticklabels(ax.get_yticklabels(), rotation=90, ha='right')
+
         ax.set(xlabel = "H-bond stiffness",ylabel="covalent bond stiffness") # title="Variation of information between ENM and DM clusterings with varying stiffness constants",
         ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf"),bbox_inches='tight')
 
