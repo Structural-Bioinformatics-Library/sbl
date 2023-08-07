@@ -441,7 +441,7 @@ int main(int argv, char** argc){
     spectrus.doit_all();
   }
   else{
-    if (vm["verbose"])
+    if (vm["verbose"]as<bool>())
       stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
