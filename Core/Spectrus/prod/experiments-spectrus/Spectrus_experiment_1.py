@@ -17,11 +17,11 @@ class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
 
         self.parser.add_argument("--h-bond-stiff-min", dest="hbond_stiff_min", type=float, default=0, help="Minimum H-bond stiffness constant to test")
         self.parser.add_argument("--h-bond-stiff-max", dest="hbond_stiff_max", type=float, default=100, help="Maximum H-bond stiffness constant to test")
-        self.parser.add_argument("--nb-h-bond-stiff-step", dest="nb_hbond_stiff_step", type=float, default=10, help="Number of H-bond stiffness constant to test")
+        self.parser.add_argument("--nb-h-bond-stiff-step", dest="nb_hbond_stiff_step", type=float, default=11, help="Number of H-bond stiffness constant to test")
 
         self.parser.add_argument("--cov-stiff-min", dest="cov_stiff_min", type=float, default=0, help="Minimum covalent bond stiffness constant to test")
         self.parser.add_argument("--cov-stiff-max", dest="cov_stiff_max", type=float, default=100, help="Maximum covalent bond stiffness constant to test")
-        self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=float, default=10, help="Number of covalent bond stiffness constant to test")
+        self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=float, default=11, help="Number of covalent bond stiffness constant to test")
 
 
 class Spectrus_Experiment_1(Spectrus_Experiment_T):
@@ -81,9 +81,11 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
         self.save_result_matrix_file()
 
     def save_result_matrix_plot(self):
-        ax = sns.heatmap(self.result_matrix)
-        ax.set(title="Variation of information between ENM and DM clusterings with varying stiffness constants",xlabel = "H-bond stiffness",ylabel="covalent bond stiffness")
-        ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf"))
+        ax = sns.heatmap(self.result_matrix.values)
+        ax.set_xticklabels((f"{x:.2g}" for x in self.result_matrix.columns),rotation=90)
+        ax.set_yticklabels((f"{x:.2g}" for x in self.result_matrix.index),rotation=0)
+        ax.set(xlabel = "H-bond stiffness",ylabel="covalent bond stiffness") # title="Variation of information between ENM and DM clusterings with varying stiffness constants",
+        ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf",bbox_inches='tight'))
 
     def save_result_matrix_file(self):
         self.result_matrix.to_csv(path.join(self.options.exp_path,"VoI_matrix.csv"))
