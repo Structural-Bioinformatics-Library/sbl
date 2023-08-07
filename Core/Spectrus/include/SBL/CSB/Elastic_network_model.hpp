@@ -244,11 +244,11 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
   //MatrixU U = svd.matrixU();
   //MatrixU Ut = svd.matrixV(); // H is square
 
-  std::cout << "Singular Values : ";
-  for (auto lambda : m_eigenvalues ){
-	  std::cout << lambda << " ";
-  }
-  std::cout << std::endl;
+  // std::cout << "Singular Values : ";
+  // for (auto lambda : m_eigenvalues ){
+  //         std::cout << lambda << " ";
+  // }
+  // std::cout << std::endl;
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
