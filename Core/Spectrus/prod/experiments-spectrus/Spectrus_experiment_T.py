@@ -6,11 +6,12 @@ import subprocess
 
 class Spectrus_Experiment_options_T:
     def __init__(self):
+        default_cpu_count = len(os.sched_getaffinity(0));
         self.parser = argparse.ArgumentParser(description='My parser')
 
         self.parser.add_argument("--run-mode", dest="run_mode", default="par", help="Run  mode: par (parallel:default) shell dry stats")
         self.parser.add_argument("--experiment_output", dest="exp_path", default=None, help="Directory where the results of the experiment will be saved (default is the experiment name)")
-        self.parser.add_argument("--processes", dest="max_processes", type=int, default=2, help="Max num of processes run in parallel")
+        self.parser.add_argument("--processes", dest="max_processes", type=int, default=default_cpu_count, help=f"Max num of processes run in parallel (default is the number of cpus available : {default_cpu_count })")
     
     def parse_args(self):
         return self.parser.parse_args()
