@@ -1,7 +1,10 @@
 import numpy as np
 import pandas as pd
+
 import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
 import seaborn as sns
+
 from os import path
 
 
