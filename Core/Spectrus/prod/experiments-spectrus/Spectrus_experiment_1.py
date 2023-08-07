@@ -62,7 +62,7 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
         ref_clustering = self.enm_run.get_best_clustering()
         
         # We organise the varying parameters in a matrix
-        self.result_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range)
+        self.result_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = float)
         for run in self.dm_runs:
             stiffnesses = run.stiffness_const
             h_bond_stiffness = stiffnesses["HBOND"]
