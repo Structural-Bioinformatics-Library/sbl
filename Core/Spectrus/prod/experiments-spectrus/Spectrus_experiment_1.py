@@ -7,6 +7,7 @@ import seaborn as sns
 
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
 from Spectrus_run import Spectrus_run 
+from Spectrus_stats_utils import VoI
 
 class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
     def __init__(self):
