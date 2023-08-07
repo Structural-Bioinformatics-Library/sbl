@@ -94,7 +94,7 @@ class Spectrus_run :
         clusters_vec = []
         with open(path.join(self.odir_path,"cluster_"+str(k)+".txt"),'r') as fh:
             for line in fh.readlines():
-                clusters_vec.append(line.strip())
+                clusters_vec.append(int(line.strip()))
         return clusters_vec
     
     def get_best_clustering(self):
