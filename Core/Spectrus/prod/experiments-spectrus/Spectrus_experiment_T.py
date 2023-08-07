@@ -26,25 +26,26 @@ class Spectrus_Experiment_T:
         # run all runs in parallel
         processes = set()
         n = 0
-        for command in self.commands:
-            if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
-                print("About to execute ",command)
-                continue
+        with open(path.join(self.exp_path,"error_log_runs.txt"),"w") as error_f:
+            for command in self.commands:
+                if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
+                    print("About to execute ",command)
+                    continue
 
-            elif self.options.run_mode == "par":
-                print("running process " + str(n)); n+=1
-                # execute in parallel using self.options.max_processes processes
+                elif self.options.run_mode == "par":
+                    print("running process " + str(n)); n+=1
+                    # execute in parallel using self.options.max_processes processes
 
-                processes.add(subprocess.Popen(command))
-                if len(processes) >= self.options.max_processes:
-                    # in theory:wait for the completion of a child process
-                    os.wait()
-                    # A <- A\B
-                    # poll() returns None if the process has not completed
-                    # that is, remove from the set processes those which terminated
-                    processes.difference_update([p for p in processes if p.poll()is not None])
-        # wait for the remaining processes to terminate
-        exit_codes = [p.wait() for p in processes]
+                    processes.add(subprocess.Popen(command,stderr = error_f))
+                    if len(processes) >= self.options.max_processes:
+                        # in theory:wait for the completion of a child process
+                        os.wait()
+                        # A <- A\B
+                        # poll() returns None if the process has not completed
+                        # that is, remove from the set processes those which terminated
+                        processes.difference_update([p for p in processes if p.poll()is not None])
+            # wait for the remaining processes to terminate
+            exit_codes = [p.wait() for p in processes]
 
     def run(self):
         self.setup_runs()
