@@ -17,11 +17,11 @@ class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
 
         self.parser.add_argument("--h-bond-stiff-min", dest="hbond_stiff_min", type=float, default=0, help="Minimum H-bond stiffness constant to test")
         self.parser.add_argument("--h-bond-stiff-max", dest="hbond_stiff_max", type=float, default=100, help="Maximum H-bond stiffness constant to test")
-        self.parser.add_argument("--nb-h-bond-stiff-step", dest="nb_hbond_stiff_step", type=float, default=11, help="Number of H-bond stiffness constant to test")
+        self.parser.add_argument("--nb-h-bond-stiff-step", dest="nb_hbond_stiff_step", type=int, default=11, help="Number of H-bond stiffness constant to test")
 
         self.parser.add_argument("--cov-stiff-min", dest="cov_stiff_min", type=float, default=0, help="Minimum covalent bond stiffness constant to test")
         self.parser.add_argument("--cov-stiff-max", dest="cov_stiff_max", type=float, default=100, help="Maximum covalent bond stiffness constant to test")
-        self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=float, default=11, help="Number of covalent bond stiffness constant to test")
+        self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=int, default=11, help="Number of covalent bond stiffness constant to test")
 
 
 class Spectrus_Experiment_1(Spectrus_Experiment_T):
