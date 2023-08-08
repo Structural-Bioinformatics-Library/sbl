@@ -92,6 +92,8 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
         self.save_VoI_matrix_plot()
         self.save_VoI_matrix_file()
 
+        self.save_k_matrix_file()
+
         # we then save run-wide plots
         self.enm_run.save_quality_score_plot()
         # for run in self.dm_runs:
