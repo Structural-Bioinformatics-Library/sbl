@@ -14,11 +14,12 @@ from os import path
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
 from Spectrus_run import Spectrus_run 
 from Spectrus_stats_utils import VoI
+import constants as c
 
 class Spectrus_exp_stiffness_matrix_options(Spectrus_Experiment_options_T):
     def __init__(self):
         super().__init__()
-        self.parser.add_argument("--dataset", dest="dataset_name", default="AcrB", help="Dataset name")
+        self.parser.add_argument("--dataset", dest="dataset_name", default="AcrB", help="Dataset name", choices = list(c.Datasets.keys()), nargs = '?')
 
         self.parser.add_argument("--h-bond-stiff-min", dest="hbond_stiff_min", type=float, default=0, help="Minimum H-bond stiffness constant to test")
         self.parser.add_argument("--h-bond-stiff-max", dest="hbond_stiff_max", type=float, default=100, help="Maximum H-bond stiffness constant to test")
@@ -33,7 +34,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
     def __init__(self,options):
         super().__init__(options)
         if self.options.exp_path == None:
-            self.options.exp_path = "experiment_1"
+            self.options.exp_path = "exp_stiffness_matrix"
 
     def setup_runs(self):
         # enm_run is a reference run to which the other run will be compared
@@ -100,6 +101,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
         #     run.save_quality_score_plot()
 
     def save_VoI_matrix_plot(self):
+        plt.clf()
         ax = sns.heatmap(self.VoI_matrix)
 
         def formx(x,pos):

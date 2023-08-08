@@ -3,6 +3,7 @@ import pandas as pd
 from os import path
 
 import seaborn as sns
+import matplotlib.pyplot as plt
 
 import constants as c
 
@@ -113,6 +114,7 @@ class Spectrus_run :
     def save_quality_score_plot(self):
         df = self.get_quality_scores_all()
         df["k"] = df["k"].astype(str)
+        plt.clf()
         ax = sns.boxplot(
             df,
             x = "k",
@@ -126,3 +128,37 @@ class Spectrus_run :
             ax = ax
         )
         ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf"))
+
+    def generate_vmd_script(self) :
+        resids = []
+        with open(self.dataset.get_pdb_file_path(),"r") as pf:
+            for line in pf:
+                if line.startswith("ATOM") and line[13:15]=="CA":
+                    resid = line[22:26].strip()
+                    if resid in resids:
+                        print("WARNING: double CA", resid, file=sys.stderr)
+                        continue
+                    resids.append(line[22:26].strip())
+        clusters = self.get_best_clustering()
+
+
+        # make sure each resid has its cluster index
+        if len(resids) != len(clusters):
+            print("ERROR", len(resids), len(clusters), file=sys.stderr)
+
+        # groups all resids of the same cluster
+        cl_rid = {}
+        for i in range(len(resids)):
+            if clusters[i] not in cl_rid:
+                cl_rid[clusters[i]] = set()
+            cl_rid[clusters[i]].add(resids[i])
+
+        # dump selection
+        with open(path.join(self.odir_path, path.basename(self.dataset.get_pdb_file_path()).split(".")[0] + ".vmd"),"w") as fp :
+            fp.write( "mol new {0}".format(os.path.abspath(self.options.ifn_pdb)) )
+            for cl in cl_rid:
+                fp.write("mol representation Licorice 0.300000 12.000000 12.000000")
+                fp.write("mol color ColorID {0}".format(cl))
+                fp.write("mol selection {{resid {0}}}".format(" ".join(sorted(list(cl_rid[cl])))))
+                fp.write("mol material Opaque")
+                fp.write("mol addrep top")
