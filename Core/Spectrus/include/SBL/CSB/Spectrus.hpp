@@ -140,6 +140,9 @@ class T_Spectrus
   // Eigensolver
   bool m_use_BDCSVD = true;
 
+  // Verbosity
+  bool m_verbose = false;
+
   //Data structures
 
   unsigned m_dim = 0;
@@ -231,6 +234,7 @@ class T_Spectrus
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
   void set_chain_id(char chain_id){m_chain_id = chain_id;}    
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
+  void set_verbose (bool verbose ){m_verbose = verbose ;}
 
 
   void compute_index_to_C_alpha_table();
@@ -262,7 +266,8 @@ class T_Spectrus
       break;
     }
 
-    dump_matrix(m_max_distance_matrix, "max distance");
+    if (m_verbose)
+      dump_matrix(m_max_distance_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
     if (m_mode == Spectrus_mode::Spectrus_DM){
@@ -291,10 +296,12 @@ class T_Spectrus
       compute_similarity_matrix();
       std::cout << "End compute_similarity_matrix" << std::endl;
 
-      dump_matrix(m_fluctuation,"fluctuation.txt");
+      if (m_verbose)
+        dump_matrix(m_fluctuation,"fluctuation.txt");
     }
 
-    dump_matrix(m_similarity,"similarity.txt");
+    if (m_verbose)
+      dump_matrix(m_similarity,"similarity.txt");
 
     // Step 4: spectral clustering for a given value of k: external
     compute_graph();
