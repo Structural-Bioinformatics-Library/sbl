@@ -116,13 +116,13 @@ class Spectrus_run :
         ax = sns.boxplot(
             df,
             x = "k",
-            y = "ave_ratio_distances_NN1_NN2",
+            y = "norm_ave_ratio_distances_NN1_NN2",
             whis = 0
         )
         sns.lineplot(
-            df.loc[df.groupby("k")["ave_ratio_distances_NN1_NN2"].idxmax()],
+            df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()],
             x = "k",
-            y = "ave_ratio_distances_NN1_NN2",
+            y = "norm_ave_ratio_distances_NN1_NN2",
             ax = ax
         )
         ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf"))
