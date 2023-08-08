@@ -158,8 +158,8 @@ class T_Spectrus
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
   double m_non_covalent_stiffness_constant = 1.;
-  double m_covalent_stiffness_constant = 20.;
-  double m_h_bond_stiffness_constant = 10.;
+  double m_covalent_stiffness_constant = 10.;
+  double m_h_bond_stiffness_constant = 5.;
 
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
