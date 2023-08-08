@@ -15,7 +15,7 @@ from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experi
 from Spectrus_run import Spectrus_run 
 from Spectrus_stats_utils import VoI
 
-class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
+class Spectrus_exp_stiffness_matrix_options(Spectrus_Experiment_options_T):
     def __init__(self):
         super().__init__()
         self.parser.add_argument("--dataset", dest="dataset_name", default="AcrB", help="Dataset name")
@@ -29,7 +29,7 @@ class Spectrus_Experiment_1_options(Spectrus_Experiment_options_T):
         self.parser.add_argument("--nb-cov-stiff-step", dest="nb_cov_stiff_step", type=int, default=11, help="Number of covalent bond stiffness constant to test")
 
 
-class Spectrus_Experiment_1(Spectrus_Experiment_T):
+class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
     def __init__(self,options):
         super().__init__(options)
         if self.options.exp_path == None:
@@ -68,25 +68,37 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
         ref_clustering = self.enm_run.get_best_clustering()
         
         # We organise the varying parameters in a matrix
-        self.result_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = float)
+        self.VoI_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = float)
+        self.best_k_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = int)
         for run in self.dm_runs:
             stiffnesses = run.stiffness_const
             h_bond_stiffness = stiffnesses["HBOND"]
             cov_bond_stiffness = stiffnesses["COV"]
 
             clustering = run.get_best_clustering()
-            # we compute for each run the Variation of informatiom
+            k = run.get_best_k()
+
+            # we compute for each run the Variation of informatiom (VoI)
             # between its best clustering and the reference run's best
             # clustering
             dist = VoI(ref_clustering,clustering)
-            self.result_matrix[h_bond_stiffness][cov_bond_stiffness] = dist
+
+            # we save k and the VoI in matrices for experiment-wide plots 
+            self.VoI_matrix[h_bond_stiffness][cov_bond_stiffness] = dist
+            self.best_k_matrix[h_bond_stiffness][cov_bond_stiffness] = k
 
     def write_output(self):
-        self.save_result_matrix_plot()
-        self.save_result_matrix_file()
+        # we first save experiment-wide plots and file
+        self.save_VoI_matrix_plot()
+        self.save_VoI_matrix_file()
 
-    def save_result_matrix_plot(self):
-        ax = sns.heatmap(self.result_matrix)
+        # we then save run-wide plots
+        self.enm_run.save_quality_score_plot()
+        # for run in self.dm_runs:
+        #     run.save_quality_score_plot()
+
+    def save_VoI_matrix_plot(self):
+        ax = sns.heatmap(self.VoI_matrix)
 
         def formx(x,pos):
             return f"{self.h_bond_stiffness_range[int(x)]:.3g}"
@@ -103,12 +115,15 @@ class Spectrus_Experiment_1(Spectrus_Experiment_T):
         ax.set(xlabel = "H-bond stiffness",ylabel="covalent bond stiffness") # title="Variation of information between ENM and DM clusterings with varying stiffness constants",
         ax.figure.savefig(path.join(self.options.exp_path, "VoI_matrix.pdf"),bbox_inches='tight')
 
-    def save_result_matrix_file(self):
-        self.result_matrix.to_csv(path.join(self.options.exp_path,"VoI_matrix.csv"))
+    def save_VoI_matrix_file(self):
+        self.VoI_matrix.to_csv(path.join(self.options.exp_path,"VoI_matrix.csv"))
+
+    def save_k_matrix_file(self):
+        self.best_k_matrix.to_csv(path.join(self.options.exp_path,"best_k_matrix.csv"))
 
 
 if __name__=="__main__":
-    options = Spectrus_Experiment_1_options().parse_args()
+    options = Spectrus_exp_stiffness_matrix_options().parse_args()
 
-    spectrus_Experiment_1 = Spectrus_Experiment_1(options)
-    spectrus_Experiment_1.run()
+    spectrus_exp_stiffness_matrix = Spectrus_exp_stiffness_matrix(options)
+    spectrus_exp_stiffness_matrix.run()

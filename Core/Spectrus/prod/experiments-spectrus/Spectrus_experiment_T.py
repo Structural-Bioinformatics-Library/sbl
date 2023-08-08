@@ -14,11 +14,22 @@ class Spectrus_Experiment_options_T:
         self.parser.add_argument("--experiment_output", dest="exp_path", default=None, help="Directory where the results of the experiment will be saved (default is the experiment name)")
         self.parser.add_argument("--processes", dest="max_processes", type=int, default=default_cpu_count, help=f"Max num of processes run in parallel (default is the number of cpus available : {default_cpu_count })")
     
-    def parse_args(self):
-        return self.parser.parse_args()
+    def parse_args(self,args=None):
+        if args == None :
+            return self.parser.parse_args()
+        else :
+            return self.parser.parse_args(args)
 
 
 class Spectrus_Experiment_T:
+    # A Spectrus_Experiment correspond to a set of Spectrus runs that need to be considered together
+    # for some statistics. It can generate algorithmically the set of runs, run them, then gather info
+    # about the runs (through the Spectrus run interface) to compute the experiment-wide statistics
+    # A Spectrus Experiment must herit from Spectrus_Experiment_T and implement the following abstract
+    # methods :
+    # - setup_runs() : creates the run and must append all the command to run in the list self.commands (TODO : replace with a method "add_command()" ?)
+    # - compute_stats() : using the Spectrus_run object saved from the setup phase, load the results of interest and compute statistics
+    # - write_output() : saves whatever was computed during the statistic phase in files
     def __init__(self,options):
         self.options = options
         self.commands = []
