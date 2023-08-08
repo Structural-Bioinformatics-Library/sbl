@@ -12,18 +12,27 @@ datasets_tmp = [
         name = "AcrB",
         msa_file_path = "",
         pdb_path_file_path = "",
-        pdb_file_path = path.join(datasets_path, "4ZIW.pdb"),
+        pdb_file_path = path.join(datasets_path, "AcrB/4ZIW.pdb"),
         chain = "A",
-        dssp_file_path = path.join(datasets_path, "4ZIW.dssp")
+        dssp_file_path = path.join(datasets_path, "AcrB/4ZIW.dssp")
         ),
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
-        name = "test",
+        name = "gluco",
         msa_file_path = "",
         pdb_path_file_path = "",
-        pdb_file_path = "",
-        chain = "",
-        dssp_file_path = ""
+        pdb_file_path = path.join(datasets_path,"glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb"),
+        chain = "A",
+        dssp_file_path = path.join(datasets_path,"glucosamine_kinase/AF-Q9UJ70-F1-model_v4.dssp")
+        ),
+    Spectrus_dataset(
+        # enter all info about the files that are part of the dataset
+        name = "gluco",
+        msa_file_path = "",
+        pdb_path_file_path = "",
+        pdb_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.pdb"),
+        chain = "A",
+        dssp_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.dssp")
         ),
     ]
 
