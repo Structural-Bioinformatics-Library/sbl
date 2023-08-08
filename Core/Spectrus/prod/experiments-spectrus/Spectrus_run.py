@@ -1,6 +1,9 @@
 import numpy as np
 import pandas as pd
 from os import path
+
+import seaborn as sns
+
 import constants as c
 
 class Spectrus_run :
