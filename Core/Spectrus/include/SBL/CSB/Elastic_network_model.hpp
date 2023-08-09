@@ -268,6 +268,11 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
     }
     std::cout << std::endl;
   }
+  // lets check that only the 6 last eigenvalues are equal to 0. Because the eigenvalues are sorted this is achived in only one check
+  if (m_eigenvalues[m_eigenvalues.size()-7] == 0.){
+    std::cerr << "Hessian matrix has more than 6 null eigenvalues" << std::endl;
+    exit(0);
+  }
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
