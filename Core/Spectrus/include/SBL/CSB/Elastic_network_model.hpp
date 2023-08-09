@@ -114,12 +114,25 @@ public:
   void fill_Hessian_from_contacts();
   void compute_normal_modes(bool use_BDCSVD_solver = true);
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
+  void dump_Hessian();
 
   void compute_atomic_fluctuations(Matrix_sparse& F);
   //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
   //Matrix_generic& get_contact_matrix() { return contact_matrix;}
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
+
+
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::dump_Hessian(){
+    std::ofstream out_matrix("Hessian.txt");
+    for (unsigned i = 0; i< m_H.rows();i++){
+      for (unsigned j = 0; j< m_H.cols();j++){
+        out_matrix << m_H(i,j) << " ";
+      }
+      out_matrix << "\n";
+    }
+}
 
 
 template <class PCRep>

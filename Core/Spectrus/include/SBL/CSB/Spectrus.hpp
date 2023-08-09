@@ -486,6 +486,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   std::cout << "Begin T_Elastic_network_model" << std::endl;
   m_elastic_network_model->fill_Hessian_from_contacts();
   std::cout << "End fill_Hessian_from_contacts" << std::endl;
+  m_elastic_network_model->dump_Hessian();
 
   m_elastic_network_model->compute_normal_modes(m_use_BDCSVD); // should go into compute_distance_fluctuation_matrix() ?
   std::cout << "End compute_normal_modes" << std::endl;
