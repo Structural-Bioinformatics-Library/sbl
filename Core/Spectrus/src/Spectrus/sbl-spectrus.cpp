@@ -71,6 +71,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, DM, ENM")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
     ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
+    ("ncov_max_dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold used by the contact finder to define non covalent bond")
     ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("h_bond_stiffness,ncs", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp_file is set)")
@@ -447,6 +448,7 @@ int main(int argv, char** argc){
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
     spectrus.set_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_cm_dist_threshold (vm["ncov_max_dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());

@@ -226,6 +226,7 @@ class T_Spectrus
   void compute_graph();
 
   void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
+  void set_cm_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   void set_max_k(double max_k){m_max_k = max_k;}
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness_constant = covalent_stiffness;}
