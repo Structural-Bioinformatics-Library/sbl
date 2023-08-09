@@ -96,6 +96,9 @@ private:
   Vector m_eigenvalues;
   MatrixU m_eigenvectors;
 
+  // settings
+  bool m_verbose = false;
+
 public:
   // Constructor
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
@@ -115,6 +118,7 @@ public:
   void compute_atomic_fluctuations(Matrix_sparse& F);
   //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
   //Matrix_generic& get_contact_matrix() { return contact_matrix;}
+  void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
 
@@ -226,7 +230,7 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
     std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
     std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
-    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count() << "[µs]" << std::endl;
+    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::seconds>(end - begin).count() << "[s]" << std::endl;
     m_eigenvectors = svd.matrixV();
     m_eigenvalues = svd.singularValues();
   }
@@ -235,7 +239,7 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
     std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
     std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
-    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count() << "[µs]" << std::endl;
+    std::cout << "SVD execution time= " << std::chrono::duration_cast<std::chrono::seconds>(end - begin).count() << "[s]" << std::endl;
     m_eigenvectors = svd.matrixV();
     m_eigenvalues = svd.singularValues();
   }
@@ -244,11 +248,13 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
   //MatrixU U = svd.matrixU();
   //MatrixU Ut = svd.matrixV(); // H is square
 
-  // std::cout << "Singular Values : ";
-  // for (auto lambda : m_eigenvalues ){
-  //         std::cout << lambda << " ";
-  // }
-  // std::cout << std::endl;
+  if (m_verbose){
+    std::cout << "Singular Values : ";
+    for (auto lambda : m_eigenvalues ){
+      std::cout << lambda << " ";
+    }
+    std::cout << std::endl;
+  }
   // Cross-correlation between two modes :
   // < DR_i - DR_j > = kT SUM_k (lambda_k^-1 u_ki * ut_kj)
 }
@@ -273,12 +279,12 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_fluctua
           fluct += u_ki*u_ki/(m_eigenvalues(k));
           fluct += u_kj*u_kj/(m_eigenvalues(k)); 
           fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
-	  if (std::isnan(fluct)){
-		  std::cout << "nan : " << i << "," << j << std::endl;
-	  }
         }
       }
-      std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
+      if (std::isnan(fluct)){
+        std::cout << "nan : " << i << "," << j << std::endl;
+      }
+      // std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
       F(i,j) = F(j,i) = sqrt(fluct);
     }
   }
@@ -303,12 +309,12 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
           fluct += u_ki*u_ki/(m_eigenvalues(k));
           fluct += u_kj*u_kj/(m_eigenvalues(k)); 
           fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
-	  if (std::isnan(fluct)){
-            std::cout << "nan : " << i << "," << j << std::endl;
-	  }
           assert(! std::isnan(fluct));
 
         }
+      }
+      if (std::isnan(fluct)){
+        std::cout << "nan : " << i << "," << j << std::endl;
       }
       // std::cout << "FLUCTUATION "  << i << " " << j << " " << fluct << std::endl;
       it.valueRef() = sqrt(fluct);

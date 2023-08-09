@@ -291,13 +291,13 @@ class T_Spectrus
         // Multiple polypeptide case : Fluctuation are derived from multiple structures
         compute_fluctuation_matrix_no_ENM();
       }
+      if (m_verbose)
+        dump_matrix(m_fluctuation,"fluctuation.txt");
 
       // Step 3: similarity matrix from fluctuations
       compute_similarity_matrix();
       std::cout << "End compute_similarity_matrix" << std::endl;
 
-      if (m_verbose)
-        dump_matrix(m_fluctuation,"fluctuation.txt");
     }
 
     if (m_verbose)
@@ -569,6 +569,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 
   // return
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
+  m_elastic_network_model.set_verbose(m_verbose);
 }
   
 
