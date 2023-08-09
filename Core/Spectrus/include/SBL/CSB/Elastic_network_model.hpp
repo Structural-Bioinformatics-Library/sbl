@@ -303,9 +303,10 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
           fluct += u_ki*u_ki/(m_eigenvalues(k));
           fluct += u_kj*u_kj/(m_eigenvalues(k)); 
           fluct -= 2.*u_ki*u_kj/(m_eigenvalues(k));
-	  //if (std::isnan(fluct)){
-	//	  std::cout << "nan : " << i << "," << j << std::endl;
-	  //}
+	  if (std::isnan(fluct)){
+            std::cout << "nan : " << i << "," << j << std::endl;
+	  }
+          assert(! std::isnan(fluct))
 
         }
       }
