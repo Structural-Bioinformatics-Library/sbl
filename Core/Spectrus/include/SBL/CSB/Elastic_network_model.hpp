@@ -306,7 +306,7 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
 	  if (std::isnan(fluct)){
             std::cout << "nan : " << i << "," << j << std::endl;
 	  }
-          assert(! std::isnan(fluct))
+          assert(! std::isnan(fluct));
 
         }
       }
