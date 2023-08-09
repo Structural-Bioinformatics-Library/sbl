@@ -569,7 +569,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 
   // return
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
-  m_elastic_network_model.set_verbose(m_verbose);
+  m_elastic_network_model->set_verbose(m_verbose);
 }
   
 
