@@ -390,13 +390,14 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
       unsigned idj = Resid_to_serial.at(ij.second);
       // std::cout << "CONTACT " << idi << " " << idj << std::endl;
 
-      if (contact_matrix(idi, idj) == 0. && idi != idj) {        
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
-        const Atom* atom_i = calpha_i.get_atom();
-        const Atom* atom_j = calpha_j.get_atom();
-
-        contact_matrix(idi, idj) = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+      if (idi != idj) {        
+        // SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+        // SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+        // const Atom* atom_i = calpha_i.get_atom();
+        // const Atom* atom_j = calpha_j.get_atom();
+        // distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+        if (contact_matrix(idi, idj) < stiffness)
+          contact_matrix(idi, idj) = stiffness;
       }
     }
   }

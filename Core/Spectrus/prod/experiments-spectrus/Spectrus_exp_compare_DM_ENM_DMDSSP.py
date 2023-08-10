@@ -70,18 +70,26 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
     def compute_stats(self):
         self.dists_df = pd.DataFrame(columns = ["enm_dm","dm_dssp","dssp_enm"], index = list(self.runs.keys()),dtype = float)
+        self.best_k_df = pd.DataFrame(columns = ["enm","dm","dssp"], index = list(self.runs.keys()),dtype = int)
+
         for dataset_name,d in self.runs.items():
             enm_run = d["ENM"]
             dm_run = d["DM"]
             dm_dssp_run = d["DMDSSP"]
+
             self.dists_df["enm_dm"][dataset_name] = VoI(enm_run.get_best_clustering(),dm_run.get_best_clustering())
             self.dists_df["dm_dssp"][dataset_name] = VoI(dm_run.get_best_clustering(),dm_dssp_run.get_best_clustering())
             self.dists_df["dssp_enm"][dataset_name] = VoI(dm_dssp_run.get_best_clustering(),enm_run.get_best_clustering())
-            
+
+            self.best_k_df["enm"][dataset_name] = enm_run.get_best_k()
+            self.best_k_df["dm"][dataset_name] = dm_run.get_best_k()
+            self.best_k_df["dssp"][dataset_name] = dm_dssp_run.get_best_k()
+
 
     def write_output(self):
         # we first save experiment-wide plots and file
         self.dists_df.to_csv(path.join(self.options.exp_path,"VoI.csv"))
+        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"))
 
         for dataset_name, d in self.runs.items():
             with open(path.join(self.options.exp_path,dataset_name,"VoI.dot"),"w") as dot_file:
