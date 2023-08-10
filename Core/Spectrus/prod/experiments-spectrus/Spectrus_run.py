@@ -133,7 +133,7 @@ class Spectrus_run :
         )
         ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf"))
 
-    def generate_vmd_script(self) :
+    def generate_vmd_script_best_k(self) :
         resids = []
         with open(self.dataset.get_pdb_file_path(),"r") as pf:
             for line in pf:
