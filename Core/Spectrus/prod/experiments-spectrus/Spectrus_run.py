@@ -171,8 +171,9 @@ class Spectrus_run :
         # dump selection
         with open(path.join(self.odir_path, path.basename(self.dataset.get_pdb_file_path()).split(".")[0] + ".vmd"),"w") as fp :
             fp.write( "mol new {0}\n".format(path.abspath(self.dataset.get_pdb_file_path())) )
+            fp.write( "mol delrep 0 0\n")
             for cl in cl_rid:
-                fp.write("mol representation Licorice 0.300000 12.000000 12.000000\n")
+                fp.write("mol representation NewCartoon 0.300000 12.000000 12.000000\n")
                 fp.write("mol color ColorID {0}\n".format(cl))
                 fp.write("mol selection {{chain {0} and resid {1}}}\n".format(self.dataset.get_chain(), " ".join(sorted(list(cl_rid[cl])))))
                 fp.write("mol material Opaque\n")
