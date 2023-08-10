@@ -124,7 +124,7 @@ class Spectrus_run :
         )
         print(df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()])
         sns.lineplot(
-            data = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()],
+            data = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()].sort("k"),
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
             ax = ax
