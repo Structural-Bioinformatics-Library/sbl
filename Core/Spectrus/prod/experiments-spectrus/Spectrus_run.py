@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 from os import path
+import os
 import sys
 
 import seaborn as sns
@@ -47,6 +48,7 @@ class Spectrus_run :
 
         self.odir_name = "_".join(self.odir_info) 
         self.odir_path = path.join(self.exp_path,self.odir_name)
+        self.setup_odir_path()
 
         # Create the command line to run
         self.command = [c.spectrus_executable]
@@ -171,3 +173,7 @@ class Spectrus_run :
                 fp.write("mol selection {{resid {0}}}\n".format(" ".join(sorted(list(cl_rid[cl])))))
                 fp.write("mol material Opaque\n")
                 fp.write("mol addrep top\n")
+
+    def setup_odir_path(self):
+        if not path.isdir(self.odir_path):
+            os.makedirs(self.odir_path)
