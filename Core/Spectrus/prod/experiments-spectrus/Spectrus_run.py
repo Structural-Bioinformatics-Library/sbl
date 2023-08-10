@@ -113,7 +113,8 @@ class Spectrus_run :
 
     def save_quality_score_plot(self):
         df = self.get_quality_scores_all()
-        df["k"] = df["k"].astype(str)
+        df_best = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()].sort_values("k")
+        # df["k"] = df["k"].astype(str)
         plt.clf()
         print(df)
         ax = sns.boxplot(
@@ -122,7 +123,6 @@ class Spectrus_run :
             y = "norm_ave_ratio_distances_NN1_NN2",
             whis = 0
         )
-        df_best = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()].sort_values("k")
         print(df_best)
         sns.lineplot(
             data = df_best,
