@@ -19,10 +19,11 @@ class Spectrus_run :
     # be used to identify specific runs
     #
     # This class is also responsible for keeping track of the results paths and for parsing the results
-    def __init__(self,exp_path, dataset_name, mode, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
+    def __init__(self,exp_path, dataset_name, mode, ncov_max_dist = None, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
         self.exp_path = exp_path
         self.dataset_name = dataset_name
         self.mode = mode
+        self.ncov_max_dist = ncov_max_dist 
         self.use_dssp = use_dssp
         self.use_jacobi_svd = use_jacobi_svd
         self.stiffness_const = stiffness_const 
@@ -64,6 +65,9 @@ class Spectrus_run :
 
             if self.use_dssp :
                 self.command += ["--dssp_file", self.dataset.get_dssp_file_path()]
+
+            if self.ncov_max_dist != None:
+                self.command += ["--ncov_max_dist",str(self.ncov_max_dist)]
 
             if self.stiffness_const != None:
                 self.command += ["--covalent_stiffness", str(self.stiffness_const["COV"])]

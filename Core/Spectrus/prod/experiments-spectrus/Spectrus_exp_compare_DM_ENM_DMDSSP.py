@@ -47,18 +47,21 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
             self.runs[dataset_name]["ENM"] = Spectrus_run(
                 exp_path = path.join(self.options.exp_path,dataset_name),
                 dataset_name = dataset_name,
-                mode = "ENM"
+                mode = "ENM",
+                ncov_max_dist = 10
             )
             self.runs[dataset_name]["DM"] = Spectrus_run(
                 exp_path = path.join(self.options.exp_path,dataset_name),
                 dataset_name = dataset_name,
-                mode = "DM"
+                mode = "DM",
+                ncov_max_dist = 10
             )
             self.runs[dataset_name]["DMDSSP"] = Spectrus_run(
                 exp_path = path.join(self.options.exp_path,dataset_name),
                 dataset_name = dataset_name,
                 mode = "DM",
-                use_dssp = True
+                use_dssp = True,
+                ncov_max_dist = 10
             )
         # then, add the commands for all those runs
         for d in self.runs.values():
