@@ -115,6 +115,7 @@ class Spectrus_run :
         df = self.get_quality_scores_all()
         df["k"] = df["k"].astype(str)
         plt.clf()
+        print(df)
         ax = sns.boxplot(
             df,
             x = "k",
