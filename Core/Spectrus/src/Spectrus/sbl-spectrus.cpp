@@ -133,7 +133,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   if(argc == 1 || help)
     {
       std::cout << description << std::endl;
-      exit(EXIT_SUCCESS);
+      exit(EXIT_FAILURE);
     }
 }
 

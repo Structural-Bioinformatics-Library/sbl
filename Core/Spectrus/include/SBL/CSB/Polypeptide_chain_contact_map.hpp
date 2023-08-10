@@ -151,7 +151,7 @@ public:
     case CT_HBOND: return *m_hbond_cmap; break;
     case CT_SALTB:  return *m_saltb_cmap; break;
     case CT_NCOV: return *m_ncov_cmap; break;
-    default : { std::cout << "ERROR" << std::endl; exit(1);};
+    default : { std::cout << "ERROR" << std::endl; exit(EXIT_FAILURE);};
     }
   }
   
