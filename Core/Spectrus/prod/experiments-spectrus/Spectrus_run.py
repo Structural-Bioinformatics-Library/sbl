@@ -83,6 +83,7 @@ class Spectrus_run :
         return self.odir_path
 
     def get_command(self):
+        self.dump_command_line()
         return self.command
 
     def get_all_scores_df(self):
@@ -131,6 +132,11 @@ class Spectrus_run :
             ax = ax
         )
         ax.figure.savefig(path.join(self.odir_path,"quality_score_box_plot.pdf"))
+
+    def dump_command_line(self):
+        with open(path.join(self.odir_path, "command.txt"),"w") as fp :
+            fp.write(" ".join(self.command))
+
 
     def generate_vmd_script_best_k(self) :
         resids = []
