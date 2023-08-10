@@ -174,7 +174,7 @@ class Spectrus_run :
             for cl in cl_rid:
                 fp.write("mol representation Licorice 0.300000 12.000000 12.000000\n")
                 fp.write("mol color ColorID {0}\n".format(cl))
-                fp.write("mol selection {{chain {0} and resid {1}}}\n".format(self.get_chain(), " ".join(sorted(list(cl_rid[cl])))))
+                fp.write("mol selection {{chain {0} and resid {1}}}\n".format(self.dataset.get_chain(), " ".join(sorted(list(cl_rid[cl])))))
                 fp.write("mol material Opaque\n")
                 fp.write("mol addrep top\n")
 
