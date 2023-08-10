@@ -118,14 +118,12 @@ class Spectrus_run :
         df["k"] = df["k"].astype(str)
         df_best["k"] = df_best["k"].astype(str)
         plt.clf()
-        print(df)
         ax = sns.boxplot(
             data = df,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
             whis = 0
         )
-        print(df_best)
         sns.lineplot(
             data = df_best,
             x = "k",
@@ -138,12 +136,12 @@ class Spectrus_run :
         resids = []
         with open(self.dataset.get_pdb_file_path(),"r") as pf:
             for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA":
+                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.dataset.get_chain():
                     resid = line[22:26].strip()
                     if resid in resids:
                         print("WARNING: double CA", resid, file=sys.stderr)
                         continue
-                    resids.append(line[22:26].strip())
+                    resids.append(resid)
         clusters = self.get_best_clustering()
 
 
