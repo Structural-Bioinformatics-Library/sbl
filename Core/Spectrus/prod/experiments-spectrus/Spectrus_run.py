@@ -158,7 +158,7 @@ class Spectrus_run :
 
         # dump selection
         with open(path.join(self.odir_path, path.basename(self.dataset.get_pdb_file_path()).split(".")[0] + ".vmd"),"w") as fp :
-            fp.write( "mol new {0}".format(path.abspath(self.options.ifn_pdb)) )
+            fp.write( "mol new {0}".format(path.abspath(self.dataset.get_pdb_file_path())) )
             for cl in cl_rid:
                 fp.write("mol representation Licorice 0.300000 12.000000 12.000000")
                 fp.write("mol color ColorID {0}".format(cl))
