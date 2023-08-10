@@ -84,9 +84,9 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         for dataset_name, d in self.runs.items():
             with open(path.join(self.options.exp_path,dataset_name,"VoI.dot"),"w") as dot_file:
                 dot_file.write(graph_template.format(
-                    enm_dm = self.dists_df["enm_dm"][dataset],
-                    dm_dssp = self.dists_df["dm_dssp"][dataset],
-                    dssp_enm = self.dists_df["dssp_enm"][dataset]
+                    enm_dm = self.dists_df["enm_dm"][dataset_name],
+                    dm_dssp = self.dists_df["dm_dssp"][dataset_name],
+                    dssp_enm = self.dists_df["dssp_enm"][dataset_name]
                     ))
 
         # we then save run-wide plots
