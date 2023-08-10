@@ -60,7 +60,7 @@ class Spectrus_Experiment_T:
             # wait for the remaining processes to terminate
             exit_codes += [p.wait() for p in processes]
 
-            for i in exit_code :
+            for i in exit_codes :
                 if i != 0:
                     print("Some runs failed")
                     break
