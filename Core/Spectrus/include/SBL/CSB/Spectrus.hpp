@@ -176,7 +176,10 @@ class T_Spectrus
     m_msa(msa),
     m_pcr_vec(pcr_vec)
   {
-    if (!input_is_valid()) exit(EXIT_FAILURE);
+    if (!input_is_valid()) {
+      std::cerr << "Invalid input" << std::endl;
+      exit(EXIT_FAILURE);
+    }
   }
 
   T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Spectrus_mode amode,std::string result_dir) : 
@@ -185,7 +188,10 @@ class T_Spectrus
     m_msa(NULL),
     m_pcr_vec(pcr_vec)
   {
-    if (!input_is_valid()) exit(EXIT_FAILURE);
+    if (!input_is_valid()) {
+      std::cerr << "Invalid input" << std::endl;
+      exit(EXIT_FAILURE);
+    }
   }
 
   T_Spectrus(Polypeptide_chain_representation* pcr, Spectrus_mode amode,std::string result_dir) : 
