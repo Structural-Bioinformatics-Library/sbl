@@ -117,13 +117,13 @@ class Spectrus_run :
         plt.clf()
         print(df)
         ax = sns.boxplot(
-            df,
+            data = df,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
             whis = 0
         )
         sns.lineplot(
-            df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()],
+            data = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()],
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
             ax = ax
