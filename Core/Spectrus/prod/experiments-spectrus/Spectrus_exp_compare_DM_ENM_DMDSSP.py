@@ -43,7 +43,6 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         self.runs = {}
         # for each dataset, we create 3 runs : ENM, DM and DM-dssp
         for dataset_name in self.options.dataset_names :
-            print(self.options.dataset_names)
             self.runs[dataset_name] = {}
             self.runs[dataset_name]["ENM"] = Spectrus_run(
                 exp_path = path.join(self.options.exp_path,dataset_name),
