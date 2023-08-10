@@ -27,7 +27,7 @@ datasets_tmp = [
         ),
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
-        name = "gluco",
+        name = "gluta",
         msa_file_path = "",
         pdb_path_file_path = "",
         pdb_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.pdb"),
