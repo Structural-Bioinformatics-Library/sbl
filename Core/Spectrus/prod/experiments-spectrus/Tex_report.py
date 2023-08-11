@@ -54,7 +54,7 @@ class Tex_report:
 
     def append_image(self,fpath,caption = None,label = None):
         self.m_str += "\n\\begin{figure}[htb]\n"
-        self.m_str += "\\includegraphics[width=.5\\textwidth]{}\\\\\n"
+        self.m_str += "\\includegraphics[width=.5\\textwidth]{%s}\\\\\n" % fpath
         if caption != None :
             self.m_str += "\\caption{{\\bf %s}} \n" % caption
         if label != None :
