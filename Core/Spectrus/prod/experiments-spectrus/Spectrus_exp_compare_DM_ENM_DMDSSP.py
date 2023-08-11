@@ -96,7 +96,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"), float_format="%.0f")
 
         for dataset_name, d in self.runs.items():
-            self.report.new_section(dataset_name)
+            self.report.new_section(c.Datasets[dataset_name].get_full_name())
             self.report.append_dataframe(self.best_k_df[self.best_k_df.index == dataset_name],caption = "Best K")
             self.report.append_dataframe(self.dists_df[self.dists_df.index == dataset_name],caption = "VoI between the different modes")
 
