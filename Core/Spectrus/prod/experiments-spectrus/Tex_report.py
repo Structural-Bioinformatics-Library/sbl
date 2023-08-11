@@ -48,9 +48,9 @@ class Tex_report:
 
     def append_dataframe(self,df, caption = None, is_int = False):
         if is_int :
-            self.m_str += df.to_latex(float_format="%.0f", caption = caption)
+            self.m_str += df.style.to_latex(float_format="%.0f", caption = caption)
         else :
-            self.m_str += df.to_latex(float_format="%.5g", caption = caption)
+            self.m_str += df.style.to_latex(float_format="%.5g", caption = caption)
 
     def append_image(self,fpath,caption = None,label = None):
         self.m_str += "\n\\begin{figure}[htb]\n"
