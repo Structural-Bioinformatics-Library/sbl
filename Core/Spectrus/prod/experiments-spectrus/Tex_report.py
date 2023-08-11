@@ -42,6 +42,7 @@ class Tex_report:
         self.m_str += "\\usepackage{rotating}\n"
         self.m_str += "\\usepackage{xcolor}\n"
         self.m_str += "\\usepackage{placeins}\n"
+        self.m_str += "\\usepackage{booktabs}\n"
         self.m_str += "\\title{SESC: automatic report}\\author{}\\date{}\n"
         self.m_str += "\\begin{document}\n"
         self.m_str += "\\maketitle\n\n"
