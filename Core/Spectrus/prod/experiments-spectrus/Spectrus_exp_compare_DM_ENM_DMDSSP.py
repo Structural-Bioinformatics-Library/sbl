@@ -112,7 +112,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
                 dot_file.write("	DSSP -- ENM [label={:.3f}]".format(self.dists_df["dssp_enm"][dataset_name]))
                 dot_file.write("}")
             os.system("dot -Tpdf " +path.join(self.options.exp_path,dataset_name,"VoI.dot") + " > " +path.join(self.options.exp_path,dataset_name,"VoI.pdf") )
-            self.append_image(path.join(self.options.exp_path,dataset_name,"VoI.pdf")
+            self.report.append_image(path.join(self.options.exp_path,dataset_name,"VoI.pdf"))
 
             # we then save run-wide plots
             for mode,run in d.items():
