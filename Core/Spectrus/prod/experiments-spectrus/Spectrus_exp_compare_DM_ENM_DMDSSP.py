@@ -121,6 +121,8 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
                 self.report.append_image(run.get_quality_score_plot_path())
                 run.generate_vmd_script_best_k()
 
+        self.report.finalize()
+
 if __name__=="__main__":
     options = Spectrus_exp_compare_DM_ENM_DMDSSP_options().parse_args()
 
