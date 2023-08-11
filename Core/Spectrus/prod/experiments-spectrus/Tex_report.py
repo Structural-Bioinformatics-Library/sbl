@@ -61,7 +61,7 @@ class Tex_report:
     
     def append_image_row(self, image_paths,descriptions = None, caption = None,label = None):
         self.m_str += "\n\\begin{figure}[H]\n"
-        self.m_str += "\\begin{tabular}{%s}\n" %s ("c"*len(image_paths))
+        self.m_str += "\\begin{tabular}{%s}\n" % ("c"*len(image_paths))
         self.m_str += " & ".join("\\includegraphics[width=%s\\textwidth]{%s}" % (1/len(image_paths), image_path) for image_path in image_paths)
         self.m_str += "\\\\\n"
         if descriptions != None :
