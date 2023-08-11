@@ -59,8 +59,20 @@ class Tex_report:
             self.m_str += "\\label{fig:%s}\n" % label
         self.m_str += "\\end{figure}\n\n"
     
-    def append_image_row():
-        pass
+    def append_image_row(image_paths,descriptions = None, caption = None,label = None):
+        self.m_str += "\n\\begin{figure}[H]\n"
+        self.m_str += "\\begin{tabular}{%s}\n" %s ("c"*len(image_paths))
+        self.m_str += " & ".join("\\includegraphics[width=%s\\textwidth]{%s}" % (1/len(image_paths), image_path) for image_path in image_paths)
+        self.m_str += "\\\\\n"
+        if descriptions != None :
+            self.m_str += " & ".join(desc for desc in descriptions)
+            self.m_str += "\\\\\n"
+        self.m_str += "\\end{tabular}\n"
+        if caption != None :
+            self.m_str += "\\caption{{\\bf %s}} \n" % caption
+        if label != None :
+            self.m_str += "\\label{fig:%s}\n" % label
+        self.m_str += "\\end{figure}\n\n"
 
 
     def include_4_boxplots_for_repeats(self):

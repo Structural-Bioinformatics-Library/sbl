@@ -115,11 +115,15 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
             self.report.append_image(path.join(self.options.exp_path,dataset_name,"VoI.pdf"))
 
             # we then save run-wide plots
+            image_paths = []
+            image_desc = []
             for mode,run in d.items():
-                self.report.new_subsection(mode)
                 run.save_quality_score_plot()
-                self.report.append_image(run.get_quality_score_plot_path())
+                image_paths.append(run.get_quality_score_plot_path())
+                image_desc.append(mode)
                 run.generate_vmd_script_best_k()
+
+            self.report.append_image_row(image_paths, image_desc)
 
         self.report.finalize()
 
