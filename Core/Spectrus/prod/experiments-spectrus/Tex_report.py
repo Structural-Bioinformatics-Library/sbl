@@ -151,7 +151,6 @@ class Tex_report:
         if self.m_tex_with_header:
             self.m_str += "\\end{document}\n"
 
-        # append mode: if called by sbl-sesc-experiments
-        fp = open(self.m_odfname, "a")
+        fp = open(self.m_odfname, "w")
         fp.write(self.m_str)
         fp.close()
