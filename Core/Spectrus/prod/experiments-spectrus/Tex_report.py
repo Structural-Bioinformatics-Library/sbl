@@ -48,10 +48,10 @@ class Tex_report:
         self.m_str += "\\maketitle\n\n"
 
     def append_dataframe(self,df, caption = None):
-        self.m_str += df.style.to_latex(position = "h!", caption = caption,hrules = False).replace("_","\\_")
+        self.m_str += df.style.to_latex(position = "H", caption = caption,hrules = False).replace("_","\\_")
 
     def append_image(self,fpath,caption = None,label = None):
-        self.m_str += "\n\\begin{figure}[h!]\n"
+        self.m_str += "\n\\begin{figure}[H]\n"
         self.m_str += "\\includegraphics[width=.5\\textwidth]{%s}\\\\\n" % fpath
         if caption != None :
             self.m_str += "\\caption{{\\bf %s}} \n" % caption
