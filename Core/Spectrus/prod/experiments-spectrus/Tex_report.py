@@ -56,7 +56,7 @@ class Tex_report:
         self.m_str += "\n\\begin{figure}[htb]\n"
         self.m_str += "\\includegraphics[width=.5\\textwidth]{}\\\\\n"
         if caption != None :
-        self.m_str += "\\caption{{\\bf %s}} \n" % caption
+            self.m_str += "\\caption{{\\bf %s}} \n" % caption
         if label != None :
             self.m_str += "\\label{fig:%s}\n" % label
         self.m_str += "\\end{figure}\n\n"
