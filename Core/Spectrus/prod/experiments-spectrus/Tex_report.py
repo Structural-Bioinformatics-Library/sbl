@@ -17,10 +17,10 @@ class Tex_report:
         else:
             self.m_str = ""
 
-    def new_section(section_name):
+    def new_section(self,section_name):
         self.m_str += " \\section{%s}\n\n" % section_name
 
-    def new_subsection(section_name):
+    def new_subsection(self,section_name):
         self.m_str += " \\subsection{%s}\n\n" % section_name
 
     def process_tex_for_num_clusters_k(self, gen_plots, clusters_pca, clusters_bic, k):
