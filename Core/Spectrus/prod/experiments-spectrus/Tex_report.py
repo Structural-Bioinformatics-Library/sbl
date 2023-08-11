@@ -3,16 +3,25 @@ import os
 import sys
 import pdb
 
-class SESC_tex_report:
-    def __init__(self, odname, ofname_prefix, tex_with_header=True):
+class Tex_report:
+    def __init__(self, odname, ofname_prefix=None, tex_with_header=True):
         self.m_odname = odname
-        self.m_odfname = "%s/report-%s.tex" % (odname, ofname_prefix)
+        if ofname_prefix == None :
+            self.m_odfname = "%s/report-%s.tex" % (odname, odname)
+        else :
+            self.m_odfname = "%s/report-%s.tex" % (odname, ofname_prefix)
         self.m_tex_with_header = tex_with_header
 
         if self.m_tex_with_header:
             self.preamble()
         else:
             self.m_str = ""
+
+    def new_section(section_name):
+        self.m_str += " \\section{%s}\n\n" % section_name
+
+    def new_subsection(section_name):
+        self.m_str += " \\subsection{%s}\n\n" % section_name
 
     def process_tex_for_num_clusters_k(self, gen_plots, clusters_pca, clusters_bic, k):
 
@@ -37,7 +46,24 @@ class SESC_tex_report:
         self.m_str += "\\begin{document}\n"
         self.m_str += "\\maketitle\n\n"
 
+    def append_dataframe(self,df, caption = None, is_int = False):
+        if is_int :
+            self.m_str += df.to_latex(float_format="%.0f", caption = caption)
+        else :
+            self.m_str += df.to_latex(float_format="%.5g", caption = caption)
+
+    def append_image(self,fpath,caption = None,label = None):
+        self.m_str += "\n\\begin{figure}[htb]\n"
+        self.m_str += "\\includegraphics[width=.5\\textwidth]{}\\\\\n"
+        if caption != None :
+        self.m_str += "\\caption{{\\bf %s}} \n" % caption
+        if label != None :
+            self.m_str += "\\label{fig:%s}\n" % label
+        self.m_str += "\\end{figure}\n\n"
+
+
     def include_4_boxplots_for_repeats(self):
+        self.m_str += " \\section{Global boxplots}\n\n"
         self.m_str += " \\section{Global boxplots}\n\n"
 
         self.m_str += "\n\\begin{figure}[htb]\n"

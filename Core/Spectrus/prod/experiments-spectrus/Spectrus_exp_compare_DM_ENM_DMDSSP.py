@@ -8,6 +8,7 @@ from matplotlib.ticker import StrMethodFormatter
 import seaborn as sns
 
 from os import path
+import os
 
 
 
@@ -15,6 +16,7 @@ from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experi
 from Spectrus_run import Spectrus_run 
 from Spectrus_stats_utils import VoI
 import constants as c
+from Tex_report import Tex_report
 
 graph_template = """
 graph G {
@@ -87,27 +89,36 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
 
     def write_output(self):
+        self.report = Tex_report(self.options.exp_path)
+
         # we first save experiment-wide plots and file
         self.dists_df.to_csv(path.join(self.options.exp_path,"VoI.csv"))
-        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"))
+        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv", float_format="%.0f"))
 
         for dataset_name, d in self.runs.items():
-            with open(path.join(self.options.exp_path,dataset_name,"VoI.dot"),"w") as dot_file:
+            self.report.new_section(dataset_name)
+            self.report.append_dataframe(self.best_k_df[self.best_k_df.index == dataset_name],caption = "Best K",is_int = True)
+            self.report.append_dataframe(self.dists_df[self.dists_df.index == dataset_name],caption = "VoI between the different modes")
 
+            # Generate dot file
+            with open(path.join(self.options.exp_path,dataset_name,"VoI.dot"),"w") as dot_file:
                 dot_file.write("graph G {")
                 dot_file.write("	graph [layout=circo]")
                 dot_file.write("	ENM []")
                 dot_file.write("	DM []")
                 dot_file.write("	DSSP []")
-                dot_file.write("	ENM -- DM [label={}]".format(self.dists_df["enm_dm"][dataset_name]))
-                dot_file.write("	DM -- DSSP [label={}]".format(self.dists_df["dm_dssp"][dataset_name]))
-                dot_file.write("	DSSP -- ENM [label={}]".format(self.dists_df["dssp_enm"][dataset_name]))
+                dot_file.write("	ENM -- DM [label={:.3f}]".format(self.dists_df["enm_dm"][dataset_name]))
+                dot_file.write("	DM -- DSSP [label={:.3f}]".format(self.dists_df["dm_dssp"][dataset_name]))
+                dot_file.write("	DSSP -- ENM [label={:.3f}]".format(self.dists_df["dssp_enm"][dataset_name]))
                 dot_file.write("}")
+            os.system("dot -Tpdf " +path.join(self.options.exp_path,dataset_name,"VoI.dot") + " > " +path.join(self.options.exp_path,dataset_name,"VoI.pdf") )
+            self.append_image(path.join(self.options.exp_path,dataset_name,"VoI.pdf")
 
-        # we then save run-wide plots
-        for d in self.runs.values():
-            for run in d.values():
+            # we then save run-wide plots
+            for mode,run in d.items():
+                report.new_subsection(mode)
                 run.save_quality_score_plot()
+                report.append_image(run.get_quality_score_plot_path())
                 run.generate_vmd_script_best_k()
 
 if __name__=="__main__":
