@@ -59,7 +59,7 @@ class Tex_report:
             self.m_str += "\\label{fig:%s}\n" % label
         self.m_str += "\\end{figure}\n\n"
     
-    def append_image_row(image_paths,descriptions = None, caption = None,label = None):
+    def append_image_row(self, image_paths,descriptions = None, caption = None,label = None):
         self.m_str += "\n\\begin{figure}[H]\n"
         self.m_str += "\\begin{tabular}{%s}\n" %s ("c"*len(image_paths))
         self.m_str += " & ".join("\\includegraphics[width=%s\\textwidth]{%s}" % (1/len(image_paths), image_path) for image_path in image_paths)
