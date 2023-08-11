@@ -119,7 +119,7 @@ class Spectrus_run :
     def get_quality_scores_best(self):
         return pd.read_csv(path.join(self.odir_path,"best_scores.csv"))
 
-    def get_quality_score_plot_path(self)
+    def get_quality_score_plot_path(self):
         return self.quality_score_box_plot_path
 
     def save_quality_score_plot(self):
