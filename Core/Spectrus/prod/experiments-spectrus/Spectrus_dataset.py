@@ -1,6 +1,7 @@
 class Spectrus_dataset :
-    def __init__(self, name, msa_file_path, pdb_path_file_path, pdb_file_path, chain, dssp_file_path):
+    def __init__(self, name, full_name, msa_file_path, pdb_path_file_path, pdb_file_path, chain, dssp_file_path):
         self.name = name
+        self.full_name = full_name 
         self.msa_file_path = msa_file_path
         self.pdb_path_file_path = pdb_path_file_path
         self.pdb_file_path = pdb_file_path
@@ -9,6 +10,8 @@ class Spectrus_dataset :
         
     def get_name(self):
         return self.name
+    def get_full_name(self):
+        return self.full_name
     def get_msa_file_path(self):
         return self.msa_file_path
     def get_pdb_path_file_path(self):
