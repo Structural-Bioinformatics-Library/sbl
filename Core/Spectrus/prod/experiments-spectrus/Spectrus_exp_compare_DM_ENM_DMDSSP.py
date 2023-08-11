@@ -93,7 +93,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
         # we first save experiment-wide plots and file
         self.dists_df.to_csv(path.join(self.options.exp_path,"VoI.csv"))
-        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv", float_format="%.0f"))
+        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"), float_format="%.0f")
 
         for dataset_name, d in self.runs.items():
             self.report.new_section(dataset_name)
