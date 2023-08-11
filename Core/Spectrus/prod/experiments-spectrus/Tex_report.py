@@ -47,7 +47,7 @@ class Tex_report:
         self.m_str += "\\maketitle\n\n"
 
     def append_dataframe(self,df, caption = None):
-        self.m_str += df.style.to_latex(caption = caption)
+        self.m_str += df.style.to_latex(caption = caption,hrules = False)
 
     def append_image(self,fpath,caption = None,label = None):
         self.m_str += "\n\\begin{figure}[htb]\n"
