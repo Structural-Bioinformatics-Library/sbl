@@ -22,7 +22,6 @@ datasets_tmp = [
         name = "gluco",
         full_name = "Glucosamine Kinase : AF-Q9UJ70-F1-model_v4",
         msa_file_path = "",
-        msa_file_path = "",
         pdb_path_file_path = "",
         pdb_file_path = path.join(datasets_path,"glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb"),
         chain = "A",
@@ -32,7 +31,6 @@ datasets_tmp = [
         # enter all info about the files that are part of the dataset
         name = "gluta",
         full_name = "Glutamate receptor : AF-Q13002-F1-model_v4",
-        msa_file_path = "",
         msa_file_path = "",
         pdb_path_file_path = "",
         pdb_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.pdb"),
