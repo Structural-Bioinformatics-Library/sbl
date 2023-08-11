@@ -116,9 +116,9 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
             # we then save run-wide plots
             for mode,run in d.items():
-                report.new_subsection(mode)
+                self.report.new_subsection(mode)
                 run.save_quality_score_plot()
-                report.append_image(run.get_quality_score_plot_path())
+                self.report.append_image(run.get_quality_score_plot_path())
                 run.generate_vmd_script_best_k()
 
 if __name__=="__main__":
