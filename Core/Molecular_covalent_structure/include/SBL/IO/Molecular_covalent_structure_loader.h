@@ -105,7 +105,7 @@ namespace SBL {
        */
       SET_AND_GET(allow_incomplete_chains, bool);
       /*!
-       * \brief By default, the coarse level is set to 0, loading every single atom as a particle in the Molecular_covalent_structure
+       * \brief By default set to 0, loading every single atom as a particle in the Molecular_covalent_structure
        * \details 1 for loading heavy atoms only as particles, and 2 for loading residues as particles
        */
       SET_AND_GET(coarse_level, unsigned);
@@ -187,6 +187,7 @@ namespace SBL {
       std::vector<std::size_t> m_number_of_ss_bonds;
       // Number of ss bonds built upon geometrical search of bonds from embedded particles
       std::vector<std::size_t> m_number_of_additional_ss_bonds;
+
       Particle_info_finder  m_info_finder;
 
 
@@ -201,12 +202,11 @@ namespace SBL {
     add_options(void) {
       auto base_options = Base::add_options();
 
-      // TODO: improve docmentation of coarse level
       boost::program_options::options_description options("Covalent structures loader");
       options.add_options()
           ("coarse-level",
               boost::program_options::value<unsigned>(&m_coarse_level),
-              "coarse level (0 : none, 1 : heavy atoms, 2 : residues), defaults to 0")
+              "coarse level (0 : all atoms, 1 : heavy atoms, 2 : residues), defaults to 0")
           ("max-bond-distance",
               boost::program_options::value<double>(&m_max_bond_distance),
               "Maximal bond distance between C of a residue and N of the next residue (3 Angstrom by default)")
@@ -408,8 +408,8 @@ namespace SBL {
 
       int i = 0;
       for (typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++) {
-        //Find the atom in the structure.
-        // TODO : check for H insteand of H1 H2 H3 ?
+        // Find the atom in the structure.
+        // IMPROVEMENT : check for H insteand of H1 H2 H3 ?
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
         //Set its index.
         if (p.first) {
@@ -452,11 +452,9 @@ namespace SBL {
     load_molecular_covalent_structures(void) {
       std::size_t nb_fp = Base::m_loaded_file_paths.size();
 
-      //TODO : homogeneize with the rest
-      m_number_of_additional_ss_bonds.clear();
-
       Self::m_file_is_valid = std::vector<bool>(nb_fp, false);
       Self::m_number_of_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
+      Self::m_number_of_additional_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
 
       typedef std::tuple<int, std::string, std::string> Residue_info;
       //       "chain_id (name)"     "res_number" "res_name" "chain_id"
@@ -509,7 +507,6 @@ namespace SBL {
           finder.add_residues(model.residues_begin(), model.residues_end());
           finder.find_disulfide_bonds();
           const auto& finder_ss_bonds = finder.get_disulfide_bonds();
-          Self::m_number_of_additional_ss_bonds.push_back(0);
 
           std::list<typename Molecular_system::SS_bond> ss_bonds;
           for (auto it = finder_ss_bonds.begin(); it != finder_ss_bonds.end(); ++it) {
@@ -517,7 +514,7 @@ namespace SBL {
             ss_bonds.push_back(typename Molecular_system::SS_bond(nullptr, 0, it->cys_one.resname, it->cys_one.chain, it->cys_one.resid, it->cys_one.inscode, it->cys_two.resname, it->cys_two.chain, it->cys_two.resid, it->cys_two.inscode));
           }
 
-          Self::m_number_of_additional_ss_bonds.back() = add_ss_bonds(ss_bonds, mcs);
+          Self::m_number_of_additional_ss_bonds[i] += add_ss_bonds(ss_bonds, mcs);
         }
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
