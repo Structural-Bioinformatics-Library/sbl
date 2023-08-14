@@ -250,7 +250,7 @@ namespace SBL {
       prefix_oss << "_";
 
       prefix_oss << "_ss_bond_search_";
-      if(m_ss_bond_search) {
+      if (m_ss_bond_search) {
         prefix_oss << "yes";
       } else {
         prefix_oss << "no";
@@ -271,8 +271,8 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder, int index) {
-      for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++) {
-        if(it->residue_name() == "HOH") {
+      for (typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++) {
+        if (it->residue_name() == "HOH") {
           typedef std::tuple<int, std::string, std::string> Residue_info;
           Residue_info residue_info;
           std::get<0>(residue_info) = (*it).residue_sequence_number();
@@ -346,8 +346,8 @@ namespace SBL {
       for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
         cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "pdb_mon_id", "pdb_strand_id");
         // c++20
-        // if(!chain_residue_info.contains(chain_id)) {
-        if(chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
+        // if (!chain_residue_info.contains(chain_id)) {
+        if (chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
           chain_residue_info.emplace(std::make_pair(std::get<2>(residue_info), std::vector<Residue_info>()));
         }
         chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
@@ -361,17 +361,17 @@ namespace SBL {
     add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs) {
       std::size_t number_of_ss_bonds = 0;
       // Add the disulfide bonds present in the file
-      for(auto& ss_bond : ss_bonds) {
+      for (auto& ss_bond : ss_bonds) {
         // Retrieve the hydrogen atoms (HG) associated to the sulfur atoms (SG)
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ss_bond.first_residue_inscode(), "HG");
         // Remove SG -> HG bond and HG on first cystein
-        if(hg1.first) {
+        if (hg1.first) {
           mcs.remove_particle(hg1.second);
         }
 
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ss_bond.second_residue_inscode(), "HG");
         // Remove SG -> HG bond and HG on second cystein
-        if(hg2.first) {
+        if (hg2.first) {
           mcs.remove_particle(hg2.second);
         }
 
@@ -397,23 +397,23 @@ namespace SBL {
       //appearence in the PDB file. We need to sort the atoms by their
       //atomic_serial_number :
       std::map<int, const typename Molecular_system::Atom*> index_to_atom;
-      for(typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin();  it != model.atoms_end(); it++) {
+      for (typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin();  it != model.atoms_end(); it++) {
         index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
       }
 
       int i = 0;
-      for(typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++) {
+      for (typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++) {
         //Find the atom in the structure.
         // TODO : check for H insteand of H1 H2 H3 ?
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), it->second->atom_name());
         //Set its index.
-        if(p.first) {
+        if (p.first) {
           structure.set_particle_position(p.second, i);
           structure.get_graph()[p.second].atom = it->second;
         } else {
           // If H3 is not found, it means that the residue is ionised
           // Since the creation of the Molecular structure from res_id only could not provide such information, it's time to add it.
-          if(it->second->atom_name() == "H3") {
+          if (it->second->atom_name() == "H3") {
             std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), "N");
             if (n.first) {
               // It is supposed herein that ionisation can only occur on N terminal residues
@@ -431,7 +431,7 @@ namespace SBL {
             }
           }
 
-          if(it->second->atom_name() == "H") {
+          if (it->second->atom_name() == "H") {
             std::cerr << "Still not handled." << std::endl;
           }
 
@@ -459,7 +459,7 @@ namespace SBL {
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
 
       std::size_t i = 0;
-      for(auto& fp : Base::m_loaded_file_paths) {
+      for (auto& fp : Base::m_loaded_file_paths) {
         // To ensure that the number of covalent structures match the number of molecular systems, Molecular_covalent_structure are only created for valid files that lead to the generation of a Molecular_system. Because the creation of a valid Molecular_system does not enforce that the Molecular_covalent_structure will be valid, the mapping is only achieved for valid Molecular_covalent_structure (and therefore valid Molecular_system).
         // Check if the Molecular_system_loader was able to process the file
         if (!Base::m_file_is_valid[i]) {
@@ -506,7 +506,7 @@ namespace SBL {
           Self::m_number_of_additional_ss_bonds.push_back(0);
 
 
-          for(unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
+          for (unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
             const  typename Disulfide_bonds_finder::Disulfide_bond& bond =   finder.get_disulfide_bonds()[i];
 
             // If HG of any cystein is found, it means that the disulfide bond has not been created yet
@@ -528,7 +528,7 @@ namespace SBL {
 
             std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
             std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
-            if(sg1.first && sg2.first) {
+            if (sg1.first && sg2.first) {
               // It is first ensured that the bond is not yet present (that it was added from information provided in the file)
                 mcs.add_bond(sg1.second, sg2.second);
                 Self::m_number_of_additional_ss_bonds.back()++;
@@ -555,7 +555,7 @@ namespace SBL {
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     load(unsigned verbose, std::ostream& out) {
       std::string message;
-      if(!Self::check_options(message)) {
+      if (!Self::check_options(message)) {
         std::cerr << message << std::endl;
         return false;
       }
@@ -567,7 +567,7 @@ namespace SBL {
 
       Self::load_molecular_covalent_structures();
 
-      if(verbose) {
+      if (verbose) {
         out << "Covalent Structure File Loader statistics: " << std::endl;
         Self::statistics(out);
       }
@@ -600,15 +600,15 @@ namespace SBL {
     OutputIterator
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out) const {
-      for(typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++) {
+      for (typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++) {
         int last_resid = -1;
-        for(typename Molecular_system::Model::Chain::Residues_const_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++) {
-          if(jt->residue_name() == "HOH") {
-            continue;
-          }
+        for (typename Molecular_system::Model::Chain::Residues_const_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++) {
+
+          if (jt->residue_name() == "HOH") { continue; }
+
           int resid = jt->residue_sequence_number();
-          if(last_resid >= 0) {
-            for(int id = last_resid + 1; id < jt->residue_sequence_number(); id++) {
+          if (last_resid >= 0) {
+            for (int id = last_resid + 1; id < jt->residue_sequence_number(); id++) {
               *out = std::make_pair(it->chain_identifier(), id);
             }
           }
