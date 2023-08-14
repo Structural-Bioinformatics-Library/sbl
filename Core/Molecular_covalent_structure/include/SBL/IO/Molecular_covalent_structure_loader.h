@@ -139,9 +139,9 @@ namespace SBL {
       bool get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
 
     /*!
-     * \brief Adds disulfide bonds from the file to the Molecular_covalent_structure
-     * \details Disulfide bonds can be registered in the pdb/mmcif files, in such case, they are recovered, the sulfur atoms of two bond cyteins are connected by an additional bond.
-     * \returns the number bonds added in the Molecular_covalent_structure graph corresponding to disulfide bonds
+     * \brief Adds disulfide bonds from a list of such objects to the Molecular_covalent_structure
+     * \details Adds disulfide bonds from a list of such objects to the Molecular_covalent_structure. The sulfur atoms of two bond cyteins are connected by an additional bond in the Molecular_covalent_structure. Disulfide bonds can be registered in the pdb/mmcif files and retrieved from the Molecular_system. Additionally, a geometrical search of SS bonds can identify additional bonds to add. If a bond is already present in the Molecular_covalent_structure, it is not added a second time, leading to possibly fewer number of added SS bonds than the number of SS bonds provided.
+     * \returns the number of disulfide bonds added to the Molecular_covalent_structure graph
      */
       std::size_t add_ss_bonds(const std::list<typename Molecular_system::SS_bond>& ss_bonds, Molecular_covalent_structure& mcs);
 
@@ -375,6 +375,11 @@ namespace SBL {
           mcs.remove_particle(hg2.second);
         }
 
+        // If none of HG of the cysteins are found, it means that the disulfide bond has already been created
+        if (!hg1.first || !hg2.first) {
+          continue;
+        }
+
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, ss_bond.first_residue_chain(), ss_bond.first_residue_id(), ss_bond.first_residue_inscode(), "SG");
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, ss_bond.second_residue_chain(), ss_bond.second_residue_id(), ss_bond.second_residue_inscode(), "SG");
 
@@ -494,46 +499,25 @@ namespace SBL {
         // Retrieve the model with the smallest id
         auto& model = (Base::m_molecular_systems[i]->models().begin())->second;
 
-        // TODO : need to update "index" ? Should ionise be a separate function ?
+        // IMPROVEMENT: need to update "index" ? Should ionise be a separate function ?
         Self::ionise(model, mcs, mcs_builder);
 
-        // TODO : to isolate
         if (Self::m_ss_bond_search) {
+
           // Bonds are searched for sulfur atoms of cysteins less than 2.1 angstrom apart
           Disulfide_bonds_finder finder;
           finder.add_residues(model.residues_begin(), model.residues_end());
           finder.find_disulfide_bonds();
+          const auto& finder_ss_bonds = finder.get_disulfide_bonds();
           Self::m_number_of_additional_ss_bonds.push_back(0);
 
-
-          for (unsigned i = 0; i < finder.get_disulfide_bonds().size(); i++) {
-            const  typename Disulfide_bonds_finder::Disulfide_bond& bond =   finder.get_disulfide_bonds()[i];
-
-            // If HG of any cystein is found, it means that the disulfide bond has not been created yet
-            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg1 = Self::m_info_finder(mcs, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "HG");
-            // Remove SG -> HG bond and HG on first cystein
-            if (hg1.first) {
-              mcs.remove_particle(hg1.second);
-            }
-
-            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> hg2 = Self::m_info_finder(mcs, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "HG");
-            // Remove SG -> HG bond and HG on second cystein
-            if (hg2.first) {
-              mcs.remove_particle(hg2.second);
-            }
-
-            if (!hg1.first || !hg2.first) {
-              continue;
-            }
-
-            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg1 = Self::m_info_finder(mcs, bond.cys_one.chain, bond.cys_one.resid, bond.cys_one.inscode, "SG");
-            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> sg2 = Self::m_info_finder(mcs, bond.cys_two.chain, bond.cys_two.resid, bond.cys_two.inscode, "SG");
-            if (sg1.first && sg2.first) {
-              // It is first ensured that the bond is not yet present (that it was added from information provided in the file)
-                mcs.add_bond(sg1.second, sg2.second);
-                Self::m_number_of_additional_ss_bonds.back()++;
-            }
+          std::list<typename Molecular_system::SS_bond> ss_bonds;
+          for (auto it = finder_ss_bonds.begin(); it != finder_ss_bonds.end(); ++it) {
+            // These SS bonds are only going to be added to the molecular covalent structure and destroyed, thefore their index is meaningless so is the molecular system to which they would be attached
+            ss_bonds.push_back(typename Molecular_system::SS_bond(nullptr, 0, it->cys_one.resname, it->cys_one.chain, it->cys_one.resid, it->cys_one.inscode, it->cys_two.resname, it->cys_two.chain, it->cys_two.resid, it->cys_two.inscode));
           }
+
+          Self::m_number_of_additional_ss_bonds.back() = add_ss_bonds(ss_bonds, mcs);
         }
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
