@@ -491,8 +491,8 @@ namespace SBL {
 
         Self::m_number_of_ss_bonds[i] += Self::add_ss_bonds(Base::m_molecular_systems[i]->get_ss_bonds(), mcs);
 
-        // TODO : Should be changed for 1st model
-        auto& model = Base::m_molecular_systems[i]->get_model(1);
+        // Retrieve the model with the smallest id
+        auto& model = (Base::m_molecular_systems[i]->models().begin())->second;
 
         // TODO : need to update "index" ? Should ionise be a separate function ?
         Self::ionise(model, mcs, mcs_builder);

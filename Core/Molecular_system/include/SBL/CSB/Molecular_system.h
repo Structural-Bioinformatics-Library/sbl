@@ -161,6 +161,8 @@ namespace SBL {
 
       /*!
        * @brief Returns a const reference to the model container.
+       * @details To retrieve the Molecular_model with smallest id of a Molecular_system object
+       * auto& model = (molecular_system->models().begin())->second;
        * @return The const reference to the model container.
        */
       const Model_container& models() const {return model_container_;}
