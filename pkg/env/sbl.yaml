@@ -13,7 +13,7 @@ dependencies:
     - mpfr
     - mpfi
     - eigen
-    - cgal >=5.5<5.6
+    - cgal >=5.5,<5.6
     - rapidxml
     - doxygen
     - graphviz
