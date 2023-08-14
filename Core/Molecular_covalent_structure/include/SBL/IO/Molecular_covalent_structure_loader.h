@@ -6,7 +6,7 @@
     \details
     <b>Namespace</b>: IO\n
     <b>Dependency level</b>: 0\n
-    <b>Dependency list</b>: None\n
+    <b>Dependency list</b>: Molecular_system\n
     <b>External Dependency list</b> : None\n
 */
 
@@ -39,8 +39,8 @@ namespace SBL {
     /*!
       \sbl_add_package_main_class{Molecular_covalent_structure,
       \class T_Molecular_covalent_structure_loader,
-      \brief Loader for covalent structures from PDB files using SBL,
-      \details Loader for covalent structures from PDB files using SBL.
+      \brief Loader for covalent structures from PDB / mmCIF files,
+      \details Loader for covalent structures from PDB files.
       \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
       }
     */
@@ -87,7 +87,7 @@ namespace SBL {
        */
       std::string get_output_prefix(void)const override;
       /*!
-       * @brief Retrieves the molecular covalent structures loaded from the PDB / mmCIF file(s).
+       * @brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
        * This function returns a constant reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
        * @return A constant reference to the vector of molecular covalent structures
        */
@@ -122,8 +122,8 @@ namespace SBL {
 
     protected:
       /*!
-       * \brief  Loads in m_molecular_covalent_structures the Molecular_covalent_structures
-       * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. The Molecular_covalent_structures are then updated : terminal residues can be ionised, water molecules can be added, finally, distance between atoms are controled to ensure they are within an acceptable distance or bonds between those are removed.
+       * \brief  Loads the Molecular_covalent_structures
+       * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. Incomplete chains can be allowed (missing residues), in which case, parts of the chains will be isolated and the number of components will therefore be increased. The Molecular_covalent_structures are then updated : terminal residues can be ionised, water molecules can be added, disulfide bonds can be added from file information and geometrical search.
        * \ returns nothing
        */
       void load_molecular_covalent_structures(void);
@@ -165,14 +165,6 @@ namespace SBL {
        * returns an index.
        */
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
-
-      /*!
-       * \brief Identifies missing residues from the residue id
-       * \details Parse the ids of the residues of each chain of a Molecular_model, returns all ids absent between the lowest and highest id in the pdb/mmcif file. The ids are appended to the output iterator, in the form of pairs of char and int.
-       * \returns nothing
-       */
-      template <class OutputIterator>
-      inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
 
     protected:
       bool m_allow_incomplete_chains = false;
@@ -574,30 +566,6 @@ namespace SBL {
           out << "-- -- Number of addional disulfide bonds built upon geometrical search: " << m_number_of_additional_ss_bonds[i] << std::endl;
         }
       }
-    }
-
-    template <class Molecular_covalent_structure_builder_>
-    template <class OutputIterator>
-    OutputIterator
-    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out) const {
-      for (typename Molecular_system::Model::Chains_const_iterator it = model.chains_begin(); it != model.chains_end(); it++) {
-        int last_resid = -1;
-        for (typename Molecular_system::Model::Chain::Residues_const_iterator jt = it->residues_begin(); jt != it->residues_end(); jt++) {
-
-          if (jt->residue_name() == "HOH") { continue; }
-
-          int resid = jt->residue_sequence_number();
-          if (last_resid >= 0) {
-            for (int id = last_resid + 1; id < jt->residue_sequence_number(); id++) {
-              *out = std::make_pair(it->chain_identifier(), id);
-            }
-          }
-          last_resid = resid;
-        }
-      }
-
-      return out;
     }
 
   } // namespace IO
