@@ -160,14 +160,16 @@ namespace SBL {
       inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
 
       /*!
-       * \brief Map the atoms of the Molecular_system to the particles of the Molecular_covalent_structure
+       * \brief Maps the atoms of the Molecular_system to the particles of the Molecular_covalent_structure
        * \details Match all the atoms of the first Moelcular_model of each Molecular_system to their associated Molecular_covalent_structure based on their atom information (resid, chainid, aomtid). For a valid match, a reference of the atom is added to the particle, and an implicit map is built to retrieve quickly the geometrical position of the atom.
        * returns an index.
        */
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
 
       /*!
-       * \brief DEPRECATED Identify missing residues from geometry of the atoms
+       * \brief Identifies missing residues from the residue id
+       * \details Parse the ids of the residues of each chain of a Molecular_model, returns all ids absent between the lowest and highest id in the pdb/mmcif file. The ids are appended to the output iterator, in the form of pairs of char and int.
+       * \returns nothing
        */
       template <class OutputIterator>
       inline OutputIterator gather_missing_residues(const typename Molecular_system::Model& model, OutputIterator out)const;
@@ -342,7 +344,7 @@ namespace SBL {
       }
 
       for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-        cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "mon_id", "pdb_strand_id");
+        cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "pdb_mon_id", "pdb_strand_id");
         // c++20
         // if(!chain_residue_info.contains(chain_id)) {
         if(chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
@@ -478,7 +480,7 @@ namespace SBL {
         Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
 
-        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level);
+        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_allow_incomplete_chains);
         b = mcs_builder(chain_residue_info, mcs);
 
         if ( !b ) {
@@ -540,53 +542,9 @@ namespace SBL {
           Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
         }
 
-        // TODO : check for contiguous backbone atoms : less than 2 agstrom between two consecutive atoms of the backbone
-        // TODO : As a first and naive implementation, we iterate on ALL the bonds
-        // TODO : could be transfered and done in the builder
-        // TODO : check that atoms are embedded
-        double squared_max_bond_distance = Self::m_max_bond_distance * Self::m_max_bond_distance;
-        auto bi = Self::m_molecular_covalent_structures.back().bonds_begin(true);
-        auto be = Self::m_molecular_covalent_structures.back().bonds_end(true);
-        std::list<typename Molecular_covalent_structure::Bond_rep> edges_to_delete;
-        bool is_complete = true;
-        for (; bi != be; ++bi) {
-          auto pra = boost::source((*bi), mcs.get_graph());
-          auto prb = boost::target((*bi), mcs.get_graph());
-          auto pa = mcs.get_graph()[pra];
-          auto pb = mcs.get_graph()[prb];
-          auto* atom_a = pa.atom;
-          auto* atom_b = pb.atom;
-          auto dx = (atom_b->x() - atom_a->x());
-          auto dy = (atom_b->y() - atom_a->y());
-          auto dz = (atom_b->z() - atom_a->z());
-          auto d = dx * dx + dy * dy + dz * dz;
-          if (d > squared_max_bond_distance) {
-            is_complete = false;
-            // TODO
-            // TODO : Retrieve the res id of both atoms
-            // TODO : If residue ids of both atoms are different : there is a missing atom in the backbone or even a missing residue
-            // TODO :If residue ids of both atoms are the same :
-            // std::cerr << "There is a discontinuity in the backbone." << std::endl;
+        // The file is said valid since a Molecular_covalent_structure could be built upon
+        Self::m_file_is_valid[i] = true;
 
-            // In any case, the bond is not covalent and should be removed
-            std::cerr << "A discontinuity was introduced between : " << pa.atom_name << " of residue " << pa.res_name << " of chain " << pa.chain_id <<  " and " <<   pb.atom_name << " of residue " << pb.res_name << " of chain " << pb.chain_id << std::endl;
-            edges_to_delete.emplace_back(*bi);
-          }
-        }
-
-        if (!is_complete && !Self::m_allow_incomplete_chains) {
-          Self::m_molecular_covalent_structures.pop_back();
-          std::cerr << "Incomplete chains are not allowed (set_allow_incomplete_chains to true to allow for incomplete chains). The file is ignored." << std::endl;
-        } else {
-          // Remove the edges from the graph
-          std::cerr << "Bonds between too distant atoms are removed." << std::endl;
-          for (auto e : edges_to_delete) {
-            boost::remove_edge(e, mcs.get_graph());
-          }
-
-          // The file is said valid since a Molecular_covalent_structure could be built upon
-          Self::m_file_is_valid[i] = true;
-        }
         ++i;
       }
       return;

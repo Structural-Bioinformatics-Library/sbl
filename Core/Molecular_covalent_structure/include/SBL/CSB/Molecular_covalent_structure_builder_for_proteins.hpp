@@ -65,12 +65,13 @@ namespace SBL {
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
-
+      // Chain construction returns false if aminoacids ids are not contiguous
+      bool m_allow_incomplete_chains = false;
       Particle_info_builder m_info_builder;
       
     public:
       
-      inline T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0);
+      inline T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0, bool allow_incomplete_chains=false);
 
     private:
       template <class Residue>
@@ -141,6 +142,10 @@ namespace SBL {
       std::pair<Particle_rep, Particle_rep>
       make_backbone(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep& c_alpha, int ter = 0) const;
 
+      /*!
+       * Residues are supposed provided in order
+       * Bonds are placed between residues only if the residue id of two consecutive residue is consecutive
+      */
       template <class Residue_info>
       bool
       make_residues(const std::vector<Residue_info>& residue_infos, Molecular_covalent_structure& S) const;
@@ -172,8 +177,8 @@ namespace SBL {
           
     template <class Molecular_covalent_structure>
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
-    T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level)
-      : m_coarse_level(coarse_level)
+    T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level, bool allow_incomplete_chains)
+      : m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains)
     {
     }
     
@@ -1269,37 +1274,82 @@ namespace SBL {
     bool
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
     make_residues(const std::vector<Residue_info>& residue_infos, Molecular_covalent_structure& S) const {
-      // Hypothesis : Residues from the seqres can't be water (HOH)
+      // HYPOTHESIS: Residues from the seqres can't be water (HOH)
 
-      bool b = true;
-
-      // If an empty vector was provided, it is deemed as a error
+      // If an empty vector was provided, it is deemed an error
       if (residue_infos.empty()) { return false; }
 
-      // TODO: If there is a single residue, it should be treated as a special case (first and last residue)
-      // For now, it is treated as a first residue
+      bool are_residues_valid = true;
+      bool is_chain_complete = true;
+      bool b = true;
+
+      // TO IMPROVE: If there is a single residue, it should be treated as a special case (first and last residue)
+      // TO IMPROVE: For now, it is treated only as a first residue
       if (residue_infos.size() == 1) {
+        b = true;
         this->make_first_residue(residue_infos[0], S, b);
-        //TODO : check for returned pair to return true or false
+
+        if (!b) {
+          std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
+          std::cerr << "Chain " << std::get<2>(residue_infos[0]) << " could not be built because of invalid residues." << std::endl;
+          return false;
+        }
         return true;
       }
 
+      int resid = std::get<0>(residue_infos[0]);
+
       auto bb = this->make_first_residue(residue_infos[0], S, b);
-      //TODO write the loop in a nicer fashion
-      auto residue_info = residue_infos.begin();
-      ++residue_info;
-      auto last_residue = residue_infos.end();
-      --last_residue;
-      while (residue_info != last_residue) {
-        auto new_bb = this->make_residue((*residue_info), S, b);
-        S.add_bond(bb.second, new_bb.first);
-        bb = new_bb;
-        ++residue_info;
+      if (!b) {
+        std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
+        are_residues_valid = false;
       }
 
-      auto new_bb = this->make_last_residue( (*last_residue), S, b);
-      S.add_bond(bb.second, new_bb.first);
-      return b;
+      auto residue_info_it = ++residue_infos.begin();
+      auto last_residue_info_it = --residue_infos.end();
+      while (residue_info_it != last_residue_info_it) {
+        int new_resid = std::get<0>((*residue_info_it));
+        b = true;
+        auto new_bb = this->make_residue((*residue_info_it), S, b);
+
+        if (!b) {
+          std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
+          are_residues_valid = false;
+        }
+        // Check that the residue id follows previous residue id to add a bond
+        if (new_resid == resid + 1) {
+          S.add_bond(bb.second, new_bb.first);
+        } else {
+          std::cerr << "Missing residue number" << std::get<0>(*residue_info_it) << " on chain " << std::get<2>(*residue_info_it) << "." << std::endl;
+          is_chain_complete = false;
+        }
+
+        resid = new_resid;
+        bb = new_bb;
+
+        ++residue_info_it;
+      }
+
+      auto new_bb = this->make_last_residue(*last_residue_info_it, S, b);
+      int new_resid = std::get<0>(*last_residue_info_it);
+      if (new_resid == resid + 1) {
+        S.add_bond(bb.second, new_bb.first);
+      } else {
+        std::cerr << "Missing residue number " << std::get<0>(*residue_info_it) << " on chain " << std::get<2>(*residue_info_it) << "." << std::endl;
+        is_chain_complete = false;
+      }
+
+      if (!are_residues_valid) {
+        std::cerr << "Chain " << std::get<2>(*residue_info_it) << " could not be built because of invalid residues." << std::endl;
+        return false;
+      }
+
+      if (!is_chain_complete && !m_allow_incomplete_chains) {
+        std::cerr << "Chain " << std::get<2>(*residue_info_it) << " could not be built because of missing residues." << std::endl;
+        return false;
+      }
+
+      return true;
     }
 
     template <class Molecular_covalent_structure>
@@ -1316,13 +1366,11 @@ namespace SBL {
 
         bool b_temp = this->make_residues(residue_infos.second, S);
 
-        if (!b) {
-          std::cerr << "Chain " << residue_infos.first << " could not be built." << std::endl;
+        if (!b_temp) {
+          b = false;
         }
 
-        b = b_temp;
       }
-
       return b;
     }
 

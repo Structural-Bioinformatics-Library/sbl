@@ -80,6 +80,7 @@ int main(int argc, char *argv[]) {
     // In this toy example, 4 particles are redudants under the default occupancy policy, leading to 32 particle to embeded
     // Also, the proline is the last residue but does not have the attributes of a last residue, namely no OXT, and nitrogen has no hydrogen attached
     // Moreover, the file was built mixing aminoacids from different proteins, in such a way that the ASP and PRO are not one after the other but geometrically distant from one another.
+    // Ultimately, the aminoacids ids are not contiguous requiring to allow for incomplete chains to build a molecular covalent structure
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "test_data_2.pdb"});
     mcsl.set_loaded_hydrogens(true);
@@ -88,7 +89,7 @@ int main(int argc, char *argv[]) {
 
     {
       // In this case, set_allow_incomplete_chains defaults to false.
-      // For there are two amminoacids that are distant, the Molecular_covalent_structure cannot be built
+      // The Molecular_covalent_structure cannot be built
       bool b = mcsl.load(verbose, std::cout);
 
       if (!b) { return -1; }
