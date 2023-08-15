@@ -1,31 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
-// Contact       : sbl-contact@inria.fr
-//                
-//
-
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
-#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#pragma once
 
 /**
    \file Molecular_covalent_structure.hpp
@@ -47,63 +20,24 @@
 */
 
 
-#ifndef BOOST_NO_HASH
-#define BOOST_NO_HASH
-#endif
-
-#ifndef _CGAL_UTILITY_H_
-#define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
-#endif
 
-#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
-#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP__
-#define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
 #include <boost/graph/connected_components.hpp>
-#endif
-
-#ifndef _BOOST_GRAPH_SUBGRAPH_HPP_
-#define _BOOST_GRAPH_SUBGRAPH_HPP_
 #include <boost/graph/subgraph.hpp>
-#endif
 
-#ifndef _BOOST_TUPLE_TUPLE_HPP_
-#define _BOOST_TUPLE_TUPLE_HPP_
 #include <boost/tuple/tuple.hpp>
-#endif
-
-#ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
-#define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #include <boost/tuple/tuple_comparison.hpp>
-#endif
 
-#ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
-#define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #include <boost/iterator/filter_iterator.hpp>
-#endif
 
-#ifndef _BOOST_GRAPH_GRAPHVIZ_HPP_
-#define _BOOST_GRAPH_GRAPHVIZ_HPP_
 #include <boost/graph/graphviz.hpp>
-#endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
 #include <SBL/CSB/Conformation_traits.hpp>
-#endif
-
-#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
 #include <SBL/CSB/Particle_info_traits.hpp>
-#endif
 
-namespace SBL
-{
-
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
 
     template <class ParticleInfo> class T_Molecular_covalent_structure;
     
@@ -1497,12 +1431,12 @@ namespace SBL
       //int n = boost::connected_components(this->m_graph, &ccs[0]);
       boost::connected_components(this->m_graph, &ccs[0]);
       std::set<int> indices;
-      for(unsigned i = 0; i < ccs.size(); i++)
-	if(indices.find(ccs[i]) == indices.end())
-	  {
-	    indices.insert(ccs[i]);
-	    *out = i;
-	  }
+      for (unsigned i = 0; i < ccs.size(); i++) {
+        if (indices.find(ccs[i]) == indices.end()) {
+          indices.insert(ccs[i]);
+          *out = i;
+        }
+      }
 
       return out;
     }
@@ -1531,17 +1465,17 @@ namespace SBL
     {
       S.m_graph = this->m_graph.create_subgraph();
       std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
-	  S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-	  S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
-	  if(this->is_embedded(*it))
-	    S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
-	  else
-	    S.set_particle_position(this_to_mol_map[*it], -1);
-	}
+      for(InputIterator it = begin; it != end; it++) {
+        this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
+        S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
+        S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
 
+        if (this->is_embedded(*it)) {
+          S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
+        } else {
+          S.set_particle_position(this_to_mol_map[*it], -1);
+        }
+      }
       return S;
     }
 
@@ -1564,8 +1498,5 @@ namespace SBL
       return out;
     }
 
-  }//end namespace CSB
-
-}//end namespace SBL
-
-#endif
+  } //end namespace CSB
+} //end namespace SBL
