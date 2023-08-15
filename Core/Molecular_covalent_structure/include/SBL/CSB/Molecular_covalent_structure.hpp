@@ -1506,6 +1506,7 @@ namespace SBL {
           particles.push_back(vd);
         }
       }
+      this->get_sub_structure(particles.begin(), particles.end(), S);
       return;
     }
 
