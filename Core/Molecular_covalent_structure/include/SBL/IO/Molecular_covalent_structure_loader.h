@@ -66,7 +66,7 @@ namespace SBL {
     public:
       /*!
        * \copydoc SBL::Modules::T_Module_option_description::add_options
-       * @brief Adds options specific to the "Covalent structures loader" to the option parser and also as command line arguments.
+       * \brief Adds options specific to the "Covalent structures loader" to the option parser and also as command line arguments.
        */
       virtual boost::program_options::options_description add_options(void) override;
       /*!
@@ -87,21 +87,21 @@ namespace SBL {
        */
       std::string get_output_prefix(void)const override;
       /*!
-       * @brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
-       * This function returns a constant reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
-       * @return A constant reference to the vector of molecular covalent structures
+       * \brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
+       * \details This function returns a constant reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
+       * \returns A constant reference to the vector of molecular covalent structures
        */
       const std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void) const;
       /*!
-       * @brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
-       * This function returns a reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
-       * @return A reference to the vector of molecular covalent structures
+       * \brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
+       * \details This function returns a reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
+       * \returns A reference to the vector of molecular covalent structures
        */
       std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void);
       /*!
-       * @brief Prints statistics about the loaded PDB files.
-       * This function prints statistics about the loaded covalent structures.
-       * @param out The output stream to which the statistics will be printed.
+       * \brief Prints statistics about the loaded PDB files.
+       * \details This function prints statistics about the loaded covalent structures.
+       * \param out The output stream to which the statistics will be printed.
        */
       inline void statistics(std::ostream& out);
 
@@ -130,7 +130,7 @@ namespace SBL {
       /*!
        * \brief  Loads the Molecular_covalent_structures
        * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. Incomplete chains can be allowed (missing residues), in which case, parts of the chains will be isolated and the number of components will therefore be increased. The Molecular_covalent_structures are then updated : terminal residues can be ionised, water molecules can be added, disulfide bonds can be added from file information and geometrical search.
-       * \ returns nothing
+       * \returns nothing
        */
       void load_molecular_covalent_structures(void);
 
@@ -159,16 +159,16 @@ namespace SBL {
       inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
 
     /*!
-     * brief UNINPLEMENTED Adds / Remove additional protons to the Molecular_covalent_structure
-     * details UNINPLEMENTED  Residues can have (an) additional proton(s) under some chemical conditions, these can either be absent or present when they should not in a default constructed Molecular_covalent_structure. This function match the information provided by the list of atoms of the pdb/mmcif file to correct the Molecular_covalent_structure and add / remove these additional protons.
-     * returns nothing
+     * \brief UNINPLEMENTED Adds / Remove additional protons to the Molecular_covalent_structure
+     * \details UNINPLEMENTED  Residues can have (an) additional proton(s) under some chemical conditions, these can either be absent or present when they should not in a default constructed Molecular_covalent_structure. This function match the information provided by the list of atoms of the pdb/mmcif file to correct the Molecular_covalent_structure and add / remove these additional protons.
+     * \returns nothing
      */
       inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
 
       /*!
        * \brief Maps the atoms of the Molecular_system to the particles of the Molecular_covalent_structure
        * \details Match all the atoms of the first Moelcular_model of each Molecular_system to their associated Molecular_covalent_structure based on their atom information (resid, chainid, aomtid). For a valid match, a reference of the atom is added to the particle, and an implicit map is built to retrieve quickly the geometrical position of the atom.
-       * returns an index.
+       * \returns an index.
        */
       inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
 

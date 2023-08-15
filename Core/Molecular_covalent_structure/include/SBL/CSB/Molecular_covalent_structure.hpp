@@ -1497,7 +1497,7 @@ namespace SBL {
     }
 
     template <class ParticleInfo>
-    T_Molecular_covalent_structure<ParticleInfo>&
+    void
     T_Molecular_covalent_structure<ParticleInfo>::get_chain(char chain_id, Self& S)
     {
       std::vector<Particle_rep> particles;
