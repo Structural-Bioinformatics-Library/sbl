@@ -26,13 +26,13 @@ int main(int argc, char *argv[])
     return -1;
   }
 
-  File_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+  std::shared_ptr<File_loader::Molecular_system> ms = loader.get_molecular_systems()[0];
 
   if(ms->models().size() < 1) {
     return -1;
   }
 
-  File_loader::Molecular_system::Model& model = ms->get_model(1);
+  File_loader::Molecular_system::Model& model = (ms->models().begin())->second;
 
   Salt_bridges_finder finder;
   finder.add_residues(model.residues_begin(),

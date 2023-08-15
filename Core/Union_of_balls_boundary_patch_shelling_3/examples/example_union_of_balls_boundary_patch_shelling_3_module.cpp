@@ -104,11 +104,11 @@ int main(int argc, char *argv[]){
 
   if(loader.get_molecular_systems().size() < 1) {return -1;}
 
-  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+  std::shared_ptr<Molecular_system_loader::Molecular_system> ms = loader.get_molecular_systems()[0];
 
   if(ms->models().size() < 1) {return -1;}
 
-  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
+  Molecular_system_loader::Molecular_system::Model& model = (ms->models().begin())->second;
 
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;

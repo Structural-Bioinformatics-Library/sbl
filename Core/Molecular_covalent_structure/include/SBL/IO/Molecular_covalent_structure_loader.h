@@ -98,6 +98,14 @@ namespace SBL {
        * \returns A reference to the vector of molecular covalent structures
        */
       std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void);
+
+      /*!
+       * \brief Tells whether a loaded file led to the construction of a Molecular_covalent_structure
+       * \details To be accessed after load is called.
+       * \returns A constant reference to the vector of booleans
+       */
+      const std::vector<bool>& are_files_valid() const;
+
       /*!
        * \brief Prints statistics about the loaded PDB files.
        * \details This function prints statistics about the loaded covalent structures.
@@ -524,7 +532,7 @@ namespace SBL {
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 
-        if ( Base::m_loaded_water == true ) {
+        if (Base::m_loaded_water == true) {
           Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
         }
 
@@ -579,6 +587,13 @@ namespace SBL {
           out << "-- -- Number of addional disulfide bonds built upon geometrical search: " << m_number_of_additional_ss_bonds[i] << std::endl;
         }
       }
+    }
+
+    template <typename Molecular_covalent_structure_builder_>
+    const std::vector<bool>&
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::are_files_valid() const
+    {
+      return m_file_is_valid;
     }
 
   } // namespace IO

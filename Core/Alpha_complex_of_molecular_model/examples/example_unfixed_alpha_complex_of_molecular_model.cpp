@@ -33,7 +33,7 @@ int main(int argc, char *argv[]){
     return -1;
   }
 
-  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+  std::shared_ptr<Molecular_system_loader::Molecular_system> ms = loader.get_molecular_systems()[0];
 
   if(ms->models().size() < 1) {
     return -1;

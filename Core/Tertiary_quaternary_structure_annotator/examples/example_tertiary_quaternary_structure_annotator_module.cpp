@@ -29,11 +29,11 @@ int main(int argc, char *argv[]){
 
   if(loader.get_molecular_systems().size() < 1) {return -1;}
 
-  Molecular_system_loader::Molecular_system *ms = loader.get_molecular_systems()[0];
+  std::shared_ptr<Molecular_system_loader::Molecular_system> ms = loader.get_molecular_systems()[0];
 
   if(ms->models().size() < 1) {return -1;}
 
-  Molecular_system_loader::Molecular_system::Model& model = ms->get_model(1);
+  Molecular_system_loader::Molecular_system::Model& model = *(ms->models().begin());
 
   TQSA_module module;
   module.get_molecular_model() = &model;

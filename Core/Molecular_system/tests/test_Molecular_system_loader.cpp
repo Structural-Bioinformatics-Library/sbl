@@ -25,13 +25,13 @@ int main(int argc, char *argv[])
         if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
 
         // The inexistant file does not lead to the creation of a molecular system (even empty)
-        std::vector<Molecular_system *> mss = msl.get_molecular_systems();
+        std::vector<std::shared_ptr<Molecular_system>> mss = msl.get_molecular_systems();
         if (mss.size() != 4) { std::cerr << __LINE__ << std::endl; return -1; }
 
         // Ensures correct number of disulfite bridges
         std::vector<std::size_t> exp_nb_ss_bonds = {6, 6, 6, 6};
         std::vector<std::size_t> nb_ss_bonds;
-        for(auto* system : msl.get_molecular_systems()) {
+        for(auto& system : msl.get_molecular_systems()) {
             nb_ss_bonds.push_back(system->number_of_ss_bonds());
         }
         if(nb_ss_bonds != exp_nb_ss_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
@@ -45,10 +45,10 @@ int main(int argc, char *argv[])
         bool b = msl.load(verbose, std::cout);
         if (!b) { std::cerr << __LINE__ << std::endl; return -1; }
 
-        std::vector<Molecular_system *> mss = msl.get_molecular_systems();
+        std::vector<std::shared_ptr<Molecular_system>> mss = msl.get_molecular_systems();
         if (mss.size() != 1) { std::cerr << __LINE__ << std::endl; return -1; }
 
-        Molecular_system *ms = mss[0];
+        std::shared_ptr<Molecular_system>& ms = mss[0];
         if (ms->number_of_models() != 20) { std::cerr << __LINE__ << std::endl; return -1; }
     }
 
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
         std::vector<std::size_t> exp_nb_atoms{109, 109, 2731};
         std::vector<std::size_t> nb_atoms;
         // Retrieve the models and control the atom count
-        for(auto* system : msl.get_molecular_systems()) {
+        for(auto& system : msl.get_molecular_systems()) {
             for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
                 nb_atoms.push_back((*model_i).number_of_atoms());
             }
@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
             std::vector<std::size_t> nb_chains;
             std::vector<std::size_t> nb_atoms;
             // Retrieve the models and control the atom count
-            for(auto* system : msl.get_molecular_systems()) {
+            for(auto& system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
                     nb_chains.push_back((*model_i).number_of_chains());
                     nb_atoms.push_back((*model_i).number_of_atoms());
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
             std::vector<std::size_t> nb_chains;
             std::vector<std::size_t> nb_atoms;
             // Retrieve the models and control the atom count
-            for(auto* system : msl.get_molecular_systems()) {
+            for(auto& system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
                     nb_chains.push_back((*model_i).number_of_chains());
                     nb_atoms.push_back((*model_i).number_of_atoms());
@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
             std::vector<std::size_t> nb_atoms;
             std::vector<std::size_t> nb_residues;
             // Retrieve the models and control the atom count
-            for(auto* system : msl.get_molecular_systems()) {
+            for(auto& system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
                     nb_atoms.push_back((*model_i).number_of_atoms());
                     nb_residues.push_back((*model_i).number_of_residues());
@@ -162,7 +162,7 @@ int main(int argc, char *argv[])
             std::vector<std::size_t> nb_atoms;
             std::vector<std::size_t> nb_residues;
             // Retrieve the models and control the atom count
-            for(auto* system : msl.get_molecular_systems()) {
+            for(auto& system : msl.get_molecular_systems()) {
                 for(Molecular_system::Models_iterator model_i = system->models_begin(); model_i != system->models_end(); ++model_i) {
                     nb_atoms.push_back((*model_i).number_of_atoms());
                     nb_residues.push_back((*model_i).number_of_residues());

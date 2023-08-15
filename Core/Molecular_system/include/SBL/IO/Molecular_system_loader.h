@@ -93,9 +93,17 @@ namespace SBL {
       /*!
        * @brief Retrieves the molecular systems loaded from the PDB / mmCIF file(s).
        * This function returns a constant reference to the vector containing the molecular systems loaded from the PDB file(s).
-       * @return A constant reference to the vector of molecular systems.
+       * @return A constant reference to the vector of booleans
        */
-      inline const std::vector<Molecular_system*>& get_molecular_systems(void) const;
+      inline const std::vector<std::shared_ptr<Molecular_system>>& get_molecular_systems(void) const;
+
+      /*!
+       * \brief Tells whether a loaded file led to the construction of a Molecular_system
+       * \details To be accessed after load is called.
+       * \returns A constant reference to the vector of molecular systems.
+       */
+      const std::vector<bool>& are_files_valid() const;
+
       /*!
        * @brief Prints statistics about the loaded PDB files.
        * This function prints statistics about the loaded PDB files, including the number of files, their details, and various counts related to the loaded molecular systems.
@@ -157,7 +165,7 @@ namespace SBL {
       void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system::Residue& sbl_residue, bool is_hetatm);
 
     protected:
-      std::vector<Molecular_system*> m_molecular_systems;
+      std::vector<std::shared_ptr<Molecular_system>> m_molecular_systems;
 
     protected:
       std::vector<std::string> m_loaded_file_paths = {};
@@ -240,9 +248,6 @@ namespace SBL {
 
     template<typename Molecular_system_>
     void T_Molecular_system_loader<Molecular_system_>::delete_molecular_systems() {
-      for(unsigned i = 0; i < m_molecular_systems.size(); i++) {
-        delete m_molecular_systems[i];
-      }
       m_molecular_systems.clear();
     }
 
@@ -637,7 +642,7 @@ namespace SBL {
           }
         }
 
-        Molecular_system *system = new Molecular_system(s_i);
+        std::shared_ptr<Molecular_system> system = std::make_shared<Molecular_system>(s_i);
 
         // Get unique model ids once filtering has been applied
         std::set<std::size_t> model_ids;
@@ -715,7 +720,7 @@ namespace SBL {
         int seqNum1, seqNum2;
 
         cif::tie(chainID1, seqNum1, inscode1, chainID2, seqNum2, inscode2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "pdbx_ptnr2_PDB_ins_code", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id", "pdbx_ptnr2_PDB_ins_code");
-        system->add_ss_bond(typename Molecular_system::SS_bond(system, ss_i++, "CYS", chainID1[0], seqNum1, inscode1 == "" ? ' ' : inscode1[0], "CYS", chainID2[0], seqNum2,inscode2  == "" ? ' ' : inscode2[0]));
+        system->add_ss_bond(typename Molecular_system::SS_bond(system.get(), ss_i++, "CYS", chainID1[0], seqNum1, inscode1 == "" ? ' ' : inscode1[0], "CYS", chainID2[0], seqNum2,inscode2  == "" ? ' ' : inscode2[0]));
       }
 
       // // Retrieve and add the secondary structures to the molecular system
@@ -856,7 +861,7 @@ namespace SBL {
     }
 
     template <typename Molecular_system_>
-    inline const std::vector<Molecular_system_*>& T_Molecular_system_loader<Molecular_system_>::get_molecular_systems(void) const
+    inline const std::vector<std::shared_ptr<Molecular_system_>>& T_Molecular_system_loader<Molecular_system_>::get_molecular_systems(void) const
     {
       return m_molecular_systems;
     }
@@ -919,6 +924,11 @@ namespace SBL {
       }
     }
 
-
+    template <typename Molecular_system_>
+    const std::vector<bool>&
+    T_Molecular_system_loader<Molecular_system_>::are_files_valid() const
+    {
+      return m_file_is_valid;
+    }
   } // namespace IO
 } // namespace SBL
