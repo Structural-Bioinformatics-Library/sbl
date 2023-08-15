@@ -306,7 +306,7 @@ namespace SBL {
       inline Self& get_molecule(Particle_rep p, Self& S);
 
       //! \brief Creates a new covalent structure in S, containing only the particles of the chain with chain_id
-      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices with Particle_info whose chain_id equals that of the parameter chain_id. The new molecular covalent structure is create in place of S (which should be a reference to a default constructed Molecular_covalent_structure).
+      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices with Particle_info whose chain_id equals that of the parameter chain_id. The new molecular covalent structure is create in place of S (which should be a reference to a default constructed Molecular_covalent_structure). This method requires the Particle_info to have a chain_id member of type 'char'.
       //  \returns nothing
       void
       get_chain(char chain_id, Self& S);
