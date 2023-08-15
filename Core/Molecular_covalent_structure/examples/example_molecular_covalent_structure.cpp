@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
     return -1;
   }
   
-  Covalent_structure S = loader.get_molecular_covalent_structures()[0];
+  Covalent_structure& S = loader.get_molecular_covalent_structures()[0];
   std::ofstream out("structure.dot");
   S.print(out);
   out.close();
