@@ -149,7 +149,6 @@ int main(int argc, char *argv[]) {
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
     mcsl.set_coarse_level(0);
-
     {
       // In this first case no geometrical search is realized (allowing to indentify the 7 ssbonds declared in the file)
       // A total of 1038 + 2 = 1040 bonds should be identified
@@ -192,7 +191,44 @@ int main(int argc, char *argv[]) {
 
       if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
     }
-
   }
+
+  {
+    // 2wfu has two chains (A and B), and 3 disulfide bridges (2 between A and B, and 1 in A)
+    Molecular_covalent_structure_loader mcsl;
+    mcsl.set_loaded_file_paths({data_dir + "2wfu.cif.gz"});
+    mcsl.set_loaded_hydrogens(true);
+    mcsl.set_loaded_water(false);
+    mcsl.set_coarse_level(0);
+    {
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
+      mcs.get_chain('A', mcs_A);
+      int nb_particles_A = mcs_A.get_number_of_particles();
+      int nb_bonds_A = mcs_A.get_number_of_bonds();
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
+      mcs.get_chain('B', mcs_B);
+      int nb_particles_B = mcs_B.get_number_of_particles();
+      int nb_bonds_B = mcs_B.get_number_of_bonds();
+
+      std::size_t exp_nb_particles = mcs.get_number_of_particles();
+      std::size_t nb_particles = nb_particles_A + nb_particles_B;
+
+      if (nb_particles != exp_nb_particles) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      // The sum of number of bonds is supposed to be lower than the total number of bonds by the number of disulfide bonds connecting the chains A and B (2 for 2fwu)
+      std::size_t exp_nb_bonds = mcs.get_number_of_bonds() - 2;
+      std::size_t nb_bonds = nb_bonds_A + nb_bonds_B;
+
+      if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+    }
+  }
+
   return 0;
 }

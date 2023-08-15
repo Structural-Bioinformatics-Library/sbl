@@ -300,9 +300,17 @@ namespace SBL {
       template <class InputIterator>
       inline Self& get_sub_structure(InputIterator begin, InputIterator end, Self& S);
 
-      //! Builds a new covalent structure containing only the particles of the molecule containing p;
+      //! \brief Creates a new covalent structure containing only the particles of the molecule (connected component) containing p
+      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices connected to the particle p.
+      //  \returns a reference to the provided new molecular covalent structure
       inline Self& get_molecule(Particle_rep p, Self& S);
-      
+
+      //! \brief Creates a new covalent structure in S, containing only the particles of the chain with chain_id
+      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices with Particle_info whose chain_id equals that of the parameter chain_id. The new molecular covalent structure is create in place of S (which should be a reference to a default constructed Molecular_covalent_structure).
+      //  \returns nothing
+      void
+      get_chain(char chain_id, Self& S);
+
       //! @}
       //! \name Print
       //! @{
@@ -1485,6 +1493,19 @@ namespace SBL {
     {
       std::vector<Particle_rep> particles;
       this->get_particles_in_molecule(p, std::back_inserter(particles));
+      return this->get_sub_structure(particles.begin(), particles.end(), S);
+    }
+
+    template <class ParticleInfo>
+    T_Molecular_covalent_structure<ParticleInfo>&
+    T_Molecular_covalent_structure<ParticleInfo>::get_chain(char chain_id, Self& S)
+    {
+      std::vector<Particle_rep> particles;
+      for (auto vd : boost::make_iterator_range(boost::vertices(this->m_graph))) {
+        if (this->m_graph[vd].chain_id == chain_id) {
+          particles.push_back(vd);
+        }
+      }
       return this->get_sub_structure(particles.begin(), particles.end(), S);
     }
 
