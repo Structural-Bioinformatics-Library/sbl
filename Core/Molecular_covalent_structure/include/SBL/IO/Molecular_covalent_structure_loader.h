@@ -93,6 +93,12 @@ namespace SBL {
        */
       const std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void) const;
       /*!
+       * @brief Retrieves the molecular covalent structures loaded from PDB / mmCIF file(s).
+       * This function returns a reference to the vector containing the molecular covalent structures loaded from the PDB / mmCIF file(s).
+       * @return A reference to the vector of molecular covalent structures
+       */
+      std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void);
+      /*!
        * @brief Prints statistics about the loaded PDB files.
        * This function prints statistics about the loaded covalent structures.
        * @param out The output stream to which the statistics will be printed.
@@ -294,6 +300,13 @@ namespace SBL {
     const std::vector<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure>&
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     get_molecular_covalent_structures(void) const {
+      return m_molecular_covalent_structures;
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    std::vector<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure>&
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    get_molecular_covalent_structures(void) {
       return m_molecular_covalent_structures;
     }
 
