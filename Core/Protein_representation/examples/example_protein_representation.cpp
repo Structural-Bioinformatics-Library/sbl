@@ -45,10 +45,10 @@ int main(int argc, char *argv[])
   //! [loading]   
   //Loads the covalent structure and the conformation from a PDB file.
   Protein_representation_loader prl;
-  Protein_representation_loader::Molecular_system_loader& msl = prl.get_molecular_system_loader();
-  msl.set_loaded_file_paths({argv[1]});
-  msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
-  msl.set_loaded_hydrogens(true);
+  Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = prl.get_molecular_covalent_structure_loader();
+  mcsl.set_loaded_file_paths({argv[1]});
+  mcsl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
+  mcsl.set_loaded_hydrogens(true);
   bool b = prl.load(true, std::cout);
   if(!b) {
     return -1;

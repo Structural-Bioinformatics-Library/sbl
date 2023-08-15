@@ -1249,8 +1249,8 @@ initialize(void)
                  Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->s_shelf.file_name_one = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0];
-  this->s_shelf.file_name_two = Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1];
+  this->s_shelf.file_name_one = Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[0];
+  this->s_shelf.file_name_two = Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[1];
   this->s_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
   this->s_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 
@@ -1259,9 +1259,9 @@ initialize(void)
 
 
   //Annotate the particles
-  boost::filesystem::path p1(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[0]);
+  boost::filesystem::path p1(Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
-  boost::filesystem::path p2(Self::s_file_loader->get_molecular_system_loader().get_loaded_file_paths()[1]);
+  boost::filesystem::path p2(Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[1]);
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     s_annotations_loader->get_second_annotator().add_path(p1.string());

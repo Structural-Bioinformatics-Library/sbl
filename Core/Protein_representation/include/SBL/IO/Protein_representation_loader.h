@@ -19,15 +19,15 @@
 
 #include <boost/filesystem.hpp>
 
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_protein_chain.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
-#include <SBL/CSB/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 namespace SBL {
   namespace IO {
@@ -52,7 +52,7 @@ namespace SBL {
     {
     public:
       typedef Protein_representation_ Protein_representation;
-      typedef SBL::IO::T_Molecular_system_loader<typename Protein_representation_::Polypeptide_chain::Particle_traits::Molecular_system> Molecular_system_loader;
+      typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
 
     private:
       typedef T_Protein_representation_loader<Protein_representation> Self;
@@ -62,7 +62,8 @@ namespace SBL {
       typedef SBL::CSB::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+      typedef      SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+
 
     public:
       /*!
@@ -105,11 +106,11 @@ namespace SBL {
       */
       std::vector<Protein_representation*>& get_protein_representations(void);
       /*!
-       * @brief Get the molecular system loader.
-       * @return A reference to the molecular system loader.
+       * @brief Get the molecular covalent structure loader.
+       * @return A reference to the molecular covalent structure loader.
        */
-      Molecular_system_loader& get_molecular_system_loader(void);
-// TODO : gather_missing_residues missing make_covalent_structure_conformation_mapping and add_water methods (they are in the Molecular_covalent_structure so they probably make no sense here)
+      Molecular_covalent_structure_loader& get_molecular_covalent_structure_loader(void);
+
       /*!
        * @brief Prints statistics about the loaded protein representations
        * @param[out] out Output stream for printing the statistics.
@@ -120,8 +121,9 @@ namespace SBL {
       bool load_protein_representations(unsigned verbose, std::ostream& out);
 
     private:
-      Molecular_system_loader m_molecular_system_loader;
+      Molecular_covalent_structure_loader m_molecular_covalent_structure_loader;
 
+      // TODO: Enquire why several cs for each model ?
       std::vector<std::vector<std::vector<Molecular_covalent_structure*>>> m_molecular_covalent_structures; // Systems -> Models -> Chains
       std::vector<std::vector<std::vector<Molecular_conformation*>>> m_molecular_conformations; // Systems -> Models -> Chains
       std::vector<Protein_representation*> m_protein_representations;  // Systems
@@ -194,19 +196,19 @@ namespace SBL {
     }
 
     template <class Protein_representation_>
-    typename T_Protein_representation_loader<Protein_representation_>::Molecular_system_loader&
+    typename T_Protein_representation_loader<Protein_representation_>::Molecular_covalent_structure_loader&
     T_Protein_representation_loader<Protein_representation_>
-    ::get_molecular_system_loader(void) {
-      return m_molecular_system_loader;
+    ::get_molecular_covalent_structure_loader(void) {
+      return m_molecular_covalent_structure_loader;
     }
 
     template <class Protein_representation_>
     boost::program_options::options_description
     T_Protein_representation_loader<Protein_representation_>
     ::add_options(void) {
-      auto molecular_system_loader_options = m_molecular_system_loader.add_options();
+      auto molecular_covalent_structure_loader_options = m_molecular_covalent_structure_loader.add_options();
 
-      return molecular_system_loader_options;
+      return molecular_covalent_structure_loader_options;
     }
 
 
@@ -230,42 +232,69 @@ namespace SBL {
       //   - as many sets of conformations as NMR models are built and stored
       //   - the last set of conformations is provided (last NMR model, chain by chain) to the Protein_chain_representation
       //   This allows for updating the Protein_representation with the various available sets of conformations
-      for(auto system : m_molecular_system_loader.get_molecular_systems()) {
+
+      // TODO : There may be less valid molecular covalent structures than valid molecular systems, first implementation will iterate on covalent structures and identify associated molecular systems. Having a map between valid MCS and associated MS would be handy. In the end, there shouldnt be any such link made until here...
+      auto& mcsl_files_valid = m_molecular_covalent_structure_loader.are_files_valid();
+      auto& msl_files_valid = m_molecular_covalent_structure_loader.T_Molecular_system_loader<typename Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>::are_files_valid();
+      //TODO check size of both arrays is the same
+
+      // TODO : zip both ?
+      //                 ms_i = -1, mcs_i = -1
+      // i = 0 -> 1 | 0  ms_i = 0, mcs_i = -1
+      // i = 1 -> 0 | 0  ms_i = 0, mcs_i = -1
+      // i = 2 -> 1 | 1  ms_i = 1, mcs_i = 0
+      // i = 3 -> 1 | 0  ms_i = 2, mcs_i = 0
+      // i = 4 -> 0 | 0  ms_i = 2, mcs_i = 0
+      int ms_i = -1;
+      int mcs_i = -1;
+      for(std::size_t i = 0; i < msl_files_valid.size(); ++i) {
+        // If msl is not valid, mcsl cannot be valid
+        if (!msl_files_valid[i]) { continue; }
+        else { ms_i += 1; }
+
+        if (!mcsl_files_valid[i]) { continue; }
+        else { mcs_i += 1; }
+
+        // Valid MCS and associated MS
+        auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i];
+        auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i];
+
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
         m_protein_representations.push_back(new Protein_representation());
         auto& pr = m_protein_representations.back();
 
         // Build all the possible sets of conformations
-        for(auto& model_i : system->models()) {
+        for(auto& model_i : ms->models()) {
           m_molecular_covalent_structures.back().push_back(std::vector<Molecular_covalent_structure*>());
           m_molecular_conformations.back().push_back(std::vector<Molecular_conformation*>());
+
           for(auto& chain_i : model_i.second.chains()) {
             m_molecular_covalent_structures.back().back().push_back(new Molecular_covalent_structure());
-            auto& mcs = m_molecular_covalent_structures.back().back().back();
             m_molecular_conformations.back().back().push_back(new Molecular_conformation());
-            auto mc = m_molecular_conformations.back().back().back();
-            // TODO: make it an option...
-            unsigned s_coarse_level = 0;
-            double s_max_bond_distance = 3.;
-            Molecular_covalent_structure_builder builder(s_coarse_level, s_max_bond_distance);
-            builder(chain_i.second, (*mcs));
+            // _c is to remind that these objects model the chain (_c) level and not the model level
+            auto* mc_c = m_molecular_conformations.back().back().back();
+            auto* mcs_c = m_molecular_covalent_structures.back().back().back();
+            mcs.get_chain(chain_i.second.chain_identifier(), (*mcs_c));
+
             std::vector<typename Conformation_traits::FT> coords;
             for(auto it = chain_i.second.atoms_begin(); it != chain_i.second.atoms_end(); ++it) {
               coords.push_back((*it).x());
               coords.push_back((*it).y());
               coords.push_back((*it).z());
             }
-            Conformation_traits::build(coords.size(), coords.begin(), coords.end(), (*mc));
+            Conformation_traits::build(coords.size(), coords.begin(), coords.end(), (*mc_c));
+
           }
         }
         // Retrieve the last set of conformations and covalent structures
-        // TODO: replace with std ranges and zip
-        for(auto tup : boost::combine(system->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
+        // TODO: replace with std ranges and zip (c++20)
+        for(auto tup : boost::combine(ms->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
           pr->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
         }
       }
+
       return false;
     }
 
@@ -280,7 +309,7 @@ namespace SBL {
         return false;
       }
 
-      m_molecular_system_loader.load(verbose, out);
+      m_molecular_covalent_structure_loader.load(verbose, out);
       this->load_protein_representations(verbose, out);
 
       if(verbose) {

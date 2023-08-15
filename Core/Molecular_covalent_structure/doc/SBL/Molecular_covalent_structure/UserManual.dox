@@ -154,6 +154,7 @@ Three important data structures are provided by this package :
 <li>
   SBL::CSB::T_Molecular_covalent_structure : representing a   covalent structure,</li>
 <li>
+ \clb{T_Molecular_covalent_structure_builder_from_topology is gone from the files ?}
  SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and SBL::CSB::T_Molecular_covalent_structure_builder_from_topology : creating a  covalent structure of a molecule (proteins or others),</li>
 <li>
   SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::IO::T_Molecular_covalent_structure_loader_from_MOL : loading a

@@ -114,9 +114,9 @@ namespace SBL
           {
 
               Protein_representation_loader loader;
-              typename Protein_representation_loader::Molecular_system_loader& prl_msl = loader.get_molecular_system_loader();
-              prl_msl.set_loaded_file_paths({m_pdb_file_path});
-              prl_msl.set_loaded_occupancy_mode(3);
+              typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
+              prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
+              prl_mcsl.set_loaded_occupancy_mode(3);
               loader.load(false, out);
               m_prot = loader.get_protein_representations()[0];
               //For all solutions write pdb

@@ -120,10 +120,10 @@ namespace SBL
               //! [loading pdb]
               //Loads the covalent structure and the conformation from a PDB file.
               Protein_representation_loader loader;
-              typename Protein_representation_loader::Molecular_system_loader& prl_msl = loader.get_molecular_system_loader();
+              typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
               NT::set_default_precision(NT::get_default_precision()*m_precision);
-              prl_msl.set_loaded_file_paths({m_pdb_file_path});
-              prl_msl.set_loaded_occupancy_mode(3);
+              prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
+              prl_mcsl.set_loaded_occupancy_mode(3);
               //loader.set_loaded_chains("C");
               bool b = loader.load(verbose, std::cout);
               if(!b)

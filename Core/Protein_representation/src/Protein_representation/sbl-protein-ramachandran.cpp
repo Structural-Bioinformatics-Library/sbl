@@ -130,12 +130,12 @@ int main(int argv, char** argc){
 
       Conformations_loader cl;
       typename Conformations_loader::Molecular_system_loader& cl_msl = cl.get_molecular_system_loader();
-      typename Protein_loader::Molecular_system_loader& pl_msl = protein_loader.get_molecular_system_loader();
+      typename Protein_loader::Molecular_covalent_structure_loader& pl_mcsl = protein_loader.get_molecular_covalent_structure_loader();
       cl_msl.set_loaded_file_paths(SBL::IO::path_file_to_paths(pdb_file_list));
-      cl_msl.set_loaded_water(pl_msl.get_loaded_water());
+      cl_msl.set_loaded_water(pl_mcsl.get_loaded_water());
       cl_msl.set_loaded_hydrogens(false);
-      cl_msl.set_loaded_occupancy_mode(pl_msl.get_loaded_occupancy_mode());
-      cl_msl.set_loaded_chains(pl_msl.get_loaded_chains());
+      cl_msl.set_loaded_occupancy_mode(pl_mcsl.get_loaded_occupancy_mode());
+      cl_msl.set_loaded_chains(pl_mcsl.get_loaded_chains());
 
   
       b = cl.load(true, std::cout);
