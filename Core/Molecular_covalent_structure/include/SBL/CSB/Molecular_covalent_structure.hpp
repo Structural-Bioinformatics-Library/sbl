@@ -1506,7 +1506,7 @@ namespace SBL {
           particles.push_back(vd);
         }
       }
-      return this->get_sub_structure(particles.begin(), particles.end(), S);
+      return;
     }
 
     template <class ParticleInfo>
