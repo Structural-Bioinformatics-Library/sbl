@@ -611,7 +611,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 
     Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
     
-    C_alphas.reserve(pcr->get_number_of_residues()); // set the capacity ... not the size !
+    C_alphas.reserve(m_msa->get_sequence_length(chain_index)); // set the capacity ... not the size !
     unsigned counter = 0;
     for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
     {
@@ -621,11 +621,11 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
       counter++;
     }
 
-    assert(C_alphas.capacity() == C_alphas.size());
-    if (C_alphas.size() != pcr->get_number_of_residues()){
+    // invalid checks : in some pdb file, some residues don't have a Calpha
+    if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
       std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb";
     }
-    assert(C_alphas.size() == pcr->get_number_of_residues());
+    assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
   chain_index++;
   }

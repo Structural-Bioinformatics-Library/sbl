@@ -32,10 +32,10 @@ def main(pdb_file_path):
             id,
             path)
         polypeptide = structure[0][chain]
-        # extract the sequence by iterating over residues
+        # extract the sequence by iterating over Calphas
         seq = ""
         for residue in polypeptide.get_residues() :
-            if residue.id[0] == ' ':
+            if residue.id[0] == ' ' and "CA" in residue:
                 seq+=pdb.Polypeptide.protein_letters_3to1[residue.get_resname()]
         # write the sequence in to_align_file
         to_align_file.append(seq)
