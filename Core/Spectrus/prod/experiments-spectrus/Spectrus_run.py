@@ -59,6 +59,8 @@ class Spectrus_run :
             self.command += ["--mode", "MSA"]
             self.command += ["--msa_file", self.dataset.get_msa_file_path()]
             self.command += ["--pdb_path_file", self.dataset.get_pdb_path_file_path()]
+            if self.dataset.has_pdb_file_path_prefix():
+                self.command += ["--pdb_path_file_prefix", self.dataset.get_pdb_file_path_prefix()]
         if self.mode == "ENM" or self.mode == "DM":
             self.command += ["--pdb_file", self.dataset.get_pdb_file_path()]
             self.command += ["--chain", self.dataset.get_chain()]

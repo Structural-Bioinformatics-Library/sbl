@@ -37,6 +37,17 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.dssp")
         ),
+    Spectrus_dataset(
+        # enter all info about the files that are part of the dataset
+        name = "fusion",
+        full_name = "Class II Fusion proteins, both prefusion and postfusion conformations",
+        msa_file_path = path.join(datasets_path,"class_II_fusion/aligned.afa"),
+        pdb_path_file_path = path.join(datasets_path,"class_II_fusion/sorted_pdb.txt"),
+        pdb_file_path = "",
+        chain = "",
+        dssp_file_path = "",
+        pdb_file_path_prefix = path.join(datasets_path,"class_II_fusion")
+        )
     ]
 
 Datasets = {}

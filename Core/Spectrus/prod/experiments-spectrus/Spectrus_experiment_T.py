@@ -67,17 +67,20 @@ class Spectrus_Experiment_T:
 
     def setup_output_dir(self):
         if path.exists(self.options.exp_path):
-            os.system("rm "+self.options.exp_path)
+            print("rm -r "+self.options.exp_path)
+            os.system("rm -r "+self.options.exp_path)
         else :
             os.system("mkdir "+self.options.exp_path)
 
     def run(self):
+        if self.options.run_mode != "stats":
+            self.setup_output_dir()
+
         self.setup_runs()
 
         # in stat mode only the stats are performed on the data already written in the file
         # system without running again all the runs
         if self.options.run_mode != "stats":
-            self.setup_output_dir()
             self.run_all_commands()
 
 
