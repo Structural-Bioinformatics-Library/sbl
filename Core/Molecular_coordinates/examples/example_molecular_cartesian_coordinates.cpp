@@ -43,6 +43,7 @@ int main(int argc, char *argv[])
 
   //Loads a covalent structure from the same PDB file.
   Covalent_structure_loader structure_loader;
+  structure_loader.set_loaded_hydrogens(true);
   structure_loader.set_loaded_file_paths({argv[1]});
   structure_loader.load(true, std::cout);
 
