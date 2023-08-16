@@ -1,0 +1,6 @@
+1RER.pdb A
+1SVB.pdb A
+1URZ.pdb A
+2ALA.pdb A
+4CYL.pdb A
+4OJC.pdb A
