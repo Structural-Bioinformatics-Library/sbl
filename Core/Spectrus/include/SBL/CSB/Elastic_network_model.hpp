@@ -396,8 +396,8 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
         // const Atom* atom_i = calpha_i.get_atom();
         // const Atom* atom_j = calpha_j.get_atom();
         // distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-        if (contact_matrix(idi, idj) < stiffness)
-          contact_matrix(idi, idj) = stiffness;
+        if (contact_matrix(idi, idj) < k_spring)
+          contact_matrix(idi, idj) = k_spring;
       }
     }
   }
