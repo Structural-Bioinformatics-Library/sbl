@@ -68,6 +68,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("pdb_file,f", boost::program_options::value<std::string>(), "path to a single pdb file")
     ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
     ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
+    ("pdb_path_file_prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, DM, ENM")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
     ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
@@ -103,6 +104,10 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
   if (vm.count("pdb_path_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
     std::cerr << "Please provide a pdb path file with --pdb_path_file" << std::endl;
+    help = true;
+  }
+  if (vm.count("pdb_path_file")==0 && vm.count("pdb_path_file_prefix")==1 ){
+    std::cerr << "pdb_path_file_prefix is only useful if a pdb_path_file is given" << std::endl;
     help = true;
   }
   if (vm.count("msa_file")==1 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
@@ -165,7 +170,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
 bool load_pdb_path_file(
   std::string& pdb_path_file, 
-  std::vector<std::pair<std::string,std::string>>& pdb_file_path_vec)
+  std::vector<std::pair<std::string,std::string>>& pdb_file_path_vec,
+  std::string& pdb_path_file_prefix)
 {
   std::ifstream ifs(pdb_path_file);
   unsigned file_count = 0;
@@ -176,7 +182,8 @@ bool load_pdb_path_file(
       std::string path = line.substr(0,sep);
       std::string chain = line.substr(sep+1);
 
-      std::filesystem::path pdb_path(path);
+      std::filesystem::path pdb_path(pdb_path_file_prefix);
+      pdb_path /= std::filesystem::path(path);
       std::filesystem::directory_entry pdb_file_entry(pdb_path);
       if (!pdb_file_entry.exists() || !pdb_file_entry.is_regular_file()){
         std::cerr << "Pdb file "<<line<<" is invalid" << std::endl;
@@ -367,7 +374,14 @@ int main(int argv, char** argc){
 
   if (vm.count("pdb_path_file")){
     std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
-    load_pdb_path_file(pdb_path_file,pdb_file_path_vec);
+    std::string pdb_path_file_prefix;
+    if (vm.count("pdb_path_file_prefix")){
+      pdb_path_file_prefix = vm["pdb_path_file_prefix"].as<std::string>();
+    }
+    else{
+      pdb_path_file_prefix = "";
+    }
+  load_pdb_path_file(pdb_path_file,pdb_file_path_vec, pdb_path_file_prefix);
   }
   else {
     pdb_file_path_vec.push_back(
