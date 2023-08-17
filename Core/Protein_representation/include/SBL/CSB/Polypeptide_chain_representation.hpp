@@ -2275,55 +2275,48 @@ namespace SBL {
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    T_Polypeptide_chain_representation(Chain& c,
-				       Molecular_covalent_structure& s,
-				       const Conformation_type& mc)
-        : m_chain(c),
-          m_covalent_structure(s),
-          m_conformation(mc)
-      {
-        this->build_model_to_covalent_structure_mapping();
-        this->find_N_and_C_terminal_residues();
-        this->m_chain_id = c.chain_identifier();
-        std::vector<Particle_rep> ccs;
-        // TODO:understand what this does ?
-        this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
-        for(std::size_t i = 0; i < ccs.size(); i++) {
-          this->m_components.push_back(Molecular_covalent_structure());
-          this->m_covalent_structure.get_molecule(ccs[i], this->m_components[i]);
-          this->m_components_resids.push_back(std::make_pair(std::make_pair(-1, ' '), std::make_pair(-1, ' ')));
-          for(typename Molecular_covalent_structure::Particles_iterator it = this->m_components[i].particles_begin(); it != this->m_components[i].particles_end(); it++) {
-            if(this->m_components_resids[i].first.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) < this->m_components_resids[i].first.first) {
-              this->m_components_resids[i].first = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
-            }
-            if(this->m_components_resids[i].second.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) >= this->m_components_resids[i].second.first) {
-              this->m_components_resids[i].second = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
-            }
+    T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc)
+      : m_chain(c),
+        m_covalent_structure(s),
+        m_conformation(mc)
+    {
+      this->build_model_to_covalent_structure_mapping();
+      //TODO: find does more than finding, it sets some members
+      this->find_N_and_C_terminal_residues();
+      this->m_chain_id = c.chain_identifier();
+      std::vector<Particle_rep> ccs;
+      // Retrieve one particle per connected component of the covalent structure graph
+      this->m_covalent_structure.get_molecules(std::back_inserter(ccs));
+
+      // Create a sub graph for each connected component of the chain
+      for(std::size_t i = 0; i < ccs.size(); i++) {
+        this->m_components.push_back(Molecular_covalent_structure());
+        // Creates a subgraph (inner call to get_sub_structure)
+        this->m_covalent_structure.get_molecule(ccs[i], this->m_components[i]);
+        this->m_components_resids.push_back(std::make_pair(std::make_pair(-1, ' '), std::make_pair(-1, ' ')));
+        for(typename Molecular_covalent_structure::Particles_iterator it = this->m_components[i].particles_begin(); it != this->m_components[i].particles_end(); it++) {
+          if(this->m_components_resids[i].first.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) < this->m_components_resids[i].first.first) {
+            this->m_components_resids[i].first = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
+          }
+          if(this->m_components_resids[i].second.first < 0 || Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]) >= this->m_components_resids[i].second.first) {
+            this->m_components_resids[i].second = std::make_pair(Particle_info_traits::residue_sequence_number(this->m_components[i].get_graph()[*it]), Particle_info_traits::insertion_code(this->m_components[i].get_graph()[*it]));
           }
         }
       }
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     build_model_to_covalent_structure_mapping()
     {
-      //First initializes all mapping to -1:
-      for(unsigned i = 0; i < this->m_covalent_structure.get_number_of_particles(); ++i) {
-        this->m_covalent_structure.set_particle_position(i, -1);
-      }
-
       // Iterates on the molecular covalent structure particles
       // Since one cannot yet rely on particle position to assess embedding, all particles must be iterated over
       for(Particles_iterator it = m_covalent_structure.particles_begin(false); it != m_covalent_structure.particles_end(false); ++it) {
-        // operator() : this->m_covalent_structure.get_graph()[p].atom;
-        auto atom = (*this)[*it];
-        if (atom) {
+        auto* atom = this->m_covalent_structure.get_graph()[*it].atom;
+        if (atom != nullptr) {
           this->m_atomId_to_particleRep[atom->atom_serial_number()] = *it;
-          //TODO : cannot understand the position settin, the mapping is probably incorrect
-          this->m_covalent_structure.set_particle_position((*it), m_atomId_to_particleRep.size() - 1);
         }
-
       }
     };
 
