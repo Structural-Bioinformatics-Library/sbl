@@ -219,14 +219,20 @@ int main(int argc, char *argv[]) {
 
       std::size_t exp_nb_particles = mcs.get_number_of_particles();
       std::size_t nb_particles = nb_particles_A + nb_particles_B;
-
       if (nb_particles != exp_nb_particles) { std::cerr << __LINE__ << std::endl; return -1; }
 
       // The sum of number of bonds is supposed to be lower than the total number of bonds by the number of disulfide bonds connecting the chains A and B (2 for 2fwu)
       std::size_t exp_nb_bonds = mcs.get_number_of_bonds() - 2;
       std::size_t nb_bonds = nb_bonds_A + nb_bonds_B;
-
       if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      int nb_embedded_particles_mcs_A = mcs_A.get_number_of_embedded_particles();
+      std::size_t exp_nb_embedded_particles_mcs_A = 161;
+      if (nb_embedded_particles_mcs_A != exp_nb_embedded_particles_mcs_A) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      int nb_embedded_particles_mcs_B = mcs_B.get_number_of_embedded_particles();
+      std::size_t exp_nb_embedded_particles_mcs_B = 173;
+      if (nb_embedded_particles_mcs_B != exp_nb_embedded_particles_mcs_B) { std::cerr << __LINE__ << std::endl; return -1; }
     }
   }
 

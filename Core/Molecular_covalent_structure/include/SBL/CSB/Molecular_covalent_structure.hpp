@@ -126,10 +126,10 @@ namespace SBL {
 
       Covalent_structure_graph             m_graph;
       
-      // Mapping particleInfo to graph vertex/particleRep
+      // Mapping particleInfo to graph vertexId/particleRep
       ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
       
-      // Mapping the particleRep (an int, actually), to the linear position used in the conformation
+      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
       std::vector<int>                     m_particleRep_to_linearPosition;
       
       std::vector<Torsion_angle_rep>       m_improper_constraints;
@@ -1472,18 +1472,45 @@ namespace SBL {
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end, Self& S)
     {
       S.m_graph = this->m_graph.create_subgraph();
-      std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
+      // New (local (i.e. chain) graph) to Old (global (i.e. model) graph) indexing of vertices
+      std::unordered_map<Particle_rep, Particle_rep> old_particleRep_to_new_particleRep;
+      std::map<int, Particle_rep> old_linear_position_to_old_particleRep;
       for(InputIterator it = begin; it != end; it++) {
-        this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
-        S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-        S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
+        auto new_vi = boost::add_vertex(*it, S.m_graph);
 
-        if (this->is_embedded(*it)) {
-          S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
-        } else {
-          S.set_particle_position(this_to_mol_map[*it], -1);
+        // Particle_info to Particle_rep
+        S.m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[*it], new_vi));
+
+        // ParticleRep to linearPosition
+       S.m_particleRep_to_linearPosition.push_back(-1);
+
+       // To guess the linear position of the subset of particles :
+       //   - there are going to be as many coordinates as embedded particles in the new graph
+       //   - the ordering will be conserved
+       //   original set of particles and conformation mapping
+       //     a b c d e f g h i j k l (particles rep with letters)
+       //     x 3 7 2 x 1 x 8 4 5 6 0 (mapping to conformation)
+       //   sub set of particles      (provided with begin and end input iterators)
+       //     c e i k l
+       //   conformation mapping in original set
+       //     7 x 4 6 0
+       //   conformation mapping in sub set
+       //     3 x 1 2 0
+        old_particleRep_to_new_particleRep[*it] = new_vi;
+        int lp = this->m_particleRep_to_linearPosition[*it];
+        if (lp != -1) {
+          old_linear_position_to_old_particleRep[lp] = *it;
         }
       }
+
+      // To obtain the final conformation mapping
+      // The linear positions are ordered in the map, and unembedded particles are handled by default assigning -1 to all linear position, and ignoring them while building the mapping (old_linear_position_to_old_particleRep)
+      std::size_t i = 0;
+      for(auto lp_i : old_linear_position_to_old_particleRep) {
+        S.set_particle_position(old_particleRep_to_new_particleRep[lp_i.second], i);
+        ++i;
+      }
+
       return S;
     }
 
