@@ -295,7 +295,7 @@ namespace SBL {
         }
       }
 
-      return false;
+      return true;
     }
 
     template <class Protein_representation_>
