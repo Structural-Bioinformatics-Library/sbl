@@ -47,11 +47,34 @@ int main(int argc, char *argv[]) {
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      std::size_t exp_nb_connected_components = 3;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::size_t exp_nb_connected_components = 3;
+      std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
       if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
+      mcs.get_chain('A', mcs_A);
+      std::size_t exp_nb_embedded_particles_A = 1020;
+      std::size_t nb_embedded_particles_A = mcs_A.get_number_of_embedded_particles();
+      if (nb_embedded_particles_A != exp_nb_embedded_particles_A) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
+      mcs.get_chain('B', mcs_B);
+      std::size_t exp_nb_embedded_particles_B = 1123;
+      std::size_t nb_embedded_particles_B = mcs_B.get_number_of_embedded_particles();
+      if (nb_embedded_particles_B != exp_nb_embedded_particles_B) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_C;
+      mcs.get_chain('C', mcs_C);
+      std::size_t exp_nb_embedded_particles_C = 1265;
+      std::size_t nb_embedded_particles_C = mcs_C.get_number_of_embedded_particles();
+      if (nb_embedded_particles_C != exp_nb_embedded_particles_C) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      std::size_t nb_embedded_particles = mcs.get_number_of_embedded_particles();
+      std::size_t exp_nb_embedded_particles = nb_embedded_particles_A + nb_embedded_particles_B + nb_embedded_particles_C;
+      if (nb_embedded_particles != exp_nb_embedded_particles) { std::cerr << __LINE__ << std::endl; return -1; }
     }
 
     {
