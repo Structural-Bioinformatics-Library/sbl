@@ -239,13 +239,13 @@ namespace SBL {
       //! Contains the hierarchical info for proteins (Residues, Atoms) but not the SSE
       Chain&                                      m_chain;
 
-      //! The covalent structure of the protein
+      //! The covalent structure of the chain
       Molecular_covalent_structure&               m_covalent_structure;
 
-      //! The conformation of the protein
+      //! The conformation of the chain
       Conformation_type                           m_conformation;
 
-      //! The mapping from an atom to its vertex in the covalent structure
+      //! The mapping from an atom serial number to its vertex id in the graph of the covalent structure
       AtomId_to_particleRep_map_type             m_atomId_to_particleRep;
 
       //! The N-terminal residue of the chain
