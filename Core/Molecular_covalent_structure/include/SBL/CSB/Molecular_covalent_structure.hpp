@@ -1472,17 +1472,15 @@ namespace SBL {
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end, Self& S)
     {
       S.m_graph = this->m_graph.create_subgraph();
-      // New (local (i.e. chain) graph) to Old (global (i.e. model) graph) indexing of vertices
-      std::unordered_map<Particle_rep, Particle_rep> old_particleRep_to_new_particleRep;
-      std::map<int, Particle_rep> old_linear_position_to_old_particleRep;
+      std::map<int, Particle_rep> old_linear_position_to_new_particleRep;
       for(InputIterator it = begin; it != end; it++) {
-        auto new_vi = boost::add_vertex(*it, S.m_graph);
+        auto new_vi = boost::add_vertex(this->m_graph.local_to_global(*it), S.m_graph);
 
         // Particle_info to Particle_rep
         S.m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[*it], new_vi));
 
         // ParticleRep to linearPosition
-       S.m_particleRep_to_linearPosition.push_back(-1);
+        S.m_particleRep_to_linearPosition.push_back(-1);
 
        // To guess the linear position of the subset of particles :
        //   - there are going to be as many coordinates as embedded particles in the new graph
@@ -1496,18 +1494,17 @@ namespace SBL {
        //     7 x 4 6 0
        //   conformation mapping in sub set
        //     3 x 1 2 0
-        old_particleRep_to_new_particleRep[*it] = new_vi;
         int lp = this->m_particleRep_to_linearPosition[*it];
         if (lp != -1) {
-          old_linear_position_to_old_particleRep[lp] = *it;
+          old_linear_position_to_new_particleRep[lp] = new_vi;
         }
       }
 
       // To obtain the final conformation mapping
       // The linear positions are ordered in the map, and unembedded particles are handled by default assigning -1 to all linear position, and ignoring them while building the mapping (old_linear_position_to_old_particleRep)
       std::size_t i = 0;
-      for(auto lp_i : old_linear_position_to_old_particleRep) {
-        S.set_particle_position(old_particleRep_to_new_particleRep[lp_i.second], i);
+      for(auto lp_i : old_linear_position_to_new_particleRep) {
+        S.set_particle_position(lp_i.second, i);
         ++i;
       }
 
