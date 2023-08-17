@@ -17,46 +17,33 @@
 //! [includes]
 
 //! [typedefs]
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
-typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
-typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
-
-typedef std::vector<double>                                                               Conformation;
-
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure> Internal_coordinates;
-
-typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation> Polypeptide_chain_representation;
-
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-
+typedef SBL::IO::Default_protein_representation Protein_representation;
+typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain_representation;
+typedef typename Protein_representation::Polypeptide_chains_iterator Polypeptide_chains_iterator;
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Protein_representation_loader;
+typedef typename Protein_representation_loader::Molecular_covalent_structure_loader Molecular_covalent_structure_loader;
 //! [typedefs]
 
 int main(int argc, char *argv[])
 {
-  if(argc < 2) {
-    return -1;
-  }
+  if (argc < 2) { return -1; }
 
   //! [loading]   
   //Loads the covalent structure and the conformation from a PDB file.
   Protein_representation_loader prl;
-  Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = prl.get_molecular_covalent_structure_loader();
+  Molecular_covalent_structure_loader& mcsl = prl.get_molecular_covalent_structure_loader();
   mcsl.set_loaded_file_paths({argv[1]});
-  mcsl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
+  mcsl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
   mcsl.set_loaded_hydrogens(true);
-  bool b = prl.load(true, std::cout);
-  if(!b) {
-    return -1;
-  }
+  mcsl.set_loaded_water(false);
+
+  bool b = prl.load(0, std::cout);
+
+  if (!b) { return -1; }
 
   Protein_representation& prot = (*prl.get_protein_representations()[0]);
 
-  for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); ++it){
+  for(Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); ++it){
     Polypeptide_chain_representation& P = it->second;
     //! [loading]
 
