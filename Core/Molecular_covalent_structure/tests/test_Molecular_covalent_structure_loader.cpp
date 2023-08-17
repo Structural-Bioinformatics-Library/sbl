@@ -40,7 +40,6 @@ int main(int argc, char *argv[]) {
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
     mcsl.set_coarse_level(0);
-
     {
       bool b = mcsl.load(verbose, std::cout);
 

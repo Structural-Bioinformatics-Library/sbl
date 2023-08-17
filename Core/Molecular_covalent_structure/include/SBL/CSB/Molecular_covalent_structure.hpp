@@ -1459,9 +1459,11 @@ namespace SBL {
       boost::connected_components(this->m_graph, &ccs[0]);
       int index = ccs[p];
 
-      for(unsigned i = 0; i < ccs.size(); i++)
-	if(ccs[i] == index)
-	  *out = i;
+      for(unsigned i = 0; i < ccs.size(); i++) {
+        if (ccs[i] == index) {
+          *out = i;
+        }
+      }
 
       return out;
     }
