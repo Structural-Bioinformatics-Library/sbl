@@ -12,7 +12,6 @@ int main(int argc, char *argv[])
   Vertex u = boost::add_vertex(G);
   Vertex v = boost::add_vertex(G);
   Vertex w = boost::add_vertex(G);
-  Vertex x = boost::add_vertex(G);
 
   Betti_numbers_1 betti;
   Betti_numbers_1::result_type res = betti(G);

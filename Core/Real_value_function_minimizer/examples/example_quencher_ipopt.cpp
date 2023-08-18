@@ -50,7 +50,7 @@ int main(int argv, char** argc){
   unsigned nb_repeat = 1000;
   auto start = std::chrono::steady_clock::now();
   for(std::size_t j = 0; j < nb_repeat; j++){
-    std::pair<bool, Point*> res = quencher(p);
+    quencher(p);
   }
   auto finish = std::chrono::steady_clock::now();
   double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();

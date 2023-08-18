@@ -144,9 +144,9 @@ public:
     assert(graph != NULL);
     
     FT sum = 0;
-    for(typename boost::graph_traits<Graph>::out_edge_iterator 
-	  it = boost::out_edges(u, *graph).first;  it != boost::out_edges(u, *graph).second; it++)
+    for(typename boost::graph_traits<Graph>::out_edge_iterator it = boost::out_edges(u, *graph).first;  it != boost::out_edges(u, *graph).second; it++) {
       sum -= std::exp(CGAL::to_double(boost::get(boost::edge_weight, *graph, *it))*(-0.5)/variance);
+    }
 
       return -sum;
   }

@@ -57,7 +57,6 @@ int test1()
   g[boost::vertex(3,g)].some_info=444;
   g[boost::vertex(4,g)].some_info=555;
 
-  unsigned k=3;
   boost::vector_property_map<unsigned> pred(boost::num_vertices(g));
   boost::vector_property_map<double> dist(boost::num_vertices(g));
   Dijkstra dijkstra;

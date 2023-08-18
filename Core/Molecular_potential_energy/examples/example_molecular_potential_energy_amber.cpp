@@ -58,16 +58,11 @@ int main(int argc, char *argv[])
             Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_conformations()[0][i], S);
             Molar_energy lj = lj_funct(conformation_loader.get_conformations()[0][i], S);
             Molar_energy qq = qq_funct(conformation_loader.get_conformations()[0][i], S);
+            std::cout << bcb << " + " << bca << " + " << bct << " + " << lj << " + " << qq << " = " << (bcb + bca + bct + lj + qq) << std::endl;
         }
         auto finish = std::chrono::steady_clock::now();
         double elapsed_seconds = std::chrono::duration_cast<std::chrono::duration<double> >(finish - start).count();
         std::cout << "time: " << elapsed_seconds/nb_repeat << "s" << std::endl;
-	Molar_energy bcb =  bc_funct.get_bond_lengths_contribution(conformation_loader.get_conformations()[0][i], S);
-	Molar_energy bca =  bc_funct.get_bond_angles_contribution(conformation_loader.get_conformations()[0][i], S);
-	Molar_energy bct =  bc_funct.get_dihedral_angles_contribution(conformation_loader.get_conformations()[0][i], S);
-	Molar_energy lj = lj_funct(conformation_loader.get_conformations()[0][i], S);
-	Molar_energy qq = qq_funct(conformation_loader.get_conformations()[0][i], S);
-	std::cout << bcb << " + " << bca << " + " << bct << " + " << lj << " + " << qq << " = " << (bcb + bca + bct + lj + qq) << std::endl;
     }
     
     return 0;

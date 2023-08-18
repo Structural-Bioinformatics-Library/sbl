@@ -104,5 +104,7 @@ int main(int argc, char *argv[])
 
   //Special feature : look for a particle from info :
   std::pair<bool, Covalent_structure::Particle_rep> pp = Particle_info_traits::Finder()(S, 'A', 1);
+  if (!pp.first) { std::cout << "CA in 1 residue of chain A not found." << std::endl; }
+
   return 0;
 }
