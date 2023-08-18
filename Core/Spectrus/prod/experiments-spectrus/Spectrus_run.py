@@ -19,7 +19,7 @@ class Spectrus_run :
     # be used to identify specific runs
     #
     # This class is also responsible for keeping track of the results paths and for parsing the results
-    def __init__(self,exp_path, dataset_name, mode, ncov_max_dist = None, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
+    def __init__(self,exp_path, dataset_name, mode, dist_threshold = None, ncov_max_dist = None, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
         self.exp_path = exp_path
         self.dataset_name = dataset_name
         self.mode = mode
@@ -28,6 +28,7 @@ class Spectrus_run :
         self.use_jacobi_svd = use_jacobi_svd
         self.stiffness_const = stiffness_const 
         self.replication = replication
+        self.dist_threshold = dist_threshold 
 
         # get dataset information
         self.dataset = c.Datasets[self.dataset_name]
@@ -54,6 +55,9 @@ class Spectrus_run :
         # Create the command line to run
         self.command = [c.spectrus_executable]
         self.command += ["--result_dir", self.odir_path]
+
+        if self.dist_threshold != None:
+            self.command += ["-t", str(self.dist_threshold)]
 
         if self.mode == "MSA":
             self.command += ["--mode", "MSA"]
@@ -104,16 +108,31 @@ class Spectrus_run :
         best_scores_df = self.get_best_scores_df()
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
-    def get_clustering(self,k):
+    def get_clustering(self,k,suffix=None):
         clusters_vec = []
-        with open(path.join(self.odir_path,"cluster_"+str(k)+".txt"),'r') as fh:
+        if suffix == None:
+            cluster_path = path.join(self.odir_path,"cluster_"+str(k)+".txt")
+        else :
+            cluster_path = path.join(self.odir_path,"cluster_"+str(k)+suffix+".txt")
+
+        with open(cluster_path,"r") as fh:
             for line in fh.readlines():
-                clusters_vec.append(int(line.strip()))
+                if line.strip() == "-":
+                    clusters_vec.append(-1)
+                else :
+                    clusters_vec.append(int(line.strip()))
         return clusters_vec
     
     def get_best_clustering(self):
         best_k = self.get_best_k()
         return self.get_clustering(best_k)
+
+    def get_best_clustering_first_pdb_file(self):
+        best_k = self.get_best_k()
+        with open(self.dataset.get_pdb_path_file_path(),"r") as fp :
+            [pdb_path,chain] = fp.readline().split()
+        pdb_id = path.basename(pdb_path).split(".")[0]
+        return self.get_clustering(best_k,"_"+pdb_id+"_"+chain)
 
     def get_quality_scores_all(self):
         return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
@@ -149,10 +168,20 @@ class Spectrus_run :
         with open(path.join(self.odir_path, "command.txt"),"w") as fp :
             fp.write(" ".join(self.command))
 
+    def get_first_pdb_file_path(self):
+        with open(self.dataset.get_pdb_path_file_path(),"r") as fp :
+            pdb_path = fp.readline().split()[0].strip()
+        if self.dataset.has_pdb_file_path_prefix():
+            pdb_path = path.join(self.dataset.get_pdb_file_path_prefix(),pdb_path)
+        return pdb_path
 
     def generate_vmd_script_best_k(self) :
         resids = []
-        with open(self.dataset.get_pdb_file_path(),"r") as pf:
+        if self.mode == "MSA":
+            pdb_path = self.get_first_pdb_file_path()
+        else :
+            pdb_path = self.dataset.get_pdb_file_path()
+        with open(pdb_path ,"r") as pf:
             for line in pf:
                 if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.dataset.get_chain():
                     resid = line[22:26].strip()
@@ -160,7 +189,11 @@ class Spectrus_run :
                         print("WARNING: double CA", resid, file=sys.stderr)
                         continue
                     resids.append(resid)
-        clusters = self.get_best_clustering()
+
+        if self.mode == "MSA":
+            clusters = self.get_best_clustering_first_pdb_file()
+        else :
+            clusters = self.get_best_clustering()
 
 
         # make sure each resid has its cluster index

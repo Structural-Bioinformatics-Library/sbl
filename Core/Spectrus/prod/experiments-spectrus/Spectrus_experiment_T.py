@@ -67,7 +67,6 @@ class Spectrus_Experiment_T:
 
     def setup_output_dir(self):
         if path.exists(self.options.exp_path):
-            print("rm -r "+self.options.exp_path)
             os.system("rm -r "+self.options.exp_path)
         else :
             os.system("mkdir "+self.options.exp_path)

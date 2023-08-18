@@ -34,7 +34,8 @@ class Spectrus_exp_MSA(Spectrus_Experiment_T):
         self.run = Spectrus_run(
             exp_path = self.options.exp_path,
             dataset_name = self.options.dataset_name,
-            mode = "MSA"
+            mode = "MSA",
+            dist_threshold = 20
         )
 
         self.commands.append(self.run.get_command())
