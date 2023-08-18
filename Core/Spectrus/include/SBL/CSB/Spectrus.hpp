@@ -611,7 +611,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 
     Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
     
-    C_alphas.reserve(m_msa->get_sequence_length(chain_index)); // set the capacity ... not the size !
+    // The number of C alpha is not always equal to the number of residues
+    // but the number of residue is a nice higher bond
+    C_alphas.reserve(pcr->get_number_of_residues());// set the capacity ... not the size !
     unsigned counter = 0;
     for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
     {
@@ -621,11 +623,15 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
       counter++;
     }
 
-    // invalid checks : in some pdb file, some residues don't have a Calpha
-    if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
-      std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb";
+    // In case, we are in msa mode, than we can use the msa to get the number
+    // of C alpha, because I assume that the sequence in the msa is the sequence of
+    // residue that have a C alpha. Else we cannot check
+    if (m_mode == Spectrus_mode::Spectrus_MSA){
+      if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
+        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file";
+      }
+      assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
     }
-    assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
 
   chain_index++;
   }
