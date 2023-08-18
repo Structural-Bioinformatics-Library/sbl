@@ -22,7 +22,7 @@
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_protein_chain.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
