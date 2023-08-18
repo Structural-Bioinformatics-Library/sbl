@@ -2311,12 +2311,10 @@ namespace SBL {
     build_model_to_covalent_structure_mapping()
     {
       // Iterates on the molecular covalent structure particles
-      // Since one cannot yet rely on particle position to assess embedding, all particles must be iterated over
-      for(Particles_iterator it = m_covalent_structure.particles_begin(false); it != m_covalent_structure.particles_end(false); ++it) {
+      // Since the embedding of the particles is properly propagated in the get_sub_structure method of the Molecular_covalent_structure, it's possible to rely on it
+      for(Particles_iterator it = m_covalent_structure.particles_begin(true); it != m_covalent_structure.particles_end(true); ++it) {
         auto* atom = this->m_covalent_structure.get_graph()[*it].atom;
-        if (atom != nullptr) {
-          this->m_atomId_to_particleRep[atom->atom_serial_number()] = *it;
-        }
+        this->m_atomId_to_particleRep[atom->atom_serial_number()] = *it;
       }
     };
 
