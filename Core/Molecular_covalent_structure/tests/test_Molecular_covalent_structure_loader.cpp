@@ -75,6 +75,10 @@ int main(int argc, char *argv[]) {
       std::size_t nb_embedded_particles = mcs.get_number_of_embedded_particles();
       std::size_t exp_nb_embedded_particles = nb_embedded_particles_A + nb_embedded_particles_B + nb_embedded_particles_C;
       if (nb_embedded_particles != exp_nb_embedded_particles) { std::cerr << __LINE__ << std::endl; return -1; }
+
+      auto n = typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info_traits::Finder()(mcs, 'B', 99, "N");
+
+      if (n.first == false) { std::cerr << __LINE__ << std::endl; return -1; }
     }
 
     {
