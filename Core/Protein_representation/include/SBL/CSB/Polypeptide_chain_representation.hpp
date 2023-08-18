@@ -2855,8 +2855,9 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_x(const Atom& a)const
     {
-      if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end())
-	std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+      if(this->m_atomId_to_particleRep.find(a.atom_serial_number()) == this->m_atomId_to_particleRep.end()) {
+        std::cerr << "Warning : atom not found in covalent structure. Possible causes are : (i) the atom has not been properly loaded, (ii) the atom is not embedded, or (iii) the residue is missing." << std::endl;
+      }
       assert(this->m_atomId_to_particleRep.find(a.atom_serial_number()) != this->m_atomId_to_particleRep.end());
       Particle_rep p = this->m_atomId_to_particleRep.at(a.atom_serial_number());
       return this->m_covalent_structure.get_x(this->m_conformation, p);
