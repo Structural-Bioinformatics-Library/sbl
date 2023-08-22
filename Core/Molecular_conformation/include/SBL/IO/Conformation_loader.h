@@ -268,8 +268,9 @@ namespace SBL {
             coordinates.push_back((*it).y());
             coordinates.push_back((*it).z());
           }
-          //TODO: super inefficient, Conformation_builder_cartesian_default returns a Conformatino copy, and copied into the vector of conformations, while Conformation_traits takes a reference
-          m_conformations.back().push_back(m_builder(coordinates.size(), coordinates.begin(), coordinates.end()));
+          //TODO: super inefficient, Conformation_builder_cartesian_default returns a Conformation copy, and copied into the vector of conformations, while Conformation_traits takes a reference
+          const Conformation& conf = m_builder(coordinates.size(), coordinates.begin(), coordinates.end());
+          m_conformations.back().push_back(conf);
         }
       }
       return;
