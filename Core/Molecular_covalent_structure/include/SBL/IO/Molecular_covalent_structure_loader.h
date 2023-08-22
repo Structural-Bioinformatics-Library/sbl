@@ -323,11 +323,20 @@ namespace SBL {
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     check_options(std::string& message) const {
 
-      Base::check_options(message);
+      bool are_options_valid = true;
 
-      std::ostringstream oss;
-      oss << "Error: ";
-      return true;
+      are_options_valid = Base::check_options(message);
+
+      if (m_coarse_level > 3) {
+        message += " You have to provide a valid coarse level value.";
+        are_options_valid = false;
+      }
+
+      if (!are_options_valid) {
+        message = "Error in " + this->get_name() + ": " + message;
+      }
+
+      return are_options_valid;
     }
 
     template <class Molecular_covalent_structure_builder_>
@@ -470,7 +479,7 @@ namespace SBL {
       Self::m_number_of_additional_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
 
       typedef std::tuple<int, std::string, std::string> Residue_info;
-      //       "chain_id (name)"     "res_number" "res_name" "chain_id"
+      //           "res_number" "res_name" "chain_id"
 
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
 
@@ -478,9 +487,7 @@ namespace SBL {
       for (auto& fp : Base::m_loaded_file_paths) {
         // To ensure that the number of covalent structures match the number of molecular systems, Molecular_covalent_structure are only created for valid files that lead to the generation of a Molecular_system. Because the creation of a valid Molecular_system does not enforce that the Molecular_covalent_structure will be valid, the mapping is only achieved for valid Molecular_covalent_structure (and therefore valid Molecular_system).
         // Check if the Molecular_system_loader was able to process the file
-        if (!Base::m_file_is_valid[i]) {
-          continue;
-        }
+        if (!Base::m_file_is_valid[i]) { continue; }
 
         std::filesystem::path file_path(fp);
 
@@ -488,7 +495,7 @@ namespace SBL {
 
         bool b = Self::get_residue_sequence(file_path, chain_residue_info);
 
-        if ( !b ) {
+        if (!b) {
           std::cerr << "The file " << file_path << " is skipped, and associated molecular system not created." << std::endl;
           continue;
         }
@@ -499,7 +506,7 @@ namespace SBL {
         Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_allow_incomplete_chains);
         b = mcs_builder(chain_residue_info, mcs);
 
-        if ( !b ) {
+        if (!b) {
           std::cerr << "The molecular covalent graph could not be generated. Skipping file." << std::endl;
           Self::m_molecular_covalent_structures.pop_back();
           continue;

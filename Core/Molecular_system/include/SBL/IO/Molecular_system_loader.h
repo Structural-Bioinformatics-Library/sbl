@@ -287,37 +287,38 @@ namespace SBL {
     bool
     T_Molecular_system_loader<Molecular_system_>::
     check_options(std::string& message) const {
-      std::ostringstream oss;
-      oss << "Error: ";
-      if(m_loaded_file_paths.empty()) {
-        oss << " You have to provide a input file name.";
-        message = oss.str();
-        return false;
+      bool are_options_valid = true;
+
+      if (m_loaded_file_paths.empty()) {
+        message += " You have to provide a input file name.";
+        are_options_valid = false;
       }
 
-      if(m_loaded_occupancy_mode > 5) {
-        oss << " You have to specify a valid occupancy mode.";
-        message = oss.str();
-        return false;
+      if (m_loaded_occupancy_mode > 5) {
+        message += " You have to specify a valid occupancy mode.";
+        are_options_valid = false;
       }
 
       // Ensures that the chains to load, if provided, are provided for all files
-      if(!m_loaded_chains.empty()) {
-        if(m_loaded_chains.size() != m_loaded_file_paths.size()) {
-          oss << " If chains are provided, the number of sets of chains must match the number of files.";
-          message = oss.str();
-          return false;
+      if (!m_loaded_chains.empty()) {
+        if (m_loaded_chains.size() != m_loaded_file_paths.size()) {
+          message += " If chains are provided, the number of sets of chains must match the number of files.";
+          are_options_valid = false;
         }
       }
         // Ensures that the models to load, if provided, are provided for all files
-      if(!m_loaded_models.empty()) {
-        if(m_loaded_models.size() != m_loaded_file_paths.size()) {
-          oss << " If model ids are provided, the number of sets of model ids must match the number of files.";
-          message = oss.str();
-          return false;
+      if (!m_loaded_models.empty()) {
+        if (m_loaded_models.size() != m_loaded_file_paths.size()) {
+          message += " If model ids are provided, the number of sets of model ids must match the number of files.";
+          are_options_valid = false;
         }
       }
-      return true;
+
+      if (!are_options_valid) {
+        message = "Error in " + this->get_name() + ": " + message;
+      }
+
+      return are_options_valid;
     }
 
     template <class Molecular_system_>
