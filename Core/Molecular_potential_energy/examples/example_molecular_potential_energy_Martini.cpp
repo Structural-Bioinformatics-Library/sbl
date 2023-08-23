@@ -18,9 +18,7 @@ typedef SBL::IO::T_Molecular_covalent_structure_loader<Default_molecular_covalen
 
 int main(int argc, char *argv[])
 {
-  if(argc < 3) {
-    return -1;
-  }
+  if (argc < 3) { return -1; }
 
   //First loads the full covalent structure for computing the Martini coarse grain model.
   Covalent_structure_loader structure_loader_full;
