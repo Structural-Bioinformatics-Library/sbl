@@ -459,7 +459,11 @@ namespace SBL {
           }
 
           if (it->second->atom_name() == "H") {
-            std::cerr << "Still not handled." << std::endl;
+            std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = Self::m_info_finder(structure, it->second->residue().chain().chain_identifier(), it->second->residue().residue_sequence_number(), it->second->residue().insertion_code(), "N");
+            if (n.first) {
+              // It is supposed herein that ionisation can only occur on N terminal residues
+              std::cerr << "Terminal residues with H on N are still not handled." << std::endl;
+            }
           }
 
         }
