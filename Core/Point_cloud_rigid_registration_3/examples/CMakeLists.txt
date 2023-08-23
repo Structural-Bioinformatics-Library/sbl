@@ -24,7 +24,7 @@ if (SBL_FOUND)
   #     endforeach()
   #   endforeach()
 
-  add_test(example_point_cloud_rigid_registration_3_transform example_point_cloud_rigid_registration_3.exe "${DATA_DIR}/points_1.txt" "${DATA_DIR}/points_2.txt" "${DATA_DIR}/points_3.txt")
+  add_test(example_point_cloud_rigid_registration_3_transform example_point_cloud_rigid_registration_3_transform.exe "${DATA_DIR}/points_1.txt" "${DATA_DIR}/points_2.txt" "${DATA_DIR}/points_3.txt")
 
   endif()
 endif()
