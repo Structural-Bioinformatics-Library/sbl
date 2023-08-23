@@ -145,10 +145,10 @@ namespace SBL {
       std::string get_output_prefix_from_pdb(const std::string& file_name) const;
       std::string get_output_prefix_from_points(const std::string& file_name) const;
 
-      void load_conformations_from_molecular_systems(void);
-      void load_conformations_from_point_files(void);
+      void load_conformations_from_molecular_systems(unsigned verbose, std::ostream& out);
+      void load_conformations_from_point_files(unsigned verbose, std::ostream& out);
 #ifdef SBL_WITH_GROMACS
-      void load_conformations_from_xtc_files(void);
+      void load_conformations_from_xtc_files(unsigned verbose, std::ostream& out);
 #endif
 
     protected:
@@ -258,7 +258,8 @@ namespace SBL {
     template <class Conformation_builder_>
     void
     T_Conformation_loader<Conformation_builder_>::
-    load_conformations_from_molecular_systems() {
+    load_conformations_from_molecular_systems(unsigned verbose, std::ostream& out) {
+      m_molecular_system_loader.load(verbose, out);
       for (auto system : m_molecular_system_loader.get_molecular_systems()) {
         m_conformations.push_back(std::vector<Conformation>());
         for (auto item : system->models()) {
@@ -279,7 +280,7 @@ namespace SBL {
     template <class Conformation_builder_>
     void
     T_Conformation_loader<Conformation_builder_>::
-    load_conformations_from_point_files() {
+    load_conformations_from_point_files(unsigned verbose, std::ostream& out) {
       typedef SBL::CSB::T_Conformation_traits<Conformation> Conformation_traits;
       for (auto f : m_point_file_names) {
         m_conformations.push_back(std::vector<Conformation>());
@@ -307,8 +308,8 @@ namespace SBL {
     template <class Conformation_builder_>
     void
     T_Conformation_loader<Conformation_builder_>::
-    load_conformations_from_xtc_files() {
-      for (auto f : m_xtc_file_names) {
+    load_conformations_from_xtc_files(unsigned verbose, std::ostream& out) {
+      for (auto& f : m_xtc_file_names) {
         m_conformations.push_back(std::vector<Conformation>());
         t_fileio * in = open_xtc(f.c_str(), "r");
         int natoms;
@@ -366,12 +367,17 @@ namespace SBL {
         return false;
       }
 
-      //TODO: might be nicer to embed the m_molecular_system_loader.load in the load_conformations_from_molecular_systems
-      m_molecular_system_loader.load(verbose, out);
-      this->load_conformations_from_molecular_systems();
-      this->load_conformations_from_point_files();
+      if (m_molecular_system_loader.get_loaded_file_paths().size() > 0) {
+        this->load_conformations_from_molecular_systems(verbose, out);
+      }
+
+      if (m_point_file_names.size() > 0) {
+        this->load_conformations_from_point_files(verbose, out);
+      }
 #ifdef SBL_WITH_GROMACS
-      this->load_conformations_from_xtc_files();
+      if (m_xtc_file_names.size() > 0) {
+        this->load_conformations_from_xtc_files(verbose, out);
+      }
 #endif
 
       if(verbose) {
