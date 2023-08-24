@@ -57,7 +57,7 @@ namespace SBL
         typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
         typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-        typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_protein_chain<Covalent_structure> Covalent_structure_builder;
+        typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
         typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 
         typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
