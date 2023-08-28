@@ -501,7 +501,7 @@ namespace SBL {
     private:
 
       //! \fn void build_model_to_covalent_structure_mapping()
-      //! \brief Build the mapping from the ESBTL atoms to their vertices in the
+      //! \brief Build the mapping from the Molecular_system atoms to their vertices in the
       //! covalent structure
       inline void build_model_to_covalent_structure_mapping();
 

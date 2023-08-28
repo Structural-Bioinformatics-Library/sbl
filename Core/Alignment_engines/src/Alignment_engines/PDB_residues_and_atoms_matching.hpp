@@ -103,7 +103,6 @@ class PDB_residues_and_atoms_matching
 {
 
 private:
-  // typedef typename SBL::CSB::Molecular_system<SBL::CSB::Default_system_items, CGAL::Point_3<CGAL::Filtered_kernel<ESBTL::CGAL::Kernel_with_atom<double> > > > Molecular_system;
   typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<> Particle_traits;
   typedef Particle_traits::Molecular_system                           Molecular_system;
   typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>      Alignment_engine;

@@ -38,8 +38,6 @@
 
 #include <SBL/CSB/residue_to_one_letter_code.hpp>
 
-#include <SBL/IO/ESBTL_residue_view.hpp>
-
 #ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_
 #include <SBL/CSB/Canonize_conformation.hpp>
 #endif

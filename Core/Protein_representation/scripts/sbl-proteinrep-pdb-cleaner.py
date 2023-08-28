@@ -36,7 +36,7 @@ Author(s)     : Tom Dreyfus <tom.dreyfus@inria.fr>
 
 This script reformats a PDB file to ensure
 
--- compliance with loaders from ESBTL.  the (chemical) element must be present.
+-- compliance with loaders.  the (chemical) element must be present.
 for proteins atoms, it is added automatically if absent. nb: processing not applied to hetatoms.
 
 -- compliance with the covalent structure builder.  the  atom naming in AMBER is used,
