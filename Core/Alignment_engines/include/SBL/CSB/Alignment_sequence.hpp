@@ -45,6 +45,8 @@
 #include <SBL/CSB/residue_to_one_letter_code.hpp>
 #endif
 
+#include <SBL/IO/Residue_view.hpp>
+
 namespace SBL
 {
 

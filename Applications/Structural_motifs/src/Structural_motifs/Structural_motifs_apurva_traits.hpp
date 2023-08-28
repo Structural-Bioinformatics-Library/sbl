@@ -79,9 +79,7 @@
 #include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
 #endif
 
-#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_ITERATIVE_ALIGNER_HPP_
 #include <SBL/CSB/Iterative_aligner.hpp>

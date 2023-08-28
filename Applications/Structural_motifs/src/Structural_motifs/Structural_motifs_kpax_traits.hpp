@@ -80,7 +80,7 @@
 #endif
 
 #ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
+#include <SBL/IO/Residue_view.hpp>
 #endif
 
 #ifndef _SBL_ITERATIVE_ALIGNER_HPP_

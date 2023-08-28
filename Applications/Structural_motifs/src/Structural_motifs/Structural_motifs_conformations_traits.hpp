@@ -62,9 +62,7 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_CSB_RMSD_COMB_EDGE_WEIGHTED_HPP_
 #include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
