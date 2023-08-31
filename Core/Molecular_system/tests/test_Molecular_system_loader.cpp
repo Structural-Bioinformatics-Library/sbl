@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
     }
 
     {
-        // Test filtering based on model id
+        // Test filtering based on occupancy policy
         Molecular_system_loader msl;
         msl.set_loaded_file_paths({data_dir + "1zir.cif.gz"});
         msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
