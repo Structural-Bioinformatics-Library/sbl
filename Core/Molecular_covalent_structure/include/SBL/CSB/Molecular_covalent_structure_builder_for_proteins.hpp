@@ -26,18 +26,11 @@ namespace SBL {
     //List of classes
     template <class CovalentStructure> class T_Molecular_covalent_structure_builder_for_proteins;
 
-    /**
+    /*!
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder_for_proteins,
        Builds a covalent structure from a given model.,
-
-       \details Builds a covalent structure from a given model. It
-       can handle different level of coarse graining\, where vertices
-       may represent any atom\, heavy atom or residues. The input is a
-       map from chain identifiers to list of pairs (res_id\, res_name)
-       representing the residues.
-
+       \details Builds a covalent structure from a given model. It can handle different level of coarse graining\, where vertices may represent any atom\, heavy atom or residues. The input is a map from chain identifiers to list of pairs (res_id\, res_name) representing the residues.
        \tparam CovalentStructure Representation of a covalent structure of a conformation.
-
        }
     */
     template <class Molecular_covalent_structure_>

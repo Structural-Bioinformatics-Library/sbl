@@ -37,10 +37,9 @@ namespace SBL {
     Default_molecular_covalent_structure_builder;
 
     /*!
-      \sbl_add_package_main_class{Molecular_covalent_structure,
-      \class T_Molecular_covalent_structure_loader,
-      \brief Loader for covalent structures from PDB / mmCIF files,
-      \details Loader for covalent structures from PDB files.
+      \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader,
+      Loader for covalent structures from PDB / mmCIF files,
+      \details Loader for covalent structures from PDB / mmCIF files.
       \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
       }
     */

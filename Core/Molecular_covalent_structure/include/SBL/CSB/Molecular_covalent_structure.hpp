@@ -41,14 +41,11 @@ namespace SBL {
 
     template <class ParticleInfo> class T_Molecular_covalent_structure;
     
-    /**
+    /*!
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
        Representation of the covalent structure of a molecular conformation.,
-
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
-
        \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
-
        }
     */
     template <class Particle_info_ = std::string>
@@ -240,6 +237,7 @@ namespace SBL {
 
       inline void remove_particle(Particle_rep rep);
 
+      //! Add a new bond to the covalent structure
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
       
       inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
