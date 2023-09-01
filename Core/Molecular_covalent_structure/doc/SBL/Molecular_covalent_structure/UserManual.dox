@@ -28,45 +28,44 @@ topology of biomolecules.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The covalent structure (CS) of a protein is a graph, possibly with
-several connected components.  Once created, the CS is edited, and
-suitable maps are built.
+several connected components.
+The CS is created and then edited.
+Ultimately, a mapping between the topology and geometry (embedding) is realized.
 
 <p><b> Creating the CS data structure.</b></p>
 The CS data structure is represented as a 
 <a HREF="https://www.boost.org/doc/libs/1_77_0/libs/graph/doc/subgraph.html"> boost subgraph</a>.
-Such a graph contains vertices and edges. Each vertex is accessed via
-a so-called <b>particle representation </b> (particle rep for short),
-and an edge is a pair of particle reps.
+Such a graph contains vertices and edges. Each vertex (containing the information about a particle) is accessed via
+a so-called <b>particle representation</b> (particle rep for short),
+and an edge (modeling a covalent bond) via a <b>bond representation</b> or a pair of particle reps.
 
-The creation of this DS for a  polypeptide chain goes as follows:
+The CS of a protein is built upon the amino acid sequence of all chains provided in the input file.
 
-\li PDB/mmCIF file with sequence specification: the CS is build from the amino acid sequence provided in the input file.
+\li PDB/mmCIF file with sequence specification: sequence specification is used as provided.
 
-\li PDB/mmCIF file listing atoms only: the  resids associated with the atoms are used to infer the a.a. sequence of that chain.
+\li PDB/mmCIF file listing atoms only: the sequence specification is retrieved from resids associated with the atoms.
 
-In both cases, a post-processing step is performed to check that consecutive a.a.  in the sequence obtained are
-geometrically consecutive--by comparing resids are consecutive.
+In both cases, a post-processing step is performed to check that consecutive a.a. in the sequence specification are
+consecutive by ensuring that the resids are so.
 
-
-Missing amino acids (aka gaps) are allowed via the
-SBL::IO::Molecular_covalent_structure_loader::allow_incomplete_chains
-flag. In that case, the number of connected components of the chain is
-1 plus the number of gaps.
+Missing amino acids (aka gaps) are allowed via the SBL::IO::T_Molecular_covalent_structure_loader::set_allow_incomplete_chains(bool) method.
+In that case, the number of connected components of the chain is 1 plus the number of gaps.
 
 <p><b>Editing the CS data structure. </b></p>
 Once created the CS undergoes the following editing steps:
 
-\li Ionisation and water molecules. Water molecules are added, and (de-)protonation is taken care of.
+\li Ionisation and water molecules. Water molecules are added, and (de-)protonation is taken care of in line with the information provided in the PDB/mmCIF files.
 
 \li SS bridges are retrieved from PDB/mmCIF files. Note that SS bonds between different polypeptide chains reduce the number
 of connected components, while SS within a chain increase the cycle basis size.
 
-SS bonds can also be found geometrically, using the flag
-todo::m_ss_bond_search which can be turned off. This inference step
+SS bonds can also be found geometrically, using the
+SBL::IO::T_Molecular_covalent_structure_loader::set_ss_bond_search(bool) method. This inference step
 computes the distances between pairs of S atoms using their
 coordinates in the PDB/mmCIF file.
 
-<p><b> Creating maps.</b></p> The following maps are then set to make
+<p><b> Creating maps.</b></p>
+The following maps are then set to make
 it possible to connect the molecular graph with coordinates.  Atom ids
 (aka atom serial numbers) may not be consecutive. To ease the processing, we define a
 consecutive version of atomids as follows:
