@@ -567,12 +567,10 @@ and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.<
 \subsection covalent-impl-struct-loader-atmomic Loading atomic resolution covalent structures
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Molecular system loader uses
-<a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>
-also for seq of res
-
-
-
+As noted above, loaders for CS depend on loaders for molecular systems
+from the package \sbl_ref_package{Molecular_system}.  Such loaders use
+the <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>
+library.
 
 <p> <b>Loader from PDB/mmCIF files. </b>
 
