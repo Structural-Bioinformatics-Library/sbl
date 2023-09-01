@@ -23,7 +23,16 @@ Let's introduce the general terminology used throughout the library.
 
 <p><b> Molecular systems.</b></p>
 Our journey starts with collections of atoms/particles, handled
-using the package \sbl_ref_package{Molecular_system}.
+using the package \sbl_ref_package{Molecular_system}, 
+which provides a hierarchical organization.
+
+\sbl_begin{remark} Molecular systems are (generally) loaded from
+PDB/mmCIF files parsed using the
+ <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> library.
+PDB/mmCIF files contains a variety of pieces of information (SSE, etc);
+see the  package \sbl_ref_package{Molecular_system} to see which are
+ loaded into SBL data structures.
+\sbl_end{remark}
 
 <p><b> Molecular labels.</b></p>  Several tasks require defining
 groups of atoms, e.g. identifying rigid regions within a molecule,
@@ -184,10 +193,7 @@ subsec-particle-annotator-optional for more details.
 A precise description of the annotation's system is described in the
 package \sbl_ref_package{ParticleAnnotator}.
 
-\subsection def-EBSTL The ESBTL Framework
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
+\sbl_begin{comment}
 The \SBL relies on the Easy Structural Biology
 Template Library (\ESBTL) to load the pieces of information contained
 in a PDB file into \SBL data structures. The \ESBTL library is highly
@@ -199,57 +205,7 @@ represented by a data structure, which may be replaced by a custom
 one.  When loading the data from a PDB file, it is possible to define
 which fields of a PDB file will be used, and how the different data
 structures will be filled with these fields.
-
-\sbl_ref_package{Molecular_system}
-
-\sbl_begin{red}
-The hierarchy of data structures in the \ESBTL library, from bottom
-to top, is the following one:
-
-<ul>
-<li>the molecular atom : the bottom of the hierarchy, meant to
-represent an atom in a molecule; by default, all the fields stored in
-a PDB file are stored.</li>
-
-<li>the molecular residue : a container of molecular atoms
-representing a residue. In particular, it is possible to visit all the
-atoms in the residue.</li>
-
-<li>the molecular chain : a container of molecular residues
-representing a polypeptidic chain. In particular, it is possible to visit all the
-residues in the chain.</li>
-
-<li>the molecular model : a container of molecular chains
-representing a geometric model of a  molecule or complex, a model
-being determined by  a set of coordinates. For example, if the PDB file
-contains several NMR models, there will be as many \ESBTL models.
-Given a model, an iterator to visit its chains is provided.
-</li>
-
-<li>the molecular system : the root representation.  In the simplest
-setting, the root corresponds to the whole molecule or systems.  But
-as seen earlier with labels, the molecule or complex may have been
-split into pieces, in which case, there are as many systems as pieces.
-
-
-Given a system, an iterator to visit its models is provided.
-</ul>
-\sbl_end{red}
-
-\sbl_begin{remark}(Advanced)
-There are subtle differences differences between the \SBL and the \ESBTL 
-definitions of models and systems. In particular, the \SBL has a notion of 
-hierarchy for labels---which is not the case for \ESBTL systems.
-Also, models from \ESBTL are strongly coupled to NMR models, while those
-from the \SBL are more general.
-\sbl_end{remark}
-
-The \ESBTL offers also the possibility to visit the secondary
-structure elements (SSE) when they are available from the input
-PDB. The SSE are containers of residues accessible from the molecular
-chains. In particular, it is possible to query the type of the SSE
-according to the PDB nomenclature, or to visit all residues or atoms
-in the SSE.
+\sbl_end{comment}
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

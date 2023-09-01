@@ -16,11 +16,8 @@
 \subsection sec-Molecular_system-hierarchy Hierarchical organization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-\fc{<p> By following this hierarchical representation, a Molecular system allows for the structured storage and retrieval of information related to biomolecules described in PDB or mmCIF files. It facilitates efficient navigation, analysis, and manipulation of the biomolecular data, enabling various computational and modeling tasks in the field of structural biology and bioinformatics. </p>}
-
-
-<p> This package allows to load and store molecular systems from PDB and mmCIF files. </p>
+<br><p><b> Hierarchy.</b>
+This package allows to load and store molecular systems from PDB and mmCIF files described below. 
 
 <p> A Molecular system, in the context of a PDB (Protein Data Bank) or mmCIF (macromolecular Crystallographic Information File) file, refers to a representation of biomolecules such as proteins, nucleic acids, or complexes thereof. It serves as a hierarchical data structure that organizes and stores the information extracted from these files in a standardized format. </p>
 
@@ -29,6 +26,8 @@
 <center>
 Molecular system > Molecular model > Molecular chain > Molecular residue > Molecular atom
 </center>
+
+<p> Let us inspect these levels:
 
 \li At the highest level of the hierarchy, the Molecular system acts as a container for one or more Molecular models. A Molecular model represents a particular instantiation of the biomolecule. For techniques like X-ray crystallography or Cryo-Electron Microscopy, typically, a single model is present, while for Nuclear Magnetic Resonance (NMR) studies, multiple models may exist, representing an ensemble of conformations. </p>
 
@@ -39,9 +38,28 @@ Molecular system > Molecular model > Molecular chain > Molecular residue > Molec
 \li   Molecular atoms represent individual atoms within the biomolecule, such as carbon, nitrogen, oxygen, etc in the most classical sense. Nonetheless, they can represent larger components (assembly of atoms, or particles in alternative computational models). They possess properties like Cartesian coordinates, which define their positions in three-dimensional space.
 
 
-
 \subsection sec-Molecular_system-atom-filtering Input files and filtering of atoms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b>  File formats.</b>
+Molecular systems are (generally) loaded from
+PDB/mmCIF files parsed using the
+ <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> library.
+PDB/mmCIF files contains a variety of pieces of information (SSE, etc);
+see the  package \sbl_ref_package{Molecular_system} to see which are
+ loaded into SBL data structures.
+Practically, the following file formats are used:
+
+\li  The (legacy) PDB format: the reference format for biomolecules whose
+  structure has been resolved and are deposited in the Protein Data
+  Bank ( <a href="http://www.rcsb.org">PDB website</a>).
+
+\li The 
+<a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/beginner%E2%80%99s-guide-to-pdb-structures-and-the-pdbx-mmcif-format"> mmCIF</a> file format.
+\li For molecules other than peptides and proteins,  we use the MOL format
+-- see  section \ref end-user-tuto-data-beyond 
+and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.
+
 
 <p><b> mmCFI and loaded pieces of information.</b>
 A molecular system is based on the atomic information provided in PDB or mmCIF files.

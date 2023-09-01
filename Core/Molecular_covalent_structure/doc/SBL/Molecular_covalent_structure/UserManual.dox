@@ -145,7 +145,6 @@ yet slow access. See section \ref covalent-impl-default .
 \li a data structure with a simpler representation, yet providing more
 efficient access.  See section \ref covalent-impl-optimized .
 
-\fc{todo: optimized: still existing? what is specific?}
 
 \subsection covalent-ds-default-other Future developments: covalent structures for other biopolymers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
