@@ -136,7 +136,7 @@ namespace SBL {
     protected:
       /*!
        * \brief  Loads the Molecular_covalent_structures
-       * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. Incomplete chains can be allowed (missing residues), in which case, parts of the chains will be isolated and the number of components will therefore be increased. The Molecular_covalent_structures are then updated : terminal residues can be ionised, water molecules can be added, disulfide bonds can be added from file information and geometrical search.
+       * \details Retrieve the sequences of residues from the files, then builds as many Molecular_covalent_structure based on these sequences of residues. Incomplete chains can be allowed (missing residues), in which case, parts of the chains will be isolated and the number of components will therefore be increased. The Molecular_covalent_structures are then updated : terminal residues can be ionised--one proton added, water molecules can be added, disulfide bonds can be added from file information and geometrical search.
        * \returns nothing
        */
       void load_molecular_covalent_structures(void);
