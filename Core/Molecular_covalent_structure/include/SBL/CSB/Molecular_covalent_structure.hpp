@@ -61,20 +61,14 @@ namespace SBL {
 
     public:
       enum Bond_type{
-	  SIMPLE_BOND = 1,
-	  DOUBLE_BOND = 2,
-	  TRIPLE_BOND = 3
-	};
+        SIMPLE_BOND = 1,
+        DOUBLE_BOND = 2,
+        TRIPLE_BOND = 3
+      };
 
-      //! Graph representation of the covalent structure : it can be
-      //! subdivided in subgraphs with the following hierarchy :
-      //! chains, residues, (backbone, sidechain)
-      typedef boost::subgraph<boost::adjacency_list<boost::vecS,
-						    boost::vecS,
-						    boost::undirectedS,
-						    Particle_info,
-						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
+      typedef boost::subgraph<boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Particle_info, boost::property< boost::edge_index_t, int, Bond_type>>> Covalent_structure_graph;
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
+
       // The following represenations are reps in the context of boost graphs
       typedef typename Covalent_structure_graph_traits::vertex_descriptor                                 Particle_rep;
       typedef typename Covalent_structure_graph_traits::edge_descriptor                                   Bond_rep;
@@ -83,8 +77,7 @@ namespace SBL {
 
       class Is_embedded;
 
-      //Check that if mapped, the positions of the particles is
-      //increasing in the input bond or angle.
+      //Check that if mapped, the positions of the particles is increasing in the input bond or angle.
       class Is_valid;
       class Make_valid;
       
@@ -115,38 +108,29 @@ namespace SBL {
       typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
       
       class Label_writer;
-      
-      //! \name Attributes
-      //! @{
 
-    private:
-
-      Covalent_structure_graph             m_graph;
-      
-      // Mapping particleInfo to graph vertexId/particleRep
-      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
-      
-      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
-      std::vector<int>                     m_particleRep_to_linearPosition;
-      
-      std::vector<Torsion_angle_rep>       m_improper_constraints;
-
-      
       //! @}
       //! \name Predicates
       //! @{
 
     public:
 
-      //! check that p and q share a bond
-      inline bool are_1_2(Particle_rep p, Particle_rep q)const;
+      /*!
+       * \brief Check that p and q share a bond
+       * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share a bond.
+      */
+      inline bool are_1_2(Particle_rep p, Particle_rep q) const;
 
-      //! check that p and q share an incident particle
-      inline bool are_1_3(Particle_rep p, Particle_rep q)const;
-
-      //! check that there are incident bonds to p and q that share a
-      //! common incident bond
-      inline bool are_1_4(Particle_rep p, Particle_rep q)const;
+      /*!
+        * \brief Check that p and q an incident particle
+        * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share an incident particle.
+      */
+      inline bool are_1_3(Particle_rep p, Particle_rep q) const;
+      /*!
+        * \brief Check that p and q share a common incident bond
+        * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share a common incident bond.
+      */
+      inline bool are_1_4(Particle_rep p, Particle_rep q) const;
       
       //! @}
       //! \name Accessors
@@ -157,7 +141,15 @@ namespace SBL {
       inline const Covalent_structure_graph& get_graph(void)const;
       inline Covalent_structure_graph& get_graph(void);
 
+      /*!
+       * /brief Provides the total number of particles
+       * /details Returns the total number of particles in the graph (its number of vertices)
+       * /returns an unsigned in counting the total number of particles in the graph
+       */
       inline unsigned get_number_of_particles(void)const;
+      /*!
+       * \copydoc T_Molecular_covalent_strcuture::get_number_of_embedded_particles
+       */
       inline unsigned get_number_of_modeled_particles(void)const;
       inline unsigned get_number_of_embedded_particles(void)const;
 
@@ -250,6 +242,10 @@ namespace SBL {
 
     public:
 
+      /*!
+        \brief Provides an iterator (on embedded or not particles
+        \details If embedded is set to true, only the particleRep of embedded particles are
+       */
       inline Particles_iterator particles_begin(bool is_embedded = true)const;
 
       inline Particles_iterator particles_end(bool is_embedded = true)const;
@@ -314,11 +310,29 @@ namespace SBL {
       //! @{
 
     public:
-
+      /*!
+        /brief Writes to "out" the Molecular_covalent_structure in the graphviz format
+      */
       std::ostream& print(std::ostream& out)const;
 	
       //! @}
-  
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Graph representation of the covalent structure : it can be subdivided in subgraphs with the following hierarchy : chains, residues, (backbone, sidechain)
+      Covalent_structure_graph             m_graph;
+
+      // Mapping particleInfo to graph vertexId/particleRep
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+
+      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+      std::vector<int>                     m_particleRep_to_linearPosition;
+
+      std::vector<Torsion_angle_rep>       m_improper_constraints;
+      //! @}
     };//end class T_Molecular_covalent_structure
 
 
@@ -1507,7 +1521,6 @@ namespace SBL {
         S.set_particle_position(lp_i.second, i);
         ++i;
       }
-
       return S;
     }
 
@@ -1538,9 +1551,7 @@ namespace SBL {
     std::ostream&
     T_Molecular_covalent_structure<ParticleInfo>::print(std::ostream& out)const
     {
-      boost::write_graphviz(out, this->m_graph, 
-			    Label_writer(&this->m_graph),
-			    Label_writer(&this->m_graph));
+      boost::write_graphviz(out, this->m_graph, Label_writer(&this->m_graph), Label_writer(&this->m_graph));
       return out;
     }
 
