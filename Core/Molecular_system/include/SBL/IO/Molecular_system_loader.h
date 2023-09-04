@@ -164,6 +164,8 @@ namespace SBL {
      */
       void add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system::Residue& sbl_residue, bool is_hetatm);
 
+      void print_exception(const std::exception& e, int level =  0);
+
     protected:
       std::vector<std::shared_ptr<Molecular_system>> m_molecular_systems;
 
@@ -375,370 +377,375 @@ namespace SBL {
 
         this->m_file_exist[s_i] = true;
 
-        cif::file file = cif::pdb::read(file_path);
+        try {
+          cif::file file = cif::pdb::read(file_path);
 
-        // cif "structure" are similar to sbl "models"
-        //
-        // when reading a model, a StructureOptions can be provided
-        //   SkipHydrogen can either be 0 or 1
-        //  it was decided to filter the db instead
-        //
-        // the model number is passed to the constructor
-        // cifpp does not provide a wrapper whether its a nmr experiment
-        // nonetheless: db.get("pdbx_nmr_exptl") != nullptr if nmr experiment
-        auto &db = file.front();
 
-        // Ensure the file has the minimal requirements for building a Molecular_system
-        // Cartesian coordinates x, y, z : while it could make sense in a Molecular_covalent_structure reader to not have any cartesian coordinate, for a molecular system it is of no sense, since Molecular_atom need to be positioned.
-        std::size_t xs = db["atom_site"].count(cif::key("Cartn_x") != cif::null);
-        std::size_t ys = db["atom_site"].count(cif::key("Cartn_y") != cif::null);
-        std::size_t zs = db["atom_site"].count(cif::key("Cartn_z") != cif::null);
-        if (xs == 0 || ys == 0 || zs == 0) {
-          std::cerr << "The full x, y, z set of coordinates could not be retrieved from the file. It is deemed invalid." << std::endl;
-          continue;
-        }
-        // Ids : atom serial number must be provided. It should not be strickly required as one could infer a meaningful implicit sequence of ordered serial numbers. Espcially if no alternate locations are provided, or all occupancy factors are equal to 1. Since it would lead to heavy checks in any but these cases, we force the presence of atom serial numbers in the file.
-        std::size_t ids = db["atom_site"].count(cif::key("id") != cif::null);
-        if (ids == 0) {
-          std::cerr << "The atom serial number could not be retrieved from the file. It is deemed invalid." << std::endl;
-          continue;
-        }
-        // Chain id, residue id are also required to build a Molecular_system
-        std::size_t chain_ids = db["atom_site"].count(cif::key("label_entity_id") != cif::null);
-        std::size_t res_ids = db["atom_site"].count(cif::key("label_seq_id") != cif::null);
-        if (chain_ids == 0 || res_ids == 0) {
-          std::cerr << "The chain ids and res ids could not be retrieved from the file. It is deemed invalid." << std::endl;
-          continue;
-        }
-        // If alternate location are provided, occupancy factors must as well be provided
-        // TODO : We could imagine the case of rotamers where occupancy factor is not provided, in which case we would want all atoms of one rotamer regardless of the occupancy factor. If alt without occ is tolerated, then the alternated selected must be provided, and if not present for one atom, which other alternate do we consider ?
-        std::size_t alts = db["atom_site"].count(cif::key("label_alt_id") != cif::null);
-        std::size_t occs = db["atom_site"].count(cif::key("occupancy") != cif::null);
-        if(alts != 0 && occs == 0) {
-          std::cerr << "While alternate locations could be retrieved, no occupancy factor is present in the file. It is deemed invalid." << std::endl;
-              continue;
-        }
-        this->m_file_is_valid[s_i] = true;
+          // cif "structure" are similar to sbl "models"
+          //
+          // when reading a model, a StructureOptions can be provided
+          //   SkipHydrogen can either be 0 or 1
+          //  it was decided to filter the db instead
+          //
+          // the model number is passed to the constructor
+          // cifpp does not provide a wrapper whether its a nmr experiment
+          // nonetheless: db.get("pdbx_nmr_exptl") != nullptr if nmr experiment
+          auto &db = file.front();
 
-        // check_options ensures that the models to load, if provided, are provided for all files
-        if(!m_loaded_models.empty()) {
-          if (!m_loaded_models[s_i].empty()) {
-            cif::condition model_condition;
-            for (std::size_t m_i : m_loaded_models[s_i]) {
-              cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
-              model_condition = operator and(std::move(model_condition), std::move(temp));
-            }
-            m_model_discarded[s_i] = db["atom_site"].count(std::move(model_condition));
+          // Ensure the file has the minimal requirements for building a Molecular_system
+          // Cartesian coordinates x, y, z : while it could make sense in a Molecular_covalent_structure reader to not have any cartesian coordinate, for a molecular system it is of no sense, since Molecular_atom need to be positioned.
+          std::size_t xs = db["atom_site"].count(cif::key("Cartn_x") != cif::null);
+          std::size_t ys = db["atom_site"].count(cif::key("Cartn_y") != cif::null);
+          std::size_t zs = db["atom_site"].count(cif::key("Cartn_z") != cif::null);
+          if (xs == 0 || ys == 0 || zs == 0) {
+            std::cerr << "The full x, y, z set of coordinates could not be retrieved from the file. It is deemed invalid." << std::endl;
+            continue;
           }
-        }
-
-        // Count hydrogen atoms to filter
-        if (!m_loaded_hydrogens) {
-          m_h_discarded[s_i] = db["atom_site"].count(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
-        }
-
-        // Count high "temperature" atoms to filter
-        m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
-
-        if(!m_loaded_chains.empty()) {
-          if (!m_loaded_chains[s_i].empty()) {
-            cif::condition condition;
-            for (std::string& c : m_loaded_chains[s_i]) {
-              cif::condition temp = cif::key("auth_asym_id") != c;
-              condition = operator and(std::move(condition), std::move(temp));
-            }
-            m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
+          // Ids : atom serial number must be provided. It should not be strickly required as one could infer a meaningful implicit sequence of ordered serial numbers. Espcially if no alternate locations are provided, or all occupancy factors are equal to 1. Since it would lead to heavy checks in any but these cases, we force the presence of atom serial numbers in the file.
+          std::size_t ids = db["atom_site"].count(cif::key("id") != cif::null);
+          if (ids == 0) {
+            std::cerr << "The atom serial number could not be retrieved from the file. It is deemed invalid." << std::endl;
+            continue;
           }
-        }
-
-        // Count water molecule atoms to filter
-        if (!m_loaded_water) {
-          m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
-        }
-
-        // Count heteroatoms to filter
-        if (!m_loaded_hetatms) {
-          m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
-        }
-
-        // Count alternate location atom to discard
-        // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
-        if (m_loaded_alternate_selected != ' ') {
-        }
-        if (m_loaded_occupancy_mode == OP_ALL) {
-          // By default, cif loads all atoms regardless of the occupancy factor
-          // regarless of the existence of an alternate location
-          // does nothing
-        } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
-          // By default, cif loads all atoms regardless of the occupancy factor
-          // regarless of the existence of an alternate location
-          // does nothing
-        } else if (m_loaded_occupancy_mode == OP_NONE) {
-          // OP_NONE : accept ONLY if there is no occupancy
-          // regarless of the existence of an alternate location
-          std::size_t nb = db["atom_site"].count(cif::key("occupancy") != std::string());
-          m_alt_discarded[s_i] = nb;
-        } else {
-          // get list of residues id with alternate atoms
-          std::set<std::string> res_with_alts;
-          for (const auto& res_id : db["atom_site"].find<std::string>(cif::key("label_alt_id") != ".", "label_seq_id")) {
-            res_with_alts.insert(res_id);
+          // Chain id, residue id are also required to build a Molecular_system
+          std::size_t chain_ids = db["atom_site"].count(cif::key("label_entity_id") != cif::null);
+          std::size_t res_ids = db["atom_site"].count(cif::key("label_seq_id") != cif::null);
+          if (chain_ids == 0 || res_ids == 0) {
+            std::cerr << "The chain ids and res ids could not be retrieved from the file. It is deemed invalid." << std::endl;
+            continue;
           }
-          // for each residue get the list of atom with alternate location
-          for (const auto& res_id : res_with_alts) {
-            std::set<std::string> atom_with_alt;
-            for (const auto& atom_label : db["atom_site"].find<std::string>(cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id")) {
-              atom_with_alt.insert(atom_label);
-            }
-            for (const auto& atom_id : atom_with_alt) {
-              // When MAX or MIN only one alternate should remain
-              // MAX : take the minimal B  factor, if equal, take the first one
-              // MIN : take the minimal B  factor, if equal, take the first one
-              //max policy
-              if (m_loaded_occupancy_mode == OP_MAX || m_loaded_occupancy_mode == OP_MIN) {
-                // Counting OP_MAX or OP_MIN : there should only remain one atom (either with max or min), therefore the number of atoms to remove is nb_alts - 1.
-                m_alt_discarded[s_i] +=           db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".") - 1;
+          // If alternate location are provided, occupancy factors must as well be provided
+          // TODO : We could imagine the case of rotamers where occupancy factor is not provided, in which case we would want all atoms of one rotamer regardless of the occupancy factor. If alt without occ is tolerated, then the alternated selected must be provided, and if not present for one atom, which other alternate do we consider ?
+          std::size_t alts = db["atom_site"].count(cif::key("label_alt_id") != cif::null);
+          std::size_t occs = db["atom_site"].count(cif::key("occupancy") != cif::null);
+          if(alts != 0 && occs == 0) {
+            std::cerr << "While alternate locations could be retrieved, no occupancy factor is present in the file. It is deemed invalid." << std::endl;
+            continue;
+          }
+          this->m_file_is_valid[s_i] = true;
+
+          // check_options ensures that the models to load, if provided, are provided for all files
+          if(!m_loaded_models.empty()) {
+            if (!m_loaded_models[s_i].empty()) {
+              cif::condition model_condition;
+              for (std::size_t m_i : m_loaded_models[s_i]) {
+                cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+                model_condition = operator and(std::move(model_condition), std::move(temp));
               }
+              m_model_discarded[s_i] = db["atom_site"].count(std::move(model_condition));
             }
           }
-        }
 
-        // Filter hydrogen atoms
-        if (!m_loaded_hydrogens) {
-          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
-        }
-
-        // Filter high "temperature" atoms
-        m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
-
-        // Filter atoms based on model id
-        if(!m_loaded_models.empty()) {
-          if (!m_loaded_models[s_i].empty()) {
-            cif::condition condition;
-            for (std::size_t m_i : m_loaded_models[s_i]) {
-              cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
-              condition = operator and(std::move(condition), std::move(temp));
-            }
-            m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
+          // Count hydrogen atoms to filter
+          if (!m_loaded_hydrogens) {
+            m_h_discarded[s_i] = db["atom_site"].count(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
           }
-        }
 
-        // Filter atoms based on chain id (not residues)
-        if(!m_loaded_chains.empty()) {
-          if (!m_loaded_chains[s_i].empty()) {
-            cif::condition condition;
-            for (std::string& c : m_loaded_chains[s_i]) {
-              cif::condition temp = cif::key("auth_asym_id") != c;
-              condition = operator and(std::move(condition), std::move(temp));
-            }
-            m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
-          }
-        }
+          // Count high "temperature" atoms to filter
+          m_temp_discarded[s_i] = db["atom_site"].count(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
 
-        // Filter water-molecules
-        if (!m_loaded_water) {
-          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
-        }
-
-        // Filter hetatoms
-        if (!m_loaded_hetatms) {
-          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
-        }
-
-        // Filter alternate location atoms
-        // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
-        if (m_loaded_occupancy_mode == OP_ALL) {
-          // By default, cif loads all atoms regardless of the occupancy factor
-          // regarless of the existence of an alternate location
-          // Does nothing
-        } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
-          // By default, cif loads all atoms regardless of the occupancy factor
-          // regarless of the existence of an alternate location
-          // Does nothing
-        } else if (m_loaded_occupancy_mode == OP_NONE) {
-          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("occupancy") != std::string());
-        } else {
-          // get list of residues id with alternate atoms
-          std::set<std::string> res_with_alts;
-          for (const auto& res_id : db["atom_site"].find<std::string>(cif::key("label_alt_id") != ".", "label_seq_id")) {
-            res_with_alts.insert(res_id);
-          }
-          // for each residue,, get the list of atom with alternate location
-          for (const auto& res_id : res_with_alts) {
-            std::set<std::string> atom_with_alt;
-            for (const auto& atom_label : db["atom_site"].find<std::string>(cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id")) {
-              atom_with_alt.insert(atom_label);
-            }
-            for (const auto& atom_id : atom_with_alt) {
-              //max policy
-              if (m_loaded_occupancy_mode == OP_MAX) {
-                // get the max occupancy factor of all alternates for one atom
-                double max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
-                // Get all alternates that are at the max occupancy factor
-                // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
-                // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
-                // Instead it is manually handled to retrieve all concerned atoms :
-                const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
-
-                // // if there are several atoms at the maximal occupancy factor
-                std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
-                std::set<std::tuple<std::string, std::string, std::string, double, double>> max_atoms;
-                for(const auto& a : atom_label) {
-                  atoms.insert(a);
-                  if(std::get<3>(a) == max ) {
-                    max_atoms.insert(a);
-                  }
-                }
-                double min_b_factor = std::numeric_limits<double>::max();
-                std::tuple<std::string, std::string, std::string, double, double> max_atom;
-                for (const auto& m_a : max_atoms) {
-                  double m_min_b_factor = std::get<4>(m_a);
-                  if (m_min_b_factor < min_b_factor) {
-                    max_atom = m_a;
-                    min_b_factor = m_min_b_factor;
-                  }
-                }
-                for (const auto& m_a : atoms) {
-                  if (m_a != max_atom) {
-                    db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
-                  }
-                }
+          if(!m_loaded_chains.empty()) {
+            if (!m_loaded_chains[s_i].empty()) {
+              cif::condition condition;
+              for (std::string& c : m_loaded_chains[s_i]) {
+                cif::condition temp = cif::key("auth_asym_id") != c;
+                condition = operator and(std::move(condition), std::move(temp));
               }
-              if (m_loaded_occupancy_mode == OP_MIN) {
-                // get the min occupancy factor of all alternates for one atom
-                double min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
-                // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
-                // Get all alternates that are at the max occupancy factor
-                // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
-                // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
-                // Instead it is manually handled to retrieve all concerned atoms :
-                const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
+              m_chain_discarded[s_i] = db["atom_site"].count(std::move(condition));
+            }
+          }
 
-                // // if there are several atoms at the maximal occupancy factor
-                std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
-                std::set<std::tuple<std::string, std::string, std::string, double, double>> min_atoms;
-                for(const auto& a : atom_label) {
-                  atoms.insert(a);
-                  if(std::get<3>(a) == min ) {
-                    min_atoms.insert(a);
-                  }
-                }
-                double min_b_factor = std::numeric_limits<double>::max();
-                std::tuple<std::string, std::string, std::string, double, double> min_atom;
-                for (const auto& m_a : min_atoms) {
-                  double m_min_b_factor = std::get<4>(m_a);
-                  if (m_min_b_factor < min_b_factor) {
-                    min_atom = m_a;
-                    min_b_factor = m_min_b_factor;
-                  }
-                }
-                for (const auto& m_a : atoms) {
-                  if (m_a != min_atom) {
-                    db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
-                  }
+          // Count water molecule atoms to filter
+          if (!m_loaded_water) {
+            m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
+          }
+
+          // Count heteroatoms to filter
+          if (!m_loaded_hetatms) {
+            m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
+          }
+
+          // Count alternate location atom to discard
+          // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
+          if (m_loaded_alternate_selected != ' ') {
+          }
+          if (m_loaded_occupancy_mode == OP_ALL) {
+            // By default, cif loads all atoms regardless of the occupancy factor
+            // regarless of the existence of an alternate location
+            // does nothing
+          } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
+            // By default, cif loads all atoms regardless of the occupancy factor
+            // regarless of the existence of an alternate location
+            // does nothing
+          } else if (m_loaded_occupancy_mode == OP_NONE) {
+            // OP_NONE : accept ONLY if there is no occupancy
+            // regarless of the existence of an alternate location
+            std::size_t nb = db["atom_site"].count(cif::key("occupancy") != std::string());
+            m_alt_discarded[s_i] = nb;
+          } else {
+            // get list of residues id with alternate atoms
+            std::set<std::string> res_with_alts;
+            for (const auto& res_id : db["atom_site"].find<std::string>(cif::key("label_alt_id") != ".", "label_seq_id")) {
+              res_with_alts.insert(res_id);
+            }
+            // for each residue get the list of atom with alternate location
+            for (const auto& res_id : res_with_alts) {
+              std::set<std::string> atom_with_alt;
+              for (const auto& atom_label : db["atom_site"].find<std::string>(cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id")) {
+                atom_with_alt.insert(atom_label);
+              }
+              for (const auto& atom_id : atom_with_alt) {
+                // When MAX or MIN only one alternate should remain
+                // MAX : take the minimal B  factor, if equal, take the first one
+                // MIN : take the minimal B  factor, if equal, take the first one
+                //max policy
+                if (m_loaded_occupancy_mode == OP_MAX || m_loaded_occupancy_mode == OP_MIN) {
+                  // Counting OP_MAX or OP_MIN : there should only remain one atom (either with max or min), therefore the number of atoms to remove is nb_alts - 1.
+                  m_alt_discarded[s_i] +=           db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".") - 1;
                 }
               }
             }
           }
-        }
 
-        std::shared_ptr<Molecular_system> system = std::make_shared<Molecular_system>(s_i);
+          // Filter hydrogen atoms
+          if (!m_loaded_hydrogens) {
+            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("type_symbol") == "H" or cif::key("type_symbol") == "D");
+          }
 
-        // Get unique model ids once filtering has been applied
-        std::set<std::size_t> model_ids;
-        auto &atom_site = file.front()["atom_site"];
-        for(const auto& a : atom_site) {
-          model_ids.insert(a["pdbx_PDB_model_num"].as<int>());
-        }
+          // Filter high "temperature" atoms
+          m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("B_iso_or_equiv") > m_loaded_b_factor_limit);
 
-        // pdbx_PDB_model_num starts at 1
-        for (std::size_t m_i : model_ids) {
+          // Filter atoms based on model id
+          if(!m_loaded_models.empty()) {
+            if (!m_loaded_models[s_i].empty()) {
+              cif::condition condition;
+              for (std::size_t m_i : m_loaded_models[s_i]) {
+                cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+                condition = operator and(std::move(condition), std::move(temp));
+              }
+              m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
+            }
+          }
 
-          cif::mm::structure s(file, m_i);
+          // Filter atoms based on chain id (not residues)
+          if(!m_loaded_chains.empty()) {
+            if (!m_loaded_chains[s_i].empty()) {
+              cif::condition condition;
+              for (std::string& c : m_loaded_chains[s_i]) {
+                cif::condition temp = cif::key("auth_asym_id") != c;
+                condition = operator and(std::move(condition), std::move(temp));
+              }
+              m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));
+            }
+          }
 
-          // Empty models (without valid atoms) are defacto not added because they are not part of the list of models
-          typename Molecular_system::Model& model = system->get_or_create_model(m_i);
-          //  /////////////////////
-          // cif "polymers" are similar to sbl "chains"
-          // cif "monomers" are similar to sbl "residues"
-          //  /////////////////////
-          for (auto& p : s.polymers()) {
-            // get_auth_asym_id() Is the PDB chain ID according to cif documentation
-            // get_auth_asym_id() is a string while SBL expects a char
+          // Filter water-molecules
+          if (!m_loaded_water) {
+            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
+          }
 
-            // Empty chains are not added to the model
-            bool no_residue = true;
-            for (auto& m : p) {
-              if (!m.atoms().empty()) {
-                no_residue = false;
-                break;
+          // Filter hetatoms
+          if (!m_loaded_hetatms) {
+            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
+          }
+
+          // Filter alternate location atoms
+          // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
+          if (m_loaded_occupancy_mode == OP_ALL) {
+            // By default, cif loads all atoms regardless of the occupancy factor
+            // regarless of the existence of an alternate location
+            // Does nothing
+          } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
+            // By default, cif loads all atoms regardless of the occupancy factor
+            // regarless of the existence of an alternate location
+            // Does nothing
+          } else if (m_loaded_occupancy_mode == OP_NONE) {
+            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("occupancy") != std::string());
+          } else {
+            // get list of residues id with alternate atoms
+            std::set<std::string> res_with_alts;
+            for (const auto& res_id : db["atom_site"].find<std::string>(cif::key("label_alt_id") != ".", "label_seq_id")) {
+              res_with_alts.insert(res_id);
+            }
+            // for each residue,, get the list of atom with alternate location
+            for (const auto& res_id : res_with_alts) {
+              std::set<std::string> atom_with_alt;
+              for (const auto& atom_label : db["atom_site"].find<std::string>(cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id")) {
+                atom_with_alt.insert(atom_label);
+              }
+              for (const auto& atom_id : atom_with_alt) {
+                //max policy
+                if (m_loaded_occupancy_mode == OP_MAX) {
+                  // get the max occupancy factor of all alternates for one atom
+                  double max = db["atom_site"].find_max<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                  // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
+                  // Get all alternates that are at the max occupancy factor
+                  // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
+                  // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
+                  // Instead it is manually handled to retrieve all concerned atoms :
+                  const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
+
+                  // // if there are several atoms at the maximal occupancy factor
+                  std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
+                  std::set<std::tuple<std::string, std::string, std::string, double, double>> max_atoms;
+                  for(const auto& a : atom_label) {
+                    atoms.insert(a);
+                    if(std::get<3>(a) == max ) {
+                      max_atoms.insert(a);
+                    }
+                  }
+                  double min_b_factor = std::numeric_limits<double>::max();
+                  std::tuple<std::string, std::string, std::string, double, double> max_atom;
+                  for (const auto& m_a : max_atoms) {
+                    double m_min_b_factor = std::get<4>(m_a);
+                    if (m_min_b_factor < min_b_factor) {
+                      max_atom = m_a;
+                      min_b_factor = m_min_b_factor;
+                    }
+                  }
+                  for (const auto& m_a : atoms) {
+                    if (m_a != max_atom) {
+                      db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
+                    }
+                  }
+                }
+                if (m_loaded_occupancy_mode == OP_MIN) {
+                  // get the min occupancy factor of all alternates for one atom
+                  double min = db["atom_site"].find_min<double>("occupancy", cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".");
+                  // db["atom_site"].erase(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != "." and cif::key("occupancy") != max);
+                  // Get all alternates that are at the max occupancy factor
+                  // The following doesn't work (it should, but one can suppose that the coversion from double to std::string back to double is faulty) or simply it's a set and therefore doesn't allow duplicate
+                  // const auto& max_atoms = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy", "B_iso_or_equiv");
+                  // Instead it is manually handled to retrieve all concerned atoms :
+                  const auto& atom_label = db["atom_site"].find<std::string, std::string, std::string, double, double>(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".", "label_atom_id", "label_seq_id", "label_alt_id", "occupancy","B_iso_or_equiv");
+
+                  // // if there are several atoms at the maximal occupancy factor
+                  std::set<std::tuple<std::string, std::string, std::string, double, double>> atoms;
+                  std::set<std::tuple<std::string, std::string, std::string, double, double>> min_atoms;
+                  for(const auto& a : atom_label) {
+                    atoms.insert(a);
+                    if(std::get<3>(a) == min ) {
+                      min_atoms.insert(a);
+                    }
+                  }
+                  double min_b_factor = std::numeric_limits<double>::max();
+                  std::tuple<std::string, std::string, std::string, double, double> min_atom;
+                  for (const auto& m_a : min_atoms) {
+                    double m_min_b_factor = std::get<4>(m_a);
+                    if (m_min_b_factor < min_b_factor) {
+                      min_atom = m_a;
+                      min_b_factor = m_min_b_factor;
+                    }
+                  }
+                  for (const auto& m_a : atoms) {
+                    if (m_a != min_atom) {
+                      db["atom_site"].erase(cif::key("label_atom_id") == std::get<0>(m_a) and cif::key("label_seq_id") == std::get<1>(m_a) and cif::key("label_alt_id") == std::get<2>(m_a));
+                    }
+                  }
+                }
               }
             }
-            if (no_residue) {
-              continue;
-            }
+          }
 
-            typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
-            for (auto& m : p) {
-              //  /////////////////////
-              // cif "compound_id" match sbl "resname"
-              // cif "auth_seq_id" matches sbl "residue_sequence_number/index"
-              // cif "pdb_ins_code" matches sbl "insc"
-              // ///////////////////////
+          std::shared_ptr<Molecular_system> system = std::make_shared<Molecular_system>(s_i);
 
-              // Empty residues are not added to the Molecular_system
-              if (m.atoms().empty()) {
+          // Get unique model ids once filtering has been applied
+          std::set<std::size_t> model_ids;
+          auto &atom_site = file.front()["atom_site"];
+          for(const auto& a : atom_site) {
+            model_ids.insert(a["pdbx_PDB_model_num"].as<int>());
+          }
+
+          // pdbx_PDB_model_num starts at 1
+          for (std::size_t m_i : model_ids) {
+
+            cif::mm::structure s(file, m_i);
+
+            // Empty models (without valid atoms) are defacto not added because they are not part of the list of models
+            typename Molecular_system::Model& model = system->get_or_create_model(m_i);
+            //  /////////////////////
+            // cif "polymers" are similar to sbl "chains"
+            // cif "monomers" are similar to sbl "residues"
+            //  /////////////////////
+            for (auto& p : s.polymers()) {
+              // get_auth_asym_id() Is the PDB chain ID according to cif documentation
+              // get_auth_asym_id() is a string while SBL expects a char
+
+              // Empty chains are not added to the model
+              bool no_residue = true;
+              for (auto& m : p) {
+                if (!m.atoms().empty()) {
+                  no_residue = false;
+                  break;
+                }
+              }
+              if (no_residue) {
                 continue;
               }
-              typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
 
-              for (auto& a : m.atoms()) {
-                // If an atom has one (or more) alternate locations its (their) addition to the Molecular_system is governed by the occupancy policy
-                add_cif_atom_to_sbl_residue(a, residue, false);
+              typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
+              for (auto& m : p) {
+                //  /////////////////////
+                // cif "compound_id" match sbl "resname"
+                // cif "auth_seq_id" matches sbl "residue_sequence_number/index"
+                // cif "pdb_ins_code" matches sbl "insc"
+                // ///////////////////////
+
+                // Empty residues are not added to the Molecular_system
+                if (m.atoms().empty()) {
+                  continue;
+                }
+                typename Molecular_system::Residue& residue = chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
+
+                for (auto& a : m.atoms()) {
+                  // If an atom has one (or more) alternate locations its (their) addition to the Molecular_system is governed by the occupancy policy
+                  add_cif_atom_to_sbl_residue(a, residue, false);
+                }
+              }
+            }
+            // cif "non_polymers" can be water
+            for (auto& p : s.non_polymers()) {
+              // auth_asym_id provides the chain ID (either A, B or C on 1vfb)
+              typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
+              // libcifpp does the following, which is incompatible with original implementation of the Molecular_system relying on ' ' for default charater, this effect is reversed (mmcif documentation states that this variable is a char, not a string anyway):
+              // { "pdbx_PDB_ins_code", iCode == ' ' ? "" : std::string{ iCode } },
+              typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
+              for (auto& a : p.atoms()) {
+                add_cif_atom_to_sbl_residue(a, residue, true);
               }
             }
           }
-          // cif "non_polymers" can be water
-          for (auto& p : s.non_polymers()) {
-            // auth_asym_id provides the chain ID (either A, B or C on 1vfb)
-            typename Molecular_system::Chain& chain = model.get_or_create_chain(p.get_auth_asym_id()[0]);
-            // libcifpp does the following, which is incompatible with original implementation of the Molecular_system relying on ' ' for default charater, this effect is reversed (mmcif documentation states that this variable is a char, not a string anyway):
-            // { "pdbx_PDB_ins_code", iCode == ' ' ? "" : std::string{ iCode } },
-            typename Molecular_system::Residue& residue = chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
-            for (auto& a : p.atoms()) {
-              add_cif_atom_to_sbl_residue(a, residue, true);
-            }
+
+          // Retrieve and add the SS bonds to the molecular system
+          // SS bonds are added system wise for bio / chemical concerns
+          // It is highly unlikely that the bond is broken through molecular dynamics and all models of a system should share these bonds
+          std::size_t ss_i = 0;
+          for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
+            std::string chainID1, chainID2, inscode1, inscode2;
+            int seqNum1, seqNum2;
+
+            cif::tie(chainID1, seqNum1, inscode1, chainID2, seqNum2, inscode2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "pdbx_ptnr2_PDB_ins_code", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id", "pdbx_ptnr2_PDB_ins_code");
+            system->add_ss_bond(typename Molecular_system::SS_bond(system.get(), ss_i++, "CYS", chainID1[0], seqNum1, inscode1 == "" ? ' ' : inscode1[0], "CYS", chainID2[0], seqNum2,inscode2  == "" ? ' ' : inscode2[0]));
           }
+
+          // // Retrieve and add the secondary structures to the molecular system
+          // std::cerr << "Looking for sse" << std::endl;
+          // for (auto r : db["struct_conf"].find(cif::all())) {
+          //   std::cerr << "found one" << std::endl;
+          //   std::string conf_type_id, id, beg_label_comp_id;
+          //   int pdbx_PDB_helix_id;
+          //   cif::tie(conf_type_id, id, pdbx_PDB_helix_id, beg_label_comp_id) = r.get("conf_type_id", "id", "pdbx_PDB_helix_id", "beg_label_comp_id");
+          //   std::cerr << "conf_type_id, id, beg_label_comp_id; pdbx_PDB_helix_id" << conf_type_id << " " << id << " " << beg_label_comp_id << " " << pdbx_PDB_helix_id << std::endl;
+          // }
+
+          m_molecular_systems.push_back(system);
+
+          ++s_i;
         }
-
-      // Retrieve and add the SS bonds to the molecular system
-      // SS bonds are added system wise for bio / chemical concerns
-      // It is highly unlikely that the bond is broken through molecular dynamics and all models of a system should share these bonds
-      std::size_t ss_i = 0;
-      for (auto r : db["struct_conn"].find(cif::key("conn_type_id") == "disulf")) {
-        std::string chainID1, chainID2, inscode1, inscode2;
-        int seqNum1, seqNum2;
-
-        cif::tie(chainID1, seqNum1, inscode1, chainID2, seqNum2, inscode2) = r.get("ptnr1_auth_asym_id", "ptnr1_auth_seq_id", "pdbx_ptnr2_PDB_ins_code", "ptnr2_auth_asym_id", "ptnr2_auth_seq_id", "pdbx_ptnr2_PDB_ins_code");
-        system->add_ss_bond(typename Molecular_system::SS_bond(system.get(), ss_i++, "CYS", chainID1[0], seqNum1, inscode1 == "" ? ' ' : inscode1[0], "CYS", chainID2[0], seqNum2,inscode2  == "" ? ' ' : inscode2[0]));
+        catch (const std::exception& e) {
+          this->print_exception(e);
+        }
       }
-
-      // // Retrieve and add the secondary structures to the molecular system
-      // std::cerr << "Looking for sse" << std::endl;
-      // for (auto r : db["struct_conf"].find(cif::all())) {
-      //   std::cerr << "found one" << std::endl;
-      //   std::string conf_type_id, id, beg_label_comp_id;
-      //   int pdbx_PDB_helix_id;
-      //   cif::tie(conf_type_id, id, pdbx_PDB_helix_id, beg_label_comp_id) = r.get("conf_type_id", "id", "pdbx_PDB_helix_id", "beg_label_comp_id");
-      //   std::cerr << "conf_type_id, id, beg_label_comp_id; pdbx_PDB_helix_id" << conf_type_id << " " << id << " " << beg_label_comp_id << " " << pdbx_PDB_helix_id << std::endl;
-      // }
-
-        m_molecular_systems.push_back(system);
-
-        ++s_i;
-      }
-
       return;
     }
 
@@ -930,6 +937,19 @@ namespace SBL {
     T_Molecular_system_loader<Molecular_system_>::are_files_valid() const
     {
       return m_file_is_valid;
+    }
+
+    // prints the explanatory string of an exception. If the exception is nested, recurses to print the explanatory of the exception it holds
+    template <typename Molecular_system_>
+    void
+    T_Molecular_system_loader<Molecular_system_>::print_exception(const std::exception& e, int level) {
+      std::cerr << std::string(level, ' ') << "exception: " << e.what() << '\n';
+      try {
+        std::rethrow_if_nested(e);
+      }
+      catch (const std::exception& nestedException) {
+        print_exception(nestedException, level + 1);
+      } catch (...) {}
     }
   } // namespace IO
 } // namespace SBL
