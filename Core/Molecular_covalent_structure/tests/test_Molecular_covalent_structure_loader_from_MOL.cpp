@@ -37,5 +37,9 @@ int main(int argc, char *argv[]) {
 
     if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
 
+    std::size_t exp_nb_particles = 21;
+    std::size_t nb_particles = mcs.get_number_of_particles();
+
+    if (nb_particles != exp_nb_particles) { std::cerr << __LINE__ << std::endl; return -1; }
   }
 }
