@@ -1,5 +1,5 @@
 
-#include <SBL/CSB/const_look_up_table.hpp>
+#include "const_look_up_table.hpp"
 typedef Const_look_up_table prefactor;
 const std::vector<unsigned> prefactor::M_ik_to_k_map = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20};
 const std::vector<unsigned> prefactor::M_inbp_to_nbp_map = {100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400};

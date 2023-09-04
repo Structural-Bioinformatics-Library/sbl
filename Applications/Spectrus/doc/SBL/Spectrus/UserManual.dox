@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Spectrus, F. Cazals and E. Sarti, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Spectrus, F. Cazals and J. Herrmann and E. Sarti, Here you should put an abstract of your package}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Spectrus}
 
-\sbl_add_authors{F. Cazals and E. Sarti}
+\sbl_add_authors{F. Cazals and J. Herrmann and E. Sarti}
 
 \tableofcontents
 
