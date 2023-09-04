@@ -1,30 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
-//                
-//                
-
-#ifndef _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MOL_HPP_
-#define _SBL_MODELS_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_MOL_HPP_
+#pragma once
 
 /** \file Molecular_covalent_structure_loader_from_MOL.hpp
    \brief Loader for covalent structures from MOL files.
@@ -39,29 +13,16 @@
    <b>External Dependency list</b> :
 */
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
 #include <SBL/IO/Loader_base.hpp>
-#endif
 
-#ifndef _BOOST_FILESYSTEM_HPP_
-#define _BOOST_FILESYSTEM_HPP_
 #include <boost/filesystem.hpp>
-#endif
 
-#ifndef _BOOST_REGEX_HPP_
-#define _BOOST_REGEX_HPP_
 #include <boost/regex.hpp>
-#endif
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#endif
 
-namespace SBL
-{
-
-  namespace IO
-  {
+namespace SBL {
+  namespace IO {
 
     //List of classes
     template <class MolecularCovalentStructure>
@@ -85,7 +46,8 @@ namespace SBL
       //Types
 
     public:
-  
+      typedef MolecularCovalentStructure Molecular_covalent_structure;
+
       typedef T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure> Self;
 
       typedef SBL::IO::Loader_base                                        Base;
@@ -143,6 +105,19 @@ namespace SBL
       //! ith covalent structure.
       inline MolecularCovalentStructure& get_covalent_structure(unsigned i);
 
+      /*!
+       * \brief Retrieves the molecular covalent structures loaded from MOL file(s).
+       * \details This function returns a constant reference to the vector containing the molecular covalent structures loaded from the MOL file(s).
+       * \returns A constant reference to the vector of molecular covalent structures
+       */
+      const std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void) const;
+
+      /*!
+       * \brief Retrieves the molecular covalent structures loaded from MOL file(s).
+       * \details This function returns a reference to the vector containing the molecular covalent structures loaded from the MOL file(s).
+       * \returns A reference to the vector of molecular covalent structures
+       */
+      std::vector<Molecular_covalent_structure>& get_molecular_covalent_structures(void);
       //! @}
       //! \name Requirements
       //! @{
@@ -405,8 +380,20 @@ namespace SBL
 
     }
 
+    template <class MolecularCovalentStructure>
+    const std::vector<MolecularCovalentStructure>&
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
+    get_molecular_covalent_structures(void) const {
+      return m_structures;
+    }
+
+    template <class MolecularCovalentStructure>
+    std::vector<MolecularCovalentStructure>&
+    T_Molecular_covalent_structure_loader_from_MOL<MolecularCovalentStructure>::
+    get_molecular_covalent_structures(void) {
+      return m_structures;
+    }
+
   }//end namespace IO
 
 }//end namespace SBL
-
-#endif
