@@ -12,7 +12,7 @@
 // Defining the traits class and instantiating Spectrus
 //i===============================================================================
 // #include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? 
-#include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
+#include "Cluster_engine_spectral_clustering.hpp"
 
 
 typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
