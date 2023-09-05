@@ -6,7 +6,8 @@
 #include <iostream>
 
 class Const_look_up_table{
-
+  // This class is a lookup table for a static const 2d table
+  // it has linear interpolation for parameter nb_point but not for k
   private :
     const static std::vector<unsigned> M_ik_to_k_map;
     const static std::vector<unsigned> M_inbp_to_nbp_map;

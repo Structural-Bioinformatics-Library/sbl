@@ -49,6 +49,7 @@
 
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
 
+// data class to hold the result of a k-mean run
 template<class K_means_score>
 class Spectrus_scores_T : public K_means_score
 {
@@ -149,9 +150,13 @@ class T_Spectrus
 
   Index_to_C_alpha_table m_index_to_C_alpha_table;
 
+  // m_msa is only used if mode = MSA
   Multiple_sequence_alignment* m_msa = nullptr;
+
   std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
 
+  // This vector is filled with the pair of residues that never coexist or coexist only once
+  // it's currently useless, but could be used to implement a strategy to deal with such pairs of residues
   std::vector<std::pair<unsigned,unsigned>> m_residues_never_coexist;
 
   // These object are only valid if mode = ENM
@@ -161,6 +166,7 @@ class T_Spectrus
   double m_covalent_stiffness_constant = 10.;
   double m_h_bond_stiffness_constant = 5.;
 
+  // Matrices for the clustering process
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
   Matrix_generic m_max_distance_matrix;
@@ -169,7 +175,7 @@ class T_Spectrus
 
   public :
 
-  // Public interface: no ENM here
+  // Public interface: if no mode is provided, default to MSA
   T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa,std::string result_dir) : 
     m_result_dir(result_dir),
     m_mode(Spectrus_mode::Spectrus_MSA),
@@ -249,7 +255,7 @@ class T_Spectrus
   void compute_max_distance_matrix_ENM();
   void compute_max_distance_matrix_MSA();
 
-  void fill_neighbours_sparse_matrix(Matrix_sparse&);
+  void initialize_sparse_matrix(Matrix_sparse&);
 
   // todo change into workflow
   // call the previous functions
@@ -279,16 +285,16 @@ class T_Spectrus
     // Step 1 : Compute a similarity matrix
     if (m_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      // in the Hessian ENM case, we take the contact matrix as the similarity
+      // in the DM case, we take the contact matrix as the similarity
       // matrix that is given to spectral clustering
       m_elastic_network_model->compute_contact_matrix(m_similarity);
-
     }
     else {
-      // When Hessian_ENM is false we compute a fluctuation matrix
+      // When the mode is ENM or MSA we compute a fluctuation matrix
 
-      // we only consider neighbour residues
-      fill_neighbours_sparse_matrix(m_fluctuation);
+      // we initialize the sparse matrix to only account for pairs of residue of distance lower
+      // than a threshold
+      initialize_sparse_matrix(m_fluctuation);
 
       if (m_mode == Spectrus_mode::Spectrus_ENM){
         // ENM case : Fluctuations are derived from the ENM
@@ -304,7 +310,6 @@ class T_Spectrus
       // Step 3: similarity matrix from fluctuations
       compute_similarity_matrix();
       std::cout << "End compute_similarity_matrix" << std::endl;
-
     }
 
     if (m_verbose)
@@ -314,8 +319,7 @@ class T_Spectrus
     compute_graph();
 
     std::cout << "End compute_graph" << std::endl;
-    Spectral_clust sc(m_g);
-    //sc.preprocess(); preprocess already called in constructor
+    Spectral_clust sc(m_g); // preprocess already called in constructor
 
     std::vector<Spectrus_scores> best_scores_vec;
     std::vector<Spectrus_scores> all_scores_vec;
@@ -323,14 +327,15 @@ class T_Spectrus
     std::cout << "Performing k_means" << std::endl;
     for (unsigned k = 2; k <= m_max_k; k++){
       std::cout << "k = " << k << std::endl;
+
       std::vector<std::size_t> best_clusters;
       Scores best_score = sc.k_means(k, &best_clusters);
 
+      // we keep the clustering with the lowest RSS over m_number_replication_k_means replications
       for (unsigned i = 0; i< m_number_replication_k_means-1; i++){
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
 
-	// we want to select the replication with lowest residual sum of squares
         if (scores.get_stdev() < best_score.get_stdev()){
           best_score = scores;
           best_clusters = std::move(clusters);
@@ -339,6 +344,8 @@ class T_Spectrus
       }
       best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
 
+      // to ease data analysis, we permute the cluster id in such a way that homologous domains
+      // are likely to correspond to the same residues
       permute_cluster_id(k,best_clusters);
       save_clusters(k,best_clusters);
       best_clusters.clear();
@@ -350,11 +357,13 @@ class T_Spectrus
 
 template <class SpectrusTraitsClass>
 typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(Scores s,unsigned k,unsigned n){
+  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
   return Spectrus_scores(s,s.get_dist_ratio() / prefactor::get_value(k,n));
 }
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m,std::string fname ){
+  // dumps a matrix in a file, the format can be read in python using np.loadtxt
   std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
@@ -372,6 +381,7 @@ void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m,std::string 
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_sparse& m,std::string fname ){
+  // dumps a sparse matrix in a file, the format can be read in python using np.loadtxt
   std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
@@ -389,6 +399,10 @@ void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_sparse& m,std::string f
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector<std::size_t>& clusters)
 {
+  // to ease data analysis, we permute the cluster id in such a way that homologous domains
+  // are more likely to have the same cluster id. This is achieved by sorting the clusters 
+  // by a function of their average position within the sequence and of their length. This causes
+  // cluster with the same average position and the same length to have the same index after sorting
   std::vector<size_t> center_of_mass_within_sequence(k);
   std::vector<size_t> size_clusters(k);
   for (size_t i = 0; i < clusters.size(); i++){
@@ -465,6 +479,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<Spectrus_scores>& scores_vec, std::string fname)
 {
+  // saves a csv file
   std::ostringstream file_name_stream;
   if (m_result_dir.size() != 0){
     file_name_stream << m_result_dir << "/";
@@ -560,7 +575,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix()
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
-  // Step 1
+  // Step 1 : Atom contact map
   if (m_use_dssp)
     m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold,m_dssp_fname,m_chain_id);
   else
@@ -584,8 +599,6 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_graph()
 {
-  // WARNING: this builds a CLIQUE due to the form of the similarity matrix!!
-
   // add vertices
   std::vector<SCG_vertex> vces(m_dim);
   for (unsigned i = 0; i < m_dim; i++)
@@ -640,6 +653,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_MSA()
 {
+  // used in MSA mode, compute a matrix that associate to each pair of residues
+  // the maximum distance beween those residues over all given structures
   m_max_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j)
@@ -667,6 +682,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_MSA()
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
 {
+  // in ENM mode, only one structure is given, therefore, the max distance matrix is just a distance matrix
   m_max_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j){
@@ -742,7 +758,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::fill_neighbours_sparse_matrix(Matrix_sparse& matrix){
+void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_matrix(Matrix_sparse& matrix){
 
   //To efficiently construct an Eigen Sparse Matrix, we need
   //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling

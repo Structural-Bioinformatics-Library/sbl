@@ -284,12 +284,14 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
 template <class PCRep>
 void  T_Atoms_contacts_finder<PCRep>::
 collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::string &DSSP_fname, char chain){
+  // opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
+  // chain P. Parses the file and add each H-bond identified into the contact map.
   std::ifstream ifs(DSSP_fname);
 
   H_bond_set h_bond_set;
   std::map<unsigned,unsigned> res_number_to_res_id;
 
-  // skip header
+  // skip header until the first line of the residue table
   for (std::string line; std::getline(ifs,line) and line.find("#  RESIDUE AA STRUCTURE BP1 BP2") == std::string::npos;);
 
   for (std::string line ; std::getline(ifs,line);){
@@ -310,7 +312,11 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
     // the pdb file (res_id in DSSP_line).
     // therefore, we keep a map from the index used by dssp to the pdb index
     res_number_to_res_id[res_number] = parsed_line.get_res_id();
+    
+    // We only want to insert each pair of residue once in the contact map. We therefore use
+    // sorted pairs that we put in a map such that the pair (i,j) goes to the same adress as the pair (j,i)
 
+    // bp1 and bp2 are the betasheets h_bonds, their values is set to 0 if there is no such h-bonds there
     if (parsed_line.get_bp1() != 0){
       Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp1(),res_number); 
       h_bond_set.insert(res_pair);
@@ -319,6 +325,9 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
       Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp2(), res_number);
       h_bond_set.insert(res_pair);
     }
+    // The 3/4/5-helix, '>' identifies a residue involved in a bond with a residue of higher index
+    // '>' identifies a residue involved in a bond with a residue of lower index
+    // 'X' identifies a residue invoved in two bonds : one with a residue of lower index and one with a residue of higher index
     if (parsed_line.get_3_helix() == '>'){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
     }
@@ -352,7 +361,8 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 5));
     }
 
-    // fill m_h_bond_vec
+    // For each pair in h_bond_set, we translate the dssp index to the residue id
+    // then we fill the CT_HBOND contact map
     for ( Res_pair res_pair : h_bond_set){
       try {
         unsigned res_id_1 = res_number_to_res_id.at(res_pair.first);
