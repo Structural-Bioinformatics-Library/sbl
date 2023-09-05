@@ -37,7 +37,7 @@
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
 
-#include <SBL/CSB/Polypeptide_chain_contact_map.hpp>  // Q: is it ok o put this here??
+#include "Polypeptide_chain_contact_map.hpp"  // Q: is it ok o put this here??
 
 namespace SBL
 {

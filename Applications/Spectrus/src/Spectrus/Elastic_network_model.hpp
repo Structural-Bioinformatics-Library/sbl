@@ -42,7 +42,8 @@
 
 // Q: FT is not defined: how to include it?? Why is this not working??
 #include<SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/CSB/Atoms_contacts_finder.hpp>
+
+#include "Atoms_contacts_finder.hpp"
 
 #include<chrono>
 // Map used to store the spring constant associated with each contact type 

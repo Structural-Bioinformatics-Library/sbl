@@ -41,11 +41,11 @@
 #include <boost/random.hpp>
 #include <boost/random/normal_distribution.hpp>
 
-#include <SBL/CSB/Atoms_contacts_finder.hpp>
-#include <SBL/CSB/Elastic_network_model.hpp>
-#include <SBL/CSB/Cluster_engine_spectral_clustering.hpp>
-
-#include <SBL/CSB/prefactor.hpp>
+// xfc todo: move these files
+#include "Atoms_contacts_finder.hpp"
+#include "Elastic_network_model.hpp"
+#include "Cluster_engine_spectral_clustering.hpp"
+#include "prefactor.hpp"
 
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
 

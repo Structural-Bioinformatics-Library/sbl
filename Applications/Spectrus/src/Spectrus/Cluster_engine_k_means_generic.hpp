@@ -90,8 +90,8 @@
 #include <boost/program_options.hpp>
 #endif
 
-
-#include <SBL/CSB/Cluster_engine_k_means_seed_selectors.hpp>
+// xfc move this file
+#include "Cluster_engine_k_means_seed_selectors.hpp"
 
 namespace SBL
 {

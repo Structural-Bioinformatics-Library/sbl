@@ -1,5 +1,6 @@
 
-#include <SBL/CSB/const_look_up_table.hpp>
+// xfc move this file
+#include "const_look_up_table.hpp"
 #include <iostream>
 
 typedef Const_look_up_table LUT;

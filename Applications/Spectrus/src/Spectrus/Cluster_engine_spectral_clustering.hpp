@@ -37,9 +37,9 @@
 #include <eigen3/Eigen/Eigenvalues>
 
 // To use the usual k-means with points on S^d
-#include <SBL/CSB/Cluster_engine_k_means_center_of_mass.hpp>
-
-#include <SBL/CSB/Cluster_engine_k_means_generic.hpp>
+// xfc todo move these files
+#include "Cluster_engine_k_means_center_of_mass.hpp"
+#include "Cluster_engine_k_means_generic.hpp"
 
 
 //#include <vector>

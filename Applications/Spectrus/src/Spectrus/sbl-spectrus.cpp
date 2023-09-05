@@ -22,9 +22,9 @@
 #include <SBL/Models/Conformation_traits_vector.hpp>
 
 #include <SBL/IO/Protein_representation_loader.hpp>
-#include <SBL/CSB/Spectrus.hpp>
-
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
+
+#include "Spectrus.hpp"
 
 // Existing
 //i===============================================================================
