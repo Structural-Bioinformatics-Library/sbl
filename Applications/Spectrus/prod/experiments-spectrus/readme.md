@@ -1,3 +1,17 @@
+
+
+queyras23-fcazals> ./Spectrus_exp_compare_DM_ENM_DMDSSP.py --datasets gluco
+/home/fcazals/projects/proj-soft/sbl/Applications/Spectrus/prod/experiments-spectrus/Spectrus_stats_utils.py:7: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(len(clust1) == len(clust2), "the two clusters must be clusterings of the same dataset")
+['/user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/src/Spectrus/build/sbl-spectrus.exe', '--result_dir', 'compare_DM_ENM_DMDSSP/gluco/results_gluco_ENM', '--pdb_file', '/user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb', '--chain', 'A', '--ncov_max_dist', '10', '--mode', 'ENM']
+
+
+
+Spectrus_exp_compare_DM_ENM_DMDSSP.py : uses constants and pass Spectrus_dataset_spec to Spectrus_run
+
+
+
+
 This experiment scripts aim at performing replicable experiments easily
 
 It uses the following 3-fold hierarchy components :
@@ -21,4 +35,3 @@ Then we have other components of the system :
   - Datasets : a dictionnary that associate a dataset name to its Dataset
   - executable name
   - other input paths
-
