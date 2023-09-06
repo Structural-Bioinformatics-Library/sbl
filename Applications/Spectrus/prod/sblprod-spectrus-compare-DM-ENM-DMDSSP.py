@@ -12,11 +12,16 @@ import os
 import sys
 
 
+from SBL import Spectrus_experiment_T
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
-from Spectrus_run import Spectrus_run
+
+from SBL import Spectrus_dataset
+from SBL import Spectrus_run
+from Spectrus_run import Spectrus_options_map, Spectrus_run
 from Spectrus_stats_utils import VoI
-import Spectrus_default_datasets  as c # used to be constants
 from Spectrus_tex_report import Tex_report
+
+import Spectrus_default_datasets as SPDD # as c # used to be constants
 
 graph_template = """
 graph G {
@@ -33,7 +38,7 @@ graph G {
 class Spectrus_exp_compare_DM_ENM_DMDSSP_options(Spectrus_Experiment_options_T):
     def __init__(self):
         super().__init__()
-        self.parser.add_argument("--datasets", dest="dataset_names", help="Dataset name", choices = [i for i in c.Datasets.keys()], nargs = '*')
+        self.parser.add_argument("--datasets", dest="dataset_names", help="Dataset name", choices = [i for i in SPDD.Datasets.keys()], nargs = '*')
 
 class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
     def __init__(self,options):
@@ -46,25 +51,22 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         # for each dataset, we create 3 runs : ENM, DM and DM-dssp
         for dataset_name in self.options.dataset_names :
             self.runs[dataset_name] = {}
-            self.runs[dataset_name]["ENM"] = Spectrus_run(
-                exp_path = path.join(self.options.exp_path,dataset_name),
-                dataset_name = dataset_name,
-                mode = "ENM",
-                ncov_max_dist = 10
-            )
-            self.runs[dataset_name]["DM"] = Spectrus_run(
-                exp_path = path.join(self.options.exp_path,dataset_name),
-                dataset_name = dataset_name,
-                mode = "DM",
-                ncov_max_dist = 10
-            )
-            self.runs[dataset_name]["DMDSSP"] = Spectrus_run(
-                exp_path = path.join(self.options.exp_path,dataset_name),
-                dataset_name = dataset_name,
-                mode = "DM",
-                use_dssp = True,
-                ncov_max_dist = 10
-            )
+
+            om = Spectrus_options_map();
+            om.set("exp_path", path.join(self.options.exp_path,dataset_name))
+            om.set("dataset_name", dataset_name)
+            om.set("dataset",  SPDD.Datasets[dataset_name])
+            om.set("ncov_max_dist", 10)
+            om.set("mode",  "ENM")
+
+            self.runs[dataset_name]["ENM"] = Spectrus_run(om)
+
+            om.set("mode",  "DM")
+            self.runs[dataset_name]["DM"] = Spectrus_run(om)
+
+            om.set("use_dssp",  True)
+            self.runs[dataset_name]["DMDSSP"] = Spectrus_run(om)
+
         # then, add the commands for all those runs
         for d in self.runs.values():
             for run in d.values():
@@ -97,7 +99,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"), float_format="%.0f")
 
         for dataset_name, d in self.runs.items():
-            self.report.new_section(c.Datasets[dataset_name].get_full_name().replace("_","\_"))
+            self.report.new_section(SPDD.Datasets[dataset_name].get_full_name().replace("_","\_"))
             self.report.append_dataframe(self.best_k_df[self.best_k_df.index == dataset_name],caption = "Best K")
             self.report.append_dataframe(self.dists_df[self.dists_df.index == dataset_name],caption = "VoI between the different modes")
 

@@ -7,41 +7,32 @@ import sys
 import seaborn as sns
 import matplotlib.pyplot as plt
 import argparse
-
-class Spectrus_dataset :
-    def __init__(self, name, full_name, msa_file_path, pdb_path_file_path, pdb_file_path, chain, dssp_file_path, pdb_file_path_prefix = None):
-        self.name = name
-        self.full_name = full_name
-        self.msa_file_path = msa_file_path
-        self.pdb_path_file_path = pdb_path_file_path
-        self.pdb_file_path = pdb_file_path
-        self.chain = chain
-        self.dssp_file_path = dssp_file_path
-        self.pdb_file_path_prefix = pdb_file_path_prefix
-
-    def get_name(self):
-        return self.name
-    def get_full_name(self):
-        return self.full_name
-    def get_msa_file_path(self):
-        return self.msa_file_path
-    def get_pdb_path_file_path(self):
-        return self.pdb_path_file_path
-    def get_pdb_file_path(self):
-        return self.pdb_file_path
-    def get_chain(self):
-        return self.chain
-    def get_dssp_file_path(self):
-        return self.dssp_file_path
-    def get_pdb_file_path_prefix(self):
-        return self.pdb_file_path_prefix
-
-    def has_pdb_file_path_prefix(self):
-        return (self.pdb_file_path_prefix != None)
-
-
+import pdb
 
 # import constants as c
+
+class Spectrus_options_map:
+    def __init__(self):
+        self.om = dict()
+        self.om["exp_path"] = None
+        self.om["dataset_name"] = None
+        self.om["dataset"] = None
+
+        self.om["mode"] = None
+        self.om["dist_threshold"] = None
+        self.om["ncov_max_dist"] = None
+        self.om["use_dssp"] = False
+        self.om["use_jacobi_svd"] = False
+        self.om["replication"]= None
+        self.om["stiffness_const"] = None
+
+    def set(self, key, val):
+        self.om[key] = val
+
+    def get(self, key):
+        if not key in self.om.keys():
+            sys.exit("Key not in options map")
+        return self.om[key]
 
 class Spectrus_run :
     # A spectrus run correspond to runnimg the spectrus executable once with a set of parameters
@@ -56,33 +47,40 @@ class Spectrus_run :
 
 # todo: use options map
 # add param which is a Spectrus_dataset
-    def __init__(self,exp_path, dataset_name, mode, dist_threshold = None, ncov_max_dist = None, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
-        self.exp_path = exp_path
-        self.dataset_name = dataset_name
-        self.mode = mode
-        self.ncov_max_dist = ncov_max_dist
-        self.use_dssp = use_dssp
-        self.use_jacobi_svd = use_jacobi_svd
-        self.stiffness_const = stiffness_const
-        self.replication = replication
-        self.dist_threshold = dist_threshold
+
+
+    def __init__(self, options_map):
+        self.om = options_map
+        # self.exp_path = exp_path
+        # self.dataset_name = dataset_name
+        # self.mode = mode
+        # self.ncov_max_dist = ncov_max_dist
+        # self.use_dssp = use_dssp
+        # self.use_jacobi_svd = use_jacobi_svd
+        # self.stiffness_const = stiffness_const
+        # self.replication = replication
+        # self.dist_threshold = dist_threshold
+        lines =  os.popen('which sbl-spectrus.exe').readlines()
+        if len(lines)!=1:
+            sys.exit("Pb in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
+        self.spectrus_exe = lines[0].strip()
 
         # get dataset information
-        self.dataset = c.Datasets[self.dataset_name]
 
+        pdb.set_trace()
 
         # Create a directory name that can identify a unique run
-        self.odir_info = ["results",self.dataset_name,self.mode]
-        if self.use_dssp:
+        self.odir_info = ["results", self.om.get("dataset_name"), self.om.get("mode")]
+        if self.om.get("use_dssp"):
             self.odir_info.append("DSSP")
 
-        if self.use_jacobi_svd:
+        if self.om.get("use_jacobi_svd"):
             self.odir_info.append("JacobiSVD")
 
-        if self.replication != None:
+        if self.om.get("replication") != None:
             self.odir_info.append(str(replication))
 
-        if self.stiffness_const != None:
+        if self.om.get("stiffness_const") != None:
             self.odir_info.append(str(self.stiffness_const["COV"])+"_"+str(self.stiffness_const["HBOND"])+"_"+str(self.stiffness_const["NCOV"]))
 
         self.odir_name = "_".join(self.odir_info)
@@ -96,17 +94,17 @@ class Spectrus_run :
         if self.dist_threshold != None:
             self.command += ["-t", str(self.dist_threshold)]
 
-        if self.mode == "MSA":
+        if self.om.get("mode") == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa_file", self.dataset.get_msa_file_path()]
             self.command += ["--pdb_path_file", self.dataset.get_pdb_path_file_path()]
             if self.dataset.has_pdb_file_path_prefix():
                 self.command += ["--pdb_path_file_prefix", self.dataset.get_pdb_file_path_prefix()]
-        if self.mode == "ENM" or self.mode == "DM":
+        if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
             self.command += ["--pdb_file", self.dataset.get_pdb_file_path()]
             self.command += ["--chain", self.dataset.get_chain()]
 
-            if self.use_dssp :
+            if self.om.get("use_dssp") :
                 self.command += ["--dssp_file", self.dataset.get_dssp_file_path()]
 
             if self.ncov_max_dist != None:
@@ -115,14 +113,14 @@ class Spectrus_run :
             if self.stiffness_const != None:
                 self.command += ["--covalent_stiffness", str(self.stiffness_const["COV"])]
                 self.command += ["--non_covalent_stiffness", str(self.stiffness_const["NCOV"])]
-                if self.use_dssp :
+                if self.om.get("use_dssp") :
                     self.command += ["--h_bond_stiffness", str(self.stiffness_const["HBOND"])]
 
-            if self.mode == "ENM":
+            if self.om.get("mode") == "ENM":
                 self.command += ["--mode", "ENM"]
-                if self.use_jacobi_svd:
+                if self.om.get("use_jacobi_svd"):
                     self.command += ["--use_Jacobi_SVD"]
-            if self.mode == "DM":
+            if self.om.get("mode") == "DM":
                 self.command += ["--mode", "DM"]
 
     def get_odir_name(self):
@@ -214,7 +212,7 @@ class Spectrus_run :
 
     def generate_vmd_script_best_k(self) :
         resids = []
-        if self.mode == "MSA":
+        if self.om.get("mode") == "MSA":
             pdb_path = self.get_first_pdb_file_path()
         else :
             pdb_path = self.dataset.get_pdb_file_path()
@@ -227,7 +225,7 @@ class Spectrus_run :
                         continue
                     resids.append(resid)
 
-        if self.mode == "MSA":
+        if self.om.get("mode") == "MSA":
             clusters = self.get_best_clustering_first_pdb_file()
         else :
             clusters = self.get_best_clustering()
