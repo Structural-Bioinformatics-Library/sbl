@@ -6,6 +6,7 @@ import sys
 
 import seaborn as sns
 import matplotlib.pyplot as plt
+import argparse
 
 import constants as c
 
@@ -15,20 +16,23 @@ class Spectrus_run :
     #
     # This class gather all input parameters, creates a unique folder name for the output of the run
     # and create the command line needed to start the run
-    # In case multiple run with the same set of parameters must be done, the replication member must 
+    # In case multiple run with the same set of parameters must be done, the replication member must
     # be used to identify specific runs
     #
     # This class is also responsible for keeping track of the results paths and for parsing the results
+
+# todo: use options map
+# add param which is a Spectrus_dataset
     def __init__(self,exp_path, dataset_name, mode, dist_threshold = None, ncov_max_dist = None, use_dssp = False, use_jacobi_svd = False,replication=None, stiffness_const = None):
         self.exp_path = exp_path
         self.dataset_name = dataset_name
         self.mode = mode
-        self.ncov_max_dist = ncov_max_dist 
+        self.ncov_max_dist = ncov_max_dist
         self.use_dssp = use_dssp
         self.use_jacobi_svd = use_jacobi_svd
-        self.stiffness_const = stiffness_const 
+        self.stiffness_const = stiffness_const
         self.replication = replication
-        self.dist_threshold = dist_threshold 
+        self.dist_threshold = dist_threshold
 
         # get dataset information
         self.dataset = c.Datasets[self.dataset_name]
@@ -48,7 +52,7 @@ class Spectrus_run :
         if self.stiffness_const != None:
             self.odir_info.append(str(self.stiffness_const["COV"])+"_"+str(self.stiffness_const["HBOND"])+"_"+str(self.stiffness_const["NCOV"]))
 
-        self.odir_name = "_".join(self.odir_info) 
+        self.odir_name = "_".join(self.odir_info)
         self.odir_path = path.join(self.exp_path,self.odir_name)
         self.setup_odir_path()
 
@@ -122,7 +126,7 @@ class Spectrus_run :
                 else :
                     clusters_vec.append(int(line.strip()))
         return clusters_vec
-    
+
     def get_best_clustering(self):
         best_k = self.get_best_k()
         return self.get_clustering(best_k)

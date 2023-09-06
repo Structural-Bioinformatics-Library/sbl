@@ -9,14 +9,14 @@ import seaborn as sns
 
 from os import path
 import os
-
+import sys
 
 
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
-from Spectrus_run import Spectrus_run 
+from Spectrus_run import Spectrus_run
 from Spectrus_stats_utils import VoI
 import constants as c
-from Tex_report import Tex_report
+from Spectrus_tex_report import Tex_report
 
 graph_template = """
 graph G {
@@ -68,6 +68,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         # then, add the commands for all those runs
         for d in self.runs.values():
             for run in d.values():
+                sys.exit(run.get_command())
                 self.commands.append(run.get_command())
 
     def compute_stats(self):
