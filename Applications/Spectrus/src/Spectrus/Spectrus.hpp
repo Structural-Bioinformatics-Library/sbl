@@ -522,7 +522,7 @@ bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
   if (
     m_mode == Spectrus_mode::Spectrus_MSA && 
     m_pcr_vec.size() != m_msa->get_nb_sequences()){
-    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment" << std::endl;
+    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
     return false;
   }
   return true;

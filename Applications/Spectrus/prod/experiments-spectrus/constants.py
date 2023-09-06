@@ -1,10 +1,13 @@
 from Spectrus_dataset import Spectrus_dataset
+import os
 import os.path as path
 
 
 spectrus_executable = "sbl-spectrus.exe"
 
-datasets_path = "/home/jules/Documents/stage-INRIA/sbl/Core/Spectrus/data/datasets"
+SBL_DIR = os.getenv('SBL_DIR')
+spectrus_executable = SBL_DIR+"/Applications/Spectrus/src/Spectrus/build/sbl-spectrus.exe"
+datasets_path = SBL_DIR+"/Applications/Spectrus/data/datasets"
 
 datasets_tmp = [
     Spectrus_dataset(
