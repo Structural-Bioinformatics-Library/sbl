@@ -12,9 +12,9 @@ from os import path
 
 
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
-from Spectrus_run import Spectrus_run 
+from Spectrus_run import Spectrus_run
 from Spectrus_stats_utils import VoI
-import constants as c
+import Spectrus_default_datasets  as c # used to be constants
 
 class Spectrus_exp_stiffness_matrix_options(Spectrus_Experiment_options_T):
     def __init__(self):
@@ -67,7 +67,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
 
     def compute_stats(self):
         ref_clustering = self.enm_run.get_best_clustering()
-        
+
         # We organise the varying parameters in a matrix
         self.VoI_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = float)
         self.best_k_matrix = pd.DataFrame(columns = self.h_bond_stiffness_range, index = self.cov_bond_stiffness_range, dtype = int)
@@ -84,7 +84,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
             # clustering
             dist = VoI(ref_clustering,clustering)
 
-            # we save k and the VoI in matrices for experiment-wide plots 
+            # we save k and the VoI in matrices for experiment-wide plots
             self.VoI_matrix[h_bond_stiffness][cov_bond_stiffness] = dist
             self.best_k_matrix[h_bond_stiffness][cov_bond_stiffness] = k
 
@@ -106,7 +106,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
 
         def formx(x,pos):
             return f"{self.h_bond_stiffness_range[int(x)]:.3g}"
-            
+
         def formy(x,pos):
             return f"{self.cov_bond_stiffness_range[int(x)]:.3g}"
 

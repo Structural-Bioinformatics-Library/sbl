@@ -15,7 +15,7 @@ import sys
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
 from Spectrus_run import Spectrus_run
 from Spectrus_stats_utils import VoI
-import constants as c
+import Spectrus_default_datasets  as c # used to be constants
 from Spectrus_tex_report import Tex_report
 
 graph_template = """

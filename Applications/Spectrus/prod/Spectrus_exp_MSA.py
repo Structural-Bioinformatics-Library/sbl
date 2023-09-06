@@ -15,7 +15,7 @@ import argparse
 
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
 from Spectrus_run import Spectrus_run
-import constants as c
+import Spectrus_default_datasets  as c # used to be constants
 from Spetrus_tex_report import Tex_report
 
 class Spectrus_exp_MSA_options(Spectrus_Experiment_options_T):
