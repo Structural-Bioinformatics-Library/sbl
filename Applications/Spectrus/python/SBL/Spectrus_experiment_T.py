@@ -2,6 +2,7 @@ import argparse
 import os
 from os import path
 import subprocess
+import sys
 import pdb
 
 # This class provides the main options for a Spectrus experiment. It is used in a number
@@ -60,12 +61,12 @@ class Spectrus_Experiment_T:
                         processes.difference_update([p for p in processes if p.poll()is not None])
             # wait for the remaining processes to terminate
             exit_codes += [p.wait() for p in processes]
-            unterminated = 0
+            aborted = 0
             for i in exit_codes :
                 if i != 0:
-                    unterminated += 1
-            if unterminated > 0:
-                print("Num unfisned processes is ",unterminated)
+                    aborted += 1
+            if aborted > 0:
+                print("Number of aborted processes is ", aborted)
                 sys.exit()
 
     # create the output diectory if it does not exist
