@@ -18,7 +18,7 @@ from SBL import Spectrus_dataset
 from SBL import Spectrus_run
 from Spectrus_run import Spectrus_options_map, Spectrus_run
 
-import Spectrus_default_datasets as SPDD # as c # used to be constants
+from SBL import Spectrus_default_datasets as SPDD # as c # used to be constants
 from Spectrus_stats_utils import VoI
 
 
