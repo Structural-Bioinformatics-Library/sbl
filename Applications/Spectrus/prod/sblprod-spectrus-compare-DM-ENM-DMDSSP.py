@@ -46,8 +46,8 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP_options(Spectrus_Experiment_options_T):
 class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
     def __init__(self,options):
         super().__init__(options)
-        if self.options.exp_path == None:
-            self.options.exp_path = "compare_DM_ENM_DMDSSP"
+        if self.options.odir == None:
+            self.options.odir = "compare_DM_ENM_DMDSSP"
 
     def setup_runs(self):
         self.runs = {}
@@ -57,7 +57,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
             self.runs[dataset_name] = {}
 
             om = Spectrus_options_map()
-            om.set("exp_path", path.join(self.options.exp_path,dataset_name))
+            om.set("exp_path", path.join(self.options.odir,dataset_name))
             om.set("dataset_name", dataset_name)
             om.set("dataset",  SPDD.Datasets[dataset_name])
 
@@ -96,11 +96,11 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
 
     def write_output(self):
-        self.report = Tex_report(self.options.exp_path)
+        self.report = Tex_report(self.options.odir)
 
         # we first save experiment-wide plots and file
-        self.dists_df.to_csv(path.join(self.options.exp_path,"VoI.csv"))
-        self.best_k_df.to_csv(path.join(self.options.exp_path,"best_k.csv"), float_format="%.0f")
+        self.dists_df.to_csv(path.join(self.options.odir,"VoI.csv"))
+        self.best_k_df.to_csv(path.join(self.options.odir,"best_k.csv"), float_format="%.0f")
 
         for dataset_name, d in self.runs.items():
             self.report.new_section(SPDD.Datasets[dataset_name].get_full_name().replace("_","\_"))
@@ -108,7 +108,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
             self.report.append_dataframe(self.dists_df[self.dists_df.index == dataset_name],caption = "VoI between the different modes")
 
             # Generate dot file
-            with open(path.join(self.options.exp_path,dataset_name,"VoI.dot"),"w") as dot_file:
+            with open(path.join(self.options.odir,dataset_name,"VoI.dot"),"w") as dot_file:
                 dot_file.write("graph G {")
                 dot_file.write("	graph [layout=circo]")
                 dot_file.write("	ENM []")
@@ -118,8 +118,8 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
                 dot_file.write("	DM -- DSSP [label={:.3f}]".format(self.dists_df["dm_dssp"][dataset_name]))
                 dot_file.write("	DSSP -- ENM [label={:.3f}]".format(self.dists_df["dssp_enm"][dataset_name]))
                 dot_file.write("}")
-            os.system("dot -Tpdf " +path.join(self.options.exp_path,dataset_name,"VoI.dot") + " > " +path.join(self.options.exp_path,dataset_name,"VoI.pdf") )
-            self.report.append_image(path.join(self.options.exp_path,dataset_name,"VoI.pdf"))
+            os.system("dot -Tpdf " +path.join(self.options.odir,dataset_name,"VoI.dot") + " > " +path.join(self.options.odir,dataset_name,"VoI.pdf") )
+            self.report.append_image(path.join(self.options.odir,dataset_name,"VoI.pdf"))
 
             # we then save run-wide plots
             image_paths = []

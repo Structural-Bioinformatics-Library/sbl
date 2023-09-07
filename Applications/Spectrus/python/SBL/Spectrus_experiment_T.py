@@ -4,13 +4,15 @@ from os import path
 import subprocess
 import pdb
 
+# This class provides the main options for a Spectrus experiment. It is used in a number
+# of derived classes
 class Spectrus_Experiment_options_T:
     def __init__(self):
         default_cpu_count = len(os.sched_getaffinity(0));
         self.parser = argparse.ArgumentParser(description='My parser')
 
         self.parser.add_argument("--run-mode", dest="run_mode", default="par", help="Run  mode: par (parallel:default) shell dry stats")
-        self.parser.add_argument("--experiment_output", dest="exp_path", default=None, help="Directory where the results of the experiment will be saved (default is the experiment name)")
+        self.parser.add_argument("--odir", dest="odir", default=None, help="Output directory--default is the experiment name)")
         self.parser.add_argument("--processes", dest="max_processes", type=int, default=default_cpu_count, help=f"Max num of processes run in parallel (default is the number of cpus available : {default_cpu_count })")
 
     def parse_args(self,args=None):
@@ -38,7 +40,7 @@ class Spectrus_Experiment_T:
         processes = set()
         n = 0
         exit_codes = []
-        with open(path.join(self.options.exp_path,"error_log_runs.txt"),"w") as error_f:
+        with open(path.join(self.options.odir,"error_log_runs.txt"),"w") as error_f:
             for command in self.commands:
                 if self.options.run_mode == "dry" or self.options.run_mode == "shell" :
                     print("About to execute "," ".join(command))
@@ -66,15 +68,11 @@ class Spectrus_Experiment_T:
                 print("Num unfisned processes is ",unterminated)
                 sys.exit()
 
-    def setup_output_dir(self):
-        if path.exists(self.options.exp_path):
-            os.system("rm -r "+self.options.exp_path)
-        else :
-            os.system("mkdir "+self.options.exp_path)
-
+    # create the output diectory if it does not exist
     def run(self):
         if self.options.run_mode != "stats":
-            self.setup_output_dir()
+            if not path.exists(self.options.odir):
+              os.system("mkdir "+self.options.odir)
 
         self.setup_runs()
 
