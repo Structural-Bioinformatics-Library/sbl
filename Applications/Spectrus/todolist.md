@@ -1,35 +1,51 @@
 Parameters:
 
+# Debug
+# i ##############################################################################
 
-# Frederic
+* @Edo: what is the command line which fails ?
+
+# Tests
+# i ##############################################################################
+
+* (stiff) @Edo: can you make sense out of the results?
+* (MSA) check/fix ./sblprod-spectrus-MSA.py --dataset fusion
+
+# python
+# i ##############################################################################
+
+
+
+
+
+# C++
+# i ##############################################################################
+
+## Frederic
 * init plus plus
 * check num clusters
 * doc
 *   // todo xfc: k-means: for each sample add ratio to 2 nearest clusters
-   
-## contacts_finder: 
+
+## contacts_finder:
 * extract Point_with_xyz_atom : used on ENM
 * att to contact_map: use pointer + destructor
 * define types for contact_map and covalent_contact_map
 
-using P.get_number_of_residues() => replace 
+using P.get_number_of_residues() => replace
  std::list<Point_xyz_with_atom> C_alphas;
 
 std::vector<Point_xyz_with_atom> C_alphas;
- 
+
 # Edoardo
-
-
-- number of atoms: Calpha ???
-easy to get from protein rep
 
 - cutoff for contact map
 - max number of domains
 - min number of domains
-- number of iterations of k-medoids 
+- number of iterations of k-medoids
 
 1. Build contact map
-todo: easy with 
+todo: easy with
 Nearest_neighbors_graph_builder or directly using the neighbors in the delaunay triangulation or CGAL
 
 2. Compute distance fluctuation matrix from normal modes of ENM
@@ -48,7 +64,7 @@ ask Sergei whether he would be interested in contributing a package?
 
 5. Spectral analysis of the Laplacian
 - Krylov-Shur method (?) for computing the requested eigvect-eigvals (input: number of requested eigvects = max. dom + 2)
-todo/question: why this specific method? 
+todo/question: why this specific method?
 
 - Check number of null eigenvalues: if nullev > 0, graph is disconnected and spectral clustering is not well-defined
 
