@@ -10,7 +10,7 @@ import seaborn as sns
 from os import path
 import os
 import sys
-
+import pdb
 
 from SBL import Spectrus_experiment_T
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
@@ -48,8 +48,9 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
 
     def setup_runs(self):
         self.runs = {}
+
         # for each dataset, we create 3 runs : ENM, DM and DM-dssp
-        for dataset_name in self.options.dataset_names :
+        for dataset_name in  self.options.dataset_names : # SPDD.Datasets.keys(): #
             self.runs[dataset_name] = {}
 
             om = Spectrus_options_map();
