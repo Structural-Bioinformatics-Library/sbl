@@ -1,5 +1,10 @@
 #! /usr/bin/python3
 
+from os import path
+import os
+import sys
+import pdb
+
 import numpy as np
 import pandas as pd
 
@@ -7,21 +12,19 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
 import seaborn as sns
 
-from os import path
-import os
-import sys
-import pdb
-
 from SBL import Spectrus_experiment_T
 from Spectrus_experiment_T import Spectrus_Experiment_options_T, Spectrus_Experiment_T
 
 from SBL import Spectrus_dataset
 from SBL import Spectrus_run
 from Spectrus_run import Spectrus_options_map, Spectrus_run
+
+import Spectrus_default_datasets as SPDD # as c # used to be constants
+
 from Spectrus_stats_utils import VoI
 from Spectrus_tex_report import Tex_report
 
-import Spectrus_default_datasets as SPDD # as c # used to be constants
+
 
 graph_template = """
 graph G {
@@ -53,10 +56,11 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         for dataset_name in  self.options.dataset_names : # SPDD.Datasets.keys(): #
             self.runs[dataset_name] = {}
 
-            om = Spectrus_options_map();
+            om = Spectrus_options_map()
             om.set("exp_path", path.join(self.options.exp_path,dataset_name))
             om.set("dataset_name", dataset_name)
             om.set("dataset",  SPDD.Datasets[dataset_name])
+
             om.set("ncov_max_dist", 10)
             om.set("mode",  "ENM")
 

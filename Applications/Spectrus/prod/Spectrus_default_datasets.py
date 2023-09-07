@@ -25,6 +25,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path, "AcrB/4ZIW.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "gluco",
@@ -35,6 +36,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path,"glucosamine_kinase/AF-Q9UJ70-F1-model_v4.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "gluta",
@@ -45,6 +47,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "fusion",

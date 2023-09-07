@@ -49,6 +49,9 @@ class Spectrus_run :
 # add param which is a Spectrus_dataset
 
 
+    def dump(self):
+        print(str(self.om.om))
+
     def __init__(self, options_map):
         self.om = options_map
         # self.exp_path = exp_path
@@ -65,8 +68,6 @@ class Spectrus_run :
             sys.exit("Pb in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
         self.spectrus_exe = lines[0].strip()
 
-        # get dataset information
-
         # Create a directory name that can identify a unique run
         self.odir_info = ["results", self.om.get("dataset_name"), self.om.get("mode")]
         if self.om.get("use_dssp"):
@@ -79,7 +80,7 @@ class Spectrus_run :
             self.odir_info.append(str(replication))
 
         if self.om.get("stiffness_const") != None:
-            self.odir_info.append(str(self.stiffness_const["COV"])+"_"+str(self.stiffness_const["HBOND"])+"_"+str(self.stiffness_const["NCOV"]))
+            self.odir_info.append(str(self.om.get("stiffness_const")["COV"])+"_"+str(self.om.get("stiffness_const")["HBOND"])+"_"+str(self.om.get("stiffness_const")["NCOV"]))
 
         self.odir_name = "_".join(self.odir_info)
         self.odir_path = path.join(self.om.get("exp_path"), self.odir_name)
@@ -98,6 +99,7 @@ class Spectrus_run :
             self.command += ["--pdb_path_file", self.om.get("dataset").get_pdb_path_file_path()]
             if self.om.get("dataset").has_pdb_file_path_prefix():
                 self.command += ["--pdb_path_file_prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
+
         if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
             self.command += ["--pdb_file", self.om.get("dataset").get_pdb_file_path()]
             self.command += ["--chain", self.om.get("dataset").get_chain()]
@@ -112,7 +114,7 @@ class Spectrus_run :
                 self.command += ["--covalent_stiffness",     str(self.om.get("stiffness_const")["COV"])]
                 self.command += ["--non_covalent_stiffness", str(self.om.get("stiffness_const")["NCOV"])]
                 if self.om.get("use_dssp") :
-                    self.command += ["--h_bond_stiffness", str(self.stiffness_const["HBOND"])]
+                    self.command += ["--h_bond_stiffness", str(self.om.get("stiffness_const")["HBOND"])]
 
             if self.om.get("mode") == "ENM":
                 self.command += ["--mode", "ENM"]
@@ -120,6 +122,10 @@ class Spectrus_run :
                     self.command += ["--use_Jacobi_SVD"]
             if self.om.get("mode") == "DM":
                 self.command += ["--mode", "DM"]
+
+    # get dataset information
+    def get_option(self, key):
+        return self.om.get(key)
 
     def get_odir_name(self):
         return self.odir_name
