@@ -47,7 +47,7 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
     def __init__(self,options):
         super().__init__(options)
         if self.options.odir == None:
-            self.options.odir = "compare_DM_ENM_DMDSSP"
+            self.options.odir = "compare-DM-ENM-DMDSSP"
 
     def setup_runs(self):
         self.runs = {}

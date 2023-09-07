@@ -41,8 +41,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
         super().__init__(options)
         if self.options.odir == None:
             self.options.odir = "exp-stiffness-matrix"
-
-       if self.options.dataset_name  is None:
+        if self.options.dataset_name  is None:
             sys.exit("Specify the dataset name")
 
     def setup_runs(self):
