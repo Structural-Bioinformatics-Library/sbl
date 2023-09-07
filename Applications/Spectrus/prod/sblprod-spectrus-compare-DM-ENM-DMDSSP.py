@@ -71,7 +71,6 @@ class Spectrus_exp_compare_DM_ENM_DMDSSP(Spectrus_Experiment_T):
         # then, add the commands for all those runs
         for d in self.runs.values():
             for run in d.values():
-                sys.exit(run.get_command())
                 self.commands.append(run.get_command())
 
     def compute_stats(self):
