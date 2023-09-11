@@ -1,13 +1,18 @@
+from SBL import Spectrus_dataset as SPD
 from Spectrus_dataset import Spectrus_dataset
+from SBL import Spectrus_run
+
+#from Spectrus_dataset import Spectrus_dataset
+
+
 import os
 import os.path as path
 
-
-spectrus_executable = "sbl-spectrus.exe"
-
-SBL_DIR = os.getenv('SBL_DIR')
-spectrus_executable = SBL_DIR+"/Applications/Spectrus/src/Spectrus/build/sbl-spectrus.exe"
-datasets_path = SBL_DIR+"/Applications/Spectrus/data/datasets"
+datasets_path = ""
+if not("SBL_DIR" in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+else:
+    datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
 
 datasets_tmp = [
     Spectrus_dataset(
@@ -20,6 +25,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path, "AcrB/4ZIW.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "gluco",
@@ -30,6 +36,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path,"glucosamine_kinase/AF-Q9UJ70-F1-model_v4.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "gluta",
@@ -40,6 +47,7 @@ datasets_tmp = [
         chain = "A",
         dssp_file_path = path.join(datasets_path,"glutamate_receptor/AF-Q13002-F1-model_v4.dssp")
         ),
+
     Spectrus_dataset(
         # enter all info about the files that are part of the dataset
         name = "fusion",
