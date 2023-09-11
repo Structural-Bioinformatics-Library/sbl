@@ -641,7 +641,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
     // residue that have a C alpha. Else we cannot check
     if (m_mode == Spectrus_mode::Spectrus_MSA){
       if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
-        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file";
+        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
       }
       assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
     }

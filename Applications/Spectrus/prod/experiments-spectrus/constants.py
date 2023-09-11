@@ -46,8 +46,8 @@ datasets_tmp = [
         full_name = "Class II Fusion proteins, both prefusion and postfusion conformations",
         msa_file_path = path.join(datasets_path,"class_II_fusion/aligned.afa"),
         pdb_path_file_path = path.join(datasets_path,"class_II_fusion/sorted_pdb.txt"),
-        pdb_file_path = "",
-        chain = "",
+        pdb_file_path = path.join(datasets_path,"class_II_fusion/1RER.pdb"),
+        chain = "A",
         dssp_file_path = "",
         pdb_file_path_prefix = path.join(datasets_path,"class_II_fusion")
         )
