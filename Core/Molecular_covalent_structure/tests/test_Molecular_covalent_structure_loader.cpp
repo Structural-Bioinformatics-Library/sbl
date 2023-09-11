@@ -106,6 +106,8 @@ int main(int argc, char *argv[]) {
     // In this toy example, 4 particles are redudants under the default occupancy policy, leading to 32 particle to embeded
     // Also, the proline is the last residue but does not have the attributes of a last residue, namely no OXT, and nitrogen has no hydrogen attached
     // Moreover, the file was built mixing aminoacids from different proteins, in such a way that the ASP and PRO are not one after the other but geometrically distant from one another.
+    // It is an interesting case on that regard, since the seqnum (residue numbering originally from the pdb) indicate a possible deletion, and seqid (residue numbering ignoring insertions) is absent.
+    // The reconstruction of seqid by the libcifpp loader is ignorant of geometry, and therefore assumes a deletion leading to seqids of : 1 and 2
     // Ultimately, the aminoacids ids are not contiguous requiring to allow for incomplete chains to build a molecular covalent structure
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "test_data_2.pdb"});

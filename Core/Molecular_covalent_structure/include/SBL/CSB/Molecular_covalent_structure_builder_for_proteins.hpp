@@ -155,7 +155,8 @@ namespace SBL {
       std::pair<Particle_rep, Particle_rep>
       make_last_residue(const Residue_info& residue, Molecular_covalent_structure& S, bool& b) const;
 
-      Particle_rep make_atom(const std::tuple<int, std::string, std::string>& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter = 0) const;
+      template <class Residue_info>
+      Particle_rep make_atom(const Residue_info& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter = 0) const;
       
     public:
       template <class Residue_info>
@@ -1047,22 +1048,23 @@ namespace SBL {
 
     // Specialization of the construction of an atom based on the residue ids provided by the sequence of residues only
     template <class Molecular_covalent_structure>
+    template <class Residue_info>
     typename T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::Particle_rep
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
-    make_atom(const std::tuple<int, std::string, std::string>& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter) const {
-      const std::string& residue_name = std::get<1>(residue_info);
-      int res_id = std::get<0>(residue_info);
-      const std::string& chain_name = std::get<2>(residue_info);
-      return S.add_particle(this->m_info_builder(S, chain_name[0], res_id, residue_name, atom_name, ter));
+    make_atom(const Residue_info& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter) const {
+      int res_id = residue_info.seqnum;
+      char ins_code = residue_info.inscode == "" ? ' ' : residue_info.inscode[0];
+      const std::string& residue_name = residue_info.name;
+      char chain_name = residue_info.chain_name[0];
+      return S.add_particle(this->m_info_builder(S, chain_name, res_id, ins_code, residue_name, atom_name, ter));
     }
 
     template <class Molecular_covalent_structure>
     template <class Residue_info>
     bool
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
-    make_sidechain(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter, bool& b)const
-    {
-      std::string residue_name = std::get<1>(residue_info);
+    make_sidechain(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter, bool& b) const {
+      std::string residue_name = residue_info.name;
 
       if (residue_name == "GLY" || residue_name == "G") { this->make_glycine(residue_info, S, c_alpha, ter); }
       else if (residue_name == "ALA" || residue_name == "A") { this->make_alanine(residue_info, S, c_alpha, ter); }
@@ -1085,7 +1087,7 @@ namespace SBL {
       else if (residue_name == "LYS" || residue_name == "K") { this->make_lysine(residue_info, S, c_alpha, ter); }
       else if (residue_name == "ARG" || residue_name == "R") { this->make_arginine(residue_info, S, c_alpha, ter); }
       else {
-        std::cerr << "Error : residue " << residue_name << " number " << std::get<0>(residue_info) << " in chain " << std::get<2>(residue_info) << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+        std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
         return false;
       }
       // //Case of coarse graining level 2 only
@@ -1107,7 +1109,7 @@ namespace SBL {
         return std::make_pair(c_alpha, c_alpha);
       }
 
-      std::string resname = std::get<1>(residue_info);
+      std::string resname = residue_info.name;
 
       Particle_rep nitrogen = this->make_atom(residue_info, S, "N", ter);
 
@@ -1127,7 +1129,7 @@ namespace SBL {
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
     make_first_residue(const Residue_info& residue_info, Molecular_covalent_structure& S, bool& b) const {
       //Special case when the first residue is ACE in atomic representation (with or without hydrogens)
-      if(this->m_coarse_level < 2 && std::get<1>(residue_info) == "ACE") {
+      if(this->m_coarse_level < 2 && residue_info.name == "ACE") {
         Particle_rep ch3 = this->make_atom(residue_info, S, "CH3");
         Particle_rep c = this->make_atom(residue_info, S, "C");
         Particle_rep o = this->make_atom(residue_info, S, "O");
@@ -1154,7 +1156,7 @@ namespace SBL {
 
       if (this->m_coarse_level < 1) {
         // Hydrogens (H1 H2) are added on the nitrogen atom (p.second.first), it cannot be assumed that H3 is present (N ionised) with seqres only, therefore ionisation is handled in a later step (same as with water molecules or embedding)
-        if(std::get<1>(residue_info) != "PRO") {
+        if(residue_info.name != "PRO") {
           Particle_rep h1 = this->make_atom(residue_info, S, "H1", 1);
           S.add_bond(bb.first, h1);
         }
@@ -1167,8 +1169,8 @@ namespace SBL {
 
         if (!b) { return bb; }
 
-        if(std::get<1>(residue_info) == "PRO") {
-          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, std::get<2>(residue_info)[0], std::get<0>(residue_info), "CD");
+        if(residue_info.name == "PRO") {
+          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue_info.chain_name[0], residue_info.seqnum, residue_info.inscode == "" ? ' ' : residue_info.inscode[0], "CD");
           S.add_bond(bb.first, cd.second);
         }
       }
@@ -1188,7 +1190,7 @@ namespace SBL {
       S.add_bond(bb.second, oxygen, Molecular_covalent_structure::DOUBLE_BOND);
 
       if (this->m_coarse_level < 1) {
-        if (std::get<1>(residue_info) != "PRO") {
+        if (residue_info.name != "PRO") {
           Particle_rep h = this->make_atom(residue_info, S, "H");
           S.add_bond(bb.first, h);
         }
@@ -1199,8 +1201,8 @@ namespace SBL {
 
         if(!b) { return std::make_pair(c_alpha, c_alpha); }
 
-        if(std::get<1>(residue_info) == "PRO") {
-          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, std::get<2>(residue_info)[0], std::get<0>(residue_info), "CD");
+        if(residue_info.name == "PRO") {
+          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue_info.chain_name[0], residue_info.seqnum, residue_info.inscode == "" ? ' ' : residue_info.inscode[0], "CD");
           S.add_bond(bb.first, cd.second);
         }
       }
@@ -1212,10 +1214,9 @@ namespace SBL {
     template <class Residue_info>
     std::pair<typename T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::Particle_rep, typename T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
-    make_last_residue(const Residue_info& residue_info, Molecular_covalent_structure& S, bool& b) const
-    {
+    make_last_residue(const Residue_info& residue_info, Molecular_covalent_structure& S, bool& b) const {
       //Special case when the last residue is NME in atomic representation (with or without hydrogens)
-      if(this->m_coarse_level < 2 && std::get<1>(residue_info) == "NME") {
+      if(this->m_coarse_level < 2 && residue_info.name == "NME") {
 
         Particle_rep n = this->make_atom(residue_info, S, "N");
         Particle_rep ch3 = this->make_atom(residue_info, S, "CH3");
@@ -1245,17 +1246,17 @@ namespace SBL {
         S.add_bond(bb.second, ot2);
 
         if(this->m_coarse_level < 1) {
-          if(std::get<1>(residue_info) != "PRO") {
+          if(residue_info.name != "PRO") {
             Particle_rep h = this->make_atom(residue_info, S, "H", -1);
             S.add_bond(bb.first, h);
           }
         }
         this->make_sidechain(residue_info, S, c_alpha, -1, b);
 
-        if(!b) { return std::make_pair(c_alpha, c_alpha); }
+        if (!b) { return std::make_pair(c_alpha, c_alpha); }
 
-        if(std::get<1>(residue_info) == "PRO") {
-          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, std::get<2>(residue_info)[0], std::get<0>(residue_info), "CD");
+        if(residue_info.name == "PRO") {
+          std::pair<bool, Particle_rep> cd = typename Particle_info_traits::Finder()(S, residue_info.chain_name[0], residue_info.seqnum, residue_info.inscode == "" ? ' ' : residue_info.inscode[0], "CD");
           S.add_bond(bb.first, cd.second);
         }
       }
@@ -1283,62 +1284,63 @@ namespace SBL {
         this->make_first_residue(residue_infos[0], S, b);
 
         if (!b) {
-          std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
-          std::cerr << "Chain " << std::get<2>(residue_infos[0]) << " could not be built because of invalid residues." << std::endl;
+          std::cerr << "Residue with id " << residue_infos[0].seqid << " on chain " << residue_infos[0].chain_name << " could not be properly built." << std::endl;
+          std::cerr << "Chain " << residue_infos[0].chain_name << " could not be built because of invalid residues." << std::endl;
           return false;
         }
         return true;
       }
 
-      int resid = std::get<0>(residue_infos[0]);
+      int seqid = residue_infos[0].seqid;
 
       auto bb = this->make_first_residue(residue_infos[0], S, b);
       if (!b) {
-        std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
+        std::cerr << "Residue with id " << residue_infos[0].seqid << " on chain " << residue_infos[0].chain_name << " could not be properly built." << std::endl;
         are_residues_valid = false;
       }
 
       auto residue_info_it = ++residue_infos.begin();
       auto last_residue_info_it = --residue_infos.end();
       while (residue_info_it != last_residue_info_it) {
-        int new_resid = std::get<0>((*residue_info_it));
+        int new_seqid = residue_info_it->seqid;
         b = true;
         auto new_bb = this->make_residue((*residue_info_it), S, b);
 
         if (!b) {
-          std::cerr << "Residue with id " << std::get<0>(residue_infos[0]) << " on chain " << std::get<2>(residue_infos[0]) << " could not be properly built." << std::endl;
+          std::cerr << "Residue with seq id " << residue_infos[0].seqid << " on chain " << residue_infos[0].chain_name << " could not be properly built." << std::endl;
           are_residues_valid = false;
         }
         // Check that the residue id follows previous residue id to add a bond
-        if (new_resid == resid + 1) {
+        // TODO: It should be checked on an additional field (the always increasing residue id) but first, one need to make sure that for a missing residue (not a deleted residue wrt inscode policy) there is a missing number
+        if (new_seqid == seqid + 1) {
           S.add_bond(bb.second, new_bb.first);
         } else {
-          std::cerr << "Missing residue number" << std::get<0>(*residue_info_it) << " on chain " << std::get<2>(*residue_info_it) << "." << std::endl;
+          std::cerr << "Missing residue number " << new_seqid << " on chain " << residue_info_it->chain_name << "." << std::endl;
           is_chain_complete = false;
         }
 
-        resid = new_resid;
+        seqid = new_seqid;
         bb = new_bb;
 
         ++residue_info_it;
       }
 
       auto new_bb = this->make_last_residue(*last_residue_info_it, S, b);
-      int new_resid = std::get<0>(*last_residue_info_it);
-      if (new_resid == resid + 1) {
+      int new_seqid = last_residue_info_it->seqid;
+      if (new_seqid == seqid + 1) {
         S.add_bond(bb.second, new_bb.first);
       } else {
-        std::cerr << "Missing residue number " << std::get<0>(*residue_info_it) << " on chain " << std::get<2>(*residue_info_it) << "." << std::endl;
+        std::cerr << "Missing residue number " << residue_info_it->seqid << " on chain " << residue_info_it->chain_name << "." << std::endl;
         is_chain_complete = false;
       }
 
       if (!are_residues_valid) {
-        std::cerr << "Chain " << std::get<2>(*residue_info_it) << " could not be built because of invalid residues." << std::endl;
+        std::cerr << "Chain " << residue_info_it->chain_name << " could not be built because of invalid residues." << std::endl;
         return false;
       }
 
       if (!is_chain_complete && !m_allow_incomplete_chains) {
-        std::cerr << "Chain " << std::get<2>(*residue_info_it) << " could not be built because of missing residues." << std::endl;
+        std::cerr << "Chain " << residue_info_it->chain_name << " could not be built because of missing residues." << std::endl;
         return false;
       }
 

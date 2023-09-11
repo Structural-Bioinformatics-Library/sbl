@@ -153,7 +153,8 @@ namespace SBL {
       std::pair<Particle_rep, Particle_rep>
       make_last_residue(const Residue_info& residue, Molecular_covalent_structure& S, bool& b) const;
 
-      Particle_rep make_atom(const std::tuple<int, std::string, std::string>& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter = 0) const;
+      template <class Residue_info>
+      Particle_rep make_atom(const Residue_info& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter = 0) const;
 
     public:
       template <class Residue_info>
@@ -416,13 +417,15 @@ namespace SBL {
 
     // Specialization of the construction of an atom based on the residue ids provided by the sequence of residues only
     template <class Molecular_covalent_structure>
+    template <class Residue_info>
     typename T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::Particle_rep
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
-    make_atom(const std::tuple<int, std::string, std::string>& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter) const {
-      const std::string& residue_name = std::get<1>(residue_info);
-      int res_id = std::get<0>(residue_info);
-      const std::string& chain_name = std::get<2>(residue_info);
-      return S.add_particle(this->m_info_builder(S, chain_name[0], res_id, residue_name, atom_name, ter));
+    make_atom(const Residue_info& residue_info, Molecular_covalent_structure& S, const std::string& atom_name, int ter) const {
+      int res_id = residue_info.seqnum;
+      char ins_code = residue_info.inscode == "" ? ' ' : residue_info.inscode[0];
+      const std::string& residue_name = residue_info.name;
+      char chain_name = residue_info.chain_name[0];
+      return S.add_particle(this->m_info_builder(S, chain_name, res_id, ins_code, residue_name, atom_name, ter));
     }
 
     template <class Molecular_covalent_structure>
@@ -431,7 +434,7 @@ namespace SBL {
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
     make_sidechain(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter, bool& b) const
     {
-      std::string residue_name = std::get<1>(residue_info);
+      std::string residue_name = residue_info.name;
 
       if (residue_name == "GLY" || residue_name == "G") { this->make_glycine(residue_info, S, c_alpha, ter); }
       else if (residue_name == "ALA" || residue_name == "A") { this->make_alanine(residue_info, S, c_alpha, ter); }
@@ -454,7 +457,7 @@ namespace SBL {
       else if (residue_name == "LYS" || residue_name == "K") { this->make_lysine(residue_info, S, c_alpha, ter); }
       else if (residue_name == "ARG" || residue_name == "R") { this->make_arginine(residue_info, S, c_alpha, ter); }
       else {
-        std::cerr << "Error : residue " << residue_name << " number " << std::get<0>(residue_info) << " in chain " << std::get<2>(residue_info) << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+        std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
         return false;
       }
       return true;
@@ -465,7 +468,7 @@ namespace SBL {
     std::pair<typename T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::Particle_rep, typename T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
     make_martini(Residue_info& residue_info, Molecular_covalent_structure& S, bool& b) const {
-      std::string residue_name = std::get<1>(residue_info);
+      std::string residue_name = residue_info.name;
       //Make backbone particle
       std::string atom_name;
       if (residue_name == "ALA" || residue_name == "A") {

@@ -62,6 +62,14 @@ namespace SBL {
       typedef typename Particle_info_traits::Finder Particle_info_finder;
       typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits> Disulfide_bonds_finder;
 
+      struct Residue_info {
+        int         seqnum = -1;
+        std::string inscode;
+        std::string name;
+        std::string chain_name;
+        int         seqid = -1; // the residue id not considering insertion policy (always increasing)
+      };
+
     public:
       /*!
        * \copydoc SBL::Modules::T_Module_option_description::add_options
@@ -148,7 +156,6 @@ namespace SBL {
        * \details Attempts to open a pdb/mmcif file, if the register containing the sequence of aminoacids is present, the list of aminoacids is built chain by chain.
        * \returns a bool whether loading the file was sucessful and an appropriate field was found to build the sequence of residues
      */
-      template<class Residue_info>
       bool get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
 
     /*!
@@ -163,21 +170,28 @@ namespace SBL {
         * \details Browse the residues of the molecular model for HOH residues, when found the 3 (HOH) particles are added to the Molecular_covalent_structure, along their 2 bonds.
         * \returns nothing
        */
-      inline void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
+      void add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder, int index);
 
     /*!
      * \brief UNINPLEMENTED Adds / Remove additional protons to the Molecular_covalent_structure
      * \details UNINPLEMENTED  Residues can have (an) additional proton(s) under some chemical conditions, these can either be absent or present when they should not in a default constructed Molecular_covalent_structure. This function match the information provided by the list of atoms of the pdb/mmcif file to correct the Molecular_covalent_structure and add / remove these additional protons.
      * \returns nothing
      */
-      inline void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
+      void ionise(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder& builder);
+
+      /*!
+     * \brief Removes any bond between two residues that are more that m_max_bon_distance angstrom apart
+     * \details The distance between the non alpha carbon of one residue and the nitrogen of a consecutive one can only be less that m_max_bond_distance angtsrom apart. Any bond of greater distance must be removed from the Molecular_covalent_structure. All residues within a chain in all_chain_residue_info must be provided in a consecutive order.
+     * \returns the number of disconnections that occured
+     */
+      std::size_t disconnect_residues(const std::map<std::string, std::vector<Residue_info>>& all_chain_residue_info, Molecular_covalent_structure& structure);
 
       /*!
        * \brief Maps the atoms of the Molecular_system to the particles of the Molecular_covalent_structure
        * \details Match all the atoms of the first Moelcular_model of each Molecular_system to their associated Molecular_covalent_structure based on their atom information (resid, chainid, aomtid). For a valid match, a reference of the atom is added to the particle, and an implicit map is built to retrieve quickly the geometrical position of the atom.
        * \returns an index.
        */
-      inline int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
+      int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& structure);
 
     protected:
       bool m_allow_incomplete_chains = false;
@@ -278,11 +292,11 @@ namespace SBL {
     add_water(typename Molecular_system::Model& model, Molecular_covalent_structure& structure, const Molecular_covalent_structure_builder_& builder, int index) {
       for (typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++) {
         if (it->residue_name() == "HOH") {
-          typedef std::tuple<int, std::string, std::string> Residue_info;
           Residue_info residue_info;
-          std::get<0>(residue_info) = (*it).residue_sequence_number();
-          std::get<1>(residue_info) = (*it).residue_name();
-          std::get<2>(residue_info) = (*it).chain_identifier();
+          residue_info.seqnum = (*it).residue_sequence_number();
+          residue_info.inscode = (*it).insertion_code();
+          residue_info.name = (*it).residue_name();
+          residue_info.chain_name = (*it).chain_identifier();
           typename Molecular_covalent_structure::Particle_rep o = builder.add_water(residue_info, structure);
           structure.set_particle_position(o, index);
           index++;
@@ -301,6 +315,46 @@ namespace SBL {
       // Or simply search for H1 and H2
       // Get associated Nitrogen in MM, check
       // For nitrogen atoms, chec
+    }
+
+    template <class Molecular_covalent_structure_builder_>
+    std::size_t
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    disconnect_residues(const std::map<std::string, std::vector<Residue_info>>& chain_residue_info, Molecular_covalent_structure& structure) {
+      // Stores whether a disconnection happened
+      std::size_t disconnected = 0;
+      for (const auto& single_chain_residue_info : chain_residue_info) {
+        auto residue_info_it = single_chain_residue_info.second.begin();
+
+        if (single_chain_residue_info.second.size() == 0) { continue; }
+
+        const auto& residue_info_it_end = --single_chain_residue_info.second.end();
+        for (; residue_info_it != residue_info_it_end; ++residue_info_it) {
+          // Identify the non alpha carbon of a residue and nitrogen of the next connecting two consecutive residues
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> c = typename Particle_info_traits::Finder()(structure, residue_info_it->chain_name[0], residue_info_it->seqnum, residue_info_it->inscode == "" ? ' ' : residue_info_it->inscode[0], "C");
+
+          const auto& next_residue_info_it = std::next(residue_info_it);
+          std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = typename Particle_info_traits::Finder()(structure, next_residue_info_it->chain_name[0], next_residue_info_it->seqnum, next_residue_info_it->inscode == "" ? ' ' : next_residue_info_it->inscode[0], "N");
+
+          if (c.first && n.first) {
+            auto* c_atom = structure.get_graph()[c.second].atom;
+            auto* n_atom = structure.get_graph()[n.second].atom;
+            if (c_atom && n_atom) {
+              double x = c_atom->x() - n_atom->x();
+              double y = c_atom->y() - n_atom->y();
+              double z = c_atom->z() - n_atom->z();
+              if (x * x + y * y + z * z > Self::m_max_bond_distance * Self::m_max_bond_distance) {
+                if (!boost::edge(c.second, n.second, structure.get_graph()).second) {
+                  std::cerr << "Bond between " << c.second << " and " << n.second << "does not exist." << std::endl;
+                }
+                boost::remove_edge(c.second, n.second, structure.get_graph());
+                ++disconnected;
+              }
+            }
+          }
+        }
+      }
+      return disconnected;
     }
 
     template <class Molecular_covalent_structure_builder_>
@@ -339,7 +393,6 @@ namespace SBL {
     }
 
     template <class Molecular_covalent_structure_builder_>
-    template <class Residue_info>
     bool
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const
@@ -349,15 +402,17 @@ namespace SBL {
       // When loading a pdb file with libcifpp with or without seqres, such fields are constructured, for example, entity_poly_seq
       // asym_id correponds to the chain name
       // entity_id correponds to the chain id
-      // num correponds to the res id on the chain
+      // pdb_seq_num corresponds to the res id with insertion code policy
+      // pdb_ins_code corresponds to the insertion code
+      // ndb_seq_num correponds to the res id on the chain in a numerical order (no insertion code policy)
       // mon_id corresponds to the name of the residue
       // hetero correponds to ? (not recovered)
 
       cif::file file = cif::pdb::read(file_path);
 
-      auto &db = file.front();
-
       Residue_info residue_info;
+
+      auto &db = file.front();
 
       if (db.get("pdbx_poly_seq_scheme") == nullptr) {
         std::cerr << "Could not find nor reconstruct the sequence of aminoacids." << std::endl;
@@ -365,13 +420,13 @@ namespace SBL {
       }
 
       for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-        cif::tie(std::get<0>(residue_info), std::get<1>(residue_info), std::get<2>(residue_info)) = r.get("pdb_seq_num", "pdb_mon_id", "pdb_strand_id");
+        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "pdb_mon_id", "pdb_strand_id", "seq_id");
         // c++20
         // if (!chain_residue_info.contains(chain_id)) {
-        if (chain_residue_info.find(std::get<2>(residue_info)) != chain_residue_info.end()) {
-          chain_residue_info.emplace(std::make_pair(std::get<2>(residue_info), std::vector<Residue_info>()));
+        if (chain_residue_info.find(residue_info.chain_name) != chain_residue_info.end()) {
+          chain_residue_info.emplace(std::make_pair(residue_info.chain_name, std::vector<Residue_info>()));
         }
-        chain_residue_info[std::get<2>(residue_info)].push_back(residue_info);
+        chain_residue_info[residue_info.chain_name].push_back(residue_info);
       }
       return true;
     }
@@ -481,11 +536,7 @@ namespace SBL {
       Self::m_number_of_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
       Self::m_number_of_additional_ss_bonds = std::vector<std::size_t>(nb_fp, 0);
 
-      typedef std::tuple<int, std::string, std::string> Residue_info;
-      //           "res_number" "res_name" "chain_id"
-
       // Retrieve the sequence of aminoacids to build a Molecular_covalent_structure
-
       std::size_t i = 0;
       for (auto& fp : Base::m_loaded_file_paths) {
         // To ensure that the number of covalent structures match the number of molecular systems, Molecular_covalent_structure are only created for valid files that lead to the generation of a Molecular_system. Because the creation of a valid Molecular_system does not enforce that the Molecular_covalent_structure will be valid, the mapping is only achieved for valid Molecular_covalent_structure (and therefore valid Molecular_system).
@@ -541,6 +592,13 @@ namespace SBL {
         }
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
+
+        std::size_t nb_disconnections = Self::disconnect_residues(chain_residue_info, mcs);
+        if (!Self::m_allow_incomplete_chains && nb_disconnections > 0) {
+          std::cerr << "The molecular covalent structure displays incomplete chains. Skipping file." << std::endl;
+          Self::m_molecular_covalent_structures.pop_back();
+          continue;
+        }
 
         if (Base::m_loaded_water == true) {
           Self::add_water(model, Self::m_molecular_covalent_structures.back(), mcs_builder, index);
