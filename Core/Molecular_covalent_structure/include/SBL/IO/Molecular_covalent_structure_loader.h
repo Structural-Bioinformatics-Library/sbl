@@ -181,7 +181,7 @@ namespace SBL {
 
       /*!
      * \brief Removes any bond between two residues that are more that m_max_bond_distance angstrom apart
-     * \details The distance between the non alpha carbon of one residue and the nitrogen of a consecutive one can only be less that m_max_bond_distance angtsrom apart. Any bond of greater distance must be removed from the Molecular_covalent_structure. All residues within a chain in all_chain_residue_info must be provided in a consecutive order, identical to the one used for MCS construction.
+     * \details The distance between the carbon the carbonyl group of one residue and the nitrogen of a consecutive one can only be less that m_max_bond_distance angtsrom apart. Any bond any bond whose length is larger than that distance must be removed from the Molecular_covalent_structure. All residues within a chain in all_chain_residue_info must be provided in a consecutive order, identical to the one used for MCS construction.
      * \returns the number of disconnections that occured
      */
       std::size_t disconnect_residues(const std::map<std::string, std::vector<Residue_info>>& all_chain_residue_info, Molecular_covalent_structure& structure);
