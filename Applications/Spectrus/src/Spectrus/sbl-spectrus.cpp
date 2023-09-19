@@ -434,6 +434,7 @@ int main(int argv, char** argc){
     chains.push_back(&(loader.get_protein(i).chains_begin()->second));
   }
 
+  // todo xfc: remove duplicated code
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
     std::string msa_file_path = vm["msa_file"].as<std::string>();
     MSA_one_letter_code msa;
@@ -450,7 +451,7 @@ int main(int argv, char** argc){
 
     Spectrus spectrus (chains,&msa,result_dir);
 
-    spectrus.set_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
@@ -461,8 +462,8 @@ int main(int argv, char** argc){
       stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
-    spectrus.set_distance_threshold(vm["threshold"].as<double>());
-    spectrus.set_cm_dist_threshold (vm["ncov_max_dist"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_contact_map_dist_threshold (vm["ncov_max_dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 

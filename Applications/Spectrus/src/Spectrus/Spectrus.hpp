@@ -129,9 +129,9 @@ class T_Spectrus
   // max k to perform k-means
   unsigned m_max_k = 20;
 
-  // all pairs of residues that have a max distance higher than m_distance_threshold
+  // all pairs of residues that have a max distance higher than m_similarity_dist_threshold
   // have a similarity set to 0
-  double m_distance_threshold = 10.;
+  double m_similarity_dist_threshold = 10.;
 
   Spectrus_mode  m_mode;
 
@@ -220,45 +220,55 @@ class T_Spectrus
       m_elastic_network_model = nullptr;
     }
   }
-  
+
   bool input_is_valid() const;
-  void build_ENM(Polypeptide_chain_representation*);
-  void compute_fluctuation_matrix_ENM();
-  void compute_fluctuation_matrix_no_ENM();
-
-  Spectrus_scores get_normalized_score(Scores ,unsigned ,unsigned );
-
-  void save_scores(std::vector<Spectrus_scores>&,std::string);
-  void save_clusters(unsigned, std::vector<std::size_t>&);
-  void permute_cluster_id(unsigned, std::vector<std::size_t>&);
-
-  void dump_matrix(Matrix_generic&, std::string );
-  void dump_matrix(Matrix_sparse&, std::string );
-
-  void compute_similarity_matrix();
-
-  void compute_graph();
-
-  void set_distance_threshold(double distance_threshold){m_distance_threshold = distance_threshold;}
-  void set_cm_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
-  void set_max_k(double max_k){m_max_k = max_k;}
-  void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
+  
+ void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness_constant = covalent_stiffness;}
   void set_h_bond_stiffness(double h_bond_stiffness){m_h_bond_stiffness_constant = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
   void set_chain_id(char chain_id){m_chain_id = chain_id;}    
+
+  // matrices of distances between pairs of Calpha
+  void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
+  
+  void compute_max_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
+  void compute_max_distance_matrix_MSA(); // max over the set of structures passed
+  
+  void initialize_sparse_matrix(Matrix_sparse&);//depends on the num of pairs found
+  void compute_index_to_C_alpha_table();
+
+  // ENM model
+  void build_ENM(Polypeptide_chain_representation*);
+  void compute_fluctuation_matrix_ENM();
+  void compute_fluctuation_matrix_no_ENM();
+
+  void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
+  void compute_similarity_matrix_from_fluctuations();
+
+  void build_diffusion_graph_from_similarities();
+  
+  // Clustering
+  Spectrus_scores get_normalized_score(Scores ,unsigned ,unsigned );
+  void save_scores(std::vector<Spectrus_scores>&,std::string);
+  void save_clusters(unsigned, std::vector<std::size_t>&);
+  void permute_cluster_id(unsigned, std::vector<std::size_t>&);
+  
+
+  void set_max_k(double max_k){m_max_k = max_k;}
+ 
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
   void set_verbose (bool verbose ){m_verbose = verbose ;}
 
+  // Generic functions to dump a matrix
+  void dump_matrix(Matrix_generic&, std::string );
+  void dump_matrix(Matrix_sparse&, std::string );
 
-  void compute_index_to_C_alpha_table();
 
-  // matrices of distances between pairs of Calpha
-  void compute_max_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
-  void compute_max_distance_matrix_MSA(); // max over the set of structures passed
 
-  void initialize_sparse_matrix(Matrix_sparse&);
+
+
 
   // todo change into workflow
   // call the previous functions
@@ -269,8 +279,7 @@ class T_Spectrus
     // Find the dimension of the matrices to compute and 
     // compute the max distance between each residues to optimize out the 
     // pairs that we will never consider
-    switch (m_mode)
-    {
+    switch (m_mode){
     case Spectrus_mode::Spectrus_DM:
     case Spectrus_mode::Spectrus_ENM:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
@@ -289,7 +298,7 @@ class T_Spectrus
     // DM mode: sim. matrix is the contact matrix
     if (m_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      m_elastic_network_model->compute_contact_matrix(m_similarity);
+      m_elastic_network_model->compute_diffusion_weights_matrix_from_contacts(m_similarity);
     }
     // Fluctuation matrix computed to obain the similarity matrix
     else {
@@ -308,7 +317,7 @@ class T_Spectrus
         dump_matrix(m_fluctuation,"fluctuation.txt");
 
       // Step 3: similarity matrix computed from fluctuations
-      compute_similarity_matrix();
+      compute_similarity_matrix_from_fluctuations();
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
 
@@ -316,7 +325,8 @@ class T_Spectrus
       dump_matrix(m_similarity,"similarity.txt");
 
     // Step 4: spectral clustering for a given value of k: external
-    compute_graph();
+    // compute_graph();
+    build_diffusion_graph_from_similarities();
 
     std::cout << "End compute_graph" << std::endl;
     Spectral_clust sc(m_g); // preprocess already called in constructor
@@ -354,6 +364,59 @@ class T_Spectrus
     save_scores(all_scores_vec,"all_scores.csv");
   }
 };
+
+//i===============================================================================
+// Implementation
+//i===============================================================================
+template <class SpectrusTraitsClass>
+bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
+{
+  if (
+    m_mode == Spectrus_mode::Spectrus_MSA && 
+    m_pcr_vec.size() != m_msa->get_nb_sequences()){
+    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
+    return false;
+  }
+  return true;
+}
+
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
+  m_index_to_C_alpha_table.resize(m_pcr_vec.size());
+
+  unsigned chain_index = 0;
+  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
+
+    Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+    
+    // The number of C alpha is not always equal to the number of residues
+    // but the number of residue is a nice higher bond
+    C_alphas.reserve(pcr->get_number_of_residues());// set the capacity ... not the size !
+    unsigned counter = 0;
+    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
+    {
+      // Coordinates and pointer to the atom
+      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
+      C_alphas.push_back(p);
+      counter++;
+    }
+
+    // In case, we are in msa mode, than we can use the msa to get the number
+    // of C alpha, because I assume that the sequence in the msa is the sequence of
+    // residue that have a C alpha. Else we cannot check
+    if (m_mode == Spectrus_mode::Spectrus_MSA){
+      if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
+        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
+      }
+      assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
+    }
+
+  chain_index++;
+  }
+}
+
+
 
 template <class SpectrusTraitsClass>
 typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(Scores s,unsigned k,unsigned n){
@@ -504,36 +567,24 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // 3. Build similarity matrix passed to spectral clustering
   
   build_ENM(m_pcr_vec[0]);
-  
-  std::cout << "Begin T_Elastic_network_model" << std::endl;
   m_elastic_network_model->fill_Hessian_from_contacts();
-  std::cout << "End fill_Hessian_from_contacts" << std::endl;
   m_elastic_network_model->dump_Hessian();
 
-  m_elastic_network_model->compute_normal_modes(m_use_BDCSVD); // should go into compute_distance_fluctuation_matrix() ?
-  std::cout << "End compute_normal_modes" << std::endl;
+  // should go into compute_distance_fluctuation_matrix() ?
+  m_elastic_network_model->compute_normal_modes(m_use_BDCSVD); 
+  // std::cout << "End compute_normal_modes" << std::endl;
   m_elastic_network_model->compute_atomic_fluctuations(m_fluctuation);
-  std::cout << "End compute_atomic_fluctuations" << std::endl;
+  // std::cout << "End compute_atomic_fluctuations" << std::endl;
 }
 
-template <class SpectrusTraitsClass>
-bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
-{
-  if (
-    m_mode == Spectrus_mode::Spectrus_MSA && 
-    m_pcr_vec.size() != m_msa->get_nb_sequences()){
-    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
-    return false;
-  }
-  return true;
-}
+
 
 // Compute a matrix of similarity from a matrix of dissimilarity
 // by passing each value into a decreasing function
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix()
+void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix_from_fluctuations()
 {
-  // calculate median and mean over all pairs of residues that are closer than m_distance_threshold
+  // calculate median and mean over all pairs of residues that are closer than m_similarity_dist_threshold
   std::vector<double> mf_flat;
   double sum = 0;
   unsigned number_pair_close_residues = 0;
@@ -597,7 +648,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_graph()
+void T_Spectrus<SpectrusTraitsClass>::build_diffusion_graph_from_similarities()
 {
   // add vertices
   std::vector<SCG_vertex> vces(m_dim);
@@ -613,41 +664,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_graph()
         m_g[e].weight = it.value();
       }
     }
-}
-
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
-  m_index_to_C_alpha_table.resize(m_pcr_vec.size());
-
-  unsigned chain_index = 0;
-  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
-
-    Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
-    
-    // The number of C alpha is not always equal to the number of residues
-    // but the number of residue is a nice higher bond
-    C_alphas.reserve(pcr->get_number_of_residues());// set the capacity ... not the size !
-    unsigned counter = 0;
-    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
-    {
-      // Coordinates and pointer to the atom
-      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
-      C_alphas.push_back(p);
-      counter++;
-    }
-
-    // In case, we are in msa mode, than we can use the msa to get the number
-    // of C alpha, because I assume that the sequence in the msa is the sequence of
-    // residue that have a C alpha. Else we cannot check
-    if (m_mode == Spectrus_mode::Spectrus_MSA){
-      if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
-        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
-      }
-      assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
-    }
-
-  chain_index++;
-  }
 }
 
 template <class SpectrusTraitsClass>
@@ -768,7 +784,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_matrix(Matrix_sparse& ma
 
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
-      if (m_max_distance_matrix(i,j)  <= m_distance_threshold){
+      if (m_max_distance_matrix(i,j)  <= m_similarity_dist_threshold){
         sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.));
       }
     }

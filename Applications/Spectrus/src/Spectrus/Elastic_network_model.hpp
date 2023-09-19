@@ -54,6 +54,7 @@
 
 //i===============================================================================
 
+enum ENM_DM_weights_mode {ENM_weights_max, ENM_weights_sum};
 
 template <class PCRep>
 class T_Elastic_network_model{
@@ -73,7 +74,6 @@ class T_Elastic_network_model{
   typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
 
 public:
-
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_hessian;
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_fluctuations;
@@ -86,6 +86,8 @@ public:
   typedef Eigen::Triplet<double> Triplet_matrix_elem;
 
 private:
+  ENM_DM_weights_mode m_weights_mode;
+
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
@@ -102,42 +104,34 @@ private:
 
 public:
   // Constructor
+  // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P, 
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-        // This vector stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
-        const Spring_constants_order_vec& stiffnesses):
+			  const Spring_constants_order_vec& stiffnesses):
+    m_weights_mode(ENM_weights_max),
     m_PC(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses) {}
+  
+  void set_diffusion_maps_weights_mode(ENM_DM_weights_mode m){m_weights_mode = m;}
+  
+  // Two functions to set the diffusion weights stored in the matrix Diff Maps DM_weights
+  // void compute_diffusion_weights_matrix_from_contacts(Matrix_generic& DM_weights);
+  void compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights);
 
-  void compute_contact_matrix(Matrix_generic& contact_matrix);
-  void compute_contact_matrix(Matrix_sparse&);
-
+  // Hessian for ENM, as in Bahar 2001
   void fill_Hessian_from_contacts();
-
-  void compute_normal_modes(bool use_BDCSVD_solver = true);
-
-  void compute_atomic_fluctuations(Matrix_fluctuations& F);
-
   void dump_Hessian();
 
+  // Normal modes and associated fluctuations
+  void compute_normal_modes(bool use_BDCSVD_solver = true);
+  void compute_atomic_fluctuations(Matrix_fluctuations& F);
   void compute_atomic_fluctuations(Matrix_sparse& F);
-  //Matrix_fluctuations& get_fluctuations_matrix() { return m_F;}
-  //Matrix_generic& get_contact_matrix() { return contact_matrix;}
+  
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
 
-template <class PCRep>
-void T_Elastic_network_model<PCRep>::dump_Hessian(){
-    std::ofstream out_matrix("Hessian.txt");
-    for (unsigned i = 0; i< m_H.rows();i++){
-      for (unsigned j = 0; j< m_H.cols();j++){
-        out_matrix << m_H(i,j) << " ";
-      }
-      out_matrix << "\n";
-    }
-}
 
 
 template <class PCRep>
@@ -163,23 +157,11 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
 
   std::cout << "fill_Hessian_from_contacts dim hessian " << dim << std::endl;
   
-  // This
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
     std::cout << "fill_Hessian_from_contacts stiffness " << k_spring << std::endl;
-
-    // TEST
-    /*
-    Contact_map::Ext_contacts_set cs = cmap.get_all_contacts();
-    Contact_map::Ext_contacts_set::iterator iitb = cs.begin();
-    Contact_map::Ext_contacts_set::iterator iite = cs.end();
-    for (; iitb != iite; iitb++) {
-      std::cout << "HERE " << iitb->first << " " << iitb->second << std::endl;
-    }
-    */
-    // END TEST
 
     SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     for ( ; itb != ite; itb++){
@@ -194,12 +176,10 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       if (m_H(idi*3, idj*3) == 0. && idi != idj) {
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
-        //std::cout << "fill_Hessian_from_contacts get CA of res (serial) " << idi << std::endl;
-        const Atom* atom_i = calpha_i.get_atom();
-        //std::cout << "fill_Hessian_from_contacts get CA of res (serial) " << idj << std::endl;
-        const Atom* atom_j = calpha_j.get_atom();
-        //std::cout << "fill_Hessian_from_contacts got atoms. "<< atom_i->residue_sequence_number() << " " << atom_j->residue_sequence_number() << std::endl;
 
+        const Atom* atom_i = calpha_i.get_atom();
+        const Atom* atom_j = calpha_j.get_atom();
+	
         // squared distance from the Point_3 of the atoms
         //std::cout << "fill_Hessian_from_contacts BEFORE SQ DIST " << std::endl;
         double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
@@ -231,13 +211,20 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
         //}
       } //ENDIF
     }
-    //for (unsigned bau = 0; bau < m_H.rows(); bau++) {
-    //  for (unsigned maf = 0; maf < m_H.rows(); maf++) {
-    //    std::cout << "HESSIAN " << bau << " " << maf << " " << m_H(bau,maf) << std::endl;
-    //  }
-    //}
   }
 }
+
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::dump_Hessian(){
+    std::ofstream out_matrix("Hessian.txt");
+    for (unsigned i = 0; i< m_H.rows();i++){
+      for (unsigned j = 0; j< m_H.cols();j++){
+        out_matrix << m_H(i,j) << " ";
+      }
+      out_matrix << "\n";
+    }
+}
+
 
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solver )
@@ -358,8 +345,9 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
   // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
 // std::cerr << "done with matrix\n";  
 
+/*
 template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& contact_matrix){
+void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_contacts(Matrix_generic& DM_weights){
 
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
@@ -393,22 +381,18 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
       unsigned idj = Resid_to_serial.at(ij.second);
       // std::cout << "CONTACT " << idi << " " << idj << std::endl;
 
+      // In case of duplicate: use the larger value
       if (idi != idj) {        
-        // SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
-        // SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
-        // const Atom* atom_i = calpha_i.get_atom();
-        // const Atom* atom_j = calpha_j.get_atom();
-        // distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-        if (contact_matrix(idi, idj) < k_spring)
-          contact_matrix(idi, idj) = k_spring;
+        if (k_spring > DM_weights(idi, idj))
+          DM_weights(idi, idj) = k_spring;
       }
     }
   }
 }
-
+*/
 
 template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& contact_matrix){
+void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights){
 
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
   std::vector<Point_xyz_with_atom> C_alphas;
@@ -429,8 +413,8 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& conta
   std::cout << "dim " << dim << std::endl;
 
 
-  std::vector<Triplet_matrix_elem> sparce_matrix_triplet;
-  sparce_matrix_triplet.reserve(dim*(dim-1)/2); // at most m_dim^2 values
+  std::vector<Triplet_matrix_elem> sparse_matrix_triplets;
+  sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values
 
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
@@ -448,20 +432,29 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_sparse& conta
       unsigned idj = Resid_to_serial.at(ij.second);
       // std::cout << "CONTACT " << idi << " " << idj << std::endl;
 
-      // if (contact_matrix(idi, idj) == 0. && idi != idj) { // what is the purpose of this line ?
+      // if (DM_weights(idi, idj) == 0. && idi != idj) { // what is the purpose of this line ?
       SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
       SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
       const Atom* atom_i = calpha_i.get_atom();
       const Atom* atom_j = calpha_j.get_atom();
-
-
-      double distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-
-      sparce_matrix_triplet.push_back(Triplet_matrix_elem(idi,idj,k_spring));
+      
+      // double distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+      sparse_matrix_triplets.push_back(Triplet_matrix_elem(idi,idj,k_spring));
     }
 
-    contact_matrix = Matrix_sparse(dim,dim);
-    contact_matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end(),[] (const double &a,const double &b) { return b>a ? b : a; });
+    DM_weights = Matrix_sparse(dim,dim);
+    // Fill from triplets.
+    // https://eigen.tuxfamily.org/dox/classEigen_1_1SparseMatrix.html#a8f09e3597f37aa8861599260af6a53e0
+    // NB: value used is value = duplicate_functor(OldValue, NewValue)
+
+    // Use a functor returning the max
+    if (m_weights_mode == ENM_weights_max)
+      DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
+				 [] (const double &a,const double &b) { return b>a ? b : a; });
+    // Use a functor returning the sum
+    else if (m_weights_mode == ENM_weights_max)
+      DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
+				 [] (const double &a,const double &b) { return a+b; });
   }
 }
 
