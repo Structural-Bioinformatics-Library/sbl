@@ -3,7 +3,7 @@
 
 import argparse
 
-from Spectrus_exp_stiffness_matrix import Spectrus_exp_stiffness_matrix, Spectrus_exp_stiffness_matrix_options
+from sblprod-spectrus-stiffness-matrix import Spectrus_exp_stiffness_matrix, Spectrus_exp_stiffness_matrix_options
 
 experiments = {
         "stiffness_matrix_1" :
@@ -13,7 +13,7 @@ experiments = {
         "stiffness_matrix_2" :
         Spectrus_exp_stiffness_matrix(Spectrus_exp_stiffness_matrix_options().parse_args(
             ["--processes","20","--h-bond-stiff-max","50","--nb-h-bond-stiff-step","30","--cov-stiff-max","30","--nb-cov-stiff-step","30","--experiment_output","exp_stiffness_matrix_zoom"]
-        )),
+        ))
 }
 
 if __name__=="__main__":
