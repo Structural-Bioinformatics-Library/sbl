@@ -47,6 +47,8 @@
 #include "Cluster_engine_spectral_clustering.hpp"
 #include "prefactor.hpp"
 
+
+// Modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
 
 // data class to hold the result of a k-mean run
@@ -252,8 +254,9 @@ class T_Spectrus
 
   void compute_index_to_C_alpha_table();
 
-  void compute_max_distance_matrix_ENM();
-  void compute_max_distance_matrix_MSA();
+  // matrices of distances between pairs of Calpha
+  void compute_max_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
+  void compute_max_distance_matrix_MSA(); // max over the set of structures passed
 
   void initialize_sparse_matrix(Matrix_sparse&);
 
@@ -283,31 +286,28 @@ class T_Spectrus
       dump_matrix(m_max_distance_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
+    // DM mode: sim. matrix is the contact matrix
     if (m_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      // in the DM case, we take the contact matrix as the similarity
-      // matrix that is given to spectral clustering
       m_elastic_network_model->compute_contact_matrix(m_similarity);
     }
+    // Fluctuation matrix computed to obain the similarity matrix
     else {
-      // When the mode is ENM or MSA we compute a fluctuation matrix
-
       // we initialize the sparse matrix to only account for pairs of residue of distance lower
       // than a threshold
       initialize_sparse_matrix(m_fluctuation);
 
-      if (m_mode == Spectrus_mode::Spectrus_ENM){
-        // ENM case : Fluctuations are derived from the ENM
+      // ENM case : Fluctuations are derived from the ENM
+      if (m_mode == Spectrus_mode::Spectrus_ENM)
         compute_fluctuation_matrix_ENM();
-      }
-      else{
-        // Multiple polypeptide case : Fluctuation are derived from multiple structures
+      // Multiple polypeptide case : Fluctuation are derived from multiple structures
+      else
         compute_fluctuation_matrix_no_ENM();
-      }
+
       if (m_verbose)
         dump_matrix(m_fluctuation,"fluctuation.txt");
 
-      // Step 3: similarity matrix from fluctuations
+      // Step 3: similarity matrix computed from fluctuations
       compute_similarity_matrix();
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
@@ -502,9 +502,9 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // 1. Find contact maps: external
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
-
+  
   build_ENM(m_pcr_vec[0]);
-
+  
   std::cout << "Begin T_Elastic_network_model" << std::endl;
   m_elastic_network_model->fill_Hessian_from_contacts();
   std::cout << "End fill_Hessian_from_contacts" << std::endl;
@@ -684,10 +684,11 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
 {
   // in ENM mode, only one structure is given, therefore, the max distance matrix is just a distance matrix
   m_max_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
+  Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[0];
+  Polypeptide_chain_representation* pcr = m_pcr_vec[0];
+
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j){
-      Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[0];
-      Polypeptide_chain_representation* pcr = m_pcr_vec[0];
       
       const Atom *atom_i = C_alphas[i].get_atom();
       const Atom *atom_j = C_alphas[j].get_atom();

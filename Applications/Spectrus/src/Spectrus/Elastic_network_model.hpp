@@ -112,9 +112,13 @@ public:
 
   void compute_contact_matrix(Matrix_generic& contact_matrix);
   void compute_contact_matrix(Matrix_sparse&);
+
   void fill_Hessian_from_contacts();
+
   void compute_normal_modes(bool use_BDCSVD_solver = true);
+
   void compute_atomic_fluctuations(Matrix_fluctuations& F);
+
   void dump_Hessian();
 
   void compute_atomic_fluctuations(Matrix_sparse& F);
@@ -370,9 +374,7 @@ void T_Elastic_network_model<PCRep>::compute_contact_matrix(Matrix_generic& cont
     counter++;
   }
   assert( C_alphas.capacity() == C_alphas.size() );
-
   unsigned dim = C_alphas.size();
-
   std::cout << "dim " << dim << std::endl;
 
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();

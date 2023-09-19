@@ -465,9 +465,11 @@ int main(int argv, char** argc){
     spectrus.set_cm_dist_threshold (vm["ncov_max_dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
+
     spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
     spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
     spectrus.set_h_bond_stiffness(vm["h_bond_stiffness"].as<double>());
+
     spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
 
     if(vm.count("dssp_file")){
