@@ -242,7 +242,7 @@ class T_Spectrus
   // ENM model
   void build_ENM(Polypeptide_chain_representation*);
   void compute_fluctuation_matrix_ENM();
-  void compute_fluctuation_matrix_no_ENM();
+  void compute_fluctuation_matrix_MSA();
 
   void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
   void compute_similarity_matrix_from_fluctuations();
@@ -311,7 +311,7 @@ class T_Spectrus
         compute_fluctuation_matrix_ENM();
       // Multiple polypeptide case : Fluctuation are derived from multiple structures
       else
-        compute_fluctuation_matrix_no_ENM();
+        compute_fluctuation_matrix_MSA();
 
       if (m_verbose)
         dump_matrix(m_fluctuation,"fluctuation.txt");
@@ -720,7 +720,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
 // Compute the standard deviation of the distance of each pair of residues over
 // all structures given. m_fluctuation must already have the correct size.
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_no_ENM()
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 {
 
   for (int k=0; k<m_fluctuation.outerSize(); ++k)
