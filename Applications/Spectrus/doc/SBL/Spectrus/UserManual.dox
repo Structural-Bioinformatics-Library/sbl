@@ -65,18 +65,29 @@ Using this operation, the class SBL::CSB::Contact_map builds the
  contacts maps corresponding to the types in the following enum:
 
 \li CT_COV : contacts corresponding to the covalent graph,
-\li CT_SS: contacts for disulfide bonds,
-\li CT_HBOND: contacts for Hydrogen bonds,
-\li CT_SALTB: contacts for salt bridges (amino acids DE vs RKH),
-\li CT_NCOV: contacts specified by the aforementioned spatial proximity.
 
-The properties targeted are inferred from atomic positions of relevant
-heavy atoms.  But the final contact maps register the \eql{\Calpha}
+\li CT_SS: contacts for disulfide bonds,
+\tored{from where?}
+
+\li CT_HBOND: contacts for Hydrogen bonds. Hydrogen bounds  are identified using
+\dssp, and the corresponding pairs of amino acids recorded.
+
+\li CT_SALTB: contacts for salt bridges (amino acids DE vs RKH),
+\tored{from where?}
+
+\li CT_NCOV: contacts specified by the aforementioned spatial proximity.
+Found by spatial search, using a cutoff distance on distances between heavy atoms.
+The final contact maps register the \eql{\Calpha}
 carbon of the residues these atoms belong to.
 
-Each such contact is associated with a spring constant, also called stiffness.
+Each contact type is associated with a spring constant, also called stiffness. Default values are as follows:
+\li CT_COV
+\li CT_SS
+\li CT_HBOND
+\li CT_SALTB
+\li CT_NCOV
 
-\tored{specify values}
+\tored{specify stiffness values}
 
 \subsection sec-spectrus-step-two Building the similarity matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -204,6 +215,12 @@ two Calpha are in  contact,
 \section sec-Spectrus-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\sblspectrus : implementation of the  previous algorithm.
+Main options
+
+\li DSSP file
+
+\li \tored{file for specific chemical interactions}
 
 \sbl_end_package_user_manual{Spectrus}
 */
