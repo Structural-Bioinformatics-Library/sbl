@@ -21,9 +21,9 @@ inter-domain interactions. This problem is closely related to
 graph partitioning techniques, and spectral clustering in particular
 \cite von2007tutorial.
 
-The \spectrus algorithm  from \cite ponzoni2015spectrus
-
-proposes a solution to this problem based on spectral techniques.
+The \spectrus algorithm from \cite ponzoni2015spectrus proposes a
+solution to this problem based on spectral techniques applied
+to a coarse-grain model involving \eql{\Calpha} carbons.
 
 This package presents \spectruspp, an extension of the original \spectrus algorithm,
 with two new modes:
@@ -36,8 +36,8 @@ an elastic network model (ENM).
 \li Spectrus_DM: the mode diffusion maps (DM) simplifies the previous
 mode by plainly defining the similarity matrix using spring constants
 associated to covalent and non-covalent interactions -- see details
-below. These stiffnesses are directly used by the spectral clustering algorithm, removing
-the calculations of the ENM model.
+below. These stiffnesses are directly used as weight/similarity matrix
+for spectral clustering, removing the calculations of the ENM model.
 
 \li Spectrus_MSA: a mode to handle a collection of conformations.   In this setting,
 one exploits atomic fluctuations (for \eql{\Calpha} carbons) associated to conformational changes
@@ -46,7 +46,7 @@ observed in the given structures.
 \section sec-Spectrus-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The main steps of the \latex{\spectrus} algorithm from 
+The main steps of the \spectrus algorithm from 
 \cite ponzoni2015spectrus , are as  follows:
 
 
@@ -62,28 +62,24 @@ resorts to
 from CGAL.
 
 Using this operation, the class SBL::CSB::Contact_map builds the
-following contacts maps
+ contacts maps corresponding to the types in the following enum:
 
 \li CT_COV : contacts corresponding to the covalent graph,
 \li CT_SS: contacts for disulfide bonds,
 \li CT_HBOND: contacts for Hydrogen bonds,
-\li CT_SALTB: contacts for salt bridges (DE vs RKH),
+\li CT_SALTB: contacts for salt bridges (amino acids DE vs RKH),
 \li CT_NCOV: contacts specified by the aforementioned spatial proximity.
 
-Each such contact is associated with a spring constant, also called stifness.
+The properties targeted are inferred from atomic positions of relevant
+heavy atoms.  But the final contact maps register the \eql{\Calpha}
+carbon of the residues these atoms belong to.
+
+Each such contact is associated with a spring constant, also called stiffness.
 
 \tored{specify values}
 
 \subsection sec-spectrus-step-two Building the similarity matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<br><p><b> Mode Spectrus_ENM.</b>  Following \cite
-atilgan2001anisotropy , an elastic network model (ENM) is built from
-the covalent graph.  The corresponding normal modes are computed, from
-which distance fluctuations are obtained. (NB: intuitively, these
-atomic fluctuations may be considered as theoretical B-factors.)
-
-\tored{Attention: b-factor versus pair of residues}
 
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting atoms is assigned one or several stiffness
@@ -91,19 +87,31 @@ values. \tored{In case of duplicate values for two residues, we use
 the max.}  The matrix \eql{W} of these stiffnesses is directly used by
 the spectral clustering algorithm, see below.
 
+<br><p><b> Mode Spectrus_ENM.</b>  Following \cite
+atilgan2001anisotropy , an elastic network model (ENM) is built from
+the covalent graph.  The corresponding normal modes are computed, from
+which distance fluctuations for pairs of residues are obtained.
+
+Denote \eql{m} the mean fluctuation over all pairs. Fluctuation
+\eql{f_{ij}} is turned into the similarity \eql{w_{ij}} as follows:
+\sbl_begin{equation}
+w_{ij} =  exp^{ \frac{- f_{ij}^2} { 2 m^2}}.
+\sbl_end{equation}
+
+
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
 (MSA) mode handles the case of molecules with similar structures and
 disimilar sequences.  Given a MSA, the atomic distance fluctuation for
 a pair of a.a. is defined as the standard deviation of the distances
 across all structures given.
+This fluctuation is turned into a similarity using the previous formula.
 
 \sbl_begin{remark} This mode makes it possible to compare structures
 with very dissimilar sequences, e.g. fusion proteins in the same
-class, provided that a MSA has been computed.  \sbl_end{remark}
+class, provided that a MSA has been computed.  
+\sbl_end{remark}
 
-<br><p><b> Important thresholds.</b> Two important thresholds are
-\li contact map distance threshold: 
-\li similarity distance threhold:
+
 
 \subsection sec-spectrus-step-three Spectral clustering at fixed k 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -120,50 +128,78 @@ Consider  the usual unnormalized Laplacian \eql{L = D-W}.
 The clustering method uses the top k eigenvectors of the symmetric 
 Laplacian \eql{D^{−1/2} L D^{−1/2}}, see \cite ng2001spectral.
 
-The method consists of clustering the normalized rows of this matrix.
-This clustering step on the unit e \eql{\Sd{k}} yields \eql{k}
+The method consists of clustering the normalized rows of the matrix of
+k eigenvectors truncated to their first k coordinates.  This
+clustering step on the unit sphere \eql{\Sd{k}} yields \eql{k}
 clusters.
 
 This step is carried out using
 algorithm k-means on the sphere  \eql{\Sd{k}},
 as implemented in the class  CSB::GT::T_Cluster_engine_k_means .
 
+\sbl_begin{remark} The original \spectrus uses k-medoid instead of
+k-means \cite ponzoni2015spectrus .  There is so theoretical
+justification to this choice, and we opt for \kmeanspp implemented in
+a generic fashion to accommodate points on the unit sphere
+\eql{\Sd{k}}. Note that in this generic version, the distance between
+a data point and a cluster center is the length of the shortest great
+circle arc joining them. Likewise, a center of mass used in k-means in
+constrained  to lie on the unit sphere \eql{\Sd{k}}.  
+\sbl_end{remark}
 
-
-
-\subsection sec-spectrus
+\subsection sec-spectrus-opt-clust Optimal number of clusters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Consider a range of values for \eql{k \in [k_{min}, k_{max}]}.  The
+previous step is iterated to optimize the number of domains in this
+range.  This optimization is done with one refinement in \cite
+ponzoni2015spectrus , via a <em>fitness </em> score.
 
-<br><p><b> 5. Iterate step 4 to find optimize the number of domains.</b>
+To see how, recall that in \kmeans, one assigns a data point to the nearest center.
+To assess whether this assignment is stable or not, one computes the ratio
+of distances to the first and second nearest centers.
+At the  global  kmeans level, i.e. for the entire clustering, this
+ratio is denoted \eql{r_{12}}.
 
-todo
+In our case, for a given number of clusters, whence a fixed dimension
+of the unit sphere \eql{\Sd{k}}, we also compute this ratio for random
+points on \eql{\Sd{k}}. Denote it \eql{r_{12}_{ref}}.
 
-The previous algorithm uses the following (hyper-)parameters:
-\li Distance cutoff for non covalent contacts,
-\li Stiffness constants,
-\li The number of domains into which the molecule is decomposed. note
-that spectral clustering is performed for each value in this range.
+The final value of \eql{k} retained is that maximizing the fitness score
+\eql{r_{12} / r_{12}_{ref}}.
 
-
-\tored{pre-factors}
 
 
 \section sec-Spectrus-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-spectrus-main-classes Main classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
 
-* SBL::CSB::T_Point_xyz_with_atom : the point used for spatial search (CGAL), and also knowing its atom from the polypeptide chain representation
+\li SBL::CSB::T_Point_xyz_with_atom : the point used for spatial search (CGAL), and also knowing its atom from the polypeptide chain representation
 
-* Pairwise_contacts_for_polypeptide_chain : the class containing the pairwise contacts, stored using the classical bijection from N x N -> N
+\li SBL::CSB::Pairwise_contacts_for_polypeptide_chain : the class containing the pairwise contacts, stored using the classical bijection from N x N -> N
  
-* T_Atoms_contacts_finder : the spatial search engine filling the previous DS using a kd-tree
+\li SBL::CSB::T_Atoms_contacts_finder : the spatial search engine filling the previous DS using a kd-tree
 
-* T_Elastic_network_model : the ENM for a polypeptide chain; uses the contact maps
+\li T_Elastic_network_model : the ENM for a polypeptide chain; uses the contact maps
 
-* T_Spectrus : the main class, which uses the ENM to perform the decomposition
+\li T_Spectrus : the main class,  implementing the aforementioned three modes.
 
+\subsection sec-spectrus-main-hparams Hyper-parameters
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
 
+The algorithm uses the following important hyper-parameters:
+
+\li Contact map distance threshold:  threshold used to consider that
+two Calpha are in  contact,
+
+\li Stiffness constants,
+
+\li Similarity distance threshold: when creating the similarity matrix, max distance between two Calpha for which a similarity is non null.
+
+\subsection sec-spectrus-main-programs Programs provided
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
 
 \section sec-Spectrus-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

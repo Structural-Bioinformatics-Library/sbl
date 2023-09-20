@@ -48,7 +48,7 @@
 #include "prefactor.hpp"
 
 
-// Modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
+// Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
 
 // data class to hold the result of a k-mean run
@@ -95,6 +95,9 @@ class T_Spectrus
 
   typedef std::list<unsigned> Domain_type;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
+
+  // For k-means used in spectal clustering: all score including stdev of distances,
+  // ave ratio of distances to first 2 cluster centers
   typedef Spectral_clust::K_means_scores Scores;
   typedef Spectrus_scores_T<Scores> Spectrus_scores; 
 
@@ -171,7 +174,7 @@ class T_Spectrus
   // Matrices for the clustering process
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
-  Matrix_generic m_max_distance_matrix;
+  Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs
   SC_graph_type m_g;
 
 
@@ -233,8 +236,8 @@ class T_Spectrus
   // matrices of distances between pairs of Calpha
   void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   
-  void compute_max_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
-  void compute_max_distance_matrix_MSA(); // max over the set of structures passed
+  void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
+  void compute_Calpha_distance_matrix_MSA(); // max over the set of structures passed
   
   void initialize_sparse_matrix(Matrix_sparse&);//depends on the num of pairs found
   void compute_index_to_C_alpha_table();
@@ -247,7 +250,7 @@ class T_Spectrus
   void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
   void compute_similarity_matrix_from_fluctuations();
 
-  void build_diffusion_graph_from_similarities();
+  void build_diffusion_map_graph_from_similarities();
   
   // Clustering
   Spectrus_scores get_normalized_score(Scores ,unsigned ,unsigned );
@@ -283,16 +286,16 @@ class T_Spectrus
     case Spectrus_mode::Spectrus_DM:
     case Spectrus_mode::Spectrus_ENM:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
-      compute_max_distance_matrix_ENM();
+      compute_Calpha_distance_matrix_ENM();
       break;
     case Spectrus_mode::Spectrus_MSA:
       m_dim = m_msa->get_valid_alignment_length();
-      compute_max_distance_matrix_MSA();
+      compute_Calpha_distance_matrix_MSA();
       break;
     }
 
     if (m_verbose)
-      dump_matrix(m_max_distance_matrix, "max distance");
+      dump_matrix(m_Calpha_distance_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
     // DM mode: sim. matrix is the contact matrix
@@ -326,7 +329,7 @@ class T_Spectrus
 
     // Step 4: spectral clustering for a given value of k: external
     // compute_graph();
-    build_diffusion_graph_from_similarities();
+    build_diffusion_map_graph_from_similarities();
 
     std::cout << "End compute_graph" << std::endl;
     Spectral_clust sc(m_g); // preprocess already called in constructor
@@ -648,14 +651,12 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::build_diffusion_graph_from_similarities()
+void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similarities()
 {
   // add vertices
   std::vector<SCG_vertex> vces(m_dim);
   for (unsigned i = 0; i < m_dim; i++)
-  {
     vces[i] = add_vertex(m_g);
-  }
 
   for (int k=0; k<m_similarity.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_similarity,k); it; ++it){
@@ -666,12 +667,13 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_graph_from_similarities()
     }
 }
 
+// MSA mode
+// For 2 Calphas: only one distance available
+// the maximum distance beween those residues over all pairs of structures
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_MSA()
+void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 {
-  // used in MSA mode, compute a matrix that associate to each pair of residues
-  // the maximum distance beween those residues over all given structures
-  m_max_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
+  m_Calpha_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j)
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
@@ -687,19 +689,20 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_MSA()
           double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
           
-          if (distance > m_max_distance_matrix(i,j)){
-            m_max_distance_matrix(i,j) = distance;
+          if (distance > m_Calpha_distance_matrix(i,j)){
+            m_Calpha_distance_matrix(i,j) = distance;
           }
         }
       }
 
 }
 
+// For 2 Calphas: only one distance available
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
+void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 {
   // in ENM mode, only one structure is given, therefore, the max distance matrix is just a distance matrix
-  m_max_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
+  m_Calpha_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
   Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[0];
   Polypeptide_chain_representation* pcr = m_pcr_vec[0];
 
@@ -712,7 +715,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_max_distance_matrix_ENM()
       double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
       assert( ! std::isnan(distance) );
       
-      m_max_distance_matrix(i,j) = distance;
+      m_Calpha_distance_matrix(i,j) = distance;
     }
 
 }
@@ -784,7 +787,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_matrix(Matrix_sparse& ma
 
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
-      if (m_max_distance_matrix(i,j)  <= m_similarity_dist_threshold){
+      if (m_Calpha_distance_matrix(i,j)  <= m_similarity_dist_threshold){
         sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.));
       }
     }
