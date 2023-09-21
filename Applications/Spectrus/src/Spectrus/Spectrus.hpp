@@ -79,8 +79,6 @@ class T_Spectrus
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
 
-  // xfc: see file Polypeptide_chain_representation.hpp
-  //typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Residue Residue;

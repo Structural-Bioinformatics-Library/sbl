@@ -1,6 +1,6 @@
 project(Spectrus)
 
-set(SBL_USE_LIBS RapidXML CGAL MPFR GMP Boost cifpp)
+set(SBL_USE_LIBS RapidXML cifpp CGAL MPFR GMP Boost)
 
 find_package(SBL)
 

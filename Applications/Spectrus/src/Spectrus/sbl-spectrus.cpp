@@ -60,13 +60,13 @@ typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,
 			Spectrus_mode& spectrus_mode, Loader& loader)
 {
-  boost::program_options::options_description description("Options");
+  boost::program_options::options_description description("General Options");
 
   bool help = false;
 
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-
+    ("pdb_path_file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
     ("pdb_path_file_prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, DM, ENM")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
@@ -84,6 +84,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   description.add( loader.add_options() );
+
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
@@ -101,48 +102,25 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
       help = true;
     }
   }
-  if (vm.count("msa_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
-    std::cerr << "Please provide a msa file with --msa_file" << std::endl;
+  if (vm.count("msa_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA) {
+    std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
     help = true;
   }
-  if (vm.count("pdb_path_file")==0 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
-    std::cerr << "Please provide a pdb path file with --pdb_path_file" << std::endl;
-    help = true;
-  }
-  if (vm.count("pdb_path_file")==0 && vm.count("pdb_path_file_prefix")==1 ){
+  if (vm.count("pdb_path_file")==0 && vm.count("pdb_path_file_prefix")==1 ) {
     std::cerr << "pdb_path_file_prefix is only useful if a pdb_path_file is given" << std::endl;
     help = true;
   }
-  if (vm.count("msa_file")==1 && spectrus_mode != Spectrus_mode::Spectrus_MSA){
-    std::cerr << "--msa_file was provided but the mode provided does not require a msa file\n"
-      << "msa file will not be used" << std::endl;
+  if (vm.count("msa_file")==1 && spectrus_mode != Spectrus_mode::Spectrus_MSA) {
+    std::cerr << "--msa_file was provided but the mode provided does not require a msa file\n" << "msa file will not be used" << std::endl;
   }
-  if (vm.count("dssp_file")==1 && spectrus_mode == Spectrus_mode::Spectrus_MSA){
-    std::cerr << "--dssp_file was provided but the mode provided does not require a dssp file\n"
-      << "dssp file will not be used" << std::endl;
-  }
-  if (vm.count("pdb_file")==0 && vm.count("pdb_path_file")==0){
-    std::cerr << "Please provide a pdb file with --pdb_file" << std::endl;
-    help = true;
-  }
-  if (vm.count("pdb_file")==1 && vm.count("pdb_path_file")==1){
-    std::cerr << "Please provide a pdb file with --pdb_file" << std::endl;
-    help = true;
-  }
-  if (vm.count("pdb_file")==1 && vm.count("chain")!=1){
-    std::cerr << "Please provide a chain to select in pdb_file with --chain" << std::endl;
-    help = true;
-  }
-  if (vm.count("pdb_file")!=1 && vm.count("chain")==1){
-    std::cerr << "When using --pdb_path_file, the chains selected must be specified in the pdb path file" << std::endl;
-    help = true;
+  if (vm.count("dssp_file")==1 && spectrus_mode == Spectrus_mode::Spectrus_MSA) {
+    std::cerr << "--dssp_file was provided but the mode provided does not require a dssp file\n" << "dssp file will not be used" << std::endl;
   }
 
-  if(argc == 1 || help)
-    {
-      std::cout << description << std::endl;
-      exit(EXIT_FAILURE);
-    }
+  if(argc == 1 || help) {
+    std::cout << description << std::endl;
+    exit(EXIT_FAILURE);
+  }
 }
 
 // never used anymore
@@ -171,16 +149,12 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 //   return true;
 // }
 
-bool load_pdb_path_file(
-  std::string& pdb_path_file, 
-  std::vector<std::pair<std::string,std::string>>& pdb_file_path_vec,
-  std::string& pdb_path_file_prefix)
-{
+bool load_pdb_path_file(std::string& pdb_path_file, std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec, std::string& pdb_path_file_prefix) {
   std::ifstream ifs(pdb_path_file);
-  unsigned file_count = 0;
-  for (std::string line ; std::getline(ifs,line);){
-    if (line[0] != '#'){
 
+  unsigned file_count = 0;
+  for (std::string line ; std::getline(ifs,line);) {
+    if (line[0] != '#') {
       unsigned sep = line.find(" ");
       std::string path = line.substr(0,sep);
       std::string chain = line.substr(sep+1);
@@ -188,10 +162,12 @@ bool load_pdb_path_file(
       std::filesystem::path pdb_path(pdb_path_file_prefix);
       pdb_path /= std::filesystem::path(path);
       std::filesystem::directory_entry pdb_file_entry(pdb_path);
+
       if (!pdb_file_entry.exists() || !pdb_file_entry.is_regular_file()){
-        std::cerr << "Pdb file "<<line<<" is invalid" << std::endl;
+        std::cerr << "Pdb file "<< line <<" is invalid" << std::endl;
         return false;
       }
+
       if (chain.length() != 1){
         std::cerr << "One chain id must be provided : " << line << std::endl;
         return false;
@@ -367,31 +343,44 @@ void stats_chain(Polypeptide_chain_representation& P){
 }
 
 
-int main(int argv, char** argc){
-
+int main(int argv, char** argc) {
   Loader loader;
+  Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
+
   boost::program_options::variables_map vm;
   Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
   parse_command_line(argv, argc, vm, spectrus_mode, loader);
 
   std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
-
-  if (vm.count("pdb_path_file")){
+  // pdb_path_file has priorité over pdb_file
+  if (vm.count("pdb_path_file")) {
     std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
     std::string pdb_path_file_prefix;
     if (vm.count("pdb_path_file_prefix")){
       pdb_path_file_prefix = vm["pdb_path_file_prefix"].as<std::string>();
-    }
-    else{
+    } else{
       pdb_path_file_prefix = "";
     }
-  load_pdb_path_file(pdb_path_file,pdb_file_path_vec, pdb_path_file_prefix);
-  }
-  else {
-    pdb_file_path_vec.push_back(
-      std::make_pair(
-        vm["pdb_file"].as<std::string>(),
-        vm["chain"].as<std::string>()));
+    load_pdb_path_file(pdb_path_file,pdb_file_path_vec, pdb_path_file_prefix);
+  } else {
+    auto& files = mcsl.get_loaded_file_paths();
+    auto& chains = mcsl.get_loaded_chains();
+
+    std::size_t nb_files = files.size();
+
+    if (nb_files == 0) { std::cerr << "Either pdb_path_file and pdb_path_file_prefix, or loaded_filepath must be set" << std::endl; return -1; }
+
+    std::size_t nb_chains = chains.size();
+
+    if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }
+
+    for(std::size_t i = 0; i < nb_files; ++i) {
+
+      if(chains[i].size() == 0) { std::cerr << "Chains must be set." << std::endl; return -1; }
+
+      pdb_file_path_vec.push_back( std::make_pair( files[i], chains[i][0]));
+    }
+
   }
 
 
@@ -416,38 +405,35 @@ int main(int argv, char** argc){
   unsigned i = 0;
   for (auto& path_chain_pair : pdb_file_path_vec ){
     std::cout << path_chain_pair.first << "\n";
-    loader.get_molecular_covalent_structure_loader().set_loaded_file_paths( {path_chain_pair.first} );
-    loader.get_molecular_covalent_structure_loader().set_loaded_chains( {{path_chain_pair.second}} );
+    mcsl.set_loaded_file_paths( {path_chain_pair.first} );
+    mcsl.set_loaded_chains( {{path_chain_pair.second}} );
     i++;
   }
   std::cout << std::endl;
 
-  loader.get_molecular_covalent_structure_loader().set_loaded_hetatms(false);
-  loader.get_molecular_covalent_structure_loader().set_loaded_water(false);
-  loader.get_molecular_covalent_structure_loader().set_allow_incomplete_chains(true);
-  // loader.get_molecular_covalent_structure_loader().set_occupancy_factor(1); //xfc : check here
+  mcsl.set_loaded_hetatms(false);
+  mcsl.set_loaded_water(false);
+  mcsl.set_allow_incomplete_chains(true);
+  // mcsl.set_occupancy_factor(1); //xfc : check here
   
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
-  if(!b) {
+  if (!b) {
     std::cout << "error while loading pdb files" << std::endl;
     return -1;
   }
 
   std::vector<Polypeptide_chain_representation*> chains;
-  // for (unsigned i = 0; i< loader.get_number_of_loaded_proteins(); i++){
-  //   chains.push_back(&(loader.get_protein(i).chains_begin()->second));
-  // }
-  for(auto& protein : loader.get_protein_representations()){
+  for(auto& protein : loader.get_protein_representations()) {
     chains.push_back( &(protein->chains_begin()->second) );
   }
 
   // todo xfc: remove duplicated code
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA) {
     std::string msa_file_path = vm["msa_file"].as<std::string>();
     MSA_one_letter_code msa;
-    if (!msa.load(msa_file_path)){
-      return -1;
-    }
+
+    if (!msa.load(msa_file_path)) { return -1; }
+
     std::cout << "MSA\n";
     msa.print();
     std::cout << "\nalignment_index_to_chain_index\n";
@@ -456,17 +442,16 @@ int main(int argv, char** argc){
     std::cout << "\nvalid_alignment_index_to_chain_index\n";
     msa.print_valid_alignment_index_to_chain_index();
 
-    Spectrus spectrus (chains,&msa,result_dir);
+    Spectrus spectrus (chains, &msa, result_dir);
 
     spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
     spectrus.doit_all();
-  }
-  else{
-    if (vm["verbose"].as<bool>())
-      stats_chain(*chains[0]);
+  } else {
+    if (vm["verbose"].as<bool>()) { stats_chain(*chains[0]); }
+
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
     spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
@@ -480,7 +465,7 @@ int main(int argv, char** argc){
 
     spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
 
-    if(vm.count("dssp_file")){
+    if (vm.count("dssp_file")) {
       spectrus.set_use_dssp(true);
       spectrus.set_dssp_fname(vm["dssp_file"].as<std::string>());
       spectrus.set_chain_id(vm["chain"].as<std::string>()[0]);

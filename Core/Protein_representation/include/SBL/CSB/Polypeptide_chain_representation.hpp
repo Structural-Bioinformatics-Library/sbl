@@ -175,9 +175,6 @@ namespace SBL {
       //Public types
 
     public:
-      //! Kernel used
-      // typedef typename ESBTL::CGAL::EPIC_kernel_with_atom                          Kernel_with_atom;
-
       //! Representation of the number type
       typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT;
 
