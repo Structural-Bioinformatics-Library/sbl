@@ -1,7 +1,7 @@
 from SBL import Multiple_interface_string_alignment as MISA
 from SBL import MISA_ColorEngines as mce
 from weasyprint import HTML, CSS
-from weasyprint.fonts import FontConfiguration
+from weasyprint.text.fonts import FontConfiguration
 from collections import defaultdict
 import math
 import copy
