@@ -222,11 +222,11 @@ namespace SBL
 	      {
 		this->m_edges[boost::get(boost::vertex_index, G, u)][boost::get(boost::vertex_index, G, *it)] = true;
 		if(this->m_edges[boost::get(boost::vertex_index, G, *it)][boost::get(boost::vertex_index, G, u)])
-		  boost::add_edge(u, *it, G).first;
+		  boost::add_edge(u, *it, G);
 	      }
 	    else
 	      {
-		boost::add_edge(u, *it, G).first;
+		boost::add_edge(u, *it, G);
 	      }
 	  }
     }

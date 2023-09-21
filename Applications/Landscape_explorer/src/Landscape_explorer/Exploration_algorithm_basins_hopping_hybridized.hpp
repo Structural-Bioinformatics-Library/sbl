@@ -41,7 +41,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #include <iostream>
@@ -83,7 +83,7 @@ public:
       SELECTOR_HYBRID
     };
   
-  typedef SBL::Models::T_Conformation_traits<typename SampleSelectorBH::EL_sample_type>                                     Conformation_traits;         
+  typedef SBL::CSB::T_Conformation_traits<typename SampleSelectorBH::EL_sample_type>                                     Conformation_traits;         
   
 private:
   

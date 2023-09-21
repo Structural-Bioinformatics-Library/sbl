@@ -1,13 +1,13 @@
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/IO/Conformation_loader.h>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader.h>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
@@ -30,8 +30,8 @@ class Potential_energy_amber
 
   //Conformation definition
   typedef std::vector<FT>                                        Conformation;
-  typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-  typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+  typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
+  typedef SBL::IO::T_Conformation_loader<Conformation> Conformations_loader;
 
   //Covalent Structure definition
   typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                                                          Particle_traits;

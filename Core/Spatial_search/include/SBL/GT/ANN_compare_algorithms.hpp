@@ -124,7 +124,6 @@ namespace SBL
     {
       unsigned n = std::distance(begin, end);
       unsigned d = n / 10;
-      unsigned i = 0;
       InputIterator it = begin;
       std::cout << n << " " << d << std::endl;
       std::advance(it, n - d);
@@ -272,7 +271,6 @@ namespace SBL
       out << "Dynamical queries in dimension " << this->m_points.front().dimension() << " over " << n << " points." << std::endl;
       algo_1.clear();
       algo_2.clear();
-      int diff_index = -1;
       CGAL::Timer timer_1;
       CGAL::Timer timer_2;
       unsigned score = 0;

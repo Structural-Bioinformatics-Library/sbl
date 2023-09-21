@@ -92,7 +92,7 @@ struct T_Space_filling_model_coarse_graining_traits;
 
    \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 

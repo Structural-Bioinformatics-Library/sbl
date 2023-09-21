@@ -13,7 +13,7 @@
 #include <cassert>
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 
 class Three_letters_to_one_letter_aa_code
@@ -103,7 +103,6 @@ class PDB_residues_and_atoms_matching
 {
 
 private:
-  // typedef typename ESBTL::Molecular_system<ESBTL::Default_system_items, CGAL::Point_3<CGAL::Filtered_kernel<ESBTL::CGAL::Kernel_with_atom<double> > > > Molecular_system;
   typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<> Particle_traits;
   typedef Particle_traits::Molecular_system                           Molecular_system;
   typedef SBL::CSB::T_Alignment_engine_sequences_seqan<Sequence>      Alignment_engine;
@@ -122,7 +121,7 @@ private:
 private:
   // Three_letters_to_one_letter_aa_code t_to_o;
   boost::program_options::options_description options;
-  SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader;
+  SBL::IO::T_Molecular_system_loader<Molecular_system> *file_loader;
   // std::pair<char, char> chain_ids;
   std::vector<char> chain_ids1, chain_ids2;
   std::string outdir_and_prefix;
@@ -164,7 +163,7 @@ private:
 
 public:
   
-  PDB_residues_and_atoms_matching(SBL::Models::T_PDB_file_loader<Molecular_system> *file_loader_ = new SBL::Models::T_PDB_file_loader<Molecular_system>,
+  PDB_residues_and_atoms_matching(SBL::IO::T_Molecular_system_loader<Molecular_system> *file_loader_ = new SBL::IO::T_Molecular_system_loader<Molecular_system>,
 				  std::vector<char> chain_ids1_ = std::vector<char>(), std::vector<char> chain_ids2_ = std::vector<char>(), 
 				  unsigned mn1_= 1,
 				  unsigned mn2_ = 1,
@@ -291,17 +290,18 @@ PDB_residues_and_atoms_matching::parse_command_line(int argc, char **argv)
   this->file_loader->set_loaded_water(false);
   
   // we can only align two chains
-  assert(this->file_loader->get_loaded_chains(0) != "");
-  assert(this->file_loader->get_loaded_chains(1) != ""); 
+  assert(!this->file_loader->get_loaded_chains()[0].empty());
+  assert(!this->file_loader->get_loaded_chains()[1].empty());
   // this->chain_ids = std::make_pair(this->file_loader->get_loaded_chains(0)[0],
   // 				   this->file_loader->get_loaded_chains(1)[0]);
-  std::string loaded_chains1 = this->file_loader->get_loaded_chains(0);
-  std::back_insert_iterator<std::vector<char> > back_it1 (this->chain_ids1);
-  std::copy(loaded_chains1.begin(), loaded_chains1.end(), back_it1);
-  
-  std::string loaded_chains2 = this->file_loader->get_loaded_chains(1);
-  std::back_insert_iterator<std::vector<char> > back_it2 (this->chain_ids2);
-  std::copy(loaded_chains2.begin(), loaded_chains2.end(), back_it2);
+  const std::vector<std::string>& chains_1 = this->file_loader->get_loaded_chains()[0];
+  for (auto& c : chains_1) {
+    this->chain_ids1.push_back(c[0]);
+  }
+  const std::vector<std::string>& chains_2 = this->file_loader->get_loaded_chains()[1];
+  for (auto& c : chains_2) {
+    this->chain_ids2.push_back(c[0]);
+  }
 }
 
 
@@ -394,13 +394,13 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::vector<Sequence> &
 {
   this->file_loader->load(false, std::cerr);
   
-  if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
+  if (this->file_loader->get_molecular_systems().size() != 2)
     {
       std::cerr << "error: exactly two files should be provided" << std::endl;
       std::exit(EXIT_FAILURE);
     }  
 
-  Molecular_system::Model &mol_mod1 = this->file_loader->get_geometric_model(0, this->model_number1);
+  Molecular_system::Model &mol_mod1 = this->file_loader->get_molecular_systems()[0]->get_model(this->model_number1);
   sequences1.resize(this->chain_ids1.size());
   for (unsigned i = 0; i < this->chain_ids1.size(); i++)
     {
@@ -411,7 +411,7 @@ PDB_residues_and_atoms_matching::_get_sequences_from_PDB(std::vector<Sequence> &
 	  sequences1[i].push_back(Alignment_item(*it1));
     }
 
-  Molecular_system::Model &mol_mod2 = this->file_loader->get_geometric_model(1, this->model_number2);
+  Molecular_system::Model &mol_mod2 = this->file_loader->get_molecular_systems()[0]->get_model(this->model_number2);
   sequences2.resize(this->chain_ids2.size());
   for (unsigned i = 0; i < this->chain_ids2.size(); i++)
     {

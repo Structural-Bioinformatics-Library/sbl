@@ -1,31 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
-// Contact       : sbl-contact@inria.fr
-//                
-//
-
-#ifndef _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
-#define _SBL_CSB_PARTICLE_INFO_FOR_PROTEINS_HPP_
+#pragma once
 
 /**
    \file Particle_info_for_proteins.hpp
@@ -46,19 +19,13 @@
    \li Boost
 */
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#endif
+#include <SBL/CSB/pdb.h>
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
-#endif
+#include <SBL/CSB/Conformation_traits.hpp>
 
-namespace SBL
-{
-
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
     //List of classes
     template <class ParticleTraits> struct T_Particle_info_for_proteins;
     
@@ -71,10 +38,12 @@ namespace SBL
        \tparam ParticleTraits Traits class defining the particle type\, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
-    template<class ParticleTraits>
+    template<class Particle_traits_>
     struct T_Particle_info_for_proteins
-    {    
-      typename ParticleTraits::Particle_type*       atom;
+    {
+      typedef Particle_traits_ Particle_traits;
+      //TODO: it cannot be ensured that atom won"t be nullptr upon construction since one of the constructors doesn't update it
+      const typename Particle_traits::Particle_type*       atom = nullptr;
       int                                           res_id;
       char                                          ins_code;
       std::string                                   res_name;
@@ -173,7 +142,7 @@ namespace SBL
 	}
 
 	template <class CovalentStructure>
-	inline Particle_info operator()(const CovalentStructure& S, Atom_type& a, const std::string& atom_name, int ter = 0)const
+	inline Particle_info operator()(const CovalentStructure& S, const Atom_type& a, const std::string& atom_name, int ter = 0)const
 	{
 	  Particle_info info;
 	  info.atom = &a;
@@ -263,19 +232,20 @@ namespace SBL
 	template <class Conformation, class CovalentStructure>
 	void operator()(const CovalentStructure& S, const Conformation& C, typename CovalentStructure::Particle_rep p, std::ostream& out)const
 	{
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
-	  typename SBL::Models::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
-	  out << ESBTL::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
-	  const_cast<typename SBL::Models::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
+	  typename CSB::T_Conformation_traits<Conformation>::FT x = S.get_x(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT y = S.get_y(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT z = S.get_z(C, p);
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldx = S.get_graph()[p].atom->x();
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldy = S.get_graph()[p].atom->y();
+	  typename CSB::T_Conformation_traits<Conformation>::FT oldz = S.get_graph()[p].atom->z();
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = x;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = y;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = z;
+    // TODO : To reintroduce
+	  //out << Models::PDB::get_atom_pdb_format(*S.get_graph()[p].atom) << std::endl;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->x()) = oldx;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->y()) = oldy;
+	  const_cast<typename CSB::T_Conformation_traits<Conformation>::FT&>(S.get_graph()[p].atom->z()) = oldz;
 	}
 	template <class Conformation, class CovalentStructure>
 	void operator()(const CovalentStructure& S, const Conformation& C, std::ostream& out)const
@@ -292,7 +262,4 @@ namespace SBL
     T_Particle_info_traits<T_Particle_info_for_proteins<ParticleTraits> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
 
   }//end namespace CSB
-
 }//end namespace SBL
-
-#endif

@@ -50,11 +50,11 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_POINT_D_HPP_
-#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #include<iostream>
@@ -351,7 +351,6 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   assert(std::distance(begin, end) > 0);
   assert(begin->dimension() % 3 == 0);
 
-  unsigned n = std::distance(begin, end); // number of conformations
   unsigned dim = begin->dimension();      // dimension of the space of conformations
 
   // one matrix per conformation

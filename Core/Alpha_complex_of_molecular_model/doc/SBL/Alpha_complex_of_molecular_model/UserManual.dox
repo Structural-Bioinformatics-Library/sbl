@@ -246,7 +246,7 @@ SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits.
 First, the Module_traits class has to define the type Alpha_complex
 and the type Particles_container. In order to avoid any duplication of
 particles, the type Particles_container is defined as a wrapper of the
-class ESBTL::Molecular_model that contains all the loaded atoms. Then,
+class Molecular_system::Molecular_model that contains all the loaded atoms. Then,
 the \sbl_eql{\alpha}-complex module is parametrized by the
 Module_traits class.
 

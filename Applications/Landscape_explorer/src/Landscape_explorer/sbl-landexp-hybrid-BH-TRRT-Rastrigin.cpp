@@ -11,8 +11,8 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 #include "Exploration_algorithm_basins_hopping.hpp"
 #include "Exploration_algorithm_basins_hopping_hybridized.hpp"
@@ -34,9 +34,9 @@ typedef Polynomial_function_traits::Get_gradient                  Get_gradient;
 
 
 typedef std::vector<FT> Conformation;
-typedef SBL::Models::T_Conformation_with_implicit_height
+typedef SBL::CSB::T_Conformation_with_implicit_height
 <Conformation, Get_height>                                       EL_sample_type;
-typedef SBL::Models::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
+typedef SBL::CSB::T_Conformation_traits<EL_sample_type>       EL_sample_traits;
 
 typedef T_Euclidean_distance<EL_sample_type, FT>                  Distance;
 

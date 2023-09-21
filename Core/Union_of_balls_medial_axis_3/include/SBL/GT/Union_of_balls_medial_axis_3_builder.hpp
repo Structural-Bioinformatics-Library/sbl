@@ -944,12 +944,12 @@ namespace SBL
 	      std::swap(u, v);
 	    if(v > w)
 	      std::swap(v, w);
-	    Medial_axis_halfedge_handle h1 =
-	      this->insert_edge_in_medial_axis(boost::make_tuple(u, v), false, medial_axis);
-	    Medial_axis_halfedge_handle h2 =
-	      this->insert_edge_in_medial_axis(boost::make_tuple(u, w), false, medial_axis);
-	    Medial_axis_halfedge_handle h3 =
-	      this->insert_edge_in_medial_axis(boost::make_tuple(v, w), false, medial_axis);
+	    // Medial_axis_halfedge_handle h1 =
+	    //   this->insert_edge_in_medial_axis(boost::make_tuple(u, v), false, medial_axis);
+	    // Medial_axis_halfedge_handle h2 =
+	    //   this->insert_edge_in_medial_axis(boost::make_tuple(u, w), false, medial_axis);
+	    // Medial_axis_halfedge_handle h3 =
+	    //   this->insert_edge_in_medial_axis(boost::make_tuple(v, w), false, medial_axis);
 	    Medial_axis_face_handle f = medial_axis.faces_push_back(*it);
 	    f->add_vertex(u);
 	    f->add_vertex(v);

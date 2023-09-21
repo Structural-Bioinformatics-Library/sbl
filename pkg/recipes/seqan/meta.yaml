@@ -1,39 +1,33 @@
-{% set name = "seqan-library" %}
-{% set version = "2.3.2" %}
-{% set sha256 = "dd97b1514ab83acb7d7be911b157979e188e8ca72cc61c430c1e0fd03bcd41a5" %}
+# This file created by conda-build 3.17.6
+# meta.yaml template originally from:
+# /Users/ci/conda-recipes/seqan, last modified Tue Jan 15 14:52:09 2019
+# ------------------------------------------------
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
-
+    name: seqan-library
+    version: 2.4.0
 source:
-  fn: {{ name }}-{{ version }}.tar.xz
-  url: https://github.com/seqan/seqan/releases/download/seqan-v{{ version }}/{{ name }}-{{ version }}.tar.xz
-#  sha256: {{ sha256 }}
-
+    fn: seqan-library-2.4.0.tar.xz
+    url: https://github.com/seqan/seqan/releases/download/seqan-v2.4.0/seqan-library-2.4.0.tar.xz
 build:
-  number: 0
-  skip: True  # [py<33 and win]
-  script: cp -r include share $PREFIX  # [unix]
-
-#test:
-#  commands:
-#    - test -f $PREFIX/include/seqan/seq_io.h  # [unix]
-#    - test -f $PREFIX/share/cmake/seqan/seqan-config.cmake  # [unix]
-#    - if not exist "%PREFIX%"\\include\\seqan\\seq_io.h exit 1  # [win]
-#    - if not exist "%PREFIX%"\\share\\cmake\\seqan\\seqan-config.cmake exit 1  # [win]
-
+    number: '0'
+    script: cp -r include share $PREFIX
+    string: '0'
 about:
-  home: https://www.seqan.de
-  license: BSD-3-Clause
-  license_file: share/doc/seqan/LICENSE
-  summary: 'SeqAn is a C++ library for the analysis of biological sequence data.'
-  description: |
-    SeqAn contains a header only library and some associated tools.
-    This package does *not* contain those tools, but only the library
-    (the files in `include` and `share`).
-  dev_url: https://github.com/seqan/seqan
+    description: 'SeqAn contains a header only library and some associated tools.
 
+        This package does *not* contain those tools, but only the library
+
+        (the files in `include` and `share`).
+
+        '
+    dev_url: https://github.com/seqan/seqan
+    home: https://www.seqan.de
+    license: BSD-3-Clause
+    license_file: share/doc/seqan/LICENSE
+    summary: SeqAn is a C++ library for the analysis of biological sequence data.
 extra:
-  recipe-maintainers:
-    - aseyboldt
+    copy_test_source_files: true
+    final: true
+    recipe-maintainers:
+        - aseyboldt

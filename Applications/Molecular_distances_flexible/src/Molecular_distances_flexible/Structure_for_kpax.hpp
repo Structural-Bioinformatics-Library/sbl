@@ -35,8 +35,10 @@
 */
 
 #include <boost/serialization/base_object.hpp>
-#include "residue_to_one_letter_code.hpp"
-#include <SBL/IO/ESBTL_residue_view.hpp>
+
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
+
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_
 #include <SBL/CSB/Canonize_conformation.hpp>
@@ -133,9 +135,9 @@ public:
       m_y(0),
       m_z(0),
       m_sse_type(SSE_Type::NONE_SSE_TYPE),
-      m_n(3),
       m_segment(),
       m_virtual_atoms(),
+      m_n(3),
       m_border(false)
   {
   }
@@ -146,9 +148,9 @@ public:
       m_y(0),
       m_z(0),
       m_sse_type(SSE_Type::NONE_SSE_TYPE),
-      m_n(3),
       m_segment(),
       m_virtual_atoms(),
+      m_n(3),
       m_border(false)
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());

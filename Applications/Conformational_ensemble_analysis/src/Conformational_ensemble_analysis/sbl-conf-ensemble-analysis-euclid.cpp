@@ -5,7 +5,7 @@
 #include "Conformational_ensemble_analysis_workflow.hpp"
 
 typedef std::vector<double> Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;
 typedef CGAL::Cartesian_d<double> K;
 
 class Distance

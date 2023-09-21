@@ -2,7 +2,7 @@
 
 
 #include <CGAL/Cartesian_d.h>
-#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/CADS/Minimal_oriented_spanning_forest_Boruvka.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
   std::ofstream outDegreeDemand(nameDegreeDemand.c_str());
 
   std::ofstream out("msf.txt");
-  unsigned nb_first_vertices = loader.get_data(0).size();
+  // unsigned nb_first_vertices = loader.get_data(0).size();
   for(unsigned i = 0; i < msf.size(); i++)
     {
     unsigned index_1 = boost::source(msf[i], G);

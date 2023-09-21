@@ -29,7 +29,7 @@
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 template <class Traits>
 class T_Morse_theory_based_analyzer_for_conformations_workflow
@@ -37,7 +37,9 @@ class T_Morse_theory_based_analyzer_for_conformations_workflow
 
 public:
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Point_d>           Points_d_loader;
+  typedef SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::Point_d> Conformation_builder;
+
+  typedef SBL::IO::T_Conformation_loader<Conformation_builder>           Points_d_loader;
 
   typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>          NNG_module;
 
@@ -57,11 +59,11 @@ public:
 
   inline void set_points_for_graph(void)
   {
-    if(this->m_points_loader->get_number_of_loaded_geometric_model_ensembles() == 0)
+    if(this->m_points_loader->get_conformations().size() == 0)
       return;
     this->m_nng_module->get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != this->m_points_loader->get_geometric_model_ensemble(0).size(); i++)
-      this->m_nng_module->get_points()->push_back(this->m_points_loader->get_geometric_model_ensemble(0)[i]);
+    for(unsigned i = 0; i != this->m_points_loader->get_conformations()[0].size(); i++)
+      this->m_nng_module->get_points()->push_back(this->m_points_loader->get_conformations()[0][i]);
   }
 
   static inline void set_NNG(NNG_module* nng_module, MTB_analyzer_module* MSW_module)

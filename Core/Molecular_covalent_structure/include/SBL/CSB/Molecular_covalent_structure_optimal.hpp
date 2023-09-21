@@ -321,13 +321,13 @@ namespace SBL
       inline int get_particle_linearPosition(Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT get_x(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT get_y(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT get_z(const Conformation& C, Particle_rep p)const;
 
       //! @}
       //! \name Modifiers
@@ -613,23 +613,23 @@ namespace SBL
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure_optimal<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*p);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*p);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure_optimal<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const{
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C,3*p + 1);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C,3*p + 1);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT
     T_Molecular_covalent_structure_optimal<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const{
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*p + 2);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*p + 2);
     }
 
     template <class ParticleInfo>

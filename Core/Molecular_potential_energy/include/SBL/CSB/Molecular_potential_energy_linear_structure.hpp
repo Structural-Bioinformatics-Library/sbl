@@ -97,7 +97,7 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       

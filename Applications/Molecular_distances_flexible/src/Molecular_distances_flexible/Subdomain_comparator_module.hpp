@@ -199,19 +199,19 @@ namespace SBL
         public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
+      inline Self* clone(void) const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -220,18 +220,19 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::get_options
-      inline const boost::program_options::options_description* get_options(void)const;
+      inline const boost::program_options::options_description* get_options(void) const;
 
       //! \copydoc SBL::Modules::Module_base::get_options
       inline boost::program_options::options_description*& get_options(void);
 
       //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options() const;
+      inline boost::program_options::options_description add_options() override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
-      inline void report(const std::string& prefix);
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix) override;
 
       //! @}
       //! \name Internal functions
@@ -443,7 +444,7 @@ namespace SBL
       //set the run type
       this->set_run_type(more_than_one_chain);
       //read the chain mapping if necessary
-      if(more_than_one_chain & (this->m_proteins.size() > 2) & (Self::s_chain_matching_filename.compare("ALL") != 0))
+      if(more_than_one_chain & (this->m_proteins.size() > 2) && (Self::s_chain_matching_filename.compare("ALL") != 0))
         this->read_chain_mapping();
     };
 
@@ -520,7 +521,7 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return !(this->m_proteins.empty()) & (!this->m_protein_maps.empty());
+      return !(this->m_proteins.empty()) && (!this->m_protein_maps.empty());
     };
 
     template <class ModuleTraits>
@@ -597,7 +598,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description
     T_Subdomain_comparator_module<ModuleTraits>:: 
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Subdomain comparator");
       options.add_options()
@@ -1181,7 +1182,7 @@ namespace SBL
     T_Subdomain_comparator_module<ModuleTraits>::
     compare_structures(const Structure& struct_one, const Structure& struct_two, unsigned verbose, std::ostream& log)
     {
-      if(struct_one.size() < 4 | struct_two.size() < 4)
+      if(struct_one.size() < 4 || struct_two.size() < 4)
         return std::make_pair(0, 0);
 
       std::vector<double> coord_one, coord_two;

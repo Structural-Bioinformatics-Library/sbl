@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS ESBTL CGAL Eigen Boost)
+set(SBL_USE_LIBS CGAL Eigen Boost)
 set(SBL_USE_OPT_LIBS Gromacs)
 find_package(SBL)
 

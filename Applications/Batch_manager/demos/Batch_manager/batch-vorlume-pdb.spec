@@ -12,6 +12,5 @@ IFO-ASSOC-RULE unary
 NFO log
 NFO output-prefix
 NFO verbose
-NFO no-water
 NFO radius 0 1.4
 NFO p 4

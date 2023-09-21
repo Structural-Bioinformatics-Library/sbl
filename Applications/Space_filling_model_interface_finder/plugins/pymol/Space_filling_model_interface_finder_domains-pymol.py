@@ -134,6 +134,7 @@ class PluginGui():
         cmd = ["sbl-bif-domainsW-atomic.exe",
                "--log",
                "--verbose",
+               "--water",
                "--directory", ".",
                "-p", "4"]
         cmd += ["--filename", self.filename]

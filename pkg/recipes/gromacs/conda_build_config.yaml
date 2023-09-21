@@ -1,0 +1,6 @@
+MACOSX_DEPLOYMENT_TARGET:                             # [osx]
+  - '11.3'                                           # [osx]
+MACOSX_SDK_VERSION:                                   # [osx]
+  - '11.3'                                           # [osx]
+CONDA_BUILD_SYSROOT:                                  # [osx]
+  - /Users/clebreto/programming/general/MacOSX-SDKs/MacOSX11.3.sdk     # [osx]

@@ -70,6 +70,10 @@
 #include <stdlib.h> 
 #endif
 
+#ifndef _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
+#include <SBL/CADS/Container_of_containers_iterator.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -1164,15 +1168,14 @@ namespace SBL
     //! as value type.
     template<class T, class VertexDS, bool InternalVertexTag>    
     class T_Union_find_base<T, VertexDS, InternalVertexTag>::Descendants_iterator 
-      : public std::iterator<std::input_iterator_tag, 
-			     Vertex*>
+      : public SBL::iterator<Vertex*>
     {
 
     public:
 
       typedef Descendants_iterator                            Self;
 
-      typedef std::iterator<std::input_iterator_tag, Vertex*> Base;
+      typedef SBL::iterator<Vertex*>                          Base;
 
 
       //! \name Attributes
@@ -1306,6 +1309,7 @@ namespace SBL
       //! @}
 
     };//end class Descendants_iterator
+      //
 
     //! \brief Iterator over a set containing a given vertex.
     //! \details Recursive iterator over all the vertices of a
@@ -1314,15 +1318,14 @@ namespace SBL
     template<class T, class VertexDS, bool InternalVertexTag>    
     template<class Dummy>    
     class T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Independent_set_iterator
-      : public std::iterator<std::input_iterator_tag, 
-			     Vertex*>
+      : public SBL::iterator<Vertex*>
     {
 
     public:
 
       typedef T_Independent_set_iterator<Dummy>               Self;
 
-      typedef std::iterator<std::input_iterator_tag, Vertex*> Base;
+      typedef SBL::iterator<Vertex*>                          Base;
 
 
       //! \name Attributes

@@ -2,14 +2,16 @@
 
 #include <fstream>
 
-#include <SBL/Models/PDB_file_loader.hpp>
-typedef SBL::Models::T_PDB_file_loader<>               File_loader;
+#include <boost/format.hpp>
+
+#include <SBL/IO/Molecular_system_loader.h>
+typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
 #include "sbl_lrmsd.hpp" // command line parsers
 #include "sbl_molecular_distances_is_less_atom.hpp" // Is_less
 
 // typedef std::set<File_loader::Molecular_geometric_model::System::Atom*, Is_less_atom_tuple> Atoms_set;
-typedef  File_loader::Molecular_geometric_model::System::Atom Atom_type;
+typedef  File_loader::Molecular_system::Atom Atom_type;
 typedef std::set<Atom_type*, Is_less_atom_tuple<Atom_type> > Atoms_set;
   
 int main(int argc, char *argv[])
@@ -27,20 +29,20 @@ int main(int argc, char *argv[])
   if(!reading_ok)
     return 1;
 
-  if(loader.get_number_of_loaded_geometric_models() != 2){
-      std::cerr << "Error : " << loader.get_number_of_loaded_geometric_models() << " loaded geometric model, should be 2 !" << std::endl;
+  if(loader.get_molecular_systems().size() != 2){
+      std::cerr << "Error : " << loader.get_molecular_systems().size() << " loaded geometric model, should be 2 !" << std::endl;
       return 1;
     }
 
-  if(loader.get_geometric_model(0).number_of_chains() != loader.get_geometric_model(1).number_of_chains()){
-      std::cerr << "Error : " << loader.get_geometric_model(0).number_of_chains() << " loaded chains from the first PDb, but " << loader.get_geometric_model(1).number_of_chains() <<  " loaded chains from the second PDB !" << std::endl;
+  if(loader.get_molecular_systems()[0]->get_model(1).number_of_chains() != loader.get_molecular_systems()[1]->get_model(1).number_of_chains()){
+      std::cerr << "Error : " << loader.get_molecular_systems()[0]->get_model(1).number_of_chains() << " loaded chains from the first PDb, but " << loader.get_molecular_systems()[1]->get_model(1).number_of_chains() <<  " loaded chains from the second PDB !" << std::endl;
       return 1;
     }
 
   // First atom set : filtered from the first geometic model, depending on the grain mode
   Atoms_set atoms_1(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator 
-	it = loader.get_geometric_model(0).atoms_begin(); it != loader.get_geometric_model(0).atoms_end(); it++){
+  for(File_loader::Molecular_system::Model::Atoms_iterator
+	it = loader.get_molecular_systems()[0]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[0]->get_model(1).atoms_end(); it++){
       switch(grain_mode)
 	{
 	case 0 : if(it->atom_name().compare("CA") == 0) atoms_1.insert(&*it); break;
@@ -54,8 +56,8 @@ int main(int argc, char *argv[])
     }
   // Second atom set : filtered from the first geometic model, depending on the grain mode
   Atoms_set atoms_2(skip_chain_ids);
-  for(File_loader::Molecular_geometric_model::Atoms_iterator 
-	it = loader.get_geometric_model(1).atoms_begin(); it != loader.get_geometric_model(1).atoms_end(); it++){
+  for(File_loader::Molecular_system::Model::Atoms_iterator
+	it = loader.get_molecular_systems()[1]->get_model(1).atoms_begin(); it != loader.get_molecular_systems()[1]->get_model(1).atoms_end(); it++){
       switch(grain_mode)
         {
         case 0 : if(it->atom_name().compare("CA") == 0) atoms_2.insert(&*it); break;

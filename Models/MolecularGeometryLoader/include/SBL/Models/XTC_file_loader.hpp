@@ -224,7 +224,7 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! Return the name of the input file when only one is given.
       inline const std::string& get_input_file_name(void)const;
@@ -272,11 +272,11 @@ namespace SBL
 
       inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
 
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Internal
@@ -299,7 +299,7 @@ namespace SBL
 
       inline bool load_ensemble_from_points(const std::string& file_name);
 
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       inline void save_ensembles(void);
 
@@ -388,7 +388,7 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     boost::program_options::options_description
     T_XTC_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("XTC loader");
       options.add_options()

@@ -166,8 +166,8 @@ SBL::CSB::T_Tertiary_quaternary_structure_annotator
 \<\sbl_tparam{ParticleTraits},
 \sbl_tparam{MolecularSystemLabelsTraits}\> . The template parameter
 \sbl_ref_package{ParticleTraits} defines the representation of a
-particle and the base molecular system used for representing a PDB
-file, as defined in the \ESBTL library. In particular, the complete
+particle and the base molecular system used for representing a PDB / mmCIF
+file. In particular, the complete
 hierarchy defined by such a system alows to easily navigate through
 polypeptidic chains, residues and atoms. See
 \sbl_ref_package{ParticleTraits} for more details. The template
@@ -178,7 +178,7 @@ or domains (SBL::Models::T_Domain_label_traits). See
 \sbl_ref_package{MolecularSystemLabelsTraits} for more details.
 
 The class SBL::CSB::T_Tertiary_quaternary_structure_annotator is a
-functor taking as input a molecular model (see \ESBTL) and returns a
+functor taking as input a molecular model (see \Molecular_system) and returns a
 graph of type
 SBL::CSB::T_Tertiary_quaternary_structure_annotator::Interfaces_graph
 . It takes also an optional tag specifying if salt bridges and

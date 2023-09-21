@@ -144,14 +144,14 @@ namespace SBL
 	return b1 || b2;
       }
 
-      inline boost::program_options::options_description add_options(void)const
+      inline boost::program_options::options_description add_options(void) override
       {
 	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
 
-      inline bool check_options(std::string& message)const
+      inline bool check_options(std::string& message) const override
       {
 	if(!this->m_annotator_1.check_options(message))
 	  return false;
@@ -160,19 +160,19 @@ namespace SBL
 	return true;
       }
 
-      inline std::string get_output_prefix(void)const
+      inline std::string get_output_prefix(void) const override
       {
 	return this->m_annotator_1.get_output_prefix() + this->m_annotator_2.get_output_prefix();
       }
 
-      inline bool load(unsigned verbose, std::ostream& out)
+      inline bool load(unsigned verbose, std::ostream& out) override
       { 
 	bool b1 = this->m_annotator_1.load(verbose, out);
 	bool b2 = this->m_annotator_2.load(verbose, out);
 	return b1 && b2;
       }
 
-      inline std::string get_name(void)const
+      inline std::string get_name(void) const override
       { 
 	return "SBL::Models::T_Particle_annotator_collector";
       }

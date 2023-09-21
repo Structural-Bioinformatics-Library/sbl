@@ -147,6 +147,7 @@ class PluginGui():
         cmd = ["sbl-vorshell-bp-ABW-atomic.exe",
                "--log",
                "--verbose",
+               "--water",
                "--directory", ".",
                "-p", "4",
                "--is-tree"]

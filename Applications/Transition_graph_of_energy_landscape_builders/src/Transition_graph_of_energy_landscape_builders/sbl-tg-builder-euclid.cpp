@@ -2,16 +2,16 @@
 
 #include <boost/serialization/utility.hpp>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_height.hpp>
 
 #include "Transition_graph_builder_from_sampled_energy_landscape_traits.hpp"
 #include "Transition_graph_builder_from_sampled_energy_landscape_workflow.hpp"
 
 
 typedef std::vector<double> EL_sample_base;
-typedef SBL::Models::T_Conformation_with_height<EL_sample_base, double> EL_sample;
-typedef SBL::Models::T_Conformation_traits<EL_sample>              Conformation_traits;
+typedef SBL::CSB::T_Conformation_with_height<EL_sample_base, double> EL_sample;
+typedef SBL::CSB::T_Conformation_traits<EL_sample>              Conformation_traits;
 typedef CGAL::Cartesian_d<double> K;
 
 class Distance

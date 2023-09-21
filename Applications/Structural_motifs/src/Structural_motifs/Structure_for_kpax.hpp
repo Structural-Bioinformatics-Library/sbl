@@ -36,7 +36,7 @@
 
 #include <boost/serialization/base_object.hpp>
 //#include "residue_to_one_letter_code.hpp"
-#include <SBL/IO/ESBTL_residue_view.hpp>
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_CSB_CANONIZE_CONFORMATION_HPP_
 #include <SBL/CSB/Canonize_conformation.hpp>
@@ -128,10 +128,10 @@ public:
       m_sse_type(other.m_sse_type),
       m_segment(other.m_segment),
       m_virtual_atoms(other.m_virtual_atoms),
-      m_n(other.m_n),
-      m_border(false),
       m_calpha_rank(other.m_calpha_rank),
-      m_score(other.m_score)
+      m_score(other.m_score),
+      m_n(other.m_n),
+      m_border(false)
   {
   }
 
@@ -373,6 +373,23 @@ public:
   // }
 
 };//end class T_Structure
+
+namespace boost {
+  namespace serialization {
+    template <class Archive, class Alignment_residue>
+    inline void serialize(Archive& ar,  T_Structure_from_alignment_residue<Alignment_residue>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure_from_alignment_residue<Alignment_residue>::Base>(p), flags);
+    }
+
+    template<class Archive, class Residue_type, class CanonizedSegment>
+    inline void serialize(Archive& ar,  T_Structure<Residue_type, CanonizedSegment>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure<Residue_type, CanonizedSegment>::Base>(p), flags);
+    }
+
+  }//end namespace serialization
+}//end namespace boost
 
 template <class PolypeptideChain>
 class T_Structure_builder_for_kpax

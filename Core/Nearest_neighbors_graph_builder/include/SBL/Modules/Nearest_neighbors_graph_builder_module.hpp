@@ -131,7 +131,7 @@ namespace SBL
 
       typedef typename Nearest_neighbors_distance::Point        Point;
 
-      typedef typename Nearest_neighbors_distance::FT           FT;
+      typedef typename ModuleTraits::FT           FT;
 
       typedef typename std::vector<Point>                       Points_vector;
 
@@ -193,27 +193,31 @@ namespace SBL
     
     public:
 
-      inline std::string get_name(void)const;
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void) const override;
 
-      inline boost::program_options::options_description add_options(void)const;
+      //! \copydoc SBL::Modules::Module_base::add_options(void)
+      inline boost::program_options::options_description add_options(void) override;
 
-      //! Check that the input options' values are coherent.
-      inline bool check_options(std::string& message)const;
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message) const override;
 
-      inline bool is_runnable(void)const;
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void) const override;
 
-      //! run the model following the input options.
-      inline void run(unsigned verbose, std::ostream& out);
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(unsigned verbose, std::ostream& out) override;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void) const override;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out) override;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix) override;
 
       inline void reset(void);
-
-      inline std::string get_output_prefix(void)const;
-
-      //! Report high-level statistics on the module.
-      inline void statistics(std::ostream& out);
-
-      //! Report the output and statistics in output files.
-      inline void report(const std::string& prefix);
 
       //! @}
       //! \name Parameters
@@ -282,7 +286,7 @@ namespace SBL
 
       typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
-      typedef typename Nearest_neighbors_distance::FT                                   FT;
+      typedef typename ModuleTraits::FT                                   FT;
 
     private:
 
@@ -343,7 +347,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Nearest Neighbors Graph");
       options.add_options()

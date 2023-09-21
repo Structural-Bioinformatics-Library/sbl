@@ -137,12 +137,12 @@ namespace SBL
     private:
 
       //! Input container of points.
-      Points_container*                            m_points;
+      Points_container*                            m_points = nullptr;
 
       Spatial_search_engine                        m_nn;
 
       //! Tag to check if approximated or exact search is used.
-      static bool                                  s_use_exact;
+      bool                                  m_o_use_exact = false;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -188,16 +188,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -205,16 +205,16 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       //! @}
 
@@ -347,11 +347,6 @@ namespace SBL
       }      
 
     };
-    
-
-    template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
-    bool
-    T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::s_use_exact = false;
 
 
     //! \cond INTERNAL_PUBLIC_METHODS
@@ -359,8 +354,7 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     T_Spatial_search_module(void)
-      : Base(),
-	m_points(NULL)
+      : Base()
     {
     }
 
@@ -402,7 +396,7 @@ namespace SBL
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
     run(unsigned verbose, std::ostream& out)
     {
-      this->m_nn.set_exact_mode(Self::s_use_exact);
+      this->m_nn.set_exact_mode(m_o_use_exact);
 #ifndef SBL_OPENMP
       if(verbose)
 	{
@@ -424,7 +418,7 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     bool
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
-    is_runnable(void)const
+    is_runnable(void) const
     {
       return true;
     }
@@ -439,7 +433,7 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     std::string
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
-    get_name(void)const
+    get_name(void) const
     {
       return "Spatial_search";
     }
@@ -447,19 +441,19 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     boost::program_options::options_description
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Spatial Search");
       options.add_options()
 	("exact-search",
-	 boost::program_options::bool_switch(&Self::s_use_exact)->default_value(false)->implicit_value(true), "Use an exact search rather than approximated.");
+	 boost::program_options::bool_switch(&m_o_use_exact)->default_value(false)->implicit_value(true), "Use an exact search rather than approximated.");
       return options;
     }
 
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     bool
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
-    check_options(std::string& message)const
+    check_options(std::string& message) const
     {
       return Base::check_options(message);
     }
@@ -467,9 +461,9 @@ namespace SBL
     template <class ModuleTraits, class ApproximatedSpatialSearchEngine>
     std::string
     T_Spatial_search_module<ModuleTraits, ApproximatedSpatialSearchEngine>::
-    get_output_prefix(void)const
+    get_output_prefix(void) const
     {
-      if(Self::s_use_exact)
+      if(m_o_use_exact)
 	return "_use_exact_search_";
       else
 	return "";

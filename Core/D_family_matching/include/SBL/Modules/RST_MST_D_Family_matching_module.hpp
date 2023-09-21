@@ -171,23 +171,23 @@ namespace SBL
       // inline Self* clone(void)const;
   
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable() const;
+      inline bool is_runnable() const override;
 
       //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out){ out << "Best solution: " << std::endl
+      inline void statistics(std::ostream& out) override{ out << "Best solution: " << std::endl
                                                      << "\t" << this->get_num_meta_clusters() << " meta-clusters" << std::endl
                                                      << "\t Score: " << this->m_solution_score << std::endl; };
 
-      inline std::string get_name(void) const {return "RST_MST_D_Family_matching"; };
+      inline std::string get_name(void) const override {return "RST_MST_D_Family_matching"; };
 
       //! Serialize
       template <class Archive>
@@ -363,7 +363,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description 
     T_RST_MST_D_Family_matching_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("D-Family matching module");
       options.add(this->m_rst_computer->add_options());

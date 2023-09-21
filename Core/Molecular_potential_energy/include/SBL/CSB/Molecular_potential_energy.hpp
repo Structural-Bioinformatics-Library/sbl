@@ -68,7 +68,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 #ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
@@ -488,7 +488,7 @@ namespace SBL
 
       typedef CovalentStructure                                                  Covalent_structure;
       typedef ConformationType                                                   Conformation;
-      typedef SBL::Models::T_Conformation_traits<Conformation>                   Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                   Conformation_traits;
       typedef typename Conformation_traits::FT                                   FT;
       typedef T_Unbonded_particles_visitor<CovalentStructure>                    Visitor_base;
       typedef typename Visitor_base::Iterator                                    Iterator_base;
@@ -738,7 +738,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -780,7 +780,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -825,7 +825,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -867,7 +867,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
 
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -909,7 +909,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -951,7 +951,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -993,7 +993,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -1037,7 +1037,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -1078,7 +1078,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -1120,7 +1120,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;
       typedef typename Conformation_traits::FT                              FT;
       typedef typename CovalentStructure::Particle_rep                      Particle_rep;
       typedef typename PotentialEnergyParameters::Unit_system_traits::Molar_energy_quantity Molar_energy_quantity;
@@ -1491,7 +1491,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
     }
     
     template <class CovalentStructure, class ConformationType>
-    typename SBL::Models::T_Conformation_traits<ConformationType>::FT
+    typename SBL::CSB::T_Conformation_traits<ConformationType>::FT
     T_Unbonded_particles_with_threshold_visitor<CovalentStructure, ConformationType>::Is_under_threshold::s_threshold = 0;
     
     template <class CovalentStructure, class ConformationType>

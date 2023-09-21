@@ -1,31 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
-// Contact       : sbl-contact@inria.fr
-//                
-//
-
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
-#define _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+#pragma once
 
 /**
    \file Molecular_covalent_structure.hpp
@@ -47,100 +20,55 @@
 */
 
 
-#ifndef BOOST_NO_HASH
-#define BOOST_NO_HASH
-#endif
-
-#ifndef _CGAL_UTILITY_H_
-#define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
-#endif
 
-#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
-#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP__
-#define _BOOST_GRAPH_CONNECTED_COMPONENTS_HPP_
 #include <boost/graph/connected_components.hpp>
-#endif
-
-#ifndef _BOOST_GRAPH_SUBGRAPH_HPP_
-#define _BOOST_GRAPH_SUBGRAPH_HPP_
 #include <boost/graph/subgraph.hpp>
-#endif
 
-#ifndef _BOOST_TUPLE_TUPLE_HPP_
-#define _BOOST_TUPLE_TUPLE_HPP_
 #include <boost/tuple/tuple.hpp>
-#endif
-
-#ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
-#define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
 #include <boost/tuple/tuple_comparison.hpp>
-#endif
 
-#ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
-#define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
 #include <boost/iterator/filter_iterator.hpp>
-#endif
 
-#ifndef _BOOST_GRAPH_GRAPHVIZ_HPP_
-#define _BOOST_GRAPH_GRAPHVIZ_HPP_
 #include <boost/graph/graphviz.hpp>
-#endif
 
-#ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
-#endif
-
-#ifndef _SBL_CSB_PARTICLE_INFO_TRAITS_HPP_
+#include <SBL/CSB/Conformation_traits.hpp>
 #include <SBL/CSB/Particle_info_traits.hpp>
-#endif
 
-namespace SBL
-{
-
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
 
     template <class ParticleInfo> class T_Molecular_covalent_structure;
     
-    /**
+    /*!
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure,
        Representation of the covalent structure of a molecular conformation.,
-
        \details It uses a boost graph for encoding that covalent structure and offers the possibility to access internal and cartesian coordinates of the structure.
-
        \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
-
        }
     */
-    template <class ParticleInfo = std::string>
+    template <class Particle_info_ = std::string>
     class T_Molecular_covalent_structure
     {
-      //Types
     public:
-      typedef T_Molecular_covalent_structure<ParticleInfo>                                                 Self;
-      typedef T_Particle_info_traits<ParticleInfo>                                                         Particle_info_traits;
-      typedef typename Particle_info_traits::Particle_info                                                 Particle_info;
-      
-      enum Bond_type{
-	  SIMPLE_BOND = 1,
-	  DOUBLE_BOND = 2,
-	  TRIPLE_BOND = 3
-	};
+      typedef Particle_info_ Particle_info;
+      //TODO: It might be interesting to template the covalent structure by the Particle_info_traits rather that the Particle_info
+      typedef T_Particle_info_traits<Particle_info> Particle_info_traits;
 
-      //! Graph representation of the covalent structure : it can be
-      //! subdivided in subgraphs with the following hierarchy :
-      //! chains, residues, (backbone, sidechain)
-      typedef boost::subgraph<boost::adjacency_list<boost::vecS,
-						    boost::vecS,
-						    boost::undirectedS,
-						    Particle_info,
-						    boost::property< boost::edge_index_t, int, Bond_type>  > >      Covalent_structure_graph;
+    private:
+      typedef T_Molecular_covalent_structure<Particle_info> Self;
+
+    public:
+      enum Bond_type{
+        SIMPLE_BOND = 1,
+        DOUBLE_BOND = 2,
+        TRIPLE_BOND = 3
+      };
+
+      typedef boost::subgraph<boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Particle_info, boost::property< boost::edge_index_t, int, Bond_type>>> Covalent_structure_graph;
       typedef boost::graph_traits<Covalent_structure_graph>                                               Covalent_structure_graph_traits;
+
       // The following represenations are reps in the context of boost graphs
       typedef typename Covalent_structure_graph_traits::vertex_descriptor                                 Particle_rep;
       typedef typename Covalent_structure_graph_traits::edge_descriptor                                   Bond_rep;
@@ -149,8 +77,7 @@ namespace SBL
 
       class Is_embedded;
 
-      //Check that if mapped, the positions of the particles is
-      //increasing in the input bond or angle.
+      //Check that if mapped, the positions of the particles is increasing in the input bond or angle.
       class Is_valid;
       class Make_valid;
       
@@ -181,38 +108,29 @@ namespace SBL
       typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
       
       class Label_writer;
-      
-      //! \name Attributes
-      //! @{
 
-    private:
-
-      Covalent_structure_graph             m_graph;
-      
-      // Mapping particleInfo to graph vertex/particleRep
-      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
-      
-      // Mapping the particleRep (an int, actually), to the linear position used in the conformation
-      std::vector<int>                     m_particleRep_to_linearPosition;
-      
-      std::vector<Torsion_angle_rep>       m_improper_constraints;
-
-      
       //! @}
       //! \name Predicates
       //! @{
 
     public:
 
-      //! check that p and q share a bond
-      inline bool are_1_2(Particle_rep p, Particle_rep q)const;
+      /*!
+       * \brief Check that p and q share a bond
+       * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share a bond.
+      */
+      inline bool are_1_2(Particle_rep p, Particle_rep q) const;
 
-      //! check that p and q share an incident particle
-      inline bool are_1_3(Particle_rep p, Particle_rep q)const;
-
-      //! check that there are incident bonds to p and q that share a
-      //! common incident bond
-      inline bool are_1_4(Particle_rep p, Particle_rep q)const;
+      /*!
+        * \brief Check that p and q an incident particle
+        * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share an incident particle.
+      */
+      inline bool are_1_3(Particle_rep p, Particle_rep q) const;
+      /*!
+        * \brief Check that p and q share a common incident bond
+        * \details Check a particle indentified by the Particle_rep p and a particle identified by the Particle_rep q share a common incident bond.
+      */
+      inline bool are_1_4(Particle_rep p, Particle_rep q) const;
       
       //! @}
       //! \name Accessors
@@ -223,7 +141,15 @@ namespace SBL
       inline const Covalent_structure_graph& get_graph(void)const;
       inline Covalent_structure_graph& get_graph(void);
 
+      /*!
+       * /brief Provides the total number of particles
+       * /details Returns the total number of particles in the graph (its number of vertices)
+       * /returns an unsigned in counting the total number of particles in the graph
+       */
       inline unsigned get_number_of_particles(void)const;
+      /*!
+       * \copydoc T_Molecular_covalent_strcuture::get_number_of_embedded_particles
+       */
       inline unsigned get_number_of_modeled_particles(void)const;
       inline unsigned get_number_of_embedded_particles(void)const;
 
@@ -275,22 +201,22 @@ namespace SBL
       inline int get_particle_linearPosition(Particle_rep p)const;
 
       template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
+      inline const typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
       
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_x(Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_x(Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_y(const Conformation& C, Particle_rep p)const;
+      inline const typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_y(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_y(Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_y(Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline const typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_z(const Conformation& C, Particle_rep p)const;
+      inline const typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_z(const Conformation& C, Particle_rep p)const;
 
       template <class Conformation>
-      inline typename SBL::Models::T_Conformation_traits<Conformation>::FT& get_z(Conformation& C, Particle_rep p)const;
+      inline typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_z(Conformation& C, Particle_rep p)const;
       
       //! @}
       //! \name Modifiers
@@ -301,6 +227,9 @@ namespace SBL
       //! Add a new particle in the covalent structure corresponding to the ith particle in a given conformation of the molecule.
       inline Particle_rep add_particle(const Particle_info& info);
 
+      inline void remove_particle(Particle_rep rep);
+
+      //! Add a new bond to the covalent structure
       inline std::pair<Bond_rep, bool> add_bond(Particle_rep p, Particle_rep q, Bond_type bond_type = SIMPLE_BOND);
       
       inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
@@ -313,6 +242,10 @@ namespace SBL
 
     public:
 
+      /*!
+        \brief Provides an iterator (on embedded or not particles
+        \details If embedded is set to true, only the particleRep of embedded particles are
+       */
       inline Particles_iterator particles_begin(bool is_embedded = true)const;
 
       inline Particles_iterator particles_end(bool is_embedded = true)const;
@@ -361,19 +294,45 @@ namespace SBL
       template <class InputIterator>
       inline Self& get_sub_structure(InputIterator begin, InputIterator end, Self& S);
 
-      //! Builds a new covalent structure containing only the particles of the molecule containing p;
+      //! \brief Creates a new covalent structure containing only the particles of the molecule (connected component) containing p
+      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices connected to the particle p.
+      //  \returns a reference to the provided new molecular covalent structure
       inline Self& get_molecule(Particle_rep p, Self& S);
-      
+
+      //! \brief Creates a new covalent structure in S, containing only the particles of the chain with chain_id
+      //  \details Creates a new molecular covalent structure with a subgraph of the base molecular covalent structure graph. Modifications to the new molecular covalent structure modify the base molecular covalent structure. The new molecular covalent structure will encompass all vertices with Particle_info whose chain_id equals that of the parameter chain_id. The new molecular covalent structure is create in place of S (which should be a reference to a default constructed Molecular_covalent_structure). This method requires the Particle_info to have a chain_id member of type 'char'.
+      //  \returns nothing
+      void
+      get_chain(char chain_id, Self& S);
+
       //! @}
       //! \name Print
       //! @{
 
     public:
-
+      /*!
+        /brief Writes to "out" the Molecular_covalent_structure in the graphviz format
+      */
       std::ostream& print(std::ostream& out)const;
 	
       //! @}
-  
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Graph representation of the covalent structure : it can be subdivided in subgraphs with the following hierarchy : chains, residues, (backbone, sidechain)
+      Covalent_structure_graph             m_graph;
+
+      // Mapping particleInfo to graph vertexId/particleRep
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+
+      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+      std::vector<int>                     m_particleRep_to_linearPosition;
+
+      std::vector<Torsion_angle_rep>       m_improper_constraints;
+      //! @}
     };//end class T_Molecular_covalent_structure
 
 
@@ -1280,50 +1239,50 @@ namespace SBL
       
     template <class ParticleInfo>
     template <class Conformation>
-    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    const typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
       
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_x(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p));
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    const typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_y(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+1);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    const typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    const typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(const Conformation& C, Particle_rep p)const{
       assert(this->is_embedded(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
 
     template <class ParticleInfo>
     template <class Conformation>
-    typename SBL::Models::T_Conformation_traits<Conformation>::FT&
+    typename SBL::CSB::T_Conformation_traits<Conformation>::FT&
     T_Molecular_covalent_structure<ParticleInfo>::get_z(Conformation& C, Particle_rep p)const{
       assert(this->has_model(p));
-      return SBL::Models::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
+      return SBL::CSB::T_Conformation_traits<Conformation>::at(C, 3*this->get_particle_linearPosition(p)+2);
     }
     
     template <class ParticleInfo>
@@ -1337,9 +1296,35 @@ namespace SBL
       this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
 
       // ParticleRep to linearPosition
-      this->m_particleRep_to_linearPosition.push_back(p);
+      // By default the particles are not embedded
+      this->m_particleRep_to_linearPosition.push_back(-1);
       
       return p;
+    }
+
+    template <class ParticleInfo>
+    void
+    T_Molecular_covalent_structure<ParticleInfo>::remove_particle(Particle_rep rep)
+    {
+
+      auto& info = this->m_graph[rep];
+
+      this->m_particleInfo_to_particleRep.erase(info);
+
+     this->m_particleRep_to_linearPosition.erase(this->m_particleRep_to_linearPosition.begin() + rep);
+
+      boost::clear_vertex(rep, this->m_graph);
+      // renumbers all vertices
+      boost::remove_vertex(rep, this->m_graph.m_graph);
+
+      // Renumbers all prep larger than rep to match the renumbering achieved by boost on remove_vertex
+      for(auto& a : this->m_particleInfo_to_particleRep) {
+        if(a.second > rep) {
+          --a.second;
+        }
+      }
+
+      return;
     }
 
     template <class ParticleInfo>
@@ -1466,12 +1451,12 @@ namespace SBL
       //int n = boost::connected_components(this->m_graph, &ccs[0]);
       boost::connected_components(this->m_graph, &ccs[0]);
       std::set<int> indices;
-      for(unsigned i = 0; i < ccs.size(); i++)
-	if(indices.find(ccs[i]) == indices.end())
-	  {
-	    indices.insert(ccs[i]);
-	    *out = i;
-	  }
+      for (unsigned i = 0; i < ccs.size(); i++) {
+        if (indices.find(ccs[i]) == indices.end()) {
+          indices.insert(ccs[i]);
+          *out = i;
+        }
+      }
 
       return out;
     }
@@ -1486,9 +1471,11 @@ namespace SBL
       boost::connected_components(this->m_graph, &ccs[0]);
       int index = ccs[p];
 
-      for(unsigned i = 0; i < ccs.size(); i++)
-	if(ccs[i] == index)
-	  *out = i;
+      for(unsigned i = 0; i < ccs.size(); i++) {
+        if (ccs[i] == index) {
+          *out = i;
+        }
+      }
 
       return out;
     }
@@ -1499,18 +1486,41 @@ namespace SBL
     T_Molecular_covalent_structure<ParticleInfo>::get_sub_structure(InputIterator begin, InputIterator end, Self& S)
     {
       S.m_graph = this->m_graph.create_subgraph();
-      std::unordered_map<Particle_rep, Particle_rep> this_to_mol_map;
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  this_to_mol_map[*it] = boost::add_vertex(*it, S.m_graph);
-	  S.m_particleInfo_to_particleRep.insert(std::make_pair(S.m_graph[this_to_mol_map[*it]], this_to_mol_map[*it]));
-	  S.m_particleRep_to_linearPosition.push_back(this_to_mol_map[*it]);
-	  if(this->is_embedded(*it))
-	    S.set_particle_position(this_to_mol_map[*it], this->get_particle_linearPosition(*it));
-	  else
-	    S.set_particle_position(this_to_mol_map[*it], -1);
-	}
+      std::map<int, Particle_rep> old_linear_position_to_new_particleRep;
+      for(InputIterator it = begin; it != end; it++) {
+        auto new_vi = boost::add_vertex(this->m_graph.local_to_global(*it), S.m_graph);
 
+        // Particle_info to Particle_rep
+        S.m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[*it], new_vi));
+
+        // ParticleRep to linearPosition
+        S.m_particleRep_to_linearPosition.push_back(-1);
+
+       // To guess the linear position of the subset of particles :
+       //   - there are going to be as many coordinates as embedded particles in the new graph
+       //   - the ordering will be conserved
+       //   original set of particles and conformation mapping
+       //     a b c d e f g h i j k l (particles rep with letters)
+       //     x 3 7 2 x 1 x 8 4 5 6 0 (mapping to conformation)
+       //   sub set of particles      (provided with begin and end input iterators)
+       //     c e i k l
+       //   conformation mapping in original set
+       //     7 x 4 6 0
+       //   conformation mapping in sub set
+       //     3 x 1 2 0
+        int lp = this->m_particleRep_to_linearPosition[*it];
+        if (lp != -1) {
+          old_linear_position_to_new_particleRep[lp] = new_vi;
+        }
+      }
+
+      // To obtain the final conformation mapping
+      // The linear positions are ordered in the map, and unembedded particles are handled by default assigning -1 to all linear position, and ignoring them while building the mapping (old_linear_position_to_old_particleRep)
+      std::size_t i = 0;
+      for(auto lp_i : old_linear_position_to_new_particleRep) {
+        S.set_particle_position(lp_i.second, i);
+        ++i;
+      }
       return S;
     }
 
@@ -1524,17 +1534,26 @@ namespace SBL
     }
 
     template <class ParticleInfo>
+    void
+    T_Molecular_covalent_structure<ParticleInfo>::get_chain(char chain_id, Self& S)
+    {
+      std::vector<Particle_rep> particles;
+      for (auto vd : boost::make_iterator_range(boost::vertices(this->m_graph))) {
+        if (this->m_graph[vd].chain_id == chain_id) {
+          particles.push_back(vd);
+        }
+      }
+      this->get_sub_structure(particles.begin(), particles.end(), S);
+      return;
+    }
+
+    template <class ParticleInfo>
     std::ostream&
     T_Molecular_covalent_structure<ParticleInfo>::print(std::ostream& out)const
     {
-      boost::write_graphviz(out, this->m_graph, 
-			    Label_writer(&this->m_graph),
-			    Label_writer(&this->m_graph));
+      boost::write_graphviz(out, this->m_graph, Label_writer(&this->m_graph), Label_writer(&this->m_graph));
       return out;
     }
 
-  }//end namespace CSB
-
-}//end namespace SBL
-
-#endif
+  } //end namespace CSB
+} //end namespace SBL

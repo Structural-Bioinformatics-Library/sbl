@@ -74,6 +74,14 @@ function(create_sbl_application arg)
     # install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
 endfunction()
 
+function(create_sbl_project_application arg1 arg2)
+  if(NOT TARGET ${arg1})
+    add_custom_target(${arg1})
+  endif()
+  create_sbl_application(${arg2})
+  add_dependencies(${arg1} ${arg2}.exe)
+endfunction()
+
 #Creates a target <arg_1>.exe using visual components such as Qt,
 #OpenGL and QGLViewer. It works exactly as create_sbl_program, but
 #uses the qt4 precompilation wrappers on all local .ui files and the
