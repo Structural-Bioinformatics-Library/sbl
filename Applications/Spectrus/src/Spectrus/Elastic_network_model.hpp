@@ -41,7 +41,7 @@
 #include <eigen3/Eigen/SVD> // SVD for least squares problem
 
 // Q: FT is not defined: how to include it?? Why is this not working??
-#include<SBL/Models/Conformation_traits_vector.hpp>
+#include<SBL/CSB/Conformation_traits_vector.hpp>
 
 #include "Atoms_contacts_finder.hpp"
 

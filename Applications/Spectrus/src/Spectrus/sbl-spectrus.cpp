@@ -14,14 +14,14 @@
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 
 //#include<SBL/CSB/Multiple_sequence_alignment_polypeptide_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 
 #include "Spectrus.hpp"
@@ -218,8 +218,8 @@ void stats_chain(Polypeptide_chain_representation& P){
   std::map<std::string, std::size_t> elements;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
-      if((*it).is_hetatm())
-	std::cout << ESBTL::PDB::get_atom_pdb_format(*it) << std::endl;
+      //if((*it).is_hetatm())
+      //std::cout << ESBTL::PDB::get_atom_pdb_format(*it) << std::endl;
       //counting elements
       std::string element = (*it).element();
       std::map<std::string, std::size_t>::iterator find = elements.find(element);
@@ -412,16 +412,16 @@ int main(int argv, char** argc){
   unsigned i = 0;
   for (auto& path_chain_pair : pdb_file_path_vec ){
     std::cout << path_chain_pair.first << "\n";
-    loader.add_input_pdb_file(path_chain_pair.first);
-    loader.set_loaded_chains(i,path_chain_pair.second);
+    loader.get_molecular_covalent_structure_loader().set_loaded_file_paths( {path_chain_pair.first} );
+    loader.get_molecular_covalent_structure_loader().set_loaded_chains( {{path_chain_pair.second}} );
     i++;
   }
   std::cout << std::endl;
 
-  loader.set_loaded_hetatoms(false);
-  loader.set_loaded_water(false);
-  loader.set_allow_incomplete_chains(true);
-  loader.set_occupancy_factor(1);
+  loader.get_molecular_covalent_structure_loader().set_loaded_hetatms(false);
+  loader.get_molecular_covalent_structure_loader().set_loaded_water(false);
+  loader.get_molecular_covalent_structure_loader().set_allow_incomplete_chains(true);
+  // loader.get_molecular_covalent_structure_loader().set_occupancy_factor(1); //xfc : check here
   
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if(!b) {
@@ -430,8 +430,11 @@ int main(int argv, char** argc){
   }
 
   std::vector<Polypeptide_chain_representation*> chains;
-  for (unsigned i = 0; i< loader.get_number_of_loaded_proteins();i++){
-    chains.push_back(&(loader.get_protein(i).chains_begin()->second));
+  // for (unsigned i = 0; i< loader.get_number_of_loaded_proteins(); i++){
+  //   chains.push_back(&(loader.get_protein(i).chains_begin()->second));
+  // }
+  for(auto& protein : loader.get_protein_representations()){
+    chains.push_back( &(protein->chains_begin()->second) );
   }
 
   // todo xfc: remove duplicated code
