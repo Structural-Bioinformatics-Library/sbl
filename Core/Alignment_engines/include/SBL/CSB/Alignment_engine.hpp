@@ -451,11 +451,11 @@ namespace SBL
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::T_Alignment_engine(const SequenceOrStructure& sos_1, const SequenceOrStructure& sos_2, const AlignerAlgorithm& aligner, std::ostream& log, unsigned verbose)
       : m_sos_1(sos_1),
         m_sos_2(sos_2),
+        m_log(log),
+        m_verbose(verbose),
         m_aligner(aligner),
         m_matrix(),
-        m_matrix_function(this->m_matrix),
-        m_log(log),
-        m_verbose(verbose)
+        m_matrix_function(this->m_matrix)
     {
     }
     
@@ -490,7 +490,6 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align()
     {
-      this->m_alignment.empty();
       this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment));
     }
 
@@ -498,7 +497,6 @@ namespace SBL
     void
     T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::align(unsigned verbose, std::ostream& out)
     {
-      this->m_alignment.empty();
       this->m_score = this->m_aligner(this->m_sos_1, this->m_sos_2, std::back_inserter(this->m_alignment), verbose, out);
     }
     
@@ -742,15 +740,12 @@ namespace SBL
       out << "graph Alignment{" << std::endl;
       out << "rankdir=LR;" << std::endl;
 
-      unsigned nb_gaps_1 = 0;
-      unsigned nb_gaps_2 = 0;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
 	{
 	  if(this->get_alignment()[i].first >= 0)
 	    out << "V" << i << "[label=\"" << this->m_sos_1[this->get_alignment()[i].first].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
 	  else
 	    {
-	      nb_gaps_1++;
 	      out << "V" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
 	    }
 	  if(i > 0)
@@ -761,7 +756,6 @@ namespace SBL
 	    out << "U" << i << "[label=\"" << this->m_sos_2[this->get_alignment()[i].second].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
 	  else
 	    {
-	      nb_gaps_2++;
 	      out << "U" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
 	    }
 	  if(i > 0)

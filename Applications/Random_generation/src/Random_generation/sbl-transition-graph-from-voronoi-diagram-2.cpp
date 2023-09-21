@@ -102,7 +102,8 @@ void  serialize(Archive& ar, Point_2d& p, boost::serialization::version_type fla
       ar & boost::serialization::make_nvp("coords", coords);
       //p = Point_dD(coords.size(), coords.begin(), coords.end());
       
-      std::list<FT>::iterator itb = coords.begin(), ite = coords.end();
+      std::list<FT>::iterator itb = coords.begin();
+      // std::list<FT>::iterator ite = coords.end();
       p = Point_2d( *itb++, *itb);
     }
   }
@@ -194,15 +195,15 @@ voronoi_cells_size_estimate(Triangulation& t, std::vector<Point_2d>& probes, Cou
    counts[ nearest ]++;
  }
 
- unsigned tot_count = 0;
- FT tot_percent = 0.;
+ // unsigned tot_count = 0;
+ // FT tot_percent = 0.;
  std::map<Vertex_handle, unsigned>::iterator mib = counts.begin(), mie = counts.end();
 
  //std::cout << "\nPercentage of the total mass per sample\n";
  for(; mib != mie; mib++){
    unsigned n = (*mib).second;
-   tot_count += n;
-   tot_percent += FT(n)/nb_probes; 
+   // tot_count += n;
+   // tot_percent += FT(n)/nb_probes;
    masses[(*mib).first] = FT(n)/nb_probes; 
    //std::cout <<   FT(n)/nb_probes << " ";
  } 
@@ -332,11 +333,13 @@ void Data_gen::dump_xml_archive(std::string ofname){
 
  Triangulation::Finite_vertices_iterator vib = t.finite_vertices_begin(), vie = t.finite_vertices_end();
  Triangulation::Finite_edges_iterator eib = t.finite_edges_begin(), eie = t.finite_edges_end();
- Triangulation::Finite_faces_iterator fib = t.finite_faces_begin(), fie = t.finite_faces_end();
+ // Triangulation::Finite_faces_iterator fib = t.finite_faces_begin();
+ // Triangulation::Finite_faces_iterator fie = t.finite_faces_end();
 
  // vertices
  std::vector<FT> coords;
- std::map<Vertex_handle, FT>::iterator mib = masses.begin(), mie = masses.end();
+ // std::map<Vertex_handle, FT>::iterator mib = masses.begin();
+ // std::map<Vertex_handle, FT>::iterator mie = masses.end();
  std::map<Vertex_handle,  Transition_graph_vertex> delaunay_vertex_to_bgl_vertex;
 
  // new
@@ -428,7 +431,6 @@ void Data_gen::run()
   
   //dump_samples_into_text_file(all_samples, ofname_txt);// text file
 
-#pragma message("Dump of xml file for ipe is commented. Uncomment it if needed and be sure that the file ipe-template.xml is in the same directory than the program")
   // dump_xml_file_for_ipe(ofname_ipe);     // ipe file
 
   // dump the xml graph to be loaded by greedy.exe

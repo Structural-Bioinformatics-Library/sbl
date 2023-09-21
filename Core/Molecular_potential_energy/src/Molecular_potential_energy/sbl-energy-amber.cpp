@@ -75,49 +75,65 @@ int main(int argv, char** argc){
   
   Covalent_structure_loader structure_loader;
   Conformations_loader conformation_loader;
+  Conformations_loader::Molecular_system_loader& ms_conformation_loader = conformation_loader.get_molecular_system_loader();
   Potential_energy_parameters_loader parameters_loader;
-  
-  structure_loader.add_input_file_name(options.structure_fn);
-  if(options.confpdb_fn.compare("") != 0)
-    conformation_loader.add_input_pdb_file_name(options.confpdb_fn);
-  if(options.confpoints_fn.compare("") != 0)
-    conformation_loader.add_input_points_file_name(options.confpoints_fn);
-  structure_loader.set_loaded_water(options.load_water); 
-  conformation_loader.set_loaded_water(options.load_water);
-  parameters_loader.set_file_name(options.parameters_fn);
-  if(options.non_bonded_threshold > 0)
+
+  //Molecular covalent structures
+  structure_loader.set_loaded_file_paths({options.structure_fn});
+  structure_loader.set_loaded_water(options.load_water);
+  structure_loader.set_coarse_level(0);
+  structure_loader.set_loaded_hydrogens(true);
+
+  //Conformations
+  if(options.confpdb_fn != "") {
+    ms_conformation_loader.set_loaded_file_paths({options.confpdb_fn});
+  }
+  ms_conformation_loader.set_loaded_water(options.load_water);
+  ms_conformation_loader.set_loaded_hydrogens(true);
+  if(options.confpoints_fn != "") {
+    conformation_loader.set_point_file_names({options.confpoints_fn});
+  }
+
+  //Force field
+  if(options.non_bonded_threshold > 0) {
     Non_bonded_visitor::set_threshold(options.non_bonded_threshold);
-  
-  structure_loader.set_coarse_level(0);    
-  conformation_loader.set_loaded_hydrogen(true);
+  }
+  parameters_loader.set_file_name(options.parameters_fn);
   parameters_loader.set_is_nanometer(true);//Amber metric scale in nanometer
   parameters_loader.set_is_degree(false);//Amber angles in radian
   parameters_loader.set_is_kilojoule(true);//Amber constants are for joule, not calories
   parameters_loader.set_is_coulomb(true);
   parameters_loader.set_ignore_1_3_interactions(true);
 
-  if(options.verbose)
+  if(options.verbose) {
     std::cout << "Loading conformations..." << std::endl;
+  }
   conformation_loader.load(options.verbose, std::cout);
-  if(options.verbose)
+
+  if(options.verbose) {
     std::cout << "Loading force field parameters..." << std::endl;
+  }
   parameters_loader.load(options.verbose);
-  if(options.verbose)
+
+  if(options.verbose) {
     std::cout << "Loading covalent structure..." << std::endl;
+  }
   structure_loader.load(options.verbose, std::cout);
     
   Covalent_structure S;
-  Build_structure_parameters()(structure_loader.get_covalent_structure(0), S);
+  //Use only the first model of the first system
+  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0], S);
 
   Non_bonded_contributions bonded_funct;
   Bonded_contributions nbonded_funct;
   Molecular_potential_energy tot_funct;
   LJ_contributions lj_funct;
 
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
-    {
+  //Use only the first system
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); ++i) {
       Molar_energy tot_ene;
-      tot_ene = tot_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+
+      tot_ene = tot_funct(conformation_loader.get_conformations()[0][i], S);
 
       Molar_energy bonded_ene;
       // bonded_ene =  bonded_funct(conformation_loader.get_geometric_model_ensemble()[i], S);

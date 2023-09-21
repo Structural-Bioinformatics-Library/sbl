@@ -1,0 +1,25 @@
+From 2b590f70e61392f06c7f93eeb96bee7c6c79ead7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?= <clebreto@inria.fr>
+Date: Tue, 6 Dec 2022 13:54:20 +0100
+Subject: [PATCH] Fix the patch for version type.
+
+---
+ boost/serialization/list.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/boost/serialization/list.hpp b/boost/serialization/list.hpp
+index b7c9fb46c..8b7c5c469 100644
+--- a/boost/serialization/list.hpp
++++ b/boost/serialization/list.hpp
+@@ -18,7 +18,7 @@
+ 
+ #include <list>
+ 
+-#include <boost/serialization/version.hpp>
++#include <boost/serialization/library_version_type.hpp>
+ 
+ #include <boost/config.hpp>
+ 
+-- 
+2.37.1 (Apple Git-137.1)
+

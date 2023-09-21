@@ -32,7 +32,7 @@ particular are complex objects. Their description indeed involves
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
 and also selected annotations (e.g. secondary structures).
-(See also \ESBTL for data structures giving access to such pieces of information.)
+(See also \Molecular_system for data structures giving access to such pieces of information.)
 
 It should be stressed that these three categories of information exist independently
 and may be used independently. For example:
@@ -141,8 +141,7 @@ first part of the snippet shows how to count elements of each type via
 a map; the second one collects the temperature factors of all atoms.
 
 In terms of data structures, dereferencing the iterator on atoms via
-(*it) gives access to the
- <a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a>,
+(*it) gives access to the Molecular_system::Molecular_atom
 data structure.
 
 \snippet example_protein_representation.cpp count-elements
@@ -185,8 +184,7 @@ index in 0..n-1 indicates which c.c.  should be processed.
 In the following, an iterator on the backbone is used
 to store all backbone atoms into three containers,
 respectively for  Calpha, C, N.
-As previously, backbone atoms are returned as
-<a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a> .
+As previously, backbone atoms are returned as Molecular_system::Molecular_atom .
 
 \snippet example_protein_representation.cpp collect-backbone
 
@@ -209,9 +207,8 @@ chain is considered). See the code snippet below for an illustration.
 \subsection sec-prep-count-residues Counting residues by type
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Molecular residues are accessed via the class
-<a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a>
-from \ESBTL. Collecting residues of a given type is straightforward:
+Molecular residues are accessed via the class Molecular_system::Molecular_residue.
+Collecting residues of a given type is straightforward:
 
 \snippet example_protein_representation.cpp count-residues
 
@@ -259,7 +256,7 @@ Center of mass of Heavy atoms: (53.1526, -17.1834, 7.31916)
 \sbl_begin{remark}(Advanced)
 Note that the functions get_x() get_y() get_z() retrieve cartesian coordinates from the conformation.
 As mentioned in Introduction, the  Cartesian coordinates are available via two channels:
-the data structures for  the information contained in the PDB file (the ESBTL data structures)
+the data structures for  the information contained in the PDB / mmCIF file
  and the data structure for the conformation.  Both are coherent if the coordinates are not changed;
 nevertheless, functions  get_x() get_y() get_z() use the conformation.
 \sbl_end{remark}
@@ -277,10 +274,10 @@ Distance between new and old center of mass: 2
 
 \sbl_begin{remark}(Advanced) Following the remark above, upon changing
 the coordinates, Cartesian coordinates *must* be accessed via the
-conformation and not the ESBTL data structures.  This is naturally
+conformation and not the \Molecular_system data structures.  This is naturally
 taken care of by the get_x() get_y() get_z() functions.  (NB: to put
 it sharply, the user should not mine the data structures to access the
-hidden ESBTL data structures!)  \sbl_end{remark}
+hidden Molecular_system data structures!)  \sbl_end{remark}
 
 
 \subsection sec-prep-internal-coords Accessing internal coordinates
@@ -366,14 +363,14 @@ a d-dimensional point. The simplest such data structure  is a vector of doubles,
 are made available  in package \sbl_ref_package{ConformationTraits} .
 </li>
 
-<li> biophysical annotations: in \ESBTL, recall that a molecular system
+<li> biophysical annotations: in \Molecular_system, recall that a molecular system
 refers to a collection of molecular models -- as found in a typical
 PDB file. Biophysical annotations, including the hierarchy associated
 with a PC (chain, a.a., atoms), are stored within
 <ul>
-<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__chain.html"> ESBTL::Molecular_chain</a></li>
-<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__residue.html"> ESBTL::Molecular_residue</a></li>
-<li><a HREF="http://esbtl.sourceforge.net/refman/doc/html/classESBTL_1_1Molecular__atom.html"> ESBTL::Molecular_atom</a></li>
+<li>Molecular_system::Molecular_chain</li>
+<li>Molecular_system::Molecular_residue</li>
+<li>Molecular_system::Molecular_atom</li>
 </ul>
 </li>
 </ul>
@@ -549,8 +546,8 @@ SBL::CSB::T_Polypeptide_chain_representation involves the following steps:
 \li SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : loads
 and delivers Covalent_structures
 
-\li SBL::Models::T_PDB_file_loader loads  a PDB file (its models to be precise), and 
-store the atomic information into an ESBTL data structure.
+\li SBL::Models::T_PDB_file_loader loads  a PDB \ mmCIF file (its models to be precise), and
+store the atomic information into an \Molecular_system data structure.
 
 \li SBL::IO::T_Protein_representation_loader : assembles the topology + geometry to 
 deliver instances of SBL::CSB::T_Polypeptide_chain_representation.
@@ -573,7 +570,7 @@ Molecular_covalent_structure&               m_covalent_structure;
 //! The conformation of the protein
 Conformation_type                           m_conformation;
 
-// mapping an ESBTL atom via its atom id to the corresponding Particle_rep ie Particle_vertex_descriptor
+// mapping a \Molecular_system atom via its atom id to the corresponding Particle_rep ie Particle_vertex_descriptor
 typedef typename std::map<unsigned, Particle_rep>  AtomId_to_particleRep_map_type;
 AtomId_to_particleRep_map_type                     m_atomId_to_particleRep;
 \endverbatim
@@ -642,7 +639,7 @@ alternatively, for conformations of the same protein, computes  the Ramachandran
 of specified amino-acids.
 
 \li <b> sbl-protein-pdb-cleaner.py </b>: a python script cleaning PDB
-files to make sure the contain the required information for ESBTL
+files to make sure the contain the required information for
 loaders (in particular chemical element names), and builders of the
 covalent structure (correct atom naming required to build the
 molecular topology).

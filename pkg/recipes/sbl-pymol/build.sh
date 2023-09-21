@@ -1,5 +1,3 @@
-# this post-link script goes against conda recommandations because if copies files outside of the conda environment
-
 mkdir -p ${PREFIX}/plugins/
 mkdir -p ${PREFIX}/plugins/pymol/
 

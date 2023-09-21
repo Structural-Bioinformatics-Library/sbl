@@ -46,7 +46,7 @@
 #include <CGAL/number_type_config.h>
 #endif
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 //List of classes
 template <class NumberType> class T_Himmelblau_function_traits;
@@ -94,8 +94,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -115,14 +115,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = (4*(x*x+y-11))*x+2*y*y+2*x-14;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) = 2*x*x+2*y-22+(4*(y*y+x-7))*y;
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = (4*(x*x+y-11))*x+2*y*y+2*x-14;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) = 2*x*x+2*y-22+(4*(y*y+x-7))*y;
       return q;
     }
     
@@ -166,8 +166,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -187,14 +187,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = 40*x+400*CGAL_PI*std::sin(2*CGAL_PI*x);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) = 40*y+400*CGAL_PI*std::sin(2*CGAL_PI*y);
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = 40*x+400*CGAL_PI*std::sin(2*CGAL_PI*x);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) = 40*y+400*CGAL_PI*std::sin(2*CGAL_PI*y);
       return q;
     }
     
@@ -240,8 +240,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -263,14 +263,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) =  3 * x * x - 3 * y * y;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) = -6 * x * y;
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) =  3 * x * x - 3 * y * y;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) = -6 * x * y;
       return q;
     }
     
@@ -314,8 +314,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -339,14 +339,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) =  -0.6e1 * (double) (1 - x) * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) - 0.6e1 * (double) (int) std::pow((double) (1 - x), (double) 2) * (double) x * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) - 0.10e2 * (0.1e1 / 0.5e1 - (double) (3 * x * x)) * std::exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) std::pow((double) x, (double) 3) - (double) (int) std::pow((double) y, (double) 5)) * (double) x * std::exp((double) (-x * x - y * y)) - (double) (-2 * x - 2) * std::exp((double) (-(int) std::pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) =0.3e1 * (double) (int) std::pow((double) (1 - x), (double) 2) * (double) (-2 * y - 2) * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) + 0.50e2 * (double) (int) std::pow((double) y, (double) 4) * std::exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) std::pow((double) x, (double) 3) - (double) (int) std::pow((double) y, (double) 5)) * (double) y * std::exp((double) (-x * x - y * y)) + 0.2e1 / 0.3e1 * (double) y * std::exp((double) (-(int) std::pow((double) (x + 1), (double) 2) - y * y));
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) =  -0.6e1 * (double) (1 - x) * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) - 0.6e1 * (double) (int) std::pow((double) (1 - x), (double) 2) * (double) x * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) - 0.10e2 * (0.1e1 / 0.5e1 - (double) (3 * x * x)) * std::exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) std::pow((double) x, (double) 3) - (double) (int) std::pow((double) y, (double) 5)) * (double) x * std::exp((double) (-x * x - y * y)) - (double) (-2 * x - 2) * std::exp((double) (-(int) std::pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) =0.3e1 * (double) (int) std::pow((double) (1 - x), (double) 2) * (double) (-2 * y - 2) * std::exp((double) (-x * x - (int) std::pow((double) (y + 1), (double) 2))) + 0.50e2 * (double) (int) std::pow((double) y, (double) 4) * std::exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) std::pow((double) x, (double) 3) - (double) (int) std::pow((double) y, (double) 5)) * (double) y * std::exp((double) (-x * x - y * y)) + 0.2e1 / 0.3e1 * (double) y * std::exp((double) (-(int) std::pow((double) (x + 1), (double) 2) - y * y));
       return q;
     }
     
@@ -391,8 +391,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -417,14 +417,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = -0.6e1 * (double) (1 - x) * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) - 0.6e1 * (double) (int) pow((double) (1 - x), (double) 2) * (double) x * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) - (double) (-2 * x - 2) * exp((double) (-(int) pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1 - 0.10e2 * (0.1e1 / 0.5e1 - (double) (3 * x * x)) * exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) pow((double) x, (double) 3) - (double) (int) pow((double) y, (double) 5)) * (double) x * exp((double) (-x * x - y * y)) - 0.3e1 / 0.2e1 * pow((double) x - 0.1e1 / 0.4e1, 0.2e1) * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y)) - pow((double) x - 0.1e1 / 0.4e1, 0.3e1) * (double) (-2 * x + 4) * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y)) / 0.2e1;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) = 0.3e1 * (double) (int) pow((double) (1 - x), (double) 2) * (double) (-2 * y - 2) * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) + 0.2e1 / 0.3e1 * (double) y * exp((double) (-(int) pow((double) (x + 1), (double) 2) - y * y)) + 0.50e2 * (double) (int) pow((double) y, (double) 4) * exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) pow((double) x, (double) 3) - (double) (int) pow((double) y, (double) 5)) * (double) y * exp((double) (-x * x - y * y)) + pow((double) x - 0.1e1 / 0.4e1, 0.3e1) * (double) y * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y));
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = -0.6e1 * (double) (1 - x) * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) - 0.6e1 * (double) (int) pow((double) (1 - x), (double) 2) * (double) x * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) - (double) (-2 * x - 2) * exp((double) (-(int) pow((double) (x + 1), (double) 2) - y * y)) / 0.3e1 - 0.10e2 * (0.1e1 / 0.5e1 - (double) (3 * x * x)) * exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) pow((double) x, (double) 3) - (double) (int) pow((double) y, (double) 5)) * (double) x * exp((double) (-x * x - y * y)) - 0.3e1 / 0.2e1 * pow((double) x - 0.1e1 / 0.4e1, 0.2e1) * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y)) - pow((double) x - 0.1e1 / 0.4e1, 0.3e1) * (double) (-2 * x + 4) * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y)) / 0.2e1;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) = 0.3e1 * (double) (int) pow((double) (1 - x), (double) 2) * (double) (-2 * y - 2) * exp((double) (-x * x - (int) pow((double) (y + 1), (double) 2))) + 0.2e1 / 0.3e1 * (double) y * exp((double) (-(int) pow((double) (x + 1), (double) 2) - y * y)) + 0.50e2 * (double) (int) pow((double) y, (double) 4) * exp((double) (-x * x - y * y)) + 0.20e2 * ((double) x / 0.5e1 - (double) (int) pow((double) x, (double) 3) - (double) (int) pow((double) y, (double) 5)) * (double) y * exp((double) (-x * x - y * y)) + pow((double) x - 0.1e1 / 0.4e1, 0.3e1) * (double) y * exp((double) (-(int) pow((double) (x - 2), (double) 2) - y * y));
       return q;
     }
     
@@ -468,8 +468,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -493,14 +493,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = 0.1e1 / 0.3141592654e1 * (double) (-x + 25) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.8e1 + 0.25e2 / 0.8e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.10e2 + 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (double) (-x + 20) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.3e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.5e1 + 0.4e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.10e2 + (double) (int) std::pow((double) (y - 22), (double) 2) / 0.4e1) / 0.20e2;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) =0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.17e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + std::pow(y - 0.17e2, 0.2e1) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (y / 0.10e2 - 0.1e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + std::pow(y - 0.10e2, 0.2e1) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (y / 0.8e1 - 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + std::pow(y - 0.20e2, 0.2e1) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.25e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + std::pow(y - 0.25e2, 0.2e1) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.19e2 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + std::pow(y - 0.19e2, 0.2e1) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.11e2) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.10e2 + std::pow(y - 0.22e2, 0.2e1) / 0.4e1) / 0.20e2;
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = 0.1e1 / 0.3141592654e1 * (double) (-x + 25) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.8e1 + 0.25e2 / 0.8e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.10e2 + 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (double) (-x + 20) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.3e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.5e1 + 0.4e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.10e2 + (double) (int) std::pow((double) (y - 22), (double) 2) / 0.4e1) / 0.20e2;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) =0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.17e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + std::pow(y - 0.17e2, 0.2e1) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (y / 0.10e2 - 0.1e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + std::pow(y - 0.10e2, 0.2e1) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (y / 0.8e1 - 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + std::pow(y - 0.20e2, 0.2e1) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.25e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + std::pow(y - 0.25e2, 0.2e1) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.19e2 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + std::pow(y - 0.19e2, 0.2e1) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.11e2) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.10e2 + std::pow(y - 0.22e2, 0.2e1) / 0.4e1) / 0.20e2;
       return q;
     }
     
@@ -544,8 +544,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -569,14 +569,14 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = 0.1e1 / 0.3141592654e1 * (double) (-x + 25) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.8e1 + 0.25e2 / 0.8e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.10e2 + 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (double) (-x + 20) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.3e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.2e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.4e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.10e2) / 0.20e2;
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) =0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.17e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + std::pow(y - 0.17e2, 0.2e1) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (y / 0.10e2 - 0.1e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + std::pow(y - 0.10e2, 0.2e1) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (y / 0.8e1 - 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + std::pow(y - 0.20e2, 0.2e1) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.25e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + std::pow(y - 0.25e2, 0.2e1) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.19e2 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + std::pow(y - 0.19e2, 0.2e1) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (y / 0.5e1 - 0.17e2 / 0.5e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.4e1 + std::pow(y - 0.17e2, 0.2e1) / 0.10e2) / 0.20e2;
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = 0.1e1 / 0.3141592654e1 * (double) (-x + 25) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.8e1 + 0.25e2 / 0.8e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + (double) (int) std::pow((double) (y - 10), (double) 2) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (-(double) x / 0.10e2 + 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + (double) (int) std::pow((double) (y - 20), (double) 2) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (double) (-x + 20) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + (double) (int) std::pow((double) (y - 25), (double) 2) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.3e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + (double) (int) std::pow((double) (y - 19), (double) 2) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (-(double) x / 0.2e1 + 0.10e2) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.4e1 + (double) (int) std::pow((double) (y - 17), (double) 2) / 0.10e2) / 0.20e2;
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) =0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.17e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.2e1 + std::pow(y - 0.17e2, 0.2e1) / 0.6e1) / 0.20e2 - 0.1e1 / 0.3141592654e1 * (y / 0.10e2 - 0.1e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.16e2 + std::pow(y - 0.10e2, 0.2e1) / 0.20e2) / 0.24e2 - 0.1e1 / 0.3141592654e1 * (y / 0.8e1 - 0.5e1 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 25), (double) 2) / 0.20e2 + std::pow(y - 0.20e2, 0.2e1) / 0.16e2) / 0.16e2 - 0.1e1 / 0.3141592654e1 * (y / 0.3e1 - 0.25e2 / 0.3e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.2e1 + std::pow(y - 0.25e2, 0.2e1) / 0.6e1) / 0.6e1 + 0.1e1 / 0.3141592654e1 * (y / 0.2e1 - 0.19e2 / 0.2e1) * std::exp(-(double) (int) std::pow((double) (x - 30), (double) 2) / 0.6e1 + std::pow(y - 0.19e2, 0.2e1) / 0.4e1) / 0.12e2 + 0.1e1 / 0.3141592654e1 * (y / 0.5e1 - 0.17e2 / 0.5e1) * std::exp(-(double) (int) std::pow((double) (x - 20), (double) 2) / 0.4e1 + std::pow(y - 0.17e2, 0.2e1) / 0.10e2) / 0.20e2;
       return q;
     }
     
@@ -622,8 +622,8 @@ public:
     FT operator()(PointType& s)const
     {
       double* p = new double[2];
-      p[0] = SBL::Models::T_Conformation_traits<PointType>::at(s, 0);
-      p[1] = SBL::Models::T_Conformation_traits<PointType>::at(s, 1);
+      p[0] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 0);
+      p[1] = SBL::CSB::T_Conformation_traits<PointType>::at(s, 1);
       return (*this)(p);
     }
   };
@@ -657,17 +657,17 @@ public:
     template <class Conformation>
     Conformation& operator()(const Conformation& p, Conformation& q)const
     {
-      double x = SBL::Models::T_Conformation_traits<Conformation>::at(p, 0);
-      double y = SBL::Models::T_Conformation_traits<Conformation>::at(p, 1);
-      SBL::Models::T_Conformation_traits<Conformation>::build
+      double x = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 0);
+      double y = SBL::CSB::T_Conformation_traits<Conformation>::at(p, 1);
+      SBL::CSB::T_Conformation_traits<Conformation>::build
 	(2,
-	 SBL::Models::T_Conformation_traits<Conformation>::begin(p),
-	 SBL::Models::T_Conformation_traits<Conformation>::end(p), q);
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 0) = std::pow((x*std::sin(20*y) + y*std::sin(20*x)), 2)*(10*x*std::cos(10*x) + std::sin(10*x))*std::sinh(x*std::sin(10*x)) +
+	 SBL::CSB::T_Conformation_traits<Conformation>::begin(p),
+	 SBL::CSB::T_Conformation_traits<Conformation>::end(p), q);
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 0) = std::pow((x*std::sin(20*y) + y*std::sin(20*x)), 2)*(10*x*std::cos(10*x) + std::sin(10*x))*std::sinh(x*std::sin(10*x)) +
 	(x*std::sin(20*y) + y*std::sin(20*x))*(40*y*std::cos(20*x) + 2*std::sin(20*y))*std::cosh(x*std::sin(10*x)) +
 	
 	(x*std::cos(10*y) - y*std::sin(10*x))*(-20*y*std::cos(10*x) + 2*std::cos(10*y))*std::cosh(y*std::cos(20*y));
-      SBL::Models::T_Conformation_traits<Conformation>::at(q, 1) = (-20*x*std::sin(10*y) - 2*std::sin(10*x))*(x*std::cos(10*y) - y*std::sin(10*x))*std::cosh(y*std::cos(20*y)) +
+      SBL::CSB::T_Conformation_traits<Conformation>::at(q, 1) = (-20*x*std::sin(10*y) - 2*std::sin(10*x))*(x*std::cos(10*y) - y*std::sin(10*x))*std::cosh(y*std::cos(20*y)) +
 
 	(x*std::sin(20*y) + y*std::sin(20*x))*(40*x*std::cos(20*y) + 2*std::sin(20*x))*std::cosh(x*std::sin(10*x)) +
 	std::pow((x*std::cos(10*y) - y*std::sin(10*x)), 2)*(-20*y*std::sin(20*y) + std::cos(20*y))*std::sinh(y*std::cos(20*y));

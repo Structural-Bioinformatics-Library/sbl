@@ -65,7 +65,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 namespace SBL
@@ -91,7 +91,7 @@ namespace SBL
 
       typedef T_Moveset_global<ConformationType> Self;
 
-      typedef SBL::Models::T_Conformation_traits<ConformationType>                                     Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType>                                     Conformation_traits;
       typedef typename Conformation_traits::FT                                                     FT;
 
       typedef boost::mt19937                     RNG_type;

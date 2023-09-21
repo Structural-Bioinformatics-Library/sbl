@@ -1,7 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+
 project(sbl)
 
+set(CMAKE_CXX_STANDARD 17)
 
-cmake_minimum_required(VERSION 3.16)
+# unary_function is required by boost and seqan, but xcode does not provide it by defaults in newer versions to enable it, set this flag : _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION")
 
 # NOTE: Temporarily getting rid of messed up build output
 # TODO: Fix evey warning
@@ -49,7 +53,7 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 
 
 #i################################################################################
-# Install the SBL: Documentation, Core, Applications, Models, ESBTL, Cmake
+# Install the SBL: Documentation, Core, Applications, Models, Cmake
 # NB: install of binaries is set in
 #SBL_CreateSBLProgram.cmake
 #    install(TARGETS ${program_name} DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" COMPONENT apps)
@@ -193,16 +197,6 @@ if(SBL_INSTALL)
     file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
     install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
   endif()
-
-
-
-# Installing Third party libraries delivered with the SBL
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  #get last version of ESBTL
-  file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
-
-  # install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION . COMPONENT devel)
-  install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT devel)
 
 # Installing CMake files for developers
 # Nb: share/SBL imposes  "../../SBL/cmake/Modules" in Doxyfile / EXAMPLE_PATH
@@ -374,39 +368,35 @@ endif()
 #                            Generation of tests  #
 #-------------------------------------------------#
 
-set(SBL_TESTS "OFF" CACHE BOOL "Describes whether the tests are compiled (ON) or not (OFF).")
+set(SBL_UNIT_TESTS "OFF" CACHE BOOL "Describes whether the unit tests are compiled (ON) or not (OFF).")
+set(SBL_INTEGRATION_TESTS "OFF" CACHE BOOL "Describes whether the integration tests are compiled (ON) or not (OFF). These integration tests execute the examples.")
 
-if ( SBL_TESTS )
-  # list tests in Core
+if(SBL_UNIT_TESTS)
+  include(CTest)
+  enable_testing()
+
   file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-  #include CMakeLists.txt
+
   foreach(dir ${TESTS_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
-    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/tests/${REL_DIR})
+    if (EXISTS ${dir}/tests/CMakeLists.txt)
+      add_subdirectory(${dir}/tests/)
     endif()
   endforeach()
-
-  include(CTest)
 
 endif()
 
-#-------------------------------------------------------#
-#                            Generation of examples     #
-#-------------------------------------------------------#
+if(SBL_INTEGRATION_TESTS)
+  include(CTest)
+  enable_testing()
 
-if ( SBL_EXAMPLES )
+  file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 
-  # list applications in Applications
-  file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
-
-  #include CMakeLists.txt
-  foreach(dir ${EXAMPLES_DIR})
-    file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
-    if(EXISTS ${dir}/examples/${REL_DIR}/CMakeLists.txt)
-      add_subdirectory(${dir}/examples/${REL_DIR})
+  foreach(dir ${TESTS_DIR})
+    if (EXISTS ${dir}/examples/CMakeLists.txt)
+      add_subdirectory(${dir}/examples/)
     endif()
   endforeach()
+
 
 endif()
 

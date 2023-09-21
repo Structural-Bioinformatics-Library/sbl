@@ -36,6 +36,8 @@
 
 #include <boost/serialization/base_object.hpp>
 
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
+
 #ifndef _CGAL_CARTESIAN_D_H_
 #define _CGAL_CARTESIAN_D_H_
 #include <CGAL/Cartesian_d.h>
@@ -274,6 +276,21 @@ public:
 
 };//end class T_Structure
 
+namespace boost {
+  namespace serialization {
+    template <class Archive, class Alignment_residue>
+    inline void serialize(Archive& ar,  T_Structure_from_alignment_residue<Alignment_residue>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure_from_alignment_residue<Alignment_residue>::Base>(p), flags);
+    }
+
+    template<class Archive, class Residue>
+    inline void serialize(Archive& ar,  T_Structure<Residue>& p, typename boost::serialization::version_type flags)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<typename T_Structure<Residue>::Base>(p), flags);
+    }
+  }//end namespace serialization
+}//end namespace boost
 
 template <class PolypeptideChain>
 class T_Structure_builder

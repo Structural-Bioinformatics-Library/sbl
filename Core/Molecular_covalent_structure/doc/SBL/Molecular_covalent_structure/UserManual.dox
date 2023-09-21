@@ -7,67 +7,118 @@
 
 \sbl_add_logo_legend{Molecular_covalent_structure}
 
-\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus}
+\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus and C. Le Breton}
 
 \tableofcontents
 
 \section covalent-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The description of molecular systems encompasses 
+several aspects (geometry, topology, biophysics), see 
+<a HREF="https://sbl.inria.fr/doc/sbl-terminology.html"> SBL:
+terminology and concepts</a>.  This package solely handles the
+topology of biomolecules.
+
 \subsection covalent-intro-description Describing a molecule: topology, geometry, biochemistry
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The description of a molecule encompasses several aspects:
 
-<ul>
-
-<li> <em>topology defined as a <b> molecular graph</b></em>: the
-vertices of the graph are the particles namely atoms or pseudo-atoms
-for coarse grain models; the edges of the graph are the covalent bonds
-connecting the particles.
-
-Note that the graph may not be connected, which corresponds to several
-molecules.
-
-See also \ref end-user-tuto-data-biomolecules for a discussion of topology
-issues with respect to molecular data formats.
-
-The topological representation of a molecule allows one to:</li>
-<ul>
-<li> iterate on molecules,</li>
-<li> iterate on particles, bonds, bond angles and torsion angles,</li>
-<li> report tuples (pairs, triples, quadruples) used to compute
-potential energies,</li>
-</ul>
-The topology is handled by the class SBL::CSB::T_Molecular_covalent_structure 
-
-<li> <em>geometry</em>: the conformation i.e. the embedding in three
-  dimensions of the molecular graph. The geometric representation of a
-  molecule allows one to convert back and forth between Cartesian and
-  internal coordinate representations, and to compute partial
-  derivatives of potential energies wrt coordinates when performing
-  energy minimization. The default representation is in cartesian
-  coordinates with the class
-  SBL::Models::T_Geometric_conformation_traits::Conformation
-  .  These coordinates can be converted into internal coordinates as
-  explained in the package \sbl_ref_package{Molecular_coordinates} 
-</li>
-
-<li> <em>biochemistry</em>: the properties qualifying the particles, from which
-  potential energies are computed, see the package
-  \sbl_ref_package{Molecular_potential_energy}.  It is handled by the
-  concept \sbl_tparam{ParticleInfo}, as detailed below.  </li>
-
-
-</ul>
-
-Amongst these three aspects, this package solely handles the
-topological ones.
-
-
-\subsection covalent-ds-default-optimized Covalent data structures: default and optimized
+\subsection covalent-ds-default-optimized Covalent data structures: the case of proteins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The covalent structure (CS) of a protein is a graph, possibly with
+several connected components.
+The CS is created and then edited.
+Ultimately, a mapping between the topology and geometry (embedding) is realized.
+
+<p><b> Creating the CS data structure.</b></p>
+The CS data structure is represented as a 
+<a HREF="https://www.boost.org/doc/libs/1_77_0/libs/graph/doc/subgraph.html"> boost subgraph</a>.
+Such a graph contains vertices and edges. Each vertex (containing the information about a particle) is accessed via
+a so-called <b>particle representation</b> (particle rep for short),
+and an edge (modeling a covalent bond) via a <b>bond representation</b> or a pair of particle reps.
+
+The CS of a protein is built upon the amino acid sequence of all chains provided in the input file.
+
+\li PDB/mmCIF file with sequence specification: sequence specification is used as provided.
+
+\li PDB/mmCIF file listing atoms only: the sequence specification is retrieved from resids associated with the atoms.
+
+In both cases, a post-processing step is performed to check that consecutive a.a. in the sequence specification are
+consecutive by ensuring that the resids are so.
+
+Missing amino acids (aka gaps) are allowed via the SBL::IO::T_Molecular_covalent_structure_loader::set_allow_incomplete_chains(bool) method.
+In that case, the number of connected components of the chain is 1 plus the number of gaps.
+
+<p><b>Editing the CS data structure. </b></p>
+Once created the CS undergoes the following editing steps:
+
+\li Ionisation and water molecules. Water molecules are added, and (de-)protonation is taken care of in line with the information provided in the PDB/mmCIF files.
+
+\li SS bridges are retrieved from PDB/mmCIF files. Note that SS bonds between different polypeptide chains reduce the number
+of connected components, while SS within a chain increase the cycle basis size.
+
+SS bonds can also be found geometrically, using the
+SBL::IO::T_Molecular_covalent_structure_loader::set_ss_bond_search(bool) method. This inference step
+computes the distances between pairs of S atoms using their
+coordinates in the PDB/mmCIF file.
+
+<p><b> Creating maps.</b></p>
+The following maps are then set to make
+it possible to connect the molecular graph with coordinates.  Atom ids
+(aka atom serial numbers) may not be consecutive. To ease the processing, we define a
+consecutive version of atomids as follows:
+
+\sbl_begin{definition} 
+The <b> sorted_atom_serial_number_index</b> is
+the index of an atom in the sorted list of atom serial numbers.
+\sbl_end{definition}
+
+The maps of interest are created in two steps:
+
+\li Iterate on all atoms of the molecular system (first model), and 
+create the map containing the  atom_serial_number  (which are the atom id).
+Note that iterating on the latter map yields a consecutive indexing 
+which is precisely the sorted_atom_serial_number_index.
+
+\li Iterate on all atoms of the molecular system; retrive the particle representation \eql{p};
+then, map \eql{p} to the sorted_atom_serial_number_index
+
+
+<p><b> Accessors.</b></p> As a graph, the CS can be accessed and visited using iterators.
+Broadly, there are two main settings:
+
+\li complete graph: access the CS as a whole..
+
+\li induced subgraph: access the <a HREF="https://en.wikipedia.org/wiki/Induced_subgraph"> Induced subgraph</a> defined by an atom set
+given  as a container of particle reps. Note that this set of atoms may belong to one or several chains.
+
+
+\sbl_begin{definition} 
+In the induced subgraph case, indices (particle reps) of the vertices belong to the range 0..num_vertices of the subgraph.
+For convenience, the particular case SBL::CSB::T_Molecular_covalent_structure::get_chain is also provided.
+\sbl_end{definition}
+
+
+\sbl_begin{remark}
+An important piece of information for certain tasks is the enumeration of loops in the CS. 
+This is e.g. the case when sampling conformations of multiloop structures \cite coutsias2016exhaustive .
+This task is taken care of by the package  \tored{Graph_cycles_basis}.
+\sbl_end{remark}
+
+<p><b>Atoms and embedded atoms.</b></p>  As said above, the covalent
+structure represents the graph of a molecular system.  For example, for a
+polypeptide chain, this graph links the amino acids together.
+However, in a classical structure obtained by say X ray
+crystallography, selected atoms may be missing -- e.g.  hydrogen atoms
+or atoms located in flexible regions.  Such are atoms are found in the
+covalent structure, but their geometry is not accessible. They are
+termed <em>un-embedded</em>. More detailed are provided below for the
+construction of a covalent structure for proteins.
+
+
+<p><b> Default and optimized.</b></p>
 When the covalent structure is used to compute the potential energy
 and the gradient of the energy of a large number of conformations, it
 becomes necessary to optimize its traversal -- and the calculation of
@@ -94,24 +145,18 @@ yet slow access. See section \ref covalent-impl-default .
 efficient access.  See section \ref covalent-impl-optimized .
 
 
-
-\subsection covalent-intro-format File formats
+\subsection covalent-ds-default-other Future developments: covalent structures for other biopolymers
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Practically, the following file formats are used:
-<ul>
-<li> The PDB format: the reference format for biomolecules whose
-  structure has been resolved and are deposited in the Protein Data
-  Bank ( <a href="http://www.rcsb.org">PDB website</a>).</li>
+The case of other biopolymers (DNA, RNA) is similar to that of
+proteins, except that one connects bases instead of
+amino-acids. However, the construction of such biopolymers is
+currently not supported.
 
-<li> For molecules other than peptides and proteins,  we use the MOL format
--- see  section \ref end-user-tuto-data-beyond 
-and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 
-</ul>
+
 \section covalent-impl-default Implementation: default covalent structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 The first implementation provided uses internally a graph data structure
 to code particles and bonds, which comes with the following pros and cons:
@@ -127,11 +172,10 @@ Three important data structures are provided by this package :
 <ul>
 <li>
   SBL::CSB::T_Molecular_covalent_structure : representing a   covalent structure,</li>
+<li> SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins,</li>
 <li>
- SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and SBL::CSB::T_Molecular_covalent_structure_builder_from_topology : creating a  covalent structure of a molecule (proteins or others),</li>
-<li>
-  SBL::IO::T_Molecular_covalent_structure_loader_from_PDB and SBL::IO::T_Molecular_covalent_structure_loader_from_MOL : loading a
-  covalent structure from a PDB or MOL file.</li>
+  SBL::IO::T_Molecular_covalent_structure_loader and SBL::IO::T_Molecular_covalent_structure_loader_from_MOL : loading a
+  covalent structure from a PDB/mmCIF or MOL file.</li>
 </ul>
 
 \subsection covalent-impl-info ParticleInfo concept
@@ -189,7 +233,7 @@ void operator()(std::ostream& out, const Particle_info& info)const;
 <li>
 For proteins, the requirements are given by the classes
 SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB : 
+SBL::IO::T_Molecular_covalent_structure_loader : 
 SBL::CSB::T_Particle_info_traits must define three operators:
 
 <ul>
@@ -206,7 +250,7 @@ std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain
 
 <li> \sbl_tparam{Builder} : builds an info from the relevant
 biochemical data (chain identifier, residue sequence number, insertion code, atom
-name, or a \ESBTL atom having all this data) and a terminal tag
+name, or a \Molecular_system atom having all this data) and a terminal tag
 (positive if N-terminal, negative if C-terminal, null otherwise);
 </li>
 
@@ -246,16 +290,16 @@ the information of a particle; this can be done by including the file
 wraps a Particle_type defined from the concept
 \sbl_ref_package{ParticleTraits}. Usually, one can use the model
 SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
-\ESBTL atom type as Particle_type. This can be done by including the
+\Molecular_system atom type as Particle_type. This can be done by including the
 file "SBL/CSB/Particle_info_for_proteins.hpp".
 
 \sbl_begin{remark} Note that some atoms in the covalent structure may
-have no equivalent in the \ESBTL data structure, e.g.  because there
+have no equivalent in the Molecular_system data structure, e.g.  because there
 is no representation of this atom in the loaded file representing the
 protein. This happens typically for missing hydrogen atoms, or
 portions of long side chains unresolved in a crystal
 structure. To be able to identify an atom from the particle
-info data structure even without the \ESBTL data structure, the chain
+info data structure even without the \Molecular_system data structure, the chain
 identifier, residue sequence number, insertion code and atom name are also directly
 stored within the SBL::CSB::T_Particle_info_for_proteins .
 structure.
@@ -354,7 +398,7 @@ and partially embedded otherwise.
 
 
 The notion of partial embedding is especially important when loading
-polypeptide chains from PDB files, which in general do not contain
+polypeptide chains from PDB/mmCIF files, which in general do not contain
 coordinates for all atoms (hydrogen atoms, heavy atoms located in
 flexible regions).
 
@@ -469,8 +513,8 @@ of the builder and is 0 by default. The only template parameter
 \sbl_begin{remark}
 The nomemclature for atoms in PDB files can be found here:
 <a HREF="http://www.imgt.org/IMGTeducation/Aide-memoire/_UK/aminoacids/formuleAA/"> IMGT / Amino acids: 3D model and atoms nomenclature</a>.
-Should the  PDB  parser find an atom whose naming is unknown, 
-a warning is issued.
+Should the  PDB/mmCIF  parser find an atom whose naming is unknown, 
+this atom is created in the covalent structure but is not embedded.
 \sbl_end{remark}
 
 \sbl_begin{remark}
@@ -497,42 +541,72 @@ MOL file is directly done in the loader
 SBL::CSB::T_Molecular_covalent_structure_loader_from_MOL .
 
 
+\section covalent-ff-loaders File formats and loaders
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection covalent-intro-format File formats
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Practically, the following file formats are used:
+<ul>
+<li> The (legacy) PDB format: the reference format for biomolecules whose
+  structure has been resolved and are deposited in the Protein Data
+  Bank ( <a href="http://www.rcsb.org">PDB website</a>).</li>
+
+<li>The 
+<a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/beginner%E2%80%99s-guide-to-pdb-structures-and-the-pdbx-mmcif-format"> mmCIF</a> file format.
+</li>
+
+<li> For molecules other than peptides and proteins,  we use the MOL format
+-- see  section \ref end-user-tuto-data-beyond 
+and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
+</ul>
+
 \subsection covalent-impl-struct-loader-atmomic Loading atomic resolution covalent structures
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p> <b>Loader from PDB files. </b>
+As noted above, loaders for CS depend on loaders for molecular systems
+from the package \sbl_ref_package{Molecular_system}.  Such loaders use
+the <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>
+library.
 
-The class SBL::IO::T_Molecular_covalent_structure_loader_from_PDB is a
+<p> <b>Loader from PDB/mmCIF files. </b>
+
+The class SBL::IO::T_Molecular_covalent_structure_loader is a
 loader as defined in the \sbl_ref_package{Module_base} package : it
-loads an input PDB , uses a builder to build a covalent structure, and
+loads an input PDB/mmCIF, uses a builder to build a covalent structure, and
 maps the vertices of the covalent structure to the loaded atoms by
 order of their atomic sequence identifier.  
-
 
 The following comments are in order:
 
 <ul>
+<li> Water molecules are not loaded by default. To change this
+behaviour, one can use the methods
+SBL::IO::T_Molecular_covalent_structure_loader::set_loaded_water.
+Then, water molecules are added as independent connected components in
+the covalent structure graph.
+</li>
 
-<li> Water molecules and hetero atoms are not
-loaded by default. To change this behaviour, one can use the methods
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_water
-and
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_loaded_hetatoms. When
-water molecules and hetero atoms are added, they are built as
-independent connected components in the covalent structure graph. </li>
+<li> Hetero atoms are not loaded by default.
+  In the future, the flag
+SBL::IO::T_Molecular_covalent_structure_loader::set_loaded_hetatoms
+will be used to load them.  Note that for hetero atoms which are not
+monoatomic ions, the connectivity is unknown.
+</li>
 
-<li> It is also possible to compute the set of disulfide  bonds for adding
-them into the built covalent structure, see the package 
+<li> As note above,  disulfide  bonds 
+are added to the   built covalent structure, see the package 
 \sbl_ref_package{Pointwise_interactions}.
 This feature is available by
 default but can be turned off using the method
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_without_disulfide_bonds . </li>
+SBL::IO::T_Molecular_covalent_structure_loader::set_without_disulfide_bonds . </li>
 
 
 <li> It is possible to change the maximal authorized length of the
 bond between the C of a residue and the N of the next residue using
 the method
-SBL::IO::T_Molecular_covalent_structure_loader_from_PDB::set_max_bond_distance.</li>
+SBL::IO::T_Molecular_covalent_structure_loader::set_max_bond_distance.</li>
 
 </ul>
 
@@ -588,12 +662,8 @@ covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 \<\sbl_tparam{MolecularCovalentStructure}\>,</li>
 
-<li>\sbl_tparam{ESBTLMolecularSystem} : representation of the loaded
-molecule from the input PDB file, using default traits from the \ESBTL
-library,</li>
-
-<li> \sbl_tparam{PDBLineFormat} : it is the parser of the PDB file from the \ESBTL library, using default traits.</li>
-
+<li>\sbl_tparam{MolecularSystem} : representation of the loaded
+molecule from the input PDB / mmCIF file,</li>
 </ul>
 
 \section covalent-impl-optimized Implementation: advanced features

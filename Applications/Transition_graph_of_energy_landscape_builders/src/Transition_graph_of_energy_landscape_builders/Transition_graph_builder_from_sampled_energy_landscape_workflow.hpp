@@ -42,9 +42,7 @@
 
 //Loaders
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 #ifndef _SBL_IO_NUMBERS_FILE_LOADER_HPP_
 #include <SBL/IO/Numbers_file_loader.hpp>
@@ -64,7 +62,7 @@
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 #endif
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //List of classes
 template <class Traits> 
@@ -99,8 +97,9 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow
 
 public:
 
-  //! \copydoc SBL::Models::T_Conformations_file_loader
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample_rep>           Conformations_loader;
+  //! \copydoc SBL::IO::T_Conformation_loader
+  typedef SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::EL_sample_rep> Conformation_builder;
+  typedef SBL::IO::T_Conformation_loader<Conformation_builder>           Conformations_loader;
 
   struct energy_tag{};
   //! \copydoc SBL::IO::T_Numbers_file_loader
@@ -245,10 +244,10 @@ initialize(void)
   
   TGB_module& tgb_module = (TGB_module&)this->m_workflow.get_module(this->m_tgb);
   
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader->get_number_of_data() > 1)
+  if(this->m_conf_loader->get_conformations().size() > 1 && this->m_energy_loader->get_number_of_data() > 1)
     {
-      tgb_module.get_minima() = &this->m_conf_loader->get_geometric_model_ensemble(0);
-      tgb_module.get_transitions() = &this->m_conf_loader->get_geometric_model_ensemble(1);
+      tgb_module.get_minima() = &this->m_conf_loader->get_conformations()[0];
+      tgb_module.get_transitions() = &this->m_conf_loader->get_conformations()[1];
       tgb_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
 
       if(this->m_weights_loader->get_number_of_data() > 0)
@@ -256,11 +255,11 @@ initialize(void)
       
       for(unsigned i = 0; i < tgb_module.get_minima()->size(); i++)
 	{
-	  SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_minima())[i], this->m_energy_loader->get_data(0)[i]);
+	  SBL::CSB::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_minima())[i], this->m_energy_loader->get_data(0)[i]);
 	}
       
       for(unsigned i = 0; i < tgb_module.get_transitions()->size(); i++)
-	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_transitions())[i], this->m_energy_loader->get_data(1)[i]);
+	SBL::CSB::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*tgb_module.get_transitions())[i], this->m_energy_loader->get_data(1)[i]);
     }
 
 
@@ -268,18 +267,18 @@ initialize(void)
   
   NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
 
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 0 && this->m_energy_loader->get_number_of_data() > 0)
+  if(this->m_conf_loader->get_conformations().size() > 0 && this->m_energy_loader->get_number_of_data() > 0)
     {
-      nng_module.get_points() = &this->m_conf_loader->get_geometric_model_ensemble(0);
+      nng_module.get_points() = &this->m_conf_loader->get_conformations()[0];
       for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
-	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_points())[i], this->m_energy_loader->get_data(0)[i]);
+	SBL::CSB::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_points())[i], this->m_energy_loader->get_data(0)[i]);
     }
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader->get_number_of_data() > 1 &&
+  if(this->m_conf_loader->get_conformations().size() > 1 && this->m_energy_loader->get_number_of_data() > 1 &&
      this->m_sample_to_quench_loader->get_number_of_data() == 1)
     {
-      nng_module.get_additional_points() = &this->m_conf_loader->get_geometric_model_ensemble(1);
+      nng_module.get_additional_points() = &this->m_conf_loader->get_conformations()[1];
       for(unsigned i = 0; i < nng_module.get_additional_points()->size(); i++)
-	SBL::Models::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_additional_points())[i], this->m_energy_loader->get_data(1)[i]);
+	SBL::CSB::T_Conformation_traits<typename Traits::EL_sample_rep>::set_height((*nng_module.get_additional_points())[i], this->m_energy_loader->get_data(1)[i]);
       nng_module.get_edges() = &this->m_sample_to_quench_loader->get_data(0);
     }
 }

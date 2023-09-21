@@ -105,11 +105,11 @@ namespace SBL
       T_D_Family_matching_for_conformations_module(const Self& other);
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
-      inline void statistics(std::ostream& out){ Base::statistics(out); };
+      inline void statistics(std::ostream& out) override{ Base::statistics(out); };
 
-      inline std::string get_name(void) const {return "D_Family_matching_for_conformations"; };
+      inline std::string get_name(void) const override {return "D_Family_matching_for_conformations"; };
 
       inline void set_persistence_one(std::pair<double, double> persistence) {this->m_persistence_one = persistence; };
 
@@ -197,7 +197,7 @@ namespace SBL
 		}
             }
 
-          if(!(s_one.empty() | s_two.empty()))
+          if(!(s_one.empty() || s_two.empty()))
             this->m_comparable_structures.push_back(std::make_pair(s_one, s_two));
         }
     }

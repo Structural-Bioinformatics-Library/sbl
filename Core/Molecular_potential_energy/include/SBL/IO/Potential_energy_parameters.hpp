@@ -106,6 +106,8 @@
 #include <sstream>
 #endif
 
+#include <boost/filesystem.hpp>
+
 namespace SBL
 {
   namespace IO
@@ -429,19 +431,19 @@ namespace SBL
     public:
 
       //! \copydoc SBL::IO::Loader_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::IO::Loader_base::load
-      inline bool load(unsigned verbose = 0, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = 0, std::ostream& out = std::cout) override;
 
       //! \copydoc SBL::IO::Loader_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::IO::Loader_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
 
       static inline void set_file_name(const std::string& file_name);
@@ -821,7 +823,7 @@ namespace SBL
 
     template <class CovalentStructure, class UnitSystemTraits, class FT>
     boost::program_options::options_description
-    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, FT>::add_options(void)const
+    T_Potential_energy_parameters<CovalentStructure, UnitSystemTraits, FT>::add_options(void)
     {
 
       boost::program_options::options_description options("Force Fields Parameters loader");

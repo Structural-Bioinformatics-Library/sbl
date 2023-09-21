@@ -73,7 +73,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 namespace SBL
@@ -142,7 +142,7 @@ namespace SBL
 
       typedef ConformationType                                     Conformation;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -179,7 +179,7 @@ namespace SBL
 
       typedef ConformationType                                     Conformation;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -216,7 +216,7 @@ namespace SBL
 
       typedef ConformationType                                     Conformation;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -261,7 +261,7 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -307,7 +307,7 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -355,7 +355,7 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -400,7 +400,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -445,7 +445,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -492,7 +492,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -537,7 +537,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -582,7 +582,7 @@ namespace SBL
 
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -632,7 +632,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -677,7 +677,7 @@ namespace SBL
       typedef PotentialEnergyParameters          Potential_energy_parameters;
       typedef T_Molecular_primitive_internal_coordinates<Conformation, CovalentStructure> Internal_coordinates;
       
-      typedef SBL::Models::T_Conformation_traits<Conformation>                            Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>                            Conformation_traits;
       
       typedef typename Conformation_traits::FT FT;
       
@@ -1401,15 +1401,15 @@ namespace SBL
       (const Conformation& C, const Covalent_structure& S, std::vector<Molar_energy_gradient_quantity>& gradient, const FT& epsilon)const
     {
       MolecularPotentialEnergy energy;
-      std::size_t dim = SBL::Models::T_Conformation_traits<Conformation>::dimension(C);
+      std::size_t dim = SBL::CSB::T_Conformation_traits<Conformation>::dimension(C);
       gradient.reserve(dim);
       gradient.resize(dim, 0.*Molar_energy_gradient_quantity());
       Conformation Cx = C;
 	for(std::size_t i = 0; i < dim; i++)
 	  {
-	    SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) += epsilon;
+	    SBL::CSB::T_Conformation_traits<Conformation>::at(Cx, i) += epsilon;
 	    gradient[i] = (energy(Cx, S) - energy(C, S))/epsilon/PotentialEnergyParameters::Unit_system_traits::angstroms;
-	    SBL::Models::T_Conformation_traits<Conformation>::at(Cx, i) -= epsilon;
+	    SBL::CSB::T_Conformation_traits<Conformation>::at(Cx, i) -= epsilon;
 	  }      
     }
   }//end namespace CSB

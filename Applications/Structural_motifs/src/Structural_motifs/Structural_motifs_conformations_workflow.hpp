@@ -149,7 +149,7 @@ public:
   //! Follows the concept \sbl_ref_package{ParticleAnnotator}
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
-  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+  //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
 
   //XRT: Useless or depreciated?
@@ -158,10 +158,10 @@ public:
   //! A container for residues (usually a vector)
   typedef typename Traits::Structure                                                                                           Structure;
 
-  //! An ESBTL Molecular model
+  //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
 
-  typedef typename Molecular_model::Residues_iterator                                                                          Residues_iterator;
+  typedef typename Molecular_model::Chain::Residues_iterator                                                                          Residues_iterator;
 
   typedef typename Traits::Intersection_graph                                                                                  Intersection_graph;
 
@@ -804,7 +804,7 @@ add_workflow_options()
     ("use-sfd-filtration",
      boost::program_options::bool_switch(&this->s_sfd_filtration)->default_value(false),
      "Use the space filling model filtration rather than the conserved distances. ");
-  this->m_workflow.add_options(this->m_options, false);
+  this->m_workflow.add_options_xrt(this->m_options, false);
 
 }
 
@@ -926,7 +926,7 @@ initialize_filtration_graph_one(Pairwise_structural_alignment_module* alignment_
 {
   rigid_components_module->get_structure() = alignment_module->get_aligned_structure_1();
   alignment_module->get_first_structure_score_ordering(std::back_inserter(rigid_components_module->get_ordered_residue_pairs()));
-  //contact_map_module->set_file_name(s_file_loader->get_input_file_name(0));
+  //contact_map_module->set_file_name(s_file_loader->get_loaded_file_paths()[0]);
 }
 
 template <class Traits>
@@ -1033,7 +1033,7 @@ set_inputs_for_psam(DFM_module_collection* dfm_modules,
         {
           //No use performing an alignment if the blocks are too small...
           if((it->first).size() < Pairwise_structural_alignment_module::get_size_threshold()
-             | (it->second).size() < Pairwise_structural_alignment_module::get_size_threshold())
+             || (it->second).size() < Pairwise_structural_alignment_module::get_size_threshold())
             continue;
 
           inputs.push_back(Individual_PSAM_input());
@@ -1185,7 +1185,6 @@ load_particles(Structure& pc, Structure_builder builder, InputIterator begin, In
 
       //Locate all disulfide bonds and add them to the filter
       Disulfide_bonds_finder dbf;
-      typename Disulfide_bonds_finder::Disulfide_bonds::const_iterator it;
       dbf.add_residues(begin, end);
       dbf.find_disulfide_bonds();
       predicate.add_disulfide_bonds(dbf.get_disulfide_bonds().begin(), dbf.get_disulfide_bonds().end());
@@ -1240,29 +1239,29 @@ initialize(void)
 
 
   //Load the particles
-  Structure_builder builder_one(Self::s_file_loader->get_protein(0).chains_begin()->second);
-  Structure_builder builder_two(Self::s_file_loader->get_protein(1).chains_begin()->second);
+  Structure_builder builder_one(Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second);
+  Structure_builder builder_two(Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second);
   load_particles(Self::s_chain_one, builder_one,
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(0).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[0]->chains_begin()->second.residues_end());
   load_particles(Self::s_chain_two, builder_two,
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_begin(),
-                 Self::s_file_loader->get_protein(1).chains_begin()->second.residues_end());
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_begin(),
+                 Self::s_file_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   //Store useful information for the rest of the modules
-  this->s_shelf.file_name_one = Self::s_file_loader->get_input_file_name(0);
-  this->s_shelf.file_name_two = Self::s_file_loader->get_input_file_name(1);
-  this->s_shelf.chain_one = Self::s_file_loader->get_protein(0).chains_begin()->first;
-  this->s_shelf.chain_two = Self::s_file_loader->get_protein(1).chains_begin()->first;
+  this->s_shelf.file_name_one = Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[0];
+  this->s_shelf.file_name_two = Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[1];
+  this->s_shelf.chain_one = Self::s_file_loader->get_protein_representations()[0]->chains_begin()->first;
+  this->s_shelf.chain_two = Self::s_file_loader->get_protein_representations()[1]->chains_begin()->first;
 
   //Store reference to the shelf (static)
   alignment.get_shelf() = &s_shelf;
 
 
   //Annotate the particles
-  boost::filesystem::path p1(Self::s_file_loader->get_input_file_name(0));
+  boost::filesystem::path p1(Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[0]);
   p1.replace_extension("dom");
-  boost::filesystem::path p2(Self::s_file_loader->get_input_file_name(1));
+  boost::filesystem::path p2(Self::s_file_loader->get_molecular_covalent_structure_loader().get_loaded_file_paths()[1]);
   p2.replace_extension("dom");
   if(boost::filesystem::exists(p1.string()))
     s_annotations_loader->get_second_annotator().add_path(p1.string());

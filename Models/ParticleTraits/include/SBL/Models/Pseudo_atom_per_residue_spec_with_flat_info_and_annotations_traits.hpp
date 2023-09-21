@@ -35,9 +35,7 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
-
-   \li ESBTL
+   <b>External Dependency list</b> :
 
    \li CGAL
 
@@ -68,21 +66,9 @@
 #include <SBL/Models/Pseudo_atom_per_residue_spec_with_flat_info_traits.hpp>
 #endif
 
-#ifdef CGAL_VERSION_GEQ_4_10
-
-#ifndef _CGAL_WEIGHTED_POINT_3_H_
-#define _CGAL_WEIGHTED_POINT_3_H_
 #include <CGAL/Weighted_point_3.h>
-#endif
 
-#else
-
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
-#endif
-
-#endif
+#include <SBL/CSB/coarse_grain.h>
 
 namespace SBL
 {
@@ -101,7 +87,7 @@ namespace SBL
     */
     template <class Annotations = void, 
 	      class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-	      class SystemItems = ESBTL::System_items_with_coarse_grain>
+	      class SystemItems = SBL::CSB::System_items_with_coarse_grain>
     class T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
     <T_Pseudo_atom_per_residue_spec_with_flat_info_traits<GeometricKernel, SystemItems>, 
      T_Name_and_radius_annotations<typename GeometricKernel::FT,  
@@ -138,12 +124,8 @@ namespace SBL
 	typedef typename GeometricKernel::Point_3         Point_3;
     
 	typedef typename GeometricKernel::FT              FT;
-    
-#ifdef CGAL_VERSION_GEQ_4_10
+
 	typedef typename GeometricKernel::Weighted_point_3          Weighted_point;
-#else
-	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
-#endif
 
       public:
 

@@ -14,7 +14,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 
 //Explorer
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
 #include <SBL/CSB/Real_value_function_minimizer_LBFGS.hpp>
 //#include <SBL/CSB/Real_value_function_minimizer_Ipopt.hpp>
 #include "Exploration_algorithm_basins_hopping_with_energy_filter.hpp"
@@ -34,9 +34,9 @@ typedef BLN69_traits::K                                           K;
 typedef K::FT                                                     FT;
 typedef BLN69_traits::Conformation                                Sample_type;
 
-typedef SBL::Models::T_Conformation_with_implicit_height
+typedef SBL::CSB::T_Conformation_with_implicit_height
 <BLN69_traits::Conformation, BLN69_traits::Energy_evaluator> EL_sample_type;
-typedef SBL::Models::T_Conformation_traits
+typedef SBL::CSB::T_Conformation_traits
 <EL_sample_type>                                             EL_sample_traits;
 
 //typedef T_Lrmsd_distance<EL_sample_type, FT>                      Distance;

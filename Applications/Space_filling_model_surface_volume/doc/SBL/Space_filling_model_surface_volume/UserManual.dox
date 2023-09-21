@@ -150,7 +150,7 @@ intervals.
 
 <b>Input.</b>
 The main input of \latex{\sblvorlumepdb} is a molecular structure loaded from
-a PDB file. In this case, the ESBTL library is used for deducing the
+a PDB file. In this case, the library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
 the class SBL::Models::T_PDB_file_loader). Note that a default radius

@@ -188,8 +188,8 @@ initialize(void)
   Alignment_module& alignment = (Alignment_module&) this->m_workflow.get_module(m_alignment_module);
 
   //load the structures
-  const Protein& one = this->s_file_loader->get_protein(0);
-  const Protein& two = this->s_file_loader->get_protein(1);
+  const Protein& one = *(this->s_file_loader->get_protein_representations()[0]);
+  const Protein& two = *(this->s_file_loader->get_protein_representations()[1]);
   this->load_protein(this->m_structure_one, one);
   this->load_protein(this->m_structure_two, two);
 

@@ -72,6 +72,10 @@
 #include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #endif
 
+#ifndef _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
+#include <SBL/CADS/Container_of_containers_iterator.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -398,16 +402,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -415,17 +419,17 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::add_options(void)const
-      inline boost::program_options::options_description add_options(void)const;
+      //! \copydoc SBL::Modules::Module_base::add_options(void)
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       //! @}
       //! \name Internal Methods
@@ -658,8 +662,7 @@ namespace SBL
 					typename Cell_complex::Contacts_iterator>     Cells_iterator;
 
       //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
-      class Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
-							    std::pair<Cell, Cell> >
+      class Cell_boundaries_iterator : public SBL::iterator<std::pair<Cell, Cell> >
       {
 
 	//Types
@@ -668,7 +671,7 @@ namespace SBL
 
 	typedef Cell_boundaries_iterator                                       Self;
 
-	typedef std::iterator<std::input_iterator_tag, std::pair<Cell, Cell> > Base;
+	typedef SBL::iterator<std::pair<Cell, Cell> >                          Base;
 
 	//! \name Attributes
 	//! @{
@@ -1059,7 +1062,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description
     T_Molecular_interfaces_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Molecular Interface Builder");
       options.add_options()

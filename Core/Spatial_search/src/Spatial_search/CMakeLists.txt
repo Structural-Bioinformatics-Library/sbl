@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12)
 
-set(SBL_USE_LIBS ESBTL CGAL Eigen Boost MPFR GMP)
+set(SBL_USE_LIBS CGAL Eigen Boost MPFR GMP)
 find_package(SBL)
 if(SBL_FOUND)
 

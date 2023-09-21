@@ -3,19 +3,17 @@ channels:
   - sbl
   - conda-forge
   - biobuilds
+  - bioconda
 
 dependencies:
     - cmake >=3.16.0
     - python
-    - boost
+    - boost=1.82
     - gmp
     - mpfr
-    - gxx_linux-64 = 11.2.0
-    - libgcc-ng
-    - libstdcxx-ng
     - mpfi
     - eigen
-    - cgal >=5.0
+    - cgal >=5.5,<5.6
     - rapidxml
     - doxygen
     - graphviz
@@ -31,3 +29,4 @@ dependencies:
     - r
     - jupyter
     - gnuplot
+    - libcifpp>=5.1

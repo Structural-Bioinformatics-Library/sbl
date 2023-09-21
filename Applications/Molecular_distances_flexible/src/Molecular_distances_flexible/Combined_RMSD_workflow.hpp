@@ -162,15 +162,15 @@ void
 T_Combined_RMSD_workflow<Traits>::
 initialize(void)
 {
-  assert(this->s_protein_loader->get_number_of_loaded_proteins() == 2);
-  assert(this->s_protein_loader->get_protein(0).get_number_of_chains() == 1);
-  assert(this->s_protein_loader->get_protein(1).get_number_of_chains() == 1);
+  assert(this->s_protein_loader->get_protein_representations().size() == 2);
+  assert(this->s_protein_loader->get_protein_representations()[0]->get_number_of_chains() == 1);
+  assert(this->s_protein_loader->get_protein_representations()[1]->get_number_of_chains() == 1);
 
-  this->m_chain_one = new Structure(this->s_protein_loader->get_protein(0).chains_begin()->second.residues_begin(),
-                                    this->s_protein_loader->get_protein(0).chains_begin()->second.residues_end());
+  this->m_chain_one = new Structure(this->s_protein_loader->get_protein_representations()[0]->chains_begin()->second.residues_begin(),
+                                    this->s_protein_loader->get_protein_representations()[0]->chains_begin()->second.residues_end());
 
-  this->m_chain_two = new Structure(this->s_protein_loader->get_protein(1).chains_begin()->second.residues_begin(),
-                                    this->s_protein_loader->get_protein(1).chains_begin()->second.residues_end());
+  this->m_chain_two = new Structure(this->s_protein_loader->get_protein_representations()[1]->chains_begin()->second.residues_begin(),
+                                    this->s_protein_loader->get_protein_representations()[1]->chains_begin()->second.residues_end());
 
   Combined_RMSD_module& clrmsd_module = (Combined_RMSD_module&) this->m_workflow.get_module(m_combined_lrmsd_module);
 

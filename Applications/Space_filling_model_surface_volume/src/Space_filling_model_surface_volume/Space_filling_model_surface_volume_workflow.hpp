@@ -186,7 +186,7 @@ public:
   inline Surface_volume_module& get_volume_module(void);
 
   //! Access to the output prefix :
-  inline std::string get_output_prefix(void)const;
+  inline std::string get_output_prefix(void) const;
 
 };//end class T_Space_filling_model_surface_volume
 

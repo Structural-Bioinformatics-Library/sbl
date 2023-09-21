@@ -11,7 +11,7 @@
 #include <limits>
 #include <CGAL/CORE/Expr.h>
 #include <CGAL/Gmpfr.h>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Gmpfi.h>
@@ -25,7 +25,7 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 #include <boost/filesystem.hpp>
@@ -43,7 +43,7 @@ namespace SBL
         {
         public:
             //! [typedefs]
-            typedef SBL::Models::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
+            typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
             typedef Conformation_traits::Conformation            Conformation;
             typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
             typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_loop_solutions;
@@ -64,8 +64,7 @@ namespace SBL
 
             typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-            typedef SBL::IO::T_Protein_representation_loader
-            <Protein_representation, Covalent_structure_builder>           Protein_representation_loader;
+            typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
             typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
             //! [typedefs]
@@ -97,7 +96,7 @@ namespace SBL
           double& get_precision_factor(){return m_precision;}
           std::vector<Point>& get_P0(){return m_P0;}
 
-          boost::program_options::options_description add_options(void)const
+          boost::program_options::options_description add_options(void)
           {
             boost::program_options::options_description options("Constraints Loader");
             options.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
@@ -121,15 +120,15 @@ namespace SBL
               //! [loading pdb]
               //Loads the covalent structure and the conformation from a PDB file.
               Protein_representation_loader loader;
+              typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
               NT::set_default_precision(NT::get_default_precision()*m_precision);
-              loader.add_input_pdb_file(m_pdb_file_path);
-              loader.set_allow_incomplete_chains(true);
-              loader.set_occupancy_factor(3);
+              prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
+              prl_mcsl.set_loaded_occupancy_mode(3);
               //loader.set_loaded_chains("C");
               bool b = loader.load(verbose, std::cout);
               if(!b)
                 return false;
-              m_prot = loader.get_protein(0);
+              m_prot = *(loader.get_protein_representations()[0]);
               get_loop_solutions get_soltns;
               //! [loading]
               int buffer_res_index=0;

@@ -1,71 +1,117 @@
 /**
 \page sbl-terminology Terminology and Concepts
 
-\brief In the following, we provide the main concepts and the terminology used in \SBL
+\brief In the following, we provide the main concepts and the terminology used in the \SBL
 
-\details
+\details These concepts are a good starting point for anyone whishing to make use of the \SBL
 
 \tableofcontents
 
-We now introduce the general terminology used throughout the library.
-
-
+Let's introduce the general terminology used throughout the library.
 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Generalities: Molecular Structures, Geometry and Systems
+\section sec-SSM  Molecular systems: molecules,  covalent structures, embeddings
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection def-molecular-structure Molecular structure
+
+\subsection def-molecular-tryptic  Molecular systems and molecules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p><b> Molecular systems.</b></p>
+Our journey starts with collections of atoms/particles, handled
+using the package \sbl_ref_package{Molecular_system}, 
+which provides a hierarchical organization.
 
+\sbl_begin{remark} Molecular systems are (generally) loaded from
+PDB/mmCIF files parsed using the
+ <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> library.
+PDB/mmCIF files contains a variety of pieces of information (SSE, etc);
+see the  package \sbl_ref_package{Molecular_system} to see which are
+ loaded into SBL data structures.
+\sbl_end{remark}
 
+<p><b> Molecular labels.</b></p>  Several tasks require defining
+groups of atoms, e.g. identifying rigid regions within a molecule,
+studying the interface between two partners, etc.  We define groups
+such groups of atoms using <em>molecular labels</em>, 
+see \ref def-molecular-labels and
+\sbl_ref_package{MolecularSystemLabelsTraits}.
 
-A <b> molecular structure </b> is a representation of one or more
-molecules made of <b> particles </b>, namely atoms, or pseudo-atoms
-for coarse-grain models.  The description of a molecular structure has
-two components: the \sbl_ref{def-molecular-geometric-model} and the
-\sbl_ref{def-molecular-system}, as described below.
+<p><b> Covalent structures. </b></p>
+Molecules are made of bonds connecting atoms, which yields a natural
+encoding in terms of graphs,
+as done in the package 
+\sbl_ref_package{Molecular_covalent_structure} 
+(class  SBL::CSB::T_Molecular_covalent_structure).
 
-<p>In short:
-<center>
-  <b>Molecular structure = Molecular Geometric Model + Molecular System.
-    </b>
-</center>
+In general, the graph is associated with one or several molecules; in
+this latter case, it contains as many connected components as
+individual molecules.
 
-\subsection def-molecular-geometric-model Molecular Geometric Model
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+This topological representation makes it possible to iterate on the
+ individual molecules, and within a molecule, iterate on particles,
+ bonds, bond angles and torsion angles.
 
+<p><b> Conformations and geometric information.</b></p>
+The <em>geometry</em> of a molecule corresponds to the embedding of
+the molecular graph in 3D, which is specified with the Cartesian coordinates of the atoms.
+This embedding is called 
+ <em>molecular conformation</em>
+\sbl_ref_package{Molecular_conformation} (class
+SBL::Models::T_Geometric_conformation_traits::Conformation) for short.
 
-By <b> molecular geometric model </b>, we refer to the three-dimensional
-arrangement of the particles constituting a molecule or a complex.
-
-Practically, we consider two classes of representations for molecular geometries:
+Practically, this geometric information is used in two main classes of applications:
 
 <ul>
-<li> representations based on \ref sec-SFM, i.e. collections of balls.</li>
+<li> Collections of atoms: this  first group  of applications,
+see \sbl_ref{sbl-applications-sfm}, 
+merely require the positions and radii of these atoms. Such models
+are called <em>space filling models</em>, see
+ \ref sec-SFM. 
+</li>
 
-<li> representations based on \ref sec-CA "Conformations", i.e D-dimensional points with Cartesian or internal coordinates.</li>
+<li> Conformations: this  second group of applications,
+see \sbl_ref{sbl-applications-conf},
+require geometric information associated to the covalent graph,
+via so-called internal coordinates corresponding
+to bond lengths, valence angles, and torsion angles.
+These coordinates are handled via the package 
+see \sbl_ref_package{Molecular_coordinates}.
+</li>
 </ul>
 
-For the input / output operations on these molecular geometric models,
-see section \ref file-loader-models-conformation .
 
-In the \SBL, models are typically used in applications gathered in
-eponymous parts. For example, space filling models, defined in section
-\ref sec-SFM, are used in the part of the library using such models
-i.e. \sbl_ref{sbl-applications-sfm}.
+<p><b> Annotations from biochemistry and chemistry.</b></p>
+Applications in bioinformatics often require
+biological and/or biochemical annotations.
+The following packages are of interest: 
+
+\li the package
+  \sbl_ref_package{Molecular_potential_energy}
+provides annotations from which potential energies are computed.
+
+\li the package \sbl_ref_package{Pointwise_interactions}
+provides annotations such as disulfide bonds and salt bridges.
 
 
-\subsection def-molecular-system Molecular Systems
+<p><b> Annotations from biochemistry and chemistry.</b></p>
+The coherence between the aforementioned 
+pieces of information ( molecular system,  covalent structure, conformation)
+is handled by  higher level classes, 
+including 
+SBL::CSB::Polypeptide_chain_representation
+and SBL::CSB::Protein_representation from the
+package \sbl_ref_package{Protein_representation}.
+
+
+\subsection def-molecular-labels Molecular Labeling
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-A <b> molecular system </b> is a grouping of the particles of a
+A <b> molecular labeling </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
 have specific properties, or when one wishes to investigate
 interactions between such groups.
@@ -147,10 +193,7 @@ subsec-particle-annotator-optional for more details.
 A precise description of the annotation's system is described in the
 package \sbl_ref_package{ParticleAnnotator}.
 
-\subsection def-EBSTL The ESBTL Framework
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
+\sbl_begin{comment}
 The \SBL relies on the Easy Structural Biology
 Template Library (\ESBTL) to load the pieces of information contained
 in a PDB file into \SBL data structures. The \ESBTL library is highly
@@ -162,53 +205,7 @@ represented by a data structure, which may be replaced by a custom
 one.  When loading the data from a PDB file, it is possible to define
 which fields of a PDB file will be used, and how the different data
 structures will be filled with these fields.
-
-The hierarchy of data structures in the \ESBTL library, from bottom
-to top, is the following one:
-
-<ul>
-<li>the molecular atom : the bottom of the hierarchy, meant to
-represent an atom in a molecule; by default, all the fields stored in
-a PDB file are stored.</li>
-
-<li>the molecular residue : a container of molecular atoms
-representing a residue. In particular, it is possible to visit all the
-atoms in the residue.</li>
-
-<li>the molecular chain : a container of molecular residues
-representing a polypeptidic chain. In particular, it is possible to visit all the
-residues in the chain.</li>
-
-<li>the molecular model : a container of molecular chains
-representing a geometric model of a  molecule or complex, a model
-being determined by  a set of coordinates. For example, if the PDB file
-contains several NMR models, there will be as many \ESBTL models.
-Given a model, an iterator to visit its chains is provided.
-</li>
-
-<li>the molecular system : the root representation.  In the simplest
-setting, the root corresponds to the whole molecule or systems.  But
-as seen earlier with labels, the molecule or complex may have been
-split into pieces, in which case, there are as many systems as pieces.
-
-
-Given a system, an iterator to visit its models is provided.
-</ul>
-
-\sbl_begin{remark}(Advanced)
-There are subtle differences differences between the \SBL and the \ESBTL 
-definitions of models and systems. In particular, the \SBL has a notion of 
-hierarchy for labels---which is not the case for \ESBTL systems.
-Also, models from \ESBTL are strongly coupled to NMR models, while those
-from the \SBL are more general.
-\sbl_end{remark}
-
-The \ESBTL offers also the possibility to visit the secondary
-structure elements (SSE) when they are available from the input
-PDB. The SSE are containers of residues accessible from the molecular
-chains. In particular, it is possible to query the type of the SSE
-according to the PDB nomenclature, or to visit all residues or atoms
-in the SSE.
+\sbl_end{comment}
 
   
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

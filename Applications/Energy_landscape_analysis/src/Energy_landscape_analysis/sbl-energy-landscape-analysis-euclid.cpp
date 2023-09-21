@@ -3,13 +3,13 @@
 #include "Energy_landscape_analysis_traits.hpp"
 #include "Energy_landscape_analysis_workflow.hpp"
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_height.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_height.hpp>
 #include <CGAL/Cartesian_d.h>
 
 typedef std::vector<double> EL_sample_base;
-typedef SBL::Models::T_Conformation_with_height<EL_sample_base, double> EL_sample;
-typedef SBL::Models::T_Conformation_traits<EL_sample>              Conformation_traits;
+typedef SBL::CSB::T_Conformation_with_height<EL_sample_base, double> EL_sample;
+typedef SBL::CSB::T_Conformation_traits<EL_sample>              Conformation_traits;
 typedef CGAL::Cartesian_d<double> K;
 
 

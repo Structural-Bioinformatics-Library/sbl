@@ -46,7 +46,7 @@
 #endif
 
 //#ifndef _SBL_MODELS_CONFORMATION_TRAITS_VECTOR_HPP_
-//#include <SBL/Models/Conformation_traits_vector.hpp>
+//#include <SBL/CSB/Conformation_traits_vector.hpp>
 //#endif
 
 #include <algorithm>
@@ -395,7 +395,7 @@ namespace SBL
       //The amount of residue pairs corresponds to the number of edges in the "flow" graph
       unsigned total_num_edges = 0;
       //initialize the distance
-      double distance;
+      double distance = 0.;
       //The molecular distance computer (typically lRMSD)
       Molecular_distance distance_computer;
 
@@ -491,7 +491,7 @@ namespace SBL
       boost::tie(vi, vend) = boost::vertices(this->m_motif_graph);
 
       for(; vi != vend; vi++)
-        if((components[*vi] == component_index) & (this->m_motif_graph[*vi].part == graph_part))
+        if((components[*vi] == component_index) && (this->m_motif_graph[*vi].part == graph_part))
           component.push_back(*vi);
     }
 

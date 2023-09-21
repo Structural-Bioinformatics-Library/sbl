@@ -55,7 +55,7 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#include <SBL/Models/Conformation_traits_point_d.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
 
 namespace SBL
 {
@@ -263,7 +263,7 @@ namespace SBL
       std::vector<FT> coords_2;
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
         {
-          if((this->get_alignment()[i].first < 0) | (this->get_alignment()[i].second < 0))
+          if((this->get_alignment()[i].first < 0) || (this->get_alignment()[i].second < 0))
             continue;
           coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].x());
           coords_1.push_back(this->get_first_sos()[this->get_alignment()[i].first].y());

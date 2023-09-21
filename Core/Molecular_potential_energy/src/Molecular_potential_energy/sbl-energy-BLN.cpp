@@ -59,37 +59,46 @@ int main(int argv, char** argc){
   parse_command_line(argv, argc, options);
   
   Conformations_loader conformation_loader;
+  Conformations_loader::Molecular_system_loader& ms_conformation_loader = conformation_loader.get_molecular_system_loader();
   Potential_energy_parameters_loader parameters_loader;
-  
-  if(options.confpdb_fn.compare("") != 0)
-    conformation_loader.add_input_pdb_file_name(options.confpdb_fn);
-  if(options.confpoints_fn.compare("") != 0)
-    conformation_loader.add_input_points_file_name(options.confpoints_fn);
+
+  //Conformations
+  if(options.confpdb_fn != "") {
+    ms_conformation_loader.set_loaded_file_paths({options.confpdb_fn});
+  }
+  ms_conformation_loader.set_loaded_hydrogens(true);
+  if(options.confpoints_fn != "") {
+    conformation_loader.set_point_file_names({options.confpoints_fn});
+  }
+
+  //Force field
   parameters_loader.set_file_name(options.parameters_fn);
-  
   parameters_loader.set_is_degree(false);
   parameters_loader.set_is_nanometer(false);
   parameters_loader.set_is_kilojoule(false);
   
-  if(options.verbose)
+  if(options.verbose) {
     std::cout << "Loading conformations..." << std::endl;
+  }
   conformation_loader.load(options.verbose, std::cout);
-  if(options.verbose)
+  if(options.verbose) {
     std::cout << "Loading force field parameters..." << std::endl;
+  }
   parameters_loader.load(options.verbose);
 
   Covalent_structure S;
   Covalent_structure_builder()(S);
     
   Molecular_potential_energy comp;
-  for(unsigned i = 0; i <  conformation_loader.get_geometric_model_ensemble().size(); i++)
-    {
-      Molar_energy energy =  comp(conformation_loader.get_geometric_model_ensemble()[i], S);
-      if(options.dimensionless)
-	std::cout << Unit_system_traits::value(energy) << std::endl;
-      else
-	std::cout << energy << std::endl;
-    }
+  //Use only the first system
+  for(unsigned i = 0; i <  conformation_loader.get_conformations()[0].size(); ++i) {
+      Molar_energy energy =  comp(conformation_loader.get_conformations()[0][i], S);
+      if(options.dimensionless) {
+        std::cout << Unit_system_traits::value(energy) << std::endl;
+      } else {
+        std::cout << energy << std::endl;
+      }
+  }
     
     return 0;
 }

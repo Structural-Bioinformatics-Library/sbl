@@ -146,7 +146,7 @@ namespace SBL
     public:
 
       //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -155,7 +155,7 @@ namespace SBL
     public:
 
       //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! @}
       //! \name Data Management
