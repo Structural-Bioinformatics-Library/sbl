@@ -57,30 +57,33 @@ class Spectrus_traits_class_sbl{
 typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,Spectrus_mode& spectrus_mode)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,
+			Spectrus_mode& spectrus_mode, Loader& loader)
 {
   boost::program_options::options_description description("Options");
 
   bool help = false;
-  
+
   description.add_options()
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_file,f", boost::program_options::value<std::string>(), "path to a single pdb file")
-    ("chain,c", boost::program_options::value<std::string>(), "chain to select in pdb_file")
-    ("pdb_path_file,p", boost::program_options::value<std::string>(), "File containing on each line the path of a pdb file (required if mode = MSA)")
+
     ("pdb_path_file_prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode,s", boost::program_options::value<std::string>(), "Mode: MSA, DM, ENM")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
-    ("threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold")
-    ("ncov_max_dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold used by the contact finder to define non covalent bond")
+
+    ("sim_threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
+    ("ncov_max_dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold for non covalent contacts")
+
     ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("h_bond_stiffness,ncs", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp_file is set)")
+
     ("dssp_file,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use_Jacobi_SVD,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
     ("verbose,v", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "print log messages")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
+  description.add( loader.add_options() );
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
@@ -366,9 +369,10 @@ void stats_chain(Polypeptide_chain_representation& P){
 
 int main(int argv, char** argc){
 
+  Loader loader;
   boost::program_options::variables_map vm;
   Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
-  parse_command_line(argv, argc, vm, spectrus_mode);
+  parse_command_line(argv, argc, vm, spectrus_mode, loader);
 
   std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
 
@@ -407,7 +411,7 @@ int main(int argv, char** argc){
   }
   std::string result_dir = std::filesystem::canonical(result_dir_path).string();
 
-  Loader loader;
+
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   for (auto& path_chain_pair : pdb_file_path_vec ){
@@ -454,7 +458,7 @@ int main(int argv, char** argc){
 
     Spectrus spectrus (chains,&msa,result_dir);
 
-    spectrus.set_similarity_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
@@ -465,7 +469,7 @@ int main(int argv, char** argc){
       stats_chain(*chains[0]);
     Spectrus spectrus (chains,spectrus_mode,result_dir);
 
-    spectrus.set_similarity_distance_threshold(vm["threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov_max_dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
