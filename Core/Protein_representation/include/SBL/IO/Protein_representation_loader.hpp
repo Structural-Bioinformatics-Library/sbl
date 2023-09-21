@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Protein_representation_loader.hpp
+/** \file Protein_representation_loader.hpppp
     \brief Loader for proteins from PDB files.
     \author Frederic Cazals and Tom Dreyfus and Romain Tetley
     \details

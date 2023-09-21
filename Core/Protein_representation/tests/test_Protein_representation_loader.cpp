@@ -1,4 +1,4 @@
-#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Protein_representation_loader.hpp>
 
 int main(int argc, char *argv[]) {
 

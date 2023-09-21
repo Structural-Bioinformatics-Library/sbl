@@ -73,7 +73,7 @@
 #endif
 
 #ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
-#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Protein_representation_loader.hpp>
 #endif
 
 // #ifndef _SBL_CSB_KPAX_HPP_

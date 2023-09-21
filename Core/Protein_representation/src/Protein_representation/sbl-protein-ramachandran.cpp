@@ -15,7 +15,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/IO/Conformation_loader.h>
 #include <SBL/IO/PathFileToPaths.h>
 
