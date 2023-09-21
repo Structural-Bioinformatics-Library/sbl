@@ -4,7 +4,7 @@
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/Chain_label_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 struct Traits
 {

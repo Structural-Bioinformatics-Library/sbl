@@ -2,7 +2,7 @@
 #include <SBL/Models/Chain_label_traits.hpp>
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <SBL/CSB/Buried_surface_area.hpp>
 #include <SBL/CSB/Buried_surface_area_particle_visitor.hpp>

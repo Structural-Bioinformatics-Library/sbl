@@ -8,7 +8,7 @@
 #include <SBL/Models/Water_label_traits.hpp>
 
 //Load a PDB file
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 //Load the labels
 #include <SBL/IO/Primitive_labels_loader.hpp>

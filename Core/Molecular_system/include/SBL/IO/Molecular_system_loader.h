@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Molecular_system_loader.h
+/** \file Molecular_system_loader.hpp
     \brief Loader for molecular systems from MMCIF / PDB files wrapping libcifpp library
     \details
     <b>Namespace</b>: IO\n

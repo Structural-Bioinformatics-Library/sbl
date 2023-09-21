@@ -1,4 +1,4 @@
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <SBL/CSB/Molecular_system.h>
 #include <SBL/CSB/Default_system_items.hpp>

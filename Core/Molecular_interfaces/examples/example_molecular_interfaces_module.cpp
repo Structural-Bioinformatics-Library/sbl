@@ -10,7 +10,7 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //Load a PDB file
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/CSB/Molecular_interfaces_builder.hpp>
