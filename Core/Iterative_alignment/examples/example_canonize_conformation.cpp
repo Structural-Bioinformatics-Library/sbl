@@ -12,7 +12,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 #include <SBL/IO/PyMOL_viewer.hpp>
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #include <SBL/IO/VMD_viewer.hpp>

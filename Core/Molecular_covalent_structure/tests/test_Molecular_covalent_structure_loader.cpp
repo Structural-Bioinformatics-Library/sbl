@@ -1,4 +1,4 @@
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 int main(int argc, char *argv[]) {
 

@@ -11,7 +11,7 @@
 #include <SBL/CSB/Molecular_covalent_structure_constraints_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                  Particle_traits;
 

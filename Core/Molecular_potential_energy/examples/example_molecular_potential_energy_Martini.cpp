@@ -2,7 +2,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_protein_martini.hpp>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include "Force_field_coarse_Martini.hpp"
 

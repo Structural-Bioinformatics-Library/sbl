@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Molecular_covalent_structure_loader.hpp
+/** \file Molecular_covalent_structure_loader.hpppp
     \brief Loader for covalent structures from PDB files.
     \author Frederic Cazals and Tom Dreyfus
     \details
