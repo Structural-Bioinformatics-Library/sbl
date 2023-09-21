@@ -48,6 +48,9 @@
    \li Boost
 */
 
+#include <vector>
+#include <stack>
+
 #ifndef _CGAL_UTILITY_H_
 #define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
@@ -62,7 +65,7 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 namespace SBL
 {
@@ -96,7 +99,7 @@ namespace SBL
 
       typedef CovalentStructure                                                                            Covalent_structure;
 
-      typedef SBL::Models::T_Conformation_traits<ConformationType> Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType> Conformation_traits;
       typedef typename Conformation_traits::FT                                                             FT;
       typedef typename Covalent_structure::Particle_rep                                                    Particle_rep;
       typedef typename Covalent_structure::Bond_rep                                                        Bond_rep;

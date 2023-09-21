@@ -2,7 +2,7 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/Generic_annotator.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
@@ -39,7 +39,7 @@ typedef Particle_traits::Annotator_default                                      
 typedef SBL::Models::T_Particle_annotator_collector<SSE_annotator, Annotator_default>       Particle_annotator;
 //! [annotators]
 
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                   Molecular_geometry_loader;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>                   Molecular_geometry_loader;
 
 class Particles_container
 {
@@ -62,7 +62,7 @@ public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    *out = loader.get_geometric_model();
+    *out = loader.get_molecular_systems()[0]->get_model(1);
     return out;
   }
 };//end class Particles_builder

@@ -1,50 +1,8 @@
-// Copyright (c) 2008-2018 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Romain Tetley <romain.tetley@inria.fr>
-//                
-//                
+#pragma once
 
 #include <iostream>
 
-#ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
-#define _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
-
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
-#endif
-
-#ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#endif
-
-#ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
-#include <SBL/IO/Protein_representation_loader.hpp>
-#endif
 
 /** \file Protein_representation.hpp
     \brief A container of Polypeptide chains loaded from a PDB file, see SBL::CSB::T_Polypeptide_chain_representation .
@@ -58,12 +16,9 @@
     
     <b>External Dependency list</b> :
     
-    \li ESBTL
 */
-namespace SBL
-{
-  namespace CSB
-  {
+namespace SBL {
+  namespace CSB {
     //List of classes
     template <class PolypeptideChain>
     class T_Protein_representation;
@@ -102,7 +57,7 @@ namespace SBL
 
     private:
 
-      typedef typename Polypeptide_chain::Molecular_model           Molecular_model;
+      typedef typename Polypeptide_chain::Molecular_model::Chain           Chain;
       
       typedef typename Polypeptide_chain::Molecular_covalent_structure           Molecular_covalent_structure;
       
@@ -214,19 +169,24 @@ namespace SBL
 
     public:
 
-      //! \fn void create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C)
+      //! \fn void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
       //! \brief Create a polypeptide chain in this protein
       //! \param c Chain identifier
-      //! \param model Biophysical model (\ESBTL)
+      //! \param chain from a Biophysical model
       //! \param structure Covalent structure of this protein
       //! \param C Geometric conformation of this protein
-      inline void create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C);
+      inline void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
 
       //! @}
       //! \name Traversals
       //! @{
       
     public:
+
+      //! \fn unsigned chain_representations()const
+      //! \brief Returns the polypeptide chain representations
+      //! \return Returns the polypeptide chain representations
+      const Polypeptide_chains_map& get_polypeptide_chain_representations() const;
 
       //! \fn Polypeptide_chains_iterator chains_begin()
       //! \brief Starts the container of chains
@@ -257,6 +217,13 @@ namespace SBL
     }
 
     template <class PolypeptideChain>
+    const typename T_Protein_representation<PolypeptideChain>::Polypeptide_chains_map&
+    T_Protein_representation<PolypeptideChain>::
+    get_polypeptide_chain_representations() const {
+        return m_chains;
+      }
+
+    template <class PolypeptideChain>
     std::size_t
     T_Protein_representation<PolypeptideChain>::get_number_of_chains()const
     {
@@ -274,10 +241,11 @@ namespace SBL
 
     template <class PolypeptideChain>
     void
-    T_Protein_representation<PolypeptideChain>::create_chain(char c, Molecular_model& model, Molecular_covalent_structure& structure, const Conformation_type& C)
+    T_Protein_representation<PolypeptideChain>::create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
     {
+      // Ensures the chain is not already present
       assert(this->m_chains.find(c) == this->m_chains.end());
-      this->m_chains.insert(std::make_pair(c, Polypeptide_chain(model, structure, C)));
+      this->m_chains.insert(std::make_pair(c, Polypeptide_chain(chain, structure, C)));
     }
 
     template <class PolypeptideChain>
@@ -357,8 +325,10 @@ namespace SBL
     get_number_of_particles()const
     {
       unsigned n = 0;
-      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++)
+      for(Polypeptide_chains_const_iterator it = chains_begin(); it != chains_end(); it++) {
 	      n += it->second.get_number_of_particles();
+      }
+
       return n;
     }
 
@@ -425,5 +395,3 @@ namespace SBL
     
   }//end namespace CSB
 }//end namespace SBL
-
-#endif

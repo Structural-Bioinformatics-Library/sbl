@@ -14,10 +14,9 @@
 
 
 This package defines a C++ concept to perform a hierarchical
-   decomposition of a molecular structure (see section \ref
-   def-molecular-structure) into molecular systems (see section \ref
-   def-molecular-system).  The primary goal of such decompositions is
-   to study interfaces--see the application
+   decomposition of a molecular structure 
+based on labels.   The primary goal of such decompositions is
+   to study interfaces between groups of atoms/particles--see the application
    \sbl_ref_package{Space_filling_model_interface}.
 
 

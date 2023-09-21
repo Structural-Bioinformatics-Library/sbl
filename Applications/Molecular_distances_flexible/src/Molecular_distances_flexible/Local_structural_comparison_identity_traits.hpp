@@ -80,11 +80,11 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Use Apurva structure for the identity comparison, since it is the
 //simplest one and we do not want to duplicate the code.
@@ -115,7 +115,7 @@ struct T_Local_structural_comparison_identity_traits
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
 
   typedef SBL::IO::T_Protein_representation_loader
-  <Protein_representation, Covalent_structure_builder>                                                       Protein_loader;
+  <Protein_representation>                                                       Protein_loader;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;
 

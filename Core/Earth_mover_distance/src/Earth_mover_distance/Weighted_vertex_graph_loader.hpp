@@ -129,7 +129,7 @@ namespace SBL
     public:
 
       //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -138,13 +138,13 @@ namespace SBL
     public:
 
       //! Access to the output prefix of this loader.
-      inline std::string get_name(void)const
+      inline std::string get_name(void) const override
       {
 	return "SBL::Modules::T_Weighted_vertex_graph_loader";
       }
 
       //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! @}
       //! \name Data Management
@@ -152,7 +152,7 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       inline const GraphType& get_data(unsigned i)const;
 
@@ -163,7 +163,7 @@ namespace SBL
       inline GraphType& get_data(void);
 
       //! Once the command line options were parsed, build the containers of weights from the input files.
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
       //! Print high level statistics on the loaded weights.
       inline void statistics(std::ostream& out)const;
@@ -193,7 +193,7 @@ namespace SBL
     template <class PointD, class WeightType, class GraphType>
     boost::program_options::options_description
     T_Weighted_vertex_graph_loader<PointD, WeightType, GraphType>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Graph loader");
       options.add_options()

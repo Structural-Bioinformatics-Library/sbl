@@ -120,11 +120,10 @@ namespace SBL
 
       typedef T_Tertiary_quaternary_structure_annotator<ParticleTraits, MolecularSystemLabelTraits> Self;
 
-      //! Representation of a molecular system of a protein in ESBTL.
+      //! Representation of a molecular system of a protein
       typedef typename ParticleTraits::Molecular_system                                             Molecular_system;
 
       //Representation of a geometric model of a system of a protein
-      //in ESBTL.
       typedef typename Molecular_system::Model                                                      Molecular_model;
 
       //! Functor returning the unit identifier associated to an atom.

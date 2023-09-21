@@ -202,7 +202,7 @@ namespace SBL
 
     public:
   
-      boost::program_options::options_description add_options(void)const
+      boost::program_options::options_description add_options(void)
       {
         boost::program_options::options_description options;
         return options;
@@ -458,7 +458,7 @@ namespace SBL
         else get_random_spanning_tree(cc, t); 
       }
 
-      boost::program_options::options_description add_options(void)const
+      boost::program_options::options_description add_options(void)
       {
         boost::program_options::options_description options;
         return options;

@@ -43,9 +43,7 @@
 
 //Loaders
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 //Modules
 
@@ -95,8 +93,8 @@ class T_Conformational_ensemble_analysis_workflow
   
 public:
 
-  //! \copydoc SBL::Models::T_Conformations_file_loader
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>            Conformations_loader;
+  //! \copydoc SBL::IO::T_Conformation_loader
+  typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::Conformation>>            Conformations_loader;
 
   //! \copydoc SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module
   typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module<Traits> Sampling_diversity_module;
@@ -240,11 +238,11 @@ initialize(void)
   Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity);
   Pairwise_distances_module& pairwise_distances_module = (Pairwise_distances_module&)this->m_workflow.get_module(this->m_pairwise_distances); 
 
-  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 1)
+  if(this->m_conformations_loader->get_conformations().size() == 1)
     {
-      nng_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble();
-      diversity_module.get_conformations() = &this->m_conformations_loader->get_geometric_model_ensemble();
-      pairwise_distances_module.get_conformational_ensemble() = &this->m_conformations_loader->get_geometric_model_ensemble();
+      nng_module.get_points() = &(this->m_conformations_loader->get_conformations()[0]);
+      diversity_module.get_conformations() = &(this->m_conformations_loader->get_conformations()[0]);
+      pairwise_distances_module.get_conformational_ensemble() = &(this->m_conformations_loader->get_conformations()[0]);
     }
 }
 

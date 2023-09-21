@@ -1,0 +1,68 @@
+#include <SBL/Modules/Module_based_workflow.hpp>
+#include "Factorial_module.hpp"
+
+// Loading the data used by the module
+//i===============================================================================
+class Numbers_file_loader : public SBL::IO::Loader_base
+{
+public:
+  typedef SBL::IO::Loader_base Base;  // First, define required types
+  std::string m_o_file_name = ""; // Name of the file to load
+  std::vector<unsigned> m_numbers; // Output type: vector of natural numbers
+
+  Numbers_file_loader(void) : Base()  {}
+  boost::program_options::options_description add_options(void) override
+  {
+    boost::program_options::options_description options("Numbers Loader Options");
+    options.add_options()
+      ("numbers-file,f", boost::program_options::value<std::string>(&m_o_file_name),
+       "Input file listing integers");
+    return options;
+  }
+
+
+  const std::vector<unsigned>& get_numbers(void) const { return this->m_numbers;  }
+
+  //Reimplement the load method of the base class
+  bool load(unsigned verbose, std::ostream& out) override {
+    std::ifstream in(m_o_file_name.c_str());
+    std::copy(std::istream_iterator<unsigned>(in), std::istream_iterator<unsigned>(), 
+	      std::back_inserter(this->m_numbers));
+    in.close();
+    return true;
+  }
+
+  std::string get_output_prefix(void) const override {return "";}
+
+  bool check_options(std::string& message) const override {
+    if(m_o_file_name.compare("") == 0)
+      message = "Error: you have to provide an input file name !";
+    return (m_o_file_name.compare("") != 0);}
+
+
+  std::string get_name(void) const override {return "Numbers_file_loader";}
+
+};
+
+typedef SBL::Modules::Module_based_workflow Workflow;
+
+// Main
+//i===============================================================================
+int main(int argc, char *argv[])
+{
+
+  Workflow workflow("factorial-with-input");
+
+  Numbers_file_loader* loader = workflow.add_loader<Numbers_file_loader>("Numbers Loader");
+  Workflow::Vertex v = workflow.register_module<Factorial_module>("Factorial");
+  workflow.set_start_module(v);
+  workflow.set_end_module(v);
+
+
+  workflow.parse_command_line(argc, argv);
+  workflow.load();
+  static_cast<Factorial_module *>(&workflow.get_module(v))->m_o_number = loader->get_numbers().front();
+  workflow.start();
+
+  return 0;
+}

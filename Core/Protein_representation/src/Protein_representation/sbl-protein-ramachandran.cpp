@@ -4,21 +4,26 @@
 #include <sstream>
 #include <iterator>
 #include <algorithm>
+
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
+
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+
+#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Conformation_loader.h>
+#include <SBL/IO/PathFileToPaths.h>
 
 typedef double FT;
 typedef std::vector<FT>                                                                   Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>                                  Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation>                            Conformations_loader;
+typedef SBL::CSB::T_Conformation_traits<Conformation>                                  Conformation_traits;
+typedef SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>               Conformation_builder;
+typedef SBL::IO::T_Conformation_loader<Conformation_builder>                              Conformations_loader;
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
@@ -33,10 +38,9 @@ typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
 
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
+typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>               Protein_representation;
 
-typedef SBL::IO::T_Protein_representation_loader
-<Protein_representation, Covalent_structure_builder>           Protein_loader;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_loader;
 
 
 void parse_command_line(int argc, char *argv[], Protein_loader& protein_loader, std::string& pdb_file_list, int& min, int& max)
@@ -114,7 +118,7 @@ int main(int argv, char** argc){
   if(!b)
     return -1;
 
-  Protein_representation& prot = protein_loader.get_protein(0);
+  Protein_representation& prot = *(protein_loader.get_protein_representations()[0]);
 
   if(pdb_file_list.compare("") == 0)
     for(Protein_representation::Polypeptide_chains_iterator
@@ -123,23 +127,23 @@ int main(int argv, char** argc){
   else
     {
 
-      Conformations_loader conf_loader;
-      conf_loader.add_input_pdb_file_name(pdb_file_list);
-      conf_loader.set_loaded_water(protein_loader.is_loaded_water());
-      conf_loader.set_loaded_hydrogen(false);
-      conf_loader.set_occupancy_policy(protein_loader.get_occupancy_factor());
-      conf_loader.set_model_number(protein_loader.get_model_number());
-      conf_loader.set_loaded_chains(protein_loader.get_loaded_chains());
+
+      Conformations_loader cl;
+      typename Conformations_loader::Molecular_system_loader& cl_msl = cl.get_molecular_system_loader();
+      typename Protein_loader::Molecular_covalent_structure_loader& pl_mcsl = protein_loader.get_molecular_covalent_structure_loader();
+      cl_msl.set_loaded_file_paths(SBL::IO::path_file_to_paths(pdb_file_list));
+      cl_msl.set_loaded_water(pl_mcsl.get_loaded_water());
+      cl_msl.set_loaded_hydrogens(false);
+      cl_msl.set_loaded_occupancy_mode(pl_mcsl.get_loaded_occupancy_mode());
+      cl_msl.set_loaded_chains(pl_mcsl.get_loaded_chains());
 
   
-      b = conf_loader.load(true, std::cout);
-      if(!b)
-	return -1;
-
+      b = cl.load(true, std::cout);
+      if(!b) { return -1; }
 
       for(Protein_representation::Polypeptide_chains_iterator
 	    it = prot.chains_begin(); it != prot.chains_end(); it++)
-	ramachandran(it->second, conf_loader.get_geometric_model_ensemble().begin(), conf_loader.get_geometric_model_ensemble().end(), min, max);
+	ramachandran(it->second, cl.get_conformations()[0].begin(), cl.get_conformations()[0].end(), min, max);
     }
 
   return 0;

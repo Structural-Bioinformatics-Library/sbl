@@ -57,7 +57,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 namespace SBL
@@ -92,7 +92,7 @@ namespace SBL
 
       typedef Conformation                                                                 Point;
 
-      typedef SBL::Models::T_Conformation_traits<Point>                                    Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Point>                                    Conformation_traits;
 
       typedef typename InternalDistance::FT                                                FT;
 

@@ -46,8 +46,10 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
+
+#include <SBL/CSB/Particle_info_traits.hpp>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 
@@ -77,7 +79,7 @@ namespace SBL
 
     public:
   
-      typedef SBL::Models::T_Conformation_traits<ConformationType> Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType> Conformation_traits;
   
       typedef typename Conformation_traits::FT                     FT;
 

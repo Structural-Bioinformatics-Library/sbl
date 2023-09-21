@@ -98,8 +98,7 @@ public:
     vector<int> helix_end;
     vector<int> sheet_start;
     vector<int> sheet_end;
-    
-    typename Particle_container::iterator it;
+
     T_Specialized_structure_accessor<Particle_container> access(particles);
     //NOTE: I had to create a map from indices to residue_rep due to
     //not consecutive res ids starting at 1 or more

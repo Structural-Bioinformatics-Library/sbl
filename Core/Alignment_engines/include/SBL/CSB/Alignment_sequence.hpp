@@ -45,9 +45,7 @@
 #include <SBL/CSB/residue_to_one_letter_code.hpp>
 #endif
 
-#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
+#include <SBL/IO/Residue_view.hpp>
 
 namespace SBL
 {
@@ -66,7 +64,7 @@ namespace SBL
        Representation of a residue in the alignement engines
        \details Representation of a residue in the alignement engines.
 
-       \tparam ResidueBase Base representation of a residue\, e.g from ESBTL
+       \tparam ResidueBase Base representation of a residue\, e.g from PDB / mmCIF format
        }
     */
     template<class ResidueBase>
@@ -191,7 +189,7 @@ namespace SBL
        Representation of a sequence of residues in the alignement engines,
        Representation of a sequence of residues in the alignement engines
        \details Representation of a sequence of residues in the alignement engines.
-       \tparam ResidueBase Base representation of a residue\, e.g from ESBTL
+       \tparam ResidueBase Base representation of a residue\, e.g from PDB / mmCIF formats
        }
     */
     template<class ResidueBase>

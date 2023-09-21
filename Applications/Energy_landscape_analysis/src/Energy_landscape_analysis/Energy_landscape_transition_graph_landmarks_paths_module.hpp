@@ -58,7 +58,7 @@
 
 #include <boost/archive/xml_oarchive.hpp>
 
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 
 namespace SBL
 {
@@ -183,22 +183,23 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options(void) override;
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::clone
-      inline Self* clone(void)const;
+      inline Self* clone(void) const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -206,10 +207,11 @@ namespace SBL
     
     public:
 
-      inline std::string get_output_prefix(void)const;
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void) const override;
 
-      //Reimplement the report method of the base class
-      inline void report(const std::string& prefix);
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix) override;
 
 
       //! @}
@@ -265,11 +267,11 @@ namespace SBL
 	ar & boost::serialization::make_nvp("path_size", n);
 
 	std::list<std::pair<Vertex, double> > vertices;
-	vertices.push_back(std::make_pair(u, SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[u])));
+	vertices.push_back(std::make_pair(u, SBL::CSB::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[u])));
 	for(unsigned j = 0; j < m_self->m_paths[m_i].size(); j++)
 	  {
 	    Vertex next =  boost::target(m_self->m_paths[m_i][j], *m_self->m_G);
-	    vertices.push_back(std::make_pair(u, SBL::Models::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[next])));
+	    vertices.push_back(std::make_pair(u, SBL::CSB::T_Conformation_traits<typename boost::vertex_bundle_type<Transition_graph>::type>::get_height((*m_self->m_G)[next])));
 	  }
 
 	ar & boost::serialization::make_nvp("vertices_with_height", vertices);
@@ -311,7 +313,7 @@ namespace SBL
     template<class ModuleTraits>
     boost::program_options::options_description
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Transition Graph Landmarks Paths");
       options.add_options()

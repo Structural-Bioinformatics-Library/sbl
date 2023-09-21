@@ -121,22 +121,22 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       inline std::vector<Seed_type>& get_seeds() {return this->m_seeds; };
 
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       inline void write_pymol_script(const std::string& filename);
 
       //! \copydoc SBL::Modules::Module_base::add_options
-      inline boost::program_options::options_description add_options() const;
+      inline boost::program_options::options_description add_options() override;
 
       //! Return the shelf
       static inline Shelf*& get_shelf(){return Self::s_shelf; };
 
       // //! \copydoc SBL::Modules::Module_base::get_name
-      // inline std::string get_name(void)const;
+      // inline std::string get_name(void) const override;
   
     };//end class T_Iterative_alignment_module
 
@@ -170,7 +170,7 @@ namespace SBL
     template <class ModuleTraits>
     boost::program_options::options_description
     T_Iterative_alignment_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description program_options("Iterative alignment");
       Base::Aligner_algorithm::add_options(program_options);

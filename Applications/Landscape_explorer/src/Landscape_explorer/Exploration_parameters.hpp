@@ -57,7 +57,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 //List of classes
@@ -113,7 +113,7 @@ public:
   typedef SBL::IO::Loader_base                                  Base;
 
       
-  typedef SBL::Models::T_Conformation_traits<typename std::remove_pointer<typename Distance::Point>::type>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<typename std::remove_pointer<typename Distance::Point>::type>                                     Conformation_traits;
   
   class Is_lower_sample
   {
@@ -146,7 +146,7 @@ private:
   
 public:
 
-  inline boost::program_options::options_description add_options(void)const
+  inline boost::program_options::options_description add_options(void) override
   {
       boost::program_options::options_description options("Landscape Explorer Parameters");
 
@@ -161,14 +161,14 @@ public:
       return options;
   }
 
-  inline bool load(unsigned verbose, std::ostream& out)
+  inline bool load(unsigned verbose, std::ostream& out) override
   {
     this->m_temperatures.push_back(Self::s_temperature_init);
     this->m_displace_deltas.push_back(Self::s_displace_delta_init);
     return true;
   }
 
-  inline bool check_options(std::string& message)const
+  inline bool check_options(std::string& message) const override
   {
     std::ostringstream oss;
     if(Self::s_lambda_T <= 0 || Self::s_lambda_T > 1)
@@ -196,12 +196,12 @@ public:
     return true;
   }
 
-  inline std::string get_name(void)const
+  inline std::string get_name(void) const override
   {
     return "Landscape_explorer";
   }
 
-  inline std::string get_output_prefix(void)const
+  inline std::string get_output_prefix(void) const override
   {
     std::ostringstream oss;
     oss << "_temp_" << Self::s_temperature_init << "_";
@@ -371,7 +371,7 @@ public:
 
   typedef SBL::IO::Loader_base                                  Base;
       
-  typedef SBL::Models::T_Conformation_traits<typename Distance::Point>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<typename Distance::Point>                                     Conformation_traits;
 
     class Is_lower_sample
     {
@@ -402,7 +402,7 @@ private:
 
 public:
 
-  inline boost::program_options::options_description add_options(void)const
+  inline boost::program_options::options_description add_options(void)
   {
     boost::program_options::options_description options("Landscape Explorer Parameters");
 
@@ -639,7 +639,7 @@ private:
 
 public:
 
-  inline boost::program_options::options_description add_options(void)const
+  inline boost::program_options::options_description add_options(void) override
   {
     boost::program_options::options_description options = Base::add_options();
 
@@ -649,7 +649,7 @@ public:
     return options;
   }
 
-  inline std::string get_output_prefix(void)const
+  inline std::string get_output_prefix(void) const override
   {
     std::string prefix = Base::get_output_prefix();
     std::ostringstream oss;

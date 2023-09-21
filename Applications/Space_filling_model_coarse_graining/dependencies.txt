@@ -22,7 +22,7 @@ Dependencies (from Space_filling_model_coarse_graining):
 -- external: 
       Boost
       CGAL
-      ESBTL
+
       Eigen
       mpfi
 

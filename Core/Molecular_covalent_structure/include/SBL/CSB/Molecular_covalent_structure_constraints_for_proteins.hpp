@@ -100,7 +100,7 @@ namespace SBL
 
       typedef typename CovalentStructure::Torsion_angle_rep        Torsion_angle_rep;
 
-      typedef Models::T_Conformation_traits<Conformation>          Conformation_traits;
+      typedef CSB::T_Conformation_traits<Conformation>          Conformation_traits;
 
       typedef typename Conformation_traits::FT                     FT;
 
@@ -110,7 +110,7 @@ namespace SBL
 	dash_is_space() : std::ctype<char>(get_table()) {}
 	static mask const* get_table()
 	{
-	  static mask rc[table_size];
+	  static mask rc[std::ctype<char>::table_size];
 	  rc['-'] = std::ctype_base::space;
 	  rc['\n'] = std::ctype_base::space;
 	  return &rc[0];

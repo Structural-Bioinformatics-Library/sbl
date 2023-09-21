@@ -1,7 +1,7 @@
-message(STATUS "Looking for LP Solve executable...")
+message(STATUS "Looking for LP Solve executable (lp_solve)...")
 
+find_program(LP_SOLVE lp_solve)
 
-set(LP_SOLVE $ENV{LP_SOLVE})
 if(LP_SOLVE)
   set(LP_SOLVE_FOUND "ON")
   message(STATUS "LP_SOLVE found: ${LP_SOLVE}")

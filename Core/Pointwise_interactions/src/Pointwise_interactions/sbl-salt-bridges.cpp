@@ -1,6 +1,6 @@
 //! \sbl_add_program_to_Applications{sbl-salt-bridges.exe, List all salt bridges in the given pdb file}
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/IO/Molecular_system_loader.h>
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
@@ -14,7 +14,7 @@ typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<> Part
 
 typedef typename Particle_traits::Molecular_system                          Molecular_system;
 
-typedef SBL::Models::T_PDB_file_loader<Molecular_system>                    File_loader;
+typedef SBL::IO::T_Molecular_system_loader<Molecular_system>                    File_loader;
 
 typedef typename Particle_traits::Annotator_default                         Annotations_loader;
 
@@ -71,11 +71,11 @@ int main(int argc, char *argv[])
     pdb_file_loader.load(0, std::cout);
     annotator.load(0, std::cout);
     
-    finder.add_residues(pdb_file_loader.get_geometric_model(0).residues_begin(),
-                        pdb_file_loader.get_geometric_model(0).residues_end());
+    finder.add_residues(pdb_file_loader.get_molecular_systems()[0]->get_model(1).residues_begin(),
+                        pdb_file_loader.get_molecular_systems()[0]->get_model(1).residues_end());
     
-    ss_finder.add_residues(pdb_file_loader.get_geometric_model(0).residues_begin(),
-                        pdb_file_loader.get_geometric_model(0).residues_end());
+    ss_finder.add_residues(pdb_file_loader.get_molecular_systems()[0]->get_model(1).residues_begin(),
+                        pdb_file_loader.get_molecular_systems()[0]->get_model(1).residues_end());
 
     finder.find_salt_bridges();
     ss_finder.find_disulfide_bonds();

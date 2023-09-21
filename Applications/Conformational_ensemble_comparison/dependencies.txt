@@ -14,7 +14,7 @@ Dependencies (from Conformational_ensemble_comparison):
 -- external: 
       Boost
       CGAL
-      ESBTL
+
       Eigen
       mpfi
 

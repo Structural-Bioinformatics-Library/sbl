@@ -1,0 +1,189 @@
+/**
+\sbl_new_CSB_package{Molecular_conformation, F. Cazals and T. Dreyfus and C. Le Breton, A package providing classes to store biomolecule conformations.}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_conformation}
+
+\sbl_add_logo_legend{Molecular_conformation}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Le Breton}
+
+\tableofcontents
+
+\section sec-Molecular_conformation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_conformations Molecular conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The <em>conformation</em> of a molecule plainly refers to the
+Cartesian coordinates of its atoms/particles. For a \eql{n} atom
+molecule, there are therefore \eql{d=3N} Cartesian coordinates.  These
+coordinates are either provided as a collection of 3D points, or in
+the Point_d format.
+
+Classes in this package provide containers / data structures to store the Cartesian coordinates 
+of a collection of atoms/particles.  Before reviewing
+these classes, the  following remarks are in order:
+
+\li The mapping between an atom id/particle id and the entry in the Molecular_conformation
+is handled in the class
+SBL::CSB::Polypeptide_chain_representation from \sbl_ref_package{Protein_representation}.
+
+
+\li The conversion between Cartesian coordinates and internal coordinates is handled
+in the package \sbl_ref_package{Molecular_coordinates}.
+
+\sbl_begin{remark} 
+There are two main routes to obtain molecular
+conformations.  Experimentally, techniques such as X ray
+crystallography, NMR or cryo-electron microscopy deliver (ensembles
+of) conformations. From the modeling perspective, conformations are
+usually obtained using techniques such as molecular dynamics or Monte
+Carlo simulations.  \sbl_end{remark}
+
+
+\sbl_begin{comment}
+todo: mapping moved into  SBL::CSB::Protein_representation
+\sbl_end{comment}
+
+\subsection sec-Molecular_conformations-no-molecules Conformations outside the molecular realm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Conformations can also be used outside the molecular realm. For
+example, the   \sbl_ref_package{Landscape_explorer}  can be used to explore polynomial
+functions rather than the potential energy of a given molecule. In
+such a case, conformations can be used without any biological meaning,
+and a natural choice is to represent a conformation with a
+D-dimensional points. Such programs usually offer a restricted set of
+options, in particular it is only possible to load conformations from
+a plain text file listing D-dimensional points.
+
+
+\section sec-Molecular_conformation-impl Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Molecular_conformation-gen Overall specification
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{comment}
+More precisely, it provides a unique <em> Traits </em> class listing
+types and static methods, that is definable for any data structure
+that could represent a the conformation. In this way, any data
+structure that could fit the concept of a conformation can be used by
+simply implementing this unique Traits class for this target data
+structure. 
+\sbl_end{comment}
+
+A model of a conformation can virtually be any type, yet, it has to provide
+ a  number of operations. In practice,
+this compliance is achieved 
+via 
+<a href="https://en.wikipedia.org/wiki/Partial_template_specialization"> Partial Template Specialization </a>, applied to the class   SBL::CSB::T_Conformation_traits\<\sbl_tparam{Conformation}\> .
+
+The types and operations  that must be provided are:
+
+\li <em>FT</em> representing the number type used for the coordinates,
+
+\li <em>Conformation</em> representing the conformation itself,
+
+\li <em>Coordinates_const_iterator</em>, an iterator over the coordinates,
+
+\li <em>dimension(C)</em> returning the number of coordinates of C,
+
+\li <em>begin(C)</em> returning the first iterator over C,
+
+\li <em>end(C)</em> returning the last iterator over C,
+
+\li <em>at(C, i)</em> returning ith coordinate of C,
+
+\li <em>build(dim, begin, end, C)</em> builds the conformation C of dimension dim and coordinates defined in the range (begin, end),
+
+\li <em>build(C, c)</em> builds the conformation c from the
+conformation C.
+
+In the SBL, there  are two particular cases where the conformation needs to be
+enhanced--see details below:
+
+\li when the conformation is elevated : the supplemental static method
+<em>get_height(C)</em> returns the height of C, and the static method
+<em>set_height(C, h)</em> sets the height of C to be h;
+
+\li when computing the energy of the conformation : the supplemental
+static method <em>get_covalent_structure(C)</em> returns the covalent
+structure of C, and the static method <em>set_covalent_structure(C, S)</em> sets the covalent structure of C to be S.
+
+
+\sbl_begin{remark}
+Some parts of the \SBL also requires I/O operations over the
+conformations, and the operators \<\< and \>\> needs tobe defined for
+printing / loading the conformations. This is the case when loading
+the conformations using the package
+\sbl_ref_package{MolecularGeometryLoader}. The \SBL uses heavily the
+Boost Serialization library for serializing to / deserializing from
+XML archives : some modules require to define the the global method
+<em>serialize(ar, C, flags)</em>, where ar is the archive where is
+serialized / deserialized the conformation, C is the conformation, and
+flags is a long integer flag for versioning the archive. See <a
+href="http://www.boost.org/doc/libs/1_60_0/libs/serialization/doc/index.html">Boost
+Serialization</a> for more details.
+\sbl_end{remark}
+
+
+
+\sbl_begin{comment}
+Note that in the cases above, the data structures are minimalistic and
+can be easy replaced by any other data structures, provided the right
+traits class. For exemple, if one wants to use the type
+<em>std::list\<double\></em> as a conformation type (not recommanded
+due to the random access time), one has to define the class
+SBL::CSB::T_Conformation_traits\<std::list\<double\>\> 
+\sbl_end{comment}
+
+
+
+\subsection sec-Molecular_conformation-confs-coords Conformations with coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_point_d.hpp</em>:   
+class specializing SBL::CSB::T_Conformation_traits
+by storing the conformation 
+as  Point_d; that is the  3n Cartesian coordinates are sequentially stored in the Point_d     
+<a href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Point__d.html">CGAL Point_d</a>
+
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_vector.hpp</em>:
+class specializing SBL::CSB::T_Conformation_traits by storing the conformation as a vector of coordinates of a user-specified type.
+
+\sbl_begin{comment}
+Core/Molecular_conformation/include/SBL/CSB/
+Conformation_traits_vector_specialized.hpp :
+provides 
+SBL::CSB::T_Conformation_as_vector
+\fc{todo: remove?}
+\sbl_end{comment}
+
+\subsection sec-Molecular_conformation-confs-enh Enhanced conformations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_height.hpp</em>:
+provides the struct   SBL::CSB::T_Conformation_with_height  which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits.
+
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_implicit_height.hpp<em>:
+provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
+
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_covalent_structure.hpp</em>:
+provides the struct SBL::CSB::T_Conformation_with_covalent_structure
+which enhances a conformation with a covalent structure e.g.  from the package 
+\sbl_ref_package{Molecular_covalent_structure}. NB: the  covalent structure is used to compute the potential energy of a molecular conformation.
+
+
+
+\subsection sec-Molecular_conformation-loaders Loaders
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li SBL::IO::T_Conformation_loader is the loader for molecular conformations, either acquired experimentally or by simulation. It processes files either in PDB and mmCIF format, or point files (SBL data format), or GROMACS conformation format (if found upon compilation). After successful loading, it gives access to a container of conformations.
+
+Conformations can be encoded in several ways, which are described by traits, provided within the \sec-ConformationTraits-introduction Models package.
+
+\sbl_end_package_user_manual{Molecular_conformation}
+*/

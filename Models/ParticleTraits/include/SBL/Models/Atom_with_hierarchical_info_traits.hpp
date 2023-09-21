@@ -35,19 +35,12 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
-
-   \li ESBTL
+   <b>External Dependency list</b> :
 
    \li CGAL
 
    \li boost/serialization
 */
-
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
 
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
@@ -90,17 +83,20 @@
 #include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
+#include <SBL/CSB/Molecular_system.h>
+#include <SBL/CSB/Default_system_items.hpp>
+
 namespace std
 {
   template<class SystemItems, class Point3>
-  inline bool operator<(const ESBTL::Molecular_atom<SystemItems, Point3>& a, const ESBTL::Molecular_atom<SystemItems, Point3>& b)
+  inline bool operator<(const SBL::CSB::Molecular_atom<SystemItems, Point3>& a, const SBL::CSB::Molecular_atom<SystemItems, Point3>& b)
   {
     return (a.chain_identifier() < b.chain_identifier()) || 
       ((a.chain_identifier() == b.chain_identifier()) && (a.atom_serial_number() < b.atom_serial_number()));
   }
 
   template<class SystemItems, class Point3>
-  inline bool operator==(const ESBTL::Molecular_atom<SystemItems, Point3>& a, const ESBTL::Molecular_atom<SystemItems, Point3>& b)
+  inline bool operator==(const SBL::CSB::Molecular_atom<SystemItems, Point3>& a, const SBL::CSB::Molecular_atom<SystemItems, Point3>& b)
   {
     return a.chain_identifier() == b.chain_identifier() && a.atom_serial_number() == b.atom_serial_number();
   }
@@ -112,7 +108,7 @@ namespace boost
   namespace serialization
   {      
     template<class Archive, class SystemItems, class Point3>
-    inline void save(Archive& ar, const ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void save(Archive& ar, const SBL::CSB::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       if(!SBL::IO::is_main_archive(ar))
 	{
@@ -160,14 +156,14 @@ namespace boost
     }
       
     template<class Archive, class SystemItems, class Point3>
-    inline void load(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void load(Archive& ar, SBL::CSB::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       //Cannot be loaded !
       assert(false);
     }
       
     template<class Archive, class SystemItems, class Point3>
-    inline void serialize(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void serialize(Archive& ar, SBL::CSB::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, a, version); 
     }
@@ -192,7 +188,7 @@ namespace SBL
        }
     */
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
-              class SystemItems = ESBTL::Default_system_items>
+              class SystemItems = SBL::CSB::Default_system_items>
     class T_Atom_with_hierarchical_info_traits
     {
 
@@ -207,8 +203,8 @@ namespace SBL
 
       typedef typename GeometricKernel::FT                         FT;
 
-      //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_system<SystemItems, 
+      //! \brief Representation of a molecular system using the SBL library.
+      typedef SBL::CSB::Molecular_system<SystemItems,
 				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
@@ -256,10 +252,10 @@ namespace SBL
   {
 
     template<class Dummy, class SystemItems, class Point3>
-    class Molecular_view<T_VMD_viewer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
+    class Molecular_view<T_VMD_viewer<Dummy>, SBL::CSB::Molecular_atom<SystemItems, Point3> >
     {
     public:
-      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const  SBL::CSB::Molecular_atom<SystemItems, Point3>& p)
       {
     	std::ostringstream selection;
     	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -273,10 +269,10 @@ namespace SBL
     };
 
     template<class Dummy, class SystemItems, class Point3>
-    class Molecular_view<T_PyMOL_viewer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
+    class Molecular_view<T_PyMOL_viewer<Dummy>, SBL::CSB::Molecular_atom<SystemItems, Point3> >
     {
     public:
-      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const  SBL::CSB::Molecular_atom<SystemItems, Point3>& p)
       {
     	viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
     	viewer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -295,12 +291,12 @@ namespace SBL
   namespace CSB
   {
     template <class System, class Point>
-    inline bool is_fake_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    inline bool is_fake_particle(const SBL::CSB::Molecular_atom<System, Point>& p)
     {
       return false;
     }
     template <class System, class Point>
-    inline bool is_atom_particle(const ESBTL::Molecular_atom<System, Point>& p)
+    inline bool is_atom_particle(const SBL::CSB::Molecular_atom<System, Point>& p)
     {
       return true;
     }

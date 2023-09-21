@@ -72,7 +72,7 @@ namespace SBL
       {
       public:
 	void
-	operator()(CovalentStructureBase& C, Covalent_structure& C_opti)
+	operator()(const CovalentStructureBase& C, Covalent_structure& C_opti)
 	{
 	  Potential_energy_parameters::s_LJ_scale = PotentialEnergyParametersBase::s_fudge_LJ_constant;
 	  Potential_energy_parameters::s_LJ14_scale = PotentialEnergyParametersBase::s_fudge_LJ14_constant;

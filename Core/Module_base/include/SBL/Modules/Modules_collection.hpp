@@ -1,29 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
-//                
-//                
-#ifndef _SBL_MODULES_MODULES_COLLECTION_HPP_
-#define _SBL_MODULES_MODULES_COLLECTION_HPP_
+#pragma once
 
 /**
    \file Modules_collection.hpp
@@ -33,26 +8,15 @@
    \author Frederic Cazals and Tom Dreyfus
  */
 
-#ifndef _SBL_MODULES_MODULE_BASE_HPP_
-#define _SBL_MODULES_MODULE_BASE_HPP_
-#include <SBL/Modules/Module_base>
-#endif
-
-#ifndef _STL_VECTOR_
-#define _STL_VECTOR_
 #include <vector>
-#endif
 
-namespace SBL
-{
+#include <SBL/Modules/Module_base.hpp>
 
-  namespace Modules
-  {
-
+namespace SBL {
+  namespace Modules {
     //List of classes
     template <class Module, class SetIndividualInput>
     class T_Modules_collection;
-
     /**
        \sbl_add_package_main_class{Module_base, Modules_collection,
        Base module from which any module should inherit.,
@@ -178,7 +142,7 @@ namespace SBL
     public:
 
       //! Runs the module following the input options.
-      void run(unsigned verbose = 0, std::ostream& out = std::cout)
+      void run(unsigned verbose = 0, std::ostream& out = std::cout) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -200,7 +164,7 @@ namespace SBL
       }
 
       //! Reports high-level statistics on the module.
-      void statistics(std::ostream& out)
+      void statistics(std::ostream& out) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -212,7 +176,7 @@ namespace SBL
       }
       
       //! Returns the name of the package.
-      std::string get_name(void)const
+      std::string get_name(void) const override
       {
 	return this->get_template_module()->get_name();
       }
@@ -224,25 +188,25 @@ namespace SBL
     public:
 
       //! Const access to the options' description of the module.
-      boost::program_options::options_description add_options(void)const 
+      boost::program_options::options_description add_options(void) override
       {
       	return this->get_template_module()->add_options();
       }
 
       //! Checks that the input options' values are coherent.
-      bool check_options(std::string& message)const
+      bool check_options(std::string& message) const override
       {
 	return this->get_template_module()->check_options(message);
       }
 
       //! Returns a prefix that concatains the input line options used when running the module.
-      std::string get_output_prefix(void)const
+      std::string get_output_prefix(void) const override
       {
 	return this->get_template_module()->get_output_prefix();
       }
 
       //! Reports the output and statistics in output files.
-      void report(const std::string& prefix) 
+      void report(const std::string& prefix) override
       {
 	if(!this->m_is_initialized)
 	  return;
@@ -263,7 +227,7 @@ namespace SBL
 
     private:
 
-      bool is_modules_collection(void)const
+      bool is_modules_collection(void) const override
       {
 	return true;
       }
@@ -274,7 +238,4 @@ namespace SBL
     
   
   }//end namespace Modules
-
 }//end namespace SBL
-
-#endif

@@ -122,8 +122,8 @@ namespace SBL
     
     public:
 
-      //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -131,12 +131,14 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      //! \copydoc SBL::Modules::Module_base::add_options(void)
+      inline boost::program_options::options_description add_options(void) override;
 
-      //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void) const override;
 
-      inline std::string get_name(void)const
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void) const override
       {
 	return "SBL::IO::T_Transition_graph_loader";
       }
@@ -169,10 +171,10 @@ namespace SBL
       inline typename TransitionGraphTraits::Graph& get_data(void);
 
       //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
       //! Print high level statistics on the loaded spheres.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out) const;
 
       //! @}
 
@@ -196,7 +198,7 @@ namespace SBL
     template <class InputArchive, class TransitionGraphTraits>
     boost::program_options::options_description
     T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options(this->m_tag.c_str());
       options.add_options()

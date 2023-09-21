@@ -53,7 +53,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 //List of classes
@@ -80,7 +80,7 @@ class T_Euclidean_distance
 public:
   typedef NumberType          FT;
   typedef ELSampleType*       Point;
-  typedef SBL::Models::T_Conformation_traits<ELSampleType> Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType> Conformation_traits;
   
   FT operator()(const ELSampleType* p, const ELSampleType* q)const
   {

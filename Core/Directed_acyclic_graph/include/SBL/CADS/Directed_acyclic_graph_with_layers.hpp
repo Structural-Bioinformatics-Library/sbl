@@ -147,6 +147,9 @@ namespace SBL
       //! Map the vertices to their height.
       Vertex_to_height_map   m_heights;
 
+      //! Dot graph vertex label
+      std::string m_dot_graph_vertex_label;
+      
       //! @}
       //! \name Constructors 
       //! @{
@@ -190,7 +193,9 @@ namespace SBL
       //Modifiers
 
     public:
-
+      //! Dot graph vertex label
+      void set_dot_graph_vertex_label(std::string vlabel){m_dot_graph_vertex_label = vlabel;}
+      
       //! \brief Increment the maximal height by adding k layers.
       //! \pre k > 0.
       inline unsigned increment_maximal_height(unsigned k = 1);
@@ -416,6 +421,7 @@ namespace SBL
     T_Directed_acyclic_graph_with_layers(Orientation_type orientation)
       : Base(orientation)
     {
+      m_dot_graph_vertex_label = "rank";
     }
 
     template <class VertexProperty, class EdgeProperty>
@@ -592,7 +598,7 @@ namespace SBL
       assert(this->get_number_of_layers() > 0);
       assert(height < this->get_number_of_layers());
 
-      Vertex v = Base::add_vertex(p);
+      Vertex v = Base::add_vertex(p); // add vertex and attach property
       this->m_layers[height].insert(v);
       this->m_heights.insert(std::make_pair(v, height));
       return v;
@@ -811,6 +817,9 @@ namespace SBL
       return Base::parents_end(v);
     }
 
+    // Recall that we iterate on pairs (height, element)
+    // Example:  for structural motifs, iterator on
+    // list<std::pair<unsigned, Residue_set> > motifs_one, motifs_two;
     template <class VertexProperty, class EdgeProperty>
     template <class PartialOrderPredicate, class InputIterator>
     void
@@ -823,9 +832,12 @@ namespace SBL
       //First, insert the vertices
       for(InputIterator it = begin; it != end; it++)
 	{
+	  // make sure the largest height matches that of the vertex to be added
 	  while(this->get_number_of_layers() <= it->first)
 	    this->increment_maximal_height();
-	  this->add_vertex(it->second, it->first);
+	  // now, add the vertex
+	  // Exple for structural motifs:  (it->first : motif size, it->second: residue_set)
+	  this->add_vertex(it->second, it->first); 
 	}
 
       //Second, link all the parent-child vertices.
@@ -971,10 +983,21 @@ namespace SBL
       unsigned i = 0;
       for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
 	{
+	  // record vertex index
 	  vertex_indices.insert(std::make_pair(*it, i));
-	  out << "V" << i << "[rank=" << this->get_height(*it) << ",label=\"";
+
+	  /* old: label: output of the vertex property operator<<
+	  out << "V" << i << "[" << m_dot_graph_vertex_label << "=" << this->get_height(*it);
+	  out << ",label=\"";
 	  std::ostringstream oss;
-	  oss << (*this)[*it];
+	  oss << (*this)[*it]; // call operator << of the vertex property
+	  out << oss.str() << "\"];" << std::endl;
+	  */
+	  // the label incorporates the height and the output of the vertex property operator<<
+	  out << "V" << i << "["; // << m_dot_graph_vertex_label << "=" << this->get_height(*it);
+	  out << "label=\"" << this->get_height(*it) << ";";
+	  std::ostringstream oss;
+	  oss << (*this)[*it]; // call operator << of the vertex property
 	  out << oss.str() << "\"];" << std::endl;
 	}    
    

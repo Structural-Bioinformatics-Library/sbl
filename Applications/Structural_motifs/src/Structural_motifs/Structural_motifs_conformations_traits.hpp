@@ -62,9 +62,7 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_CSB_RMSD_COMB_EDGE_WEIGHTED_HPP_
 #include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
@@ -87,7 +85,7 @@
 #endif
 
 #ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
-#include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/IO/Protein_representation_loader.h>
 #endif
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
@@ -95,8 +93,8 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_point_d.hpp>
-//#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
+//#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
@@ -126,7 +124,7 @@
 #include "Filtration_graph_CD.hpp"
 #endif
 
-#include "residue_to_one_letter_code.hpp"
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
 
 #include "Structure.hpp"
 
@@ -154,7 +152,7 @@ struct T_Structural_motifs_conformations_traits;
 
    \li how to represent annotations (\sbl_tparam{AnnotationsType})
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
@@ -216,10 +214,10 @@ struct T_Structural_motifs_conformations_traits
   typedef K::Point_d                              Conformation;
   //  typedef std::vector<double>                                                                                        Conformation;
 
-  //Particle info with ESBTL (builds the hierchical information from the PDB)
+  //Particle info with (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
 
-  //Covalent structure with pointers to ESBTL atoms on each graph vertex
+  //Covalent structure with pointers to atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
 
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
@@ -453,31 +451,30 @@ struct T_Structural_motifs_conformations_traits
   //! A residue set. Basic building block for the Hasse diagram of the results
   struct Residue_set 
   {  
-    
-    std::list<unsigned> indices;
-    std::set<unsigned> residues;
+    std::list<unsigned> motif_indices; // indices of the motifs, in case it was discovered several times
+    std::set<unsigned> residues; // residues in this motif    
     
     Residue_set(){};
     
-    Residue_set(unsigned i, std::set<unsigned> res) : residues(res) {indices.push_back(i); }; 
+    Residue_set(unsigned i, std::set<unsigned> res) : residues(res) {motif_indices.push_back(i); }; 
     
     friend std::ostream& operator<<(std::ostream& out, const Residue_set& S)
     {
-      typename std::list<unsigned>::const_iterator it = S.indices.begin();
+      typename std::list<unsigned>::const_iterator it = S.motif_indices.begin();
       out << "(" << *it;
       it++;
-      for(; it != S.indices.end(); it++)
+      for(; it != S.motif_indices.end(); it++)
         out << ", " << *it;
       out << ")";
       return out;
     }
 
-    void push_back_indices(std::list<unsigned> added_indices)
+    void push_back_indices(std::list<unsigned> added_motif_indices)
     {
-      for(typename std::list<unsigned>::iterator it = added_indices.begin();
-          it != added_indices.end();
+      for(typename std::list<unsigned>::iterator it = added_motif_indices.begin();
+          it != added_motif_indices.end();
           it++)
-        indices.push_back(*it);
+        motif_indices.push_back(*it);
     }
     
   };

@@ -1,0 +1,61 @@
+/**
+\page sbl-mamba-add-on More information on conda and mamba
+
+\brief More information on conda and mamba
+
+To bypass verbatim and process to the installation of the package manager go to \ref sbl-mamba-add-on-mamba-installation.
+
+\section sbl-mamba-add-on-conda-and-mminiconda Conda and miniconda
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Conda is a cross-platform multi-language environment management system, see <a HREF="https://en.wikipedia.org/wiki/Conda_(package_manager)"> Conda</a>.
+There are several distributions, including Anaconda and Miniconda.
+The latter just ships the repository management system, which is sufficient for our purposes.
+Thus, visit the <a HREF="https://conda.io/miniconda.html"> Miniconda distribution per OS</a> page  and install miniconda for your operating system.
+In the sequel, we assume that the Conda directory created is named miniconda2.
+
+<p> <b>Conda channels, conda environment, conda packages.</b>
+We briefly mention the <a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/index.html"> main conda concepts</a>:
+
+\li  <a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/packages.html"> Conda package </a>:  a tarball providing (i) system-level libraries, (ii) python, (iii) a collection of files -- typically one or several libraries.
+
+\li <a HREF="https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/channels.html"> conda channels</a>: locations where conda packages are stored.
+
+\li <a HREF="https://conda.io/projects/conda/en/latest/user-guide/concepts/environments.html"> conda local environment </a>: location to host a set of coherent conda packages.
+
+A local environment has all required resources (libraries and dependencies in particular) to compile and run executables from a library.
+It may be seen as a virtual environment, except that all files are located in one's Conda directory. Two nice features are the following ones:
+
+\li The creation of a local environment takes place in one's conda home directory. That is, no root privileges are required.
+
+\li The number of local environments is arbitrary, which is convenient to handle different versions of libraries in particular.
+
+\sbl_begin{remark}
+An additional useful resource is the
+<a HREF="https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html"> conda cheatsheet</a>.
+\sbl_end{remark}
+
+\section sbl-mamba-add-on-mamba Mamba
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As explained in <a HREF="https://github.com/mamba-org/mamba"></a>, mamba is a reimplementation of the conda package manager in C++, and provides the same functionnalities.
+It is much more efficient than the python implementation of conda, especially regarding dependency solving.
+
+Installation scripts for miniforge and mambaforge (package manager systems depending by default on mamba) are available <a HREF="https://github.com/conda-forge/miniforge#mambaforge"> here </a>.
+
+Both installations add the channel conda-forge to the default, avoiding the need to specify it for each package install.
+
+An alternative to installing miniforge or mambaforge to use a preexisting conda installation (miniconda, anaconda...) is to install the mamba package within the base environment of that preexisting installation.
+
+\section sbl-mamba-add-on-mamba-installation Mamba installation
+
+If you don't have an existing installation of conda, anaconda, miniconda, mambaforge or miniforge, process to the installation of either one of these package distributions.
+
+- miniforge / mambaforge : everything is set up to install the sbl package.
+- conda / miniconda :
+  - install the mamba package and initialize mamba:
+      \verbatim conda install mamba -c conda-forge \endverbatim
+      \verbatim mamba init \endverbatim
+  - source the shell configuration file (source ~/.bashrc for instance)
+
+*/

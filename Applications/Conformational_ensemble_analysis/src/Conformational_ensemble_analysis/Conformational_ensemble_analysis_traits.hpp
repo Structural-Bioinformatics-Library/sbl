@@ -51,7 +51,7 @@
 #include <SBL/GT/ANN_meta.hpp>
 #endif
 
-#include<SBL/Models/Conformation_traits_vector.hpp>
+#include<SBL/CSB/Conformation_traits_vector.hpp>
 
 //List of classes
 template <class GeometricKernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
@@ -77,7 +77,7 @@ class T_Conformational_ensemble_analysis_traits
 public:
 
   typedef std::vector<typename GeometricKernel::FT> Conformation;
-  typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;                         
+  typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;                         
 
   class Distance : public DistanceFunction
   {

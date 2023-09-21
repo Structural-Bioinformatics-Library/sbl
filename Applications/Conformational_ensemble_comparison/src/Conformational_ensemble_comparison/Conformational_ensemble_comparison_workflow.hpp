@@ -43,9 +43,7 @@
 
 //Loaders
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
 //Modules
 
@@ -95,8 +93,8 @@ class T_Conformational_ensemble_comparison_workflow
   
 public:
 
-  //! \copydoc SBL::Models::T_Conformations_file_loader   
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::Conformation>        Conformations_loader;
+  //! \copydoc SBL::IO::T_Conformation_loader   
+  typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<typename Traits::Conformation>>        Conformations_loader;
 
   //! \copydoc SBL::Modules::T_Spatial_search_module
   typedef SBL::Modules::T_Spatial_search_module<Traits>                                  Spatial_search_module;
@@ -242,10 +240,10 @@ initialize(void)
 {
   Spatial_search_module& nn_source_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_source);
   Spatial_search_module& nn_target_module = (Spatial_search_module&)this->m_workflow.get_module(this->m_nn_target);
-  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 2)
+  if(this->m_conformations_loader->get_conformations().size() == 2)
     {
-      nn_source_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
-      nn_target_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
+      nn_source_module.get_points() = &(this->m_conformations_loader->get_conformations()[0]);
+      nn_target_module.get_points() = &(this->m_conformations_loader->get_conformations()[1]);
     }
 }
 
