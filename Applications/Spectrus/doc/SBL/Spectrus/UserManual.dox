@@ -15,9 +15,9 @@
 \section sec-Spectrus-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Defining <em> domains</em> within a polypeptide chain or protein 
+Defining <em> domains</em> within a polypeptide chain or protein
 amounts to  maximizing intra-domain  interactions while minimizing
-inter-domain interactions. This problem is closely related to 
+inter-domain interactions. This problem is closely related to
 graph partitioning techniques, and spectral clustering in particular
 \cite von2007tutorial.
 
@@ -30,7 +30,7 @@ with two new modes:
 
 \li Spectrus_ENM: the original mode, which applies to a single molecule.
 The domain decomposition is obtained using
-a similarity between residues, based on the atomic fluctuations associated with 
+a similarity between residues, based on the atomic fluctuations associated with
 an elastic network model (ENM).
 
 \li Spectrus_DM: the mode diffusion maps (DM) simplifies the previous
@@ -46,7 +46,7 @@ observed in the given structures.
 \section sec-Spectrus-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The main steps of the \spectrus algorithm from 
+The main steps of the \spectrus algorithm from
 \cite ponzoni2015spectrus , are as  follows:
 
 
@@ -55,9 +55,9 @@ The main steps of the \spectrus algorithm from
 
 
 In the sequel, we take for granted a method to report neighoring atoms via range
-searching. In practice, 
+searching. In practice,
 the class SBL::CSB::T_Atoms_contacts_finder which it
-resorts to 
+resorts to
 <a HREF="https://doc.cgal.org/latest/Spatial_searching/index.html"> kd-tree</a>
 from CGAL.
 
@@ -119,12 +119,12 @@ This fluctuation is turned into a similarity using the previous formula.
 
 \sbl_begin{remark} This mode makes it possible to compare structures
 with very dissimilar sequences, e.g. fusion proteins in the same
-class, provided that a MSA has been computed.  
+class, provided that a MSA has been computed.
 \sbl_end{remark}
 
 
 
-\subsection sec-spectrus-step-three Spectral clustering at fixed k 
+\subsection sec-spectrus-step-three Spectral clustering at fixed k
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The similarity matrix is used to perform spectral clustering,
@@ -136,7 +136,7 @@ incident edges, and let \eql{D} be the corresponding diagonal matrix.
 
 Consider  the usual unnormalized Laplacian \eql{L = D-W}.
 
-The clustering method uses the top k eigenvectors of the symmetric 
+The clustering method uses the top k eigenvectors of the symmetric
 Laplacian \eql{D^{−1/2} L D^{−1/2}}, see \cite ng2001spectral.
 
 The method consists of clustering the normalized rows of the matrix of
@@ -155,18 +155,17 @@ a generic fashion to accommodate points on the unit sphere
 \eql{\Sd{k}}. Note that in this generic version, the distance between
 a data point and a cluster center is the length of the shortest great
 circle arc joining them. Likewise, a center of mass used in k-means in
-constrained  to lie on the unit sphere \eql{\Sd{k}}.  
+constrained  to lie on the unit sphere \eql{\Sd{k}}.
 \sbl_end{remark}
 
 \subsection sec-spectrus-opt-clust Optimal number of clusters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Consider a range of values for \eql{k \in [k_{min}, k_{max}]}.  The
-previous step is iterated to optimize the number of domains in this
-range.  This optimization is done with one refinement in \cite
-ponzoni2015spectrus , via a <em>fitness </em> score.
+<b>Fixed value of k.</b> For a fixed value of k, we assess the quality
+of the clustering using the <em>fitness </em> score used in \cite
+ponzoni2015spectrus .
 
-To see how, recall that in \kmeans, one assigns a data point to the nearest center.
+Recall that in \kmeans, one assigns a data point to the nearest center.
 To assess whether this assignment is stable or not, one computes the ratio
 of distances to the first and second nearest centers.
 At the  global  kmeans level, i.e. for the entire clustering, this
@@ -176,8 +175,27 @@ In our case, for a given number of clusters, whence a fixed dimension
 of the unit sphere \eql{\Sd{k}}, we also compute this ratio for random
 points on \eql{\Sd{k}}. Denote it \eql{r_{12}_{ref}}.
 
-The final value of \eql{k} retained is that maximizing the fitness score
-\eql{r_{12} / r_{12}_{ref}}.
+The fitness score retained for that value of k is  \eql{r_{12} / r_{12}_{ref}}.
+
+<b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
+and retain the clustering with the best fitness score.
+
+<b>Range for k and repeats.</b>
+Consider now a range of values for \eql{k \in [k_{min}, k_{max}]}.  The
+previous step is iterated to optimize the number of domains in this
+range. Moreover, for each  \eql{k \in [k_{min}, k_{max}]}, a default number
+of repeats \eql{N_r=10} clusterings is performed and the best is retained for that
+value of \eql{k}.
+
+Summarizing, the following two files are dumped:
+
+\li scores_repeats.csv: the scores obtained for all repeats and all values of k.
+
+\li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
+
+
+
+
 
 
 
@@ -185,12 +203,12 @@ The final value of \eql{k} retained is that maximizing the fitness score
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-spectrus-main-classes Main classes
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \li SBL::CSB::T_Point_xyz_with_atom : the point used for spatial search (CGAL), and also knowing its atom from the polypeptide chain representation
 
 \li SBL::CSB::Pairwise_contacts_for_polypeptide_chain : the class containing the pairwise contacts, stored using the classical bijection from N x N -> N
- 
+
 \li SBL::CSB::T_Atoms_contacts_finder : the spatial search engine filling the previous DS using a kd-tree
 
 \li T_Elastic_network_model : the ENM for a polypeptide chain; uses the contact maps
@@ -198,7 +216,7 @@ The final value of \eql{k} retained is that maximizing the fitness score
 \li T_Spectrus : the main class,  implementing the aforementioned three modes.
 
 \subsection sec-spectrus-main-hparams Hyper-parameters
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The algorithm uses the following important hyper-parameters:
 
@@ -210,7 +228,7 @@ two Calpha are in  contact,
 \li Similarity distance threshold: when creating the similarity matrix, max distance between two Calpha for which a similarity is non null.
 
 \subsection sec-spectrus-main-programs Programs provided
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%} 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-Spectrus-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

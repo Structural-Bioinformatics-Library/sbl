@@ -6,8 +6,9 @@ import pdb
 # A file dumping one VMD file for each clustering produced by Spectrus
 class Spectrus_VMD_visu:
 
-    def __init__(self, odir, ifn_pdb, cluster_files, original_spectrus=False):
+    def __init__(self, odir, ifn_pdb, chain, cluster_files, original_spectrus=False):
         self.odir = odir
+        self.chain = chain
         self.original_spectrus = original_spectrus
         self.resids = []
 
@@ -19,7 +20,7 @@ class Spectrus_VMD_visu:
     def collect_resids(self, ifn_pdb):
         with open(ifn_pdb) as pf:
             for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA":
+                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chain:
                     resid = line[22:26].strip()
                     if resid in self.resids:
                         print("WARNING: double CA", resid, file=sys.stderr)
@@ -35,7 +36,7 @@ class Spectrus_VMD_visu:
 
         # make sure each resid has its cluster index
         if len(self.resids) != len(clusters):
-            print("ERROR", len(self.resids), len(clusters), file=sys.stderr)
+            print("ERROR since len(resids) != len(clusters): ", len(self.resids), len(clusters), file=sys.stderr)
 
         # groups all resids of the same cluster
         cl_rid = {}
@@ -51,7 +52,9 @@ class Spectrus_VMD_visu:
         fp = open(ofn, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(ifn_pdb)) )
         for cl in cl_rid:
-            fp.write("mol representation Licorice 0.300000 12.000000 12.000000\n")
+            # fp.write("mol representation Licorice 0.300000 12.000000 12.000000\n")
+            fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
+
             fp.write("mol color ColorID {0}\n".format(cl))
             fp.write("mol selection {{resid {0}}}\n".format(" ".join(sorted(list(cl_rid[cl])))))
             fp.write("mol material Opaque\n")

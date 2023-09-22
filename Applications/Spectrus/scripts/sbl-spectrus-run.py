@@ -29,6 +29,9 @@ class Project:
         if self.options.pdb_fname is None:
             sys.exit("Provide PDB file")
 
+        if self.options.chain  is None:
+            sys.exit("Provide the chain id")
+
     def run(self):
         ds =   Spectrus_dataset(
             name = "test",
@@ -55,7 +58,7 @@ class Project:
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
 
-        with open(path.join(odirp,"error_log_runs.txt"),"w") as error_f:
+        with open(path.join(odirp,"error_lo1g_runs.txt"),"w") as error_f:
             command = run.get_command()
             p = subprocess.Popen(command,stderr = error_f)
             p_status = p.wait()
@@ -71,7 +74,7 @@ class Project:
 
             cmd = "ls %s/cluster_*.txt" % odirp
             clusters = os.popen(cmd).readlines()
-            visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, clusters)
+            visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, self.options.chain, clusters)
 
 
 

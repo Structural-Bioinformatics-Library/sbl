@@ -34,7 +34,7 @@ class Spectrus_options_map:
             return self.om["dataset"].get_name()
 
         if not key in self.om.keys():
-            sys.exit("Key not in options map")
+            sys.exit( ("Key " + key + " not in options map") )
         return self.om[key]
 
 class Spectrus_run :
@@ -142,10 +142,10 @@ class Spectrus_run :
         return self.command
 
     def get_all_scores_df(self):
-        return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
 
     def get_best_scores_df(self):
-        return pd.read_csv(path.join(self.odir_path,"best_scores.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores_best.csv"))
 
     def get_best_k(self):
         best_scores_df = self.get_best_scores_df()
@@ -178,10 +178,10 @@ class Spectrus_run :
         return self.get_clustering(best_k,"_"+pdb_id+"_"+chain)
 
     def get_quality_scores_all(self):
-        return pd.read_csv(path.join(self.odir_path,"all_scores.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
 
     def get_quality_scores_best(self):
-        return pd.read_csv(path.join(self.odir_path,"best_scores.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores_best.csv"))
 
     def get_quality_score_plot_path(self):
         return self.quality_score_box_plot_path
