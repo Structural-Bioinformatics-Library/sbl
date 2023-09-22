@@ -25,7 +25,6 @@ class Project:
 
     def __init__(self, options):
         self.options = options
-        pdb.set_trace()
         if self.options.pdb_fname is None:
             sys.exit("Provide PDB file")
 
@@ -41,22 +40,30 @@ class Project:
         )
 
         om = Spectrus_options_map()
-        om.set("exp_path", path.join("results-", ds.get_name()))
+        om.set("exp_path", path.join("results", ds.get_name()))
         om.set("dataset",  ds)
 
         om.set("mode",  self.options.mode)
         om.set("ncov_max_dist", self.options.ncov_max_dist)
 
         run = Spectrus_run(om)
+        odirn = run.get_odir_name()
+        odirp = run.get_odir_path()
+
+        if not path.exists(odirp):
+            os.system("mkdir -p" + odirp)
+
         command = run.get_command()
-        sys.exit(command)
-        subprocess.Popen(command,stderr = error_f)
 
+        with open(path.join(odirp,"error_log_runs.txt"),"w") as error_f:
 
-        ref_clustering = run.get_best_clustering()
-        k_ref = run.get_best_k()
-        run.save_quality_score_plot()
+            subprocess.Popen(command,stderr = error_f)
 
+            ref_clustering = run.get_best_clustering()
+            k_ref = run.get_best_k()
+            print(k_ref)
+            run.save_quality_score_plot()
+            print("done")
 
 #i################################################################################
 
@@ -81,4 +88,4 @@ parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, defa
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed
 proj   = Project(options)
-proj.run()
+# proj.run()

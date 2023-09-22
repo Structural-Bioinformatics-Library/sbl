@@ -208,7 +208,6 @@ class Spectrus_run :
 
     def dump_command_line(self):
         with open(path.join(self.odir_path, "command.txt"),"w") as fp :
-            pdb.set_trace()
             fp.write(" ".join(self.command))
 
     def get_first_pdb_file_path(self):
