@@ -84,7 +84,7 @@ Each contact type is associated with a spring constant, also called stiffness. D
 \li CT_COV
 \li CT_SS
 \li CT_HBOND
-\li CT_SALTB
+\li CT_SALTB \tored{do they systematically show up due to local packing properties?}
 \li CT_NCOV
 
 \tored{specify stiffness values}
