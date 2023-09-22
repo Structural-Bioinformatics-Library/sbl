@@ -16,13 +16,14 @@ from Spectrus_dataset import Spectrus_dataset
 from SBL import Spectrus_run
 from Spectrus_run import Spectrus_options_map, Spectrus_run
 
-#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov_max_dist 10 --mode ENM
+from SBL import Spectrus_VMD_visu
+from Spectrus_VMD_visu import Spectrus_VMD_visu
 
+#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov_max_dist 10 --mode ENM
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
-my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
+# my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
 
 class Project:
-
     def __init__(self, options):
         self.options = options
         if self.options.pdb_fname is None:
@@ -47,23 +48,30 @@ class Project:
         om.set("ncov_max_dist", self.options.ncov_max_dist)
 
         run = Spectrus_run(om)
-        odirn = run.get_odir_name()
-        odirp = run.get_odir_path()
+        # odirn = run.get_odir_name() # filename
+        odirp = run.get_odir_path() # directory
 
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
 
-        command = run.get_command()
-
         with open(path.join(odirp,"error_log_runs.txt"),"w") as error_f:
-
+            command = run.get_command()
             subprocess.Popen(command,stderr = error_f)
 
+            # best clustering
             ref_clustering = run.get_best_clustering()
             k_ref = run.get_best_k()
-            print(k_ref)
-            run.save_quality_score_plot()
-            print("done")
+            print("Best value of k:", k_ref)
+
+            # quality plot
+            qp = run.save_quality_score_plot()
+            print("Quality plot dumped " + qp)
+
+            cmd = "ls %s/cluster_*.txt" % odirp
+            clusters = os.popen(cmd).readlines()
+            visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, clusters)
+
+
 
 #i################################################################################
 

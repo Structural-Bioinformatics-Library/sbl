@@ -205,6 +205,7 @@ class Spectrus_run :
         )
         self.quality_score_box_plot_path = path.join(self.odir_path,"quality_score_box_plot.pdf")
         ax.figure.savefig(self.quality_score_box_plot_path)
+        return self.quality_score_box_plot_path
 
     def dump_command_line(self):
         with open(path.join(self.odir_path, "command.txt"),"w") as fp :

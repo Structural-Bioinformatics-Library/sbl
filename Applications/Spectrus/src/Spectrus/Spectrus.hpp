@@ -50,6 +50,7 @@
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
+const char* Spectrus_mode_str[] {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM"};
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>
@@ -275,6 +276,8 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
+    std::cout << "Running spectrus++ in mode " << Spectrus_mode_str[m_mode] << "\n";
+      
     compute_index_to_C_alpha_table();
 
     // Find the dimension of the matrices to compute and 
@@ -335,9 +338,9 @@ class T_Spectrus
     std::vector<Spectrus_scores> best_scores_vec;
     std::vector<Spectrus_scores> all_scores_vec;
     
-    std::cout << "Performing k_means" << std::endl;
+    std::cout << "Running  k_means for k = " << std::endl;
     for (unsigned k = 2; k <= m_max_k; k++){
-      std::cout << "k = " << k << std::endl;
+      std::cout << k << " ";
 
       std::vector<std::size_t> best_clusters;
       Scores best_score = sc.k_means(k, &best_clusters);
@@ -361,6 +364,8 @@ class T_Spectrus
       save_clusters(k,best_clusters);
       best_clusters.clear();
     }
+    std::cout << "\n";
+    
     save_scores(best_scores_vec,"best_scores.csv");
     save_scores(all_scores_vec,"all_scores.csv");
   }
