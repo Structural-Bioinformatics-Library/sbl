@@ -245,7 +245,6 @@ initialize(void)
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
 
-
   if (this->m_molecule_loader->get_molecular_systems().size() == 0) { std::cerr << "No Molecular_system loaded." << std::endl; return; }
 
   auto molecular_system = this->m_molecule_loader->get_molecular_systems()[0];

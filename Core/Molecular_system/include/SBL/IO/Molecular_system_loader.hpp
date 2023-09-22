@@ -228,7 +228,7 @@ namespace SBL {
       atom.is_hetatm() = is_hetatm;
       atom.atom_serial_number() = std::stoi(id);
       atom.atom_name() = a_id;
-      atom.alternate_location() = a_alt_id[0];
+      atom.alternate_location() = (a_alt_id == "") ? ' ' :  a_alt_id[0];
       atom.occupancy() = occ;
       atom.temperature_factor() = std::stod(temp);
       atom.element() = symbol;
@@ -501,7 +501,7 @@ namespace SBL {
                 //max policy
                 if (m_loaded_occupancy_mode == OP_MAX || m_loaded_occupancy_mode == OP_MIN) {
                   // Counting OP_MAX or OP_MIN : there should only remain one atom (either with max or min), therefore the number of atoms to remove is nb_alts - 1.
-                  m_alt_discarded[s_i] +=           db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".") - 1;
+                  m_alt_discarded[s_i] += db["atom_site"].count(cif::key("label_atom_id") == atom_id and cif::key("label_seq_id") == res_id and cif::key("label_alt_id") != ".") - 1;
                 }
               }
             }
