@@ -79,11 +79,11 @@ parser = argparse.ArgumentParser(description='My parser')
 
 # todo: MSA ... several pdb files needed
 
-parser.add_argument("-f", "--pdb-fname",  dest="pdb_fname", help="Input PDB file")
+parser.add_argument("-f", "--pdb-filename",  dest="pdb_fname", help="Input PDB file")
 parser.add_argument("--dssp-fname", dest="dssp_fname", help="Input DSSP file")
 parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
 
-parser.add_argument("-c", "--chain",      dest="chain",     help="Chain of interest")
+parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
 parser.add_argument("-m", "--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
 
@@ -95,5 +95,6 @@ parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, defa
 
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed
+pdb.set_trace()
 proj   = Project(options)
 # proj.run()

@@ -104,8 +104,8 @@ class Spectrus_run :
                 self.command += ["--pdb_path_file_prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
 
         if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
-            self.command += ["--pdb_file", self.om.get("dataset").get_pdb_file_path()]
-            self.command += ["--chain", self.om.get("dataset").get_chain()]
+            self.command += ["--filename", self.om.get("dataset").get_pdb_file_path()]
+            self.command += ["--load-chains", self.om.get("dataset").get_chain()]
 
             if self.om.get("use_dssp") :
                 self.command += ["--dssp_file", self.om.get("dataset").get_dssp_file_path()]
@@ -125,6 +125,7 @@ class Spectrus_run :
                     self.command += ["--use_Jacobi_SVD"]
             if self.om.get("mode") == "DM":
                 self.command += ["--mode", "DM"]
+        # sys.exit(self.command)
 
     # get dataset information
     def get_option(self, key):
