@@ -29,6 +29,7 @@ class Project:
         if self.options.pdb_fname is None:
             sys.exit("Provide PDB file")
 
+    def run(self):
         ds =   Spectrus_dataset(
             name = "test",
             full_name = "test",
@@ -56,12 +57,13 @@ class Project:
 
         with open(path.join(odirp,"error_log_runs.txt"),"w") as error_f:
             command = run.get_command()
-            subprocess.Popen(command,stderr = error_f)
+            p = subprocess.Popen(command,stderr = error_f)
+            p_status = p.wait()
 
             # best clustering
             ref_clustering = run.get_best_clustering()
             k_ref = run.get_best_k()
-            print("Best value of k:", k_ref)
+            print("\n\nBest value of k:", k_ref)
 
             # quality plot
             qp = run.save_quality_score_plot()
@@ -95,6 +97,5 @@ parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, defa
 
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed
-pdb.set_trace()
 proj   = Project(options)
-# proj.run()
+proj.run()

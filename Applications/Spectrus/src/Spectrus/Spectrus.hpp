@@ -338,7 +338,9 @@ class T_Spectrus
     std::vector<Spectrus_scores> best_scores_vec;
     std::vector<Spectrus_scores> all_scores_vec;
     
-    std::cout << "Running  k_means for k = " << std::endl;
+    std::cout << "Running  k_means for k = ";
+    Scores best_score;
+    
     for (unsigned k = 2; k <= m_max_k; k++){
       std::cout << k << " ";
 
@@ -355,7 +357,7 @@ class T_Spectrus
           best_clusters = std::move(clusters);
         }
         all_scores_vec.push_back(get_normalized_score(scores,k,best_clusters.size()));
-      }
+       }
       best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
 
       // to ease data analysis, we permute the cluster id in such a way that homologous domains
@@ -364,7 +366,7 @@ class T_Spectrus
       save_clusters(k,best_clusters);
       best_clusters.clear();
     }
-    std::cout << "\n";
+    std::cout << "\n\n";
     
     save_scores(best_scores_vec,"best_scores.csv");
     save_scores(all_scores_vec,"all_scores.csv");

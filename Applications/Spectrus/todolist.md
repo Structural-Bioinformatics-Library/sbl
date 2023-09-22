@@ -3,6 +3,11 @@ Parameters:
 # Typical use cases
 # i ##############################################################################
 
+From Spectrus/scripts:
+
+./sbl-spectrus.exe -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+
 (spectrus)
 (vmd visu)
 
