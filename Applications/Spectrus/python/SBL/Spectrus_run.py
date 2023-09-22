@@ -15,7 +15,7 @@ class Spectrus_options_map:
     def __init__(self):
         self.om = dict()
         self.om["exp_path"] = None
-        self.om["dataset_name"] = None
+        # self.om["dataset_name"] = None
         self.om["dataset"] = None
 
         self.om["mode"] = None
@@ -30,6 +30,9 @@ class Spectrus_options_map:
         self.om[key] = val
 
     def get(self, key):
+        if key == "dataset_name":
+            return self.om["dataset"].get_name()
+
         if not key in self.om.keys():
             sys.exit("Key not in options map")
         return self.om[key]
@@ -205,6 +208,7 @@ class Spectrus_run :
 
     def dump_command_line(self):
         with open(path.join(self.odir_path, "command.txt"),"w") as fp :
+            pdb.set_trace()
             fp.write(" ".join(self.command))
 
     def get_first_pdb_file_path(self):

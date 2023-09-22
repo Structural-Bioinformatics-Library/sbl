@@ -48,7 +48,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
         # enm_run is a reference run to which the other run will be compared
         om_enm = Spectrus_options_map()
         om_enm.set("exp_path", path.join(self.options.odir, self.options.dataset_name))
-        om_enm.set("dataset_name", self.options.dataset_name)
+        # om_enm.set("dataset_name", self.options.dataset_name)
         om_enm.set("dataset",  SPDD.Datasets[self.options.dataset_name])
 
         om_enm.set("mode",  "ENM")
@@ -68,7 +68,7 @@ class Spectrus_exp_stiffness_matrix(Spectrus_Experiment_T):
 
                 om = Spectrus_options_map()
                 om.set("exp_path", self.options.odir)
-                om.set("dataset_name", self.options.dataset_name)
+                # om.set("dataset_name", self.options.dataset_name)
                 om.set("dataset",  SPDD.Datasets[self.options.dataset_name])
 
                 om.set("ncov_max_dist", 10)

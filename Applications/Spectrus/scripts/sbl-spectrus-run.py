@@ -1,0 +1,84 @@
+#! /usr/bin/python3
+
+import pdb
+import re  #regular expressions
+import sys #misc system
+import os
+import subprocess
+import argparse
+
+from os import path
+import pdb
+import sys
+
+from SBL import Spectrus_dataset
+from Spectrus_dataset import Spectrus_dataset
+from SBL import Spectrus_run
+from Spectrus_run import Spectrus_options_map, Spectrus_run
+
+#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov_max_dist 10 --mode ENM
+
+#datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
+my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
+
+class Project:
+
+    def __init__(self, options):
+        self.options = options
+        pdb.set_trace()
+        if self.options.pdb_fname is None:
+            sys.exit("Provide PDB file")
+
+        ds =   Spectrus_dataset(
+            name = "test",
+            full_name = "test",
+            msa_file_path = self.options.msa_fname,
+            pdb_path_file_path = "", # for all the pdb files?
+
+            pdb_file_path = self.options.pdb_fname,
+            chain = self.options.chain,
+            dssp_file_path = self.options.dssp_fname
+        )
+
+        om = Spectrus_options_map()
+        om.set("exp_path", path.join("results-", ds.get_name()))
+        om.set("dataset",  ds)
+
+        om.set("mode",  self.options.mode)
+        om.set("ncov_max_dist", self.options.ncov_max_dist)
+
+        run = Spectrus_run(om)
+        command = run.get_command()
+        sys.exit(command)
+        subprocess.Popen(command,stderr = error_f)
+
+
+        ref_clustering = run.get_best_clustering()
+        k_ref = run.get_best_k()
+        run.save_quality_score_plot()
+
+
+#i################################################################################
+
+parser = argparse.ArgumentParser(description='My parser')
+
+# todo: MSA ... several pdb files needed
+
+parser.add_argument("-f", "--pdb-fname",  dest="pdb_fname", help="Input PDB file")
+parser.add_argument("--dssp-fname", dest="dssp_fname", help="Input DSSP file")
+parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
+
+parser.add_argument("-c", "--chain",      dest="chain",     help="Chain of interest")
+
+parser.add_argument("-m", "--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
+
+parser.add_argument("--ncov-stiffness", dest="ncov_stiffness",    type=float, default=1, help="Stiffness for  NCOV contcts")
+parser.add_argument("--cov-stiffness",  dest="ncov_stiffness",    type=float, default=10, help="Stiffness for COV contcts")
+parser.add_argument("--hbond-stiffness",  dest="hbond_stiffness", type=float, default=10, help="Stiffness for HBonds")
+
+parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=10, help="Max distance for NCOV contacts")
+
+options = parser.parse_args()
+# options = vars(options) # conversion to dictionary ... if {} needed
+proj   = Project(options)
+proj.run()
