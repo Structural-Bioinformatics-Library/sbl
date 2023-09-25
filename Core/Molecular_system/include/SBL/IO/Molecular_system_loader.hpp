@@ -131,7 +131,7 @@ namespace SBL {
       //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all.
       SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
       //! \brief By default, the water molecules are not loaded. Associated atoms are filtered.
-      //! To load water molecules, loaded_hetatms must be set to true
+      //! To load water molecules is set to true (even if loaded_hetatms is set to false), if set to false, water molecules are not loaded (even if loaded_hetatms is set to true)
       SET_AND_GET(loaded_water, bool);
       //! \brief By default, hetero atoms are not loaded. These are filtered.
       SET_AND_GET(loaded_hetatms, bool);
@@ -455,14 +455,21 @@ namespace SBL {
             }
           }
 
-          // Count water molecule atoms to filter
-          if (!m_loaded_water) {
-            m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
-          }
-
-          // Count heteroatoms to filter
+          // Count heteroatoms and water molecules to filter
+          // An heteroatom can be counted twice if it is a water molecule and water molecules are to be removed
           if (!m_loaded_hetatms) {
-            m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
+            if (!m_loaded_water) {
+              m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
+              m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
+            } else { // Count heteroatoms that are not water molecules
+              m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM" and not(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT"));
+            }
+          } else {
+            if (!m_loaded_water) {
+              m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
+            } else {
+              // Nothing to erase
+            }
           }
 
           // Count alternate location atom to discard
@@ -539,14 +546,19 @@ namespace SBL {
             }
           }
 
-          // Filter water-molecules
-          if (!m_loaded_water) {
-            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
-          }
-
-          // Filter hetatoms
+          // Filter heteroatoms and / or  water molecules
           if (!m_loaded_hetatms) {
-            m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
+            if (!m_loaded_water) {  // Erase all heteroatoms
+              m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
+            } else { // Erase heteroatoms that are not water molecules
+              m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM" and not(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT"));
+            }
+          } else {
+            if (!m_loaded_water) { // Erase only water molecules
+              m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
+            } else {
+              // Nothing to erase
+            }
           }
 
           // Filter alternate location atoms
@@ -849,7 +861,6 @@ namespace SBL {
             if (!has_ca) {
               std::cerr << "Warning: " << r->residue_name() << " (" << r->residue_sequence_number() << ") has no c-alpha." << std::endl;
             }
-
           }
           //Get the missing residues, if any
           int ss = res_ids.size();
