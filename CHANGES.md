@@ -1,3 +1,11 @@
+# 1.6.1
+- Renames hetatms setters to hetatoms. #68.
+- Fix water / hetatms molecules loading. #65.
+- Fix SFMI pymol plugin when water molecules are absent.
+- Fix alt_id. #66.
+- Fix MISA pymol plugin on arm-64, dssp executable is mkdssp. #64.
+- Renames loader files from .h to .hpp
+
 # 1.6.0
 - libcifpp is used as dependency to read mmCIF and PDB files
 

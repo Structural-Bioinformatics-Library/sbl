@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Molecular_covalent_structure_loader.hpp
+/** \file Molecular_covalent_structure_loader.hpppp
     \brief Loader for covalent structures from PDB files.
     \author Frederic Cazals and Tom Dreyfus
     \details
@@ -21,7 +21,7 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <SBL/CSB/macros.h>
 

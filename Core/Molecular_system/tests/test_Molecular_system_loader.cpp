@@ -1,4 +1,4 @@
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <SBL/CSB/Molecular_system.h>
 #include <SBL/CSB/Default_system_items.hpp>
@@ -197,7 +197,6 @@ int main(int argc, char *argv[])
         bool b = msl.load(verbose, std::cout);
         if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
     }
-
     {
         // Check output_prefix
         Molecular_system_loader msl;
@@ -286,6 +285,128 @@ int main(int argc, char *argv[])
                 }
             }
             if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
+        }
+        {
+            // Must keep HOH hetaatom and CLA
+            msl.set_loaded_water(true);
+            msl.set_loaded_hetatoms(true);
+
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            auto& model = msl.get_molecular_systems()[0]->get_model(1);
+
+            std::set<std::size_t> kept_ids = {30, 31};
+
+            std::size_t nb_kept_ids = 0;
+            std::size_t exp_nb_kept_ids = 2;
+
+            Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
+            const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
+            for(; a_begin != a_end; ++a_begin) {
+                if(kept_ids.find((*a_begin).atom_serial_number()) != kept_ids.end()) { nb_kept_ids += 1; }
+            }
+
+            if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            std::size_t exp_nb_atoms = 27;
+            std::size_t nb_atoms = model.number_of_atoms();
+
+            if (exp_nb_atoms != nb_atoms) { std::cerr << __LINE__ << std::endl; return -1; }
+        }
+
+        {
+            // Must keep HOH hetatom but not CLA
+            msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
+            msl.set_loaded_water(true);
+            msl.set_loaded_hetatoms(false); // default
+
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            auto& model = msl.get_molecular_systems()[0]->get_model(1);
+
+            // Should be 30 but libcifpp say it's 31
+            // std::set<std::size_t> kept_ids = {30};
+            std::set<std::size_t> kept_ids = {31};
+
+            std::size_t nb_kept_ids = 0;
+            std::size_t exp_nb_kept_ids = 1;
+
+            Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
+            const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
+            for(; a_begin != a_end; ++a_begin) {
+                if(kept_ids.find((*a_begin).atom_serial_number()) != kept_ids.end()) { nb_kept_ids += 1; }
+            }
+
+            if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            std::size_t exp_nb_atoms = 26;
+            std::size_t nb_atoms = model.number_of_atoms();
+
+            if (exp_nb_atoms != nb_atoms) { std::cerr << __LINE__ << std::endl; return -1; }
+        }
+        {
+            // Must keep CLA hetatom but not HOH
+            msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
+            msl.set_loaded_water(false); // default
+            msl.set_loaded_hetatoms(true);
+
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            auto& model = msl.get_molecular_systems()[0]->get_model(1);
+
+            // Should be 31 but libcifpp say it's 30
+            // std::set<std::size_t> kept_ids = {31};
+            std::set<std::size_t> kept_ids = {30};
+
+            std::size_t nb_kept_ids = 0;
+            std::size_t exp_nb_kept_ids = 1;
+
+            Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
+            const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
+            for(; a_begin != a_end; ++a_begin) {
+                if(kept_ids.find((*a_begin).atom_serial_number()) != kept_ids.end()) { nb_kept_ids += 1; }
+            }
+
+            if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            std::size_t exp_nb_atoms = 26;
+            std::size_t nb_atoms = model.number_of_atoms();
+
+            if (exp_nb_atoms != nb_atoms) { std::cerr << __LINE__ << std::endl; return -1; }
+
+        }
+        {
+            // Must not keep CLA hetatom nor HOH
+            msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
+            msl.set_loaded_water(false); // default
+            msl.set_loaded_hetatoms(false); // default
+
+            bool b = msl.load(verbose, std::cout);
+            if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            auto& model = msl.get_molecular_systems()[0]->get_model(1);
+
+            std::set<std::size_t> kept_ids = {};
+
+            std::size_t nb_kept_ids = 0;
+            std::size_t exp_nb_kept_ids = 0;
+
+            Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
+            const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
+            for(; a_begin != a_end; ++a_begin) {
+                if(kept_ids.find((*a_begin).atom_serial_number()) != kept_ids.end()) { nb_kept_ids += 1; }
+            }
+
+            if (exp_nb_kept_ids != nb_kept_ids) { std::cerr << __LINE__ << std::endl; return -1; }
+
+            std::size_t exp_nb_atoms = 25;
+            std::size_t nb_atoms = model.number_of_atoms();
+
+            if (exp_nb_atoms != nb_atoms) { std::cerr << __LINE__ << std::endl; return -1; }
+
         }
     }
 

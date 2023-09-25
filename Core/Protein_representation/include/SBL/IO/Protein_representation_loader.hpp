@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Protein_representation_loader.hpp
+/** \file Protein_representation_loader.hpppp
     \brief Loader for proteins from PDB files.
     \author Frederic Cazals and Tom Dreyfus and Romain Tetley
     \details
@@ -27,7 +27,7 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 namespace SBL {
   namespace IO {
@@ -62,7 +62,7 @@ namespace SBL {
       typedef SBL::CSB::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
 
-      typedef      SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
 
 
     public:

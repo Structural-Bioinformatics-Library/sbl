@@ -4,7 +4,7 @@
 
 #include <SBL/CADS/Union_find.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <iostream>
 

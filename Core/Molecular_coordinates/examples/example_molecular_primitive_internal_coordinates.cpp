@@ -6,7 +6,7 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 
 #include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>

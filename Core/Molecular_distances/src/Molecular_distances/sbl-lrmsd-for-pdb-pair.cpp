@@ -4,7 +4,7 @@
 
 #include <boost/format.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 typedef SBL::IO::T_Molecular_system_loader<>               File_loader;
 
 #include "sbl_lrmsd.hpp" // command line parsers

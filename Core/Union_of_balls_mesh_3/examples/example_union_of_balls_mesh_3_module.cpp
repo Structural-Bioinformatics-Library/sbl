@@ -5,7 +5,7 @@
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 
 //Module

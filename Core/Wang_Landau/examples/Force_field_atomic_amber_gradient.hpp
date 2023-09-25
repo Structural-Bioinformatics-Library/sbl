@@ -16,7 +16,7 @@
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
 
 #include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 namespace SBL{
 

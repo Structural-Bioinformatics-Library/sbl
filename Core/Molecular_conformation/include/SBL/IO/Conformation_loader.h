@@ -39,7 +39,7 @@
 #include <SBL/CSB/Conformation_builder_cartesian_default.h>
 
 #include <SBL/Models/Points_d_file_loader.hpp>
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 namespace SBL {
   namespace IO {

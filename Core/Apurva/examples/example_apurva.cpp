@@ -4,7 +4,7 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>               Particle_traits;
 
