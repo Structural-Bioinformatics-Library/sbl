@@ -103,7 +103,8 @@ void  serialize(Archive& ar, Point_2d& p, boost::serialization::version_type fla
       ar & boost::serialization::make_nvp("coords", coords);
       //p = Point_dD(coords.size(), coords.begin(), coords.end());
       
-      std::list<double>::iterator itb = coords.begin(), ite = coords.end();
+      std::list<double>::iterator itb = coords.begin();
+      //std::list<double>::iterator ite = coords.end();
       p = Point_2d( *itb++, *itb);
     }
   }
@@ -195,15 +196,15 @@ voronoi_cells_size_estimate(Triangulation& t, std::vector<Point_2d>& probes, Cou
    counts[ nearest ]++;
  }
 
- unsigned tot_count = 0;
- double tot_percent = 0.;
+ // unsigned tot_count = 0;
+ // double tot_percent = 0.;
  std::map<Vertex_handle, unsigned>::iterator mib = counts.begin(), mie = counts.end();
 
  //std::cout << "\nPercentage of the total mass per sample\n";
  for(; mib != mie; mib++){
    unsigned n = (*mib).second;
-   tot_count += n;
-   tot_percent += double(n)/nb_probes; 
+   // tot_count += n;
+   // tot_percent += double(n)/nb_probes;
    masses[(*mib).first] = double(n)/nb_probes; 
    //std::cout <<   double(n)/nb_probes << " ";
  } 

@@ -62,7 +62,7 @@ namespace SBL
       {
       public:
 	void
-	operator()(CovalentStructure& S, Covalent_structure& S_opti)
+	operator()(const CovalentStructure& S, Covalent_structure& S_opti)
 	{
 	  S_opti = S;
 	}

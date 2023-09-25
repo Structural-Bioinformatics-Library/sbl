@@ -62,9 +62,7 @@
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #endif
 
-#ifndef _SBL_IO_ESBTL_RESIDUE_VIEW_HPP_
-#include <SBL/IO/ESBTL_residue_view.hpp>
-#endif
+#include <SBL/IO/Residue_view.hpp>
 
 #ifndef _SBL_CSB_RMSD_COMB_EDGE_WEIGHTED_HPP_
 #include <SBL/CSB/RMSD_comb_edge_weighted.hpp>
@@ -95,8 +93,8 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_point_d.hpp>
-//#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_point_d.hpp>
+//#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
@@ -126,7 +124,7 @@
 #include "Filtration_graph_CD.hpp"
 #endif
 
-#include "residue_to_one_letter_code.hpp"
+#include <SBL/CSB/residue_to_one_letter_code.hpp>
 
 #include "Structure.hpp"
 
@@ -154,7 +152,7 @@ struct T_Structural_motifs_conformations_traits;
 
    \li how to represent annotations (\sbl_tparam{AnnotationsType})
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
@@ -216,10 +214,10 @@ struct T_Structural_motifs_conformations_traits
   typedef K::Point_d                              Conformation;
   //  typedef std::vector<double>                                                                                        Conformation;
 
-  //Particle info with ESBTL (builds the hierchical information from the PDB)
+  //Particle info with (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
 
-  //Covalent structure with pointers to ESBTL atoms on each graph vertex
+  //Covalent structure with pointers to atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
 
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;

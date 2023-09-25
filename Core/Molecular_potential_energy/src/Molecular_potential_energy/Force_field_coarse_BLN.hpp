@@ -1,16 +1,16 @@
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
 #include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
-
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Particle_info_string.hpp>
 #include <SBL/CSB/Molecular_potential_energy_linear_structure.hpp>
-
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/CSB/Molecular_potential_energy_gradient.hpp>
+
 #include <SBL/IO/Potential_energy_parameters.hpp>
+#include <SBL/IO/Conformation_loader.h>
+
 #include <CGAL/Interval_nt.h>
 #include "Covalent_structure_builder_for_BLN69.hpp"
 
@@ -23,8 +23,9 @@ typedef T_Covalent_structure_builder_for_BLN69<Covalent_structure> Covalent_stru
 
 //Conformation definition
 typedef std::vector<FT>                                        Conformation;
-typedef SBL::Models::T_Conformation_traits<Conformation>       Conformation_traits;
-typedef SBL::Models::T_Conformations_file_loader<Conformation> Conformations_loader;
+typedef SBL::CSB::T_Conformation_traits<Conformation>       Conformation_traits;
+typedef SBL::CSB::T_Conformation_builder_cartesian_default<Conformation> Conformation_builder;
+typedef SBL::IO::T_Conformation_loader<Conformation_builder>      Conformations_loader;
 
 //Potential Energy definition
 typedef SBL::Models::T_Unit_system_traits_AKMA<FT> UST_base;

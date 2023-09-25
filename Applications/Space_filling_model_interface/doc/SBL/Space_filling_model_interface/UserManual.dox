@@ -13,15 +13,19 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the sequel, we consider a
-\sbl_ref{def-molecular-structure, molecular structure} which can be decomposed into \sbl_ref{def-molecular-system, molecular systems}, called systems for short.  In the simplest case,
-each system corresponds to one partner in a complex.  In a more
-general setting, as we shall see, a system provides a hierarchical
-decomposition of a partner. Note that the notion of system is
-oblivious to the precise geometric representation: in short, a system
-is defined by a collection of balls, which may be atoms or
-pseudo-atoms. For the sake of generality, these balls are called \em
-particles. At this stage, we just notice that when the particles
-represent atoms, the geometric model used is the
+\sbl_ref{def-molecular-structure, molecular structure} 
+associated with a <em>molecular system</em>
+ \sbl_ref_package{Molecular_system} and possibly
+the associated labels  \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+In the simplest case, each system corresponds to one partner in a
+complex.  In a more general setting, as we shall see, a system
+provides a hierarchical decomposition of a partner. Note that the
+notion of system is oblivious to the precise geometric representation:
+in short, a system is defined by a collection of balls, which may be
+atoms or pseudo-atoms. For the sake of generality, these balls are
+called \em particles. At this stage, we just notice that when the
+particles represent atoms, the geometric model used is the
 \sbl_ref{def-SAS-model,solvent accessible model}.
 
 In this context, \sfmintervor is a package of applications computing a parameter free
@@ -102,11 +106,11 @@ Calculations are performed using the program using the program
 
 To specify a binary complex, we need to identify the partners and
 qualify their geometry: these two aspects correspond to the
-specification of \sbl_ref{def-molecular-system, molecular systems} and of
-a \sbl_ref{def-molecular-geometric-model, molecular geometry}.
+specification of molecular labels  \sbl_ref_package{MolecularSystemLabelsTraits}
+ and of a \sbl_ref{def-molecular-tryptic, molecular geometry}.
 
-The \sbl_ref{def-molecular-system, molecular systems'} decomposition
-refers to the assignment of labels to the particles.  Each molecular
+Labeling refers to the assignment of labels to the particles
+\sbl_ref_package{MolecularSystemLabelsTraits} .  Each molecular
 system actually has a label falling on one of the three following
 categories:
 
@@ -126,7 +130,7 @@ a water molecule reduces to its oxygen atom.
 
 \subsubsection sec-intervor-binary-prereq-model Geometric Model
 
-The \sbl_ref{def-molecular-geometric-model, molecular geometry} refers to the geometric
+The \sbl_ref{def-molecular-tryptic, molecular geometry} refers to the geometric
 representation of the complex studied. In this case, since we take as
 input a high resolution crystal structure, we use a \sbl_ref{def-SAS-model,
 solvent accessible model}. This model is used to build two geometric
@@ -412,7 +416,7 @@ introduce hierarchical decompositions of molecular systems.
 \subsubsection sec-intervor-H-prereq-labels  Molecular System's Labels Forest
 
 To study interfaces, the complex under scrutiny admits a hierarchical
-decomposition into \sbl_ref{def-molecular-system, molecular systems}, each
+decomposition into labels  \sbl_ref_package{MolecularSystemLabelsTraits}, each
 of them being identified by a label. That is, we assume that the trees
 encoding these labels correspond to the partners, the mediators, and
 the extras. Recall that the molecular system associated with a label

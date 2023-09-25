@@ -18,7 +18,7 @@ Dependencies (from Space_filling_model_shelling_diagram_comparison):
 -- external: 
       Boost
       CGAL
-      ESBTL
+
       mpfi
 
 List of Modules:

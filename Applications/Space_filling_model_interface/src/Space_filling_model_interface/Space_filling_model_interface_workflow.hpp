@@ -244,10 +244,19 @@ initialize(void)
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
- 		      std::back_inserter(*alpha_complex_module.get_particles()));
-  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+
+  if (this->m_molecule_loader->get_molecular_systems().size() == 0) { std::cerr << "No Molecular_system loaded." << std::endl; return; }
+
+  auto molecular_system = this->m_molecule_loader->get_molecular_systems()[0];
+
+  if (molecular_system->models().size() == 0) { std::cerr << "No Molecular_model loaded in the first Molecular_system." << std::endl; return; }
+
+  auto molecular_model = molecular_system->models().begin()->second;
+
+  Particles_builder()(molecular_model, std::back_inserter(*alpha_complex_module.get_particles()));
+  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++) {
+    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]);
+  }
 
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
   classifier_module.get_partner_classifier()  = &this->m_labels_loader->get_partner_classifier();

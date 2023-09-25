@@ -19,7 +19,7 @@ import warnings
 #with warnings.catch_warnings():
     #warnings.simplefilter("ignore")
 
-from PALSE import *
+from SBL.PALSE import *
 
 ####################################################################
 """
@@ -219,7 +219,7 @@ class SSE_coloring_parser:
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {new_res_index:sse_value},...} ,...}
         p = PDBParser(QUIET=True,PERMISSIVE=True)
         for pdbid, pdbfile in self.pdb_id2path.items():
-            dssp_dict = dssp_dict_from_pdb_file(pdbfile)[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
+            dssp_dict = dssp_dict_from_pdb_file(pdbfile, dssp_version="4")[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
             structure = p.get_structure('X', pdbfile)
             model = structure[0]
             for chain in model:
@@ -253,15 +253,15 @@ class SSE_color_engine(Default_color_engine):
         self.coloring    = 'SSE'
         self.legend      = 'SSE coloring'
         # The SSE are recorded with letters : these two dictionaries record the correspondence with the meaning, and with the associated color.
-        self.sse2meaning = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'O' : 'Other', 'N' : 'Missing Residue'}
-        self.sse2color   = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335',  'O' : '#633604',  'N' : '#636563'}
+        self.sse2meaning = {'H' : '4-turn helix', 'B' : 'Isolated beta-bridge residue', 'E' : 'Extended strand', 'G' : '3-turn helix', 'I' : '5-turn helix', 'T' : 'Hydrogen bonded turn', 'S' : 'Bend', 'P' : 'Poly-proline helix', 'O' : 'Other', 'N' : 'Missing Residue'}
+        self.sse2color   = {'G' : '#E88E04', 'H' : '#E84904', 'I' : '#E80704', 'B' : '#0476E8', 'E' : '#0E04E8', 'S' : '#8CD102','T' : '#029335', 'P' : '#FFC0CB', 'O' : '#633604',  'N' : '#636563'}
 
     # Create the legend from the dictionnary with the correspondence between DSSP value and associated color
     
     ## Return a string containing the legend corresponding to SSE coloring
     def create_coloring_legend(self):
         coloring_legend = []
-        #coloring_legend.append('\n<i><b><u>Color scheme for %s coloring:</u></b></i>' % self.coloring)
+        coloring_legend.append('\n\n')
         n_items_by_row = 5 # Number of legend items by row
         for i,(key,val) in enumerate(self.sse2color.items()):
             #header.append('#%s { \ncolor: %s;\n font-family: DejaVu Sans Mono; \n;font-size: 10px\n; line-height: small\n   } \n' % (key,val))

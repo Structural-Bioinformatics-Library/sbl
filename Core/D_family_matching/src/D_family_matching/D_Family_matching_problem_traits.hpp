@@ -179,7 +179,7 @@ struct D_Family_matching_problem_traits
     {
       Intersection_graph_vertex u = boost::source(e, m_g);
       Intersection_graph_vertex v = boost::target(e, m_g);
-      if((m_g[u].meta_index == m_g[v].meta_index) & (m_g[u].meta_index != -1))
+      if((m_g[u].meta_index == m_g[v].meta_index) && (m_g[u].meta_index != -1))
 	out << "[color = \"red\", label=\"" << m_ewm(e) << "\"]";
       else
 	out << "[label=\"" << m_ewm(e) << "\"]";

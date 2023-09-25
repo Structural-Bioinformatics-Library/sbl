@@ -272,7 +272,7 @@ namespace SBL
     T_Salt_bridges_finder<ParticleTraits>::
     is_acidic_residue(const Residue& res) const
     {
-      return  res.residue_name() == "ASP" | res.residue_name() == "GLU";
+      return  res.residue_name() == "ASP" || res.residue_name() == "GLU";
     }
 
     template <class ParticleTraits>
@@ -280,7 +280,7 @@ namespace SBL
     T_Salt_bridges_finder<ParticleTraits>::
     is_basic_residue(const Residue& res) const
     {
-      return res.residue_name() == "ARG" | res.residue_name() == "LYS" | res.residue_name() == "HIS"; 
+      return res.residue_name() == "ARG" || res.residue_name() == "LYS" || res.residue_name() == "HIS";
     }
 
     template <class ParticleTraits>
@@ -298,7 +298,7 @@ namespace SBL
 
       // It might be that the PDB file is incomplete... We must not record
       // a salt bridge then
-      if(a_atoms.empty() | b_atoms.empty())
+      if(a_atoms.empty() || b_atoms.empty())
         return std::numeric_limits<double>::max();
 
       // The user can choose which strategy to use (either min distance or

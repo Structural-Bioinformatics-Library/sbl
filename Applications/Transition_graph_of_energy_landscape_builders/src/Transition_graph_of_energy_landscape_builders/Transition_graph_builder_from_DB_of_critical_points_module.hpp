@@ -113,7 +113,7 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
       inline std::vector<EL_sample_rep>*& get_minima(void);
       inline std::vector<EL_sample_rep>*& get_transitions(void);
       inline std::vector<std::pair<unsigned, unsigned> >*& get_edges(void);
@@ -126,19 +126,19 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::clone
       inline Self* clone(void)const;
 
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -146,9 +146,9 @@ namespace SBL
     
     public:
 
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
       //! @}
       //! \name Internal Methods
@@ -204,7 +204,7 @@ namespace SBL
     template<class ModuleTraits>
     boost::program_options::options_description
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Transition Graph Builder from DB of Critical Points");
       options.add_options()
@@ -511,17 +511,17 @@ namespace SBL
 	    if(transitions != NULL && !transitions->empty())
 	      {
 		EL_sample_rep sample = (*transitions)[i];
-		if(SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) < SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) &&
-		   SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) < SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample))
+		if(SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) < SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(sample) &&
+		   SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) < SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(sample))
 		  Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], sample, G);
 		else
 		  {
 		    std::cerr << "Warning: ignoring transition lower than incident minimum(a) !" << std::endl;
-		    std::cerr << "min of index " << edges[i].first  << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
-		    std::cerr << "min of index " << edges[i].second << ": " << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
-		    std::cerr << "ts :" << SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample) << std::endl;
-		    double ts_min_1 = SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]);
-		    double ts_min_2 = SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::Models::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]);
+		    std::cerr << "min of index " << edges[i].first  << ": " << SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]) << std::endl;
+		    std::cerr << "min of index " << edges[i].second << ": " << SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]) << std::endl;
+		    std::cerr << "ts :" << SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(sample) << std::endl;
+		    double ts_min_1 = SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].first]]);
+		    double ts_min_2 = SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(sample)-SBL::CSB::T_Conformation_traits<EL_sample_rep>::get_height(G[mtv_map[edges[i].second]]);
 		    std::cerr << "ts-min1:" << ts_min_1 << std::endl;
 		    std::cerr << "ts-min2:" << ts_min_2 << std::endl;
 		  }

@@ -3,7 +3,7 @@ import pdb
 
 import os
 import numpy as np
-from PALSE import *
+from SBL.PALSE import *
 
 from Bio.PDB import *
 #from Bio.PDB.PDBParser import PDBParser

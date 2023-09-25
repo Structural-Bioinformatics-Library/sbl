@@ -244,13 +244,15 @@ namespace SBL
       }
 
       static inline typename UnitSystemTraits::Dielectric_constant_quantity get_dielectric_constant(const CovalentStructure& C, const Particle_rep& p, const Particle_rep& q){
-      if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q))
-	return 0;
+        if(Self::s_ignore_1_3_interactions && C.are_1_3(p, q)) {
+          return 0;
+        }
         auto eps = 1.*UnitSystemTraits::charge_unit*UnitSystemTraits::charge_unit/UnitSystemTraits::length_unit/UnitSystemTraits::energy_unit*UnitSystemTraits::amount_unit;
-        if(C.are_1_4(p, q))
+        if(C.are_1_4(p, q)) {
           eps /= Self::s_Coulomb14_scale;
-	else
+        } else {
           eps /= Self::s_Coulomb_scale;
+        }
         return eps;
       }
 

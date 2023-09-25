@@ -103,10 +103,10 @@ namespace SBL
     private:
 
       //! File names listing the points.
-      static std::vector<std::string>             s_points_file_names;
+      std::vector<std::string>             m_o_points_file_names;
 
       //! File names listing the weights.
-      static std::vector<std::string>             s_weights_file_names;
+      std::vector<std::string>             m_o_weights_file_names;
 
       //! Containers for the points, one per file.
       std::vector<Weighted_point_ensemble>        m_weighted_points;
@@ -127,7 +127,7 @@ namespace SBL
     public:
 
       //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -135,12 +135,12 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! @}
       //! \name Data Management
@@ -149,37 +149,31 @@ namespace SBL
     public:
       
       //! Number of containers of points.
-      inline unsigned get_number_of_loaded_data(void)const;
+      inline unsigned get_number_of_loaded_data(void) const;
 
       //! ith container of points corresponding to the ith input file (const).
-      inline const Weighted_point_ensemble& get_data(unsigned i)const;
+      inline const Weighted_point_ensemble& get_data(unsigned i) const;
 
       //! ith container of points corresponding to the ith input file.
       inline Weighted_point_ensemble& get_data(unsigned i);
 
       //! Container of points (use only if one input file was provided) (const).
-      inline const Weighted_point_ensemble& get_data(void)const;
+      inline const Weighted_point_ensemble& get_data(void) const;
 
       //! Container of points (use only if one input file was provided).
       inline Weighted_point_ensemble& get_data(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
       //! Print high level statistics on the loaded points.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out) const;
 
       //! @}
 
     };//end class T_Weighted_points_d_loader
 
     //Implementation
-
-    template <class PointD, class WeightType>
-    std::vector<std::string> T_Weighted_points_d_loader<PointD, WeightType>::s_points_file_names;
-
-    template <class PointD, class WeightType>
-    std::vector<std::string> T_Weighted_points_d_loader<PointD, WeightType>::s_weights_file_names;
 
     template <class PointD, class WeightType>
     T_Weighted_points_d_loader<PointD, WeightType>::
@@ -190,15 +184,15 @@ namespace SBL
 
     template <class PointD, class WeightType>
     boost::program_options::options_description
-    T_Weighted_points_d_loader<PointD, WeightType>::add_options(void)const
+    T_Weighted_points_d_loader<PointD, WeightType>::add_options(void)
     {
       boost::program_options::options_description options( "D-dimensional Points loader");
       options.add_options()
 	("points-file",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_points_file_names), 
+	 boost::program_options::value<std::vector<std::string> >(&m_o_points_file_names),
 	 "Input text file of d-dimensional points")
 	("weights-file",
-	 boost::program_options::value<std::vector<std::string> >(&Self::s_weights_file_names), 
+	 boost::program_options::value<std::vector<std::string> >(&m_o_weights_file_names),
 	 "Input text file of weights, one per d-dimensional points file");
       return options;
     }
@@ -250,7 +244,7 @@ namespace SBL
     template <class PointD, class WeightType>
     std::string
     T_Weighted_points_d_loader<PointD, WeightType>::
-    get_name(void)const
+    get_name(void) const
     {
       return "SBL::IO::T_Weighted_points_d_loader";
     }
@@ -258,24 +252,24 @@ namespace SBL
     template <class PointD, class WeightType>
     std::string
     T_Weighted_points_d_loader<PointD, WeightType>::
-    get_output_prefix(void)const
+    get_output_prefix(void) const
     {
       std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < Self::s_points_file_names.size(); index++)
+      for(unsigned index = 0; index < m_o_points_file_names.size(); index++)
 	{
-	  std::size_t i = Self::s_points_file_names[index].find_last_of('/');
+	  std::size_t i = m_o_points_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  std::size_t j = Self::s_points_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = Self::s_points_file_names[index].size();
-	  std::string sub_points_file_name = Self::s_points_file_names[index].substr(i, j - i);
+	  std::size_t j = m_o_points_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = m_o_points_file_names[index].size();
+	  std::string sub_points_file_name = m_o_points_file_names[index].substr(i, j - i);
 	  
-	  i = Self::s_weights_file_names[index].find_last_of('/');
+	  i = m_o_weights_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  j = Self::s_weights_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = Self::s_weights_file_names[index].size();
-	  std::string sub_weights_file_name = Self::s_weights_file_names[index].substr(i, j - i);
+	  j = m_o_weights_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = m_o_weights_file_names[index].size();
+	  std::string sub_weights_file_name = m_o_weights_file_names[index].substr(i, j - i);
 	  prefix_oss << "_points_file_" << sub_points_file_name << "__weights_file_" << sub_weights_file_name << "_";
 	}
   
@@ -286,23 +280,23 @@ namespace SBL
     template <class PointD, class WeightType>
     bool
     T_Weighted_points_d_loader<PointD, WeightType>::
-    check_options(std::string& message)const
+    check_options(std::string& message) const
     {
       std::ostringstream oss;
       oss << "Error: ";
-      if(Self::s_points_file_names.size() != Self::s_weights_file_names.size())
+      if(m_o_points_file_names.size() != m_o_weights_file_names.size())
 	{
-	  oss << "Number of points files (" << Self::s_points_file_names.size() << ") should be exactly the number of weights files (" << Self::s_weights_file_names.size() << ").";
+	  oss << "Number of points files (" << m_o_points_file_names.size() << ") should be exactly the number of weights files (" << m_o_weights_file_names.size() << ").";
 	  message = oss.str();
 	  return false;
 	}
       
-      for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
+      for(unsigned i = 0; i < m_o_points_file_names.size(); i++)
 	{
-	  std::ifstream in(Self::s_points_file_names[i].c_str());
+	  std::ifstream in(m_o_points_file_names[i].c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << Self::s_points_file_names[i] << " .";
+	      oss << "Cannot open " << m_o_points_file_names[i] << " .";
 	      message = oss.str();
 	      return false;
 	    }
@@ -318,10 +312,10 @@ namespace SBL
     load(unsigned verbose, std::ostream& out)
     {
       this->m_weighted_points.clear();
-      for(unsigned i = 0; i < Self::s_points_file_names.size(); i++)
+      for(unsigned i = 0; i < m_o_points_file_names.size(); i++)
 	{
-	  std::ifstream pin(Self::s_points_file_names[i].c_str());
-	  std::ifstream win(Self::s_weights_file_names[i].c_str());
+	  std::ifstream pin(m_o_points_file_names[i].c_str());
+	  std::ifstream win(m_o_weights_file_names[i].c_str());
 	  this->m_weighted_points.push_back(Weighted_point_ensemble());
 	  while(!pin.eof())
 	    {
@@ -341,7 +335,7 @@ namespace SBL
 		}
 	      catch(std::exception e)
 		{
-		  std::cerr << "Error while parsing the files " << Self::s_points_file_names[i] << " or " << Self::s_weights_file_names[i] << std::endl;
+		  std::cerr << "Error while parsing the files " << m_o_points_file_names[i] << " or " << m_o_weights_file_names[i] << std::endl;
 		  pin.close();
 		  win.close();
 		  return false;
@@ -361,7 +355,7 @@ namespace SBL
     template <class PointD, class WeightType>
     void
     T_Weighted_points_d_loader<PointD, WeightType>::
-    statistics(std::ostream& out)const
+    statistics(std::ostream& out) const
     {
       out << "Number of loaded data: " << this->m_weighted_points.size() << std::endl;
       for(unsigned i = 0; i < this->m_weighted_points.size(); i++)

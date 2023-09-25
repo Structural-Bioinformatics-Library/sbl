@@ -124,10 +124,10 @@ namespace SBL
 
       inline Self* clone(void)const;
 
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
       
       //! run the model following the input options.
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! @}
       //! \name Access

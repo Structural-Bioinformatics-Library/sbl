@@ -243,7 +243,7 @@ namespace SBL
     public:
 
       //! Just to add options on the command line
-      inline boost::program_options::options_description add_options(void) const;
+      inline boost::program_options::options_description add_options(void);
       
       //! @}
       //! \name Internal functions
@@ -292,7 +292,7 @@ namespace SBL
     template <class IntersectionGraph, class StopCondition, class SpanningTreeGenerator, class Algorithm>
     boost::program_options::options_description 
     T_Spanning_tree_solver<IntersectionGraph, StopCondition, SpanningTreeGenerator, Algorithm>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options;
       options.add(this->m_spanning_tree_generator.add_options());

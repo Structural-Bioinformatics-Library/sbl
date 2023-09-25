@@ -1,6 +1,6 @@
 project( Kmeans)
 
-set(SBL_USE_LIBS ESBTL CGAL Boost)
+set(SBL_USE_LIBS CGAL Boost)
 find_package(SBL)
 
 if ( SBL_FOUND )

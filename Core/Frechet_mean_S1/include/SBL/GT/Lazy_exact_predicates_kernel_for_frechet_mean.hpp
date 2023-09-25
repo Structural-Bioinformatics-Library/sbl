@@ -237,7 +237,7 @@ namespace SBL
                     CGAL::Gmpfi theta_mpfi(left,right,precision);
                     CGAL::Gmpfi Fpp_theta(0,precision);
                     refine_derivative(Fpp_theta,theta_mpfi,THETA,weights,p,precision);
-                    std::pair<double,double> t=Fpp_theta.to_interval();
+                    // std::pair<double,double> t=Fpp_theta.to_interval();
                     if(Fpp_theta.inf()<0 && Fpp_theta.sup()<0){
                         S=negative;
                         return S;

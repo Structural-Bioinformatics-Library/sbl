@@ -1,29 +1,4 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
-// All rights reserved.
-//
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
-// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
-// to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
-// or otherwise transferred or made available to other than institution employees
-// and students involved in research under your supervision.
-//
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
-// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
-//
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
-// and fitness for a particular purpose are disclaimed.
-//
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
-// If not, see <http://sbl.inria.fr/license>
-//
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
-//                
-//                
-#ifndef _SBL_MODULES_MODULE_CONDITION_HPP_
-#define _SBL_MODULES_MODULE_CONDITION_HPP_
+#pragma once
 
 /**
    \file Module_condition.hpp
@@ -33,19 +8,11 @@
    \author Frederic Cazals and Tom Dreyfus
  */
 
-#ifndef _SBL_MODULES_MODULE_BASE_HPP_
-#include <SBL/Modules/Modules_base.hpp>
-#endif
-
-#ifndef _SBL_MODULES_JOIN_FUNCTOR_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #include <SBL/Modules/Join_functor.hpp>
-#endif
 
-namespace SBL
-{
-
-  namespace Modules
-  {
+namespace SBL {
+  namespace Modules {
 
     //List of classes
     template <class Module, class Predicate>
@@ -118,16 +85,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
       
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -136,21 +103,21 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
     private:
 
       //! Returns the predicate value.
-      inline bool operator()(void);   
+      inline bool operator()(void) override;
 
       //! \copydoc SBL::Modules::Module_base::is_condition_module
-      inline bool is_condition_module(void)const;
+      inline bool is_condition_module(void) const override;
 
       //! @}
 
@@ -208,16 +175,16 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::run
-      inline void run(unsigned verbose, std::ostream& out);
+      inline void run(unsigned verbose, std::ostream& out) override;
 
       //! \copydoc SBL::Modules::Module_base::is_runnable
-      inline bool is_runnable(void)const;
+      inline bool is_runnable(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::statistics
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
       
       //! \copydoc SBL::Modules::Module_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       //! @}
       //! \name Optional Requirements
@@ -226,13 +193,13 @@ namespace SBL
     public:
 
       //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! \copydoc SBL::Modules::Module_base::report
-      inline void report(const std::string& prefix);
+      inline void report(const std::string& prefix) override;
 
     private:
 
@@ -524,7 +491,4 @@ namespace SBL
     }
   
   }//end namespace Modules
-
 }//end namespace SBL
-
-#endif

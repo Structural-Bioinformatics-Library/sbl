@@ -137,7 +137,7 @@ namespace SBL
     public:
 
       //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
 
       //! @}
       //! \name Output Prefix
@@ -146,13 +146,13 @@ namespace SBL
     public:
 
       //! Access to the output prefix of this loader.
-      inline std::string get_name(void)const
+      inline std::string get_name(void) const override
       {
 	return "SBL::Modules::T_Graph_loader";
       }
 
       //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
 
       //! @}
       //! \name Data Management
@@ -160,7 +160,7 @@ namespace SBL
     
     public:
 
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
 
       //! Container of weights (use only if one input file was provided) (const).
       inline const GraphType& get_graph(void)const;
@@ -169,7 +169,7 @@ namespace SBL
       inline GraphType& get_graph(void);
 
       //! Once the command line options were parsed, build the containers of weights from the input files.
-      inline bool load(unsigned verbose = false, std::ostream& out = std::cout);
+      inline bool load(unsigned verbose = false, std::ostream& out = std::cout) override;
 
       //! Print high level statistics on the loaded weights.
       inline void statistics(std::ostream& out)const;
@@ -196,7 +196,7 @@ namespace SBL
     template <class GraphType, class FT>
     boost::program_options::options_description
     T_Graph_loader<GraphType, FT>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Graph loader");
       options.add_options()
@@ -338,7 +338,7 @@ namespace SBL
     template <class GraphType, class FT>
     void
     T_Graph_loader<GraphType, FT>::
-    statistics(std::ostream& out)const
+    statistics(std::ostream& out) const
     {
       out << "Number of loaded vertices / edges: " << boost::num_vertices(this->m_graph) << " / " << boost::num_edges(this->m_graph) << std::endl;
     }

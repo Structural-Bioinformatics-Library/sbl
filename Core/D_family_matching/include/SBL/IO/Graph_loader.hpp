@@ -116,26 +116,26 @@ namespace SBL
     public:
   
       //! \copydoc SBL::IO::Loader_base::add_options
-      inline boost::program_options::options_description add_options(void)const;
+      inline boost::program_options::options_description add_options(void) override;
   
       //! \copydoc SBL::IO::Loader_base::load
       inline bool load(unsigned verbose, std::ostream& out);
 
       //! \copydoc SBL::IO::Loader_base::check_options
-      inline bool check_options(std::string& message)const;
+      inline bool check_options(std::string& message) const override;
   
       //! \copydoc SBL::IO::Loader_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
+      inline std::string get_output_prefix(void) const override;
   
       //! \copydoc SBL::IO::Loader_base::get_name
-      inline std::string get_name(void)const;
+      inline std::string get_name(void) const override;
 
       inline bool build();
 
       inline Graph* get_graph(){return &this->m_graph; };
 
       //! Print high level statistics on the loaded files.
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out) override;
 
   
     };
@@ -162,7 +162,7 @@ namespace SBL
     template <class Graph>
     boost::program_options::options_description
     T_Graph_loader<Graph>::
-    add_options(void)const
+    add_options(void)
     {
       boost::program_options::options_description options("Graph loader");
       options.add_options()

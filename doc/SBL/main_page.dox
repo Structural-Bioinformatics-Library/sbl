@@ -16,12 +16,13 @@ macro-molecules and their complexes,
 
 The SBL runs on most Unix systems (Linux and MacOS), and also on Windows.
 
-Its design is meant to accommodate both the variety of \ref def-molecular-geometric-model "molecular geometric models" 
-coding the physical and chemical properties of macro-molecular
-structures, and the variety of operations undertaken on these
-models. The models supported either consist of \ref sec-SFM "unions of balls" (e.g.,
-van der Waals models), or \ref sec-CA "representations based on Cartesian or internal coordinates".
-The operations deal with complementary aspects, namely geometric,
+Its design is meant to accommodate both the variety of molecular
+geometric models coding the physical and chemical properties of
+macro-molecular structures, and the variety of operations undertaken
+on these models. The models supported either consist of \ref sec-SFM
+"unions of balls" (e.g., van der Waals models), or \ref sec-CA
+"representations based on Cartesian or internal coordinates".  The
+operations deal with complementary aspects, namely geometric,
 topological, and combinatorial aspects. Software development in this
 context is especially challenging due to the interactions between
 these complex models and operations.

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost RapidXML)
-set(SBL_USE_OPT_LIBS Gromacs)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost RapidXML cifpp)
+
 find_package(SBL)
 
 if(SBL_FOUND)

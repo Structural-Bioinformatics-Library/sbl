@@ -62,7 +62,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 
@@ -114,7 +114,7 @@ public:
   typedef SampleExtender                                    Sample_extender;
   
   typedef ELSampleType                                      EL_sample_type;
-  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
 
   typedef boost::adjacency_list<boost::vecS,
@@ -287,7 +287,7 @@ public:
 
   typedef ELSampleType                                                                   EL_sample_type;
 
-  typedef SBL::Models::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
+  typedef SBL::CSB::T_Conformation_traits<ELSampleType>                                     Conformation_traits;
   typedef typename Conformation_traits::FT                                                     FT;
   
 private:
@@ -417,7 +417,7 @@ private:
   void load_init_point(ExplorationAlgorithm& explorer, ExplorationParameters& parameters)const
   {
     std::ifstream in(Self::s_init_filename.c_str());
-    bool is_corrupted = false;
+    // bool is_corrupted = false;
     std::size_t dim = 0;
     // while(!in.eof() && !is_corrupted)
     //   {
@@ -429,7 +429,7 @@ private:
 	  }
 	if(dim == 0)
 	  {
-	    is_corrupted = true;
+	    // is_corrupted = true;
 	    delete s;
 	  }
 	else

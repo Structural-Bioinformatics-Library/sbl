@@ -40,20 +40,16 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #endif
 
-#ifndef _SBL_MODELS_CONFORMATIONS_FILE_LOADER_HPP_
-#include <SBL/Models/Conformations_file_loader.hpp>
-#endif
+#include <SBL/IO/Conformation_loader.h>
 
-#ifndef _SBL_IO_MOLECULAR_COVALENT_STRUCTURE_LOADER_FROM_PDB_HPP_
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
-#endif
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATIONS_TRAITS_VECTOR_HPP_
-#include <SBL/Models/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
 #endif
 
 #ifndef _SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
@@ -121,10 +117,10 @@ struct T_Kpax_traits
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
 
-  //Particle info with ESBTL (builds the hierchical information from the PDB)
+  //Particle info from PDB / mmCIF formats
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
 
-  //Covalent structure with pointers to ESBTL atoms on each graph vertex
+  //Covalent structure with pointers to Molecular_atom on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
 
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;

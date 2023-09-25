@@ -4,10 +4,10 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include <SBL/Models/Conformation_traits_vector.hpp>
-#include <SBL/Models/Conformation_traits_with_covalent_structure.hpp>
-#include <SBL/Models/Conformation_traits_with_implicit_height.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Conformation_traits_with_covalent_structure.hpp>
+#include <SBL/CSB/Conformation_traits_with_implicit_height.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
@@ -21,7 +21,7 @@
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader_from_PDB.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 
@@ -45,8 +45,7 @@ public:
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
   typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
   <Covalent_structure_base>                                             Covalent_structure_builder;
-  typedef SBL::IO::T_Molecular_covalent_structure_loader_from_PDB
-  <Particle_traits, Covalent_structure_base, Covalent_structure_builder>Covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder> Covalent_structure_loader;
 
   //Potential Energy Parameters definition
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;
@@ -64,7 +63,7 @@ public:
     
     static std::string s_force_field;
 
-    boost::program_options::options_description add_options(void)const
+    boost::program_options::options_description add_options(void) override
     {
       boost::program_options::options_description options("Force Fields Parameters loader");
       options.add_options()
@@ -77,7 +76,7 @@ public:
       return options;
     }
     
-    bool check_options(std::string& message)const
+    bool check_options(std::string& message) const override
     {
       bool b = Base::check_options(message);
       if(b)
@@ -92,7 +91,7 @@ public:
       return b;
     }
     
-    bool load(unsigned verbose, std::ostream& out)
+    bool load(unsigned verbose, std::ostream& out) override
     {
       if(s_force_field.compare("amber") == 0)
 	{
@@ -125,10 +124,10 @@ public:
   
   //Conformation definition
   typedef std::vector<K::FT> Conformation_base;
-  typedef SBL::Models::T_Conformation_with_covalent_structure
+  typedef SBL::CSB::T_Conformation_with_covalent_structure
   <Conformation_base, Covalent_structure>                               Conformation; 
-  typedef SBL::Models::T_Conformation_traits<Conformation>              Conformation_traits;
-  typedef SBL::Models::T_Conformations_file_loader<Conformation>        Conformations_loader;
+  typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;
+  typedef SBL::IO::T_Conformation_loader<Conformation>        Conformations_loader;
   
   typedef TForceFieldFunctionTraits
   <Covalent_structure, Conformation, Potential_energy_parameters, Potential_energy_parameters_loader>       Force_field_function_traits;
@@ -161,9 +160,9 @@ public:
     inline FT operator()(const ConformationWithCovalentStructure& C)const
     {
       Conformation s;
-      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+      Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 				 s);
       Conformation_traits::set_covalent_structure(s, *s_SE);
       return Energy_evaluator::operator()(s);
@@ -205,13 +204,13 @@ public:
     inline void operator()(const ConformationWithCovalentStructure& C, ConformationWithCovalentStructure& G)const
     {
       Conformation s;
-      Conformation_traits::build(SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
-				 SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
+      Conformation_traits::build(SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::dimension(C),
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::begin(C), 
+				 SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::end(C),
 				 s);
       std::vector<K::FT> coords;
       gradient(s, *s_SG, coords);
-      SBL::Models::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
+      SBL::CSB::T_Conformation_traits<ConformationWithCovalentStructure>::build(coords.size(), coords.begin(), coords.end(), G);
     }
 
     template <class ConformationWithCovalentStructure>
@@ -268,7 +267,7 @@ public:
 	}
 
       ELSampleType s;
-      SBL::Models::T_Conformation_traits<ELSampleType>::build(cc.size(), cc.begin(), cc.end(), s);
+      SBL::CSB::T_Conformation_traits<ELSampleType>::build(cc.size(), cc.begin(), cc.end(), s);
       return s;
     }
 
@@ -468,11 +467,11 @@ T_Force_field_atomic_traits<TForceFieldFunctionTraits>::Potential_energy_paramet
 namespace SBL
 {
   template <class CS, class Conf, class E>
-  class T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >
+  class T_Conformation_to_PDB<SBL::CSB::T_Conformation_with_implicit_height<SBL::CSB::T_Conformation_with_covalent_structure<Conf, CS>, E> >
   {
   public:
-    typedef SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> Conformation;
-    typedef SBL::Models::T_Conformation_traits<Conformation>      Conformation_traits;
+    typedef SBL::CSB::T_Conformation_with_implicit_height<SBL::CSB::T_Conformation_with_covalent_structure<Conf, CS>, E> Conformation;
+    typedef SBL::CSB::T_Conformation_traits<Conformation>      Conformation_traits;
     static CS* s_S;
     std::ostream& operator()(const Conformation& C, std::ostream& out)const
     {
@@ -530,7 +529,7 @@ namespace SBL
     }
   };
   template <class CS, class Conf, class E>
-  CS* T_Conformation_to_PDB<SBL::Models::T_Conformation_with_implicit_height<SBL::Models::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;
+  CS* T_Conformation_to_PDB<SBL::CSB::T_Conformation_with_implicit_height<SBL::CSB::T_Conformation_with_covalent_structure<Conf, CS>, E> >::s_S = NULL;
 }//end namespace SBL
 
 #endif

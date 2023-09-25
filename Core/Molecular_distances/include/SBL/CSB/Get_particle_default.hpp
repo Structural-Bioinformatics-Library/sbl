@@ -44,7 +44,7 @@
 #endif
 
 #ifndef _SBL_MODELS_CONFORMATION_TRAITS_HPP_
-#include <SBL/Models/Conformation_traits.hpp>
+#include <SBL/CSB/Conformation_traits.hpp>
 #endif
 
 namespace SBL
@@ -77,7 +77,7 @@ namespace SBL
       //a Point_3 from CGAL
       typedef ParticleRep                                         Particle_rep;
 
-      typedef SBL::Models::T_Conformation_traits<Conformation>    Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<Conformation>    Conformation_traits;
 
       typedef typename Conformation_traits::FT                    FT;
       

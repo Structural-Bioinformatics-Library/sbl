@@ -270,7 +270,7 @@ class SBL_runner_for_affinity(object):
         # DEBUG
         # self._vorshell_opts += "--patch-viewer vmd"
         #
-        self._bound_vorlume_wo_opts    = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --annotations-file %s "
+        self._bound_vorlume_wo_opts    = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --annotations-file %s "
                                           "-p %s -d _OUT_DIR_" % \
                                           # "-o %s%s -p %s -d _OUT_DIR_" % \
                                           # (self._solv_fpath, "sbl-vorlume_", solv_fname, self._occupancy_policy))
@@ -282,8 +282,8 @@ class SBL_runner_for_affinity(object):
         # self._intervor_opts            = ("--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ -v -l --hetatoms -p %s "
         #                                   "--extra-interfaces -d _OUT_DIR_" % \
         #                                   self._occupancy_policy)
-        # self._unbound_vorlume_wo_opts  = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --annotations-file %s -o %s%s "
-        self._unbound_vorlume_wo_opts  = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --annotations-file %s "
+        # self._unbound_vorlume_wo_opts  = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --annotations-file %s -o %s%s "
+        self._unbound_vorlume_wo_opts  = ("--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --annotations-file %s "
                                           "-p %s -d _OUT_DIR_" % \
                                           # (self._solv_fpath, "sbl-vorlume_", solv_fname, self._occupancy_policy))
                                           (self._solv_fpath, self._occupancy_policy))

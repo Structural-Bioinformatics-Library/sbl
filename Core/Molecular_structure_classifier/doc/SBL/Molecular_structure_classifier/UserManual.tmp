@@ -124,7 +124,7 @@
  computes the number of vertices and edges at the interface involving
  the two partners.
 
- First, it loads an input PDB file using the ESBTL library. The
+ First, it loads an input PDB / mmCIF file using the libcifpp library. The
  corresponding molecular complex is divided on three molecular
  systems: two molecular systems corresponding to two different
  partners and one molecular system corresponding to the water
