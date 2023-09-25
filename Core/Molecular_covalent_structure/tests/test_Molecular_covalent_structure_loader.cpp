@@ -83,10 +83,10 @@ int main(int argc, char *argv[]) {
 
     {
       // Check whether water molecules are added as additional components to the Molecular_covaelent_structure
-      // To load water molecules, loaded_hetatms must be set to true
+      // To load water molecules, loaded_hetatoms must be set to true
       // There are 48 water molecules, therefore 48 + 3(chain A,B,C) = 51 connected components are expected
       mcsl.set_loaded_water(true);
-      mcsl.set_loaded_hetatms(true);
+      mcsl.set_loaded_hetatoms(true);
 
       bool b = mcsl.load(verbose, std::cout);
 

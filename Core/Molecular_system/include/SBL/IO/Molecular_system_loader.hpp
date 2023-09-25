@@ -131,10 +131,10 @@ namespace SBL {
       //! The hypothesis is that if the user doesn't want to load any model, it's better not to add the file at all.
       SET_AND_GET(loaded_models, std::vector<std::vector<std::size_t>>);
       //! \brief By default, the water molecules are not loaded. Associated atoms are filtered.
-      //! To load water molecules is set to true (even if loaded_hetatms is set to false), if set to false, water molecules are not loaded (even if loaded_hetatms is set to true)
+      //! To load water molecules is set to true (even if loaded_hetatoms is set to false), if set to false, water molecules are not loaded (even if loaded_hetatoms is set to true)
       SET_AND_GET(loaded_water, bool);
       //! \brief By default, hetero atoms are not loaded. These are filtered.
-      SET_AND_GET(loaded_hetatms, bool);
+      SET_AND_GET(loaded_hetatoms, bool);
       //! \brief By default, hydrogen atoms are not loaded. These are filtered.
       SET_AND_GET(loaded_hydrogens, bool);
       //! \brief By default, the occupancy policy is set to MAX.
@@ -174,7 +174,7 @@ namespace SBL {
       std::vector<std::vector<std::string>> m_loaded_chains = {};
       std::vector<std::vector<std::size_t>> m_loaded_models = {};
       bool m_loaded_water = false;
-      bool m_loaded_hetatms = false;
+      bool m_loaded_hetatoms = false;
       bool m_loaded_hydrogens = false;
       char m_loaded_alternate_selected = ' ';
       unsigned m_loaded_occupancy_mode = OP_MAX;
@@ -263,7 +263,7 @@ namespace SBL {
               "PDB file path.")
           ("water",                            boost::program_options::bool_switch(&this->m_loaded_water),
               "Load water molecules (default is false).")
-          ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatms),
+          ("hetatoms",                            boost::program_options::bool_switch(&this->m_loaded_hetatoms),
               "Load hetero-atoms (default is false).")
           ("hydrogens",                            boost::program_options::bool_switch(&this->m_loaded_hydrogens),
               "Load hydrogens (default is false).")
@@ -457,7 +457,7 @@ namespace SBL {
 
           // Count heteroatoms and water molecules to filter
           // An heteroatom can be counted twice if it is a water molecule and water molecules are to be removed
-          if (!m_loaded_hetatms) {
+          if (!m_loaded_hetatoms) {
             if (!m_loaded_water) {
               m_hoh_discarded[s_i] =  db["atom_site"].count(cif::key("auth_comp_id") == "HOH" or cif::key("auth_comp_id") == "H20" or cif::key("auth_comp_id") == "WAT");
               m_htm_discarded[s_i] = db["atom_site"].count(cif::key("group_PDB") == "HETATM");
@@ -547,7 +547,7 @@ namespace SBL {
           }
 
           // Filter heteroatoms and / or  water molecules
-          if (!m_loaded_hetatms) {
+          if (!m_loaded_hetatoms) {
             if (!m_loaded_water) {  // Erase all heteroatoms
               m_atm_discarded[s_i] += db["atom_site"].erase(cif::key("group_PDB") == "HETATM");
             } else { // Erase heteroatoms that are not water molecules
@@ -805,7 +805,7 @@ namespace SBL {
       prefix_oss << "_";
 
       prefix_oss << "_hetatoms_";
-      if (m_loaded_hetatms) {
+      if (m_loaded_hetatoms) {
         prefix_oss << "yes";
       } else {
         prefix_oss << "no";

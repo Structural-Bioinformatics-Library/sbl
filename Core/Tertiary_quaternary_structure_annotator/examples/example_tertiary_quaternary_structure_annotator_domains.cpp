@@ -30,8 +30,6 @@ int main(int argc, char *argv[]){
   //Loads a PDB file.
   Molecular_system_loader loader;
   loader.set_loaded_file_paths({argv[1]});
-  loader.set_loaded_water(false);
-  loader.set_loaded_hetatms(false);
   bool b = loader.load(true, std::cout);
 
   if(!b) {return -1;}

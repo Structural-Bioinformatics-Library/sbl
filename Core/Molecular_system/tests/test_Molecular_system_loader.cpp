@@ -289,7 +289,7 @@ int main(int argc, char *argv[])
         {
             // Must keep HOH hetaatom and CLA
             msl.set_loaded_water(true);
-            msl.set_loaded_hetatms(true);
+            msl.set_loaded_hetatoms(true);
 
             bool b = msl.load(verbose, std::cout);
             if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
@@ -319,7 +319,7 @@ int main(int argc, char *argv[])
             // Must keep HOH hetatom but not CLA
             msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
             msl.set_loaded_water(true);
-            msl.set_loaded_hetatms(false); // default
+            msl.set_loaded_hetatoms(false); // default
 
             bool b = msl.load(verbose, std::cout);
             if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
@@ -350,7 +350,7 @@ int main(int argc, char *argv[])
             // Must keep CLA hetatom but not HOH
             msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
             msl.set_loaded_water(false); // default
-            msl.set_loaded_hetatms(true);
+            msl.set_loaded_hetatoms(true);
 
             bool b = msl.load(verbose, std::cout);
             if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
@@ -382,7 +382,7 @@ int main(int argc, char *argv[])
             // Must not keep CLA hetatom nor HOH
             msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_MAX);
             msl.set_loaded_water(false); // default
-            msl.set_loaded_hetatms(false); // default
+            msl.set_loaded_hetatoms(false); // default
 
             bool b = msl.load(verbose, std::cout);
             if(!b) { std::cerr << __LINE__ << std::endl; return -1; }

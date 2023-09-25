@@ -62,7 +62,7 @@ namespace SBL {
       typedef SBL::CSB::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
 
-      typedef      SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
 
 
     public:
