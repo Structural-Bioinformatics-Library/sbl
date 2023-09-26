@@ -181,7 +181,7 @@ class T_Spectrus
 
   // Matrices for the clustering process
   Matrix_sparse m_fluctuation;
-  Matrix_sparse m_similarity;
+  Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SC_graph_type m_g;
 
@@ -256,7 +256,7 @@ class T_Spectrus
   void compute_fluctuation_matrix_MSA();
 
   void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
-  void compute_similarity_matrix_from_fluctuations();
+  void compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights);
 
   void build_diffusion_map_graph_from_similarities();
 
@@ -311,7 +311,7 @@ class T_Spectrus
     // DM mode: sim. matrix is the contact matrix
     if (m_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      m_elastic_network_model->compute_diffusion_weights_matrix_from_contacts(m_similarity);
+      m_elastic_network_model->compute_diffusion_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
     }
     // No DM mode: fluctuation matrix computed to obain the similarity matrix
     else {
@@ -330,12 +330,12 @@ class T_Spectrus
         dump_matrix(m_fluctuation,"fluctuation.txt");
 
       // Step 3: similarity matrix computed from fluctuations
-      compute_similarity_matrix_from_fluctuations();
+      compute_similarity_matrix_from_fluctuations(m_sim_DM_weight_matrix);
       std::cout << "End compute_similarity_matrix" << std::endl;
     }
 
     if (m_verbose)
-      dump_matrix(m_similarity,"similarity.txt");
+      dump_matrix(m_sim_DM_weight_matrix,"similarity.txt");
 
     // Step 4: spectral clustering for a given value of k: external
     // compute_graph();
@@ -602,7 +602,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 // Compute a matrix of similarity from a matrix of dissimilarity
 // by passing each value into a decreasing function
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix_from_fluctuations()
+void T_Spectrus<SpectrusTraitsClass>::
+compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
 {
   // calculate median and mean over all pairs of residues that are closer than m_similarity_dist_threshold
   std::vector<double> mf_flat;
@@ -631,7 +632,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix_from_fluctuation
   std::cout << "fluctuation median : "<<mf_median << std::endl;
 
   // fill similarity matrix
-  m_similarity = Matrix_sparse(m_fluctuation);
+  DM_weights = Matrix_sparse(m_fluctuation);
   for (int k=0; k<m_fluctuation.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
       double similarity = exp(-pow(it.value(), 2) / (2. * pow(mean, 2)));
@@ -640,7 +641,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix_from_fluctuation
         std::cerr << "nan : "<<it.row()<<" "<<it.col()<<std::endl;
       }
       assert( ! std::isnan(similarity));
-      m_similarity.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
+      DM_weights.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
     }
 }
 
@@ -684,9 +685,9 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similaritie
   std::vector<SCG_vertex> vces(m_dim);
   for (unsigned i = 0; i < m_dim; i++)
     vces[i] = add_vertex(m_g);
-
-  for (int k=0; k<m_similarity.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_similarity,k); it; ++it){
+  // add edges
+  for (int k=0; k<m_sim_DM_weight_matrix.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_sim_DM_weight_matrix,k); it; ++it){
       if (it.row() != it.col()){
         SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
         m_g[e].weight = it.value();

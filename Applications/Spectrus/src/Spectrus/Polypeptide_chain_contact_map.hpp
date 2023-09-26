@@ -36,7 +36,7 @@ const char* PC_contact_type_str[] = {"CT_COV", "CT_NCOV", "CT_HBOND", "CT_SB", "
 
 // A generic contact map, which can be used for whaterver (cov, non cov, etc)
 //i===============================================================================
-class Contact_map{
+class Contact_map_for_one_ctype{
 public:
   typedef std::set<unsigned> Contacts_set; // for one atom/particle
   typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set;
@@ -46,7 +46,7 @@ private:
   Contacts_set m_contacts;
 
 public:
-  Contact_map(PC_contact_type ctype) : m_ctype(ctype) {}
+  Contact_map_for_one_ctype(PC_contact_type ctype) : m_ctype(ctype) {}
 
   // xfc: find a way to use a transform iterator
   Contacts_set::iterator contacts_begin() {return m_contacts.begin(); }
@@ -104,22 +104,22 @@ private:
 // todo: to make the maps symmetric: use the classical bijection N x N -> N
 // https://math.stackexchange.com/questions/2781594/bijective-function-from-n-to-n-x-n
 
-  Contact_map *m_cov_cmap;  // for covalent contacts
-  Contact_map *m_ncov_cmap; // for non covalent contacts
-  Contact_map *m_hbond_cmap; // for hydrogen bonds
-  Contact_map *m_saltb_cmap; // for salt bridges
-  Contact_map *m_disul_cmap; // for disulphide bonds
-  
-  std::map<PC_contact_type, Contact_map*> m_maps;
-  
+  Contact_map_for_one_ctype *m_cov_cmap;  // for covalent contacts
+  Contact_map_for_one_ctype *m_ncov_cmap; // for non covalent contacts
+  Contact_map_for_one_ctype *m_hbond_cmap; // for hydrogen bonds
+  Contact_map_for_one_ctype *m_saltb_cmap; // for salt bridges
+  Contact_map_for_one_ctype *m_disul_cmap; // for disulphide bonds
+
+  std::map<PC_contact_type, Contact_map_for_one_ctype*> m_maps;
+
 public:
   // Constructor
   Pairwise_contacts_for_polypeptide_chain() {
-    m_cov_cmap = new Contact_map(CT_COV);
-    m_ncov_cmap = new Contact_map(CT_NCOV);
-    m_hbond_cmap = new Contact_map(CT_HBOND);
-    m_saltb_cmap = new Contact_map(CT_SB);
-    m_disul_cmap = new Contact_map(CT_SS);
+    m_cov_cmap = new Contact_map_for_one_ctype(CT_COV);
+    m_ncov_cmap = new Contact_map_for_one_ctype(CT_NCOV);
+    m_hbond_cmap = new Contact_map_for_one_ctype(CT_HBOND);
+    m_saltb_cmap = new Contact_map_for_one_ctype(CT_SB);
+    m_disul_cmap = new Contact_map_for_one_ctype(CT_SS);
 
     // maps to be accessd using the entries of the enum
     // MUST be in tha same order of enum !
@@ -127,7 +127,7 @@ public:
     m_maps.insert( std::make_pair(CT_COV, m_cov_cmap) );
     m_maps.insert( std::make_pair(CT_NCOV, m_ncov_cmap) );
     m_maps.insert( std::make_pair(CT_HBOND, m_hbond_cmap) );
-    
+
     m_maps.insert( std::make_pair(CT_SS, m_disul_cmap) );
     m_maps.insert( std::make_pair(CT_SB, m_saltb_cmap) );
 }
@@ -141,13 +141,13 @@ public:
     delete m_disul_cmap; // for disulphide bonds
   }
 
-  const Contact_map& get_cov_contact_map() const {return *m_cov_cmap;}
-  const Contact_map& get_ncov_contact_map() const {return *m_ncov_cmap;}
-  const Contact_map& get_hbond_contact_map() const {return *m_hbond_cmap;}
-  const Contact_map& get_saltb_contact_map() const {return *m_saltb_cmap;}
-  const Contact_map& get_disul_contact_map() const {return *m_disul_cmap;}
+  const Contact_map_for_one_ctype& get_cov_contact_map() const {return *m_cov_cmap;}
+  const Contact_map_for_one_ctype& get_ncov_contact_map() const {return *m_ncov_cmap;}
+  const Contact_map_for_one_ctype& get_hbond_contact_map() const {return *m_hbond_cmap;}
+  const Contact_map_for_one_ctype& get_saltb_contact_map() const {return *m_saltb_cmap;}
+  const Contact_map_for_one_ctype& get_disul_contact_map() const {return *m_disul_cmap;}
 
-  const Contact_map& get_contact_map(PC_contact_type ctype) const {
+  const Contact_map_for_one_ctype& get_contact_map(PC_contact_type ctype) const {
     switch  (ctype) {
     case CT_COV: return *m_cov_cmap; break;
     case CT_SS: return *m_disul_cmap; break;
@@ -178,11 +178,11 @@ public:
 
   template<class Archive>
   void dump_contacts(Archive& ar) const{
-  _dump_contacts<Contact_map>(*m_cov_cmap, ar);
-  _dump_contacts<Contact_map>(*m_ncov_cmap, ar);
-  _dump_contacts<Contact_map>(*m_hbond_cmap, ar);
-  _dump_contacts<Contact_map>(*m_saltb_cmap, ar);
-  _dump_contacts<Contact_map>(*m_disul_cmap, ar);
+  _dump_contacts<Contact_map_for_one_ctype>(*m_cov_cmap, ar);
+  _dump_contacts<Contact_map_for_one_ctype>(*m_ncov_cmap, ar);
+  _dump_contacts<Contact_map_for_one_ctype>(*m_hbond_cmap, ar);
+  _dump_contacts<Contact_map_for_one_ctype>(*m_saltb_cmap, ar);
+  _dump_contacts<Contact_map_for_one_ctype>(*m_disul_cmap, ar);
   }
 };
 

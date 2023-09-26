@@ -113,10 +113,10 @@ public:
 
   void set_diffusion_maps_weights_mode(ENM_DM_weights_mode m){m_weights_mode = m;}
 
-  void build_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
+  // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
+  void convert_contact_maps_to_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
 
   // Two functions to set the diffusion weights stored in the matrix Diff Maps DM_weights
-  // void compute_diffusion_weights_matrix_from_contacts(Matrix_generic& DM_weights);
   void compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights);
 
   // Hessian for ENM, as in Bahar 2001
@@ -131,12 +131,11 @@ public:
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
-// xfc todo: generalize if we handle several chains
-// Build triplets (resid_i, resid_j, stiffness)
-// Note that the pair (resid_i, resid_j) can occur in several contact maps
+// xfc todo: generalize to handle several chains
+// Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
-build_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
+convert_contact_maps_to_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
 
   // collect all Calphas in chain P: repeating this linear time operation is not an issue
 
@@ -154,10 +153,10 @@ build_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_i
 
  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
-    const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
+    const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
 
-    SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    SBL::CSB::Contact_map_for_one_ctype::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     std::cout << boost::format("...stiffness %s=%.2f : processing %d contacts") %  \
       SBL::CSB::PC_contact_type_str[v_itb->first] % k_spring % std::distance(itb, ite) <<  std::endl;
 
@@ -180,21 +179,34 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   std::vector<Point_xyz_with_atom> C_alphas;
   std::vector<Triplet_ijk> triplets;
 
-  build_triplets(C_alphas, triplets);
+  convert_contact_maps_to_triplets(C_alphas, triplets);
 
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
 
   std::cout << "fill_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
+  // std::map< std::pair<unsigned, unsigned> , double > ij_unique;
 
-  for(auto triple : triplets){
+for(auto triple : triplets){
 	unsigned idi = get<0>(triple);
 	unsigned idj = get<1>(triple);
 	double k_spring = get<2>(triple);
 
+/*
+double val;
+auto ij_key = std::make_pair(idi, idj);
+
+	auto f = ij_unique.find(  );
+	if (f == ij_unique.end() )
+	  ij_unique.insert( make_pair(
+	else{
+	  val = *f;
+	  if (m_weights_mode == ENM_weights_max)
+	}
+*/
       // std::cout << "Hess-debug " << idi << " " << idj << " " << m_H(idi, idj) << std::endl;
-      // xfc todo: cf functor for DM
+
       if (m_H(idi*3, idj*3) == 0. && idi != idj) {
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
@@ -338,73 +350,15 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
     }
 }
 
-  // generate similarity matrix
-  // sim_matrix[i][j] = exp(-pow(fluct[i][j],2)/(2.*pow(fluct_median,2))) ;
-
-  // compute the sum of each row (degree matrix)
-  // diag[i] = sum_j sim_matrix[i][j]
-
-
-  // check diagonal consistency
-  // if(diag[i] <= 0.) ERROR
-
-  // build the SYMMETRIC LAPLACIAN L_sym = I - D^{-1/2} S D^{-1/2}
-  // lapl[i][j] = kronecker_delta[i][j] -sim_matrix[i][cj] / sqrt(diag[i]*diag[j]) );
-// std::cerr << "done with matrix\n";
-
-/*
-template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_contacts(Matrix_generic& DM_weights){
-
-  // collect all Calphas in chain P: repeating this linear time operation is not an issue
-  std::vector<Point_xyz_with_atom> C_alphas;
-  std::map<int, unsigned> Resid_to_serial;
-  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
-  unsigned counter = 0;
-  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
-    // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
-    C_alphas.push_back(p);
-    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
-    counter++;
-  }
-  assert( C_alphas.capacity() == C_alphas.size() );
-  unsigned dim = C_alphas.size();
-  std::cout << "dim " << dim << std::endl;
-
-  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
-  for (; v_itb != v_ite; v_itb++) {
-    const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
-    double k_spring = v_itb->second;
-    std::cout << "stiffness " << k_spring << std::endl;
-
-    SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
-    for ( ; itb != ite; itb++){
-      unsigned kk = *itb;
-      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
-      // unsigned ii = ij.first -1;
-      // unsigned jj = ij.second -1;
-      unsigned idi = Resid_to_serial.at(ij.first);
-      unsigned idj = Resid_to_serial.at(ij.second);
-      // std::cout << "CONTACT " << idi << " " << idj << std::endl;
-
-      // In case of duplicate: use the larger value
-      if (idi != idj) {
-        if (k_spring > DM_weights(idi, idj))
-          DM_weights(idi, idj) = k_spring;
-      }
-    }
-  }
-}
-*/
 
 template <class PCRep>
-void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
+void T_Elastic_network_model<PCRep>::
+compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
 {
   std::vector<Point_xyz_with_atom> C_alphas;
   std::vector<Triplet_ijk> triplets;
 
-  build_triplets(C_alphas, triplets);
+  convert_contact_maps_to_triplets(C_alphas, triplets);
 
   unsigned dim = C_alphas.size();
   std::cout << "Num Calphas " << dim << std::endl;
@@ -434,5 +388,53 @@ void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_conta
 				 [] (const double &a,const double &b) { return a+b; });
 
 }
+
+
+/*
+template <class PCRep>
+void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_contacts(Matrix_generic& DM_weights){
+
+  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::vector<Point_xyz_with_atom> C_alphas;
+  std::map<int, unsigned> Resid_to_serial;
+  C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
+  unsigned counter = 0;
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    C_alphas.push_back(p);
+    Resid_to_serial.insert({p.get_atom()->residue_sequence_number(), counter});
+    counter++;
+  }
+  assert( C_alphas.capacity() == C_alphas.size() );
+  unsigned dim = C_alphas.size();
+  std::cout << "dim " << dim << std::endl;
+
+  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
+  for (; v_itb != v_ite; v_itb++) {
+    const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(v_itb->first);
+    double k_spring = v_itb->second;
+    std::cout << "stiffness " << k_spring << std::endl;
+
+    SBL::CSB::Contact_map_for_one_ctype::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    for ( ; itb != ite; itb++){
+      unsigned kk = *itb;
+      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
+      // unsigned ii = ij.first -1;
+      // unsigned jj = ij.second -1;
+      unsigned idi = Resid_to_serial.at(ij.first);
+      unsigned idj = Resid_to_serial.at(ij.second);
+      // std::cout << "CONTACT " << idi << " " << idj << std::endl;
+
+      // In case of duplicate: use the larger value
+      if (idi != idj) {
+        if (k_spring > DM_weights(idi, idj))
+          DM_weights(idi, idj) = k_spring;
+      }
+    }
+  }
+}
+*/
+
 
 #endif
