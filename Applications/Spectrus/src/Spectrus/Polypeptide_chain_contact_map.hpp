@@ -1,13 +1,13 @@
 #ifndef _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
 #define _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
- 
+
 #include <set>
 #include <map>
 
 namespace SBL
 {
   namespace CSB
-  { 
+  {
 
 // symmetric in i,j
 class canonical_NNtoN_encoder{
@@ -27,11 +27,12 @@ class NtoNN_decoder{
     unsigned m = floor((sqrt(8.*ij + 1.) - 1.)/2.);
     unsigned j = ij - int((m*(m+1))/2);
     unsigned i = m-j;
-    return std::make_pair(i, j); 
+    return std::make_pair(i, j);
   }
 };
 
-enum PC_contact_type {CT_COV, CT_SS, CT_HBOND, CT_SALTB, CT_NCOV};//indexed from 0 to N-1
+enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};//indexed from 0 to N-1
+const char* PC_contact_type_str[] = {"CT_COV", "CT_NCOV", "CT_HBOND", "CT_SB", "CT_SS"};
 
 // A generic contact map, which can be used for whaterver (cov, non cov, etc)
 //i===============================================================================
@@ -53,7 +54,7 @@ public:
   // const iterators
   Contacts_set::const_iterator contacts_cbegin() const {return m_contacts.cbegin(); }
   Contacts_set::const_iterator contacts_cend() const {return m_contacts.cend(); }
-  
+
 
   inline void add_contact(unsigned i, unsigned j){
     m_contacts.insert(canonical_NNtoN_encoder()(i, j));
@@ -85,8 +86,9 @@ public:
   }
 
   PC_contact_type get_ctype() const {return m_ctype; }
+  const unsigned size() const {return m_contacts.size(); }
 };
-  
+
 // The class containing all pairs of contacts, covalent and non covalent
 // Set by the Atoms_contacts_finder; used by the Elastic_network_model
 //i===============================================================================
@@ -108,25 +110,26 @@ private:
   Contact_map *m_saltb_cmap; // for salt bridges
   Contact_map *m_disul_cmap; // for disulphide bonds
   
-  std::vector<Contact_map*> m_maps;
-
+  std::map<PC_contact_type, Contact_map*> m_maps;
+  
 public:
   // Constructor
   Pairwise_contacts_for_polypeptide_chain() {
     m_cov_cmap = new Contact_map(CT_COV);
     m_ncov_cmap = new Contact_map(CT_NCOV);
     m_hbond_cmap = new Contact_map(CT_HBOND);
-    m_saltb_cmap = new Contact_map(CT_SALTB);
+    m_saltb_cmap = new Contact_map(CT_SB);
     m_disul_cmap = new Contact_map(CT_SS);
-    
+
     // maps to be accessd using the entries of the enum
     // MUST be in tha same order of enum !
     // xfc todo improve
-    m_maps.push_back(m_cov_cmap);
-    m_maps.push_back(m_disul_cmap);
-    m_maps.push_back(m_hbond_cmap);
-    m_maps.push_back(m_saltb_cmap);
-    m_maps.push_back(m_ncov_cmap);
+    m_maps.insert( std::make_pair(CT_COV, m_cov_cmap) );
+    m_maps.insert( std::make_pair(CT_NCOV, m_ncov_cmap) );
+    m_maps.insert( std::make_pair(CT_HBOND, m_hbond_cmap) );
+    
+    m_maps.insert( std::make_pair(CT_SS, m_disul_cmap) );
+    m_maps.insert( std::make_pair(CT_SB, m_saltb_cmap) );
 }
 
   // Destructor: now empty?
@@ -149,16 +152,21 @@ public:
     case CT_COV: return *m_cov_cmap; break;
     case CT_SS: return *m_disul_cmap; break;
     case CT_HBOND: return *m_hbond_cmap; break;
-    case CT_SALTB:  return *m_saltb_cmap; break;
+    case CT_SB:  return *m_saltb_cmap; break;
     case CT_NCOV: return *m_ncov_cmap; break;
     default : { std::cerr << "ERROR unknown contact type" << std::endl; exit(EXIT_FAILURE);};
     }
   }
-  
+
 
   // pick the right map and add the (i, j) contact
   void add_contact(PC_contact_type ct, unsigned i, unsigned j){
     m_maps[ct]->add_contact(i,j);
+  }
+
+  // PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS}
+  unsigned get_num_contacts(PC_contact_type ctype)  const{
+    return m_maps.at(ctype)->size();
   }
 
   // this function processes a generic map of type AMap
@@ -186,17 +194,17 @@ public:
     // Using iterator to access
     // key, value pairs present
     // inside the map
-    
+
     for (auto it = contact_map.begin();
          it != contact_map.end();
          it++) {
-  
+
         // Key is integer
         std::cout << it->first << " => ";
-  
+
         // Value is a set of int
         std::set<int> st = it->second;
-  
+
         // Ints will be printed
         // in sorted order as set
         // maintains the order
@@ -210,13 +218,13 @@ public:
     for (auto it = covalent_contact_map.begin();
          it != covalent_contact_map.end();
          it++) {
-  
+
         // Key is integer
         std::cout << it->first << " => ";
-  
+
         // Value is a set of int
         std::set<int> st = it->second;
-  
+
         // Ints will be printed
         // in sorted order as set
         // maintains the order

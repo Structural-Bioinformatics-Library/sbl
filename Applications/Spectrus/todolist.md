@@ -11,6 +11,9 @@ From Spectrus/scripts:
 (script)
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
+./sbl-spectrus-run.py -f 1vfb.pdb --load-chains A
+
+
 (spectrus)
 (vmd visu)
 

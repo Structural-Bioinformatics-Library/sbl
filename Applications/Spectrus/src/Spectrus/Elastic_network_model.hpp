@@ -51,7 +51,6 @@
 //i===============================================================================
 //typedef std::pair<PC_contact_type, double> Spring_constant;
 //typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
-
 //i===============================================================================
 
 enum ENM_DM_weights_mode {ENM_weights_max, ENM_weights_sum};
@@ -62,14 +61,11 @@ class T_Elastic_network_model{
 
   // Recover selected types defined in the Protein_representation
   typedef PCRep Polypeptide_chain_representation;
-  //typedef typename Polypeptide_chain_representation::Kernel_with_atom K;
-  //typedef typename Polypeptide_chain_representation::Particle_rep Particle_rep; // private type
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
   typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom; //used to find contacts and reused here
-  typedef typename std::list<SBL::CSB::Contact_map> Contact_maps_list;
-
+  
   typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
   typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
 
@@ -154,16 +150,18 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
-
-  std::cout << "fill_Hessian_from_contacts dim hessian " << dim << std::endl;
+  
+  std::cout << "fill_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
   
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
-    std::cout << "fill_Hessian_from_contacts stiffness " << k_spring << std::endl;
-
+    
     SBL::CSB::Contact_map::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
+    std::cout << boost::format("...stiffness %s=%.2f : processing %d contacts") %  \
+      SBL::CSB::PC_contact_type_str[v_itb->first] % k_spring % std::distance(itb, ite) <<  std::endl;
+
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
@@ -171,24 +169,21 @@ void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
       // unsigned jj = ij.second -1;
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
-      // std::cout << "fill_Hessian_from_contacts CONTACT " << idi << " " << idj << std::endl;
-      //std::cout << "fill_Hessian_from_contacts HESSIAN " << m_H(idi, idj) << std::endl;
+      // std::cout << "Hess-debug " << idi << " " << idj << " " << m_H(idi, idj) << std::endl;
+      // todo xfc: cf functor for DM
       if (m_H(idi*3, idj*3) == 0. && idi != idj) {
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
         SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
 
+        // atoms and squared distance from the Point_3 of the atoms
         const Atom* atom_i = calpha_i.get_atom();
         const Atom* atom_j = calpha_j.get_atom();
-	
-        // squared distance from the Point_3 of the atoms
-        //std::cout << "fill_Hessian_from_contacts BEFORE SQ DIST " << std::endl;
         double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
-        //std::cout << "fill_Hessian_from_contacts SQ DIST " << dij2 << std::endl;
 
         diff[0] = atom_i->x() - atom_j->x();
         diff[1] = atom_i->y() - atom_j->y();
         diff[2] = atom_i->z() - atom_j->z();
-        //std::cout << "DIFF " << diff[0] << " " << diff[1] << " " << diff[2] << std::endl;
+        // std::cout << "DIFF " << diff[0] << " " << diff[1] << " " << diff[2] << std::endl;
 
         //std::cout << "fill_Hessian_from_contacts AFTER DIFF " << std::endl;
         //std::cout << atom_i->x() << " " << atom_i->y() << " " << atom_i->z() << " " << atom_j->x() << " " << atom_j->y() << " " << atom_j->z() << std::endl;
@@ -409,13 +404,12 @@ void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_conta
   assert( C_alphas.capacity() == C_alphas.size() );
 
   unsigned dim = C_alphas.size();
-
-  std::cout << "dim " << dim << std::endl;
-
-
+  std::cout << "Num Calphas " << dim << std::endl;
+  
   std::vector<Triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values
 
+  // Iterate over all contact types
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     const SBL::CSB::Contact_map& cmap = m_contacts.get_contact_map(v_itb->first);
@@ -431,14 +425,6 @@ void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_conta
       unsigned idi = Resid_to_serial.at(ij.first);
       unsigned idj = Resid_to_serial.at(ij.second);
       // std::cout << "CONTACT " << idi << " " << idj << std::endl;
-
-      // if (DM_weights(idi, idj) == 0. && idi != idj) { // what is the purpose of this line ?
-      SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
-      SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
-      const Atom* atom_i = calpha_i.get_atom();
-      const Atom* atom_j = calpha_j.get_atom();
-      
-      // double distance = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
       sparse_matrix_triplets.push_back(Triplet_matrix_elem(idi,idj,k_spring));
     }
 

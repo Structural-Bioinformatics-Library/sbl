@@ -165,13 +165,13 @@ class T_Atoms_contacts_finder{
   
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
-  typedef std::pair<unsigned, unsigned> Pairwise_contact;
+  typedef std::pair<unsigned, unsigned> Pairwise_contact;//pair of resid in contact
 
 
   // Data members
 private:
-  double m_cm_dist_threshold;
-  Pairwise_contacts_for_polypeptide_chain m_PC;
+  double m_ncov_dist_threshold;
+  Pairwise_contacts_for_polypeptide_chain m_contacts;
   
   private:
 
@@ -190,54 +190,23 @@ public:
   // Desctructor
   // Constructor
   T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) : 
-    m_cm_dist_threshold(cm_dist_threshold)
+    m_ncov_dist_threshold(cm_dist_threshold)
 {
-
+  // enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};//indexed from 0 to N-1
   collect_covalent_contacts(P);
-  std::cout << "End collect_covalent_contacts" << std::endl;
   collect_non_covalent_contacts(P);
-  std::cout << "End collect_non_covalent_contacts" << std::endl;
-
-  /*
-  //const Contact_map& covcm = m_PC.get_cov_contact_map();
-  const Contact_map& covcm = m_PC.get_contact_map(CT_NCOV);
-  Contact_map::Ext_contacts_set cs = covcm.get_all_contacts();
-  Contact_map::Ext_contacts_set::iterator itb = cs.begin();
-  Contact_map::Ext_contacts_set::iterator ite = cs.end();
-  for (; itb != ite; itb++) {
-    std::cout << "Atoms_contacts_finder HERE TEST " << itb->first << " " << itb->second << std::endl;
-  }
-  */
-
-  //collect_Hbond_contacts(P);
-  //collect_Sbridge_contacts(P);
-  //collect_saltbridge_contacts(P);
 }
 
-  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold, std::string &DSSP_fname, char chain) : 
-    m_cm_dist_threshold(cm_dist_threshold)
-{
 
-  collect_covalent_contacts(P);
-  std::cout << "End collect_covalent_contacts" << std::endl;
-  collect_non_covalent_contacts(P);
-  std::cout << "End collect_non_covalent_contacts" << std::endl;
+  const Pairwise_contacts_for_polypeptide_chain& get_contacts() const {return m_contacts;}
 
-  collect_Hbond_contacts_from_DSSP_file(P, DSSP_fname, chain);
-  std::cout << "End collect_Hbond_contacts_from_DSSP_file" << std::endl;
-}
-
-  const Pairwise_contacts_for_polypeptide_chain& get_contacts() const {return m_PC;}
-
-// Functions finding the contacts, eash stored as an integer
-void collect_covalent_contacts(Polypeptide_chain_representation& P);
-void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
-
-//Functions returning the deconded contacs -- one contact ie one std::pair
-void get_decoded_non_cov_contacts();
-
-// Function to load h-bonds from a file containing the output of dssp
-void collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::string &DSSP_fname, char chain);
+  // Functions finding the contacts, eash stored as an integer
+  void collect_covalent_contacts(Polypeptide_chain_representation& P);
+  void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
+  void collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain);
+  
+  //Functions returning the deconded contacs -- one contact ie one std::pair
+  void get_decoded_non_cov_contacts();
 };//end T_Atoms_contacts_finder
 
 
@@ -254,21 +223,24 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
   // The tree used for searching neighbors
   Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
   
-  for(typename std::list<Point_xyz_with_atom>::iterator it = Heavy_atoms.begin(); it != Heavy_atoms.end(); it++){
-    Fuzzy_sphere fs(*it, m_cm_dist_threshold, 2.0);
+  typename std::list<Point_xyz_with_atom>::iterator hib = Heavy_atoms.begin(),  hie = Heavy_atoms.end();
+  unsigned nn = std::distance(hib, hie);
+  for( ; hib != hie; hib++){
+    Fuzzy_sphere fs(*hib, m_ncov_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;
     tree.search(std::back_inserter(neighbors), fs);
-    int irn = it->get_atom()->residue_sequence_number();
+    int irn = hib->get_atom()->residue_sequence_number();
     //std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       //std::cout << "Num atom neighbors found for residue INSIDE\n";
       int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
         //std::cout << "Num atom neighbors found for residue ADD CONTACT\n";
-        m_PC.add_contact(CT_NCOV, irn, jrn);
+        m_contacts.add_contact(CT_NCOV, irn, jrn);
       }
     }
   }
+  std::cout << "End collect_non_covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_NCOV)  << std::endl;
 }
 
 template <class PCRep>
@@ -277,15 +249,16 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
   for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
     int rn1 = (*it).get_first_atom().residue_sequence_number();
     int rn2 = (*it).get_second_atom().residue_sequence_number();
-    m_PC.add_contact(CT_COV, rn1, rn2);
+    m_contacts.add_contact(CT_COV, rn1, rn2);
   }
+  std::cout << "End collect_covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_COV)  << std::endl;
 }
 
+// opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
+// chain P. Parses the file and add each H-bond identified into the contact map.
 template <class PCRep>
 void  T_Atoms_contacts_finder<PCRep>::
-collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::string &DSSP_fname, char chain){
-  // opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
-  // chain P. Parses the file and add each H-bond identified into the contact map.
+collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
   std::ifstream ifs(DSSP_fname);
 
   H_bond_set h_bond_set;
@@ -331,31 +304,27 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
     if (parsed_line.get_3_helix() == '>'){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
     }
-    if (parsed_line.get_3_helix() == '<'){
+    if (parsed_line.get_3_helix() == '<')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 3));
-    }
+
     if (parsed_line.get_3_helix() == 'X'){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 3));
     }
     
-    if (parsed_line.get_4_helix() == '>'){
+    if (parsed_line.get_4_helix() == '>')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 4));
-    }
-    if (parsed_line.get_4_helix() == '<'){
+    if (parsed_line.get_4_helix() == '<')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 4));
-    }
     if (parsed_line.get_4_helix() == 'X'){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 4));
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 4));
     }
 
-    if (parsed_line.get_5_helix() == '>'){
+    if (parsed_line.get_5_helix() == '>')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 5));
-    }
-    if (parsed_line.get_5_helix() == '<'){
+    if (parsed_line.get_5_helix() == '<')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 5));
-    }
     if (parsed_line.get_5_helix() == 'X'){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 5));
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 5));
@@ -367,12 +336,14 @@ collect_Hbond_contacts_from_DSSP_file(Polypeptide_chain_representation& P, std::
       try {
         unsigned res_id_1 = res_number_to_res_id.at(res_pair.first);
         unsigned res_id_2 = res_number_to_res_id.at(res_pair.second);
-        m_PC.add_contact(CT_HBOND, res_id_1,res_id_2);
+        m_contacts.add_contact(CT_HBOND, res_id_1,res_id_2);
       }
       catch (const std::out_of_range e){}// ignore hbonds between 2 different chains
-    }
-  }
+    }//for
+  }// line
+  std::cout << "End collect_hbond_contacts num contacts " <<  m_contacts.get_num_contacts(CT_HBOND)  << std::endl;
 }
+
   }//end namespace GT
 }//end namespace CSB
 

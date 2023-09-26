@@ -63,6 +63,8 @@ class Project:
             p = subprocess.Popen(command,stderr = error_f)
             p_status = p.wait()
 
+            print("\n+++ Spectrus-run.py analysis...\n")
+
             # best clustering
             ref_clustering = run.get_best_clustering()
             k_ref = run.get_best_k()
@@ -76,6 +78,7 @@ class Project:
             clusters = os.popen(cmd).readlines()
             visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, self.options.chain, clusters)
 
+            print("\n--- Spectrus-run.py analysis done\n")
 
 
 #i################################################################################
@@ -90,7 +93,7 @@ parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
-parser.add_argument("-m", "--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
+parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
 
 parser.add_argument("--ncov-stiffness", dest="ncov_stiffness",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--cov-stiffness",  dest="ncov_stiffness",    type=float, default=10, help="Stiffness for COV contcts")

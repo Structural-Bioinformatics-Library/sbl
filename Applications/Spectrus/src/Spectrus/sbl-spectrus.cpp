@@ -68,7 +68,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
     ("pdb_path_file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
     ("pdb_path_file_prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
-    ("mode,s", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
+    ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
     ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
     ("sim_threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")

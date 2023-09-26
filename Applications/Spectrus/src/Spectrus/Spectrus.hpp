@@ -87,6 +87,7 @@ class T_Spectrus
 
   // For contact map construction
   typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
+
   typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
   typedef typename Elastic_network_model::Vector Vector_ENM;
@@ -140,6 +141,11 @@ class T_Spectrus
   // Whether the elastic network model must use a dssp file to get info about h-bonds
   bool m_use_dssp = false;
   std::string m_dssp_fname = "";
+
+  bool m_use_SB = false;
+  std::string m_SB_fname = "";
+
+  // Default chain id
   char m_chain_id = 'A';
 
   // Eigensolver
@@ -166,14 +172,17 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
-  double m_non_covalent_stiffness_constant = 1.;
-  double m_covalent_stiffness_constant = 10.;
-  double m_h_bond_stiffness_constant = 5.;
+
+  double m_stiffness_NCOV = 1.;
+  double m_stiffness_COV = 10.;
+  double m_stiffness_HBOND = 5.;
+  double m_stiffness_SB  = 10;
+  double m_stiffness_SS  = 10;
 
   // Matrices for the clustering process
   Matrix_sparse m_fluctuation;
   Matrix_sparse m_similarity;
-  Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs
+  Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SC_graph_type m_g;
 
 
@@ -225,9 +234,9 @@ class T_Spectrus
 
   bool input_is_valid() const;
 
- void set_non_covalent_stiffness(double non_covalent_stiffness){m_non_covalent_stiffness_constant = non_covalent_stiffness;}
-  void set_covalent_stiffness(double covalent_stiffness){m_covalent_stiffness_constant = covalent_stiffness;}
-  void set_h_bond_stiffness(double h_bond_stiffness){m_h_bond_stiffness_constant = h_bond_stiffness;}
+ void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
+  void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
+  void set_h_bond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
   void set_chain_id(char chain_id){m_chain_id = chain_id;}
@@ -276,7 +285,7 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
-    std::cout << "Running spectrus++ in mode " << Spectrus_mode_str[m_mode] << "\n";
+    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_mode] << "\n";
 
     compute_index_to_C_alpha_table();
 
@@ -304,7 +313,7 @@ class T_Spectrus
       build_ENM(m_pcr_vec[0]);
       m_elastic_network_model->compute_diffusion_weights_matrix_from_contacts(m_similarity);
     }
-    // Fluctuation matrix computed to obain the similarity matrix
+    // No DM mode: fluctuation matrix computed to obain the similarity matrix
     else {
       // we initialize the sparse matrix to only account for pairs of residue of distance lower
       // than a threshold
@@ -350,10 +359,11 @@ class T_Spectrus
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
 
-		// NB: in Spectrus_run.py/save_quality_score_plot():
-		// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-        // if (scores.get_stdev() < best_score.get_stdev()){
-		if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+	// NB: in Spectrus_run.py/save_quality_score_plot():
+	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
+	// xfc todo
+	if (scores.get_stdev() < best_score.get_stdev()){
+	  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
           best_score = scores;
           best_clusters = std::move(clusters);
         }
@@ -367,11 +377,12 @@ class T_Spectrus
       save_clusters(k,best_clusters);
       best_clusters.clear();
     }
-    std::cout << "\n\n";
 
     save_scores(best_scores_vec,"scores_best.csv");
     save_scores(all_scores_vec,"scores_repeats.csv");
+	std::cout << "\n---Spectrus++ done\n";
   }
+
 };
 
 //i===============================================================================
@@ -434,7 +445,7 @@ typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTra
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m,std::string fname ){
+void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m, std::string fname){
   // dumps a matrix in a file, the format can be read in python using np.loadtxt
   std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
@@ -636,21 +647,31 @@ void T_Spectrus<SpectrusTraitsClass>::compute_similarity_matrix_from_fluctuation
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
+  m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
   if (m_use_dssp)
-    m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold,m_dssp_fname,m_chain_id);
-  else
-    m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
+    m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, m_chain_id);
 
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
-  std::cout << "Stiffnesses : " << m_covalent_stiffness_constant << " " << m_non_covalent_stiffness_constant<< std::endl;
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_covalent_stiffness_constant));
-  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_non_covalent_stiffness_constant));
+  std::cout << "Stiffnesses : " << \
+	boost::format("COV: %.2f NCOV: %.2f HBOND: %.2f SB: %.2f SS: %.2f\n") % \
+				  m_stiffness_COV % m_stiffness_NCOV % m_stiffness_HBOND % m_stiffness_SB % m_stiffness_SS;
+
+  // COV and NCOV
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_stiffness_COV));
+  stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_stiffness_NCOV));
+
+  // H bonds
   if (m_use_dssp)
-    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_HBOND, m_h_bond_stiffness_constant));
+    stiffnesses.push_back(std::make_pair(SBL::CSB::CT_HBOND, m_stiffness_HBOND));
+
+  // Salt bridges
+  if (m_use_SB)
+	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // return
+  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& tmp = m_contacts_finder->get_contacts();
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
   m_elastic_network_model->set_verbose(m_verbose);
 }
