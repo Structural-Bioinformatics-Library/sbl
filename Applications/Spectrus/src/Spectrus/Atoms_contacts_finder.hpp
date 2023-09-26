@@ -240,7 +240,8 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
       }
     }
   }
-  std::cout << "End collect_non_covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_NCOV)  << std::endl;
+  std::cout << boost::format("End collect_non_covalent_contacts %d contacts with dist threshold %.2f\n") % \
+    m_contacts.get_num_contacts(CT_NCOV)  % m_ncov_dist_threshold << std::endl;
 }
 
 template <class PCRep>

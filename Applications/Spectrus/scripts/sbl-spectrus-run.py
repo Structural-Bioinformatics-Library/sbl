@@ -99,7 +99,7 @@ parser.add_argument("--ncov-stiffness", dest="ncov_stiffness",    type=float, de
 parser.add_argument("--cov-stiffness",  dest="ncov_stiffness",    type=float, default=10, help="Stiffness for COV contcts")
 parser.add_argument("--hbond-stiffness",  dest="hbond_stiffness", type=float, default=10, help="Stiffness for HBonds")
 
-parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=10, help="Max distance for NCOV contacts")
+parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=7.5, help="Max distance for NCOV contacts")
 
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed
