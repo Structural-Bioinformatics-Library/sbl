@@ -131,6 +131,9 @@ public:
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
+// xfc todo: generalize if we handle several chains
+// Build triplets (resid_i, resid_j, stiffness)
+// Note that the pair (resid_i, resid_j) can occur in several contact maps
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
 build_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
