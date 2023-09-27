@@ -50,7 +50,7 @@
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
-const char* Spectrus_mode_str[] {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM"};
+const char* Spectrus_mode_str[] = {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM"};
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>
@@ -136,7 +136,7 @@ class T_Spectrus
   // have a similarity set to 0
   double m_similarity_dist_threshold = 10.;
 
-  Spectrus_mode  m_mode;
+  Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_MSA;
 
   // Whether the elastic network model must use a dssp file to get info about h-bonds
   bool m_use_dssp = false;
@@ -172,6 +172,7 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
+  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
 
   double m_stiffness_NCOV = 1.;
   double m_stiffness_COV = 10.;
@@ -189,37 +190,13 @@ class T_Spectrus
   public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Multiple_sequence_alignment* msa,std::string result_dir) :
-    m_result_dir(result_dir),
-    m_mode(Spectrus_mode::Spectrus_MSA),
-    m_msa(msa),
-    m_pcr_vec(pcr_vec)
-  {
-    if (!input_is_valid()) {
-      std::cerr << "Invalid input" << std::endl;
-      exit(EXIT_FAILURE);
-    }
-  }
+  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, std::string result_dir) :
+    m_pcr_vec(pcr_vec),
+    m_result_dir(result_dir)  {}
 
-  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, Spectrus_mode amode,std::string result_dir) :
-    m_result_dir(result_dir),
-    m_mode(amode),
-    m_msa(NULL),
-    m_pcr_vec(pcr_vec)
-  {
-    if (!input_is_valid()) {
-      std::cerr << "Invalid input" << std::endl;
-      exit(EXIT_FAILURE);
-    }
-  }
-
-  T_Spectrus(Polypeptide_chain_representation* pcr, Spectrus_mode amode,std::string result_dir) :
-    m_result_dir(result_dir),
-    m_msa(NULL),
-    m_mode(amode)
-  {
-    m_pcr_vec.push_back(pcr);
-  }
+  T_Spectrus(Polypeptide_chain_representation* pcr, std::string result_dir) :
+    m_result_dir(result_dir)
+  { m_pcr_vec.push_back(pcr);  }
 
   ~T_Spectrus(){
     if (m_contacts_finder != nullptr){
@@ -232,9 +209,12 @@ class T_Spectrus
     }
   }
 
-  bool input_is_valid() const;
+  void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
+  void set_stiffness_mode(ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
+  void msa_input_is_valid() const;
+  void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 
- void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
+  void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
   void set_h_bond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
@@ -285,14 +265,14 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
-    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_mode] << "\n";
+    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode] << "\n";
 
     compute_index_to_C_alpha_table();
 
     // Find the dimension of the matrices to compute and
     // compute the max distance between each residues to optimize out the
     // pairs that we will never consider
-    switch (m_mode){
+    switch (m_spectrus_mode){
     case Spectrus_mode::Spectrus_DM:
     case Spectrus_mode::Spectrus_ENM:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
@@ -309,9 +289,9 @@ class T_Spectrus
 
     // Step 1 : Compute a similarity matrix
     // DM mode: sim. matrix is the contact matrix
-    if (m_mode == Spectrus_mode::Spectrus_DM){
+    if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      m_elastic_network_model->compute_diffusion_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
+      m_elastic_network_model->fill_DM_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
     }
     // No DM mode: fluctuation matrix computed to obain the similarity matrix
     else {
@@ -320,7 +300,7 @@ class T_Spectrus
       initialize_sparse_matrix(m_fluctuation);
 
       // ENM case : Fluctuations are derived from the ENM
-      if (m_mode == Spectrus_mode::Spectrus_ENM)
+      if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM)
         compute_fluctuation_matrix_ENM();
       // Multiple polypeptide case : Fluctuation are derived from multiple structures
       else
@@ -389,15 +369,12 @@ class T_Spectrus
 // Implementation
 //i===============================================================================
 template <class SpectrusTraitsClass>
-bool T_Spectrus<SpectrusTraitsClass>::input_is_valid() const
+void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
 {
-  if (
-    m_mode == Spectrus_mode::Spectrus_MSA &&
-    m_pcr_vec.size() != m_msa->get_nb_sequences()){
+  if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
     std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
-    return false;
+	std::cerr << "Exiting"; exit(0);
   }
-  return true;
 }
 
 
@@ -425,7 +402,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
     // In case, we are in msa mode, than we can use the msa to get the number
     // of C alpha, because I assume that the sequence in the msa is the sequence of
     // residue that have a C alpha. Else we cannot check
-    if (m_mode == Spectrus_mode::Spectrus_MSA){
+    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA){
       if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
         std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
       }
@@ -587,7 +564,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // 3. Build similarity matrix passed to spectral clustering
 
   build_ENM(m_pcr_vec[0]);
-  m_elastic_network_model->fill_Hessian_from_contacts();
+  m_elastic_network_model->fill_ENM_Hessian_from_contacts();
   m_elastic_network_model->dump_Hessian();
 
   // should go into compute_distance_fluctuation_matrix() ?
@@ -672,7 +649,6 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // return
-  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& tmp = m_contacts_finder->get_contacts();
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
   m_elastic_network_model->set_verbose(m_verbose);
 }

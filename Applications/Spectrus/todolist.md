@@ -6,10 +6,10 @@ Parameters:
 From Spectrus/scripts:
 
 (exe)
-./sbl-spectrus.exe -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+sbl-spectrus.exe -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode ENM
 
 (script)
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode ENM
 
 ./sbl-spectrus-run.py -f 1vfb.pdb --load-chains A
 

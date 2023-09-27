@@ -27,6 +27,7 @@ class NtoNN_decoder{
     unsigned m = floor((sqrt(8.*ij + 1.) - 1.)/2.);
     unsigned j = ij - int((m*(m+1))/2);
     unsigned i = m-j;
+	assert( i <= j);//encoder codes as (min(), max())
     return std::make_pair(i, j);
   }
 };

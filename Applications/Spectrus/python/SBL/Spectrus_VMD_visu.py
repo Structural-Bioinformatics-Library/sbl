@@ -8,7 +8,7 @@ class Spectrus_VMD_visu:
 
     def __init__(self, odir, ifn_pdb, chain, cluster_files, original_spectrus=False):
         self.odir = odir
-        self.chain = chain
+        self.chainid = chain
         self.original_spectrus = original_spectrus
         self.resids = []
 
@@ -20,7 +20,7 @@ class Spectrus_VMD_visu:
     def collect_resids(self, ifn_pdb):
         with open(ifn_pdb) as pf:
             for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chain:
+                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chainid:
                     resid = line[22:26].strip()
                     if resid in self.resids:
                         print("WARNING: double CA", resid, file=sys.stderr)
@@ -56,7 +56,8 @@ class Spectrus_VMD_visu:
             fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
 
             fp.write("mol color ColorID {0}\n".format(cl))
-            fp.write("mol selection {{resid {0}}}\n".format(" ".join(sorted(list(cl_rid[cl])))))
+            # fp.write("mol selection {{resid {0}}}\n".format(" ".join(sorted(list(cl_rid[cl])))))
+            fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list(cl_rid[cl])))))) )
             fp.write("mol material Opaque\n")
             fp.write("mol addrep top\n\n")
         fp.write( "display resetview\n")

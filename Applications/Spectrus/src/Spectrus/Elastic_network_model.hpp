@@ -53,7 +53,8 @@
 //typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
 //i===============================================================================
 
-enum ENM_DM_weights_mode {ENM_weights_max, ENM_weights_sum};
+enum ENM_stiffness_mode {ENM_weights_max, ENM_weights_sum};
+const char* ENM_stiffness_mode_str[] = {"ENM_weights_max", "ENM_weights_sum"};
 
 template <class PCRep>
 class T_Elastic_network_model{
@@ -83,8 +84,19 @@ public:
 
   typedef std::tuple<unsigned, unsigned, double> Triplet_ijk;
 
+  // now sort them by lexico ordering on (i, j)
+  struct   {
+        bool operator()(Triplet_ijk a, Triplet_ijk b) const {
+		  if (get<0>(a) < get<0>(b)) return true;
+		  else if (get<0>(b) < get<0>(a)) return false;
+		  else return get<1>(a) < get<1>(b);
+		}
+    } less_for_triplets;
+
+
+
 private:
-  ENM_DM_weights_mode m_weights_mode;
+  ENM_stiffness_mode m_stiffness_mode;
 
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
@@ -105,22 +117,22 @@ public:
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-			  const Spring_constants_order_vec& stiffnesses):
-    m_weights_mode(ENM_weights_max),
+			  const Spring_constants_order_vec& stiffnesses,  ENM_stiffness_mode s_mode=ENM_weights_max):
     m_PC(P),
     m_contacts(contacts),
-    m_stiffnesses(stiffnesses) {}
+    m_stiffnesses(stiffnesses),
+    m_stiffness_mode(s_mode){}
 
-  void set_diffusion_maps_weights_mode(ENM_DM_weights_mode m){m_weights_mode = m;}
+  void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
 
   // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
-  void convert_contact_maps_to_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
+  void convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
 
   // Two functions to set the diffusion weights stored in the matrix Diff Maps DM_weights
-  void compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights);
+  void fill_DM_weights_matrix_from_contacts(Matrix_sparse& DM_weights);
 
   // Hessian for ENM, as in Bahar 2001
-  void fill_Hessian_from_contacts();
+  void fill_ENM_Hessian_from_contacts();
   void dump_Hessian();
 
   // Normal modes and associated fluctuations
@@ -135,10 +147,11 @@ public:
 // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
-convert_contact_maps_to_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
+convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
 
-  // collect all Calphas in chain P: repeating this linear time operation is not an issue
+  std::set<unsigned> used_indices;//to check whether al lindices have been used
 
+  // collect all Calphas in chain P
   std::map<int, unsigned> Resid_to_serial;
   C_alphas.reserve( m_PC.get_number_of_residues() ); // set the capacity ... not the size !
   unsigned counter = 0;
@@ -165,71 +178,105 @@ convert_contact_maps_to_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
       // unsigned ii = ij.first -1;
       // unsigned jj = ij.second -1;
-      unsigned idi = Resid_to_serial.at(ij.first);
-      unsigned idj = Resid_to_serial.at(ij.second);
+      unsigned idi = Resid_to_serial.at(ij.first); 	  used_indices.insert(idi);
+      unsigned idj = Resid_to_serial.at(ij.second);   used_indices.insert(idj);
 
 	  triplets.push_back( std::make_tuple(idi, idj, k_spring) );
 	}
-  }
+  }//one contact map
+  std::cout << boost::format("ENM check: num Calphas is %d, and num indices used is %d\n") \
+	% C_alphas.size() % used_indices.size();
+  assert( C_alphas.size() == used_indices.size() );
+
+  // xfc needed???
+  std::sort(triplets.begin(), triplets.end(), less_for_triplets);
 }
 
+
 template <class PCRep>
-void  T_Elastic_network_model<PCRep>::fill_Hessian_from_contacts()
+void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 {
   std::vector<Point_xyz_with_atom> C_alphas;
   std::vector<Triplet_ijk> triplets;
 
-  convert_contact_maps_to_triplets(C_alphas, triplets);
+  // triplets sorted by lexico ordering on (resid_i, resid_j)
+  convert_contact_maps_to_sorted_triplets(C_alphas, triplets);
+
 
   unsigned dim = C_alphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
 
-  std::cout << "fill_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
+  std::cout << "fill_ENM_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
   // std::map< std::pair<unsigned, unsigned> , double > ij_unique;
 
-for(auto triple : triplets){
+  // todo
+  class cmp_Triplet_ijk{
+	public:
+	bool operator()(Triplet_ijk a, Triplet_ijk b)const{
+	if (get<0>(a) < get<0>(b)) return true;
+	else if (get<0>(b) < get<0>(a)) return false;
+	else return get<1>(a) < get<1>(b);
+	}
+  };
+  std::set<Triplet_ijk, cmp_Triplet_ijk> dejavu_ijk;
+
+  // How do we handle duplicate values?
+  class Dup_functor_ijk{
+	public:
+	bool operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
+	  if (mode == ENM_weights_max)
+		return std::max(old_val, new_val);
+	  else if (mode == ENM_weights_sum)
+		return old_val+new_val;
+	}
+  };
+
+  for(auto triple : triplets){
 	unsigned idi = get<0>(triple);
 	unsigned idj = get<1>(triple);
 	double k_spring = get<2>(triple);
+	// std::cerr << "(" << idi << "," << idj << ") ";
 
-/*
-double val;
-auto ij_key = std::make_pair(idi, idj);
+	if (idi == idj) continue; // diag terms take care of when i != j
+    // std::cout << "Hess-debug " << idi << " " << idj << " " << m_H(idi, idj) << std::endl;
 
-	auto f = ij_unique.find(  );
-	if (f == ij_unique.end() )
-	  ij_unique.insert( make_pair(
-	else{
-	  val = *f;
-	  if (m_weights_mode == ENM_weights_max)
-	}
-*/
-      // std::cout << "Hess-debug " << idi << " " << idj << " " << m_H(idi, idj) << std::endl;
+	// atoms and squared distance from the Point_3 of the atoms
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+	const Atom* atom_i = calpha_i.get_atom();
+	const Atom* atom_j = calpha_j.get_atom();
+	double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
 
-      if (m_H(idi*3, idj*3) == 0. && idi != idj) {
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
-        SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+	diff[0] = atom_i->x() - atom_j->x();
+	diff[1] = atom_i->y() - atom_j->y();
+	diff[2] = atom_i->z() - atom_j->z();
 
-        // atoms and squared distance from the Point_3 of the atoms
-        const Atom* atom_i = calpha_i.get_atom();
-        const Atom* atom_j = calpha_j.get_atom();
-        double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
+	// did we already process the pair (i, j) ?
+	auto found = dejavu_ijk.find(triple);
 
-        diff[0] = atom_i->x() - atom_j->x();
-        diff[1] = atom_i->y() - atom_j->y();
-        diff[2] = atom_i->z() - atom_j->z();
+	for (unsigned i=0; i<3; i++) {
+	  for (unsigned j=0; j<3; j++) {
+		// current contribution
+		double t = k_spring*diff[i]*diff[j]/dij2;
 
-        for (unsigned i=0; i<3; i++) {
-          for (unsigned j=0; j<3; j++) {
-            double t = k_spring*diff[i]*diff[j]/dij2;
-            m_H(idi*3+i,idj*3+j) -= t;
-            m_H(idj*3+i,idi*3+j) -= t;
-            m_H(idi*3+i,idi*3+j) += t;
-            m_H(idj*3+i,idj*3+j) += t;
-          }
-        }//3x3 block
-      } //ENDIF: no duplicate
+		if (found == dejavu_ijk.end()){// new pair // old code
+		  m_H(idi*3+i,idj*3+j) -= t; // pair (i,j)
+		  m_H(idj*3+i,idi*3+j) -= t; // pair (j, i)
+
+		  m_H(idi*3+i,idi*3+j) += t; // diag i
+		  m_H(idj*3+i,idj*3+j) += t; // diag j
+
+		  dejavu_ijk.insert(triple);
+		}
+		else{
+		  m_H(idi*3+i,idj*3+j) -= Dup_functor_ijk()(m_H(idi*3+i,idj*3+j), t, m_stiffness_mode);
+		  m_H(idj*3+i,idi*3+j) -= Dup_functor_ijk()(m_H(idj*3+i,idi*3+j), t, m_stiffness_mode);
+		  m_H(idi*3+i,idi*3+j) += Dup_functor_ijk()(m_H(idi*3+i,idi*3+j), t, m_stiffness_mode);
+		  m_H(idj*3+i,idj*3+j) += Dup_functor_ijk()(m_H(idj*3+i,idj*3+j), t, m_stiffness_mode);
+		}
+	  }
+	}//3x3 block
   }// triple
 }
 
@@ -353,15 +400,17 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
 
 template <class PCRep>
 void T_Elastic_network_model<PCRep>::
-compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
+fill_DM_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
 {
   std::vector<Point_xyz_with_atom> C_alphas;
   std::vector<Triplet_ijk> triplets;
 
-  convert_contact_maps_to_triplets(C_alphas, triplets);
+  convert_contact_maps_to_sorted_triplets(C_alphas, triplets);
 
   unsigned dim = C_alphas.size();
-  std::cout << "Num Calphas " << dim << std::endl;
+  // std::cout << "Num Calphas " << dim << std::endl;
+  std::cout <<
+	boost::format("fill_DM_weights_matrix_from_contacts for mode %s, matrix size %s x %s\n") % ENM_stiffness_mode_str[m_stiffness_mode] % dim % dim;
 
   std::vector<Eigen_triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values
@@ -379,11 +428,11 @@ compute_diffusion_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
     // NB: value used is value = duplicate_functor(OldValue, NewValue)
 
     // Use a functor returning the max
-    if (m_weights_mode == ENM_weights_max)
+    if (m_stiffness_mode == ENM_weights_max)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return b>a ? b : a; });
     // Use a functor returning the sum
-    else if (m_weights_mode == ENM_weights_max)
+    else if (m_stiffness_mode == ENM_weights_sum)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return a+b; });
 
