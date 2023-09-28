@@ -32,6 +32,10 @@ class Project:
         if self.options.chain  is None:
             sys.exit("Provide the chain id")
 
+        # dssp with filename : toto.pdb -> toto.dssp
+        if self.options.dssp:
+            self.options.dssp_fname = re.sub(".pdb", ".dssp", self.options.pdb_fname)
+
     def run(self):
         # create one dataset with the data file passed
         ds =   Spectrus_dataset(
@@ -51,6 +55,8 @@ class Project:
         om.set("mode",  self.options.mode)
         om.set("stiffness-mode",  self.options.stiffness_mode)
         om.set("ncov-max-dist", self.options.ncov_max_dist)
+        if self.options.dssp_fname is not None:
+            om.set("dssp", True)
 
         run = Spectrus_run(om)
         # odirn = run.get_odir_name() # filename
@@ -61,7 +67,7 @@ class Project:
 
         with open(path.join(odirp,"error_lo1g_runs.txt"),"w") as error_f:
             command = run.get_command()
-            # print(run.dump_command_line())
+            print(run.dump_command_line())
             p = subprocess.Popen(command,stderr = error_f)
             p_status = p.wait()
 
@@ -91,6 +97,8 @@ parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("-f", "--pdb-filename",  dest="pdb_fname", help="Input PDB file")
 parser.add_argument("--dssp-fname", dest="dssp_fname", help="Input DSSP file")
+parser.add_argument("--dssp", action="store_true", dest="dssp", default=False, help="Use as dssp file the pdb-filename with dssp suffix")
+
 parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")

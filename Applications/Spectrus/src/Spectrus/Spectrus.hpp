@@ -219,7 +219,7 @@ class T_Spectrus
   void set_h_bond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
-  void set_chain_id(char chain_id){m_chain_id = chain_id;}
+  // void set_chain_id(char chain_id){m_chain_id = chain_id;} // obsolete
 
   // matrices of distances between pairs of Calpha
   void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
@@ -327,7 +327,7 @@ class T_Spectrus
     std::vector<Spectrus_scores> best_scores_vec;
     std::vector<Spectrus_scores> all_scores_vec;
 
-    std::cout << "Running  k_means for k = ";
+    std::cout << "...Spectrus: running  k_means for k = ";
     for (unsigned k = 2; k <= m_max_k; k++){
       std::cout << k << " ";
 
@@ -546,6 +546,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<Spectrus_scores>& 
   }
   file_name_stream << fname;
 
+  std::cout << "\n...Spectrus: dumping scores " << file_name_stream.str() << "\n";
   std::ofstream out_scores(file_name_stream.str());
   out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC";
   for (auto& scores : scores_vec){

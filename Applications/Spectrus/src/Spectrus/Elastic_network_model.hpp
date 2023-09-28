@@ -184,7 +184,7 @@ convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alph
 	  triplets.push_back( std::make_tuple(idi, idj, k_spring) );
 	}
   }//one contact map
-  std::cout << boost::format("ENM check: num Calphas is %d, and num indices used is %d\n") \
+  std::cout << boost::format("...ENM check: num Calphas is %d, and num indices used is %d\n") \
 	% C_alphas.size() % used_indices.size();
   assert( C_alphas.size() == used_indices.size() );
 
@@ -409,7 +409,7 @@ fill_DM_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
   unsigned dim = C_alphas.size();
   // std::cout << "Num Calphas " << dim << std::endl;
   std::cout <<
-	boost::format("fill_DM_weights_matrix_from_contacts for mode %s, matrix size %s x %s\n") % ENM_stiffness_mode_str[m_stiffness_mode] % dim % dim;
+	boost::format("...ENM::fill_DM_weights_matrix_from_contacts for mode %s, matrix size %s x %s\n") % ENM_stiffness_mode_str[m_stiffness_mode] % dim % dim;
 
   std::vector<Eigen_triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values

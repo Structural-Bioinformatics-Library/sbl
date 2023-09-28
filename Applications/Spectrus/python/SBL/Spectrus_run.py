@@ -22,7 +22,7 @@ class Spectrus_options_map:
         self.om["stiffness-mode"] = None
         self.om["dist-threshold"] = None
         self.om["ncov-max-dist"] = None
-        self.om["use-dssp"] = False
+        self.om["dssp"] = False
         self.om["use-jacobi-svd"] = False
         self.om["replication"]= None
         self.om["stiffness-const"] = None
@@ -67,7 +67,7 @@ class Spectrus_run :
 
         # Create a directory name that can identify a unique run
         self.odir_info = ["results", self.om.get("dataset_name"), self.om.get("mode")]
-        if self.om.get("use-dssp"):
+        if self.om.get("dssp"):
             self.odir_info.append("DSSP")
 
         if self.om.get("use-jacobi-svd"):
@@ -102,7 +102,7 @@ class Spectrus_run :
             self.command += ["--filename", self.om.get("dataset").get_pdb_file_path()]
             self.command += ["--load-chains", self.om.get("dataset").get_chain()]
 
-            if self.om.get("use-dssp") :
+            if self.om.get("dssp") :
                 self.command += ["--dssp-file", self.om.get("dataset").get_dssp_file_path()]
 
             if self.om.get("ncov-max-dist") != None:
@@ -111,7 +111,7 @@ class Spectrus_run :
             if self.om.get("stiffness-const") != None:
                 self.command += ["--cov-stiffness",  str(self.om.get("stiffness-const")["COV"])]
                 self.command += ["--ncov-stiffness", str(self.om.get("stiffness-const")["NCOV"])]
-                if self.om.get("use-dssp") :
+                if self.om.get("dssp") :
                     self.command += ["--hbond-stiffness", str(self.om.get("stiffness-const")["HBOND"])]
 
 

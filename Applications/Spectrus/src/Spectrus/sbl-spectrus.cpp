@@ -254,16 +254,14 @@ int main(int argv, char** argc) {
 
     Spectrus spectrus (chains, result_dir);
 	spectrus.set_msa(&msa);
-
-
     spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
-
     spectrus.doit_all();
-  } else {
-    // if (vm["verbose"].as<bool>()) { stats_chain(*chains[0]); }
-
+  }
+  // modes other than MSA: DM or ENM
+  else
+	{
     Spectrus spectrus (chains, result_dir);
 	spectrus.set_spectrus_mode(spectrus_mode);
 
@@ -281,7 +279,6 @@ int main(int argv, char** argc) {
     if (vm.count("dssp-file")) {
       spectrus.set_use_dssp(true);
       spectrus.set_dssp_fname(vm["dssp-file"].as<std::string>());
-      spectrus.set_chain_id(vm["chain"].as<std::string>()[0]);
     }
 
     spectrus.doit_all();
