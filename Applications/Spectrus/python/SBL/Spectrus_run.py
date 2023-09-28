@@ -19,12 +19,13 @@ class Spectrus_options_map:
         self.om["dataset"] = None
 
         self.om["mode"] = None
-        self.om["dist_threshold"] = None
-        self.om["ncov_max_dist"] = None
-        self.om["use_dssp"] = False
-        self.om["use_jacobi_svd"] = False
+        self.om["stiffness-mode"] = None
+        self.om["dist-threshold"] = None
+        self.om["ncov-max-dist"] = None
+        self.om["use-dssp"] = False
+        self.om["use-jacobi-svd"] = False
         self.om["replication"]= None
-        self.om["stiffness_const"] = None
+        self.om["stiffness-const"] = None
 
     def set(self, key, val):
         self.om[key] = val
@@ -34,6 +35,7 @@ class Spectrus_options_map:
             return self.om["dataset"].get_name()
 
         if not key in self.om.keys():
+            pdb.set_trace()
             sys.exit( ("Key " + key + " not in options map") )
         return self.om[key]
 
@@ -57,15 +59,7 @@ class Spectrus_run :
 
     def __init__(self, options_map):
         self.om = options_map
-        # self.exp_path = exp_path
-        # self.dataset_name = dataset_name
-        # self.mode = mode
-        # self.ncov_max_dist = ncov_max_dist
-        # self.use_dssp = use_dssp
-        # self.use_jacobi_svd = use_jacobi_svd
-        # self.stiffness_const = stiffness_const
-        # self.replication = replication
-        # self.dist_threshold = dist_threshold
+
         lines =  os.popen('which sbl-spectrus.exe').readlines()
         if len(lines)!=1:
             sys.exit("Pb in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
@@ -73,17 +67,17 @@ class Spectrus_run :
 
         # Create a directory name that can identify a unique run
         self.odir_info = ["results", self.om.get("dataset_name"), self.om.get("mode")]
-        if self.om.get("use_dssp"):
+        if self.om.get("use-dssp"):
             self.odir_info.append("DSSP")
 
-        if self.om.get("use_jacobi_svd"):
+        if self.om.get("use-jacobi-svd"):
             self.odir_info.append("JacobiSVD")
 
         if self.om.get("replication") != None:
             self.odir_info.append(str(replication))
 
-        if self.om.get("stiffness_const") != None:
-            self.odir_info.append(str(self.om.get("stiffness_const")["COV"])+"_"+str(self.om.get("stiffness_const")["HBOND"])+"_"+str(self.om.get("stiffness_const")["NCOV"]))
+        if self.om.get("stiffness-const") != None:
+            self.odir_info.append(str(self.om.get("stiffness-const")["COV"])+"_"+str(self.om.get("stiffness-const")["HBOND"])+"_"+str(self.om.get("stiffness-const")["NCOV"]))
 
         self.odir_name = "_".join(self.odir_info)
         self.odir_path = path.join(self.om.get("exp_path"), self.odir_name)
@@ -91,10 +85,10 @@ class Spectrus_run :
 
         # Create the command line to run
         self.command = [self.spectrus_exe]
-        self.command += ["--result_dir", self.odir_path]
+        self.command += ["--result-dir", self.odir_path]
 
-        if self.om.get("dist_threshold") != None:
-            self.command += ["-t", str(self.om.get("dist_threshold"))]
+        if self.om.get("dist-threshold") != None:
+            self.command += ["-t", str(self.om.get("dist-threshold"))]
 
         if self.om.get("mode") == "MSA":
             self.command += ["--mode", "MSA"]
@@ -104,28 +98,33 @@ class Spectrus_run :
                 self.command += ["--pdb_path_file_prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
 
         if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
+            self.command += ["--mode", self.om.get("mode")]
             self.command += ["--filename", self.om.get("dataset").get_pdb_file_path()]
             self.command += ["--load-chains", self.om.get("dataset").get_chain()]
 
-            if self.om.get("use_dssp") :
-                self.command += ["--dssp_file", self.om.get("dataset").get_dssp_file_path()]
+            if self.om.get("use-dssp") :
+                self.command += ["--dssp-file", self.om.get("dataset").get_dssp_file_path()]
 
-            if self.om.get("ncov_max_dist") != None:
-                self.command += ["--ncov_max_dist",str(self.om.get("ncov_max_dist"))]
+            if self.om.get("ncov-max-dist") != None:
+                self.command += ["--ncov-max-dist",str(self.om.get("ncov-max-dist"))]
 
-            if self.om.get("stiffness_const") != None:
-                self.command += ["--covalent_stiffness",     str(self.om.get("stiffness_const")["COV"])]
-                self.command += ["--non_covalent_stiffness", str(self.om.get("stiffness_const")["NCOV"])]
-                if self.om.get("use_dssp") :
-                    self.command += ["--h_bond_stiffness", str(self.om.get("stiffness_const")["HBOND"])]
+            if self.om.get("stiffness-const") != None:
+                self.command += ["--cov-stiffness",  str(self.om.get("stiffness-const")["COV"])]
+                self.command += ["--ncov-stiffness", str(self.om.get("stiffness-const")["NCOV"])]
+                if self.om.get("use-dssp") :
+                    self.command += ["--hbond-stiffness", str(self.om.get("stiffness-const")["HBOND"])]
 
-            if self.om.get("mode") == "ENM":
-                self.command += ["--mode", "ENM"]
-                if self.om.get("use_jacobi_svd"):
-                    self.command += ["--use_Jacobi_SVD"]
-            if self.om.get("mode") == "DM":
-                self.command += ["--mode", "DM"]
+
+
+            if self.om.get("stiffness-mode") != None:
+                self.command += ["--stiffness-mode", self.om.get("stiffness-mode")]
+
+
+            if self.om.get("use-jacobi-svd"):
+                    self.command += ["--use-jacobi-svd"]
+
         # sys.exit(self.command)
+        print(self.command)
 
     # get dataset information
     def get_option(self, key):
@@ -209,8 +208,10 @@ class Spectrus_run :
         return self.quality_score_box_plot_path
 
     def dump_command_line(self):
+        cmd = " ".join(self.command)
         with open(path.join(self.odir_path, "command.txt"),"w") as fp :
-            fp.write(" ".join(self.command))
+            fp.write(cmd)
+        return cmd
 
     def get_first_pdb_file_path(self):
         with open(self.om.get("dataset").get_pdb_path_file_path(),"r") as fp :

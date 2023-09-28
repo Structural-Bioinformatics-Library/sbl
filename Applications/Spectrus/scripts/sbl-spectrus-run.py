@@ -33,6 +33,7 @@ class Project:
             sys.exit("Provide the chain id")
 
     def run(self):
+        # create one dataset with the data file passed
         ds =   Spectrus_dataset(
             name = "test",
             full_name = "test",
@@ -47,19 +48,20 @@ class Project:
         om = Spectrus_options_map()
         om.set("exp_path", path.join("results", ds.get_name()))
         om.set("dataset",  ds)
-
         om.set("mode",  self.options.mode)
-        om.set("ncov_max_dist", self.options.ncov_max_dist)
+        om.set("stiffness-mode",  self.options.stiffness_mode)
+        om.set("ncov-max-dist", self.options.ncov_max_dist)
 
         run = Spectrus_run(om)
         # odirn = run.get_odir_name() # filename
-        odirp = run.get_odir_path() # directory
+        odirp = run.get_odir_path()   # directory
 
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
 
         with open(path.join(odirp,"error_lo1g_runs.txt"),"w") as error_f:
             command = run.get_command()
+            # print(run.dump_command_line())
             p = subprocess.Popen(command,stderr = error_f)
             p_status = p.wait()
 
@@ -94,6 +96,7 @@ parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
+parser.add_argument("--stiffness-mode",  default="max",    dest="stiffness_mode",     help="Stiffness mode: sum max")
 
 parser.add_argument("--ncov-stiffness", dest="ncov_stiffness",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--cov-stiffness",  dest="ncov_stiffness",    type=float, default=10, help="Stiffness for COV contcts")

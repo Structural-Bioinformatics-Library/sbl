@@ -339,16 +339,16 @@ class T_Spectrus
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
 
-	// NB: in Spectrus_run.py/save_quality_score_plot():
-	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-	// xfc todo
-	if (scores.get_stdev() < best_score.get_stdev()){
-	  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+		// NB: in Spectrus_run.py/save_quality_score_plot():
+		// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
+		// xfc todo
+		if (scores.get_stdev() < best_score.get_stdev()){
+		  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
           best_score = scores;
           best_clusters = std::move(clusters);
         }
         all_scores_vec.push_back(get_normalized_score(scores,k,best_clusters.size()));
-       }
+	  }// i repeats
       best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
 
       // to ease data analysis, we permute the cluster id in such a way that homologous domains

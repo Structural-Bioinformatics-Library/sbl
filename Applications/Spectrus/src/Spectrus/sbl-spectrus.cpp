@@ -64,23 +64,23 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   bool help = false;
 
   description.add_options()
-    ("msa_file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb_path_file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
-    ("pdb_path_file_prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
+    ("msa-file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
+    ("pdb-path-file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
+    ("pdb-path-file-prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
 	("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
 
-    ("result_dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
+    ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
-    ("sim_threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
-    ("ncov_max_dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold for non covalent contacts")
+    ("sim-threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
+    ("ncov-max-dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold for non covalent contacts")
 
-    ("covalent_stiffness,cs", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
-    ("non_covalent_stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
-    ("h_bond_stiffness,ncs", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp_file is set)")
+    ("cov-stiffness,cs", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
+    ("non-cov-stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
+    ("hbond-stiffness,ncs", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
 
-    ("dssp_file,d", boost::program_options::value<std::string>(), "path to a dssp file")
-    ("use_Jacobi_SVD,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
+    ("dssp-file,d", boost::program_options::value<std::string>(), "path to a dssp file")
+    ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
     ("verbose,v", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "print log messages")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
@@ -145,8 +145,8 @@ int main(int argv, char** argc) {
 
   // we now unfold the vm map and prepare the pieces of information needed by spectrus
   // usefull checks
-  if (vm.count("pdb_path_file")==0 && vm.count("pdb_path_file_prefix")==1 ) {
-	std::cerr << "pdb_path_file_prefix is only useful if a pdb_path_file is given" << std::endl;
+  if (vm.count("pdb-path-file")==0 && vm.count("pdb-path-file-prefix")==1 ) {
+	std::cerr << "pdb-path-file-prefix is only useful if a pdb_path_file is given" << std::endl;
 	help = true;
   }
 
@@ -171,11 +171,11 @@ int main(int argv, char** argc) {
 
   // pdb_path_file has priority over pdb_file
   std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
-  if (vm.count("pdb_path_file")) {
-	std::string pdb_path_file = vm["pdb_path_file"].as<std::string>();
+  if (vm.count("pdb-path-file")) {
+	std::string pdb_path_file = vm["pdb-path-file"].as<std::string>();
 	std::string pdb_path_file_prefix;
-	if (vm.count("pdb_path_file_prefix")){
-	  pdb_path_file_prefix = vm["pdb_path_file_prefix"].as<std::string>();
+	if (vm.count("pdb-path-file-prefix")){
+	  pdb_path_file_prefix = vm["pdb-path-file-prefix"].as<std::string>();
 	} else 		pdb_path_file_prefix = "";
 	load_pdb_path_file(pdb_path_file,pdb_file_path_vec, pdb_path_file_prefix);
   }
@@ -183,7 +183,7 @@ int main(int argv, char** argc) {
 	auto& files = mcsl.get_loaded_file_paths();
 	auto& chains = mcsl.get_loaded_chains();
 	std::size_t nb_files = files.size();
-	if (nb_files == 0) { std::cerr << "Either pdb_path_file and pdb_path_file_prefix, or loaded_filepath must be set" << std::endl; return -1; }
+	if (nb_files == 0) { std::cerr << "Either pdb-path-file and pdb-path-file-prefix, or loaded_filepath must be set" << std::endl; return -1; }
 
 	std::size_t nb_chains = chains.size();
 	if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }
@@ -196,7 +196,7 @@ int main(int argv, char** argc) {
 
   // result_dir_path
   std::filesystem::path result_dir_path;
-  if (vm.count("result_dir"))    result_dir_path = std::filesystem::path(vm["result_dir"].as<std::string>());
+  if (vm.count("result-dir"))    result_dir_path = std::filesystem::path(vm["result-dir"].as<std::string>());
   else     result_dir_path = std::filesystem::path("./results");
 
   if (!std::filesystem::directory_entry(result_dir_path).is_directory()){
@@ -256,7 +256,7 @@ int main(int argv, char** argc) {
 	spectrus.set_msa(&msa);
 
 
-    spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
@@ -267,20 +267,20 @@ int main(int argv, char** argc) {
     Spectrus spectrus (chains, result_dir);
 	spectrus.set_spectrus_mode(spectrus_mode);
 
-    spectrus.set_similarity_distance_threshold(vm["sim_threshold"].as<double>());
-    spectrus.set_contact_map_dist_threshold (vm["ncov_max_dist"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
+    spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
-    spectrus.set_non_covalent_stiffness(vm["non_covalent_stiffness"].as<double>());
-    spectrus.set_covalent_stiffness(vm["covalent_stiffness"].as<double>());
-    spectrus.set_h_bond_stiffness(vm["h_bond_stiffness"].as<double>());
+    spectrus.set_non_covalent_stiffness(vm["non-cov-stiffness"].as<double>());
+    spectrus.set_covalent_stiffness(vm["cov-stiffness"].as<double>());
+    spectrus.set_h_bond_stiffness(vm["hbond-stiffness"].as<double>());
 
-    spectrus.set_use_BDCSVD(not vm["use_Jacobi_SVD"].as<bool>());
+    spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
 
-    if (vm.count("dssp_file")) {
+    if (vm.count("dssp-file")) {
       spectrus.set_use_dssp(true);
-      spectrus.set_dssp_fname(vm["dssp_file"].as<std::string>());
+      spectrus.set_dssp_fname(vm["dssp-file"].as<std::string>());
       spectrus.set_chain_id(vm["chain"].as<std::string>()[0]);
     }
 

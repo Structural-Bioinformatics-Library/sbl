@@ -280,8 +280,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
   }// triple
 }
 
-template <class PCRep>
-void T_Elastic_network_model<PCRep>::dump_Hessian(){
+template <class PCRep>void T_Elastic_network_model<PCRep>::dump_Hessian(){
     std::ofstream out_matrix("Hessian.txt");
     for (unsigned i = 0; i< m_H.rows();i++){
       for (unsigned j = 0; j< m_H.cols();j++){
