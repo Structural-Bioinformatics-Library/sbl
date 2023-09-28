@@ -1,5 +1,7 @@
 Parameters:
 
+--result-dir results/test/results_test_DM_DSSP --mode DM --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --dssp-file ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.dssp --ncov-max-dist 7.5 --stiffness-mode sum --hbond-stiffness 10
+
 # Typical use cases
 # i ##############################################################################
 

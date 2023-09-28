@@ -53,10 +53,17 @@ class Project:
         om.set("exp_path", path.join("results", ds.get_name()))
         om.set("dataset",  ds)
         om.set("mode",  self.options.mode)
+
         om.set("stiffness-mode",  self.options.stiffness_mode)
+        om.set("stiffness-cov", self.options.stiffness_cov)
+        om.set("stiffness-ncov", self.options.stiffness_ncov)
+        om.set("stiffness-hbond", self.options.stiffness_hbond)
+
         om.set("ncov-max-dist", self.options.ncov_max_dist)
+
         if self.options.dssp_fname is not None:
             om.set("dssp", True)
+
 
         run = Spectrus_run(om)
         # odirn = run.get_odir_name() # filename
@@ -106,9 +113,9 @@ parser.add_argument("--load-chains",      dest="chain",     help="Chain of inter
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
 parser.add_argument("--stiffness-mode",  default="max",    dest="stiffness_mode",     help="Stiffness mode: sum max")
 
-parser.add_argument("--ncov-stiffness", dest="ncov_stiffness",    type=float, default=1, help="Stiffness for  NCOV contcts")
-parser.add_argument("--cov-stiffness",  dest="ncov_stiffness",    type=float, default=10, help="Stiffness for COV contcts")
-parser.add_argument("--hbond-stiffness",  dest="hbond_stiffness", type=float, default=10, help="Stiffness for HBonds")
+parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for COV contcts")
+parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
+parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
 
 parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=7.5, help="Max distance for NCOV contacts")
 

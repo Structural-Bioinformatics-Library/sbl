@@ -25,7 +25,10 @@ class Spectrus_options_map:
         self.om["dssp"] = False
         self.om["use-jacobi-svd"] = False
         self.om["replication"]= None
-        self.om["stiffness-const"] = None
+        self.om["stiffness-cov"] = None
+        self.om["stiffness-ncov"] = None
+        self.om["stiffness-hbond"] = None
+
 
     def set(self, key, val):
         self.om[key] = val
@@ -76,8 +79,12 @@ class Spectrus_run :
         if self.om.get("replication") != None:
             self.odir_info.append(str(replication))
 
-        if self.om.get("stiffness-const") != None:
-            self.odir_info.append(str(self.om.get("stiffness-const")["COV"])+"_"+str(self.om.get("stiffness-const")["HBOND"])+"_"+str(self.om.get("stiffness-const")["NCOV"]))
+        if self.om.get("stiffness-cov") != None:
+            self.odir_info.append(str(self.om.get("stiffness-cov")))
+        if self.om.get("stiffness-ncov") != None:
+            self.odir_info.append(str(self.om.get("stiffness-ncov")))
+        if self.om.get("stiffness-hbond") != None:
+            self.odir_info.append(str(self.om.get("stiffness-hbond")))
 
         self.odir_name = "_".join(self.odir_info)
         self.odir_path = path.join(self.om.get("exp_path"), self.odir_name)
@@ -102,19 +109,19 @@ class Spectrus_run :
             self.command += ["--filename", self.om.get("dataset").get_pdb_file_path()]
             self.command += ["--load-chains", self.om.get("dataset").get_chain()]
 
+            # in using dssp: stiffness of hbonds can be changed too
             if self.om.get("dssp") :
                 self.command += ["--dssp-file", self.om.get("dataset").get_dssp_file_path()]
+                if self.om.get("stiffness-hbond") != None:
+                    self.command += ["--stiffness-hbond",  str(self.om.get("stiffness-hbond"))]
 
             if self.om.get("ncov-max-dist") != None:
                 self.command += ["--ncov-max-dist",str(self.om.get("ncov-max-dist"))]
 
-            if self.om.get("stiffness-const") != None:
-                self.command += ["--cov-stiffness",  str(self.om.get("stiffness-const")["COV"])]
-                self.command += ["--ncov-stiffness", str(self.om.get("stiffness-const")["NCOV"])]
-                if self.om.get("dssp") :
-                    self.command += ["--hbond-stiffness", str(self.om.get("stiffness-const")["HBOND"])]
-
-
+            if self.om.get("stiffness-cov") != None:
+                self.command += ["--stiffness-cov",  str(self.om.get("stiffness-cov"))]
+            if self.om.get("stiffness-ncov") != None:
+                self.command += ["--stiffness-ncov",  str(self.om.get("stiffness-ncov"))]
 
             if self.om.get("stiffness-mode") != None:
                 self.command += ["--stiffness-mode", self.om.get("stiffness-mode")]

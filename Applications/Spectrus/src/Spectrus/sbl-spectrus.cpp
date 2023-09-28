@@ -75,9 +75,9 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("sim-threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
     ("ncov-max-dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold for non covalent contacts")
 
-    ("cov-stiffness,cs", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
-    ("non-cov-stiffness,ncs", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
-    ("hbond-stiffness,ncs", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
+    ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
+    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
+    ("stiffness-hbond", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
 
     ("dssp-file,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
@@ -270,9 +270,9 @@ int main(int argv, char** argc) {
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
-    spectrus.set_non_covalent_stiffness(vm["non-cov-stiffness"].as<double>());
-    spectrus.set_covalent_stiffness(vm["cov-stiffness"].as<double>());
-    spectrus.set_h_bond_stiffness(vm["hbond-stiffness"].as<double>());
+    spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
+    spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
+    spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
 
     spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
 

@@ -174,9 +174,9 @@ class T_Spectrus
   Elastic_network_model* m_elastic_network_model = nullptr;
   ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
 
-  double m_stiffness_NCOV = 1.;
   double m_stiffness_COV = 10.;
   double m_stiffness_HBOND = 5.;
+  double m_stiffness_NCOV = 1.;
   double m_stiffness_SB  = 10;
   double m_stiffness_SS  = 10;
 
@@ -216,7 +216,7 @@ class T_Spectrus
 
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
-  void set_h_bond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
+  void set_hbond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
   // void set_chain_id(char chain_id){m_chain_id = chain_id;} // obsolete
