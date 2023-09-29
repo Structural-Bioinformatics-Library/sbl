@@ -93,8 +93,13 @@ class Project:
             clusters = os.popen(cmd).readlines()
             visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, self.options.chain, clusters)
 
-            print("\n--- Spectrus-run.py analysis done\n")
+            print("--- Spectrus-run.py analysis done\n")
 
+            # dump the command to view the best result
+            cluster = clusters[0]
+            best = "%s/vmd-cluster_%d.vmd" % (os.path.split(cluster)[0], k_ref)
+            cmd = "vmd -e %s" % best
+            print(cmd)
 
 #i################################################################################
 
