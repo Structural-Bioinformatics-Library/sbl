@@ -52,6 +52,7 @@
 //typedef std::pair<PC_contact_type, double> Spring_constant;
 //typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
 //i===============================================================================
+static unsigned ccc_counter = 0;
 
 enum ENM_stiffness_mode {ENM_weights_max, ENM_weights_sum};
 const char* ENM_stiffness_mode_str[] = {"ENM_weights_max", "ENM_weights_sum"};
@@ -117,11 +118,11 @@ public:
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-			  const Spring_constants_order_vec& stiffnesses,  ENM_stiffness_mode s_mode=ENM_weights_max):
+			  const Spring_constants_order_vec& stiffnesses,  ENM_stiffness_mode s_smode):
     m_PC(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
-    m_stiffness_mode(s_mode){}
+    m_stiffness_mode(s_smode){}
 
   void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
 
@@ -149,6 +150,7 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
 convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets){
 
+  std::cout << "->ENM::convert_contact_maps_to_sorted_triplets...\n";
   std::set<unsigned> used_indices;//to check whether al lindices have been used
 
   // collect all Calphas in chain P
@@ -190,6 +192,8 @@ convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alph
 
   // xfc needed???
   std::sort(triplets.begin(), triplets.end(), less_for_triplets);
+  std::cerr << "...Total num of contacts irrespective of type is " << triplets.size() << "\n";
+
 }
 
 
@@ -207,7 +211,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
 
-  std::cout << "fill_ENM_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
+  std::cout << "->fill_ENM_Hessian_from_contacts dim d=3n of Hessian " << dim << std::endl;
   // std::map< std::pair<unsigned, unsigned> , double > ij_unique;
 
   // todo
@@ -224,18 +228,21 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
   // How do we handle duplicate values?
   class Dup_functor_ijk{
 	public:
+	// operator() considered as static => cannot use m_stiffness_mode
 	bool operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
 	  if (mode == ENM_weights_max)
 		return std::max(old_val, new_val);
-	  else if (mode == ENM_weights_sum)
+	  else if (mode == ENM_weights_sum){
+		ccc_counter++;
 		return old_val+new_val;
+	  }
 	}
   };
 
-  for(auto triple : triplets){
-	unsigned idi = get<0>(triple);
-	unsigned idj = get<1>(triple);
-	double k_spring = get<2>(triple);
+  for(auto triplet : triplets){
+	unsigned idi = get<0>(triplet);
+	unsigned idj = get<1>(triplet);
+	double k_spring = get<2>(triplet);
 	// std::cerr << "(" << idi << "," << idj << ") ";
 
 	if (idi == idj) continue; // diag terms take care of when i != j
@@ -253,7 +260,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	diff[2] = atom_i->z() - atom_j->z();
 
 	// did we already process the pair (i, j) ?
-	auto found = dejavu_ijk.find(triple);
+	auto found = dejavu_ijk.find(triplet);
 
 	for (unsigned i=0; i<3; i++) {
 	  for (unsigned j=0; j<3; j++) {
@@ -267,7 +274,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 		  m_H(idi*3+i,idi*3+j) += t; // diag i
 		  m_H(idj*3+i,idj*3+j) += t; // diag j
 
-		  dejavu_ijk.insert(triple);
+		  dejavu_ijk.insert(triplet);
 		}
 		else{
 		  m_H(idi*3+i,idj*3+j) -= Dup_functor_ijk()(m_H(idi*3+i,idj*3+j), t, m_stiffness_mode);
@@ -278,6 +285,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	  }
 	}//3x3 block
   }// triple
+  // std::cerr << "\nnum triplets and ccc" << dejavu_ijk.size() << " " << ccc_counter/4 << "\n";
 }
 
 template <class PCRep>void T_Elastic_network_model<PCRep>::dump_Hessian(){
@@ -295,8 +303,9 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solver )
 {
   // Eigen::SVDBase<Matrix> svd(m_H);
+  std::cout << "->compute_normal_modes ";
   if (use_BDCSVD_solver ){
-    std::cout << "using BDCSVD eigensolver" << std::endl;
+    std::cout << " using BDCSVD eigensolver...";
     std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::BDCSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
     std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
@@ -305,7 +314,7 @@ void  T_Elastic_network_model<PCRep>::compute_normal_modes(bool use_BDCSVD_solve
     m_eigenvalues = svd.singularValues();
   }
   else{
-    std::cout << "using JacobiSVD eigensolver" << std::endl;
+    std::cout << "using JacobiSVD eigensolver...";
     std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
     Eigen::JacobiSVD<Matrix_hessian>  svd(m_H, Eigen::ComputeFullU | Eigen::ComputeFullV);
     std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();

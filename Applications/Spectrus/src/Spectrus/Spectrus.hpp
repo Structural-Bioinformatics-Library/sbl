@@ -606,8 +606,8 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
     mf_median = mf_flat[unsigned(mf_flat.size() / 2)];
   }
 
-  std::cout << "fluctuation mean : "<<mean << std::endl;
-  std::cout << "fluctuation median : "<<mf_median << std::endl;
+  std::cout << boost::format("->Spectrus::similarity_matrix_from_fluctuations:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
+
 
   // fill similarity matrix
   DM_weights = Matrix_sparse(m_fluctuation);
@@ -633,9 +633,6 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
-  std::cout << "Stiffnesses : " << \
-	boost::format("COV: %.2f NCOV: %.2f HBOND: %.2f SB: %.2f SS: %.2f\n") % \
-				  m_stiffness_COV % m_stiffness_NCOV % m_stiffness_HBOND % m_stiffness_SB % m_stiffness_SS;
 
   // COV and NCOV
   stiffnesses.push_back(std::make_pair(SBL::CSB::CT_COV, m_stiffness_COV));
@@ -650,7 +647,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // return
-  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
+  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode);
   m_elastic_network_model->set_verbose(m_verbose);
 }
 

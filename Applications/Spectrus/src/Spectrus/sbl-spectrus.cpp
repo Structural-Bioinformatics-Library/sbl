@@ -137,10 +137,9 @@ int main(int argv, char** argc) {
   Loader loader;
   Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
+  // add spectrus options and parse command line
   bool help  = false;
   boost::program_options::variables_map vm;
-
-  // add spectrus options and parse command line
   parse_command_line(argv, argc, vm, loader);
 
   // we now unfold the vm map and prepare the pieces of information needed by spectrus
@@ -164,9 +163,9 @@ int main(int argv, char** argc) {
   ENM_stiffness_mode stiffness_mode = ENM_stiffness_mode::ENM_weights_max;
   if (vm.count("stiffness-mode")){
 	std::string smode_str =   vm["stiffness-mode"].as<std::string>();
-	if (smode_str == "max") stiffness_mode = ENM_stiffness_mode::ENM_weights_max;
-	else if (smode_str == "sum") stiffness_mode = ENM_stiffness_mode::ENM_weights_sum;
-	else {std::cerr << "ENM stiffness mode unknown.  exiting.\n"; exit(0); }
+	if (smode_str == "sum") stiffness_mode = ENM_stiffness_mode::ENM_weights_sum;
+	else if (smode_str != "max")
+	  {std::cerr << "ENM stiffness mode unknown: " << smode_str << " .exiting.\n"; exit(0); }
   }
 
   // pdb_path_file has priority over pdb_file
@@ -234,7 +233,7 @@ int main(int argv, char** argc) {
     chains.push_back( &(protein->chains_begin()->second) );
   }
 
-  // todo xfc: remove duplicated code
+  // We treat differently the MSA mode and the ENM/DM modes, since arguments are differenti
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA) {
 	if (vm.count("msa-file") == 0)
 		std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
@@ -264,6 +263,7 @@ int main(int argv, char** argc) {
 	{
     Spectrus spectrus (chains, result_dir);
 	spectrus.set_spectrus_mode(spectrus_mode);
+	spectrus.set_stiffness_mode(stiffness_mode);
 
     spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());

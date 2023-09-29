@@ -4,28 +4,28 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Edoardo Sarti  <edoardo.sarti@inria.fr>
-//                
-//                
+//
+//
 
 #ifndef _SBL_ATOMS_CONTACTS_FINDER_HPP_
 #define _SBL_ATOMS_CONTACTS_FINDER_HPP_
-  
+
 // https://doc.cgal.org/latest/Spatial_searching/index.html#title8
 //#include <CGAL/Epick_d.h>
 //#include <CGAL/point_generators_d.h>
@@ -42,18 +42,18 @@
 namespace SBL
 {
   namespace CSB
-  { 
+  {
 
 // Define a custom Point type for the Kd_tree used to find neighboring residues
 template <class AtomType>
 class T_Point_xyz_with_atom{
 public:
   typedef AtomType Atom_type;
-  
+
 public:
     double vec[3];
     const Atom_type* m_atom;// Atom from the PCRep
-    
+
 public:
     T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
 
@@ -146,7 +146,7 @@ const int D = 3;
 // neighbors.
 
 // The class is parameterized by a Polypeptide_chain_representation.
-// Recall that iterators on PCRep return Atoms; 
+// Recall that iterators on PCRep return Atoms;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 
@@ -162,7 +162,7 @@ class T_Atoms_contacts_finder{
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Point_3 Residue;
-  
+
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
   typedef std::pair<unsigned, unsigned> Pairwise_contact;//pair of resid in contact
@@ -172,7 +172,7 @@ class T_Atoms_contacts_finder{
 private:
   double m_ncov_dist_threshold;
   Pairwise_contacts_for_polypeptide_chain m_contacts;
-  
+
   private:
 
   // Here: we define the types needed to perform the range search
@@ -189,10 +189,11 @@ private:
 public:
   // Desctructor
   // Constructor
-  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) : 
+  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) :
     m_ncov_dist_threshold(cm_dist_threshold)
 {
   // enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};//indexed from 0 to N-1
+  std::cout << "->Atoms_contacts_finder...\n";
   collect_covalent_contacts(P);
   collect_non_covalent_contacts(P);
 }
@@ -204,7 +205,7 @@ public:
   void collect_covalent_contacts(Polypeptide_chain_representation& P);
   void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
   void collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain);
-  
+
   //Functions returning the deconded contacs -- one contact ie one std::pair
   void get_decoded_non_cov_contacts();
 };//end T_Atoms_contacts_finder
@@ -219,10 +220,10 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
     Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
     Heavy_atoms.push_back(p);
   }
-    
+
   // The tree used for searching neighbors
   Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
-  
+
   typename std::list<Point_xyz_with_atom>::iterator hib = Heavy_atoms.begin(),  hie = Heavy_atoms.end();
   unsigned nn = std::distance(hib, hie);
   for( ; hib != hie; hib++){
@@ -240,7 +241,7 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
       }
     }
   }
-  std::cout << boost::format("End collect_non_covalent_contacts %d contacts with dist threshold %.2f\n") % \
+  std::cout << boost::format("...non_covalent_contacts %d contacts with dist threshold %.2f\n") % \
     m_contacts.get_num_contacts(CT_NCOV)  % m_ncov_dist_threshold << std::endl;
 }
 
@@ -252,7 +253,7 @@ collect_covalent_contacts(Polypeptide_chain_representation& P){
     int rn2 = (*it).get_second_atom().residue_sequence_number();
     m_contacts.add_contact(CT_COV, rn1, rn2);
   }
-  std::cout << "End collect_covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_COV)  << std::endl;
+  std::cout << "...covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_COV)  << std::endl;
 }
 
 // opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
@@ -274,7 +275,7 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
     if (line[0] == '#') continue;
 
     DSSP_line parsed_line(line);
-    
+
     // ignore discontinuities
     if (parsed_line.is_discontinuity()) continue;
 
@@ -286,13 +287,13 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
     // the pdb file (res_id in DSSP_line).
     // therefore, we keep a map from the index used by dssp to the pdb index
     res_number_to_res_id[res_number] = parsed_line.get_res_id();
-    
+
     // We only want to insert each pair of residue once in the contact map. We therefore use
     // sorted pairs that we put in a map such that the pair (i,j) goes to the same adress as the pair (j,i)
 
     // bp1 and bp2 are the betasheets h_bonds, their values is set to 0 if there is no such h-bonds there
     if (parsed_line.get_bp1() != 0){
-      Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp1(),res_number); 
+      Res_pair res_pair = CGAL::make_sorted_pair(parsed_line.get_bp1(),res_number);
       h_bond_set.insert(res_pair);
     }
     if (parsed_line.get_bp2() != 0){
@@ -312,7 +313,7 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 3));
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number - 3));
     }
-    
+
     if (parsed_line.get_4_helix() == '>')
       h_bond_set.insert(CGAL::make_sorted_pair(res_number,res_number + 4));
     if (parsed_line.get_4_helix() == '<')
