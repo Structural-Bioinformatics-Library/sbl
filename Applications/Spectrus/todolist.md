@@ -5,19 +5,12 @@ Parameters:
 # Typical use cases
 # i ##############################################################################
 
-From Spectrus/scripts:
-
-(exe)
-sbl-spectrus.exe -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode ENM
-
-(script)
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode ENM
-
-./sbl-spectrus-run.py -f 1vfb.pdb --load-chains A
+NB: script and exe have the same options. using the script has the advantage to post-process the results
+and create the vmd files + plots
 
 
-(spectrus)
-(vmd visu)
+./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --stiffness-mode sum --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 10 --ncov-max-dist 3
+
 
 
 # Debug
