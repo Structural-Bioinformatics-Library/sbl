@@ -19,10 +19,9 @@
    \li Boost
 */
 
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/pdb.h>
-
 #include <SBL/CSB/Conformation_traits.hpp>
+#include <SBL/CSB/Particle_info_traits.hpp>
+#include <SBL/CSB/pdb.h>
 
 namespace SBL {
   namespace CSB {

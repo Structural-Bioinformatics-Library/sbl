@@ -13,13 +13,10 @@
 #include <boost/filesystem.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
-
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
 #include <SBL/IO/Molecular_system_loader.hpp>
 
@@ -27,15 +24,6 @@
 
 namespace SBL {
   namespace IO {
-
-    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<
-        SBL::CSB::T_Molecular_covalent_structure<
-            SBL::CSB::T_Particle_info_for_proteins<
-                SBL::Models::T_Atom_with_hierarchical_info_traits<
-                    CGAL::Exact_predicates_inexact_constructions_kernel,
-                    SBL::CSB::Default_system_items>>>>
-    Default_molecular_covalent_structure_builder;
-
     /*!
       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader,
       Loader for covalent structures from PDB / mmCIF files,
@@ -43,7 +31,7 @@ namespace SBL {
       \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
       }
     */
-    template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
+    template <class Molecular_covalent_structure_builder_>
     class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
     {
     public:
@@ -664,5 +652,6 @@ namespace SBL {
       return m_file_is_valid;
     }
 
+    typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Default_molecular_covalent_structure_loader;
   } // namespace IO
 } // namespace SBL
