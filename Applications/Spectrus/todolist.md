@@ -9,6 +9,10 @@ default values:
 
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
+OR EQUIVALENTLY
+
+bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --mode DM --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1
+
 
 # Typical use cases
 # i ##############################################################################
