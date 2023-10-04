@@ -20,6 +20,8 @@ class Spectrus_options_map:
 
         self.om["mode"] = None
         self.om["stiffness-mode"] = None
+        self.om["ncov-mode"] = None
+
         self.om["dist-threshold"] = None
         self.om["ncov-max-dist"] = None
         self.om["dssp"] = False
@@ -120,12 +122,15 @@ class Spectrus_run :
 
             if self.om.get("stiffness-cov") != None:
                 self.command += ["--stiffness-cov",  str(self.om.get("stiffness-cov"))]
+
             if self.om.get("stiffness-ncov") != None:
                 self.command += ["--stiffness-ncov",  str(self.om.get("stiffness-ncov"))]
 
-            if self.om.get("stiffness-mode") != None:
+            if self.om.get("stiffness-mode") != None and self.om.get("stiffness-mode") != "max":
                 self.command += ["--stiffness-mode", self.om.get("stiffness-mode")]
 
+            if self.om.get("ncov-mode") != None and self.om.get("ncov-mode") != "soft":
+                self.command += ["--ncov-mode", self.om.get("ncov-mode")]
 
             if self.om.get("use-jacobi-svd"):
                     self.command += ["--use-jacobi-svd"]

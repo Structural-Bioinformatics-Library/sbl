@@ -462,7 +462,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     {
       
       std::vector<FT> ratios(m_nb_data_points);
-      FT sum = 0;
+      // FT sum = 0;
       std::size_t i = 0;
       FT median = 0;
       for(InputIterator it = begin; it != end; it++, i++)

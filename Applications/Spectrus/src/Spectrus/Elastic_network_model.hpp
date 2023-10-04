@@ -52,10 +52,18 @@
 //typedef std::pair<PC_contact_type, double> Spring_constant;
 //typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
 //i===============================================================================
-static unsigned ccc_counter = 0;
+
+namespace SBL
+{
+  namespace CSB
+  {
 
 enum ENM_stiffness_mode {ENM_weights_max, ENM_weights_sum};
 const char* ENM_stiffness_mode_str[] = {"ENM_weights_max", "ENM_weights_sum"};
+
+enum NCOV_mode {NCOV_soft, NCOV_hard};
+const char* NCOV_mode_str[] = {"NCOV_soft", "NCOV_hard"};
+
 
 template <class PCRep>
 class T_Elastic_network_model{
@@ -97,8 +105,9 @@ public:
 
 
 private:
-  ENM_stiffness_mode m_stiffness_mode;
-
+  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
+  NCOV_mode m_ncov_mode = NCOV_soft;
+  
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
@@ -118,14 +127,17 @@ public:
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-			  const Spring_constants_order_vec& stiffnesses,  ENM_stiffness_mode s_smode):
+			  const Spring_constants_order_vec& stiffnesses,  
+			  ENM_stiffness_mode s_smode, NCOV_mode n_mode):
     m_PC(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
-    m_stiffness_mode(s_smode){}
-
+    m_stiffness_mode(s_smode),
+    m_ncov_mode(n_mode) {}
+  
   void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
-
+  void set_ncov_mode(NCOV_mode n_mode) {m_ncov_mode = n_mode;}
+  
   // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
   void convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
 
@@ -168,6 +180,7 @@ convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alph
 
  typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
+    SBL::CSB::PC_contact_type c_type = v_itb->first;//todo
     const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(v_itb->first);
     double k_spring = v_itb->second;
 
@@ -183,8 +196,19 @@ convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alph
       unsigned idi = Resid_to_serial.at(ij.first); 	  used_indices.insert(idi);
       unsigned idj = Resid_to_serial.at(ij.second);   used_indices.insert(idj);
 
-	  triplets.push_back( std::make_tuple(idi, idj, k_spring) );
-	}
+      double k_spring_tuned = k_spring;
+      if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = C_alphas[idi];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = C_alphas[idj];
+	const Atom* atom_i = calpha_i.get_atom();
+	const Atom* atom_j = calpha_j.get_atom();
+	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
+	double d0 = 4;
+	k_spring_tuned = k_spring*exp( - pow(dij-d0, 2) * 0.5); // we use \sigma = 1
+	// std::cout << "tuning " << std::flush;
+      }
+      triplets.push_back( std::make_tuple(idi, idj, k_spring_tuned) );
+    }
   }//one contact map
   std::cout << boost::format("...ENM check: num Calphas is %d, and num indices used is %d\n") \
 	% C_alphas.size() % used_indices.size();
@@ -232,10 +256,8 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	bool operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
 	  if (mode == ENM_weights_max)
 		return std::max(old_val, new_val);
-	  else if (mode == ENM_weights_sum){
-		ccc_counter++;
+	  else if (mode == ENM_weights_sum)
 		return old_val+new_val;
-	  }
 	}
   };
 
@@ -285,7 +307,6 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	  }
 	}//3x3 block
   }// triple
-  // std::cerr << "\nnum triplets and ccc" << dejavu_ijk.size() << " " << ccc_counter/4 << "\n";
 }
 
 template <class PCRep>void T_Elastic_network_model<PCRep>::dump_Hessian(){
@@ -493,5 +514,7 @@ void T_Elastic_network_model<PCRep>::compute_diffusion_weights_matrix_from_conta
 }
 */
 
+  }//end namespace GT
+}//end namespace CSB
 
 #endif

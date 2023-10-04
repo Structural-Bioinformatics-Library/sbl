@@ -68,12 +68,13 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("pdb-path-file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
     ("pdb-path-file-prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
-	("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
-
+    ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
+    ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
+    
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
     ("sim-threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
-    ("ncov-max-dist", boost::program_options::value<double>()->default_value(7.5), "Distance threshold for non covalent contacts")
+    ("ncov-max-dist", boost::program_options::value<double>()->default_value(10), "Distance threshold for non covalent contacts")
 
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
@@ -152,20 +153,29 @@ int main(int argv, char** argc) {
   // Spectrus mode
   Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
   if (vm.count("mode")){
-	  std::string mode_str =   vm["mode"].as<std::string>();
-	  if (mode_str == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
-	  else if (mode_str == "DM")  spectrus_mode = Spectrus_mode::Spectrus_DM;
-	  else if (mode_str == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
+	  std::string tmp =   vm["mode"].as<std::string>();
+	  if (tmp == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
+	  else if (tmp == "DM")  spectrus_mode = Spectrus_mode::Spectrus_DM;
+	  else if (tmp == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
 	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
   }
 
   // stiffness mode: max or sum
-  ENM_stiffness_mode stiffness_mode = ENM_stiffness_mode::ENM_weights_max;
+  SBL::CSB::ENM_stiffness_mode stiffness_mode = SBL::CSB::ENM_weights_max;
   if (vm.count("stiffness-mode")){
-	std::string smode_str =   vm["stiffness-mode"].as<std::string>();
-	if (smode_str == "sum") stiffness_mode = ENM_stiffness_mode::ENM_weights_sum;
-	else if (smode_str != "max")
-	  {std::cerr << "ENM stiffness mode unknown: " << smode_str << " .exiting.\n"; exit(0); }
+	std::string tmp =  vm["stiffness-mode"].as<std::string>();
+	if (tmp == "sum") stiffness_mode = SBL::CSB::ENM_weights_sum;
+	else if (tmp != "max")
+	  {std::cerr << "ENM stiffness mode unknown: " << tmp  << " .exiting.\n"; exit(0); }
+  }
+
+  // NCOV mode: soft or hard
+  SBL::CSB::NCOV_mode ncov_mode = SBL::CSB::NCOV_soft;
+  if (vm.count("ncov-mode")){
+	std::string tmp =  vm["ncov-mode"].as<std::string>();
+	if (tmp == "hard") ncov_mode = SBL::CSB::NCOV_hard;
+	else if (tmp != "soft")
+	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
 
   // pdb_path_file has priority over pdb_file
@@ -259,12 +269,12 @@ int main(int argv, char** argc) {
     spectrus.doit_all();
   }
   // modes other than MSA: DM or ENM
-  else
-	{
+  else	{
     Spectrus spectrus (chains, result_dir);
-	spectrus.set_spectrus_mode(spectrus_mode);
-	spectrus.set_stiffness_mode(stiffness_mode);
-
+    spectrus.set_spectrus_mode(spectrus_mode);
+    spectrus.set_stiffness_mode(stiffness_mode);
+    spectrus.set_ncov_mode(ncov_mode);
+    
     spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_max_k(19);

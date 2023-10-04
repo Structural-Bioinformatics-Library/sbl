@@ -88,7 +88,7 @@ class T_Spectrus
   // For contact map construction
   typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
 
-  typedef T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
+  typedef SBL::CSB::T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
   typedef typename Elastic_network_model::Vector Vector_ENM;
   typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
@@ -172,8 +172,9 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
-  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
-
+  SBL::CSB::ENM_stiffness_mode m_stiffness_mode = SBL::CSB::ENM_weights_max;
+  SBL::CSB::NCOV_mode m_ncov_mode = SBL::CSB::NCOV_soft;
+  
   double m_stiffness_COV = 10.;
   double m_stiffness_HBOND = 5.;
   double m_stiffness_NCOV = 1.;
@@ -210,7 +211,9 @@ class T_Spectrus
   }
 
   void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
-  void set_stiffness_mode(ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
+  void set_stiffness_mode(SBL::CSB::ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
+  void set_ncov_mode(SBL::CSB::NCOV_mode n_mode) {m_ncov_mode  = n_mode; }
+  
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 
@@ -265,7 +268,8 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
-    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode] << "\n";
+    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode]  <<
+      boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
 
     compute_index_to_C_alpha_table();
 
@@ -647,7 +651,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // return
-  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode);
+  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode, m_ncov_mode);
   m_elastic_network_model->set_verbose(m_verbose);
 }
 
