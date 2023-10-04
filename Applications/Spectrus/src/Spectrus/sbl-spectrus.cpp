@@ -70,11 +70,11 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
     ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
-    
+
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
     ("sim-threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
-    ("ncov-max-dist", boost::program_options::value<double>()->default_value(10), "Distance threshold for non covalent contacts")
+    ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
 
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
@@ -274,7 +274,7 @@ int main(int argv, char** argc) {
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_ncov_mode(ncov_mode);
-    
+
     spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_max_k(19);

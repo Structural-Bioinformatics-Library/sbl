@@ -127,7 +127,7 @@ class T_Spectrus
   unsigned m_number_k_means_repeats = 10;
 
   // Distance threshold used to build the contact map
-  double m_cm_dist_threshold = 7.5;
+  double m_cm_dist_threshold = 8;
 
   // max k to perform k-means
   unsigned m_max_k = 20;
@@ -174,7 +174,7 @@ class T_Spectrus
   Elastic_network_model* m_elastic_network_model = nullptr;
   SBL::CSB::ENM_stiffness_mode m_stiffness_mode = SBL::CSB::ENM_weights_max;
   SBL::CSB::NCOV_mode m_ncov_mode = SBL::CSB::NCOV_soft;
-  
+
   double m_stiffness_COV = 10.;
   double m_stiffness_HBOND = 5.;
   double m_stiffness_NCOV = 1.;
@@ -213,7 +213,7 @@ class T_Spectrus
   void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
   void set_stiffness_mode(SBL::CSB::ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
   void set_ncov_mode(SBL::CSB::NCOV_mode n_mode) {m_ncov_mode  = n_mode; }
-  
+
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 

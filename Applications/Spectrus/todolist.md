@@ -1,6 +1,14 @@
 Parameters:
 
---result-dir results/test/results_test_DM_DSSP --mode DM --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --dssp-file ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.dssp --ncov-max-dist 7.5 --stiffness-mode sum --hbond-stiffness 10
+default values:
+
+* general mode: DM
+* mode for non covalent stiffness : soft ie k = k_) * exp ( -(dij- d_0)^2/s/sigma^2 )
+* dist for non cov contacts: 8 A
+
+
+./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+
 
 # Typical use cases
 # i ##############################################################################

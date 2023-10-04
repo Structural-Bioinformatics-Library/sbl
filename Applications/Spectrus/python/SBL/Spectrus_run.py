@@ -117,7 +117,7 @@ class Spectrus_run :
                 if self.om.get("stiffness-hbond") != None:
                     self.command += ["--stiffness-hbond",  str(self.om.get("stiffness-hbond"))]
 
-            if self.om.get("ncov-max-dist") != None:
+            if self.om.get("ncov-max-dist") != None and self.om.get("ncov-max-dist") != 8:
                 self.command += ["--ncov-max-dist",str(self.om.get("ncov-max-dist"))]
 
             if self.om.get("stiffness-cov") != None:

@@ -118,14 +118,14 @@ parser.add_argument("--msa-fname", dest="msa_fname", help="Input MSA file")
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
-parser.add_argument("--stiffness-mode",  default="max",    dest="stiffness_mode",  help="Stiffness mode: sum max")
-parser.add_argument("--ncov-mode",       default="soft",    dest="ncov_mode",      help="Stiffness mode: sum max")
+parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
+parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
 
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
 
-parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=10, help="Max distance for NCOV contacts")
+parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=8, help="Max distance for NCOV contacts")
 
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed
