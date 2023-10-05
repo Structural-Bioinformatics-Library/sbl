@@ -29,7 +29,7 @@ and create the vmd files + plots
 # i ##############################################################################
 
 * @Edo: what is the command line which fails ?
-* @Fred: ${SBL_DIR}/Applications/Spectrus/src/Spectrus/build/sbl-spectrus.exe --result_dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa_file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb_path_file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb_path_file_prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --ncov_max_dist 10 --mode MSA
+* @Fred: sbl-spectrus.exe --result-dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --ncov-max-dist 10 --mode MSA
 
 # Tests
 # i ##############################################################################
