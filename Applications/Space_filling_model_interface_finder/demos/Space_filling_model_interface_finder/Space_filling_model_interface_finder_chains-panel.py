@@ -152,8 +152,8 @@ class SpaceFillingFinderDashboard(AppStructureTemplate):
         if sele:
             sele = sele[:-4]
             seleCA = seleCA[:-4]
-            self.ngl_html.add_structure_representation("Structure", NGLProteinStructureRepresentation(name="Bridge residues", representation='licorice', properties={'sele': sele}, visible=True))
-            self.ngl_html.add_structure_representation("Structure", NGLProteinStructureRepresentation(name="Bridge alpha C", representation='ball+stick', properties={'sele': seleCA, 'color' : 'lime', 'radius' : 0.7}, visible=True))
+            self.ngl_html.add_structure_representation("Structure", NGLStructureRepresentationProtein(name="Bridge residues", representation='licorice', properties={'sele': sele}, visible=True))
+            self.ngl_html.add_structure_representation("Structure", NGLStructureRepresentationProtein(name="Bridge alpha C", representation='ball+stick', properties={'sele': seleCA, 'color' : 'lime', 'radius' : 0.7}, visible=True))
             self.ngl_html.update()
         return
 
