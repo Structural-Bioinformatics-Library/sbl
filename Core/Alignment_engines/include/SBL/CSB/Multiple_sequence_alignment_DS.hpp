@@ -95,7 +95,7 @@ namespace SBL
 
       Number_missing_residues_per_position m_nb_missing_residue_per_position;
       unsigned m_valid_alignment_length = 0;
-      unsigned m_valid_threshold = 0;
+      unsigned m_valid_threshold = 0; // max num of missing residues tolerated at that position
       Alignment_index_to_chain_index_table m_valid_alignment_i_to_chain_i;
       Chain_index_to_alignment_index_table m_chain_i_to_valid_alignment_i;
 
@@ -112,6 +112,7 @@ namespace SBL
       unsigned m_nb_sequence = 0;
       unsigned m_alignment_length = 0;
 
+      bool m_verbose = false;
     public:
       // Silly constructor to show how to allocate data structures dynamically
       // https://stackoverflow.com/questions/71817529/how-to-dynamically-allocate-a-2d-stdarray-in-c-or-why-i-should-not-use-it
@@ -143,6 +144,7 @@ namespace SBL
       bool load(std::string fname);
 
       // Print the MSA
+      void set_verbose(bool v){m_verbose = v;}
       void print() const;
 
       void print_alignment_index_to_chain_index();
@@ -351,6 +353,8 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_valid_alignment_index_to_chain_index()
     {
+      if (m_verbose)
+	std::cout << "MSA_DS:print_valide_alignment_index_to_chain_index...\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
         std::cout << m_index_to_map[i] << "\n";
         for (unsigned chain_i : m_valid_alignment_i_to_chain_i[i]){

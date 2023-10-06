@@ -182,7 +182,7 @@ class T_Spectrus
   double m_stiffness_SS  = 10;
 
   // Matrices for the clustering process
-  Matrix_sparse m_fluctuation;
+  Matrix_sparse m_fluctuations;
   Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SC_graph_type m_g;
@@ -230,7 +230,8 @@ class T_Spectrus
   void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
   void compute_Calpha_distance_matrix_MSA(); // max over the set of structures passed
 
-  void initialize_sparse_matrix(Matrix_sparse&);//depends on the num of pairs found
+  //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
+  void initialize_sparse_fluctuation_matrix(Matrix_sparse&);
   void compute_index_to_C_alpha_table();
 
   // ENM model
@@ -268,9 +269,11 @@ class T_Spectrus
   // call the previous functions
   void doit_all()
   {
-    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode]  <<
-      boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
-
+    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode];
+    if (m_spectrus_mode != Spectrus_MSA)
+      std::cout << boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
+    else
+      std::cout << "\n";
     compute_index_to_C_alpha_table();
 
     // Find the dimension of the matrices to compute and
@@ -280,10 +283,12 @@ class T_Spectrus
     case Spectrus_mode::Spectrus_DM:
     case Spectrus_mode::Spectrus_ENM:
       m_dim = m_pcr_vec[0]->get_number_of_residues();
+      std::cout << "Mode EM/ENM: " << m_dim << " residues\n";
       compute_Calpha_distance_matrix_ENM();
       break;
     case Spectrus_mode::Spectrus_MSA:
       m_dim = m_msa->get_valid_alignment_length();
+      std::cout << "Mode MSA: alignment length is " << m_dim << " residues\n";
       compute_Calpha_distance_matrix_MSA();
       break;
     }
@@ -301,7 +306,7 @@ class T_Spectrus
     else {
       // we initialize the sparse matrix to only account for pairs of residue of distance lower
       // than a threshold
-      initialize_sparse_matrix(m_fluctuation);
+      initialize_sparse_fluctuation_matrix(m_fluctuations);
 
       // ENM case : Fluctuations are derived from the ENM
       if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM)
@@ -311,7 +316,7 @@ class T_Spectrus
         compute_fluctuation_matrix_MSA();
 
       if (m_verbose)
-        dump_matrix(m_fluctuation,"fluctuation.txt");
+        dump_matrix(m_fluctuations,"fluctuation.txt");
 
       // Step 3: similarity matrix computed from fluctuations
       compute_similarity_matrix_from_fluctuations(m_sim_DM_weight_matrix);
@@ -575,7 +580,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // should go into compute_distance_fluctuation_matrix() ?
   m_elastic_network_model->compute_normal_modes(m_use_BDCSVD);
   // std::cout << "End compute_normal_modes" << std::endl;
-  m_elastic_network_model->compute_atomic_fluctuations(m_fluctuation);
+  m_elastic_network_model->compute_atomic_fluctuations(m_fluctuations);
   // std::cout << "End compute_atomic_fluctuations" << std::endl;
 }
 
@@ -590,16 +595,17 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
   // calculate median and mean over all pairs of residues that are closer than m_similarity_dist_threshold
   std::vector<double> mf_flat;
   double sum = 0;
-  unsigned number_pair_close_residues = 0;
+  unsigned number_pairs = 0;
 
-  for (int k=0; k<m_fluctuation.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
+  // outerSize: num rows
+  for (int k=0; k<m_fluctuations.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
       mf_flat.push_back(it.value());
       sum += it.value();
-      number_pair_close_residues++;
+      number_pairs++;
     }
 
-  double mean = sum/number_pair_close_residues;
+  double mean = sum/number_pairs;
 
   std::sort(mf_flat.begin(), mf_flat.end());
   double mf_median;
@@ -614,9 +620,9 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
 
 
   // fill similarity matrix
-  DM_weights = Matrix_sparse(m_fluctuation);
-  for (int k=0; k<m_fluctuation.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
+  DM_weights = Matrix_sparse(m_fluctuations);
+  for (int k=0; k<m_fluctuations.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
       double similarity = exp(-pow(it.value(), 2) / (2. * pow(mean, 2)));
 
       if (std::isnan(similarity)){
@@ -685,8 +691,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-        if (
-          m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+        if (m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
           m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
@@ -731,22 +736,21 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 {
-
-  for (int k=0; k<m_fluctuation.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuation,k); it; ++it){
-      unsigned i = it.row();
-      unsigned j = it.col();
-
-      unsigned nb_observation = 0;
-      double sum = 0.;
-      double sum_squared = 0.;
-
+  // Iterating over all non null entries
+  unsigned num_pairs=0;
+  for (int k=0; k<m_fluctuations.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
+      unsigned i = it.row(), j = it.col(); // (i,j) for the current non null entry
+      num_pairs++;
+      
+      // For each chain: see whether the distance (i,j) is available      
+      unsigned num_pairs_ij = 0;
+      double sum = 0., sum2 = 0.;
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-
-        if (
-          m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+	
+        if (m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
           m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
@@ -755,36 +759,39 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
           double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
           assert( ! std::isnan(square_distance) );
 
-          nb_observation++;
+          num_pairs_ij++;
           sum += sqrt(square_distance);
-          sum_squared += square_distance;
+          sum2 += square_distance;
         }
       }
-
+      
       // check for pairs of residues that never coexist and need to be considered when computing fluctuations
-      if (nb_observation == 0){
+      if (num_pairs_ij == 0){
         m_residues_never_coexist.push_back(std::make_pair(i,j));
         std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
         std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
         << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
       }
-      assert(nb_observation != 0);
-      if (nb_observation == 1){
+      assert(num_pairs_ij != 0);
+      if (num_pairs_ij == 1){
         m_residues_never_coexist.push_back(std::make_pair(i,j));
         std::cerr << "residues "<<i<<" and "<<j<<" only once in the same chains. Unable to compute their distance fluctuations\n";
         std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
         << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
       }
-      assert(nb_observation != 1);
-
-      double fluctuation = std::sqrt(sum_squared / nb_observation - pow(sum / nb_observation,2));
-
+      assert(num_pairs_ij != 1);
+      
+      // fluct^2 = <d_ij^2> - <d_ij>^2
+      double fluctuation = std::sqrt( sum2/num_pairs_ij - pow(sum / num_pairs_ij,2) );
       it.valueRef() = fluctuation;
     }
+  unsigned s = m_fluctuations.outerSize();
+  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n") 
+    % num_pairs % s % s % (s*s);
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_matrix(Matrix_sparse& matrix){
+void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix(Matrix_sparse& matrix){
 
   //To efficiently construct an Eigen Sparse Matrix, we need
   //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling

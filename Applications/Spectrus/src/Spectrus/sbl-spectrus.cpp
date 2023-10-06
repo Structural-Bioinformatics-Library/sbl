@@ -253,7 +253,6 @@ int main(int argv, char** argc) {
     return -1;
   }
 
-  // todo: check num chains
   std::vector<Polypeptide_chain_representation*> chains;
   for(auto& protein : loader.get_protein_representations()) {
     chains.push_back( &(protein->chains_begin()->second) );
@@ -273,7 +272,7 @@ int main(int argv, char** argc) {
     msa.print();
     std::cout << "\nalignment_index_to_chain_index\n";
     msa.print_alignment_index_to_chain_index();
-    msa.setup_valid_alignment(0);
+    msa.setup_valid_alignment(0); // no - tolerated for a position to be valid
     std::cout << "\nvalid_alignment_index_to_chain_index\n";
     msa.print_valid_alignment_index_to_chain_index();
 
@@ -283,7 +282,7 @@ int main(int argv, char** argc) {
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
-  }
+  }// Spectrus_MSA
   // modes other than MSA: DM or ENM
   else	{
     Spectrus spectrus (chains, result_dir);
