@@ -675,7 +675,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similaritie
         m_g[e].weight = it.value();
       }
     }
-  std::cout << boost::format("End compute_graph with %d vertices and %d edges -- %d %d\n") % num_vertices(m_g) % num_edges(m_g);
+  std::cout << boost::format("End compute_graph with %d vertices and %d edges\n") % num_vertices(m_g) % num_edges(m_g);
 
 }
 
