@@ -97,7 +97,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 }
 
 // todo
-bool load_pdb_path_file(std::string& pdb_path_file, std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec, std::string& pdb_path_file_prefix) {
+bool load_pdb_path_file(std::string& pdb_path_file,   std::string& pdb_path_file_prefix,
+std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
   std::ifstream ifs(pdb_path_file);
 
   unsigned file_count = 0;
@@ -178,15 +179,15 @@ int main(int argv, char** argc) {
 	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
 
-  // pdb_path_file has priority over pdb_file
-  std::vector<std::pair<std::string,std::string>> pdb_file_path_vec;
+  // pdb_path_file has priority over pdbFile
+  std::vector<std::pair<std::string,std::string>> pdbFilePath_chain_vec;
   if (vm.count("pdb-path-file")) {
 	std::string pdb_path_file = vm["pdb-path-file"].as<std::string>();
 	std::string pdb_path_file_prefix;
 	if (vm.count("pdb-path-file-prefix")){
 	  pdb_path_file_prefix = vm["pdb-path-file-prefix"].as<std::string>();
 	} else 		pdb_path_file_prefix = "";
-	load_pdb_path_file(pdb_path_file,pdb_file_path_vec, pdb_path_file_prefix);
+	load_pdb_path_file(pdb_path_file, pdb_path_file_prefix, pdbFilePath_chain_vec);
   }
   else {
 	auto& files = mcsl.get_loaded_file_paths();
@@ -199,7 +200,7 @@ int main(int argv, char** argc) {
 
 	for(std::size_t i = 0; i < nb_files; ++i) {
 	  if(chains[i].size() == 0) { std::cerr << "Chains must be set." << std::endl; return -1; }
-	  pdb_file_path_vec.push_back( std::make_pair( files[i], chains[i][0]));
+	  pdbFilePath_chain_vec.push_back( std::make_pair( files[i], chains[i][0]));
 	}
   }//end else
 
@@ -220,20 +221,31 @@ int main(int argv, char** argc) {
   // xfc bug: set_loaded_ will replace file+chain
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
-  for (auto& path_chain_pair : pdb_file_path_vec ){
+  std::vector<std::string> my_files;
+  std::vector< std::vector<std::string> > my_chains;
+  for (auto& path_chain_pair : pdbFilePath_chain_vec ){
     std::cout << path_chain_pair.first << "\n";
-    mcsl.set_loaded_file_paths( {path_chain_pair.first} ); // {"/path/toto1.pdb", ""}
+    // {"/path/toto1.pdb", ""}
+    //mcsl.set_loaded_file_paths( {path_chain_pair.first} ); 
     // {{'A', 'B', } }  if 2 chains for the 1st file
-							   // : vector of files to pdb files
-    mcsl.set_loaded_chains( {{path_chain_pair.second}} );
+    //mcsl.set_loaded_chains( {{path_chain_pair.second}} );
+    my_files.push_back(path_chain_pair.first);
+    
+    std::vector<std::string> file_chains; file_chains.push_back(path_chain_pair.second);
+    my_chains.push_back( file_chains );
     i++;
   }
   std::cout << std::endl;
-
+  
+  // arg is an array {"/path/file1.pdb", "/path/to/file2.pdb"} or a std::vec
+  mcsl.set_loaded_file_paths(my_files);
+  // arg is an array of arrays, or a vector of vectors
+  mcsl.set_loaded_chains(my_chains);
+  
   mcsl.set_loaded_hetatms(false);
   mcsl.set_loaded_water(false);
   mcsl.set_allow_incomplete_chains(true);
-  // mcsl.set_occupancy_factor(1); //xfc : check here
+  // mcsl.set_occupancy_factor(1);
 
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if (!b) {
