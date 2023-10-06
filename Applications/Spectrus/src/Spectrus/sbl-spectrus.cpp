@@ -96,7 +96,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
 }
 
-
+// todo
 bool load_pdb_path_file(std::string& pdb_path_file, std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec, std::string& pdb_path_file_prefix) {
   std::ifstream ifs(pdb_path_file);
 
@@ -217,11 +217,14 @@ int main(int argv, char** argc) {
   std::string result_dir = std::filesystem::canonical(result_dir_path).string();
 
 
+  // xfc bug: set_loaded_ will replace file+chain
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   for (auto& path_chain_pair : pdb_file_path_vec ){
     std::cout << path_chain_pair.first << "\n";
-    mcsl.set_loaded_file_paths( {path_chain_pair.first} );
+    mcsl.set_loaded_file_paths( {path_chain_pair.first} ); // {"/path/toto1.pdb", ""}
+    // {{'A', 'B', } }  if 2 chains for the 1st file
+							   // : vector of files to pdb files
     mcsl.set_loaded_chains( {{path_chain_pair.second}} );
     i++;
   }
@@ -238,6 +241,7 @@ int main(int argv, char** argc) {
     return -1;
   }
 
+  // todo: check num chains
   std::vector<Polypeptide_chain_representation*> chains;
   for(auto& protein : loader.get_protein_representations()) {
     chains.push_back( &(protein->chains_begin()->second) );
@@ -262,7 +266,7 @@ int main(int argv, char** argc) {
     msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains, result_dir);
-	spectrus.set_msa(&msa);
+    spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
