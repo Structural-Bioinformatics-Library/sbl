@@ -320,7 +320,6 @@ class T_Spectrus
 
       // Step 3: similarity matrix computed from fluctuations
       compute_similarity_matrix_from_fluctuations(m_sim_DM_weight_matrix);
-      std::cout << "End compute_similarity_matrix" << std::endl;
     }
 
     if (m_verbose)
@@ -330,7 +329,7 @@ class T_Spectrus
     // compute_graph();
     build_diffusion_map_graph_from_similarities();
 
-    std::cout << "End compute_graph" << std::endl;
+
     Spectral_clust sc(m_g); // preprocess already called in constructor
 
     std::vector<Spectrus_scores> best_scores_vec;
@@ -616,9 +615,6 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
     mf_median = mf_flat[unsigned(mf_flat.size() / 2)];
   }
 
-  std::cout << boost::format("->Spectrus::similarity_matrix_from_fluctuations:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
-
-
   // fill similarity matrix
   DM_weights = Matrix_sparse(m_fluctuations);
   for (int k=0; k<m_fluctuations.outerSize(); ++k)
@@ -631,6 +627,8 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
       assert( ! std::isnan(similarity));
       DM_weights.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
     }
+
+  std::cout << boost::format("T_Spectrus::compute_similarity_matrix_from_fluctuations:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
 }
 
 template <class SpectrusTraitsClass>
@@ -677,6 +675,8 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similaritie
         m_g[e].weight = it.value();
       }
     }
+  std::cout << boost::format("End compute_graph with %d vertices and %d edges -- %d %d\n") % num_vertices(m_g) % num_edges(m_g);
+
 }
 
 // MSA mode

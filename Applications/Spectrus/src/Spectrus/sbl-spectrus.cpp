@@ -247,6 +247,7 @@ int main(int argv, char** argc) {
   mcsl.set_allow_incomplete_chains(true);
   // mcsl.set_occupancy_factor(1);
 
+  // load the covalent structures. xfc: long + CS not needed
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if (!b) {
     std::cout << "error while loading pdb files" << std::endl;
@@ -270,10 +271,9 @@ int main(int argv, char** argc) {
 
     std::cout << "MSA\n";
     msa.print();
-    std::cout << "\nalignment_index_to_chain_index\n";
+    msa.set_verbose(true);
     msa.print_alignment_index_to_chain_index();
-    msa.setup_valid_alignment(0); // no - tolerated for a position to be valid
-    std::cout << "\nvalid_alignment_index_to_chain_index\n";
+    msa.setup_valid_alignment(0); // no dash "-" tolerated for a MSA column to be valid
     msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains, result_dir);

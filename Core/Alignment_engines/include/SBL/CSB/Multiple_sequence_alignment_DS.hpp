@@ -57,6 +57,8 @@ namespace SBL
     - a regex that matches each token that correspond to a Unit
     - a function `to_unit` that takes a token (a string) and returns a Unit
 
+    NB: a position is valid in the MSA provided that the number of blanks in that colume is <= valid_threshold
+
     */
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS;
@@ -341,8 +343,11 @@ namespace SBL
     template<class SeqName, class UnitRep, class Score> 
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_alignment_index_to_chain_index()
     {
+      if (m_verbose)
+	std::cout << "T_Multiple_sequence_alignment_DS::print_alignment_index_to_chain_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-        std::cout << m_index_to_map[i] << "\n";
+	std::cout << boost::format("File chain is %s; %d indices in the table\n") 
+         % m_index_to_map[i] % m_alignment_i_to_chain_i[i].size();
         for (unsigned chain_i : m_alignment_i_to_chain_i[i]){
           std::cout << chain_i<<" ";
         }
@@ -354,9 +359,11 @@ namespace SBL
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_valid_alignment_index_to_chain_index()
     {
       if (m_verbose)
-	std::cout << "MSA_DS:print_valide_alignment_index_to_chain_index...\n";
+	std::cout << "T_Multiple_sequence_alignment_DS::print_valid_alignment_index_to_chain_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-        std::cout << m_index_to_map[i] << "\n";
+	std::cout << boost::format("File chain is %s; %d indices in the table\n") 
+         % m_index_to_map[i] % m_valid_alignment_i_to_chain_i[i].size();
+	
         for (unsigned chain_i : m_valid_alignment_i_to_chain_i[i]){
           std::cout << chain_i<<" ";
         }
@@ -402,26 +409,28 @@ namespace SBL
     {
       m_alignment_i_to_chain_i.resize(m_nb_sequence);
       m_sequence_length.resize(m_nb_sequence);
-      for (unsigned j = 0;j<m_nb_sequence;++j){
-        m_alignment_i_to_chain_i[j].resize(m_alignment_length);
+      for (unsigned i = 0; i <m_nb_sequence; ++i){
+	//  resize the vector storing indices for each sequence
+        m_alignment_i_to_chain_i[i].resize(m_alignment_length);
+	
         unsigned chain_i = 0;
-        for (unsigned alignment_i = 0;alignment_i<m_alignment_length;++alignment_i){
+        for (unsigned j = 0;j<m_alignment_length;++j){
 
-          if(m_MSA[j][alignment_i] != m_alignment_blank_unit){
+          if(m_MSA[i][j] != m_alignment_blank_unit){
             ++chain_i;
 
             if (chain_i != 0){
-              m_alignment_i_to_chain_i[j][alignment_i] = chain_i-1;
+              m_alignment_i_to_chain_i[i][j] = chain_i-1;
             }
             else{
-              m_alignment_i_to_chain_i[j][alignment_i] = 0;
+              m_alignment_i_to_chain_i[i][j] = 0;
             }
           }
           else{
-            m_alignment_i_to_chain_i[j][alignment_i] = static_cast<unsigned>(-1);
+            m_alignment_i_to_chain_i[i][j] = static_cast<unsigned>(-1);
           }
         }
-        m_sequence_length[j] = chain_i;
+        m_sequence_length[i] = chain_i;
       }
     }
 
