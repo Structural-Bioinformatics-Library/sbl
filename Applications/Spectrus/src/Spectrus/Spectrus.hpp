@@ -691,8 +691,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-        if (m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-          m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
+        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
@@ -750,8 +750,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
 	
-        if (m_msa->unit_exist(chain_index,m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-          m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
+        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
