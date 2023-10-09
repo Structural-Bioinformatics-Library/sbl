@@ -174,6 +174,8 @@ namespace SBL
       
       // Divide the sum by the num of points, and return: this is the center of mass
       inline Self get_next(void)const {return Self(this->m_next_com / FT(this->m_num_points));}
+
+      inline size_t get_num_points() const {return m_num_points;}
       //! @}
     };//end class T_Cluster_engine_k_means_com_euclidean
 
@@ -250,6 +252,8 @@ namespace SBL
 	Point tmp = this->m_next_com; return tmp.normalized();
 	// return this->m_next_com.normalize();// conflict with const
       }
+      
+      inline size_t get_num_points() const {return m_num_points;}
       //! @}
     };//end class T_Cluster_engine_k_means_com_Sd
     

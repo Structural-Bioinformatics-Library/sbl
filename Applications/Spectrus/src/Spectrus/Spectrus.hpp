@@ -347,16 +347,16 @@ class T_Spectrus
         std::vector<std::size_t> clusters;
         Scores scores = sc.k_means(k, &clusters);
 
-		// NB: in Spectrus_run.py/save_quality_score_plot():
-		// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-		// xfc todo
-		if (scores.get_stdev() < best_score.get_stdev()){
-		  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+	// NB: in Spectrus_run.py/save_quality_score_plot():
+	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
+	// xfc todo
+	if (scores.get_stdev() < best_score.get_stdev()){
+	  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
           best_score = scores;
           best_clusters = std::move(clusters);
         }
         all_scores_vec.push_back(get_normalized_score(scores,k,best_clusters.size()));
-	  }// i repeats
+      }// i repeats
       best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
 
       // to ease data analysis, we permute the cluster id in such a way that homologous domains
@@ -477,17 +477,20 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
     center_of_mass_within_sequence[clusters[i]] += i;
     size_clusters[clusters[i]] += 1;
   }
+  // compute a 'key' for each cluster: size * ave_position_in_sequence
   std::vector<std::pair<double,size_t>> to_sort(k);
   for (size_t i = 0; i<k; i++){
-  to_sort[i] = std::make_pair(clusters.size() * center_of_mass_within_sequence[i]/size_clusters[i] + size_clusters[i],i);
+    assert( size_clusters[i] != 0 );
+    to_sort[i] = std::make_pair(clusters.size() * center_of_mass_within_sequence[i]/size_clusters[i] + size_clusters[i], i);
   }
   std::sort(to_sort.begin(),to_sort.end());
   std::vector<size_t> old_id_to_new_id(k);
-  for(size_t i = 0; i<k; i++){
+  // canonical ordering given by sorted keys
+  for(size_t i = 0; i<k; i++)
     old_id_to_new_id[to_sort[i].second] = i;
-  }
+  // replace the old cluster index by the new one
   for(size_t i =0; i<clusters.size(); i++){
-    clusters[i] = old_id_to_new_id[clusters[i]];
+    clusters[i] = old_id_to_new_id[ clusters[i] ];
   }
 
 }
@@ -786,7 +789,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       it.valueRef() = fluctuation;
     }
   unsigned s = m_fluctuations.outerSize();
-  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n") 
+  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones") 
     % num_pairs % s % s % (s*s);
 }
 
@@ -797,14 +800,16 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix(Matri
   //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
   std::vector<Triplet_matrix_elem> sparce_matrix_triplet;
   sparce_matrix_triplet.reserve(m_dim*m_dim); // at most m_dim^2 values
-
+  unsigned num=0, nope=0;
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
       if (m_Calpha_distance_matrix(i,j)  <= m_similarity_dist_threshold){
-        sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.));
-      }
+        sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.)); num++;
+      } else nope++;
     }
-
+  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: %d/%d/%d/%d\n") %
+    num % nope % (num+nope) % (m_dim*m_dim);
+  
   matrix = Matrix_sparse(m_dim,m_dim);
   matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end());
 }

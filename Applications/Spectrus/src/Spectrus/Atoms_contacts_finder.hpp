@@ -225,7 +225,7 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
   Tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
 
   typename std::list<Point_xyz_with_atom>::iterator hib = Heavy_atoms.begin(),  hie = Heavy_atoms.end();
-  unsigned nn = std::distance(hib, hie);
+  // unsigned nn = std::distance(hib, hie);
   for( ; hib != hie; hib++){
     Fuzzy_sphere fs(*hib, m_ncov_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;

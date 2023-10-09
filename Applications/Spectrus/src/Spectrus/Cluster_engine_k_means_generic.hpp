@@ -93,6 +93,8 @@
 // xfc move this file
 #include "Cluster_engine_k_means_seed_selectors.hpp"
 
+#include <fstream>
+
 namespace SBL
 {
   namespace GT
@@ -114,7 +116,7 @@ namespace SBL
        
       The assignment of points to centers is recorded indirectly using the vector 
       m_point_to_NN1_index: its i-th entry is the index of the NN of the i-th data point
-      Likewise, m_point_to_NN1_index retains the second NN of each data point.
+      Likewise, m_point_to_NN2_index retains the second NN of each data point.
       
       Complexity-wise\, the assignment of points to centers is made in
       a linear pass. we do not use a search DS since the centers only
@@ -182,6 +184,7 @@ namespace SBL
       // vectors used to store the index of the first and second NN
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
+      std::vector<std::size_t> m_num_points_per_cluster;
       unsigned m_pt_index_debug;// to know which point is being assigned to a center
 
       std::size_t m_dim = 0; // number of dimensions of the data points
@@ -262,6 +265,9 @@ namespace SBL
       template <class InputIterator>
       inline std::ostream& dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const;
       
+      template <class InputIterator>
+      inline std::ostream& dump_input_points(InputIterator begin, InputIterator end, std::ostream& out)const;
+      
       template <class PointsIterator, class ClustersIterator>
       // ClustersIterator c_begin, ClustersIterator c_end, 
       inline void report(PointsIterator p_begin, PointsIterator p_end, 
@@ -312,10 +318,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
+      m_dim = begin->rows();
       m_nb_data_points = std::distance(begin, end);
       assert(m_nb_data_points >= Self::s_k);
-
-      m_dim = begin->rows();
       
       // prepare the vectors to store the indices of the first and second NN of each data  point
       m_point_to_NN1_index.resize(m_nb_data_points, 0);
@@ -385,7 +390,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	    // update NN1
 	    dmin_NN1 = d; dmin_NN1_index = i;
 	    }
-	  // possibly update dmin_NN2
+	  // NN1 does not change, but NN2 may
 	  else 	  if (d < dmin_NN2){
 	      dmin_NN2 = d;
 	      dmin_NN2_index = i;
@@ -408,14 +413,17 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::size_t i = 0;
       std::size_t n = std::distance(begin, end);
       std::size_t num_changes = (iteration_index == 0) ? n : 0;
-    
+
+      // to update the num of points per cluster
+      m_num_points_per_cluster.resize(Self::s_k, 0); // to count the num of points per cluster
+      
       // For each point, find its center, and store the information
       m_pt_index_debug = 0;
       for(InputIterator it = begin; it != end; it++, i++){
 	auto NN12 = this->assign_point_to_center(*it, centers); m_pt_index_debug++;
 	std::size_t dmin_NN1_index = NN12.first;
 	
-	// store/update the second NN in any case
+	// NN2 update
 	m_point_to_NN2_index[i] = NN12.second;
 
 	// init step: assign each sample to each center
@@ -431,9 +439,18 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       
       // For each center, update the com
       if(num_changes > 0){
-	for(std::size_t i = 0; i < centers.size(); i++)
-	  centers[i] = centers[i].get_next();
-      } 
+	std::vector<unsigned> counts(centers.size());
+	std::cout << "Size of clusters: ";
+	for(std::size_t i = 0; i < centers.size(); i++){
+	  m_num_points_per_cluster[i]  = centers[i].get_num_points(); 
+	  centers[i] = centers[i].get_next(); // ATT: centers[i] updated ... num_points erased
+	} 
+      }
+
+      std::cout << "num points per cluster: ";
+      auto prints = [](const size_t& n) { std::cout << n << ' '; };
+      std::for_each(m_num_points_per_cluster.cbegin(), m_num_points_per_cluster.cend(), prints);
+      std::cout << '\n';
       
       //std::cerr << "num chages " << num_changes << "\n\n";
       return num_changes;
@@ -574,7 +591,21 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
         }
         out << "\n";
       }
-        
+      return out;
+    }
+
+    template <class KMTraits>
+    template <class InputIterator>
+    std::ostream&
+    T_Cluster_engine_k_means<KMTraits>::
+    dump_input_points(InputIterator begin, InputIterator end, std::ostream& out)const
+    {  
+      Eigen::IOFormat CommaInitFmt(Eigen::StreamPrecision, Eigen::DontAlignCols, ", ", ", ", "", "", "", "\n");
+
+      std::ofstream ofile("kmeans-input-points.txt");
+      for(InputIterator it = begin; it != end; it++)
+	ofile << (*it).format(CommaInitFmt);
+      ofile.close();
       return out;
     }
 
