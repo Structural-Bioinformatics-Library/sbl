@@ -1,5 +1,8 @@
 Parameters:
 
+
+
+
 default values:
 
 * general mode: DM
@@ -8,10 +11,11 @@ default values:
 
 
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+sbl-spectrus.exe --result-dir results/test/results_test_DM_10.0_1.0_10.0 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM
 
 OR EQUIVALENTLY
 
-bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --mode DM --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1
+bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
 
 
 # Typical use cases
@@ -21,20 +25,22 @@ NB: script and exe have the same options. using the script has the advantage to 
 and create the vmd files + plots
 
 
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --stiffness-mode sum --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 10 --ncov-max-dist 3
+./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --stiffness-mode sum --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 10 --ncov-dist-threshold 3
 
 
 
 # Debug
 # i ##############################################################################
 
+-filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --result-dir debug
+
 * @Edo: what is the command line which fails ?
-* @Fred: sbl-spectrus.exe --result-dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --ncov-max-dist 10 --mode MSA
+* @Fred: sbl-spectrus.exe --result-dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --ncov-dist-threshold 10 --mode MSA
 
 
  run --result-dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --mode MSA --verbose --sim-threshold 20
- 
- 
+
+
 # Tests
 # i ##############################################################################
 

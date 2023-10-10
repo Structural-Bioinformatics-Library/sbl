@@ -245,7 +245,7 @@ class T_Spectrus
   void build_diffusion_map_graph_from_similarities();
 
   // Clustering
-  Spectrus_scores get_normalized_score(K_means_scores ,unsigned ,unsigned );
+  Spectrus_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n);
   void save_scores(std::vector<Spectrus_scores>&,std::string);
   void save_clusters(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
@@ -337,43 +337,47 @@ class T_Spectrus
     for (unsigned k = 2; k <= m_max_k; k++){
       std::cout << k << " ";
       std::vector<std::size_t> best_clustering;
-      K_means_scores km_scores_best;      
+      K_means_scores km_scores_best;
       bool best_set = false;
-      
+
       // run k_means repeats
+      unsigned repeats_ok = 0;
       for (unsigned i = 0; i < m_number_k_means_repeats; i++){
         std::vector<std::size_t> clustering;// index of cluster for each data point
         K_means_scores km_scores = sc.run_k_means(k, &clustering);
-	
-	// discard clustering since empty clusters
-	if (km_scores.get_num_empty_clusters() == 0)
-	  continue;
-	
-	if (!best_set){
-	  best_set = true;
-	  km_scores_best = km_scores;
-	}
-	// update if better clustering just obtained
-	else{
-	// NB: in Spectrus_run.py/save_quality_score_plot():
-	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-	// xfc todo
-	  if (km_scores.get_stdev() < km_scores_best.get_stdev()){
-	    //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
-	    km_scores_best = km_scores;
-	    best_clustering = std::move(clustering);
-	  }
-	  spectrus_scores_all.push_back(get_normalized_score(km_scores, k, best_clustering.size()));
-	}// end update
-      }// end repeats
-      spectrus_scores_best.push_back(get_normalized_score(km_scores_best, k, best_clustering.size()));
 
-      // to ease data analysis, we permute the cluster id in such a way that homologous domains
-      // are likely to correspond to the same residues
-      permute_cluster_id(k, best_clustering);
-      save_clusters(k, best_clustering);
-      best_clustering.clear();
-    }
+		// empty clusters => discard clustering
+		if (km_scores.get_num_empty_clusters() > 0)
+		  continue;
+
+		repeats_ok++;
+		spectrus_scores_all.push_back(get_normalized_spectrus_score(km_scores, k, clustering.size()));
+		if (!best_set){
+		  best_set = true;
+		  km_scores_best = km_scores;
+		  best_clustering = std::move(clustering);
+		}
+		// possibly update if better clustering just obtained
+		else{
+		  // NB: in Spectrus_run.py/save_quality_score_plot():
+		  // norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
+		  // xfc todo
+		  if (km_scores.get_stdev() < km_scores_best.get_stdev()){
+			//	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+			km_scores_best = km_scores;
+			best_clustering = std::move(clustering);
+		  }
+		}// end update
+      }// end repeats
+      if (best_set){
+		spectrus_scores_best.push_back(get_normalized_spectrus_score(km_scores_best, k, best_clustering.size()));
+		// to ease data analysis, we permute the cluster id in such a way that homologous domains
+		// are likely to correspond to the same residues
+		permute_cluster_id(k, best_clustering);
+		save_clusters(k, best_clustering);
+		best_clustering.clear();
+      }// best_set
+    } // iteration for k
 
     save_scores(spectrus_scores_best,"scores_best.csv");
     save_scores(spectrus_scores_all,"scores_repeats.csv");
@@ -433,7 +437,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 
 
 template <class SpectrusTraitsClass>
-typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(K_means_scores s, unsigned k, unsigned n){
+typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
   // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
   return Spectrus_scores(s,s.get_dist_ratio() / prefactor::get_value(k,n));
 }
@@ -754,14 +758,14 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
     for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
       unsigned i = it.row(), j = it.col(); // (i,j) for the current non null entry
       num_pairs++;
-      
-      // For each chain: see whether the distance (i,j) is available      
+
+      // For each chain: see whether the distance (i,j) is available
       unsigned num_pairs_ij = 0;
       double sum = 0., sum2 = 0.;
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-	
+
         if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
             m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
         {
@@ -776,7 +780,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
           sum2 += square_distance;
         }
       }
-      
+
       // check for pairs of residues that never coexist and need to be considered when computing fluctuations
       if (num_pairs_ij == 0){
         m_residues_never_coexist.push_back(std::make_pair(i,j));
@@ -792,13 +796,13 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
         << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
       }
       assert(num_pairs_ij != 1);
-      
+
       // fluct^2 = <d_ij^2> - <d_ij>^2
       double fluctuation = std::sqrt( sum2/num_pairs_ij - pow(sum / num_pairs_ij,2) );
       it.valueRef() = fluctuation;
     }
   unsigned s = m_fluctuations.outerSize();
-  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones") 
+  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones")
     % num_pairs % s % s % (s*s);
 }
 
@@ -818,7 +822,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix(Matri
     }
   std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: %d/%d/%d/%d\n") %
     num % nope % (num+nope) % (m_dim*m_dim);
-  
+
   matrix = Matrix_sparse(m_dim,m_dim);
   matrix.setFromTriplets(sparce_matrix_triplet.begin(),sparce_matrix_triplet.end());
 }

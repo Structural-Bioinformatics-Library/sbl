@@ -17,13 +17,15 @@ class Spectrus_options_map:
         self.om["exp_path"] = None
         # self.om["dataset_name"] = None
         self.om["dataset"] = None
+        self.om["msa-file"] = None
 
         self.om["mode"] = None
         self.om["stiffness-mode"] = None
         self.om["ncov-mode"] = None
 
-        self.om["dist-threshold"] = None
         self.om["ncov-max-dist"] = None
+        self.om["sim-max-dist"] = None
+
         self.om["dssp"] = False
         self.om["use-jacobi-svd"] = False
         self.om["replication"]= None
@@ -40,7 +42,6 @@ class Spectrus_options_map:
             return self.om["dataset"].get_name()
 
         if not key in self.om.keys():
-            pdb.set_trace()
             sys.exit( ("Key " + key + " not in options map") )
         return self.om[key]
 
@@ -96,15 +97,17 @@ class Spectrus_run :
         self.command = [self.spectrus_exe]
         self.command += ["--result-dir", self.odir_path]
 
-        if self.om.get("dist-threshold") != None:
-            self.command += ["-t", str(self.om.get("dist-threshold"))]
+        if self.om.get("ncov-max-dist") != None:
+            self.command += ["--ncov-max-dist", str(self.om.get("ncov-max-dist"))]
+        if self.om.get("sim-max-dist") != None:
+            self.command += ["--sim-max-dist", str(self.om.get("sim-max-dist"))]
 
         if self.om.get("mode") == "MSA":
             self.command += ["--mode", "MSA"]
-            self.command += ["--msa_file", self.om.get("dataset").get_msa_file_path()]
-            self.command += ["--pdb_path_file", self.om.get("dataset").get_pdb_path_file_path()]
+            self.command += ["--msa-file", self.om.get("dataset").get_msa_file_path()]
+            self.command += ["--pdb-path-file", self.om.get("dataset").get_pdb_path_file_path()]
             if self.om.get("dataset").has_pdb_file_path_prefix():
-                self.command += ["--pdb_path_file_prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
+                self.command += ["--pdb-path-file-prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
 
         if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
             self.command += ["--mode", self.om.get("mode")]
@@ -119,6 +122,9 @@ class Spectrus_run :
 
             if self.om.get("ncov-max-dist") != None and self.om.get("ncov-max-dist") != 8:
                 self.command += ["--ncov-max-dist",str(self.om.get("ncov-max-dist"))]
+
+            if self.om.get("sim-max-dist") != None and self.om.get("sim-max-dist") != 10:
+                self.command += ["--sim-max-dist",str(self.om.get("sim-max-dist"))]
 
             if self.om.get("stiffness-cov") != None:
                 self.command += ["--stiffness-cov",  str(self.om.get("stiffness-cov"))]
@@ -160,6 +166,7 @@ class Spectrus_run :
 
     def get_best_k(self):
         best_scores_df = self.get_best_scores_df()
+        pdb.set_trace()
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
     def get_clustering(self,k,suffix=None):

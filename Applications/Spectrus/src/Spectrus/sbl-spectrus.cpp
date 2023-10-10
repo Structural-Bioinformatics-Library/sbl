@@ -64,7 +64,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   bool help = false;
 
   description.add_options()
-    ("msa-file,m", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
+    ("msa-file", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
     ("pdb-path-file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
     ("pdb-path-file-prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
@@ -73,7 +73,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
-    ("sim-threshold,t", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
+    ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
     ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
 
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
@@ -226,22 +226,22 @@ int main(int argv, char** argc) {
   for (auto& path_chain_pair : pdbFilePath_chain_vec ){
     std::cout << path_chain_pair.first << "\n";
     // {"/path/toto1.pdb", ""}
-    //mcsl.set_loaded_file_paths( {path_chain_pair.first} ); 
+    //mcsl.set_loaded_file_paths( {path_chain_pair.first} );
     // {{'A', 'B', } }  if 2 chains for the 1st file
     //mcsl.set_loaded_chains( {{path_chain_pair.second}} );
     my_files.push_back(path_chain_pair.first);
-    
+
     std::vector<std::string> file_chains; file_chains.push_back(path_chain_pair.second);
     my_chains.push_back( file_chains );
     i++;
   }
   std::cout << std::endl;
-  
+
   // arg is an array {"/path/file1.pdb", "/path/to/file2.pdb"} or a std::vec
   mcsl.set_loaded_file_paths(my_files);
   // arg is an array of arrays, or a vector of vectors
   mcsl.set_loaded_chains(my_chains);
-  
+
   mcsl.set_loaded_hetatms(false);
   mcsl.set_loaded_water(false);
   mcsl.set_allow_incomplete_chains(true);
@@ -278,7 +278,7 @@ int main(int argv, char** argc) {
 
     Spectrus spectrus (chains, result_dir);
     spectrus.set_msa(&msa);
-    spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
@@ -290,7 +290,7 @@ int main(int argv, char** argc) {
     spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_ncov_mode(ncov_mode);
 
-    spectrus.set_similarity_distance_threshold(vm["sim-threshold"].as<double>());
+    spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_max_k(19);
     spectrus.set_verbose(vm["verbose"].as<bool>());
