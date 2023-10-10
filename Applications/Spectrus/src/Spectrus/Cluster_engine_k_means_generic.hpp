@@ -136,19 +136,20 @@ namespace SBL
       double m_stdev;
       double m_dist_ratio;
       double m_BIC;
+      std::size_t m_num_empty_clusters;
 
       public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_BIC(0.) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_BIC(BIC) {}
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio(0.), m_BIC(0.), m_num_empty_clusters(0) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_stdev(stdev),m_dist_ratio(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
       
-      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_BIC = BIC;}
-
-      unsigned get_k(){ return m_k;}
-      double get_stdev(){ return m_stdev;}
-      double get_dist_ratio(){ return m_dist_ratio;}
-      double get_BIC(){ return m_BIC;}
+      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
+      
+      unsigned get_k() const { return m_k;}
+      double get_stdev() const { return m_stdev;}
+      double get_dist_ratio() const { return m_dist_ratio;}
+      double get_BIC() const { return m_BIC;}
+      std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
     };
-    
 
 
     // template <class PointType, class VectorType, class Distance, class CenterOfMass>
@@ -181,10 +182,13 @@ namespace SBL
       static int s_seed;                   //! If non-negative, seed for random generators
       static std::string s_selector_mode;  //! Type of selector
       
+      // The following DS are updated in function assign_points_to_centers()
       // vectors used to store the index of the first and second NN
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
-      std::vector<std::size_t> m_num_points_per_cluster;
+      std::vector<std::size_t> m_cluster_size;
+      std::size_t m_num_changes, m_num_empty_clusters;
+      
       unsigned m_pt_index_debug;// to know which point is being assigned to a center
 
       std::size_t m_dim = 0; // number of dimensions of the data points
@@ -230,7 +234,7 @@ namespace SBL
   
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
-      inline std::size_t assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers);
+      void assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers);
 
       // Compute the main stat: sum of distances of points to their centers
       
@@ -352,17 +356,16 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
       // iterate until convergence (assignment of points to centers is stable), or num iter reached
       std::size_t num_iters = 0;
-      std::size_t num_changes = 0;
-
+      
       // NB: each iteration updates the centers
-      num_changes = this->assign_points_to_centers(num_iters, begin, end, centers);
+      this->assign_points_to_centers(num_iters, begin, end, centers);
       num_iters++;
       
-      while(0 < num_changes && num_iters < Self::s_iter_max){
-	  num_changes = this->assign_points_to_centers(num_iters, begin, end, centers);
+      while(0 < m_num_changes && num_iters < Self::s_iter_max){
+	  this->assign_points_to_centers(num_iters, begin, end, centers);
 	  num_iters++;
-	}
-
+      }
+      
       return std::copy(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), out);
     }
 
@@ -407,15 +410,17 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     // NB: centers are updated
     template <class KMTraits>
     template <class InputIterator>
-    std::size_t T_Cluster_engine_k_means<KMTraits>::
+    void T_Cluster_engine_k_means<KMTraits>::
     assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers)
     {
       std::size_t i = 0;
       std::size_t n = std::distance(begin, end);
-      std::size_t num_changes = (iteration_index == 0) ? n : 0;
-
+      
+      m_num_changes = (iteration_index == 0) ? n : 0;
+      m_num_empty_clusters = 0;
+      
       // to update the num of points per cluster
-      m_num_points_per_cluster.resize(Self::s_k, 0); // to count the num of points per cluster
+      m_cluster_size.resize(Self::s_k, 0); // to count the num of points per cluster
       
       // For each point, find its center, and store the information
       m_pt_index_debug = 0;
@@ -433,27 +438,29 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	else
 	  if(dmin_NN1_index != m_point_to_NN1_index[i]){
 	    m_point_to_NN1_index[i] = dmin_NN1_index;
-	    num_changes++;
+	    m_num_changes++;
 	  }
       }
       
       // For each center, update the com
-      if(num_changes > 0){
+      if(m_num_changes > 0){
 	std::vector<unsigned> counts(centers.size());
 	std::cout << "Size of clusters: ";
 	for(std::size_t i = 0; i < centers.size(); i++){
-	  m_num_points_per_cluster[i]  = centers[i].get_num_points(); 
+	  m_cluster_size[i]  = centers[i].get_num_points(); 
+	  if (m_cluster_size[i]==0) m_num_empty_clusters++;
+	  
 	  centers[i] = centers[i].get_next(); // ATT: centers[i] updated ... num_points erased
 	} 
       }
 
+      // xfc resume here
       std::cout << "num points per cluster: ";
       auto prints = [](const size_t& n) { std::cout << n << ' '; };
-      std::for_each(m_num_points_per_cluster.cbegin(), m_num_points_per_cluster.cend(), prints);
+      std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(), prints);
       std::cout << '\n';
       
-      //std::cerr << "num chages " << num_changes << "\n\n";
-      return num_changes;
+      //std::cerr << "num chages " << m_num_changes << "\n\n";
     }
 
     // Compute the main stat: sum of distances of points to their centers
@@ -503,24 +510,27 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       auto ave_ratio_distances_NN1_NN2 = get_ave_ratio_distances_NN1_NN2(begin, end, centers);
       auto distance_stdev = get_distance_stdev(begin, end, centers);
 
-
+      // xfc remove
+      /*
       std::vector<unsigned> cluster_size(Self::s_k,0);
       unsigned i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
 	      cluster_size[m_point_to_NN1_index[i]]++;
-      
+      */
+    
       double sum_nlogn = 0;
-      for (unsigned i = 0; i<Self::s_k; i++){
-        sum_nlogn += cluster_size[i] * log(cluster_size[i]);
-      }
+      for (unsigned i = 0; i<Self::s_k; i++)
+	if (m_cluster_size[i]>0)
+	  sum_nlogn += m_cluster_size[i] * log(m_cluster_size[i]);
+      
       double sum_logn = 0;
-      for (unsigned i = 0; i<Self::s_k; i++){
-        sum_logn += log(cluster_size[i]);
-      }
-
+      for (unsigned i = 0; i<Self::s_k; i++)
+	if (m_cluster_size[i]>0)
+	  sum_logn += log(m_cluster_size[i]);
+      
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
       
-      return K_means_scores(Self::s_k, distance_stdev, ave_ratio_distances_NN1_NN2, BIC);
+      return K_means_scores(Self::s_k, distance_stdev, ave_ratio_distances_NN1_NN2, BIC, m_num_empty_clusters);
     }
 
 

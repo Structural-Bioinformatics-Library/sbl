@@ -69,6 +69,6 @@ int main(int argv, char** argc){
   
   // spectral clust
   Spectral_clust sc(g);
-  sc.k_means(3);
+  sc.run_k_means(3);
 }
 

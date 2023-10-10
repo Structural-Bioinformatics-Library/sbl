@@ -340,13 +340,13 @@ class T_Spectrus
       std::cout << k << " ";
 
       std::vector<std::size_t> best_clusters;
-      Scores best_score = sc.k_means(k, &best_clusters);// first call
+      Scores best_score = sc.run_k_means(k, &best_clusters);// first call
 
       // and now m_number_k_means_repeats-1 repeats
       for (unsigned i = 0; i < m_number_k_means_repeats; i++){
-        std::vector<std::size_t> clusters;
-        Scores scores = sc.k_means(k, &clusters);
-
+        std::vector<std::size_t> clusters;// index of cluster for each data point
+        Scores scores = sc.run_k_means(k, &clusters);
+	
 	// NB: in Spectrus_run.py/save_quality_score_plot():
 	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
 	// xfc todo
@@ -472,16 +472,16 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
   // by a function of their average position within the sequence and of their length. This causes
   // cluster with the same average position and the same length to have the same index after sorting
   std::vector<size_t> center_of_mass_within_sequence(k);
-  std::vector<size_t> size_clusters(k);
+  std::vector<size_t> cluster_size(k);
   for (size_t i = 0; i < clusters.size(); i++){
     center_of_mass_within_sequence[clusters[i]] += i;
-    size_clusters[clusters[i]] += 1;
+    cluster_size[clusters[i]] += 1;
   }
   // compute a 'key' for each cluster: size * ave_position_in_sequence
   std::vector<std::pair<double,size_t>> to_sort(k);
   for (size_t i = 0; i<k; i++){
-    assert( size_clusters[i] != 0 );
-    to_sort[i] = std::make_pair(clusters.size() * center_of_mass_within_sequence[i]/size_clusters[i] + size_clusters[i], i);
+    assert( cluster_size[i] != 0 );
+    to_sort[i] = std::make_pair(clusters.size() * center_of_mass_within_sequence[i]/cluster_size[i] + cluster_size[i], i);
   }
   std::sort(to_sort.begin(),to_sort.end());
   std::vector<size_t> old_id_to_new_id(k);

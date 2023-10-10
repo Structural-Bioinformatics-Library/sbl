@@ -197,7 +197,7 @@ public:
   double get_graph_volume() const {return m_volume;}
   
   // run k-means on the unit sphere S^k
-  K_means_scores k_means(unsigned k, std::vector<std::size_t>* p_clusters=NULL);
+  K_means_scores run_k_means(unsigned k, std::vector<std::size_t>* p_clusters=NULL);
   
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
@@ -300,7 +300,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 
   // two modes: return the clusters in p_cluster, or dump them into a file
 template <class GraphType>
-typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<GraphType>::k_means(unsigned k, std::vector<std::size_t>* p_clusters){
+typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<GraphType>::run_k_means(unsigned k, std::vector<std::size_t>* p_clusters){
   compute_unit_vectors(k);
   
   K_means_Sd km;
@@ -319,18 +319,6 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
-
-
-  // char data_points_fn[20];
-  // sprintf(data_points_fn, "vector_%03d.txt", k);
-  // std::ofstream out_data_points(data_points_fn);
-  // for (auto& point : m_unit_vecs_Rk){
-  //   for (unsigned i=0; i<point.rows(); i++){
-  //     out_data_points << point[i] << " ";
-  //   }
-  //   out_data_points << "\n";
-  // }
-  // out_data_points.close();
   
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
