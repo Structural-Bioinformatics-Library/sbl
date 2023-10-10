@@ -98,8 +98,8 @@ class T_Spectrus
 
   // For k-means used in spectal clustering: all score including stdev of distances,
   // ave ratio of distances to first 2 cluster centers
-  typedef Spectral_clust::K_means_scores Scores;
-  typedef Spectrus_scores_T<Scores> Spectrus_scores;
+  typedef Spectral_clust::K_means_scores K_means_scores; // Used to be Scores
+  typedef Spectrus_scores_T<K_means_scores> Spectrus_scores;
 
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
@@ -245,7 +245,7 @@ class T_Spectrus
   void build_diffusion_map_graph_from_similarities();
 
   // Clustering
-  Spectrus_scores get_normalized_score(Scores ,unsigned ,unsigned );
+  Spectrus_scores get_normalized_score(K_means_scores ,unsigned ,unsigned );
   void save_scores(std::vector<Spectrus_scores>&,std::string);
   void save_clusters(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
@@ -328,46 +328,55 @@ class T_Spectrus
     // Step 4: spectral clustering for a given value of k: external
     // compute_graph();
     build_diffusion_map_graph_from_similarities();
-
-
     Spectral_clust sc(m_g); // preprocess already called in constructor
 
-    std::vector<Spectrus_scores> best_scores_vec;
-    std::vector<Spectrus_scores> all_scores_vec;
-
+    // Step 4b: k_means iterations
+    std::vector<Spectrus_scores> spectrus_scores_best;
+    std::vector<Spectrus_scores> spectrus_scores_all;
     std::cout << "...Spectrus: running  k_means for k = ";
     for (unsigned k = 2; k <= m_max_k; k++){
       std::cout << k << " ";
-
-      std::vector<std::size_t> best_clusters;
-      Scores best_score = sc.run_k_means(k, &best_clusters);// first call
-
-      // and now m_number_k_means_repeats-1 repeats
+      std::vector<std::size_t> best_clustering;
+      K_means_scores km_scores_best;      
+      bool best_set = false;
+      
+      // run k_means repeats
       for (unsigned i = 0; i < m_number_k_means_repeats; i++){
-        std::vector<std::size_t> clusters;// index of cluster for each data point
-        Scores scores = sc.run_k_means(k, &clusters);
+        std::vector<std::size_t> clustering;// index of cluster for each data point
+        K_means_scores km_scores = sc.run_k_means(k, &clustering);
 	
+	// discard clustering since empty clusters
+	if (km_scores.get_num_empty_clusters() == 0)
+	  continue;
+	
+	if (!best_set){
+	  best_set = true;
+	  km_scores_best = km_scores;
+	}
+	// update if better clustering just obtained
+	else{
 	// NB: in Spectrus_run.py/save_quality_score_plot():
 	// norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
 	// xfc todo
-	if (scores.get_stdev() < best_score.get_stdev()){
-	  //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
-          best_score = scores;
-          best_clusters = std::move(clusters);
-        }
-        all_scores_vec.push_back(get_normalized_score(scores,k,best_clusters.size()));
-      }// i repeats
-      best_scores_vec.push_back(get_normalized_score(best_score,k,best_clusters.size()));
+	  if (km_scores.get_stdev() < km_scores_best.get_stdev()){
+	    //	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+	    km_scores_best = km_scores;
+	    best_clustering = std::move(clustering);
+	  }
+	  spectrus_scores_all.push_back(get_normalized_score(km_scores, k, best_clustering.size()));
+	}// end update
+      }// end repeats
+      spectrus_scores_best.push_back(get_normalized_score(km_scores_best, k, best_clustering.size()));
 
       // to ease data analysis, we permute the cluster id in such a way that homologous domains
       // are likely to correspond to the same residues
-      permute_cluster_id(k,best_clusters);
-      save_clusters(k,best_clusters);
-      best_clusters.clear();
+      permute_cluster_id(k, best_clustering);
+      save_clusters(k, best_clustering);
+      best_clustering.clear();
     }
 
-    save_scores(best_scores_vec,"scores_best.csv");
-    save_scores(all_scores_vec,"scores_repeats.csv");
+    save_scores(spectrus_scores_best,"scores_best.csv");
+    save_scores(spectrus_scores_all,"scores_repeats.csv");
 	std::cout << "\n---Spectrus++ done\n";
   }
 
@@ -424,7 +433,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 
 
 template <class SpectrusTraitsClass>
-typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(Scores s,unsigned k,unsigned n){
+typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_score(K_means_scores s, unsigned k, unsigned n){
   // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
   return Spectrus_scores(s,s.get_dist_ratio() / prefactor::get_value(k,n));
 }
