@@ -316,17 +316,17 @@ namespace SBL {
 
         if (single_chain_residue_info.second.size() == 0) { continue; }
 
-        const auto& residue_info_it_end = --single_chain_residue_info.second.end();
+        const auto residue_info_it_end = --single_chain_residue_info.second.end();
         for (; residue_info_it != residue_info_it_end; ++residue_info_it) {
           // Identify the non alpha carbon of a residue and nitrogen of the next connecting two consecutive residues
           std::pair<bool, typename Molecular_covalent_structure::Particle_rep> c = typename Particle_info_traits::Finder()(structure, residue_info_it->chain_name[0], residue_info_it->seqnum, residue_info_it->inscode == "" ? ' ' : residue_info_it->inscode[0], "C");
 
-          const auto& next_residue_info_it = std::next(residue_info_it);
+          const auto next_residue_info_it = std::next(residue_info_it);
           std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = typename Particle_info_traits::Finder()(structure, next_residue_info_it->chain_name[0], next_residue_info_it->seqnum, next_residue_info_it->inscode == "" ? ' ' : next_residue_info_it->inscode[0], "N");
 
           if (c.first && n.first) {
-            auto* c_atom = structure.get_graph()[c.second].atom;
-            auto* n_atom = structure.get_graph()[n.second].atom;
+            const auto* c_atom = structure.get_graph()[c.second].atom;
+            const auto* n_atom = structure.get_graph()[n.second].atom;
             if (c_atom && n_atom) {
               float x = c_atom->x() - n_atom->x();
               float y = c_atom->y() - n_atom->y();
