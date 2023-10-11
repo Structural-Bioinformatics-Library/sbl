@@ -9,7 +9,7 @@
 
 #include <SBL/CSB/Alignment_sequence.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>            Particle_traits;
 

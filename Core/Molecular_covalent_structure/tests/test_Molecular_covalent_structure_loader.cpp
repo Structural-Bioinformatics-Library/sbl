@@ -1,4 +1,4 @@
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 int main(int argc, char *argv[]) {
 
@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
 
   std::string data_dir = argv[1];
 
-  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
 
   unsigned verbose = 3;
   {
@@ -83,10 +83,10 @@ int main(int argc, char *argv[]) {
 
     {
       // Check whether water molecules are added as additional components to the Molecular_covaelent_structure
-      // To load water molecules, loaded_hetatms must be set to true
+      // To load water molecules, loaded_hetatoms must be set to true
       // There are 48 water molecules, therefore 48 + 3(chain A,B,C) = 51 connected components are expected
       mcsl.set_loaded_water(true);
-      mcsl.set_loaded_hetatms(true);
+      mcsl.set_loaded_hetatoms(true);
 
       bool b = mcsl.load(verbose, std::cout);
 

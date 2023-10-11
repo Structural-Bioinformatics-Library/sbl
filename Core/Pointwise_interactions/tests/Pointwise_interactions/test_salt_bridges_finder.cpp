@@ -1,5 +1,5 @@
 #include <SBL/Models/Atom_with_flat_info_traits.hpp>
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/CSB/Salt_bridges_finder.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_traits<>      Particle_traits;

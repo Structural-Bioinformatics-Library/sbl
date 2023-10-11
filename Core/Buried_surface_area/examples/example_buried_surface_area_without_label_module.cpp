@@ -2,7 +2,7 @@
 
 #include <SBL/CSB/Buried_surface_area.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #include <iostream>
 

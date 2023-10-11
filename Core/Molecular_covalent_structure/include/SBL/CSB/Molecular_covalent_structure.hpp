@@ -34,7 +34,10 @@
 #include <boost/graph/graphviz.hpp>
 
 #include <SBL/CSB/Conformation_traits.hpp>
+#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Particle_info_traits.hpp>
+
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
 namespace SBL {
   namespace CSB {
@@ -1554,6 +1557,12 @@ namespace SBL {
       boost::write_graphviz(out, this->m_graph, Label_writer(&this->m_graph), Label_writer(&this->m_graph));
       return out;
     }
+
+    typedef SBL::CSB::T_Molecular_covalent_structure<
+        SBL::CSB::T_Particle_info_for_proteins<
+            SBL::Models::T_Atom_with_hierarchical_info_traits<
+                CGAL::Exact_predicates_inexact_constructions_kernel,
+                SBL::CSB::Default_system_items>>> Default_molecular_covalent_structure;
 
   } //end namespace CSB
 } //end namespace SBL

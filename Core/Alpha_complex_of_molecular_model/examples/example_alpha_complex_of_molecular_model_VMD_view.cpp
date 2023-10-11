@@ -2,7 +2,7 @@
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #include <SBL/IO/VMD_viewer.hpp>
 

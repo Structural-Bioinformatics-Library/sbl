@@ -3,7 +3,7 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 //There are two partners (A and B), one mediator (water) and no extra
 //label.

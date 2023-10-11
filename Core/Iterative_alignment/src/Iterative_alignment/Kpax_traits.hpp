@@ -42,7 +42,7 @@
 
 #include <SBL/IO/Conformation_loader.h>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
@@ -73,7 +73,7 @@
 #endif
 
 #ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
-#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Protein_representation_loader.hpp>
 #endif
 
 // #ifndef _SBL_CSB_KPAX_HPP_

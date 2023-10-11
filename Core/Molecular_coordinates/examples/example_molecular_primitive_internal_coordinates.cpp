@@ -6,7 +6,7 @@
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 
 #include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
@@ -16,7 +16,7 @@ typedef std::vector<double> Conformation;
 typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
 
 //Covalent Structure definition
-typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Covalent_structure_loader;
+typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
 typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 
 //Internal Coordinates

@@ -311,13 +311,17 @@ class PluginGui():
         except:
             pass
 
+        awbw_interface_in_output = False
         try:
             atomic_statistics_df["AW-BW Interface"] = values(database, "AW-BW").values()
+            awbw_interface_in_output = True
         except:
             pass
 
+        abw_interface_in_output = False
         try:
             atomic_statistics_df["ABW Interface"] = values(database, "ABW").values()
+            abw_interface_in_output = True
         except:
             pass
 
@@ -343,52 +347,62 @@ class PluginGui():
 
                 if line.startswith("-- number of connected components:"):
                     if section == 1:
-                        ab_interface_df['# of patches']['AB'] = int(fields[-1])
+                            ab_interface_df['# of patches']['AB'] = int(fields[-1])
                     if section == 2:
-                        awbw_interface_patches_df['# of patches']['AWBW'] = int(fields[-1])
+                        if awbw_interface_in_output :
+                            awbw_interface_patches_df['# of patches']['AWBW'] = int(fields[-1])
                     if section == 3:
-                        abw_interface_patches_df['# of patches']['ABW'] = int(fields[-1])
+                        if abw_interface_in_output :
+                            abw_interface_patches_df['# of patches']['ABW'] = int(fields[-1])
 
                 if line.startswith("-- -- Total:"):
                     if section == 1 and subsection == 1:
                         ab_interface_df['# of contacts']['AB'] = int(fields[-2].strip("(,"))
                         ab_interface_df['Area (A^2)']['AB'] = float(fields[-1].strip(")"))
-                    if section == 2 and subsection == 1:
-                        awbw_interface_df['# of contacts']['A'] = int(fields[-2].strip("(,"))
-                        awbw_interface_df['Area (A^2)']['A'] = float(fields[-1].strip(")"))
-                    if section == 2 and subsection == 2:
-                        awbw_interface_df['# of contacts']['B'] = int(fields[-2].strip("(,"))
-                        awbw_interface_df['Area (A^2)']['B'] = float(fields[-1].strip(")"))
-                    if section == 3 and subsection == 1:
-                        abw_interface_df['# of contacts']['A'] = int(fields[-2].strip("(,"))
-                        abw_interface_df['Area (A^2)']['A'] = float(fields[-1].strip(")"))
-                    if section == 3 and subsection == 2:
-                        abw_interface_df['# of contacts']['B'] = int(fields[-2].strip("(,"))
-                        abw_interface_df['Area (A^2)']['B'] = float(fields[-1].strip(")"))
+                    if section == 2 :
+                        if awbw_interface_in_output :
+                            if subsection == 1:
+                                awbw_interface_df['# of contacts']['A'] = int(fields[-2].strip("(,"))
+                                awbw_interface_df['Area (A^2)']['A'] = float(fields[-1].strip(")"))
+                            if subsection == 2:
+                                awbw_interface_df['# of contacts']['B'] = int(fields[-2].strip("(,"))
+                                awbw_interface_df['Area (A^2)']['B'] = float(fields[-1].strip(")"))
+                    if section == 3:
+                        if abw_interface_in_output:
+                            if subsection == 1:
+                                abw_interface_df['# of contacts']['A'] = int(fields[-2].strip("(,"))
+                                abw_interface_df['Area (A^2)']['A'] = float(fields[-1].strip(")"))
+                            if subsection == 2:
+                                abw_interface_df['# of contacts']['B'] = int(fields[-2].strip("(,"))
+                                abw_interface_df['Area (A^2)']['B'] = float(fields[-1].strip(")"))
 
         for i, (p, c, a) in enumerate(zip(ab_interface_df['# of patches'], ab_interface_df['# of contacts'], ab_interface_df['Area (A^2)'])) :
             self.ab_interface_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(p))))
             self.ab_interface_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(str(int(c))))
             self.ab_interface_statistics_table.setItem(i, 2, QtWidgets.QTableWidgetItem(format(a, '.2f')))
 
-        for i, p in enumerate(awbw_interface_patches_df['# of patches']) :
-            self.awbw_interface_patches_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(p))))
+        if awbw_interface_in_output:
+            for i, p in enumerate(awbw_interface_patches_df['# of patches']) :
+                self.awbw_interface_patches_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(p))))
 
-        for i, (c, a) in enumerate(zip(awbw_interface_df['# of contacts'], awbw_interface_df['Area (A^2)'])) :
-            self.awbw_interface_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(c))))
-            self.awbw_interface_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(a, '.2f')))
+            for i, (c, a) in enumerate(zip(awbw_interface_df['# of contacts'], awbw_interface_df['Area (A^2)'])) :
+                self.awbw_interface_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(c))))
+                self.awbw_interface_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(a, '.2f')))
 
-        for i, p in enumerate(abw_interface_patches_df['# of patches']) :
-            self.abw_interface_patches_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(p))))
+        if awbw_interface_in_output:
+            for i, p in enumerate(abw_interface_patches_df['# of patches']) :
+                self.abw_interface_patches_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(p))))
 
-        for i, (c, a) in enumerate(zip(abw_interface_df['# of contacts'], abw_interface_df['Area (A^2)'])) :
-            self.abw_interface_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(c))))
-            self.abw_interface_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(str(format(a, '.2f'))))
+            for i, (c, a) in enumerate(zip(abw_interface_df['# of contacts'], abw_interface_df['Area (A^2)'])) :
+                self.abw_interface_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(str(int(c))))
+                self.abw_interface_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(str(format(a, '.2f'))))
 
         for i, (ab, awbw, abw) in enumerate(zip(atomic_statistics_df['AB Interface'], atomic_statistics_df['AW-BW Interface'], atomic_statistics_df['ABW Interface'])) :
             self.atomic_statistics_table.setItem(i, 0, QtWidgets.QTableWidgetItem(format(ab, '.2f')))
-            self.atomic_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(awbw, '.2f')))
-            self.atomic_statistics_table.setItem(i, 2, QtWidgets.QTableWidgetItem(format(abw, '.2f')))
+            if awbw_interface_in_output:
+                self.atomic_statistics_table.setItem(i, 1, QtWidgets.QTableWidgetItem(format(awbw, '.2f')))
+            if abw_interface_in_output:
+                self.atomic_statistics_table.setItem(i, 2, QtWidgets.QTableWidgetItem(format(abw, '.2f')))
 
         self.run_button.setText("Run")
         self.run_button.setDisabled(False)

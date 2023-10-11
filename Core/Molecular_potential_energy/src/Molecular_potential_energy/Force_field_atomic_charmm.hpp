@@ -8,7 +8,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.h>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>
 #include <SBL/IO/Potential_energy_parameters.hpp>

@@ -44,7 +44,7 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
-#include <SBL/IO/Molecular_system_loader.h>
+#include <SBL/IO/Molecular_system_loader.hpp>
 
 #ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
 #include <SBL/IO/Primitive_labels_loader.hpp>

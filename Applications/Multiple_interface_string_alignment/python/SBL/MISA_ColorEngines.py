@@ -219,7 +219,7 @@ class SSE_coloring_parser:
         self.all_coloring_values = defaultdict(dict) # {pdbid : {chain_name : {new_res_index:sse_value},...} ,...}
         p = PDBParser(QUIET=True,PERMISSIVE=True)
         for pdbid, pdbfile in self.pdb_id2path.items():
-            dssp_dict = dssp_dict_from_pdb_file(pdbfile, dssp_version="4.")[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
+            dssp_dict = dssp_dict_from_pdb_file(pdbfile, dssp_version="4")[0] # dssp_dict[('A',(' ', 1, ' '))] = ('F', '-', 86, -121.2, 127.9, 1546, -2, -0.3, -84, -0.1, -119, -0.2, -2, -0.0) : contains all the information on the sse in DSSP format
             structure = p.get_structure('X', pdbfile)
             model = structure[0]
             for chain in model:
