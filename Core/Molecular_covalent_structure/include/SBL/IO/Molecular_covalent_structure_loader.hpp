@@ -328,9 +328,9 @@ namespace SBL {
             auto* c_atom = structure.get_graph()[c.second].atom;
             auto* n_atom = structure.get_graph()[n.second].atom;
             if (c_atom && n_atom) {
-              double x = c_atom->x() - n_atom->x();
-              double y = c_atom->y() - n_atom->y();
-              double z = c_atom->z() - n_atom->z();
+              float x = c_atom->x() - n_atom->x();
+              float y = c_atom->y() - n_atom->y();
+              float z = c_atom->z() - n_atom->z();
               if (x * x + y * y + z * z > Self::m_max_bond_distance * Self::m_max_bond_distance) {
                 if (!boost::edge(c.second, n.second, structure.get_graph()).second) {
                   std::cerr << "Bond between " << c.second << " and " << n.second << "does not exist." << std::endl;
@@ -408,7 +408,7 @@ namespace SBL {
       }
 
       for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "pdb_mon_id", "pdb_strand_id", "seq_id");
+        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "mon_id", "pdb_strand_id", "seq_id");
         // c++20
         // if (!chain_residue_info.contains(chain_id)) {
         if (chain_residue_info.find(residue_info.chain_name) != chain_residue_info.end()) {
