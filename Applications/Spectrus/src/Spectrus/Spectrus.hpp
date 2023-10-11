@@ -346,7 +346,7 @@ class T_Spectrus
         std::vector<std::size_t> clustering;// index of cluster for each data point
         K_means_scores km_scores = sc.run_k_means(k, &clustering);
 
-		std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
+		// std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
 
 		// empty clusters => discard clustering
 		if (km_scores.get_num_empty_clusters() > 0)

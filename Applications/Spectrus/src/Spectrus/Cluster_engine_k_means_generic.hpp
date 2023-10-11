@@ -181,6 +181,7 @@ namespace SBL
       static unsigned s_k;                 //! Number of clusters
       static int s_seed;                   //! If non-negative, seed for random generators
       static std::string s_selector_mode;  //! Type of selector
+	  static bool s_verbose;
 
       // The following DS are updated in function assign_points_to_centers()
       // vectors used to store the index of the first and second NN
@@ -193,6 +194,7 @@ namespace SBL
 
       std::size_t m_dim = 0; // number of dimensions of the data points
       std::size_t m_nb_data_points = 0; // number of data points
+
 
       //! @}
       //! \name Constructors
@@ -221,6 +223,7 @@ namespace SBL
       static inline void set_k(std::size_t k) {Self::s_k = k;}
       static inline void set_mode(const std::string& mode) {Self::s_selector_mode = mode;}
       static inline void set_seed(std::size_t seed) {Self::s_seed = seed;}
+	  static inline void set_verbose(bool b){ Self::s_verbose = b;}
 
       //! @}
       //! \name Internal Methods
@@ -235,8 +238,6 @@ namespace SBL
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
       void assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers);
-
-      // Compute the main stat: sum of distances of points to their centers
 
     public:
 
@@ -295,14 +296,11 @@ namespace SBL
 //i===============================================================================
 // Implementation: kmeans
 //i===============================================================================
-template <class KMTraits>
-unsigned     T_Cluster_engine_k_means<KMTraits>::s_iter_max = 10;
+template <class KMTraits> unsigned T_Cluster_engine_k_means<KMTraits>::s_iter_max = 10;
+template <class KMTraits> unsigned T_Cluster_engine_k_means<KMTraits>::s_k = 0;
+template <class KMTraits> int      T_Cluster_engine_k_means<KMTraits>::s_seed = -1;
+template <class KMTraits> bool     T_Cluster_engine_k_means<KMTraits>::s_verbose = false;
 
-template <class KMTraits>
-unsigned    T_Cluster_engine_k_means<KMTraits>::s_k = 0;
-
-template <class KMTraits>
-int    T_Cluster_engine_k_means<KMTraits>::s_seed = -1;
 
 template <class KMTraits>
 std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
@@ -310,10 +308,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     // Constructor; also runs the calculation
     template <class KMTraits>
     T_Cluster_engine_k_means<KMTraits>::
-    T_Cluster_engine_k_means(void)
-    {
-    }
-
+    T_Cluster_engine_k_means(void) {}
 
     // Constructor; also runs the calculation
     template <class KMTraits>
@@ -419,7 +414,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	  // To count the size of clusters. NB: resize() sets new values only when extending
       if (iteration_index == 0)	m_cluster_size.resize(Self::s_k, 0);
 	  else		                std::fill(m_cluster_size.begin(), m_cluster_size.end(), 0);
-
+	  // To count the num of empty clusters
 	  m_num_empty_clusters = Self::s_k;
 
       // For each point, find its center, and store the information
@@ -442,27 +437,19 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 		m_cluster_size[NN1_index]++;
 		if (m_cluster_size[NN1_index]==1) m_num_empty_clusters--; // cluster no empty anymore
       }
-	  /*
-	  std::cout << "Cluster sizes:" << " ";
-	  std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(),
-					[](const size_t& n) { std::cout << n <<  ' '; });
-	  */
 
       // For each center, update the com
-      if(m_num_changes > 0){
-		for(std::size_t i = 0; i < centers.size(); i++){
-		  //m_cluster_size[i]  = centers[i].get_num_points();
-		  //if (m_cluster_size[i]==0) m_num_empty_clusters++;
+      if(m_num_changes > 0)
+		for(std::size_t i = 0; i < centers.size(); i++)
 		  centers[i] = centers[i].get_next(); // ATT: get_next() resets num_points
-		}
-      }
 
       // xfc resume here
-      std::cout << "num points per cluster: ";
-      auto prints = [](const size_t& n) { std::cout << n << ' '; };
-      std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(), prints);
-      std::cout << '\n';
-
+	  if (Self::s_verbose){
+		std::cout << "num points per cluster: ";
+		std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(),
+					  [](const size_t& n) { std::cout << n << ' '; });
+		std::cout << '\n';
+	  }
       //std::cerr << "num chages " << m_num_changes << "\n\n";
     }
 

@@ -4,24 +4,24 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
 //                 Edoardo Sarti  <edoardo.sarti@inria.fr>
-//                
-//                
+//
+//
 
 #ifndef _SBL_SPECTRAL_CLUSTERING_HPP_
 #define _SBL_SPECTRAL_CLUSTERING_HPP_
@@ -61,12 +61,12 @@
 
 using namespace boost;
 
-/* DESIGN ATTEMPT WITH PROPERTY MAPS 
+/* DESIGN ATTEMPT WITH PROPERTY MAPS
 //https://valelab4.ucsf.edu/svn/3rdpartypublic/boost/libs/graph/doc/quick_tour.html
 // https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/PropertyTag.html
 // vertex prop: index of a.a. and generalized degree
 typedef boost::property<boost::vertex_index_t, unsigned,
-			boost::property<boost::vertex_degree_t, double> >   Vertex_property; 
+			boost::property<boost::vertex_degree_t, double> >   Vertex_property;
 // Edge prop: weight
 typedef boost::property<boost::edge_weight_t, double>    Edge_property;
 
@@ -81,12 +81,12 @@ typedef property_map<SC_graph_type, edge_weight_t>::type   SCG_edge_weight_pmap;
 
 HOWEVER, problem with the property vertex_index: impossible to set it: not an lvalue
  // KO FOR THE vertex_index_t PROPERTY
-  v1 = add_vertex(g);   
-  vi_pm[v1] = 0; 
+  v1 = add_vertex(g);
+  vi_pm[v1] = 0;
   boost::put(vi_pm, v1, 0);
 
   // OK FOR THE vertex_degree_t PROPERTY
-  SCG_vertex_degree_pmap vd_pm = get(vertex_degree_t(), g);  
+  SCG_vertex_degree_pmap vd_pm = get(vertex_degree_t(), g);
   boost::put(vertex_degree_t(), g, v1, 2);  vd_pm[v1]=2;
 
 => interplay with the vecS / listS type????
@@ -188,17 +188,17 @@ public:
     compute_symmetric_laplacian();
     compute_least_k_eigenvalues_vectors();
   }
-  
-  T_Spectral_clustering(Graph_type& g) : 
+
+  T_Spectral_clustering(Graph_type& g) :
     m_graph(g), m_num_vertices( num_vertices(m_graph) ), m_volume(0.) {
     preprocess();// calculations common to all values of k
   }
-  
+
   double get_graph_volume() const {return m_volume;}
-  
+
   // run k-means on the unit sphere S^k
   K_means_scores run_k_means(unsigned k, std::vector<std::size_t>* p_clusters=NULL);
-  
+
   // estimate best k from the Elbow curve
   unsigned best_k_from_elbow_curve();
   // cluster for all values of k in the range low_k, high_k
@@ -209,7 +209,7 @@ public:
 // Compute the generalized degree of each vertex and the volume of the graph
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
-{   
+{
   SCG_vertex_iterator vi, vi_end;
   for (boost::tie(vi, vi_end) = boost::vertices(m_graph); vi != vi_end; ++vi) {
     // todo xfc: debug, value of degree = ???
@@ -231,10 +231,10 @@ template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
   // First, the usual Laplacian L = D-W
   Eigen::MatrixXd L = Eigen::MatrixXd::Zero(m_num_vertices, m_num_vertices);
-  
+
   // Diagonal terms; also use the iterations to compute the entries of D^{-1/2}
   std::vector<double> D_sqrt_minus1_vector(m_num_vertices);
-  
+
   SCG_vertex_iterator vi, vi_end;
   unsigned i=0;
   boost::tie(vi, vi_end) = boost::vertices(m_graph);
@@ -249,21 +249,21 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
   boost::tie(ei, ei_end) = boost::edges(m_graph);
   for(;  ei != ei_end; ++ei) {
     e = *ei;
-    s = source(e, m_graph); 
+    s = source(e, m_graph);
     t = target(e, m_graph);
     L(s, t) = -m_graph[e].weight;
     L(t, s) = -m_graph[e].weight;
   }
 
-  
-  // Next: normalized Laplacian D^{−1/2} L D^{−1/2}  
+
+  // Next: normalized Laplacian D^{−1/2} L D^{−1/2}
   Eigen::MatrixXd D_sqrt_minus1 = Eigen::MatrixXd::Zero(m_num_vertices, m_num_vertices);
   for(i=0; i<m_num_vertices;i++)
     D_sqrt_minus1(i,i) = D_sqrt_minus1_vector[i];
 
  // Finally, the Laplacian
  m_norm_laplacian = D_sqrt_minus1 * L * D_sqrt_minus1;
- 
+
  // std::cout << "Laplacian for # vertices: " << m_num_vertices << "\n" << L << "\n";
  // std::cout << "Normalized Laplacian for # vertices: " <<  m_num_vertices << "\n" << m_norm_laplacian  << "\n";
 }
@@ -289,12 +289,12 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 
   m_unit_vecs_Rk.resize(m_num_vertices); // resize: reserve + set size to n
   Eigen::VectorXd unit_vec_k(k);
-   
+
   for(i=0; i<m_num_vertices;i++){
     for(j=0; j < k;j++)
       unit_vec_k(j)   = m_eigenvecs_sorted(i, j); // individual vector in R^k
     unit_vec_k.normalize();
-    m_unit_vecs_Rk[i] = unit_vec_k;  
+    m_unit_vecs_Rk[i] = unit_vec_k;
   }
 }
 
@@ -302,7 +302,7 @@ void T_Spectral_clustering<GraphType>::compute_unit_vectors(unsigned k)
 template <class GraphType>
 typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<GraphType>::run_k_means(unsigned k, std::vector<std::size_t>* p_clusters){
   compute_unit_vectors(k);
-  
+
   K_means_Sd km;
   std::vector<std::size_t>* l_clusters = NULL;// for each point: index of its cluster
 
@@ -312,14 +312,15 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   else
     l_clusters = p_clusters;
   // todo: retrieve NN1 from kmeans itself ???
-  
+
   // xfc debug
   // run the algorithm for the value of k specified
   //km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
+  km.set_verbose(true);
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
-  
+
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
     char clusters_fn[20];
@@ -335,13 +336,13 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
 
   // char centers_fn[20];
   // sprintf(centers_fn, "centers_%03d.txt", k);
-  // std::ofstream out_centers(centers_fn);  
+  // std::ofstream out_centers(centers_fn);
   // km.dump_centers(centers.begin(), centers.end(), out_centers);
   // out_centers.close();
-  
+
   if (p_clusters  == NULL)
     delete l_clusters;
-  
+
   // stdev of distances to centers + ration of distances to first 2 NN
   return km.get_kmeans_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
 }
