@@ -19,7 +19,7 @@ from Spectrus_run import Spectrus_options_map, Spectrus_run
 from SBL import Spectrus_VMD_visu
 from Spectrus_VMD_visu import Spectrus_VMD_visu
 
-#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-dist-threshold 10 --mode ENM
+#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-max-dist 10 --mode ENM
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
 # my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
 
@@ -61,8 +61,8 @@ class Project:
         om.set("stiffness-ncov", self.options.stiffness_ncov)
         om.set("stiffness-hbond", self.options.stiffness_hbond)
 
-        om.set("ncov-dist-threshold", self.options.ncov_dist_threshold)
-        om.set("sim-dist-threshold",       self.options.sim_threshold)
+        om.set("ncov-max-dist", self.options.ncov_max_dist)
+        om.set("sim-max-dist",       self.options.sim_max_dist)
 
 
         if self.options.dssp_fname is not None:
@@ -126,8 +126,8 @@ parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", 
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
-parser.add_argument("--ncov-dist-threshold", dest="ncov_dist_threshold",    type=float, default=8, help="Max distance for NCOV contacts")
-parser.add_argument("--sim-dist-threshold", dest="sim_threshold",    type=float, default=10, help="Max  distance for similarity threshold")
+parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=8, help="Max distance for NCOV contacts")
+parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=10, help="Max  distance for similarity threshold")
 
 options = parser.parse_args()
 # options = vars(options) # conversion to dictionary ... if {} needed

@@ -339,12 +339,14 @@ class T_Spectrus
       std::vector<std::size_t> best_clustering;
       K_means_scores km_scores_best;
       bool best_set = false;
+      unsigned repeats_ok = 0;
 
       // run k_means repeats
-      unsigned repeats_ok = 0;
       for (unsigned i = 0; i < m_number_k_means_repeats; i++){
         std::vector<std::size_t> clustering;// index of cluster for each data point
         K_means_scores km_scores = sc.run_k_means(k, &clustering);
+
+		std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
 
 		// empty clusters => discard clustering
 		if (km_scores.get_num_empty_clusters() > 0)
@@ -356,12 +358,13 @@ class T_Spectrus
 		  best_set = true;
 		  km_scores_best = km_scores;
 		  best_clustering = std::move(clustering);
+		  std::cout << "setting at iter " << i << "\n";
 		}
 		// possibly update if better clustering just obtained
 		else{
 		  // NB: in Spectrus_run.py/save_quality_score_plot():
 		  // norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-		  // xfc todo
+		  // xfc todo: check criterion
 		  if (km_scores.get_stdev() < km_scores_best.get_stdev()){
 			//	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
 			km_scores_best = km_scores;
@@ -375,7 +378,7 @@ class T_Spectrus
 		// are likely to correspond to the same residues
 		permute_cluster_id(k, best_clustering);
 		save_clusters(k, best_clustering);
-		best_clustering.clear();
+		best_clustering.clear(); // size reset to 0
       }// best_set
     } // iteration for k
 

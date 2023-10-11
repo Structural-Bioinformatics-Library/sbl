@@ -166,7 +166,6 @@ class Spectrus_run :
 
     def get_best_k(self):
         best_scores_df = self.get_best_scores_df()
-        pdb.set_trace()
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
     def get_clustering(self,k,suffix=None):
