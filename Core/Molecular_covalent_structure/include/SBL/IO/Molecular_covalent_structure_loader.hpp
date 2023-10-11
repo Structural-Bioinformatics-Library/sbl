@@ -222,7 +222,7 @@ namespace SBL {
               "Performs additional disulfide bonds calculations")
           ("allow-incomplete-chains",
               boost::program_options::value<bool>(&m_allow_incomplete_chains),
-              "Allows to build a Molecular covalrnt structure even if residues are missing");
+              "Allows to build a Molecular covalent structure even if residues are missing");
 
       base_options.add(options);
 
