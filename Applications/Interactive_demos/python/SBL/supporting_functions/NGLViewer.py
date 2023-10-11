@@ -12,6 +12,8 @@ pn.extension('tabulator', css_files=[pn.io.resources.CSS_URLS['font-awesome']])
 
 class NGLViewer(pn.pane.HTML):
     def __init__(self, **params):
+        pn.config.js_files["ngl"]="ext/ngl.js"
+
         super().__init__(**params)
 
         self.pdb_string = param.String()
