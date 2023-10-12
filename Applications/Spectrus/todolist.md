@@ -12,9 +12,6 @@ default values:
 
 
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
-sbl-spectrus.exe --result-dir results/test/results_test_DM_10.0_1.0_10.0 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM
-
-OR EQUIVALENTLY
 
 bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
 
@@ -24,7 +21,6 @@ bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename
 
 NB: script and exe have the same options. using the script has the advantage to post-process the results
 and create the vmd files + plots
-
 
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --stiffness-mode sum --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 10 --ncov-dist-threshold 3
 

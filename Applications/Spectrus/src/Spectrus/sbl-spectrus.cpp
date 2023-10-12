@@ -70,7 +70,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
 
-	("msa-dashes", boost::program_options::value<double>()->default_value(0), "Max num dashes in a column of the MSA")
+	("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
 
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
@@ -269,14 +269,14 @@ int main(int argv, char** argc) {
     MSA_one_letter_code msa;
 
     if (!msa.load(msa_file_path)) { return -1; }
-	unsigned max_num_dashes = vm["msa-dashes"].as<bool>();
+	unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
 
     std::cout << "MSA\n";
     msa.print();
     msa.set_verbose(true);
-    msa.print_alignment_index_to_chain_index();
+    //msa.print_alignment_index_to_chain_index();
     msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
-    msa.print_valid_alignment_index_to_chain_index();
+    //msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains, result_dir);
     spectrus.set_msa(&msa);

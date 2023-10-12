@@ -250,8 +250,7 @@ class T_Spectrus
   void save_clusters(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
 
-
-  void set_max_k(double max_k){m_max_k = max_k;}
+  void set_max_k(unsigned max_k){m_max_k = max_k;}
 
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
   void set_verbose (bool verbose ){m_verbose = verbose ;}
@@ -358,7 +357,7 @@ class T_Spectrus
 		  best_set = true;
 		  km_scores_best = km_scores;
 		  best_clustering = std::move(clustering);
-		  std::cout << "setting at iter " << i << "\n";
+		  //std::cout << "setting at iter " << i << "\n";
 		}
 		// possibly update if better clustering just obtained
 		else{
@@ -369,6 +368,7 @@ class T_Spectrus
 			//	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
 			km_scores_best = km_scores;
 			best_clustering = std::move(clustering);
+			//std::cout << "updating at iter " << i << "\n";
 		  }
 		}// end update
       }// end repeats
@@ -382,9 +382,10 @@ class T_Spectrus
       }// best_set
     } // iteration for k
 
+	std::cout << "\n";
     save_scores(spectrus_scores_best,"scores_best.csv");
     save_scores(spectrus_scores_all,"scores_repeats.csv");
-	std::cout << "\n---Spectrus++ done\n";
+	std::cout << "---Spectrus++ done\n";
   }
 
 };
@@ -573,7 +574,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<Spectrus_scores>& 
   }
   file_name_stream << fname;
 
-  std::cout << "\n...Spectrus: dumping scores " << file_name_stream.str() << "\n";
+  std::cout << "...Spectrus: dumping scores " << file_name_stream.str() << "\n";
   std::ofstream out_scores(file_name_stream.str());
   out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC";
   for (auto& scores : scores_vec){
