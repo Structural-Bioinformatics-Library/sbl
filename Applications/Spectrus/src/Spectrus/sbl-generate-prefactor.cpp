@@ -50,7 +50,7 @@ class Prefactor_computation
 {
   private:
     // private parameters TODO setters
-    unsigned m_nb_replication = 100;
+    unsigned m_num_replicas = 100;
 
     unsigned m_k_min = 2;
     unsigned m_k_max = 20;
@@ -87,7 +87,7 @@ class Prefactor_computation
 
     // public member functions
     void generate_prefactor_file();
-    void set_nb_replication(unsigned nb_replication){m_nb_replication = nb_replication;}
+    void set_nb_replication(unsigned nb_replication){m_num_replicas = nb_replication;}
 
     void set_k_min(unsigned k_min ){m_k_min = k_min;}
     void set_k_max(unsigned k_max){m_k_max = k_max;}
@@ -116,11 +116,11 @@ void Prefactor_computation::generate_random_points(std::vector<K_means_Sd_traits
 
 double Prefactor_computation::compute_expected_score(unsigned k, unsigned nb_points){
   double dist_ratio_sum = 0;
-  for (unsigned i = 0; i < m_nb_replication; i++){
+  for (unsigned i = 0; i < m_num_replicas; i++){
     Scores score = simulate_once(k,nb_points);
     dist_ratio_sum += score.get_dist_ratio();
   }
-  return dist_ratio_sum / m_nb_replication;
+  return dist_ratio_sum / m_num_replicas;
 }
 
 void Prefactor_computation::dump_points(std::vector<K_means_Sd_traits::Point_type>& pt_vec){

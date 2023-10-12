@@ -103,17 +103,16 @@ public:
     } less_for_triplets;
 
 
-
 private:
-  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
-  NCOV_mode m_ncov_mode = NCOV_soft;
-  
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
-
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
+
   const Spring_constants_order_vec m_stiffnesses;
+  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
+  NCOV_mode m_ncov_mode = NCOV_soft;
+
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Vector m_eigenvalues;
@@ -127,17 +126,17 @@ public:
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-			  const Spring_constants_order_vec& stiffnesses,  
+			  const Spring_constants_order_vec& stiffnesses,
 			  ENM_stiffness_mode s_smode, NCOV_mode n_mode):
     m_PC(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
     m_stiffness_mode(s_smode),
     m_ncov_mode(n_mode) {}
-  
+
   void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
   void set_ncov_mode(NCOV_mode n_mode) {m_ncov_mode = n_mode;}
-  
+
   // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
   void convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alphas, std::vector<Triplet_ijk>& triplets);
 
@@ -244,7 +243,7 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	bool operator()(Triplet_ijk a, Triplet_ijk b)const{
 	if (get<0>(a) < get<0>(b)) return true;
 	else if (get<0>(b) < get<0>(a)) return false;
-	else return get<1>(a) < get<1>(b);
+	return get<1>(a) < get<1>(b);
 	}
   };
   std::set<Triplet_ijk, cmp_Triplet_ijk> dejavu_ijk;
@@ -253,11 +252,11 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
   class Dup_functor_ijk{
 	public:
 	// operator() considered as static => cannot use m_stiffness_mode
-	bool operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
+	double operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
+	  assert(mode == ENM_weights_max || mode == ENM_weights_sum);
 	  if (mode == ENM_weights_max)
 		return std::max(old_val, new_val);
-	  else if (mode == ENM_weights_sum)
-		return old_val+new_val;
+	  return old_val+new_val;
 	}
   };
 

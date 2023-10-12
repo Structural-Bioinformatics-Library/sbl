@@ -192,8 +192,9 @@ class T_Spectrus
 
   // Public interface: if no mode is provided, default to MSA
   T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, std::string result_dir) :
-    m_pcr_vec(pcr_vec),
-    m_result_dir(result_dir)  {}
+    m_result_dir(result_dir),
+    m_pcr_vec(pcr_vec)
+  {}
 
   T_Spectrus(Polypeptide_chain_representation* pcr, std::string result_dir) :
     m_result_dir(result_dir)
