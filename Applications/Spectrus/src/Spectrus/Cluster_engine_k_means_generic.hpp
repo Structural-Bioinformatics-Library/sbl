@@ -294,7 +294,7 @@ namespace SBL
 
 
 //i===============================================================================
-// Implementation: kmeans
+// Implementation
 //i===============================================================================
 template <class KMTraits> unsigned T_Cluster_engine_k_means<KMTraits>::s_iter_max = 10;
 template <class KMTraits> unsigned T_Cluster_engine_k_means<KMTraits>::s_k = 0;

@@ -14,14 +14,13 @@
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 
-#include <SBL/IO/Protein_representation_loader.h>
+#include <SBL/IO/Protein_representation_loader.hpp>
 
 //#include<SBL/CSB/Multiple_sequence_alignment_polypeptide_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 
-#include <SBL/IO/Protein_representation_loader.h>
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 
 #include "Spectrus.hpp"
@@ -70,6 +69,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
     ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
+
+	("msa-dashes", boost::program_options::value<double>()->default_value(0), "Max num dashes in a column of the MSA")
 
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
@@ -242,7 +243,7 @@ int main(int argv, char** argc) {
   // arg is an array of arrays, or a vector of vectors
   mcsl.set_loaded_chains(my_chains);
 
-  mcsl.set_loaded_hetatms(false);
+  mcsl.set_loaded_hetatoms(false);
   mcsl.set_loaded_water(false);
   mcsl.set_allow_incomplete_chains(true);
   // mcsl.set_occupancy_factor(1);
@@ -259,7 +260,7 @@ int main(int argv, char** argc) {
     chains.push_back( &(protein->chains_begin()->second) );
   }
 
-  // We treat differently the MSA mode and the ENM/DM modes, since arguments are differenti
+  // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA) {
 	if (vm.count("msa-file") == 0)
 		std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
@@ -268,18 +269,19 @@ int main(int argv, char** argc) {
     MSA_one_letter_code msa;
 
     if (!msa.load(msa_file_path)) { return -1; }
+	unsigned max_num_dashes = vm["msa-dashes"].as<bool>();
 
     std::cout << "MSA\n";
     msa.print();
     msa.set_verbose(true);
     msa.print_alignment_index_to_chain_index();
-    msa.setup_valid_alignment(0); // no dash "-" tolerated for a MSA column to be valid
+    msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
     msa.print_valid_alignment_index_to_chain_index();
 
     Spectrus spectrus (chains, result_dir);
     spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
-    spectrus.set_max_k(19);
+    spectrus.set_max_k(10);
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
   }// Spectrus_MSA
@@ -292,7 +294,7 @@ int main(int argv, char** argc) {
 
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
-    spectrus.set_max_k(19);
+    spectrus.set_max_k(10);
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());

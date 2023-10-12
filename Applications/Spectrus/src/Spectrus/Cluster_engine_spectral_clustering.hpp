@@ -165,6 +165,8 @@ public:
   typedef GraphType Graph_type;
   typedef SBL::GT::K_means_scores K_means_scores;
 
+  typedef T_Spectral_clustering<GraphType> Self;
+
 
 private:
   Graph_type m_graph;
@@ -174,6 +176,7 @@ private:
   Eigen::VectorXd m_eigenvals_sorted;
   Eigen::MatrixXd m_eigenvecs_sorted;
   std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
+  static bool s_verbose;
 
 private:
   void compute_degrees_and_graph_volume();
@@ -182,6 +185,8 @@ private:
   void compute_unit_vectors(unsigned k); // row vectros from the sub-matrix of size n x k
 
 public:
+  static inline void set_verbose(bool b){ Self::s_verbose = b;}
+
   // These calculations are common to all clusterings, whatever the value of k
   void preprocess(){
     compute_degrees_and_graph_volume();
@@ -205,6 +210,10 @@ public:
   void cluster_for_k_in_range(unsigned low_k, unsigned high_k);
 };
 
+//i===============================================================================
+// Implementation
+//i===============================================================================
+template <class GraphType> bool     T_Spectral_clustering<GraphType>::s_verbose = false;
 
 // Compute the generalized degree of each vertex and the volume of the graph
 template <class GraphType>
@@ -318,7 +327,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   //km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
-  km.set_verbose(true);
+  km.set_verbose(Self::s_verbose);
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
 
   // p_cluster is NULL: dump cluster indices into file
