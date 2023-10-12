@@ -14,11 +14,15 @@ default values:
 # i ##############################################################################
 
 
-
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+(DM)
+sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
 bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
 
+
+(MSA)
+
+sbl-spectrus.exe --result-dir compare_DM_ENM_DMDSSP/fusion/results_fusion_ENM --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --mode MSA --verbose --sim-max-dist 20
 
 
 # Debug

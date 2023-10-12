@@ -54,17 +54,18 @@ const char* Spectrus_mode_str[] = {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM"
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>
-class Spectrus_scores_T : public K_means_score
+class T_Spectrus_scores : public K_means_score
 {
   protected:
     double m_norm_dist_ratio;
 
   public:
-    Spectrus_scores_T() : K_means_score(), m_norm_dist_ratio(0.){}
-    Spectrus_scores_T(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
-    Spectrus_scores_T(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
+    T_Spectrus_scores() : K_means_score(), m_norm_dist_ratio(0.){}
+    T_Spectrus_scores(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
+    T_Spectrus_scores(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
 
-    void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double norm_dist_ratio){set_scores(ak, stdev, distance_ratio, BIC); m_norm_dist_ratio = norm_dist_ratio;}
+    //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double norm_dist_ratio){
+	//  K_means_score::set_scores(ak, stdev, distance_ratio, BIC); m_norm_dist_ratio = norm_dist_ratio;}
 
     double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
 
@@ -99,7 +100,7 @@ class T_Spectrus
   // For k-means used in spectal clustering: all score including stdev of distances,
   // ave ratio of distances to first 2 cluster centers
   typedef Spectral_clust::K_means_scores K_means_scores; // Used to be Scores
-  typedef Spectrus_scores_T<K_means_scores> Spectrus_scores;
+  typedef T_Spectrus_scores<K_means_scores> Spectrus_scores;
 
   // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined

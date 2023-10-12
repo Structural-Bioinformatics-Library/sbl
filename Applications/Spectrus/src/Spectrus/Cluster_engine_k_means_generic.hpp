@@ -142,7 +142,7 @@ namespace SBL
       K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio_d1_d2(0.), m_BIC(0.), m_num_empty_clusters(0) {}
       K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_stdev(stdev),m_dist_ratio_d1_d2(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
 
-      void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio_d1_d2 = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
+      //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio_d1_d2 = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
 
       unsigned get_k() const { return m_k;}
       double get_stdev() const { return m_stdev;}
@@ -467,7 +467,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       return sqrt(sum/(m_nb_data_points*m_dim));
     }
 
-    // sum of ratios between distances from two clostes centers
+    // stats on distances of data points to the two  closest centers
     template <class KMTraits>
     template <class InputIterator>
     typename T_Cluster_engine_k_means<KMTraits>::FT
