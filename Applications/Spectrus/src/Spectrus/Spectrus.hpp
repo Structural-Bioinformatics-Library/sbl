@@ -185,7 +185,7 @@ class T_Spectrus
   // Matrices for the clustering process
   Matrix_sparse m_fluctuations;
   Matrix_sparse m_sim_DM_weight_matrix;
-  Matrix_generic m_Calpha_distance_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
+  Matrix_generic m_Calpha_max_dist_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SC_graph_type m_g;
 
 
@@ -295,7 +295,7 @@ class T_Spectrus
     }
 
     if (m_verbose)
-      dump_matrix(m_Calpha_distance_matrix, "max distance");
+      dump_matrix(m_Calpha_max_dist_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
     // DM mode: sim. matrix is the contact matrix
@@ -700,13 +700,35 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similaritie
 
 }
 
+// ENM mode: for 2 Calphas: only one distance available
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
+{
+  // in ENM mode, only one structure is given, therefore, the max distance matrix is just a distance matrix
+  m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
+  Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[0];
+  Polypeptide_chain_representation* pcr = m_pcr_vec[0];
+
+  for (unsigned i = 0; i < m_dim; ++i)
+    for (unsigned j = i; j < m_dim; ++j){
+
+      const Atom *atom_i = C_alphas[i].get_atom();
+      const Atom *atom_j = C_alphas[j].get_atom();
+
+      double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
+      assert( ! std::isnan(distance) );
+
+      m_Calpha_max_dist_matrix(i,j) = distance;
+    }
+}
+
 // MSA mode
 // For 2 Calphas: only one distance available
 // the maximum distance beween those residues over all pairs of structures
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 {
-  m_Calpha_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
+  m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j)
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
@@ -721,39 +743,21 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
           double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
 
-          if (distance > m_Calpha_distance_matrix(i,j)){
-            m_Calpha_distance_matrix(i,j) = distance;
+          if (distance > m_Calpha_max_dist_matrix(i,j)){
+            m_Calpha_max_dist_matrix(i,j) = distance;
           }
         }
       }
 
 }
 
-// For 2 Calphas: only one distance available
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
-{
-  // in ENM mode, only one structure is given, therefore, the max distance matrix is just a distance matrix
-  m_Calpha_distance_matrix = Matrix_generic::Zero(m_dim,m_dim);
-  Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[0];
-  Polypeptide_chain_representation* pcr = m_pcr_vec[0];
 
-  for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i; j < m_dim; ++j){
-
-      const Atom *atom_i = C_alphas[i].get_atom();
-      const Atom *atom_j = C_alphas[j].get_atom();
-
-      double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
-      assert( ! std::isnan(distance) );
-
-      m_Calpha_distance_matrix(i,j) = distance;
-    }
-
-}
 
 // Compute the standard deviation of the distance of each pair of residues over
 // all structures given. m_fluctuation must already have the correct size.
+// NB: in MSA mode, the num of entries in m_fluctuations is the number of pairs
+// of  Calpha for which the max distance is less than the threshold
+// Also: m_dim is the alignment length
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 {
@@ -761,7 +765,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
   unsigned num_pairs=0;
   for (int k=0; k<m_fluctuations.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
-      unsigned i = it.row(), j = it.col(); // (i,j) for the current non null entry
+      unsigned i = it.row(), j = it.col(); // (i,j) \in [0, m_dim-1] x [0, m_dim-1]
       num_pairs++;
 
       // For each chain: see whether the distance (i,j) is available
@@ -771,15 +775,15 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
 
-        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
+        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,i)) ) &&
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,j)) ))
         {
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
 
           double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
           assert( ! std::isnan(square_distance) );
-
+	  
           num_pairs_ij++;
           sum += sqrt(square_distance);
           sum2 += square_distance;
@@ -821,7 +825,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix(Matri
   unsigned num=0, nope=0;
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
-      if (m_Calpha_distance_matrix(i,j)  <= m_similarity_dist_threshold){
+      if (m_Calpha_max_dist_matrix(i,j)  <= m_similarity_dist_threshold){
         sparce_matrix_triplet.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
     }

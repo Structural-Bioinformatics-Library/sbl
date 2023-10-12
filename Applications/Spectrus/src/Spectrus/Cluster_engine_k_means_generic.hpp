@@ -273,7 +273,7 @@ namespace SBL
       inline std::ostream& dump_centers(InputIterator begin, InputIterator end, std::ostream& out)const;
 
       template <class InputIterator>
-      inline std::ostream& dump_input_points(InputIterator begin, InputIterator end, std::ostream& out)const;
+      void dump_input_points(InputIterator begin, InputIterator end)const;
 
       template <class PointsIterator, class ClustersIterator>
       // ClustersIterator c_begin, ClustersIterator c_end,
@@ -319,6 +319,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
+      dump_input_points(begin, end); // debug
+      
       m_dim = begin->rows();
       m_nb_data_points = std::distance(begin, end);
       assert(m_nb_data_points >= Self::s_k);
@@ -574,9 +576,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
     template <class KMTraits>
     template <class InputIterator>
-    std::ostream&
-    T_Cluster_engine_k_means<KMTraits>::
-    dump_input_points(InputIterator begin, InputIterator end, std::ostream& out)const
+    void     T_Cluster_engine_k_means<KMTraits>::
+    dump_input_points(InputIterator begin, InputIterator end)const
     {
       Eigen::IOFormat CommaInitFmt(Eigen::StreamPrecision, Eigen::DontAlignCols, ", ", ", ", "", "", "", "\n");
 
@@ -584,7 +585,6 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       for(InputIterator it = begin; it != end; it++)
 	ofile << (*it).format(CommaInitFmt);
       ofile.close();
-      return out;
     }
 
     template <class KMTraits>
