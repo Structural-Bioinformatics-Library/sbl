@@ -340,7 +340,7 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
         unsigned res_id_2 = res_number_to_res_id.at(res_pair.second);
         m_contacts.add_contact(CT_HBOND, res_id_1,res_id_2);
       }
-      catch (const std::out_of_range e){}// ignore hbonds between 2 different chains
+      catch (std::out_of_range const& e){}// ignore hbonds between 2 different chains
     }//for
   }// line
   std::cout << "End collect_hbond_contacts num contacts " <<  m_contacts.get_num_contacts(CT_HBOND)  << std::endl;

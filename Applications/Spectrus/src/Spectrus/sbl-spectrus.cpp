@@ -141,7 +141,7 @@ int main(int argv, char** argc) {
   Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // add spectrus options and parse command line
-  bool help  = false;
+  // bool help  = false;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm, loader);
 
@@ -149,7 +149,7 @@ int main(int argv, char** argc) {
   // usefull checks
   if (vm.count("pdb-path-file")==0 && vm.count("pdb-path-file-prefix")==1 ) {
 	std::cerr << "pdb-path-file-prefix is only useful if a pdb_path_file is given" << std::endl;
-	help = true;
+	// help = true;
   }
 
   // Spectrus mode

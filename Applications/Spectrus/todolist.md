@@ -10,19 +10,14 @@ default values:
 * mode for non covalent stiffness : soft ie k = k_) * exp ( -(dij- d_0)^2/s/sigma^2 )
 * dist for non cov contacts: 8 A
 
+# Typical use cases
+# i ##############################################################################
+
+
 
 ./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
 bin/sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
-
-
-# Typical use cases
-# i ##############################################################################
-
-NB: script and exe have the same options. using the script has the advantage to post-process the results
-and create the vmd files + plots
-
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM --stiffness-mode sum --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 10 --ncov-dist-threshold 3
 
 
 
