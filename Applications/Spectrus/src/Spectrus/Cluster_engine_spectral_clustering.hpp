@@ -353,7 +353,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     delete l_clusters;
 
   // stdev of distances to centers + ration of distances to first 2 NN
-  return km.get_kmeans_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
+  return km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
 }
 
 #endif

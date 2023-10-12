@@ -364,10 +364,9 @@ class T_Spectrus
 		// possibly update if better clustering just obtained
 		else{
 		  // NB: in Spectrus_run.py/save_quality_score_plot():
-		  // norm_ave_ratio_distances_NN1_NN2 used to find the best clustering
-		  // xfc todo: check criterion
-		  if (km_scores.get_stdev() < km_scores_best.get_stdev()){
-			//	if (scores.get_dist_ratio() > best_score.get_dist_ratio()){
+		  // Better clustering: d2/d1 increases
+		  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
+		  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old:>; new: <
 			km_scores_best = km_scores;
 			best_clustering = std::move(clustering);
 			//std::cout << "updating at iter " << i << "\n";
@@ -445,7 +444,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
 template <class SpectrusTraitsClass>
 typename T_Spectrus<SpectrusTraitsClass>::Spectrus_scores T_Spectrus<SpectrusTraitsClass>::get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
   // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
-  return Spectrus_scores(s,s.get_dist_ratio() / prefactor::get_value(k,n));
+  return Spectrus_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));
 }
 
 template <class SpectrusTraitsClass>

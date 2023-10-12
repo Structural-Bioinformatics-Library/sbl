@@ -241,14 +241,16 @@ namespace SBL
 
     public:
 
-      // todo: check these functions
+	  /*
       template <class InputIterator>
       inline FT get_distance_stdev(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
 
       template <class InputIterator>
       inline FT get_median_ratio_distances_dNN1_dNN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+	  */
+
       template <class InputIterator>
-      K_means_scores get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      K_means_scores get_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
 
       //! @}
       //! \name Print
@@ -453,65 +455,50 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       //std::cerr << "num chages " << m_num_changes << "\n\n";
     }
 
-    // Compute the main stat: sum of distances of points to their centers
-    template <class KMTraits>
-    template <class InputIterator>
-    typename T_Cluster_engine_k_means<KMTraits>::FT
-    T_Cluster_engine_k_means<KMTraits>::
-    get_distance_stdev(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
-    {
-      FT sum = 0;
-      std::size_t i = 0;
-      for(InputIterator it = begin; it != end; it++, i++)
-        sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
-      return sqrt(sum/(m_nb_data_points*m_dim));
-    }
-
-    // stats on distances of data points to the two  closest centers
-    template <class KMTraits>
-    template <class InputIterator>
-    typename T_Cluster_engine_k_means<KMTraits>::FT
-    T_Cluster_engine_k_means<KMTraits>::
-    get_median_ratio_distances_dNN1_dNN2(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const
-    {
-      std::vector<FT> ratios(m_nb_data_points);
-      std::size_t i = 0;
-      FT median = 0;
-	  // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
-      for(InputIterator it = begin; it != end; it++, i++)
-	      ratios[i] =  Distance()(*it, centers[m_point_to_NN1_index[i]].get()) / Distance()(*it, centers[m_point_to_NN2_index[i]].get());
-
-      std::sort(ratios.begin(),ratios.end());
-
-      if (m_nb_data_points % 2 == 0){
-        median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
-      }
-      else {
-        median = ratios[m_nb_data_points/2];
-      }
-      return median;
-    }
 
     template <class KMTraits>
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
-    get_kmeans_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
-      auto median_ratio_dNN1_dNN2 = get_median_ratio_distances_dNN1_dNN2(begin, end, centers);
-      auto distance_stdev = get_distance_stdev(begin, end, centers);
+    get_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
+	  // Distance stdev
+	  FT sum = 0;
+      std::size_t  i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+        sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
+      FT distance_stdev =  sqrt(sum/m_nb_data_points);
 
+	  // Median ratio of distances
+	  std::vector<FT> ratios(m_nb_data_points);
+      i = 0;
+      FT median = 0;
+	  // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
+      for(InputIterator it = begin; it != end; it++, i++)
+		// old: d2/d1
+	      ratios[i] =  Distance()(*it, centers[m_point_to_NN2_index[i]].get()) / Distance()(*it, centers[m_point_to_NN1_index[i]].get());
+	  // new: d1/d2
+	  //ratios[i] =  Distance()(*it, centers[m_point_to_NN1_index[i]].get()) / Distance()(*it, centers[m_point_to_NN2_index[i]].get()) ;
+
+      std::sort(ratios.begin(),ratios.end());
+      if (m_nb_data_points % 2 == 0)
+		median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
+      else
+		median = ratios[m_nb_data_points/2];
+
+
+	  // BIC
       double sum_nlogn = 0;
       for (unsigned i = 0; i<Self::s_k; i++)
-	if (m_cluster_size[i]>0)
-	  sum_nlogn += m_cluster_size[i] * log(m_cluster_size[i]);
+		if (m_cluster_size[i]>0)
+		  sum_nlogn += m_cluster_size[i] * log(m_cluster_size[i]);
 
       double sum_logn = 0;
       for (unsigned i = 0; i<Self::s_k; i++)
-	if (m_cluster_size[i]>0)
-	  sum_logn += log(m_cluster_size[i]);
+		if (m_cluster_size[i]>0)
+		  sum_logn += log(m_cluster_size[i]);
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
 
-      return K_means_scores(Self::s_k, distance_stdev, median_ratio_dNN1_dNN2, BIC, m_num_empty_clusters);
+      return K_means_scores(Self::s_k, distance_stdev, median, BIC, m_num_empty_clusters);
     }
 
 

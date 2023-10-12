@@ -62,7 +62,7 @@ class Prefactor_computation
 
     std::string m_output_file_path = "prefactors.csv";
 
-    // private data member 
+    // private data member
     std::random_device m_rd;
     std::mt19937 m_gen;
     std::normal_distribution<double> m_norm_dist;
@@ -75,10 +75,10 @@ class Prefactor_computation
     // private functions
 
     void generate_random_points(std::vector<K_means_Sd_traits::Point_type>& point_vec, unsigned N, unsigned k);
-
-    double compute_expected_score(unsigned k, unsigned nb_points);
+  
+    void compute_expected_score(unsigned k, unsigned nb_points, double& ratio_mean, double& ratio_median);
     Scores simulate_once(unsigned k, unsigned nb_points);
-
+  
     void dump_points(std::vector<K_means_Sd_traits::Point_type>& pt_vec);
     void dump_prefactor();
 
@@ -114,15 +114,6 @@ void Prefactor_computation::generate_random_points(std::vector<K_means_Sd_traits
   }
 }
 
-double Prefactor_computation::compute_expected_score(unsigned k, unsigned nb_points){
-  double dist_ratio_sum = 0;
-  for (unsigned i = 0; i < m_num_replicas; i++){
-    Scores score = simulate_once(k,nb_points);
-    dist_ratio_sum += score.get_dist_ratio();
-  }
-  return dist_ratio_sum / m_num_replicas;
-}
-
 void Prefactor_computation::dump_points(std::vector<K_means_Sd_traits::Point_type>& pt_vec){
   for(auto& point : pt_vec){
     for (double value : point){
@@ -131,6 +122,7 @@ void Prefactor_computation::dump_points(std::vector<K_means_Sd_traits::Point_typ
     std::cout << std::endl;
   }
 }
+
 
 Scores Prefactor_computation::simulate_once(unsigned k, unsigned nb_points){
   std::vector<std::size_t> clusters;
@@ -149,20 +141,53 @@ Scores Prefactor_computation::simulate_once(unsigned k, unsigned nb_points){
   std::vector<typename K_means_Sd::Center_of_mass> centers;
   km.get_centers_of_mass(random_points.begin(), random_points.end(), std::back_inserter(centers));
 
-  Scores s = km.get_kmeans_scores(random_points.begin(), random_points.end(), centers);
+  Scores s = km.get_scores(random_points.begin(), random_points.end(), centers);
 
   return s;
 }
 
-void Prefactor_computation::generate_prefactor_file(){
 
+void Prefactor_computation::compute_expected_score(unsigned k, unsigned nb_points, double& ratio_mean, double& ratio_median)
+{
+  double sum=0.;
+  std::vector<double> ratios(m_num_replicas);
+  
+  for (unsigned i = 0; i < m_num_replicas; i++){
+    Scores score = simulate_once(k,nb_points);
+    double r = score.get_dist_ratio();
+    ratios[i] = r;
+    sum += r;
+  }
+
+  std::sort(ratios.begin(),ratios.end());
+  if (m_num_replicas % 2 == 0)
+    ratio_median = (ratios[m_num_replicas/2] + ratios[(m_num_replicas/2)+1])/2.0;
+  else
+    ratio_median = ratios[m_num_replicas/2];
+      
+  ratio_mean = sum / m_num_replicas;
+}
+
+void Prefactor_computation::dump_prefactor(){
+
+  std::ofstream out_prefactor(m_output_file_path);
+  out_prefactor << "k,nb_points,score\n";
+  for(unsigned i = 0; i < m_k_vec.size(); i++){
+    out_prefactor << m_k_vec[i] << "," << m_nb_points_vec[i] << "," << m_expected_score_vec[i] << "\n";
+  }
+}
+
+void Prefactor_computation::generate_prefactor_file(){
+  double ratio_mean=0, ratio_median=0;
+  
   for (unsigned k = m_k_min; k < m_k_max; k += m_k_step){
     std::cout << "k = " << k << std::endl;
     for (unsigned nb_points = m_nb_points_min; nb_points < m_nb_points_max; nb_points += m_nb_points_step){
       std::cout << "nb_points = " << nb_points << std::endl;
-      double expected_score = compute_expected_score(k, nb_points);
-
-      m_expected_score_vec.push_back(expected_score);
+      //double expected_score = compute_expected_score(k, nb_points);
+      compute_expected_score(k, nb_points, ratio_mean, ratio_median);
+      
+      m_expected_score_vec.push_back(ratio_median);
       m_k_vec.push_back(k);
       m_nb_points_vec.push_back(nb_points);
     }
@@ -170,21 +195,14 @@ void Prefactor_computation::generate_prefactor_file(){
   dump_prefactor();
 }
 
-void Prefactor_computation::dump_prefactor(){
 
-  std::ofstream out_prefactor(m_output_file_path);  
-  out_prefactor << "k,nb_points,score\n";
-  for(unsigned i = 0; i < m_k_vec.size(); i++){
-    out_prefactor << m_k_vec[i] << "," << m_nb_points_vec[i] << "," << m_expected_score_vec[i] << "\n";
-  }
-}
 
 int main(int argc, char** argv){
   boost::program_options::variables_map vm;
   boost::program_options::options_description description("Options");
 
   bool help = false;
-  
+
   description.add_options()
     ("min_k,mk", boost::program_options::value<unsigned>()->default_value(2), "min k")
     ("max_k,Mk", boost::program_options::value<unsigned>()->default_value(20), "max k")
@@ -206,12 +224,12 @@ int main(int argc, char** argv){
 
   Prefactor_computation pc;
 
-  pc.set_k_min(vm["min_k"].as<unsigned>()); 
-  pc.set_k_max(vm["max_k"].as<unsigned>()); 
-  pc.set_k_step(vm["step_k"].as<unsigned>()); 
-  pc.set_nb_points_min(vm["min_p"].as<unsigned>()); 
-  pc.set_nb_points_max(vm["max_p"].as<unsigned>()); 
-  pc.set_nb_points_step(vm["step_p"].as<unsigned>()); 
+  pc.set_k_min(vm["min_k"].as<unsigned>());
+  pc.set_k_max(vm["max_k"].as<unsigned>());
+  pc.set_k_step(vm["step_k"].as<unsigned>());
+  pc.set_nb_points_min(vm["min_p"].as<unsigned>());
+  pc.set_nb_points_max(vm["max_p"].as<unsigned>());
+  pc.set_nb_points_step(vm["step_p"].as<unsigned>());
 
   if (vm.count("output"))
     pc.set_m_output_file_path(vm["output"].as<std::string>());
