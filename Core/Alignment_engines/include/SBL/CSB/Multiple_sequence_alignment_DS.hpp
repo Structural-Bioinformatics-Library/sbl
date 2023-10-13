@@ -94,10 +94,13 @@ namespace SBL
       Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
 
-
+      unsigned m_nb_sequence = 0;
+      unsigned m_alignment_length = 0;
+      
       Number_missing_residues_per_position m_nb_missing_residue_per_position;
       unsigned m_valid_threshold = 0; // max num of missing residues tolerated at that position
-      unsigned m_valid_alignment_length = 0; // num of valid positions/columns in the MSA
+      unsigned m_valid_length = 0; // num of valid positions/columns in the MSA
+      
       Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
 
@@ -111,8 +114,7 @@ namespace SBL
       // Dico of regex to split an input string
       std::regex m_rgx;
 
-      unsigned m_nb_sequence = 0;
-      unsigned m_alignment_length = 0;
+ 
 
       bool m_verbose = false;
 
@@ -179,8 +181,8 @@ namespace SBL
       void set_verbose(bool v){m_verbose = v;}
       unsigned get_nb_sequences(){ return m_nb_sequence;}
       unsigned get_alignment_length(){ return m_alignment_length;}
-      unsigned get_valid_alignment_length(){ return m_valid_alignment_length;}
-
+      unsigned get_valid_length(){ return m_valid_length;}
+      
       unsigned alignment_index_to_sequence_index(unsigned chain_index,unsigned alignment_index){
         return m_alignment_idx_to_chain_idx[chain_index][alignment_index];
       }
@@ -414,7 +416,7 @@ namespace SBL
           nb_valid_residues_count++;
         }
       }
-      m_valid_alignment_length = nb_valid_residues_count;
+      m_valid_length = nb_valid_residues_count;
     }
 
     // a position is considered valid if less than n sequences have a blank unit at this position
@@ -424,7 +426,7 @@ namespace SBL
       // allocate the table of valid_alignment index for each chain -- this number of the same for all
       m_valid_alignment_idx_to_chain_idx.resize(get_nb_sequences());
       for (auto& valid_alignment : m_valid_alignment_idx_to_chain_idx ){
-        valid_alignment.resize(get_valid_alignment_length());
+        valid_alignment.resize(get_valid_length());
       }
       
       // copies the values of m_alignment_idx_to_chain_idx into m_valid_alignment_idx_to_chain_idx
