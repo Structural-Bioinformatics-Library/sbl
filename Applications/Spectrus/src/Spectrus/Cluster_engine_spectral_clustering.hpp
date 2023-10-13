@@ -282,12 +282,19 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 {
+  std::cout << "Spectral_clustering::compute_least_k_eigenvals\n";
   Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
-  m_eigenvecs_sorted = es.eigenvectors();
+  m_eigenvecs_sorted = es.eigenvectors(); // xfc todo: check nan
   m_eigenvals_sorted = es.eigenvalues();
-  // std::cout << m_eigenvals_sorted << "\n";
-  // std::cout << m_eigenvecs_sorted << "\n";
+
+  // https://eigen.tuxfamily.org/dox-devel/structEigen_1_1IOFormat.html
+  Eigen::IOFormat CommaInitFmt(Eigen::StreamPrecision, Eigen::DontAlignCols, ", ", ", ", "", "", "", "");
+  
+  //if (Self::s_verbose){
+  std::cout << m_eigenvals_sorted.format(CommaInitFmt) << "\n";
+    // std::cout << m_eigenvecs_sorted << "\n";
+  //}
 }
 
 

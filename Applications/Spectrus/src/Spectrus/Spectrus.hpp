@@ -347,7 +347,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 
 // MSA mode
 // For 2 Calphas: only one distance available
-// the maximum distance beween those residues over all pairs of structures
+// the maximum distance beween those residues over all structures
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 {
@@ -358,7 +358,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
    unsigned num_pairs=0;
    for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i; j < m_dim; ++j)
+    for (unsigned j = i+1; j < m_dim; ++j){ // xfc: j=i+1 and not j=i
+      bool ij_set = false;
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
@@ -371,14 +372,16 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 
           double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
-	  if (m_Calpha_max_dist_matrix(i,j) == 0) num_pairs++;
-
+	  
+	  if (!ij_set) {num_pairs++; ij_set = true;}
+	  
           if (distance > m_Calpha_max_dist_matrix(i,j)){
             m_Calpha_max_dist_matrix(i,j) = distance;
           }
         }
       }//loop on chains
-  std::cout << boost::format("MSA Calpha_dist matrix has dim %d and %d entries\n") % m_dim % num_pairs;
+    }// loo on j
+  std::cout << boost::format("MSA Calpha_dist upper triangular matrix, dim %d and %d entries\n") % m_dim % num_pairs;
 /*
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
@@ -419,7 +422,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Ma
         sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
     }
-  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: %d/%d/%d/%d\n") %
+  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: %d/%d/%d/%d\n") %
     num % nope % (num+nope) % (m_dim*m_dim);
 
   // matrix = Matrix_sparse(m_dim,m_dim);
@@ -613,7 +616,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       it.valueRef() = fluctuation;
     }
   unsigned s = m_fluctuations.outerSize();
-  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones")
+  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n")
     % num_pairs % s % s % (s*s);
 }
 
@@ -823,6 +826,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     // compute_graph();
     build_diffusion_map_graph_from_similarities();
     Spectral_clust sc(m_g); // preprocess already called in constructor
+    // sc.set_verbose(m_verbose);
 
     // Step 4b: k_means iterations
     std::vector<Spectrus_scores> spectrus_scores_best;

@@ -1,6 +1,17 @@
 Parameters:
 
- break Cluster_engine_k_means_generic.hpp:361
+(vend soir)
+Mode MSA: valid alignment length is 236 residues
+MSA Calpha_dist matrix has dim 236 and 27730 entries
+Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: 2051/25679/27730/55696
+MSA fluctuations computed: 2051 pairs out of 236x236=55696 possible ones
+
+
+(vend midi)
+MSA Calpha_dist matrix has dim 236 and 29146 entries
+Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: 2051/25679/27730/55696
+MSA fluctuations computed: 2051 pairs out of 236x236=55696 possible ones
+
 
 
 
