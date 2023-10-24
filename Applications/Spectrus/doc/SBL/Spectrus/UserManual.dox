@@ -11,6 +11,7 @@
 
 \tableofcontents
 
+\fc{mention prefactors}
 
 \section sec-Spectrus-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -194,8 +195,33 @@ Summarizing, the following two files are dumped:
 \li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
 
 
+\subsection sec-spectrus-mode-msa Multiple Sequence Alignment mode
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Main options
 
+\li --msa-file: a/b/c/aligned.afa 
+NB: this options automatically triggers the MSA mode
+
+\li --structures-list-file : list of PDB/mmCIF files and associated chains.
+NB1: this allows using a subset of the MSA
+NB2: PDB files must be in the same directory
+
+\li Other options: similar to ENM and DM modes. In particular:
+--sim-max-dist 20
+
+\sbl_begin{verbatim}
+1URZ.pdb A
+1RER.pdb A
+4CYL.pdb A
+2ALA.pdb A
+4OJC.pdb A
+1SVB.pdb A
+\sbl_end{verbatim}
+
+\sbl_begin{verbatim}
+sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
+\sbl_end{verbatim}
 
 
 

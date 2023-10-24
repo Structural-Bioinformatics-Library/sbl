@@ -64,8 +64,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
   description.add_options()
     ("msa-file", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("pdb-path-file", boost::program_options::value<std::string>(), "File containing paths to pdb files")
-    ("pdb-path-file-prefix", boost::program_options::value<std::string>(), "path to prefix the paths in pdb_path_file")
+    ("msa-subspec", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
     ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
     ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
@@ -97,21 +96,28 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
 }
 
-// todo
-bool load_pdb_path_file(std::string& pdb_path_file,   std::string& pdb_path_file_prefix,
+bool load_structures_list_file(std::string& structures_list_file,
 std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
-  std::ifstream ifs(pdb_path_file);
+  std::ifstream ifs(structures_list_file);
+
 
   unsigned file_count = 0;
   for (std::string line ; std::getline(ifs,line);) {
     if (line[0] != '#') {
       unsigned sep = line.find(" ");
-      std::string path = line.substr(0,sep);
-      std::string chain = line.substr(sep+1);
+      std::string path = line.substr(0,sep); // eg "1URZ.pdb"
+      std::string chain = line.substr(sep+1);// eg 'A'
 
-      std::filesystem::path pdb_path(pdb_path_file_prefix);
-      pdb_path /= std::filesystem::path(path);
-      std::filesystem::directory_entry pdb_file_entry(pdb_path);
+	  /* Exple: pdb_parent_path
+		 $3 = filesystem::path "/user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb" = {[root-directory] = "/", [1] = "user", [2] = "fcazals", [3] = "home", [4] = "projects",
+		 [5] = "proj-soft", [6]k = "sbl", [7] = "Applications", [8] = "Spectrus", [9] = "data", [10] = "datasets",
+		 [11] = "class_II_fusion", [12] = "1URZ.pdb"}
+	  */
+	  // directory containing the alignment files and the individual PDB files
+	  // NB: recompute parent_path each time to avoid the accumulation of file suffixes at the end
+	  std::filesystem::path pdb_parent_path = std::filesystem::path(structures_list_file).parent_path();
+      pdb_parent_path /= std::filesystem::path(path); // operator /=  appends the filename 1URZ.pdb to the prefix
+      std::filesystem::directory_entry pdb_file_entry(pdb_parent_path);
 
       if (!pdb_file_entry.exists() || !pdb_file_entry.is_regular_file()){
         std::cerr << "Pdb file "<< line <<" is invalid" << std::endl;
@@ -122,8 +128,10 @@ std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
         std::cerr << "One chain id must be provided : " << line << std::endl;
         return false;
       }
-
-      pdb_file_path_vec.push_back(std::make_pair(std::filesystem::canonical(pdb_path).string(),chain));
+	  // Exple pair in the vector
+	  // first = "/home/fcazals/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb",
+	  // second = "A"}}
+      pdb_file_path_vec.push_back(std::make_pair(std::filesystem::canonical(pdb_parent_path).string(),chain));
       ++file_count;
     }
   }
@@ -144,13 +152,6 @@ int main(int argv, char** argc) {
   // bool help  = false;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm, loader);
-
-  // we now unfold the vm map and prepare the pieces of information needed by spectrus
-  // usefull checks
-  if (vm.count("pdb-path-file")==0 && vm.count("pdb-path-file-prefix")==1 ) {
-	std::cerr << "pdb-path-file-prefix is only useful if a pdb_path_file is given" << std::endl;
-	// help = true;
-  }
 
   // Spectrus mode
   Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
@@ -180,21 +181,18 @@ int main(int argv, char** argc) {
 	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
 
-  // pdb_path_file has priority over pdbFile
+  // structures_list_file has priority over pdbFile
   std::vector<std::pair<std::string,std::string>> pdbFilePath_chain_vec;
-  if (vm.count("pdb-path-file")) {
-	std::string pdb_path_file = vm["pdb-path-file"].as<std::string>();
-	std::string pdb_path_file_prefix;
-	if (vm.count("pdb-path-file-prefix")){
-	  pdb_path_file_prefix = vm["pdb-path-file-prefix"].as<std::string>();
-	} else 		pdb_path_file_prefix = "";
-	load_pdb_path_file(pdb_path_file, pdb_path_file_prefix, pdbFilePath_chain_vec);
+  if (vm.count("msa-subspec")) {
+	std::string structures_list_file = vm["msa-subspec"].as<std::string>();
+	load_structures_list_file(structures_list_file, pdbFilePath_chain_vec);
+
   }
   else {
 	auto& files = mcsl.get_loaded_file_paths();
 	auto& chains = mcsl.get_loaded_chains();
 	std::size_t nb_files = files.size();
-	if (nb_files == 0) { std::cerr << "Either pdb-path-file and pdb-path-file-prefix, or loaded_filepath must be set" << std::endl; return -1; }
+	if (nb_files == 0) { std::cerr << "Set msa-subspec or loaded_filepath" << std::endl; return -1; }
 
 	std::size_t nb_chains = chains.size();
 	if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }

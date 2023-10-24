@@ -18,6 +18,7 @@ class Spectrus_options_map:
         # self.om["dataset_name"] = None
         self.om["dataset"] = None
         self.om["msa-file"] = None
+        self.om["msa-subspec"] = None
 
         self.om["mode"] = None
         self.om["stiffness-mode"] = None
@@ -105,9 +106,7 @@ class Spectrus_run :
         if self.om.get("mode") == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa-file", self.om.get("dataset").get_msa_file_path()]
-            self.command += ["--pdb-path-file", self.om.get("dataset").get_pdb_path_file_path()]
-            if self.om.get("dataset").has_pdb_file_path_prefix():
-                self.command += ["--pdb-path-file-prefix", self.om.get("dataset").get_pdb_file_path_prefix()]
+            self.command += ["--msa-subspec", self.om.get("dataset").get_msa_file_subspec()]
 
         if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
             self.command += ["--mode", self.om.get("mode")]
@@ -234,7 +233,6 @@ class Spectrus_run :
     def get_first_pdb_file_path(self):
         with open(self.om.get("dataset").get_pdb_path_file_path(),"r") as fp :
             pdb_path = fp.readline().split()[0].strip()
-        if self.om.get("dataset").has_pdb_file_path_prefix():
             pdb_path = path.join(self.om.get("dataset").get_pdb_file_path_prefix(),pdb_path)
         return pdb_path
 

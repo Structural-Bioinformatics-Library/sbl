@@ -291,10 +291,10 @@ void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
   // https://eigen.tuxfamily.org/dox-devel/structEigen_1_1IOFormat.html
   Eigen::IOFormat CommaInitFmt(Eigen::StreamPrecision, Eigen::DontAlignCols, ", ", ", ", "", "", "", "");
   
-  //if (Self::s_verbose){
+  if (Self::s_verbose){
   std::cout << m_eigenvals_sorted.format(CommaInitFmt) << "\n";
     // std::cout << m_eigenvecs_sorted << "\n";
-  //}
+  }
 }
 
 
@@ -347,8 +347,8 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   }
 
   // retrieve centers of masses, and compe the sum of intra clusters variances
-  std::vector<typename K_means_Sd::Center_of_mass> centers;
-  km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
+  //std::vector<typename K_means_Sd::Center_of_mass> centers;
+  //km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
 
   // char centers_fn[20];
   // sprintf(centers_fn, "centers_%03d.txt", k);
@@ -360,7 +360,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     delete l_clusters;
 
   // stdev of distances to centers + ration of distances to first 2 NN
-  return km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), centers);
+  return km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end()); // , centers);
 }
 
 #endif

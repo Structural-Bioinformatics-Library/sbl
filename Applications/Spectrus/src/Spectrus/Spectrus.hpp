@@ -844,46 +844,47 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
         std::vector<std::size_t> clustering;// index of cluster for each data point
         K_means_scores km_scores = sc.run_k_means(k, &clustering);
 
-		// std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
+	// std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
 
-		// empty clusters => discard clustering
-		if (km_scores.get_num_empty_clusters() > 0)
-		  continue;
+	// empty clusters => discard clustering
+	if (km_scores.get_num_empty_clusters() > 0)
+	  continue;
 
-		repeats_ok++;
-		spectrus_scores_all.push_back(get_normalized_spectrus_score(km_scores, k, clustering.size()));
-		if (!best_set){
-		  best_set = true;
-		  km_scores_best = km_scores;
-		  best_clustering = std::move(clustering);
-		  //std::cout << "setting at iter " << i << "\n";
-		}
-		// possibly update if better clustering just obtained
-		else{
-		  // NB: in Spectrus_run.py/save_quality_score_plot():
-		  // Better clustering: d2/d1 increases
-		  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
-		  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old:>; new: <
-			km_scores_best = km_scores;
-			best_clustering = std::move(clustering);
-			//std::cout << "updating at iter " << i << "\n";
-		  }
-		}// end update
+	repeats_ok++;
+	spectrus_scores_all.push_back(get_normalized_spectrus_score(km_scores, k, clustering.size()));
+	if (!best_set){
+	  best_set = true;
+	  km_scores_best = km_scores;
+	  best_clustering = std::move(clustering);
+	  //std::cout << "setting at iter " << i << "\n";
+	}
+	// possibly update if better clustering just obtained
+	else{
+	  // NB: in Spectrus_run.py/save_quality_score_plot():
+	  // Better clustering: d2/d1 increases
+	  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
+	  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old-score-old
+	  //if (km_scores.get_dist_ratio() < km_scores_best.get_dist_ratio()){//new-score-new
+	    km_scores_best = km_scores;
+	    best_clustering = std::move(clustering);
+	    //std::cout << "updating at iter " << i << "\n";
+	  }
+	}// end update
       }// end repeats
       if (best_set){
-		spectrus_scores_best.push_back(get_normalized_spectrus_score(km_scores_best, k, best_clustering.size()));
-		// to ease data analysis, we permute the cluster id in such a way that homologous domains
-		// are likely to correspond to the same residues
-		permute_cluster_id(k, best_clustering);
-		save_clusters(k, best_clustering);
-		best_clustering.clear(); // size reset to 0
+	spectrus_scores_best.push_back(get_normalized_spectrus_score(km_scores_best, k, best_clustering.size()));
+	// to ease data analysis, we permute the cluster id in such a way that homologous domains
+	// are likely to correspond to the same residues
+	permute_cluster_id(k, best_clustering);
+	save_clusters(k, best_clustering);
+	best_clustering.clear(); // size reset to 0
       }// best_set
     } // iteration for k
 
-	std::cout << "\n";
+    std::cout << "\n";
     save_scores(spectrus_scores_best,"scores_best.csv");
     save_scores(spectrus_scores_all,"scores_repeats.csv");
-	std::cout << "---Spectrus++ done\n";
+    std::cout << "---Spectrus++ done\n";
   }
 
 

@@ -185,6 +185,7 @@ namespace SBL
 
       // The following DS are updated in function assign_points_to_centers()
       // vectors used to store the index of the first and second NN
+      std::vector<Center_of_mass> m_centers;
       std::vector<std::size_t> m_point_to_NN1_index;
       std::vector<std::size_t> m_point_to_NN2_index;
       std::vector<std::size_t> m_cluster_size;
@@ -233,11 +234,12 @@ namespace SBL
 
       // Return the indices of (NN1, NN2) ie indices of the first and second NN of p
       inline std::pair<std::size_t,std::size_t>
-      assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers);
+      assign_point_to_center(const Point& p); // , std::vector<Center_of_mass>& centers);
 
       // Assign all points to centers, and return the num of points whose center changed
       template <class InputIterator>
-      void assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers);
+      void assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end);
+// , std::vector<Center_of_mass>& centers);
 
     public:
 
@@ -250,7 +252,8 @@ namespace SBL
 	  */
 
       template <class InputIterator>
-      K_means_scores get_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const;
+      K_means_scores get_scores(InputIterator begin, InputIterator end) const;
+      //, const std::vector<Center_of_mass>& centers)const;
 
       //! @}
       //! \name Print
@@ -329,27 +332,27 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       m_point_to_NN1_index.resize(m_nb_data_points, 0);
       m_point_to_NN2_index.resize(m_nb_data_points, 0);
 
-      std::vector<Center_of_mass> centers; // todo xfc: make centers a data members to avoid recomputing at the end
+      // std::vector<Center_of_mass> centers; // todo xfc: make centers a data members to avoid recomputing at the end
       // random selector
       if(Self::s_selector_mode.compare("random") == 0){
 	  if(Self::s_seed < 0)
-	    {Selector_random select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_random select; select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	  else
-	    {Selector_random select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_random select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	}
       // pluplus selector
       else if(Self::s_selector_mode.compare("plusplus") == 0){
 	  if(Self::s_seed < 0)
-	    {Selector_plus_plus select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_plus_plus select; select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	  else
-	    {Selector_plus_plus select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_plus_plus select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	}
       // minimax selectros
       else if(Self::s_selector_mode.compare("minimax") == 0){
 	  if(Self::s_seed < 0)
-	    {Selector_minimax select; select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_minimax select; select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	  else
-	    {Selector_minimax select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(centers));}
+	    {Selector_minimax select(Self::s_seed); select(Self::s_k, begin, end, std::back_inserter(m_centers));}
 	}
 
 
@@ -357,11 +360,11 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::size_t num_iters = 0;
 
       // NB: each iteration updates the centers
-      this->assign_points_to_centers(num_iters, begin, end, centers);
+      this->assign_points_to_centers(num_iters, begin, end); // , centers);
       num_iters++;
 
       while(0 < m_num_changes && num_iters < Self::s_iter_max){
-	  this->assign_points_to_centers(num_iters, begin, end, centers);
+	  this->assign_points_to_centers(num_iters, begin, end);// , centers);
 	  num_iters++;
       }
 
@@ -371,7 +374,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     // Return the indices of the first 2 NN
     template <class KMTraits>
     std::pair<std::size_t,std::size_t> T_Cluster_engine_k_means<KMTraits>::
-    assign_point_to_center(const Point& p, std::vector<Center_of_mass>& centers)
+    assign_point_to_center(const Point& p) // , std::vector<Center_of_mass>& centers)
     {
       FT d = 0;
       FT dmin_NN1 = std::numeric_limits<double>::max();
@@ -381,26 +384,30 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::size_t dmin_NN2_index = 0; // second NN
 
       // linear scan: find nearest center
-      for(std::size_t i = 0 ; i < centers.size(); i++){
-		d = Distance()(p, centers[i].get());
-		// update NN1 and NN2
-		if (d < dmin_NN1){
-		  // update NN2: former NN1 becomes NN2
-		  dmin_NN2 = dmin_NN1;  // index
-		  dmin_NN2_index = dmin_NN1_index; // distance value
+      for(std::size_t i = 0 ; i < m_centers.size(); i++){
+	d = Distance()(p, m_centers[i].get());
+	// update NN1 and NN2
+	if (d < dmin_NN1){
+	  // update NN2: former NN1 becomes NN2
+	  dmin_NN2 = dmin_NN1;  // index
+	  dmin_NN2_index = dmin_NN1_index; // distance value
 
-		  // update NN1
-		  dmin_NN1 = d; dmin_NN1_index = i;
-	    }
-		// NN1 does not change, but NN2 may
-		else 	  if (d < dmin_NN2){
-	      dmin_NN2 = d;
-	      dmin_NN2_index = i;
-	    }
-	  }
-
+	  // update NN1
+	  dmin_NN1 = d; dmin_NN1_index = i;
+	}
+	// NN1 does not change, but NN2 may
+	else 	  if (d < dmin_NN2){
+	  dmin_NN2 = d;
+	  dmin_NN2_index = i;
+	}
+      }
+      FT dd1 = Distance()(p, m_centers[dmin_NN1_index].get());
+      FT dd2 = Distance()(p, m_centers[dmin_NN2_index].get());
+      std::cout << "ici" << dd1 << " " << dd2 << "\n";
+      assert(dd1 <= dd2);
+      
       // add point to that center
-      centers[dmin_NN1_index].add_next(p);
+      m_centers[dmin_NN1_index].add_next(p);
       // std::cerr << boost::format("%d %d;; %d %.6f; %d %.6f\n") % Self::s_k % m_pt_index_debug % dmin_NN1_index % dmin_NN1 % dmin_NN2_index % dmin_NN2;
       return std::make_pair(dmin_NN1_index, dmin_NN2_index);
     }
@@ -410,50 +417,55 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class KMTraits>
     template <class InputIterator>
     void T_Cluster_engine_k_means<KMTraits>::
-    assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end, std::vector<Center_of_mass>& centers)
+    assign_points_to_centers(std::size_t iteration_index, InputIterator begin, InputIterator end)
+// , std::vector<Center_of_mass>& centers)
     {
-      std::size_t i = 0;
-      // std::size_t n = std::distance(begin, end);
-
-	  // To count the size of clusters. NB: resize() sets new values only when extending
+      // To count the size of clusters. NB: resize() sets new values only when extending
       if (iteration_index == 0)	m_cluster_size.resize(Self::s_k, 0);
-	  else		                std::fill(m_cluster_size.begin(), m_cluster_size.end(), 0);
-	  // To count the num of empty clusters
-	  m_num_empty_clusters = Self::s_k;
+      else		                std::fill(m_cluster_size.begin(), m_cluster_size.end(), 0);
+      // To count the num of empty clusters
+      m_num_empty_clusters = Self::s_k;
 
       // For each point, find its center, and store the information
+      std::size_t i = 0;
       m_pt_index_debug = 0;
       for(InputIterator it = begin; it != end; it++, i++){
-		auto NN12 = this->assign_point_to_center(*it, centers); m_pt_index_debug++;
-		std::size_t NN1_index = NN12.first;
+	auto NN12 = this->assign_point_to_center(*it); m_pt_index_debug++;
+	std::size_t NN1_index = NN12.first;
 
-		// NN2 possibly updated -- NN12.second may not have changed
-		m_point_to_NN2_index[i] = NN12.second;
+	// NN2 possibly updated -- NN12.second may not have changed
+	m_point_to_NN2_index[i] = NN12.second;
 
-		// init step: assign each sample to each center
-		// next steps: check if change for that point
-		if (iteration_index == 0)
-		  m_num_changes++;
-		else if (NN1_index != m_point_to_NN1_index[i])
-			m_num_changes++;
+	// init step: assign each sample to each center
+	// next steps: check if change for that point
+	if (iteration_index == 0)
+	  m_num_changes++;
+	else if (NN1_index != m_point_to_NN1_index[i])
+	  m_num_changes++;
 
-		m_point_to_NN1_index[i] = NN1_index;
-		m_cluster_size[NN1_index]++;
-		if (m_cluster_size[NN1_index]==1) m_num_empty_clusters--; // cluster no empty anymore
+	m_point_to_NN1_index[i] = NN1_index;
+	m_cluster_size[NN1_index]++;
+	if (m_cluster_size[NN1_index]==1) m_num_empty_clusters--; // cluster no empty anymore
+
+	// xfc debug
+	FT dd1 = Distance()(*it, m_centers[m_point_to_NN1_index[i] ].get());
+	FT dd2 = Distance()(*it, m_centers[m_point_to_NN2_index[i] ].get());
+	std::cout << "ici" << dd1 << " " << dd2 << "\n";
+	assert(dd1 <= dd2);
       }
 
       // For each center, update the com
       if(m_num_changes > 0)
-		for(std::size_t i = 0; i < centers.size(); i++)
-		  centers[i] = centers[i].get_next(); // ATT: get_next() resets num_points
+	for(std::size_t i = 0; i < m_centers.size(); i++)
+	  m_centers[i] = m_centers[i].get_next(); // ATT: get_next() resets num_points
 
       // xfc resume here
-	  if (Self::s_verbose){
-		std::cout << "num points per cluster: ";
-		std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(),
-					  [](const size_t& n) { std::cout << n << ' '; });
-		std::cout << '\n';
-	  }
+      if (Self::s_verbose){
+	std::cout << "num points per cluster: ";
+	std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(),
+		      [](const size_t& n) { std::cout << n << ' '; });
+	std::cout << '\n';
+      }
       //std::cerr << "num chages " << m_num_changes << "\n\n";
     }
 
@@ -461,42 +473,50 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     template <class KMTraits>
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
-    get_scores(InputIterator begin, InputIterator end, const std::vector<Center_of_mass>& centers)const{
+    get_scores(InputIterator begin, InputIterator end) const{
+// , const std::vector<Center_of_mass>& centers)const{
 	  // Distance stdev
 	  FT sum = 0;
       std::size_t  i = 0;
       for(InputIterator it = begin; it != end; it++, i++)
-        sum += pow(Distance()(*it, centers[m_point_to_NN1_index[i]].get()), 2);
+        sum += pow(Distance()(*it, m_centers[m_point_to_NN1_index[i]].get()), 2);
       FT distance_stdev =  sqrt(sum/m_nb_data_points);
 
-	  // Median ratio of distances
-	  std::vector<FT> ratios(m_nb_data_points);
+      // Median ratio of distances
+      std::vector<FT> ratios(m_nb_data_points);
       i = 0;
       FT median = 0;
-	  // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
-      for(InputIterator it = begin; it != end; it++, i++)
-		// old: d2/d1
-	      ratios[i] =  Distance()(*it, centers[m_point_to_NN2_index[i]].get()) / Distance()(*it, centers[m_point_to_NN1_index[i]].get());
-	  // new: d1/d2
-	  //ratios[i] =  Distance()(*it, centers[m_point_to_NN1_index[i]].get()) / Distance()(*it, centers[m_point_to_NN2_index[i]].get()) ;
+      // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
+      for(InputIterator it = begin; it != end; it++, i++){
+	FT d1_loc = Distance()(*it, m_centers[m_point_to_NN1_index[i]].get());
+	FT d2_loc = Distance()(*it, m_centers[m_point_to_NN2_index[i]].get());
 
+	if (d2_loc < d1_loc)
+	  std::cout << d1_loc << " " << d2_loc << "\n";
+	assert(d1_loc <= d2_loc);
+
+	// old-score-old: d2/d1
+	ratios[i] = d2_loc  / d1_loc;
+	// new-score-new: d1/d2
+	//ratios[i] =  d1_loc / d2_loc;
+      }
       std::sort(ratios.begin(),ratios.end());
       if (m_nb_data_points % 2 == 0)
-		median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
+	median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
       else
-		median = ratios[m_nb_data_points/2];
+	median = ratios[m_nb_data_points/2];
 
 
-	  // BIC
+      // BIC
       double sum_nlogn = 0;
       for (unsigned i = 0; i<Self::s_k; i++)
-		if (m_cluster_size[i]>0)
-		  sum_nlogn += m_cluster_size[i] * log(m_cluster_size[i]);
+	if (m_cluster_size[i]>0)
+	  sum_nlogn += m_cluster_size[i] * log(m_cluster_size[i]);
 
       double sum_logn = 0;
       for (unsigned i = 0; i<Self::s_k; i++)
-		if (m_cluster_size[i]>0)
-		  sum_logn += log(m_cluster_size[i]);
+	if (m_cluster_size[i]>0)
+	  sum_logn += log(m_cluster_size[i]);
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
 
@@ -514,7 +534,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
       // The set collects indices of all non empty clusters.
       // Note that the set size may be < Self::n_k if there are empty clusters
-      std::set<std::size_t> indices(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end());
+      // std::set<std::size_t> indices(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end());
 
       // Euclidean case: used to be
       // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
@@ -594,10 +614,10 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     // ClustersIterator c_begin, ClustersIterator c_end,
     report(PointsIterator p_begin, PointsIterator p_end, const std::string& prefix)const
     {
-      std::vector<Center_of_mass> centers;
-      this->get_centers_of_mass(p_begin, p_end, std::back_inserter(centers));
+      //std::vector<Center_of_mass> centers;
+      //this->get_centers_of_mass(p_begin, p_end, std::back_inserter(centers));
       std::ofstream out((prefix + "_centers.txt").c_str());
-      this->dump_centers(centers.begin(), centers.end(), out);
+      this->dump_centers(m_centers.begin(), m_centers.end(), out);
       out.close();
     }
 

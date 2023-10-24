@@ -138,10 +138,10 @@ Scores Prefactor_computation::simulate_once(unsigned k, unsigned nb_points){
   km(random_points.begin(), random_points.end(), std::back_inserter(clusters));
 
   // retrieve centers of masses, and compe the sum of intra clusters variances
-  std::vector<typename K_means_Sd::Center_of_mass> centers;
-  km.get_centers_of_mass(random_points.begin(), random_points.end(), std::back_inserter(centers));
+  //std::vector<typename K_means_Sd::Center_of_mass> centers;
+  //km.get_centers_of_mass(random_points.begin(), random_points.end(), std::back_inserter(centers));
 
-  Scores s = km.get_scores(random_points.begin(), random_points.end(), centers);
+  Scores s = km.get_scores(random_points.begin(), random_points.end()); // , centers);
 
   return s;
 }
