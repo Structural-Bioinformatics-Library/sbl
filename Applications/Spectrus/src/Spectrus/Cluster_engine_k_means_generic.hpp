@@ -195,8 +195,6 @@ namespace SBL
       std::vector<std::size_t> m_cluster_size;
       std::size_t m_num_changes, m_num_empty_clusters;
 
-      unsigned m_pt_index_debug;// to know which point is being assigned to a center
-
       std::size_t m_dim = 0; // number of dimensions of the data points
       std::size_t m_nb_data_points = 0; // number of data points
 
@@ -323,7 +321,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     T_Cluster_engine_k_means<KMTraits>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
-      dump_input_points(begin, end); // debug
+      // dump_input_points(begin, end); // debug
       
       m_dim = begin->rows();
       m_nb_data_points = std::distance(begin, end);
@@ -429,9 +427,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
       // For each point, find its center, and store the information
       std::size_t pt_index = 0;
-      m_pt_index_debug = 0;
       for(InputIterator it = begin; it != end; it++, pt_index++){
-	bool NN1_change = this->assign_point_to_center(*it, pt_index); m_pt_index_debug++;
+	bool NN1_change = this->assign_point_to_center(*it, pt_index);
 
 	// init step: assign each sample to each center
 	// next steps: check if change for that point
