@@ -106,7 +106,7 @@ class T_Spectrus
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_generic;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; // xfc
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; 
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
   // Sparce matrix
@@ -358,7 +358,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
    unsigned num_pairs=0;
    for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i+1; j < m_dim; ++j){ // xfc: j=i+1 and not j=i
+    for (unsigned j = i+1; j < m_dim; ++j){
       bool ij_set = false;
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];

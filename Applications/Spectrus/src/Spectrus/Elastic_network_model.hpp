@@ -97,8 +97,9 @@ public:
   struct   {
         bool operator()(Triplet_ijk a, Triplet_ijk b) const {
 		  if (get<0>(a) < get<0>(b)) return true;
-		  else if (get<0>(b) < get<0>(a)) return false;
-		  else return get<1>(a) < get<1>(b);
+		  else 
+		    if (get<0>(b) < get<0>(a)) return false;
+		    else return get<1>(a) < get<1>(b);//sort on second
 		}
     } less_for_triplets;
 
@@ -213,7 +214,7 @@ convert_contact_maps_to_sorted_triplets(std::vector<Point_xyz_with_atom>& C_alph
 	% C_alphas.size() % used_indices.size();
   assert( C_alphas.size() == used_indices.size() );
 
-  // xfc needed???
+  // lexico sort on (i,j) for the triplets
   std::sort(triplets.begin(), triplets.end(), less_for_triplets);
   std::cerr << "...Total num of contacts irrespective of type is " << triplets.size() << "\n";
 

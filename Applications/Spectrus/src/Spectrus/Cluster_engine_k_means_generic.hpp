@@ -260,12 +260,6 @@ namespace SBL
 
     public:
 
-      //Get the centers of mass
-      //  xfc: reuse indices in m_point_NN1_index instead of
-      // class ClustersIterator,
-      // ClustersIterator c_begin, ClustersIterator c_end,
-      template <class PointsIterator,  class OutputIterator>
-      inline OutputIterator get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, OutputIterator out)const;
 
       // Write clusters and centers to files
       template <class InputIterator>                                                                                
@@ -333,8 +327,6 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       m_point_dist_to_NN1.resize(m_nb_data_points, std::numeric_limits<FT>::max());
       m_point_dist_to_NN2.resize(m_nb_data_points, std::numeric_limits<FT>::max());
       
-
-      // std::vector<Center_of_mass> centers; // todo xfc: make centers a data members to avoid recomputing at the end
       // random selector
       if(Self::s_selector_mode.compare("random") == 0){
 	  if(Self::s_seed < 0)
@@ -518,45 +510,6 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
     }
 
 
-    // Empty clusters can happen due to poor initialization
-    //https://user.ceng.metu.edu.tr/~tcan/ceng465_f1314/Schedule/KMeansEmpty.html
-    template <class KMTraits>
-    template <class PointsIterator,  class OutputIterator> // class ClustersIterator,
-    OutputIterator     T_Cluster_engine_k_means<KMTraits>::
-    get_centers_of_mass(PointsIterator p_begin, PointsIterator p_end, OutputIterator out)const
-    {
-      // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
-      // The set collects indices of all non empty clusters.
-      // Note that the set size may be < Self::n_k if there are empty clusters
-      // std::set<std::size_t> indices(m_point_NN1_index.begin(), m_point_NN1_index.end());
-
-      // Euclidean case: used to be
-      // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
-
-      // Generic case
-      // Create a default center of mass with the correct dimension: that of the input points
-      // NB: this is  p_begin->dimension()) in the euclidean case
-      Center_of_mass_initializer com_ini;
-      Point com_default = com_ini(p_begin->rows()); // com has the same dim as the input points
-      // NB: one com needed for each cluster, see Rmk above.
-      // std::vector<Center_of_mass> centers(indices.size(), com_default);
-      std::vector<Center_of_mass> centers(Self::s_k, com_default);
-
-      // accumulate all points/vectors in a cluster
-      // todo: use m_point_NN1_index ... and do not pass c_begin c_end !!!!!
-      // std::vector<std::size_t> point_NN1_index(c_begin, c_end); // todo attention: why local???
-      std::size_t i = 0;
-      for(PointsIterator jt = p_begin; jt != p_end; jt++, i++)
-	centers[m_point_NN1_index[i]].add_next(*jt);
-
-      // normalize
-      // * euclidean case: /n
-      // * Sd case: normalize vector
-      for(std::size_t i = 0; i < centers.size(); i++)
-	*out = centers[i].get_next();
-
-      return out;
-    }
 
     // Write clusters and centers to files
     template <class KMTraits>

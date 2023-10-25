@@ -216,8 +216,6 @@ int main(int argv, char** argc) {
   }
   std::string result_dir = std::filesystem::canonical(result_dir_path).string();
 
-
-  // xfc bug: set_loaded_ will replace file+chain
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   std::vector<std::string> my_files;
@@ -246,7 +244,7 @@ int main(int argv, char** argc) {
   mcsl.set_allow_incomplete_chains(true);
   // mcsl.set_occupancy_factor(1);
 
-  // load the covalent structures. xfc: long + CS not needed
+  // load the covalent structures
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if (!b) {
     std::cout << "error while loading pdb files" << std::endl;
