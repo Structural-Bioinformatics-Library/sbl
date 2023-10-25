@@ -256,7 +256,7 @@ class T_Spectrus
 
  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
   Spectrus_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
-  return Spectrus_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
+    return Spectrus_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
 
   void save_scores(std::vector<Spectrus_scores>&,std::string);
   void save_clusters(unsigned, std::vector<std::size_t>&);

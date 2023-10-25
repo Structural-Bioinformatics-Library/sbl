@@ -116,7 +116,7 @@ namespace SBL
 
       The assignment of points to centers is recorded indirectly using the vector
       m_point_to_NN1_index: its i-th entry is the index of the NN of the i-th data point
-      Likewise, m_point_to_NN2_index retains the second NN of each data point.
+      Likewise, m_point_NN2_index retains the second NN of each data point.
 
       Complexity-wise\, the assignment of points to centers is made in
       a linear pass. we do not use a search DS since the centers only
@@ -186,8 +186,8 @@ namespace SBL
       // The following DS are updated in function assign_points_to_centers()
       // vectors used to store the index of the first and second NN
       std::vector<Center_of_mass> m_centers;
-      std::vector<std::size_t> m_point_to_NN1_index;
-      std::vector<std::size_t> m_point_to_NN2_index;
+      std::vector<std::size_t> m_point_NN1_index;
+      std::vector<std::size_t> m_point_NN2_index;
       std::vector<FT> m_point_dist_to_NN1; // distance or squared distance from function Distance()
       std::vector<FT> m_point_dist_to_NN2;
 
@@ -263,7 +263,7 @@ namespace SBL
     public:
 
       //Get the centers of mass
-      //  xfc: reuse indices in m_point_to_NN1_index instead of
+      //  xfc: reuse indices in m_point_NN1_index instead of
       // class ClustersIterator,
       // ClustersIterator c_begin, ClustersIterator c_end,
       template <class PointsIterator,  class OutputIterator>
@@ -330,8 +330,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       assert(m_nb_data_points >= Self::s_k);
 
       // prepare the vectors to store the indices of the first and second NN of each data  point
-      m_point_to_NN1_index.resize(m_nb_data_points, 0);
-      m_point_to_NN2_index.resize(m_nb_data_points, 0);
+      m_point_NN1_index.resize(m_nb_data_points, 0);
+      m_point_NN2_index.resize(m_nb_data_points, 0);
       m_point_dist_to_NN1.resize(m_nb_data_points, std::numeric_limits<FT>::max());
       m_point_dist_to_NN2.resize(m_nb_data_points, std::numeric_limits<FT>::max());
       
@@ -372,7 +372,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	  num_iters++;
       }
 
-      return std::copy(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), out);
+      return std::copy(m_point_NN1_index.begin(), m_point_NN1_index.end(), out);
     }
 
     // Return the indices of the first 2 NN
@@ -383,7 +383,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       FT d = 0;
       bool NN1_change = false;
       
-      // linear scan: find the nearest center for the current point
+      // linear scan over centers: find the nearest center for the current point
       for(std::size_t ci = 0 ; ci < m_centers.size(); ci++){
 	d = Distance()(p, m_centers[ci].get());
 	
@@ -391,21 +391,21 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	if (d < m_point_dist_to_NN1[pt_index]){
 	    // update NN2: former NN1 becomes NN2
 	    m_point_dist_to_NN2[pt_index] = m_point_dist_to_NN1[pt_index];
-	    m_point_to_NN2_index[pt_index]     = m_point_to_NN1_index[pt_index];
+	    m_point_NN2_index[pt_index]     = m_point_NN1_index[pt_index];
 	    // update NN1
 	    m_point_dist_to_NN1[pt_index] = d;
-	    m_point_to_NN1_index[pt_index] = ci;
+	    m_point_NN1_index[pt_index] = ci;
 	    NN1_change = true;
 	  }
 	// NN1 does not change, but NN2 may
 	else if (d < m_point_dist_to_NN2[pt_index]){
 	  m_point_dist_to_NN2[pt_index] = d;
-	  m_point_to_NN2_index[pt_index] = pt_index;
+	  m_point_NN2_index[pt_index] = pt_index;
 	}
       }
       
       // add point to that center
-      m_centers[ m_point_to_NN1_index[pt_index] ].add_next(p);
+      m_centers[ m_point_NN1_index[pt_index] ].add_next(p);
       return NN1_change;
     }
 
@@ -419,10 +419,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       // To count the size of clusters. NB: resize() sets new values only when extending
       if (iteration_index == 0)	m_cluster_size.resize(Self::s_k, 0);
       else		        std::fill(m_cluster_size.begin(), m_cluster_size.end(), 0);
-
-      // Reset indices of nearest neighbors and distances
-      //std::fill(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), -1);
-      //std::fill(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end(), -1);
+      
+      // Reset distances to NN1 and NN2 for each data point
       std::fill(m_point_dist_to_NN1.begin(), m_point_dist_to_NN1.end(), std::numeric_limits<FT>::max());
       std::fill(m_point_dist_to_NN2.begin(), m_point_dist_to_NN2.end(), std::numeric_limits<FT>::max());
       
@@ -437,13 +435,11 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 
 	// init step: assign each sample to each center
 	// next steps: check if change for that point
-	if (iteration_index == 0)
-	  m_num_changes++;
-	else if (NN1_change)
-	  m_num_changes++;
+	if (iteration_index == 0) m_num_changes++;
+	else if (NN1_change) 	  m_num_changes++;
 
-	m_cluster_size[ m_point_to_NN1_index[pt_index] ]++;
-	if (m_cluster_size[ m_point_to_NN1_index[pt_index] ]==1) 
+	m_cluster_size[ m_point_NN1_index[pt_index] ]++;
+	if (m_cluster_size[ m_point_NN1_index[pt_index] ]==1) 
 	  m_num_empty_clusters--; // cluster no empty anymore
       }
 
@@ -452,7 +448,6 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	for(std::size_t ci = 0; ci < m_centers.size(); ci++)
 	  m_centers[ci] = m_centers[ci].get_next(); // ATT: get_next() resets num_points
 
-      // xfc resume here
       if (Self::s_verbose){
 	std::cout << "num points per cluster: ";
 	std::for_each(m_cluster_size.cbegin(), m_cluster_size.cend(),
@@ -461,6 +456,14 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       }
     }
 
+    template <class VecContainer>
+    typename VecContainer::value_type get_vec_median(VecContainer& ratios){
+      std::size_t n = ratios.size();
+      if (n % 2 == 0)
+	return (ratios[n/2] + ratios[(n/2)+1])/2.0;
+      else
+	return ratios[n/2];      
+    }
 
     template <class KMTraits>
     template <class InputIterator>
@@ -470,35 +473,37 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       FT sum = 0;
       std::size_t  pt_index = 0;
       for(InputIterator it = begin; it != end; it++, pt_index++)
-        // sum += pow(Distance()(*it, m_centers[m_point_to_NN1_index[pt_index]].get()), 2);
+        // sum += pow(Distance()(*it, m_centers[m_point_NN1_index[pt_index]].get()), 2);
 	sum += pow(m_point_dist_to_NN1[pt_index], 2);
       
       FT distance_stdev =  sqrt(sum/m_nb_data_points);
 
-      // Median ratio of distances
-      std::vector<FT> ratios(m_nb_data_points);
+      // Median ratio of distances over data points
+      std::vector<FT> ratios_d12(m_nb_data_points);
+      std::vector<FT> ratios_d21(m_nb_data_points);
+      
       pt_index = 0;
-      FT median = 0;
       // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
       for(InputIterator it = begin; it != end; it++, pt_index++){
-	// FT d1_loc = Distance()(*it, m_centers[m_point_to_NN1_index[pt_index]].get());
-	// FT d2_loc = Distance()(*it, m_centers[m_point_to_NN2_index[pt_index]].get());
-	FT d1_loc = m_point_dist_to_NN1[pt_index];
-	FT d2_loc = m_point_dist_to_NN2[pt_index];
-	assert(d1_loc <= d2_loc);
+	FT d_NN1 = m_point_dist_to_NN1[pt_index];
+	FT d_NN2 = m_point_dist_to_NN2[pt_index];
+	assert(d_NN1 <= d_NN2);
 
-	// old-score-old: d2/d1
-	ratios[pt_index] = d2_loc  / d1_loc;
-	// new-score-new: d1/d2
-	//ratios[i] =  d1_loc / d2_loc;
+	// old-score-old: d2/d1: can be infinite
+	ratios_d21[pt_index] = d_NN2  / d_NN1;
+	// new-score-new: d1/d2: should not be infinite
+	ratios_d12[pt_index] =  d_NN1 / d_NN2;
       }
-      std::sort(ratios.begin(),ratios.end());
-      if (m_nb_data_points % 2 == 0)
-	median = (ratios[m_nb_data_points/2] + ratios[(m_nb_data_points/2)+1])/2.0;
-      else
-	median = ratios[m_nb_data_points/2];
-
-
+      
+      // attention with median calculations for even numbers of values
+      // 2/(1/a+1/b)-(a+b)/2 = - (a - b)^2/ (2 a + 2 b)
+      std::sort(ratios_d21.begin(),ratios_d21.end());
+      std::sort(ratios_d12.begin(),ratios_d12.end());
+      
+      FT median_d21 = get_vec_median(ratios_d21);
+      FT median_d12 = get_vec_median(ratios_d12);
+      //std::cout <<  "medians:" << median_d21 << " " <<  median_d12 << " " << 1/median_d12 << "\n";
+      
       // BIC
       double sum_nlogn = 0;
       for (unsigned i = 0; i<Self::s_k; i++)
@@ -511,8 +516,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
 	  sum_logn += log(m_cluster_size[i]);
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
-
-      return K_means_scores(Self::s_k, distance_stdev, median, BIC, m_num_empty_clusters);
+      // return K_means_scores(Self::s_k, distance_stdev, median_d21, BIC, m_num_empty_clusters);
+      return K_means_scores(Self::s_k, distance_stdev, 1/median_d12, BIC, m_num_empty_clusters);
     }
 
 
@@ -526,7 +531,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       // Rmk. c_begin and c_end: iterator on container containing the indices of clusters for all points
       // The set collects indices of all non empty clusters.
       // Note that the set size may be < Self::n_k if there are empty clusters
-      // std::set<std::size_t> indices(m_point_to_NN1_index.begin(), m_point_to_NN1_index.end());
+      // std::set<std::size_t> indices(m_point_NN1_index.begin(), m_point_NN1_index.end());
 
       // Euclidean case: used to be
       // std::vector<Center_of_mass> centers(indices.size(), p_begin->dimension()); (size, value)???
@@ -541,11 +546,11 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::vector<Center_of_mass> centers(Self::s_k, com_default);
 
       // accumulate all points/vectors in a cluster
-      // todo: use m_point_to_NN1_index ... and do not pass c_begin c_end !!!!!
-      // std::vector<std::size_t> point_to_NN1_index(c_begin, c_end); // todo attention: why local???
+      // todo: use m_point_NN1_index ... and do not pass c_begin c_end !!!!!
+      // std::vector<std::size_t> point_NN1_index(c_begin, c_end); // todo attention: why local???
       std::size_t i = 0;
       for(PointsIterator jt = p_begin; jt != p_end; jt++, i++)
-	centers[m_point_to_NN1_index[i]].add_next(*jt);
+	centers[m_point_NN1_index[i]].add_next(*jt);
 
       // normalize
       // * euclidean case: /n
