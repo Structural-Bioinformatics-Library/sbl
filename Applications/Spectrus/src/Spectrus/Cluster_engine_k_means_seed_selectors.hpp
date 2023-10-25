@@ -359,7 +359,7 @@ namespace SBL
 	  for(InputIterator it = begin; it != end; it++, j++)
 	    {
 	      FT new_distance = Distance()(*current, *it);
-	      new_distance = new_distance*new_distance; // xfc: plus_plus uses squared distances !!!
+	      new_distance = new_distance*new_distance; // NB: plus_plus uses squared distances !!!
 	      if(new_distance < distances[j])
 		distances[j] = new_distance;
 	      

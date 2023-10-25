@@ -120,6 +120,7 @@ typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 
 // Types for kmeans
 //i===============================================================================
+// 2 static functions since cannot mix 1 operator + one static function
 class Distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
@@ -336,6 +337,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   km.set_mode("plusplus");// km.set_mode("random");
   km.set_verbose(Self::s_verbose);
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
+  km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end());
 
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
@@ -349,7 +351,6 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   // retrieve centers of masses, and compe the sum of intra clusters variances
   //std::vector<typename K_means_Sd::Center_of_mass> centers;
   //km.get_centers_of_mass(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(centers));
-
   // char centers_fn[20];
   // sprintf(centers_fn, "centers_%03d.txt", k);
   // std::ofstream out_centers(centers_fn);
