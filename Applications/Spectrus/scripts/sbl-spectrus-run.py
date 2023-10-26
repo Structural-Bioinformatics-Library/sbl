@@ -43,7 +43,7 @@ class Project:
         self.pdb_list = []
 
     # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
-    def get_pdbChain_list_from_msa_subsec_file(self):
+    def get_pdbPath_pdbId_chain_list(self):
         pdb_chain_re = re.compile("^([a-zA-Z0-9_-]+.pdb)\s+(\w)")
 
         if self.options["pdb_fpath"] and os.path.exists(self.options["pdb_fpath"]):
@@ -93,10 +93,10 @@ class Project:
 
             # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
             # [(a/b/c/toto.pdb, toto, chain_id),...]
-            self.get_pdbChain_list_from_msa_subsec_file()
+            self.get_pdbPath_pdbId_chain_list()
             for (pdb_fp, pdb_id, chain) in self.pdb_list:
                 pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                cmd = "ls %s/cluster_*%s.txt" % (odirp, pdb_chain)
+                cmd = "ls %s/spectrus-cluster*.txt" % odirp
                 my_clusters = os.popen(cmd).readlines()
                 visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, k_best)
 

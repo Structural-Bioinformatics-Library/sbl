@@ -190,19 +190,27 @@ class Spectrus_run :
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
     def get_clustering(self,k,suffix=None):
-        clusters_vec = []
-        if suffix == None:
-            cluster_path = path.join(self.odir_path,"cluster_"+str(k)+".txt")
-        else :
-            cluster_path = path.join(self.odir_path,"cluster_"+str(k)+suffix+".txt")
+        cmd = "ls %s/spectrus-cluster*-k%s.txt" % (self.odir_path, k)
+        lines = os.popen(cmd).readlines()
+        print(lines)
+        if len(lines) != 1:
+            print(lines)
+            sys.exit("I am expecting a single file")
+        return lines[0]
 
-        with open(cluster_path,"r") as fh:
-            for line in fh.readlines():
-                if line.strip() == "-":
-                    clusters_vec.append(-1)
-                else :
-                    clusters_vec.append(int(line.strip()))
-        return clusters_vec
+        # clusters_vec = []
+        # if suffix == None:
+        #     cluster_path = path.join(self.odir_path,"cluster_"+str(k)+".txt")
+        # else :
+        #     cluster_path = path.join(self.odir_path,"cluster_"+str(k)+suffix+".txt")
+
+        # with open(cluster_path,"r") as fh:
+        #     for line in fh.readlines():
+        #         if line.strip() == "-":
+        #             clusters_vec.append(-1)
+        #         else :
+        #             clusters_vec.append(int(line.strip()))
+        # return clusters_vec
 
     def get_best_clustering(self):
         best_k = self.get_best_k()

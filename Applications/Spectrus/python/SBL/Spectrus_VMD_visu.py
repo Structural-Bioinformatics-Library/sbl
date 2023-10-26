@@ -47,8 +47,12 @@ class Spectrus_VMD_visu:
             cl_rid[clusters[i]].add(self.resids[i])
 
         # dump selection
-        adir = os.path.dirname(pdb_fpath)
-        clust_id = re.sub("\.\w{3}$", "", os.path.basename(cluster_fpath))
+        re_cid = re.compile("-k(\d+).txt")
+        rem = re_cid.search(os.path.basename(cluster_fpath))
+        if not rem:
+            print(os.path.basename(cluster_fpath))
+            sys.exit("Cluster filename dot not end with -k(\d+).txt")
+        clust_id = int(rem.group(1))
         ofp = "%s/vmd-%s-%s-%s.vmd" % (self.odir, pdb_id, chain, clust_id)
         if clust_id == k_best:
             self.vmd_cmd_best = "vmd -e %s" % ofp
