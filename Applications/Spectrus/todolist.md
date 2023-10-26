@@ -1,4 +1,8 @@
 Parameters:
+
+sbl-spectrus.exe --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
+
+
 debug
 run  --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
 

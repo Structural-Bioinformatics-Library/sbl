@@ -23,8 +23,6 @@
 //
 //
 
-// TESTED WITH: ./sbl-spectrus.exe --pdb-file ~/Downloads/1vbw.pdb  -p 4
-
 #ifndef _SBL_SPECTRUS_HPP_
 #define _SBL_SPECTRUS_HPP_
 
@@ -146,9 +144,10 @@ class T_Spectrus
   bool m_use_SB = false;
   std::string m_SB_fname = "";
 
-  // Default chain id
+  // PDB and chain id -- when mode != MSA
+  std::string m_pdb_id = "1abc";
   char m_chain_id = 'A';
-
+  
   // Eigensolver
   bool m_use_BDCSVD = true;
 
@@ -654,16 +653,17 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
 
 }
 
+// cluster name: spectrus-cluster-{pdbid-chainid|msa}-k.txt
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std::size_t>& clusters)
 {
+  // single pdb file processed
   if (m_msa == nullptr){
-
     std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
     }
-    file_name_stream << "cluster_" << k << ".txt";
+    file_name_stream << "spectrus-cluster-" << m_pdb_id << "-" << m_chain_id << "-" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
     for (std::size_t clust : clusters){
@@ -675,15 +675,16 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
       }
       out_clusters << clust;
     }
-
   }
+  // MSA mode
   else {
     for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
       std::ostringstream file_name_stream;
       if (m_result_dir.size() != 0){
         file_name_stream << m_result_dir << "/";
       }
-      file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
+      // file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
+      file_name_stream << "spectrus-cluster-" << m_msa->get_sequence_name(chaini) << "-" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
 
       bool first_line = true;
@@ -880,10 +881,19 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 	best_clustering.clear(); // size reset to 0
       }// best_set
     } // iteration for k
-
     std::cout << "\n";
-    save_scores(spectrus_scores_best,"scores_best.csv");
-    save_scores(spectrus_scores_all,"scores_repeats.csv");
+    
+    std::string sfname;
+    // best scores
+    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA) sfname = "spectrus-scores-best-MSA.csv";
+    else                                                sfname = "spectrus-scores-best-" + m_pdb_id + ".csv";
+    save_scores(spectrus_scores_best, sfname + "" + ".csv");
+    
+    // all scores ie for all repeats
+    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA) sfname = "spectrus-scores-repeats-MSA.csv";
+    else                                                sfname = "spectrus-scores-repeats-" + m_pdb_id + ".csv";
+    save_scores(spectrus_scores_all, sfname + "");
+    
     std::cout << "---Spectrus++ done\n";
   }
 

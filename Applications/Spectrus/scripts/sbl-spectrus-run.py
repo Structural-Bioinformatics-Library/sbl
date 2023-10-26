@@ -23,52 +23,51 @@ from Spectrus_VMD_visu import Spectrus_VMD_visu
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
 # my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
 
+
+
+
 class Project:
+    # nb: keys not set have value None
     def __init__(self, options):
-        self.options = options
-        if self.options.pdb_fname is None and self.options.msa_file is None:
+        self.options = options # options map
+        if self.options["pdb_fpath"] is None and self.options["msa_fpath"] is None:
             sys.exit("Provide PDB file or MSA file")
 
-        if self.options.pdb_fname and self.options.chain  is None:
+        if self.options["pdb_fpath"] and self.options["chain"]  is None:
             sys.exit("Provide the chain id")
 
         # dssp with filename : toto.pdb -> toto.dssp
-        if self.options.dssp:
-            self.options.dssp_fname = re.sub(".pdb", ".dssp", self.options.pdb_fname)
+        if self.options["dssp"]:
+            self.options["dssp_fpath"] = re.sub(".pdb", ".dssp", self.options["pdb_fpath"])
+
+        self.pdb_list = []
+
+    # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
+    def get_pdbChain_list_from_msa_subsec_file(self):
+        pdb_chain_re = re.compile("^([a-zA-Z0-9_-]+.pdb)\s+(\w)")
+
+        if self.options["pdb_fpath"] and os.path.exists(self.options["pdb_fpath"]):
+            pdb_id = re.sub(".pdb", "", os.path.basename(self.options["pdb_fpath"]))
+            self.pdb_list.append( (self.options["pdb_fpath"], pdb_id, self.options["chain"]) )
+        #1URZ.pdb A
+        #1RER.pdb A
+        #...
+        elif self.options["msa_subspec"] and os.path.exists(self.options["msa_subspec"]):
+            dirname = os.path.dirname(self.options["msa_subspec"])
+
+            lines = open(self.options["msa_subspec"]).readlines()
+            for line in lines:
+                rem =  pdb_chain_re.search(line.rstrip())
+                if rem:
+                    pdb_fpath  = dirname+"/"+rem[1]
+                    pdb_id = re.sub(".pdb", "", os.path.basename(pdb_fpath))
+                    self.pdb_list.append( (pdb_fpath, pdb_id, rem[2]) )
+        print("pdb-list here:", self.pdb_list)
+
 
     def run(self):
-        # create one dataset with the data file passed
-        ds =   Spectrus_dataset(
-            name = "test",
-            full_name = "test",
-            pdb_file_path = self.options.pdb_fname,
-            chain = self.options.chain,
-            msa_file_path = self.options.msa_file,
-            msa_file_subspec = self.options.msa_subspec,
-            dssp_file_path = self.options.dssp_fname
-        )
 
-        om = Spectrus_options_map()
-        om.set("exp_path", path.join("results", ds.get_name()))
-        om.set("dataset",  ds)
-        om.set("mode",  self.options.mode)
-
-        om.set("stiffness-mode",  self.options.stiffness_mode)
-        om.set("ncov-mode",  self.options.ncov_mode)
-
-        om.set("stiffness-cov", self.options.stiffness_cov)
-        om.set("stiffness-ncov", self.options.stiffness_ncov)
-        om.set("stiffness-hbond", self.options.stiffness_hbond)
-
-        om.set("ncov-max-dist", self.options.ncov_max_dist)
-        om.set("sim-max-dist",       self.options.sim_max_dist)
-
-
-        if self.options.dssp_fname is not None:
-            om.set("dssp", True)
-
-
-        run = Spectrus_run(om)
+        run = Spectrus_run(self.options)
         # odirn = run.get_odir_name() # filename
         odirp = run.get_odir_path()   # directory
 
@@ -85,24 +84,25 @@ class Project:
 
             # best clustering
             ref_clustering = run.get_best_clustering()
-            k_ref = run.get_best_k()
-            print("\n\nBest value of k:", k_ref)
+            k_best = run.get_best_k()
+            print("\n\nBest value of k:", k_best)
 
             # quality plot
             qp = run.save_quality_score_plot()
             print("Quality plot dumped " + qp)
 
-            cmd = "ls %s/cluster_*.txt" % odirp
-            clusters = os.popen(cmd).readlines()
-            visu = Spectrus_VMD_visu(odirp, self.options.pdb_fname, self.options.chain, clusters)
+            # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
+            # [(a/b/c/toto.pdb, toto, chain_id),...]
+            self.get_pdbChain_list_from_msa_subsec_file()
+            for (pdb_fp, pdb_id, chain) in self.pdb_list:
+                pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
+                cmd = "ls %s/cluster_*%s.txt" % (odirp, pdb_chain)
+                my_clusters = os.popen(cmd).readlines()
+                visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, k_best)
 
             print("--- Spectrus-run.py analysis done\n")
 
-            # dump the command to view the best result
-            cluster = clusters[0]
-            best = "%s/vmd-cluster_%d.vmd" % (os.path.split(cluster)[0], k_ref)
-            cmd = "vmd -e %s" % best
-            print(cmd)
+
 
 #i################################################################################
 
@@ -110,12 +110,12 @@ parser = argparse.ArgumentParser(description='My parser')
 
 # todo: MSA ... several pdb files needed
 
-parser.add_argument("-f", "--pdb-filename",  dest="pdb_fname", help="Input PDB file")
-parser.add_argument("--dssp-fname", dest="dssp_fname", help="Input DSSP file")
+parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
+parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 parser.add_argument("--dssp", action="store_true", dest="dssp", default=False, help="Use as dssp file the pdb-filename with dssp suffix")
 
-parser.add_argument("--msa-file",   dest="msa_file", help="Input MSA file")
-parser.add_argument("--msa-subspec", dest="msa_subspec", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
+parser.add_argument("--msa-subspec-fpath", dest="msa_subspec_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
@@ -130,6 +130,8 @@ parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, defa
 parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=10, help="Max  distance for similarity threshold")
 
 options = parser.parse_args()
-# options = vars(options) # conversion to dictionary ... if {} needed
-proj   = Project(options)
+options_map = vars(options) # conversion to dictionary ... if {} needed
+# proj   = Project(options)
+proj   = Project(options_map)
+
 proj.run()

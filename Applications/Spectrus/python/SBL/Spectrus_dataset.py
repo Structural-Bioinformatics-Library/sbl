@@ -1,36 +1,36 @@
 
 class Spectrus_dataset :
-    def __init__(self, name, full_name, pdb_file_path, chain, msa_file_path, msa_file_subspec, dssp_file_path):
-        self.name = name
-        self.full_name = full_name
+    def __init__(self, short_name, long_name, pdb_fpath, chain, msa_fpath, msa_subspec_fpath, dssp_fpath):
+        self.short_name = short_name
+        self.long_name  = long_name
 
-        self.pdb_file_path = pdb_file_path
+        self.pdb_fpath = pdb_fpath
         self.chain = chain
 
-        self.msa_file_path = msa_file_path
-        self.msa_file_subspec = msa_file_subspec
-        self.dssp_file_path = dssp_file_path
+        self.msa_fpath = msa_fpath
+        self.msa_subspec_fpath = msa_subspec_fpath
+        self.dssp_fpath = dssp_fpath
 
 
-    def get_name(self):
-        return self.name
-    def get_full_name(self):
+    def get_short_name(self):
+        return self.short_name
+    def get_long_name(self):
         return self.full_name
 
-    def get_pdb_file_path(self):
-        return self.pdb_file_path
+    def get_pdb_fpath(self):
+        return self.pdb_fpath
     def get_chain(self):
         return self.chain
 
-    def get_msa_file_path(self):
-        return self.msa_file_path
-    def get_msa_file_subspec(self):
-        return self.msa_file_subspec
+    def get_msa_fpath(self):
+        return self.msa_fpath
+    def get_msa_subspec_fpath(self):
+        return self.msa_subspec_fpath
 
-    def get_dssp_file_path(self):
-        return self.dssp_file_path
+    def get_dssp_fpath(self):
+        return self.dssp_fpath
 
-    def get_pdb_file_path_prefix(self):
-        if not os.path.exists(self.pdb_file_path):
-            sys.exit( ("File %s does not exist" % self.pdb_file_path) )
-        return  os.path.split(self.pdb_file_path)[0]
+    def get_pdb_fpath_prefix(self):
+        if not os.path.exists(self.pdb_fpath):
+            sys.exit( ("File %s does not exist" % self.pdb_fpath) )
+        return  os.path.dirname(self.pdb_fpath)

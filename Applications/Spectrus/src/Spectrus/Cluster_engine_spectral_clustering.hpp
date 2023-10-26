@@ -346,7 +346,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
     char clusters_fn[20];
-    sprintf(clusters_fn, "clusters_%03d.txt", k);
+    sprintf(clusters_fn, "spectral-clust-clusters_k%03d.txt", k);
     std::ofstream out_clusters(clusters_fn);
     km.dump_clusters(l_clusters->begin(), l_clusters->end(), out_clusters);
     out_clusters.close();

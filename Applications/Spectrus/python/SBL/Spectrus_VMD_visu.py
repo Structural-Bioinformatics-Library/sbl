@@ -6,19 +6,20 @@ import pdb
 # A file dumping one VMD file for each clustering produced by Spectrus
 class Spectrus_VMD_visu:
 
-    def __init__(self, odir, ifn_pdb, chain, cluster_files, original_spectrus=False):
+    def __init__(self, odir, pdb_fpath, pdb_id, chain, cluster_files, k_best, original_spectrus=False):
         self.odir = odir
         self.chainid = chain
         self.original_spectrus = original_spectrus
         self.resids = []
+        self.vmd_cmd_best = ""
 
-        self.collect_resids(ifn_pdb)
+        self.collect_resids(pdb_fpath)
         for f in cluster_files:
-            self.dump_cluster(ifn_pdb, f.rstrip())
+            self.dump_cluster(pdb_fpath, pdb_id, chain, f.rstrip(), k_best)
+        print("View best cluster:", self.vmd_cmd_best)
 
-
-    def collect_resids(self, ifn_pdb):
-        with open(ifn_pdb) as pf:
+    def collect_resids(self, pdb_fpath):
+        with open(pdb_fpath) as pf:
             for line in pf:
                 if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chainid:
                     resid = line[22:26].strip()
@@ -27,9 +28,9 @@ class Spectrus_VMD_visu:
                         continue
                     self.resids.append(line[22:26].strip())
 
-    def dump_cluster(self, ifn_pdb, ifn_clustering):
+    def dump_cluster(self, pdb_fpath, pdb_id, chain, cluster_fpath, k_best):
         clusters = []
-        with open(ifn_clustering) as cf:
+        with open(cluster_fpath) as cf:
             for line in cf:
                 if line.strip() and line[0] != "#":
                     clusters.append(line.split()[1].strip() if self.original_spectrus else line.strip())
@@ -46,11 +47,14 @@ class Spectrus_VMD_visu:
             cl_rid[clusters[i]].add(self.resids[i])
 
         # dump selection
-        adir = os.path.split(ifn_pdb)[0]
+        adir = os.path.dirname(pdb_fpath)
+        clust_id = re.sub("\.\w{3}$", "", os.path.basename(cluster_fpath))
+        ofp = "%s/vmd-%s-%s-%s.vmd" % (self.odir, pdb_id, chain, clust_id)
+        if clust_id == k_best:
+            self.vmd_cmd_best = "vmd -e %s" % ofp
 
-        ofn = "%s/vmd-%s.vmd" % (self.odir, re.sub("\.\w{3}$", "", os.path.basename(ifn_clustering)))
-        fp = open(ofn, "w")
-        fp.write( "mol new {0}\n".format(os.path.abspath(ifn_pdb)) )
+        fp = open(ofp, "w")
+        fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
         for cl in cl_rid:
             # fp.write("mol representation Licorice 0.300000 12.000000 12.000000\n")
             fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
@@ -62,4 +66,4 @@ class Spectrus_VMD_visu:
             fp.write("mol addrep top\n\n")
         fp.write( "display resetview\n")
         fp.close()
-        print( ("Dumped " + ofn) )
+        print( ("Dumped " + ofp) )

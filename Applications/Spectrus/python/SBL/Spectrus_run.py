@@ -9,6 +9,10 @@ import matplotlib.pyplot as plt
 import argparse
 import pdb
 
+from SBL import SBL_pytools
+
+from Spectrus_dataset import Spectrus_dataset
+
 # import constants as c
 
 class Spectrus_options_map:
@@ -17,7 +21,7 @@ class Spectrus_options_map:
         self.om["exp_path"] = None
         # self.om["dataset_name"] = None
         self.om["dataset"] = None
-        self.om["msa-file"] = None
+        self.om["msa-fpath"] = None
         self.om["msa-subspec"] = None
 
         self.om["mode"] = None
@@ -62,88 +66,89 @@ class Spectrus_run :
 
 
     def dump(self):
-        print(str(self.om.om))
+        print(str(self.om))
 
-    def __init__(self, options_map):
-        self.om = options_map
+    # om: options map with keys provided by the options parser
+    def __init__(self, om):
+        self.options = om
+
+        # create one dataset with the data file passed
+        ds =   Spectrus_dataset(
+            short_name = "testShort",
+            long_name = "testLong",
+            pdb_fpath = self.options["pdb_fpath"],
+            chain = self.options["chain"],
+            msa_fpath = self.options["msa_fpath"],
+            msa_subspec_fpath = self.options["msa_subspec_fpath"],
+            dssp_fpath = self.options["dssp_fpath"]
+        )
+        # to manipulate via options! todo: move as self.m_ds
+        self.options["dataset"] = ds
 
         lines =  os.popen('which sbl-spectrus.exe').readlines()
         if len(lines)!=1:
             sys.exit("Pb in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
         self.spectrus_exe = lines[0].strip()
 
-        # Create a directory name that can identify a unique run
-        self.odir_info = ["results", self.om.get("dataset_name"), self.om.get("mode")]
-        if self.om.get("dssp"):
-            self.odir_info.append("DSSP")
-
-        if self.om.get("use-jacobi-svd"):
-            self.odir_info.append("JacobiSVD")
-
-        if self.om.get("replication") != None:
-            self.odir_info.append(str(replication))
-
-        if self.om.get("stiffness-cov") != None:
-            self.odir_info.append(str(self.om.get("stiffness-cov")))
-        if self.om.get("stiffness-ncov") != None:
-            self.odir_info.append(str(self.om.get("stiffness-ncov")))
-        if self.om.get("stiffness-hbond") != None:
-            self.odir_info.append(str(self.om.get("stiffness-hbond")))
-
-        self.odir_name = "_".join(self.odir_info)
-        self.odir_path = path.join(self.om.get("exp_path"), self.odir_name)
-        self.setup_odir_path()
-
-        # Create the command line to run
+        # Command and info to create the output directory
+        # These are fleshed when inspecting the individual options
         self.command = [self.spectrus_exe]
-        self.command += ["--result-dir", self.odir_path]
+        self.odir_info = ["results", self.options["dataset"].get_short_name(), self.options["mode"]]
 
-        if self.om.get("ncov-max-dist") != None:
-            self.command += ["--ncov-max-dist", str(self.om.get("ncov-max-dist"))]
-        if self.om.get("sim-max-dist") != None:
-            self.command += ["--sim-max-dist", str(self.om.get("sim-max-dist"))]
+        # Stiffness mode
+        if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
+            self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
+        if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
+            self.command += ["--ncov-mode", self.options["ncov_mode"]]
 
-        msa_file_path = self.om.get("dataset").get_msa_file_path()
-        if os.path.exists(msa_file_path):
-            self.om.set("mode", "MSA")
-        if self.om.get("mode") == "MSA":
+        # Values of stiffnesses: COV, NCOV, HBONDs
+        if self.options["stiffness_cov"] != None:
+            self.command += ["--stiffness-cov",  str(self.options["stiffness_cov"])]
+            self.odir_info.append(str(self.options["stiffness_cov"]))
+        if self.options["stiffness_ncov"] != None:
+            self.command += ["--stiffness-ncov",  str(self.options["stiffness_ncov"])]
+            self.odir_info.append(str(self.options["stiffness_ncov"]))
+        if self.options["stiffness_hbond"] != None:
+            self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
+            self.odir_info.append(str(self.options["stiffness_hbond"]))
+
+        # Distance thresholds for similarities
+        if self.options["ncov_max_dist"] != None:
+            self.command += ["--ncov-max-dist", str(self.options["ncov_max_dist"])]
+        if self.options["sim_max_dist"] != None:
+            self.command += ["--sim-max-dist", str(self.options["sim_max_dist"])]
+
+
+
+        msa_fpath = self.options["dataset"].get_msa_fpath()
+        if self.options["msa_fpath"] != None and os.path.exists(self.options["msa_fpath"]):
+            self.options["mode"] =  "MSA"
+        if self.options["mode"] == "MSA":
             self.command += ["--mode", "MSA"]
-            self.command += ["--msa-file", self.om.get("dataset").get_msa_file_path()]
-            self.command += ["--msa-subspec", self.om.get("dataset").get_msa_file_subspec()]
+            self.command += ["--msa-fpath", self.options["dataset"].get_msa_fpath()]
+            self.command += ["--msa-subspec", self.options["dataset"].get_msa_subspec_fpath()]
 
-        if self.om.get("mode") == "ENM" or self.om.get("mode") == "DM":
-            self.command += ["--mode", self.om.get("mode")]
-            self.command += ["--filename", self.om.get("dataset").get_pdb_file_path()]
-            self.command += ["--load-chains", self.om.get("dataset").get_chain()]
+        if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
+            self.command += ["--mode", self.options["mode"]]
+            self.command += ["--filename", self.options["dataset"].get_pdb_fpath()]
+            self.command += ["--load-chains", self.options["dataset"].get_chain()]
 
             # in using dssp: stiffness of hbonds can be changed too
-            if self.om.get("dssp") :
-                self.command += ["--dssp-file", self.om.get("dataset").get_dssp_file_path()]
-                if self.om.get("stiffness-hbond") != None:
-                    self.command += ["--stiffness-hbond",  str(self.om.get("stiffness-hbond"))]
+            if self.options["dssp"] :
+                self.odir_info.append("DSSP")
+                self.command += ["--dssp-file", self.options["dataset"].get_dssp_fpath()]
 
-            if self.om.get("ncov-max-dist") != None and self.om.get("ncov-max-dist") != 8:
-                self.command += ["--ncov-max-dist",str(self.om.get("ncov-max-dist"))]
 
-            if self.om.get("sim-max-dist") != None and self.om.get("sim-max-dist") != 10:
-                self.command += ["--sim-max-dist",str(self.om.get("sim-max-dist"))]
+        self.odir_name = "_".join(self.odir_info)
+        self.odir_path = self.odir_name # path.join(self.options["exp_path"], self.odir_name)
+        self.command += ["--result-dir", self.odir_path]
+        self.create_odir_path()
 
-            if self.om.get("stiffness-cov") != None:
-                self.command += ["--stiffness-cov",  str(self.om.get("stiffness-cov"))]
-
-            if self.om.get("stiffness-ncov") != None:
-                self.command += ["--stiffness-ncov",  str(self.om.get("stiffness-ncov"))]
-
-            if self.om.get("stiffness-mode") != None and self.om.get("stiffness-mode") != "max":
-                self.command += ["--stiffness-mode", self.om.get("stiffness-mode")]
-
-            if self.om.get("ncov-mode") != None and self.om.get("ncov-mode") != "soft":
-                self.command += ["--ncov-mode", self.om.get("ncov-mode")]
-
-            if self.om.get("use-jacobi-svd"):
-                    self.command += ["--use-jacobi-svd"]
-
+        # if self.options["use-jacobi-svd"]:
+        #         self.command += ["--use-jacobi-svd"]
+        # Create the command line to run
         # sys.exit(self.command)
+
         print(self.command)
 
     # get dataset information
@@ -161,6 +166,9 @@ class Spectrus_run :
         return self.command
 
     def get_all_scores_df(self):
+        # (suffix, odir)
+        #ff = SBL_pytools::find_file_in_output_directory(suffix, self.odir_path)
+        sys.exit()
         return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
 
     def get_best_scores_df(self):
@@ -188,13 +196,6 @@ class Spectrus_run :
     def get_best_clustering(self):
         best_k = self.get_best_k()
         return self.get_clustering(best_k)
-
-    def get_best_clustering_first_pdb_file(self):
-        best_k = self.get_best_k()
-        with open(self.om.get("dataset").get_pdb_path_file_path(),"r") as fp :
-            [pdb_path,chain] = fp.readline().split()
-        pdb_id = path.basename(pdb_path).split(".")[0]
-        return self.get_clustering(best_k,"_"+pdb_id+"_"+chain)
 
     def get_quality_scores_all(self):
         return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
@@ -233,28 +234,28 @@ class Spectrus_run :
             fp.write(cmd)
         return cmd
 
-    def get_first_pdb_file_path(self):
-        with open(self.om.get("dataset").get_pdb_path_file_path(),"r") as fp :
+    def get_first_pdb_fpath(self):
+        with open(self.options["dataset"].get_pdb_path_file_path(),"r") as fp :
             pdb_path = fp.readline().split()[0].strip()
-            pdb_path = path.join(self.om.get("dataset").get_pdb_file_path_prefix(),pdb_path)
+            pdb_path = path.join(self.options["dataset"].get_pdb_fpath_prefix(),pdb_path)
         return pdb_path
 
     def generate_vmd_script_best_k(self) :
         resids = []
-        if self.om.get("mode") == "MSA":
-            pdb_path = self.get_first_pdb_file_path()
+        if self.options["mode"] == "MSA":
+            pdb_path = self.get_first_pdb_fpath()
         else :
-            pdb_path = self.om.get("dataset").get_pdb_file_path()
+            pdb_path = self.options["dataset"].get_pdb_fpath()
         with open(pdb_path ,"r") as pf:
             for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.om.get("dataset").get_chain():
+                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.options["dataset"].get_chain():
                     resid = line[22:26].strip()
                     if resid in resids:
                         print("WARNING: double CA", resid, file=sys.stderr)
                         continue
                     resids.append(resid)
 
-        if self.om.get("mode") == "MSA":
+        if self.options["mode"] == "MSA":
             clusters = self.get_best_clustering_first_pdb_file()
         else :
             clusters = self.get_best_clustering()
@@ -272,16 +273,16 @@ class Spectrus_run :
             cl_rid[clusters[i]].add(resids[i])
 
         # dump selection
-        with open(path.join(self.odir_path, path.basename(self.om.get("dataset").get_pdb_file_path()).split(".")[0] + ".vmd"),"w") as fp :
-            fp.write( "mol new {0}\n".format(path.abspath(self.om.get("dataset").get_pdb_file_path())) )
+        with open(path.join(self.odir_path, path.basename(self.options["dataset"].get_pdb_fpath()).split(".")[0] + ".vmd"),"w") as fp :
+            fp.write( "mol new {0}\n".format(path.abspath(self.options["dataset"].get_pdb_fpath())) )
             fp.write( "mol delrep 0 0\n")
             for cl in cl_rid:
                 fp.write("mol representation NewCartoon 0.300000 12.000000 12.000000\n")
                 fp.write("mol color ColorID {0}\n".format(cl))
-                fp.write("mol selection {{chain {0} and resid {1}}}\n".format(self.om.get("dataset").get_chain(), " ".join(sorted(list(cl_rid[cl])))))
+                fp.write("mol selection {{chain {0} and resid {1}}}\n".format(self.options["dataset"].get_chain(), " ".join(sorted(list(cl_rid[cl])))))
                 fp.write("mol material Opaque\n")
                 fp.write("mol addrep top\n")
 
-    def setup_odir_path(self):
+    def create_odir_path(self):
         if not path.isdir(self.odir_path):
             os.makedirs(self.odir_path)
