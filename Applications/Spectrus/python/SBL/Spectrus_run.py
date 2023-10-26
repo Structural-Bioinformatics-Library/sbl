@@ -147,6 +147,7 @@ class Spectrus_run :
         return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))
 
     def get_best_scores_df(self):
+        pdb.set_trace()
         return pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
 
     def get_best_k(self):

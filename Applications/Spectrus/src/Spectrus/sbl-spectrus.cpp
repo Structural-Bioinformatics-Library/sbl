@@ -81,6 +81,9 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
     ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
+
+    ("min-k", boost::program_options::value<unsigned>()->default_value(2), "Min num of clusters")
+    ("max-k", boost::program_options::value<unsigned>()->default_value(10), "Max num of clusters")
     
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
@@ -280,7 +283,10 @@ int main(int argv, char** argc) {
     Spectrus spectrus (chains, result_dir);
     spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
-    spectrus.set_max_k(10);
+    
+    spectrus.set_min_k( vm.count("min-k") );
+    spectrus.set_max_k( vm.count("max-k") );
+    
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
   }// Spectrus_MSA
@@ -293,7 +299,10 @@ int main(int argv, char** argc) {
 
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
-    spectrus.set_max_k(10);
+  
+    spectrus.set_min_k( vm.count("min-k") );
+    spectrus.set_max_k( vm.count("max-k") );
+    
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());

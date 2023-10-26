@@ -129,6 +129,7 @@ class T_Spectrus
   double m_cm_dist_threshold = 8;
 
   // max k to perform k-means
+  unsigned m_min_k = 2;
   unsigned m_max_k = 20;
 
   // all pairs of residues that have a max distance higher than m_similarity_dist_threshold
@@ -251,6 +252,7 @@ class T_Spectrus
 
   // Clustering
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+  void set_min_k(unsigned min_k){m_min_k = min_k;}
   void set_max_k(unsigned max_k){m_max_k = max_k;}
 
  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
@@ -833,7 +835,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     std::vector<Spectrus_scores> spectrus_scores_best;
     std::vector<Spectrus_scores> spectrus_scores_all;
     std::cout << "...Spectrus: running  k_means for k = ";
-    for (unsigned k = 2; k <= m_max_k; k++){
+    for (unsigned k = m_min_k; k <= m_max_k; k++){
       std::cout << k << " ";
       std::vector<std::size_t> best_clustering;
       K_means_scores km_scores_best;
@@ -883,8 +885,8 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     } // iteration for k
     std::cout << "\n";
     
-    save_scores(spectrus_scores_best,"scores_best.csv");                        
-    save_scores(spectrus_scores_all,"scores_repeats.csv");                      
+    save_scores(spectrus_scores_best,"scores-best.csv");                        
+    save_scores(spectrus_scores_all,"scores-repeats.csv");                      
     std::cout << "---Spectrus++ done\n";         
 
     /*

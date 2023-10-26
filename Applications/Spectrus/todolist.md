@@ -1,10 +1,10 @@
 Parameters:
 
-sbl-spectrus.exe --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
+Debug:
+* msa, k=5 6 : provide kmin kmax to spectrus
 
+./sbl-spectrus-run.py --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --sim-max-dist 20
 
-debug
-run  --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
 
 
 default values:
@@ -16,32 +16,23 @@ default values:
 # Typical use cases
 # i ##############################################################################
 
-
 (DM)
-./sbl-spectrus-run.py -f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A --mode DM
+sbl-spectrus.exe --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
 
 sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
 
 
 (MSA)
-sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --verbose --sim-max-dist 20
+sbl-spectrus.exe --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --sim-max-dist 20
+
+
 
 sbl-spectrus.exe --result-dir msa
---msa-file    ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa
---msa-subspec ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt
---mode MSA --verbose --sim-max-dist 20
-
-sbl-spectrus.exe --result-dir msa --msa-file             ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
-
-(old)
-sbl-spectrus.exe --result-dir msa
---msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa          msa_file_path
---pdb-path-file        ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt
---pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/
+--msa-fpath         ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa
+--msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt
 --mode MSA --verbose --sim-max-dist 20
 
 
-run --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa          msa_file_path --pdb-path-file        ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --mode MSA --verbose --sim-max-dist 20
 
 # Debug
 # i ##############################################################################
