@@ -3,6 +3,7 @@ import pandas as pd
 from os import path
 import os
 import sys
+import re
 
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -72,10 +73,20 @@ class Spectrus_run :
     def __init__(self, om):
         self.options = om
 
-        # create one dataset with the data file passed
+        # Specific name for the dataset processed
+        spec_name = ""
+        if self.options["msa_fpath"] != None and os.path.exists(self.options["msa_fpath"]):
+            entry = self.options["msa_fpath"]
+        elif self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
+            entry = self.options["pdb_fpath"]
+        # ff = os.path.basename(entry)
+        spec_name = os.path.basename(os.path.basename(entry)) # /a/b/toto.txt : b
+        spec_name = re.sub("\.\w{3}$", "", spec_name)
+
+        # Dataset DS
         ds =   Spectrus_dataset(
-            short_name = "testShort",
-            long_name = "testLong",
+            short_name = spec_name,
+            long_name = spec_name,
             pdb_fpath = self.options["pdb_fpath"],
             chain = self.options["chain"],
             msa_fpath = self.options["msa_fpath"],
