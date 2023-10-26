@@ -63,24 +63,26 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   bool help = false;
 
   description.add_options()
-    ("msa-file", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("msa-subspec", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
-    ("mode", boost::program_options::value<std::string>()->default_value("ENM"), "Mode: MSA, DM, ENM")
+ 
+    ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
     ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
-
-	("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
+    
+    ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
+    ("msa-subspec-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+    ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
 
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
 
-    ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
-    ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
 
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
 
-    ("dssp-file,d", boost::program_options::value<std::string>(), "path to a dssp file")
+    ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
+    ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
+    
+    ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
     ("verbose,v", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "print log messages")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
@@ -183,8 +185,8 @@ int main(int argv, char** argc) {
 
   // structures_list_file has priority over pdbFile
   std::vector<std::pair<std::string,std::string>> pdbFilePath_chain_vec;
-  if (vm.count("msa-subspec")) {
-	std::string structures_list_file = vm["msa-subspec"].as<std::string>();
+  if (vm.count("msa-subspec-fpath")) {
+	std::string structures_list_file = vm["msa-subspec-fpath"].as<std::string>();
 	load_structures_list_file(structures_list_file, pdbFilePath_chain_vec);
 
   }
@@ -192,7 +194,7 @@ int main(int argv, char** argc) {
 	auto& files = mcsl.get_loaded_file_paths();
 	auto& chains = mcsl.get_loaded_chains();
 	std::size_t nb_files = files.size();
-	if (nb_files == 0) { std::cerr << "Set msa-subspec or loaded_filepath" << std::endl; return -1; }
+	if (nb_files == 0) { std::cerr << "Set msa-subspec" << std::endl; return -1; }
 
 	std::size_t nb_chains = chains.size();
 	if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }
@@ -257,15 +259,16 @@ int main(int argv, char** argc) {
   }
 
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA) {
-	if (vm.count("msa-file") == 0)
-		std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
-
-    std::string msa_file_path = vm["msa-file"].as<std::string>();
+  if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    if (vm.count("msa-fpath") == 0) // option MSA passed ... but no MSA file
+      std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
+    
+    std::string msa_file_path = vm["msa-fpath"].as<std::string>();
     MSA_one_letter_code msa;
 
     if (!msa.load(msa_file_path)) { return -1; }
-	unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
+    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
 
     std::cout << "MSA\n";
     msa.print();
@@ -299,9 +302,9 @@ int main(int argv, char** argc) {
 
     spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
 
-    if (vm.count("dssp-file")) {
+    if (vm.count("dssp-fpath")) {
       spectrus.set_use_dssp(true);
-      spectrus.set_dssp_fname(vm["dssp-file"].as<std::string>());
+      spectrus.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
     }
 
     spectrus.doit_all();

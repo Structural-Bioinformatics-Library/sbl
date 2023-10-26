@@ -16,40 +16,6 @@ from Spectrus_dataset import Spectrus_dataset
 
 # import constants as c
 
-class Spectrus_options_map:
-    def __init__(self):
-        self.om = dict()
-        self.om["exp_path"] = None
-        # self.om["dataset_name"] = None
-        self.om["dataset"] = None
-        self.om["msa-fpath"] = None
-        self.om["msa-subspec"] = None
-
-        self.om["mode"] = None
-        self.om["stiffness-mode"] = None
-        self.om["ncov-mode"] = None
-
-        self.om["ncov-max-dist"] = None
-        self.om["sim-max-dist"] = None
-
-        self.om["dssp"] = False
-        self.om["use-jacobi-svd"] = False
-        self.om["replication"]= None
-        self.om["stiffness-cov"] = None
-        self.om["stiffness-ncov"] = None
-        self.om["stiffness-hbond"] = None
-
-
-    def set(self, key, val):
-        self.om[key] = val
-
-    def get(self, key):
-        if key == "dataset_name":
-            return self.om["dataset"].get_name()
-
-        if not key in self.om.keys():
-            sys.exit( ("Key " + key + " not in options map") )
-        return self.om[key]
 
 class Spectrus_run :
     # A spectrus run correspond to runnimg the spectrus executable once with a set of parameters
@@ -129,15 +95,13 @@ class Spectrus_run :
         if self.options["sim_max_dist"] != None:
             self.command += ["--sim-max-dist", str(self.options["sim_max_dist"])]
 
-
-
         msa_fpath = self.options["dataset"].get_msa_fpath()
         if self.options["msa_fpath"] != None and os.path.exists(self.options["msa_fpath"]):
             self.options["mode"] =  "MSA"
         if self.options["mode"] == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa-fpath", self.options["dataset"].get_msa_fpath()]
-            self.command += ["--msa-subspec", self.options["dataset"].get_msa_subspec_fpath()]
+            self.command += ["--msa-subspec-fpath", self.options["dataset"].get_msa_subspec_fpath()]
 
         if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
             self.command += ["--mode", self.options["mode"]]
@@ -147,7 +111,7 @@ class Spectrus_run :
             # in using dssp: stiffness of hbonds can be changed too
             if self.options["dssp"] :
                 self.odir_info.append("DSSP")
-                self.command += ["--dssp-file", self.options["dataset"].get_dssp_fpath()]
+                self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
 
 
         self.odir_name = "_".join(self.odir_info)
@@ -180,10 +144,10 @@ class Spectrus_run :
         # (suffix, odir)
         #ff = SBL_pytools::find_file_in_output_directory(suffix, self.odir_path)
         sys.exit()
-        return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))
 
     def get_best_scores_df(self):
-        return pd.read_csv(path.join(self.odir_path,"scores_best.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
 
     def get_best_k(self):
         best_scores_df = self.get_best_scores_df()
@@ -198,29 +162,15 @@ class Spectrus_run :
             sys.exit("I am expecting a single file")
         return lines[0]
 
-        # clusters_vec = []
-        # if suffix == None:
-        #     cluster_path = path.join(self.odir_path,"cluster_"+str(k)+".txt")
-        # else :
-        #     cluster_path = path.join(self.odir_path,"cluster_"+str(k)+suffix+".txt")
-
-        # with open(cluster_path,"r") as fh:
-        #     for line in fh.readlines():
-        #         if line.strip() == "-":
-        #             clusters_vec.append(-1)
-        #         else :
-        #             clusters_vec.append(int(line.strip()))
-        # return clusters_vec
-
     def get_best_clustering(self):
         best_k = self.get_best_k()
         return self.get_clustering(best_k)
 
     def get_quality_scores_all(self):
-        return pd.read_csv(path.join(self.odir_path,"scores_repeats.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))
 
     def get_quality_scores_best(self):
-        return pd.read_csv(path.join(self.odir_path,"scores_best.csv"))
+        return pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
 
     def get_quality_score_plot_path(self):
         return self.quality_score_box_plot_path

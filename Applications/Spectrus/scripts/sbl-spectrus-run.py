@@ -14,7 +14,7 @@ import sys
 from SBL import Spectrus_dataset
 from Spectrus_dataset import Spectrus_dataset
 from SBL import Spectrus_run
-from Spectrus_run import Spectrus_options_map, Spectrus_run
+from Spectrus_run import Spectrus_run
 
 from SBL import Spectrus_VMD_visu
 from Spectrus_VMD_visu import Spectrus_VMD_visu

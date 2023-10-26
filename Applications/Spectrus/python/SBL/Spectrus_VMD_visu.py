@@ -52,9 +52,9 @@ class Spectrus_VMD_visu:
         if not rem:
             print(os.path.basename(cluster_fpath))
             sys.exit("Cluster filename dot not end with -k(\d+).txt")
-        clust_id = int(rem.group(1))
-        ofp = "%s/vmd-%s-%s-%s.vmd" % (self.odir, pdb_id, chain, clust_id)
-        if clust_id == k_best:
+        clust_k = int(rem.group(1))
+        ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
+        if clust_k == k_best:
             self.vmd_cmd_best = "vmd -e %s" % ofp
 
         fp = open(ofp, "w")
