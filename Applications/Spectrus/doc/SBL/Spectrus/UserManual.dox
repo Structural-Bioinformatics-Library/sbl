@@ -11,7 +11,8 @@
 
 \tableofcontents
 
-\fc{mention prefactors; mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand}
+\fc{mention prefactors; mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand;
+calculation of eigenvals and vec:  Eigen::Success}
 
 \section sec-Spectrus-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -103,6 +103,9 @@ class Spectrus_run :
         if self.om.get("sim-max-dist") != None:
             self.command += ["--sim-max-dist", str(self.om.get("sim-max-dist"))]
 
+        msa_file_path = self.om.get("dataset").get_msa_file_path()
+        if os.path.exists(msa_file_path):
+            self.om.set("mode", "MSA")
         if self.om.get("mode") == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa-file", self.om.get("dataset").get_msa_file_path()]

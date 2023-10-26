@@ -26,10 +26,10 @@ from Spectrus_VMD_visu import Spectrus_VMD_visu
 class Project:
     def __init__(self, options):
         self.options = options
-        if self.options.pdb_fname is None:
-            sys.exit("Provide PDB file")
+        if self.options.pdb_fname is None and self.options.msa_file is None:
+            sys.exit("Provide PDB file or MSA file")
 
-        if self.options.chain  is None:
+        if self.options.pdb_fname and self.options.chain  is None:
             sys.exit("Provide the chain id")
 
         # dssp with filename : toto.pdb -> toto.dssp
@@ -43,7 +43,7 @@ class Project:
             full_name = "test",
             pdb_file_path = self.options.pdb_fname,
             chain = self.options.chain,
-            msa_file_path = self.options.msa_fname,
+            msa_file_path = self.options.msa_file,
             msa_file_subspec = self.options.msa_subspec,
             dssp_file_path = self.options.dssp_fname
         )
@@ -114,7 +114,7 @@ parser.add_argument("-f", "--pdb-filename",  dest="pdb_fname", help="Input PDB f
 parser.add_argument("--dssp-fname", dest="dssp_fname", help="Input DSSP file")
 parser.add_argument("--dssp", action="store_true", dest="dssp", default=False, help="Use as dssp file the pdb-filename with dssp suffix")
 
-parser.add_argument("--msa-fname",   dest="msa_fname", help="Input MSA file")
+parser.add_argument("--msa-file",   dest="msa_file", help="Input MSA file")
 parser.add_argument("--msa-subspec", dest="msa_subspec", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")

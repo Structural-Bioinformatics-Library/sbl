@@ -180,7 +180,7 @@ private:
   static bool s_verbose;
 
 private:
-  void compute_degrees_and_graph_volume();
+  void compute_generalized_degrees_and_graph_volume();
   void compute_symmetric_laplacian();
   void compute_least_k_eigenvalues_vectors();
   void compute_unit_vectors(unsigned k); // row vectros from the sub-matrix of size n x k
@@ -190,7 +190,7 @@ public:
 
   // These calculations are common to all clusterings, whatever the value of k
   void preprocess(){
-    compute_degrees_and_graph_volume();
+    compute_generalized_degrees_and_graph_volume();
     compute_symmetric_laplacian();
     compute_least_k_eigenvalues_vectors();
   }
@@ -218,11 +218,10 @@ template <class GraphType> bool     T_Spectral_clustering<GraphType>::s_verbose 
 
 // Compute the generalized degree of each vertex and the volume of the graph
 template <class GraphType>
-void T_Spectral_clustering<GraphType>::compute_degrees_and_graph_volume()
+void T_Spectral_clustering<GraphType>::compute_generalized_degrees_and_graph_volume()
 {
   SCG_vertex_iterator vi, vi_end;
   for (boost::tie(vi, vi_end) = boost::vertices(m_graph); vi != vi_end; ++vi) {
-    // todo xfc: debug, value of degree = ???
     // std::cout << "Vertex descriptor #" << *vi  << " degree:" << boost::degree(*vi, m_graph);
 
     SCG_incident_edges ei, ei_end;
@@ -283,10 +282,15 @@ void T_Spectral_clustering<GraphType>::compute_symmetric_laplacian(){
 template <class GraphType>
 void T_Spectral_clustering<GraphType>::compute_least_k_eigenvalues_vectors()
 {
+  // https://eigen.tuxfamily.org/dox-devel/classEigen_1_1SelfAdjointEigenSolver.html
   std::cout << "Spectral_clustering::compute_least_k_eigenvals\n";
-  Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);
+  Eigen::SelfAdjointEigenSolver< Eigen::MatrixXd > es(m_norm_laplacian);//m_norm_lapacian is symetric
+  // See Core/util/Constants.h
+  auto res = es.info();
+  assert(res == Eigen::Success);
+  
   Eigen::MatrixXd D = es.eigenvalues().asDiagonal();
-  m_eigenvecs_sorted = es.eigenvectors(); // xfc todo: check nan
+  m_eigenvecs_sorted = es.eigenvectors();
   m_eigenvals_sorted = es.eigenvalues();
 
   // https://eigen.tuxfamily.org/dox-devel/structEigen_1_1IOFormat.html

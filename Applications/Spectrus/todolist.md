@@ -2,22 +2,6 @@ Parameters:
 debug
 run  --mode DM --filename ../data/datasets/paper/7kgq.pdb --load-chains A
 
-(vend soir)
-Mode MSA: valid alignment length is 236 residues
-MSA Calpha_dist matrix has dim 236 and 27730 entries
-Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: 2051/25679/27730/55696
-MSA fluctuations computed: 2051 pairs out of 236x236=55696 possible ones
-
-
-(vend midi)
-MSA Calpha_dist matrix has dim 236 and 29146 entries
-Spectrus::initialize_sparse_fluctuation_matrix used/unused/total: 2051/25679/27730/55696
-MSA fluctuations computed: 2051 pairs out of 236x236=55696 possible ones
-
-(d=20)
-Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: 2051/25679/27730/55696
-(d=15)
-Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: 976/26754/27730/55696
 
 default values:
 
@@ -36,8 +20,7 @@ sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --filename ../
 
 
 (MSA)
-
-sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --pdb-path-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --pdb-path-file-prefix ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/ --mode MSA --verbose --sim-max-dist 20
+sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --verbose --sim-max-dist 20
 
 sbl-spectrus.exe --result-dir msa
 --msa-file    ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa
