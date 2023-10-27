@@ -668,7 +668,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
       file_name_stream << m_result_dir << "/";
     }
     assert(m_pdb_ids.size() == 1);
-    file_name_stream << "spectrus-cluster-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
+    file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
     for (std::size_t clust : clusters){
@@ -689,7 +689,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
         file_name_stream << m_result_dir << "/";
       }
       // file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
-      file_name_stream << "spectrus-cluster-" << m_pdb_ids[chaini] << "-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
+      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chaini] << "-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
 
       bool first_line = true;

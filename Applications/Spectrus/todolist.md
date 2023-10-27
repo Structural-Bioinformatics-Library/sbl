@@ -33,7 +33,9 @@ sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.p
 * todo 1: debug with --kmin 5 : why infinite .. or very large values ?
 * todo 2: check vmd outputs
 
-sbl-spectrus.exe --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --sim-max-dist 20
+sbl-spectrus.exe --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --sim-max-dist 20
+
+./sbl-spectrus-run.py --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --sim-max-dist 20
 
 
 
