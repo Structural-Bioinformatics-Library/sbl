@@ -52,10 +52,10 @@ class Project:
         #1URZ.pdb A
         #1RER.pdb A
         #...
-        elif self.options["msa_subspec"] and os.path.exists(self.options["msa_subspec"]):
-            dirname = os.path.dirname(self.options["msa_subspec"])
+        elif self.options["msa_subspec_fpath"] and os.path.exists(self.options["msa_subspec_fpath"]):
+            dirname = os.path.dirname(self.options["msa_subspec_fpath"])
 
-            lines = open(self.options["msa_subspec"]).readlines()
+            lines = open(self.options["msa_subspec_fpath"]).readlines()
             for line in lines:
                 rem =  pdb_chain_re.search(line.rstrip())
                 if rem:
@@ -77,30 +77,34 @@ class Project:
         with open(path.join(odirp,"error_lo1g_runs.txt"),"w") as error_f:
             command = run.get_command()
             print(run.dump_command_line())
-            p = subprocess.Popen(command,stderr = error_f)
-            p_status = p.wait()
 
-            print("\n+++ Spectrus-run.py analysis...\n")
+            # results already computed => stats only => no execution of sbl-spectrus.exe
+            if self.options["run_mode"] != "stats":
+                p = subprocess.Popen(command,stderr = error_f)
+                p_status = p.wait()
 
-            # best clustering
-            ref_clustering = run.get_best_clustering()
-            k_best = run.get_best_k()
-            print("\n\nBest value of k:", k_best)
+            # stats
+            if self.options["run_mode"] != "run":
+                print("\n+++ Spectrus-run.py analysis...\n")
+                # best clustering
+                best_k = run.get_best_k()
+                best_clusterings = run.get_clusterings_for_k(best_k)
+                print("Best value of k is:", best_k)
+                print("\nBest clusterings are:", best_clusterings)
 
-            # quality plot
-            qp = run.save_quality_score_plot()
-            print("Quality plot dumped " + qp)
+                # quality plot
+                qp = run.save_quality_score_plot()
+                print("Quality plot dumped " + qp)
 
-            # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
-            # [(a/b/c/toto.pdb, toto, chain_id),...]
-            self.get_pdbPath_pdbId_chain_list()
-            for (pdb_fp, pdb_id, chain) in self.pdb_list:
-                pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                cmd = "ls %s/spectrus-cluster*.txt" % odirp
-                my_clusters = os.popen(cmd).readlines()
-                visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, k_best)
-
-            print("--- Spectrus-run.py analysis done\n")
+                # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
+                # [(a/b/c/toto.pdb, toto, chain_id),...]
+                self.get_pdbPath_pdbId_chain_list()
+                for (pdb_fp, pdb_id, chain) in self.pdb_list:
+                    pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
+                    cmd = "ls %s/spectrus-cluster*.txt" % odirp
+                    my_clusters = os.popen(cmd).readlines()
+                    visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
+                print("--- Spectrus-run.py analysis done\n")
 
 
 
@@ -128,6 +132,8 @@ parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, de
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
 parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=8, help="Max distance for NCOV contacts")
 parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=10, help="Max  distance for similarity threshold")
+
+parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
 
 options = parser.parse_args()
 options_map = vars(options) # conversion to dictionary ... if {} needed

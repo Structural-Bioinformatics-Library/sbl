@@ -147,25 +147,16 @@ class Spectrus_run :
         return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))
 
     def get_best_scores_df(self):
-        pdb.set_trace()
         return pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
 
     def get_best_k(self):
         best_scores_df = self.get_best_scores_df()
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
-    def get_clustering(self,k,suffix=None):
+    # In case of MSA mode: 1 cluster per structure
+    def get_clusterings_for_k(self, k):
         cmd = "ls %s/spectrus-cluster*-k%s.txt" % (self.odir_path, k)
-        lines = os.popen(cmd).readlines()
-        print(lines)
-        if len(lines) != 1:
-            print(lines)
-            sys.exit("I am expecting a single file")
-        return lines[0]
-
-    def get_best_clustering(self):
-        best_k = self.get_best_k()
-        return self.get_clustering(best_k)
+        return os.popen(cmd).readlines()
 
     def get_quality_scores_all(self):
         return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))

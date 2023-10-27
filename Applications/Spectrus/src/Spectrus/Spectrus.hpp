@@ -130,7 +130,7 @@ class T_Spectrus
 
   // max k to perform k-means
   unsigned m_min_k = 2;
-  unsigned m_max_k = 20;
+  unsigned m_max_k = 10;
 
   // all pairs of residues that have a max distance higher than m_similarity_dist_threshold
   // have a similarity set to 0

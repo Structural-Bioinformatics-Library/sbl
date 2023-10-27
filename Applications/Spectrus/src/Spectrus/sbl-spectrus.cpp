@@ -284,8 +284,8 @@ int main(int argv, char** argc) {
     spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     
-    spectrus.set_min_k( vm.count("min-k") );
-    spectrus.set_max_k( vm.count("max-k") );
+    spectrus.set_min_k( vm["min-k"].as<unsigned>() );
+    spectrus.set_max_k( vm["max-k"].as<unsigned>() );
     
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
@@ -300,8 +300,8 @@ int main(int argv, char** argc) {
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
   
-    spectrus.set_min_k( vm.count("min-k") );
-    spectrus.set_max_k( vm.count("max-k") );
+    spectrus.set_min_k( vm["min-k"].as<unsigned>() );
+    spectrus.set_max_k( vm["max-k"].as<unsigned>() );
     
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
