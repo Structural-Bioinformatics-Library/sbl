@@ -20,12 +20,19 @@ default values:
 sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
 ./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
 
-
 sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A 
 ./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A 
 
 
+./sbl-spectrus-run.py --pdb-fpath ../data/datasets/class_II_fusion/1URZ.pdb --load-chain A
+
+
+
 (MSA)
+
+* todo 1: debug with --kmin 5 : why infinite .. or very large values ?
+* todo 2: check vmd outputs
+
 sbl-spectrus.exe --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --msa-subspec-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --sim-max-dist 20
 
 
