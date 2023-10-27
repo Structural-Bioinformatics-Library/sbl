@@ -72,6 +72,12 @@ class Spectrus_run :
         self.command = [self.spectrus_exe]
         self.odir_info = ["results", self.options["dataset"].get_short_name(), self.options["mode"]]
 
+        # Num clusters
+        if self.options["kmin"] != None:
+            self.command += ["--kmin", str(self.options["kmin"])]
+        if self.options["kmax"] != None:
+            self.command += ["--kmax", str(self.options["kmax"])]
+
         # Stiffness mode
         if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
             self.command += ["--stiffness-mode", self.options["stiffness_mode"]]

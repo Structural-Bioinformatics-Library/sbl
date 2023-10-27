@@ -17,7 +17,11 @@ default values:
 # i ##############################################################################
 
 (DM)
-sbl-spectrus.exe --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
+sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
+
+./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
+
+
 
 sbl-spectrus.exe --result-dir results/test/results_test_DM_10_1_5 --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A  --mode DM
 

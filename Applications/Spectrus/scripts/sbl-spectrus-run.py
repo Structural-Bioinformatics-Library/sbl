@@ -101,7 +101,7 @@ class Project:
                 self.get_pdbPath_pdbId_chain_list()
                 for (pdb_fp, pdb_id, chain) in self.pdb_list:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                    cmd = "ls %s/spectrus-cluster*.txt" % odirp
+                    cmd = "ls %s/spectrus-cluster-%s*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
                     visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
                 print("--- Spectrus-run.py analysis done\n")
@@ -134,6 +134,8 @@ parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, defa
 parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=10, help="Max  distance for similarity threshold")
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
+parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
+parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")
 
 options = parser.parse_args()
 options_map = vars(options) # conversion to dictionary ... if {} needed

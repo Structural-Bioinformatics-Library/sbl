@@ -146,7 +146,6 @@ class T_Spectrus
   std::string m_SB_fname = "";
 
   // PDB and chain id -- when mode != MSA
-  std::string m_pdb_id = "1abc";
   char m_chain_id = 'A';
   
   // Eigensolver
@@ -164,8 +163,9 @@ class T_Spectrus
   // m_msa is only used if mode = MSA
   Multiple_sequence_alignment* m_msa = nullptr;
 
+  std::vector<std::string>& m_pdb_ids;
   std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
-
+  
   // This vector is filled with the pair of residues that never coexist or coexist only once
   // it's currently useless, but could be used to implement a strategy to deal with such pairs of residues
   std::vector<std::pair<unsigned,unsigned>> m_residues_never_coexist;
@@ -192,9 +192,11 @@ class T_Spectrus
   public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectrus(std::vector<Polypeptide_chain_representation*>& pcr_vec, std::string result_dir) :
-    m_result_dir(result_dir),
-    m_pcr_vec(pcr_vec)
+  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<Polypeptide_chain_representation*>& pcr_vec, 
+	     std::string result_dir) :
+    m_pdb_ids(pdb_ids),
+    m_pcr_vec(pcr_vec),
+    m_result_dir(result_dir)
   {}
 
   T_Spectrus(Polypeptide_chain_representation* pcr, std::string result_dir) :
@@ -665,7 +667,8 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
     }
-    file_name_stream << "spectrus-cluster-" << m_pdb_id << "-" << m_chain_id << "-k" << k << ".txt";
+    assert(m_pdb_ids.size() == 1);
+    file_name_stream << "spectrus-cluster-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
     for (std::size_t clust : clusters){
@@ -686,7 +689,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clusters(unsigned k, std::vector<std:
         file_name_stream << m_result_dir << "/";
       }
       // file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
-      file_name_stream << "spectrus-cluster-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
+      file_name_stream << "spectrus-cluster-" << m_pdb_ids[chaini] << "-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
 
       bool first_line = true;

@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iterator>
 #include <algorithm>
+#include <regex>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
@@ -82,8 +83,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
     ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
 
-    ("min-k", boost::program_options::value<unsigned>()->default_value(2), "Min num of clusters")
-    ("max-k", boost::program_options::value<unsigned>()->default_value(10), "Max num of clusters")
+    ("kmin", boost::program_options::value<unsigned>()->default_value(2), "Min num of clusters")
+    ("kmax", boost::program_options::value<unsigned>()->default_value(10), "Max num of clusters")
     
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
@@ -101,17 +102,23 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
 }
 
-bool load_structures_list_file(std::string& structures_list_file,
-std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
-  std::ifstream ifs(structures_list_file);
+std::vector<std::tuple<std::string, std::string, std::string>> pdb_fpath_id_chain__vec;
 
+std::string change_suffix(std::string fname, std::string nsuffix){
+  std::regex regex("\\.pdb$");
+  return std::regex_replace(fname, regex, nsuffix);
+}
+
+bool load_structures_list_file(std::string& msa_subspec_fpath){
+  std::ifstream ifs(msa_subspec_fpath);
 
   unsigned file_count = 0;
   for (std::string line ; std::getline(ifs,line);) {
     if (line[0] != '#') {
       unsigned sep = line.find(" ");
       std::string path = line.substr(0,sep); // eg "1URZ.pdb"
-      std::string chain = line.substr(sep+1);// eg 'A'
+      std::string pdb_id = change_suffix(path, std::string(""));
+      std::string pdb_chain = line.substr(sep+1);// eg 'A'
 
 	  /* Exple: pdb_parent_path
 		 $3 = filesystem::path "/user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb" = {[root-directory] = "/", [1] = "user", [2] = "fcazals", [3] = "home", [4] = "projects",
@@ -120,7 +127,7 @@ std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
 	  */
 	  // directory containing the alignment files and the individual PDB files
 	  // NB: recompute parent_path each time to avoid the accumulation of file suffixes at the end
-	  std::filesystem::path pdb_parent_path = std::filesystem::path(structures_list_file).parent_path();
+	  std::filesystem::path pdb_parent_path = std::filesystem::path(msa_subspec_fpath).parent_path();
       pdb_parent_path /= std::filesystem::path(path); // operator /=  appends the filename 1URZ.pdb to the prefix
       std::filesystem::directory_entry pdb_file_entry(pdb_parent_path);
 
@@ -129,14 +136,14 @@ std::vector<std::pair<std::string, std::string>>& pdb_file_path_vec) {
         return false;
       }
 
-      if (chain.length() != 1){
+      if (pdb_chain.length() != 1){
         std::cerr << "One chain id must be provided : " << line << std::endl;
         return false;
       }
-	  // Exple pair in the vector
-	  // first = "/home/fcazals/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb",
-	  // second = "A"}}
-      pdb_file_path_vec.push_back(std::make_pair(std::filesystem::canonical(pdb_parent_path).string(),chain));
+      // Exple pair in the vector
+      // first = "/home/fcazals/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb",
+      // second = "A"}}
+      pdb_fpath_id_chain__vec.push_back(std::make_tuple(std::filesystem::canonical(pdb_parent_path).string(), pdb_id, pdb_chain));
       ++file_count;
     }
   }
@@ -186,12 +193,10 @@ int main(int argv, char** argc) {
 	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
 
-  // structures_list_file has priority over pdbFile
-  std::vector<std::pair<std::string,std::string>> pdbFilePath_chain_vec;
+  // msa_subspec_fpath for MSA has priority over a single pdb file
   if (vm.count("msa-subspec-fpath")) {
-	std::string structures_list_file = vm["msa-subspec-fpath"].as<std::string>();
-	load_structures_list_file(structures_list_file, pdbFilePath_chain_vec);
-
+	std::string msa_subspec_fpath = vm["msa-subspec-fpath"].as<std::string>();
+	load_structures_list_file(msa_subspec_fpath);
   }
   else {
 	auto& files = mcsl.get_loaded_file_paths();
@@ -201,17 +206,20 @@ int main(int argv, char** argc) {
 
 	std::size_t nb_chains = chains.size();
 	if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }
-
+	
 	for(std::size_t i = 0; i < nb_files; ++i) {
 	  if(chains[i].size() == 0) { std::cerr << "Chains must be set." << std::endl; return -1; }
-	  pdbFilePath_chain_vec.push_back( std::make_pair( files[i], chains[i][0]));
+	  
+	  std::filesystem::path fn = std::filesystem::path(files[i]).filename();
+	  std::string pdb_id = change_suffix(fn, std::string(""));
+	  pdb_fpath_id_chain__vec.push_back( std::make_tuple( files[i], pdb_id, chains[i][0]));
 	}
   }//end else
 
   // result_dir_path
   std::filesystem::path result_dir_path;
   if (vm.count("result-dir"))    result_dir_path = std::filesystem::path(vm["result-dir"].as<std::string>());
-  else     result_dir_path = std::filesystem::path("./results");
+  else     result_dir_path = std::filesystem::path("./results-default");
 
   if (!std::filesystem::directory_entry(result_dir_path).is_directory()){
     if (!std::filesystem::create_directories(result_dir_path)){
@@ -221,20 +229,25 @@ int main(int argv, char** argc) {
   }
   std::string result_dir = std::filesystem::canonical(result_dir_path).string();
 
+  // Prepare the pieces of info to be passed to Spectrus
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   std::vector<std::string> my_files;
+  std::vector<std::string> my_pdb_ids;
   std::vector< std::vector<std::string> > my_chains;
-  for (auto& path_chain_pair : pdbFilePath_chain_vec ){
-    std::cout << path_chain_pair.first << "\n";
+  for (auto& pdb_fpath_id_chain_triple : pdb_fpath_id_chain__vec ){
+    std::cout << "Collected " << std::get<0>(pdb_fpath_id_chain_triple) << " " \
+	      << std::get<1>(pdb_fpath_id_chain_triple) << " " << std::get<2>(pdb_fpath_id_chain_triple) << "\n";
+    
     // {"/path/toto1.pdb", ""}
-    //mcsl.set_loaded_file_paths( {path_chain_pair.first} );
+    //mcsl.set_loaded_file_paths( {pdb_fpath_id_chain_triple.first} );
     // {{'A', 'B', } }  if 2 chains for the 1st file
-    //mcsl.set_loaded_chains( {{path_chain_pair.second}} );
-    my_files.push_back(path_chain_pair.first);
-
-    std::vector<std::string> file_chains; file_chains.push_back(path_chain_pair.second);
-    my_chains.push_back( file_chains );
+    //mcsl.set_loaded_chains( {{pdb_fpath_id_chain_triple.second}} );
+    my_files.push_back(std::get<0>(pdb_fpath_id_chain_triple));
+    my_pdb_ids.push_back(std::get<1>(pdb_fpath_id_chain_triple));
+    
+    std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back(std::get<2>(pdb_fpath_id_chain_triple));
+    my_chains.push_back( pdb_file_chains );
     i++;
   }
   std::cout << std::endl;
@@ -256,9 +269,9 @@ int main(int argv, char** argc) {
     return -1;
   }
 
-  std::vector<Polypeptide_chain_representation*> chains;
+  std::vector<Polypeptide_chain_representation*> pcrep_chains;
   for(auto& protein : loader.get_protein_representations()) {
-    chains.push_back( &(protein->chains_begin()->second) );
+    pcrep_chains.push_back( &(protein->chains_begin()->second) );
   }
 
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
@@ -280,19 +293,19 @@ int main(int argv, char** argc) {
     msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
     //msa.print_valid_alignment_index_to_chain_index();
 
-    Spectrus spectrus (chains, result_dir);
+    Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     
-    spectrus.set_min_k( vm["min-k"].as<unsigned>() );
-    spectrus.set_max_k( vm["max-k"].as<unsigned>() );
+    spectrus.set_min_k( vm["kmin"].as<unsigned>() );
+    spectrus.set_max_k( vm["kmax"].as<unsigned>() );
     
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
   }// Spectrus_MSA
   // modes other than MSA: DM or ENM
   else	{
-    Spectrus spectrus (chains, result_dir);
+    Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_ncov_mode(ncov_mode);
@@ -300,8 +313,8 @@ int main(int argv, char** argc) {
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
   
-    spectrus.set_min_k( vm["min-k"].as<unsigned>() );
-    spectrus.set_max_k( vm["max-k"].as<unsigned>() );
+    spectrus.set_min_k( vm["kmin"].as<unsigned>() );
+    spectrus.set_max_k( vm["kmax"].as<unsigned>() );
     
     spectrus.set_verbose(vm["verbose"].as<bool>());
 
