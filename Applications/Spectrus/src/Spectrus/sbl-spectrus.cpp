@@ -289,9 +289,9 @@ int main(int argv, char** argc) {
     std::cout << "MSA\n";
     msa.print();
     msa.set_verbose(true);
-    //msa.print_alignment_index_to_chain_index();
+    // msa.print_alignment_index_to_chain_index(); // debug
     msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
-    //msa.print_valid_alignment_index_to_chain_index();
+    // msa.print_valid_alignment_index_to_chain_index(); // debug
 
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_msa(&msa);

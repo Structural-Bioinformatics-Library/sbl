@@ -1,3 +1,5 @@
+* Spectrus_Experiment_T :
+
 Parameters:
 
 Debug:
@@ -20,8 +22,8 @@ default values:
 sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
 ./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
 
-sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A 
-./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A 
+sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
 
 ./sbl-spectrus-run.py --pdb-fpath ../data/datasets/class_II_fusion/1URZ.pdb --load-chain A

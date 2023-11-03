@@ -194,6 +194,12 @@ namespace SBL
       bool unit_exist(unsigned chain_index,unsigned alignment_index)
       {return (m_MSA[chain_index][alignment_index] != m_alignment_blank_unit);}
 
+      // Second arg: valid align index ie index in the rang 0..num_alids-1
+      bool unit_exists_from_vai(unsigned chain_index, unsigned vai){
+	return unit_exist(chain_index, 
+			  sequence_index_to_alignment_index(chain_index, valid_alignment_index_to_sequence_index(chain_index,vai)) );
+      }
+
       unsigned get_sequence_length(unsigned chain_index){
         return m_sequence_length[chain_index]; }
 

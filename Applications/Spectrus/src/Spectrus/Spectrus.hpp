@@ -360,6 +360,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
   
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
    unsigned num_pairs=0;
+   // inspect all pairs of Calpha in the alignment
    for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
       bool ij_set = false;
@@ -367,12 +368,16 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
 	
-        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+
+	// need to check existence in case a small num of - would be tolerated in a column of the MSA
+	/*
+	  if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
             m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
-        {
+	*/
+	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-
+	  
           double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
 	  
@@ -384,7 +389,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
         }
       }//loop on chains
     }// loo on j
-  std::cout << boost::format("MSA Calpha_dist upper triangular matrix, dim %d and %d entries\n") % m_dim % num_pairs;
+  std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim % num_pairs;
 /*
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
   for (unsigned i = 0; i < m_dim; ++i)
