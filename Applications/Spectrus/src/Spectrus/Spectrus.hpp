@@ -156,7 +156,7 @@ class T_Spectrus
 
   //Data structures
 
-  unsigned m_dim = 0;
+  unsigned m_dim = 0; // seek m_dim = for the initialization
 
   Index_to_C_alpha_table m_index_to_C_alpha_table;
 
@@ -230,26 +230,30 @@ class T_Spectrus
   // matrices of distances between pairs of Calpha
   void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   
-
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
   void set_verbose (bool verbose ){m_verbose = verbose ;}
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  void compute_index_to_C_alpha_table();
-  void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
-  void compute_Calpha_distance_matrix_MSA(); // max over the set of structures passed
-
-  //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
-  void initialize_sparse_fluctuation_matrix(); // Matrix_sparse&);
   
+
   // ENM model
   void build_ENM(Polypeptide_chain_representation*);
+  void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
   void compute_fluctuation_matrix_ENM();
+
+  // MSA
+  void compute_Calpha_distance_matrix_MSA(); // max over the set of structures passed
   void compute_fluctuation_matrix_MSA();
+  void compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights);
+ 
+
+  // Generic functions
+  void compute_index_to_C_alpha_table();
+  //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
+  void initialize_sparse_fluctuation_matrix(); // Matrix_sparse&);
 
   void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
-  void compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights);
   void build_diffusion_map_graph_from_similarities();
 
   // Clustering
@@ -278,50 +282,12 @@ class T_Spectrus
 //i===============================================================================
 // Implementation
 //i===============================================================================
-template <class SpectrusTraitsClass>
-void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
-{
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
-    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
-	std::cerr << "Exiting"; exit(0);
-  }
-}
 
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
-  m_index_to_C_alpha_table.resize(m_pcr_vec.size());
 
-  unsigned chain_index = 0;
-  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
 
-    Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
-
-    // The number of C alpha is not always equal to the number of residues
-    // but the number of residue is a nice higher bond
-    C_alphas.reserve(pcr->get_number_of_residues());// set the capacity ... not the size !
-    unsigned counter = 0;
-    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
-    {
-      // Coordinates and pointer to the atom
-      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
-      C_alphas.push_back(p);
-      counter++;
-    }
-
-    // In case, we are in msa mode, than we can use the msa to get the number
-    // of C alpha, because I assume that the sequence in the msa is the sequence of
-    // residue that have a C alpha. Else we cannot check
-    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA){
-      if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
-        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
-      }
-      assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
-    }
-
-  chain_index++;
-  }
-}
+// ENM
+//i===============================================================================
 
 // ENM mode: for 2 Calphas: only one distance available
 template <class SpectrusTraitsClass>
@@ -347,99 +313,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
       m_Calpha_max_dist_matrix(i,j) = distance;
     }
 }
-
-// MSA mode
-// For 2 Calphas: only one distance available
-// the maximum distance beween those residues over all structures
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
-{
-  // NB: here, 
-  m_dim = m_msa->get_valid_length();
-  std::cout << "Mode MSA: valid alignment length is " << m_dim << " residues\n";
-  
-  m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
-   unsigned num_pairs=0;
-   // inspect all pairs of Calpha in the alignment
-   for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i+1; j < m_dim; ++j){
-      bool ij_set = false;
-      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
-        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-	
-
-	// need to check existence in case a small num of - would be tolerated in a column of the MSA
-	/*
-	  if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
-	*/
-	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
-          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-	  
-          double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
-          assert( ! std::isnan(distance) );
-	  
-	  if (!ij_set) {num_pairs++; ij_set = true;}
-	  
-          if (distance > m_Calpha_max_dist_matrix(i,j)){
-            m_Calpha_max_dist_matrix(i,j) = distance;
-          }
-        }
-      }//loop on chains
-    }// loo on j
-  std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim % num_pairs;
-/*
-  m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
-  for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i; j < m_dim; ++j)
-      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
-        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
-        {
-          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-
-          double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
-          assert( ! std::isnan(distance) );
-
-          if (distance > m_Calpha_max_dist_matrix(i,j)){
-            m_Calpha_max_dist_matrix(i,j) = distance;
-          }
-        }
-      }
-*/
-}
-
-
-
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Matrix_sparse& matrix)
-{
-  //To efficiently construct an Eigen Sparse Matrix, we need
-  //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
-  std::vector<Triplet_matrix_elem> sparse_matrix_triplets;
-  sparse_matrix_triplets.reserve(m_dim*m_dim); // at most m_dim^2 values
-  unsigned num=0, nope=0;
-  for (unsigned i = 0; i < m_dim; ++i)
-    for (unsigned j = i+1; j < m_dim; ++j){
-      if (m_Calpha_max_dist_matrix(i,j)  <= m_similarity_dist_threshold){
-        sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
-      } else nope++;
-    }
-  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: %d/%d/%d/%d\n") %
-    num % nope % (num+nope) % (m_dim*m_dim);
-
-  // matrix = Matrix_sparse(m_dim,m_dim);
-  // matrix.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
-  m_fluctuations = Matrix_sparse(m_dim,m_dim);
-  m_fluctuations.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
-
-}
-
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
@@ -494,6 +367,197 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 
 
 
+
+
+// MSA
+//i===============================================================================
+
+template <class SpectrusTraitsClass>
+void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
+{
+  if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
+    std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
+	std::cerr << "Exiting"; exit(0);
+  }
+}
+
+// MSA mode
+// For 2 Calphas: only one distance available
+// the maximum distance beween those residues over all structures
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
+{
+  // NB: here, 
+  m_dim = m_msa->get_valid_length();
+  std::cout << "Mode MSA: valid alignment length is " << m_dim << " residues\n";
+  
+  m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
+   unsigned num_pairs=0;
+   // inspect all pairs of Calpha in the alignment
+   for (unsigned i = 0; i < m_dim; ++i)
+    for (unsigned j = i+1; j < m_dim; ++j){
+      bool ij_set = false;
+      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
+        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
+	
+
+	// need to check existence in case a small num of - would be tolerated in a column of the MSA
+	/*
+	  if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
+	*/
+	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
+          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+	  
+          double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
+          assert( ! std::isnan(distance) );
+	  
+	  if (!ij_set) {num_pairs++; ij_set = true;}
+	  
+          if (distance > m_Calpha_max_dist_matrix(i,j)){
+            m_Calpha_max_dist_matrix(i,j) = distance;
+          }
+        }
+      }//loop on chains
+    }// loo on j
+  std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim % num_pairs;
+}
+
+
+// Compute the standard deviation of the distance of each pair of residues over
+// all structures given. m_fluctuation must already have the correct size.
+// NB: in MSA mode, the num of entries in m_fluctuations is the number of pairs
+// of  Calpha for which the max distance is less than the threshold
+// Also: m_dim is the alignment length
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
+{
+  initialize_sparse_fluctuation_matrix(); // m_fluctuations);
+  
+  // Iterating over all non null entries
+  unsigned num_pairs=0;
+  for (int k=0; k<m_fluctuations.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
+      unsigned i = it.row(), j = it.col(); // (i,j) \in [0, m_dim-1] x [0, m_dim-1]
+      num_pairs++;
+
+      // For each chain: see whether the distance (i,j) is available
+      unsigned num_pairs_ij = 0;
+      double sum = 0., sum2 = 0.;
+      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
+        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
+
+	/*
+        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,i)) ) &&
+            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,j)) ))
+	*/
+	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
+          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+
+          double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+          assert( ! std::isnan(square_distance) );
+	  
+          num_pairs_ij++;
+          sum += sqrt(square_distance);
+          sum2 += square_distance;
+        }
+      }
+
+      // check for pairs of residues that never coexist and need to be considered when computing fluctuations
+      if (num_pairs_ij == 0){
+        m_residues_never_coexist.push_back(std::make_pair(i,j));
+        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
+        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
+        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+      }
+      assert(num_pairs_ij != 0);
+      if (num_pairs_ij == 1){
+        m_residues_never_coexist.push_back(std::make_pair(i,j));
+        std::cerr << "residues "<<i<<" and "<<j<<" only once in the same chains. Unable to compute their distance fluctuations\n";
+        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
+        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+      }
+      assert(num_pairs_ij != 1);
+
+      // fluct^2 = <d_ij^2> - <d_ij>^2
+      double fluctuation = std::sqrt( sum2/num_pairs_ij - pow(sum / num_pairs_ij,2) );
+      it.valueRef() = fluctuation;
+    }
+  unsigned s = m_fluctuations.outerSize();
+  std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim % num_pairs;
+  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n")   % num_pairs % s % s % (s*s);
+}
+
+// Generic functions
+//i===============================================================================
+
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::compute_index_to_C_alpha_table(){
+  m_index_to_C_alpha_table.resize(m_pcr_vec.size());
+
+  unsigned chain_index = 0;
+  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
+
+    Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
+
+    // The number of C alpha is not always equal to the number of residues
+    // but the number of residue is a nice higher bond
+    C_alphas.reserve(pcr->get_number_of_residues());// set the capacity ... not the size !
+    unsigned counter = 0;
+    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
+    {
+      // Coordinates and pointer to the atom
+      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));
+      C_alphas.push_back(p);
+      counter++;
+    }
+
+    // In case, we are in msa mode, than we can use the msa to get the number
+    // of C alpha, because I assume that the sequence in the msa is the sequence of
+    // residue that have a C alpha. Else we cannot check
+    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA){
+      if (C_alphas.size() != m_msa->get_sequence_length(chain_index)){
+        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " << C_alphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
+      }
+      assert(C_alphas.size() == m_msa->get_sequence_length(chain_index));
+    }
+
+  chain_index++;
+  }
+}
+
+
+
+
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Matrix_sparse& matrix)
+{
+  //To efficiently construct an Eigen Sparse Matrix, we need
+  //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
+  std::vector<Triplet_matrix_elem> sparse_matrix_triplets;
+  sparse_matrix_triplets.reserve(m_dim*m_dim); // at most m_dim^2 values
+  unsigned num=0, nope=0;
+  for (unsigned i = 0; i < m_dim; ++i)
+    for (unsigned j = i+1; j < m_dim; ++j){
+      if (m_Calpha_max_dist_matrix(i,j)  <= m_similarity_dist_threshold){
+        sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
+      } else nope++;
+    }
+  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: %d/%d/%d/%d\n") %
+    num % nope % (num+nope) % (m_dim*m_dim);
+
+  // matrix = Matrix_sparse(m_dim,m_dim);
+  // matrix.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
+  m_fluctuations = Matrix_sparse(m_dim,m_dim);
+  m_fluctuations.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
+
+}
 
 
 // Compute a matrix of similarity from a matrix of dissimilarity
@@ -563,70 +627,6 @@ void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similaritie
 
 }
 
-
-// Compute the standard deviation of the distance of each pair of residues over
-// all structures given. m_fluctuation must already have the correct size.
-// NB: in MSA mode, the num of entries in m_fluctuations is the number of pairs
-// of  Calpha for which the max distance is less than the threshold
-// Also: m_dim is the alignment length
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
-{
-  initialize_sparse_fluctuation_matrix(); // m_fluctuations);
-  
-  // Iterating over all non null entries
-  unsigned num_pairs=0;
-  for (int k=0; k<m_fluctuations.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
-      unsigned i = it.row(), j = it.col(); // (i,j) \in [0, m_dim-1] x [0, m_dim-1]
-      num_pairs++;
-
-      // For each chain: see whether the distance (i,j) is available
-      unsigned num_pairs_ij = 0;
-      double sum = 0., sum2 = 0.;
-      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
-        Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-
-        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,i)) ) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,j)) ))
-        {
-          const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-
-          double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-          assert( ! std::isnan(square_distance) );
-	  
-          num_pairs_ij++;
-          sum += sqrt(square_distance);
-          sum2 += square_distance;
-        }
-      }
-
-      // check for pairs of residues that never coexist and need to be considered when computing fluctuations
-      if (num_pairs_ij == 0){
-        m_residues_never_coexist.push_back(std::make_pair(i,j));
-        std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
-        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
-        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
-      }
-      assert(num_pairs_ij != 0);
-      if (num_pairs_ij == 1){
-        m_residues_never_coexist.push_back(std::make_pair(i,j));
-        std::cerr << "residues "<<i<<" and "<<j<<" only once in the same chains. Unable to compute their distance fluctuations\n";
-        std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
-        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
-      }
-      assert(num_pairs_ij != 1);
-
-      // fluct^2 = <d_ij^2> - <d_ij>^2
-      double fluctuation = std::sqrt( sum2/num_pairs_ij - pow(sum / num_pairs_ij,2) );
-      it.valueRef() = fluctuation;
-    }
-  unsigned s = m_fluctuations.outerSize();
-  std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n")
-    % num_pairs % s % s % (s*s);
-}
 
 // Clustering
 //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
