@@ -16,7 +16,7 @@ requirements:
   host:
     - libcifpp>=5.1
     - python
-    - boost>=1.78
+    - boost=1.82
     - gmp
     - mpfr
     - mpfi
