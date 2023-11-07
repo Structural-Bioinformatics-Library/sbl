@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
 
   std::string data_dir = argv[1];
 
-  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
 
   unsigned verbose = 3;
   {

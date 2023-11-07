@@ -13,13 +13,10 @@
 #include <boost/filesystem.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
-
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
 #include <SBL/IO/Molecular_system_loader.hpp>
 
@@ -27,15 +24,6 @@
 
 namespace SBL {
   namespace IO {
-
-    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<
-        SBL::CSB::T_Molecular_covalent_structure<
-            SBL::CSB::T_Particle_info_for_proteins<
-                SBL::Models::T_Atom_with_hierarchical_info_traits<
-                    CGAL::Exact_predicates_inexact_constructions_kernel,
-                    SBL::CSB::Default_system_items>>>>
-    Default_molecular_covalent_structure_builder;
-
     /*!
       \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_loader,
       Loader for covalent structures from PDB / mmCIF files,
@@ -43,7 +31,7 @@ namespace SBL {
       \tparam MolecularCovalentStructureBuilder Builder of the covalent structure.
       }
     */
-    template <class Molecular_covalent_structure_builder_ = Default_molecular_covalent_structure_builder>
+    template <class Molecular_covalent_structure_builder_>
     class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
     {
     public:
@@ -234,7 +222,7 @@ namespace SBL {
               "Performs additional disulfide bonds calculations")
           ("allow-incomplete-chains",
               boost::program_options::value<bool>(&m_allow_incomplete_chains),
-              "Allows to build a Molecular covalrnt structure even if residues are missing");
+              "Allows to build a Molecular covalent structure even if residues are missing");
 
       base_options.add(options);
 
@@ -328,21 +316,21 @@ namespace SBL {
 
         if (single_chain_residue_info.second.size() == 0) { continue; }
 
-        const auto& residue_info_it_end = --single_chain_residue_info.second.end();
+        const auto residue_info_it_end = --single_chain_residue_info.second.end();
         for (; residue_info_it != residue_info_it_end; ++residue_info_it) {
           // Identify the non alpha carbon of a residue and nitrogen of the next connecting two consecutive residues
           std::pair<bool, typename Molecular_covalent_structure::Particle_rep> c = typename Particle_info_traits::Finder()(structure, residue_info_it->chain_name[0], residue_info_it->seqnum, residue_info_it->inscode == "" ? ' ' : residue_info_it->inscode[0], "C");
 
-          const auto& next_residue_info_it = std::next(residue_info_it);
+          const auto next_residue_info_it = std::next(residue_info_it);
           std::pair<bool, typename Molecular_covalent_structure::Particle_rep> n = typename Particle_info_traits::Finder()(structure, next_residue_info_it->chain_name[0], next_residue_info_it->seqnum, next_residue_info_it->inscode == "" ? ' ' : next_residue_info_it->inscode[0], "N");
 
           if (c.first && n.first) {
-            auto* c_atom = structure.get_graph()[c.second].atom;
-            auto* n_atom = structure.get_graph()[n.second].atom;
+            const auto* c_atom = structure.get_graph()[c.second].atom;
+            const auto* n_atom = structure.get_graph()[n.second].atom;
             if (c_atom && n_atom) {
-              double x = c_atom->x() - n_atom->x();
-              double y = c_atom->y() - n_atom->y();
-              double z = c_atom->z() - n_atom->z();
+              float x = c_atom->x() - n_atom->x();
+              float y = c_atom->y() - n_atom->y();
+              float z = c_atom->z() - n_atom->z();
               if (x * x + y * y + z * z > Self::m_max_bond_distance * Self::m_max_bond_distance) {
                 if (!boost::edge(c.second, n.second, structure.get_graph()).second) {
                   std::cerr << "Bond between " << c.second << " and " << n.second << "does not exist." << std::endl;
@@ -420,7 +408,7 @@ namespace SBL {
       }
 
       for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "pdb_mon_id", "pdb_strand_id", "seq_id");
+        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "mon_id", "pdb_strand_id", "seq_id");
         // c++20
         // if (!chain_residue_info.contains(chain_id)) {
         if (chain_residue_info.find(residue_info.chain_name) != chain_residue_info.end()) {
@@ -664,5 +652,6 @@ namespace SBL {
       return m_file_is_valid;
     }
 
+    typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Default_molecular_covalent_structure_loader;
   } // namespace IO
 } // namespace SBL

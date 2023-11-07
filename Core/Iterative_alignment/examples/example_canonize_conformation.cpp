@@ -17,7 +17,7 @@
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #include <SBL/IO/VMD_viewer.hpp>
 
-typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::IO::Default_molecular_covalent_structure_builder> Covalent_structure_loader;
+typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
 
 typedef std::vector<double> Conformation;
 typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;

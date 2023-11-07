@@ -23,9 +23,6 @@
 namespace SBL {
   namespace CSB {
 
-    //List of classes
-    template <class CovalentStructure> class T_Molecular_covalent_structure_builder_for_proteins;
-
     /*!
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Molecular_covalent_structure_builder_for_proteins,
        Builds a covalent structure from a given model.,
@@ -1384,6 +1381,8 @@ namespace SBL {
       }
       return o;
     }
-    
+
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::Default_molecular_covalent_structure> Default_molecular_covalent_structure_builder;
+
   }//end namespace CSB
 }//end namespace SBL

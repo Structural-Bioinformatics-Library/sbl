@@ -7,8 +7,9 @@ channels:
 
 dependencies:
     - cmake >=3.16.0
-    - python
-    - boost=1.82
+    - libcifpp>=5.1
+    - python=3.8
+    - boost>=1.78,1.79
     - gmp
     - mpfr
     - mpfi
@@ -18,7 +19,7 @@ dependencies:
     - doxygen
     - graphviz
     - lpsolve
-    - gromacs=2018.4
+    - gromacs
     - seqan-library
     - flann
     - lbfgspp
@@ -29,4 +30,4 @@ dependencies:
     - r
     - jupyter
     - gnuplot
-    - libcifpp>=5.1
+    - libcifpp>=5.1.0

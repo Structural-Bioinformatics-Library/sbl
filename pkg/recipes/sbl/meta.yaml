@@ -14,9 +14,9 @@ requirements:
     - {{ compiler('cxx') }}
 
   host:
-    - libcifpp>=5.1
-    - python
-    - boost>=1.78
+    - libcifpp >=5.1
+    - python=3.8
+    - boost >=1.78,<1.79
     - gmp
     - mpfr
     - mpfi
@@ -34,7 +34,7 @@ requirements:
   run:
     - libcifpp>=5.1
     - python
-    - boost=1.82
+    - boost >=1.78,<1.79
     - hmmer
     - clustalomega 
     - muscle

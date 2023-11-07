@@ -375,7 +375,7 @@ href="http://sbl.inria.fr/downloads"> tarball</a>.
 follows:
 
 \verbatim
-> git clone https://gitlab.inria.fr/abs/sbl.git
+> git clone git@sbl.inria.fr:git/sbl.git
 \endverbatim
 
 
