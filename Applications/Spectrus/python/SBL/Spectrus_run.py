@@ -56,7 +56,7 @@ class Spectrus_run :
             pdb_fpath = self.options["pdb_fpath"],
             chain = self.options["chain"],
             msa_fpath = self.options["msa_fpath"],
-            msa_subspec_fpath = self.options["msa_subspec_fpath"],
+            structures_fpath = self.options["structures_fpath"],
             dssp_fpath = self.options["dssp_fpath"]
         )
         # to manipulate via options! todo: move as self.m_ds
@@ -107,7 +107,7 @@ class Spectrus_run :
         if self.options["mode"] == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa-fpath", self.options["dataset"].get_msa_fpath()]
-            self.command += ["--msa-subspec-fpath", self.options["dataset"].get_msa_subspec_fpath()]
+            self.command += ["--structures-fpath", self.options["dataset"].get_structures_fpath()]
 
         if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
             self.command += ["--mode", self.options["mode"]]

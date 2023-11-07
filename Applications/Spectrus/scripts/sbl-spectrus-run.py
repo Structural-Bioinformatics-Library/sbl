@@ -52,10 +52,10 @@ class Project:
         #1URZ.pdb A
         #1RER.pdb A
         #...
-        elif self.options["msa_subspec_fpath"] and os.path.exists(self.options["msa_subspec_fpath"]):
-            dirname = os.path.dirname(self.options["msa_subspec_fpath"])
+        elif self.options["structures_fpath"] and os.path.exists(self.options["structures_fpath"]):
+            dirname = os.path.dirname(self.options["structures_fpath"])
 
-            lines = open(self.options["msa_subspec_fpath"]).readlines()
+            lines = open(self.options["structures_fpath"]).readlines()
             for line in lines:
                 rem =  pdb_chain_re.search(line.rstrip())
                 if rem:
@@ -119,7 +119,7 @@ parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 parser.add_argument("--dssp", action="store_true", dest="dssp", default=False, help="Use as dssp file the pdb-filename with dssp suffix")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
-parser.add_argument("--msa-subspec-fpath", dest="msa_subspec_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
