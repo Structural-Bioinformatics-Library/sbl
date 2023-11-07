@@ -47,8 +47,8 @@
 
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
-enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM};
-const char* Spectrus_mode_str[] = {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM"};
+enum Spectrus_mode {Spectrus_MSA, Spectrus_DM, Spectrus_ENM, Spectrus_FLUCT};
+const char* Spectrus_mode_str[] = {"Spectrus_MSA", "Spectrus_DM", "Spectrus_ENM", "Spectrus_FLUCT"};
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>

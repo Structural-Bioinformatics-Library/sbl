@@ -70,7 +70,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     
     ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("msa-subspec-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+    ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
     ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
 
     ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
@@ -109,8 +109,8 @@ std::string change_suffix(std::string fname, std::string nsuffix){
   return std::regex_replace(fname, regex, nsuffix);
 }
 
-bool load_structures_list_file(std::string& msa_subspec_fpath){
-  std::ifstream ifs(msa_subspec_fpath);
+bool load_structures_list_file(std::string& structures_fpath){
+  std::ifstream ifs(structures_fpath);
 
   unsigned file_count = 0;
   for (std::string line ; std::getline(ifs,line);) {
@@ -127,7 +127,7 @@ bool load_structures_list_file(std::string& msa_subspec_fpath){
 	  */
 	  // directory containing the alignment files and the individual PDB files
 	  // NB: recompute parent_path each time to avoid the accumulation of file suffixes at the end
-	  std::filesystem::path pdb_parent_path = std::filesystem::path(msa_subspec_fpath).parent_path();
+	  std::filesystem::path pdb_parent_path = std::filesystem::path(structures_fpath).parent_path();
       pdb_parent_path /= std::filesystem::path(path); // operator /=  appends the filename 1URZ.pdb to the prefix
       std::filesystem::directory_entry pdb_file_entry(pdb_parent_path);
 
@@ -172,6 +172,7 @@ int main(int argv, char** argc) {
 	  if (tmp == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
 	  else if (tmp == "DM")  spectrus_mode = Spectrus_mode::Spectrus_DM;
 	  else if (tmp == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
+	  else if (tmp == "FLUCT") spectrus_mode = Spectrus_mode::Spectrus_FLUCT;
 	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
   }
 
@@ -193,10 +194,10 @@ int main(int argv, char** argc) {
 	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
 
-  // msa_subspec_fpath for MSA has priority over a single pdb file
-  if (vm.count("msa-subspec-fpath")) {
-	std::string msa_subspec_fpath = vm["msa-subspec-fpath"].as<std::string>();
-	load_structures_list_file(msa_subspec_fpath);
+  // structures_fpath for MSA has priority over a single pdb file
+  if (vm.count("structures-fpath")) {
+	std::string structures_fpath = vm["structures-fpath"].as<std::string>();
+	load_structures_list_file(structures_fpath);
   }
   else {
 	auto& files = mcsl.get_loaded_file_paths();
@@ -276,20 +277,27 @@ int main(int argv, char** argc) {
 
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
-    if (vm.count("msa-fpath") == 0) // option MSA passed ... but no MSA file
-      std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
-    
-    std::string msa_file_path = vm["msa-fpath"].as<std::string>();
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA || spectrus_mode == Spectrus_mode::Spectrus_FLUCT){
     MSA_one_letter_code msa;
+    
+    // option MSA passed ... but no MSA file
+    if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+      if (vm.count("msa-fpath") == 0) 
+	std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
 
-    if (!msa.load(msa_file_path)) { return -1; }
-    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
+      std::string msa_file_path = vm["msa-fpath"].as<std::string>();
+      if (!msa.load(msa_file_path)) { return -1; }
 
-    std::cout << "MSA\n";
+    }// MSA
+    else{ // FLUCT: set trivial MSA
+      std::cout << "To be implemented\n"; exit(0);
+    }
+  
+    std::cout << "MSA--trivial for FLUCT mode\n";
     msa.print();
     msa.set_verbose(true);
     // msa.print_alignment_index_to_chain_index(); // debug
+    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
     msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
     // msa.print_valid_alignment_index_to_chain_index(); // debug
 
@@ -302,7 +310,8 @@ int main(int argv, char** argc) {
     
     spectrus.set_verbose(vm["verbose"].as<bool>());
     spectrus.doit_all();
-  }// Spectrus_MSA
+  }// Spectrus_MSA or Spectrus_FLUCT
+
   // modes other than MSA: DM or ENM
   else	{
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
