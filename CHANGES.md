@@ -1,3 +1,12 @@
+# 1.6.2
+- Fixes to demos hosted on sbl.inria.fr.
+- Use default objects (SBL::IO::Default_*) *where possible.
+- Removes default template argument in Molecular_covalent_structure_builder.
+- Fix a bug related to taking a pointer as reference.
+- Use float to retrieve coordinates in MCS loader.
+- Use "mon_id" instead of "pdb_mon_id" to retrieve residue name from pdb / mmcif files.
+- Updates conda packaging to ensure working linux package.
+
 # 1.6.1
 - Renames hetatms setters to hetatoms. #68.
 - Fix water / hetatms molecules loading. #65.
