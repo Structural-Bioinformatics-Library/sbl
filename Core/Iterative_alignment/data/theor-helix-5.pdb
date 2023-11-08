@@ -1,3 +1,4 @@
+HEADER    SOME MOLECULE 01-JAN-00   1ABC
 ATOM      3  N   ALA A   1  1   -0.335   2.307   0.000  1.00  1.00   7       N
 ATOM      4  CA  ALA A   1  1   -0.048   3.749   0.000  1.00  1.00   6       C
 ATOM      5  C   ALA A   1  1    0.806   4.112   1.217  1.00  1.00   6       C

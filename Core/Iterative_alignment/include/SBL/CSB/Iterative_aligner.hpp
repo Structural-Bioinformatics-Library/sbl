@@ -598,17 +598,23 @@ namespace SBL
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     write_statistics() const
     {
-      std::ofstream out("iterative_alignment_statistics.txt");
-      out << this->m_seed_iterations.size() << " seeds" << std::endl;
-      out << "Number of iterations per seed: " << std::endl;
+      std::ofstream out_ali("opt_alignment.txt");
+      Alignment_type alignment = this->m_optimal_alignment.second;
+      for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
+        out_ali << it->first << " " << it->second << "\n";
+      out_ali.close();
+
+      std::ofstream out_stats("iterative_alignment_statistics.txt");
+      out_stats << this->m_seed_iterations.size() << " seeds" << std::endl;
+      out_stats << "Number of iterations per seed: " << std::endl;
       unsigned no_convergence = 0;
       for(typename std::vector<unsigned>::const_iterator it = this->m_seed_iterations.begin(); it != this->m_seed_iterations.end(); it++)
         if(*it >= Self::s_num_iterations)
           no_convergence++;
         else
-          out << *it << std::endl;
-      out << no_convergence << " seeds did not converge" << std::endl;
-      out.close();
+          out_stats << *it << std::endl;
+      out_stats << no_convergence << " seeds did not converge" << std::endl;
+      out_stats.close();
 
       //To perform pareto calculations
       std::ofstream out_score("score_points.txt");

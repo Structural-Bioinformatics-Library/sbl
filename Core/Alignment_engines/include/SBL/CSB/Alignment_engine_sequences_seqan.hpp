@@ -131,7 +131,7 @@ namespace SBL
       //Default indexing system for Seqan for amino acids
       inline char to_seqan_sequence_unit(unsigned index)const
       {
-        std::cerr << "index: " << index << std::endl;
+        std::cerr << "(to-seqan)index: " << index << std::endl;
 	switch(index)
 	  {
 	  case 0  : return 'A';break;
