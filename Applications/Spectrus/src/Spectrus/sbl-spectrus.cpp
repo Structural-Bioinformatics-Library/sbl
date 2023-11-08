@@ -289,7 +289,7 @@ int main(int argv, char** argc) {
       if (!msa.load(msa_file_path)) { return -1; }
 
     }// MSA
-    else{ // FLUCT: set trivial MSA
+    else{ // FLUCT: set trivial MSA todo
       std::cout << "To be implemented\n"; exit(0);
     }
   
