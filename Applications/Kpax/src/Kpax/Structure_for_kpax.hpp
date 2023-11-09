@@ -182,7 +182,8 @@ public:
   
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
   inline unsigned unit_id(void)const{return this->m_res->residue_sequence_number(); }
-  
+  inline char chain_identifier(void) const {return this->m_res->chain_identifier();}
+
   inline std::string residue_name(void)const{return this->m_res->residue_name(); }
   inline std::vector<double>& get_nn_distance_container(){return this->m_nn_distances; }; 
   inline double get_nn_distance(unsigned n)const{return this->m_nn_distances[n]; }

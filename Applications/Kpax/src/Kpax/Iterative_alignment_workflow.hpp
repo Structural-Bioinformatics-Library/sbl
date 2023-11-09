@@ -159,9 +159,7 @@ void
 T_Iterative_alignment_workflow<Traits>::
 load_protein(Structure& structure, const Protein& protein)
 {
-  for(typename Protein::Polypeptide_chains_const_iterator it = protein.chains_begin();
-      it != protein.chains_end();
-      it++)
+  for(typename Protein::Polypeptide_chains_const_iterator it = protein.chains_begin(); it != protein.chains_end(); it++)
     {
       Structure_builder builder(it->second);
       //appends the residues to the structure after building the canonized segments and virtual atoms

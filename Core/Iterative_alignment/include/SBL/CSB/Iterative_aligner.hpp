@@ -253,9 +253,12 @@ namespace SBL
 	  
 	  // The previous are indices in the vectors containing the Alignment_residues/units
 	  // We retrieve the Alignment residues/units
-	  unsigned l1 = struct_1[it->first].unit_id(); // residue_sequence_number();
-	  unsigned l2 = struct_1[it->second].unit_id(); // residue_sequence_number();
-	  out_ali << l1 << " " << l2 << "\n";
+	  char ch1 = struct_1[it->first].chain_identifier();
+	  char ch2 = struct_2[it->second].chain_identifier();
+	  
+	  unsigned id1 = struct_1[it->first].unit_id(); // residue_sequence_number();
+	  unsigned id2 = struct_2[it->second].unit_id(); // residue_sequence_number();
+	  out_ali << ch1 << " " << id1 << " " << ch2 << " " << id2 << "\n";
 	  } // xfc enfin
       out_ali.close();
 
