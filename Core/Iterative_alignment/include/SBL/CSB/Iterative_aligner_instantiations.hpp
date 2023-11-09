@@ -98,6 +98,11 @@ namespace SBL
     //Seeder_DP_score instantiated with the K score computer is the Kpax seeder
     //Instantiation of the iterative aligner with the Kpax seeder and G score computer yields the
     //Kpax algorithm
+    /**
+       \sbl_add_package_main_class{Iterative_alignment, T_Kpax,
+       \details The generic implementation of the Kpax algorithm.
+       }
+    */
     template <class StructureType>
     class T_Kpax : public T_Iterative_aligner<StructureType,
                                               T_Seeder_DP_score<StructureType, T_Score_computer_K<typename StructureType::value_type> >,
