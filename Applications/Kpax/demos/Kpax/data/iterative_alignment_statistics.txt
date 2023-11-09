@@ -1,0 +1,5 @@
+2 seeds
+Number of iterations per seed: 
+2
+2
+0 seeds did not converge

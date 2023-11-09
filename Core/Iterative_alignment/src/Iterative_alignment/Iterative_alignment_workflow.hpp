@@ -63,21 +63,14 @@ private:
 
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex                  Workflow_vertex;
-
   typedef typename Traits::Protein_loader                                       File_loader;
-
   typedef typename Traits::Protein_representation                               Protein;
-
   typedef typename Traits::Structure_builder                                    Structure_builder;
-
   typedef typename Traits::Structure                                            Structure;
-
   typedef typename Traits::Alignment_engine                                     Alignment_engine;
 
   //Modules
-
   private:
-
   typedef SBL::Modules::T_Alignment_structures_module<Traits, Alignment_engine> Alignment_module;
 
   //! \name Attributes
@@ -87,13 +80,9 @@ private:
 
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
-
   Workflow_vertex                             m_alignment_module;
-
   static File_loader*                         s_file_loader;
-
   Structure                                   m_structure_one;
-
   Structure                                   m_structure_two;
 
   //! @}

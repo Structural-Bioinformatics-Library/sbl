@@ -104,8 +104,6 @@ struct T_Kpax_traits
 
 
   //------------------------- Particle definitions -------------------------------------------//
-
-
   //! Representation of a residue
   typedef typename Molecular_system::Residue                                                                         Residue;
 
@@ -116,31 +114,21 @@ struct T_Kpax_traits
 
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
-
   //Particle info from PDB / mmCIF formats
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
-
   //Covalent structure with pointers to Molecular_atom on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
-
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
-
   typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
-
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
-
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           Protein_loader;
-
-  typedef T_Structure_builder_for_Kpax<Polypeptide_chain>                                                            Structure_builder;
-
-  typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                        Structure;
+  typedef T_Structure_for_kpax_builder<Polypeptide_chain>                                                            Structure_builder;
+  typedef T_Structure_for_kpax<Residue, typename Structure_builder::Canonized_segment>                               Structure;
 
 //------------------------------------------ KPAX ------------------------------------------//
 
   typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
-
   typedef double                                                                                                     FT;
-
   typedef SBL::CSB::T_Least_RMSD_cartesian<CGAL::Cartesian_d<double>::Point_d>                                       Molecular_distance;
 
 

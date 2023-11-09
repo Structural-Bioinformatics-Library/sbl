@@ -65,9 +65,8 @@ template <class ResidueType, class CanonizedSegment> class T_Alignment_residue;
 template <class Alignment_residue> class T_Structure_from_alignment_residue;
 
 // Inherits from the previous class
-template <class ResidueType, class CanonizedSegment> class T_Structure;
-
-template <class PolypeptideChain> class T_Structure_builder;
+template <class ResidueType, class CanonizedSegment> class T_Structure_for_kpax;
+template <class PolypeptideChain>                    class T_Structure_for_kpax_builder;
 
 
 
@@ -80,20 +79,13 @@ class T_Alignment_residue
 public:
   typedef ResidueType                                      Residue;   
   typedef CanonizedSegment                                 Canonized_segment;
-
   typedef T_Alignment_residue<Residue, Canonized_segment>                                          Self;
-
   typedef char                                                                                     Residue_name;
-
   typedef typename Residue::Atoms_iterator                                                         Atoms_iterator;
-
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type            SSE_Type;
-
   //! Coordinates of a particle in a canonized segment
   typedef typename Canonized_segment::mapped_type                                                  Particle_coordinates;
-
   typedef CGAL::Exact_predicates_inexact_constructions_kernel                K; 
-
   typedef typename K::Point_3                                                Point_3;
 
 private:
@@ -319,24 +311,21 @@ public:
 };//end class T_Structure_from_aligment_residue
 
 template <class ResidueType, class CanonizedSegment>
-class T_Structure : public T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, CanonizedSegment> >
+class T_Structure_for_kpax : public T_Structure_from_alignment_residue<T_Alignment_residue<ResidueType, CanonizedSegment> >
 {
 
 public:
   typedef ResidueType Residue;
-
   typedef CanonizedSegment                                                                     Canonized_segment;
-
-  typedef T_Structure<Residue, Canonized_segment>                                              Self;
- 
+  typedef T_Structure_for_kpax<Residue, Canonized_segment>                                              Self;
   typedef T_Structure_from_alignment_residue<T_Alignment_residue<Residue, Canonized_segment> > Base;
 
 public:
 
-  T_Structure() : Base() {};
+  T_Structure_for_kpax() : Base() {};
 
   template <class InputIterator> 
-  T_Structure(InputIterator begin, InputIterator end) : Base(begin, end) {};
+  T_Structure_for_kpax(InputIterator begin, InputIterator end) : Base(begin, end) {};
 
   template <class Archive>
   void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
@@ -344,42 +333,31 @@ public:
     boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
   }
 
+  // r.residue_sequence_number() for resid // xfc
   void push_back(const Residue& r)
   {
     Base::push_back(r);
   }
 
-};//end class T_Structure
+};//end class T_Structure_for_kpax
 
 template <class PolypeptideChain>
-class T_Structure_builder_for_Kpax
+class T_Structure_for_kpax_builder
 {
 
 public:
 
   typedef typename PolypeptideChain::Conformation_type                                                               Conformation;
-
   typedef typename PolypeptideChain::Molecular_covalent_structure                                                    Covalent_structure;
-
   typedef typename PolypeptideChain::Calpha_const_iterator                                                           Calpha_const_iterator;
-
   //Functor to canonize a conformation (as explained in Kpax paper by Dave Ritchie)
   typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation>                                        Canonize_conformation;
-
   typedef typename Canonize_conformation::Canonized_segment                                                          Canonized_segment;
-
   // typedef  CGAL::Cartesian<double>                                                                                   K;
-
-
   typedef CGAL::Exact_predicates_inexact_constructions_kernel K; 
-
-
   typedef typename K::Point_3                                                                                        Point_3;
-
   typedef CGAL::Search_traits_3<K>                                                                                   Tree_traits;
-
   typedef CGAL::Orthogonal_k_neighbor_search<Tree_traits>                                                            Neighbor_search;
-
   typedef Neighbor_search::Tree                                                                                      Tree;
 
 private:
@@ -388,7 +366,7 @@ private:
 
 public:
 
-  T_Structure_builder_for_Kpax(const PolypeptideChain& chain) :
+  T_Structure_for_kpax_builder(const PolypeptideChain& chain) :
     m_chain(&chain)
   {};
 
@@ -399,6 +377,7 @@ public:
   {
     //to infer which SSE type the current residue is, we compute a local score
     //from a template strand and helix (implemented in the score computer K)
+    typedef typename Structure::Residue Residue;
     typedef typename Structure::value_type Canonized_residue;
     typedef typename Canonized_residue::SSE_Type SSE_Type;
     typedef SBL::CSB::T_Score_computer_K<Canonized_residue> Score_computer_K;
@@ -406,9 +385,7 @@ public:
 
     Canonize_conformation op;
     //for all the calphas in the structure
-    for(Calpha_const_iterator it = this->m_chain->calphas_begin();
-        it != this->m_chain->calphas_end();
-        it++)
+    for(Calpha_const_iterator it = this->m_chain->calphas_begin(); it != this->m_chain->calphas_end(); it++)
       {
         //create a new alignment residue
         structure.push_back(it->residue());
@@ -452,7 +429,6 @@ public:
     for(Neighbor_search::iterator it = search.begin(); it != search.end(); ++it)
       res.get_nn_distance_container().push_back(it->second);
   }
-}; //end class T_Structure_builder_for_Kpax
-
+}; //end class T_Structure_for_kpax_builder
 
 #endif

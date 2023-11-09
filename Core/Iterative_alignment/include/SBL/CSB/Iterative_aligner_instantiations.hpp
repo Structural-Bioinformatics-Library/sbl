@@ -106,15 +106,10 @@ namespace SBL
     public:
 
       typedef StructureType                                                                        Structure_type;
-
       typedef T_Kpax<Structure_type>                                                               Self;
-
       typedef typename Structure_type::value_type                                                  Canonized_residue;
-
       typedef T_Score_computer_K<Canonized_residue>                                                Score_computer_K;
-
       typedef T_Seeder_DP_score<Structure_type, Score_computer_K>                                  Seeder_kpax;
-
       typedef T_Iterative_aligner<Structure_type, Seeder_kpax, G_Score_computer> Base;
 
     public:
