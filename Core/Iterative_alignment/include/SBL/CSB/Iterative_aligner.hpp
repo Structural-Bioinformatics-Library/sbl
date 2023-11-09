@@ -140,8 +140,6 @@ namespace SBL
 
       //! The alignments represented as 2D points (lRMSD, GScore) to compute the Pareto envelope
       std::vector<Point_2> m_score_points;
-
-      
       
       //! The successive lrmsd obtained during a run with one seed
       std::vector<double> m_lRMSDs;
