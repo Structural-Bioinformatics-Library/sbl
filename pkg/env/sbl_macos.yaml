@@ -7,7 +7,7 @@ channels:
 dependencies:
     - cmake>=3.16.0
     - python
-    - boost=1.82
+    - boost>=1.78,<1.79
     - gmp
     - mpfr
     - mpfi
@@ -17,7 +17,7 @@ dependencies:
     - doxygen
     - graphviz
     - lpsolve
-    - gromacs=2018.4
+    - gromacs
     - seqan-library
     - flann
     - lbfgspp

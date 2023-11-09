@@ -105,3 +105,13 @@ deploy-all:
       - develop
   script:
       - /home/conda/conda-tools/bin/deploy-conda -d sbl-dev
+
+documentation:
+    tags:
+        - doc
+    only:
+        - documentation
+    script:
+        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
+        - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
+        - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
