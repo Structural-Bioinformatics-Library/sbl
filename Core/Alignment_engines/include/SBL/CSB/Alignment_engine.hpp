@@ -195,31 +195,22 @@ namespace SBL
     public:
 
       typedef T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT> Self;
-
       //! Type for representing the sequences or the structures to align.      
       typedef SequenceOrStructure                                           Sequence_or_structure;
-
       //! Core algorithm performing the alignment.
       typedef AlignerAlgorithm                                              Aligner_algorithm;
-
       //! Type for a unit (e.g residue or nucleotid)
       typedef typename SequenceOrStructure::Alignment_unit                  Alignment_unit;
-
       //! Representation of the name of a unit.
       typedef typename SequenceOrStructure::Alignment_unit_name             Alignment_unit_name;
-
       //! Representation of a unit for index purposes.
       typedef typename SequenceOrStructure::Alignment_unit_rep              Alignment_unit_rep;
-
       //! Representation of the score of the algorithm.
       typedef typename AlignerAlgorithm::Score_type                         Score_type;
-
       //! Representation of two aligned units.
       typedef std::pair<Alignment_unit_rep, Alignment_unit_rep>             Aligned_pair;
-
       //! Representation of an alignment as a sequence of aligned units.
       typedef std::vector<Aligned_pair>                                     Alignment_type;
-
       //! Representation of two unit names.
       typedef std::pair<Alignment_unit_name, Alignment_unit_name>           Name_pair;
 

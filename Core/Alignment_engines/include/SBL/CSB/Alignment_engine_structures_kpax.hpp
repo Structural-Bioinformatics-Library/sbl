@@ -102,12 +102,14 @@ namespace SBL
       typedef T_Alignment_engine_structures_kpax<StructureType, FT, MolecularDistance>   Self;
 
       typedef typename SBL::CSB::T_Kpax<StructureType>                                   Aligner_algorithm;
-
+ 
       typedef T_Alignment_engine_structures<StructureType, Aligner_algorithm, FT>        Base;
 
       //! \copydoc T_Alignment_engine::Alignment_unit
       typedef typename Base::Alignment_unit                                              Alignment_unit;
-
+      // typedef typename StructureType::Alignment_unit                                     Alignment_unit;
+      // iter with for() and  call r.residue_sequence_number() xfc
+      
       //! \copydoc T_Alignment_engine::Alignment_unit_rep
       typedef typename Base::Alignment_unit_rep                                          Alignment_unit_rep;
 

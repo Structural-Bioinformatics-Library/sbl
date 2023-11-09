@@ -242,11 +242,22 @@ namespace SBL
       //   std::cout << "(" << it->x() << ", " << it->y() << ")" << std::endl;
 
 
-      // Final output: alignment passed into the ostream
-      //put in output iterator
+      // Final output: 
+      // * alignment passed into the ostream      put in output iterator
+      // * optimal alignment with pairs of resids obtained from the Alignment_residues
+      std::ofstream out_ali("opt_alignment.txt");
       Alignment_type alignment = this->m_optimal_alignment.second;
       for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
-        *out = std::make_pair(it->first, it->second);
+        {
+	  *out = std::make_pair(it->first, it->second);
+	  
+	  // The previous are indices in the vectors containing the Alignment_residues/units
+	  // We retrieve the Alignment residues/units
+	  unsigned l1 = struct_1[it->first].unit_id(); // residue_sequence_number();
+	  unsigned l2 = struct_1[it->second].unit_id(); // residue_sequence_number();
+	  out_ali << l1 << " " << l2 << "\n";
+	  } // xfc enfin
+      out_ali.close();
 
       //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
       this->write_statistics();
@@ -597,11 +608,6 @@ namespace SBL
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     write_statistics() const
     {
-      std::ofstream out_ali("opt_alignment.txt");
-      Alignment_type alignment = this->m_optimal_alignment.second;
-      for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
-        out_ali << it->first << " " << it->second << "\n";
-      out_ali.close();
 
       std::ofstream out_stats("iterative_alignment_statistics.txt");
       out_stats << this->m_seed_iterations.size() << " seeds" << std::endl;

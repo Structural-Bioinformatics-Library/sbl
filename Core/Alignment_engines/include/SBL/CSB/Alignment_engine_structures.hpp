@@ -106,33 +106,23 @@ namespace SBL
     public:
 
       typedef T_Alignment_engine_structures<StructureType, AlignerAlgorithm, FT, MolecularDistance> Self;
-
       typedef T_Alignment_engine<StructureType, AlignerAlgorithm, FT>            Base;
-
       //! \copydoc T_Alignment_engine::Alignment_unit
       typedef typename Base::Alignment_unit                                      Alignment_unit;
-
       //! \copydoc T_Alignment_engine::Alignment_unit_rep
       typedef typename Base::Alignment_unit_rep                                  Alignment_unit_rep;
-
       //! \copydoc T_Alignment_engine::Alignment_unit_name
       typedef typename Base::Alignment_unit_name                                 Alignment_unit_name;
-
       //! \copydoc T_Alignment_engine::Score_type
       typedef typename Base::Score_type                                         Score_type;
-
       //! \copydoc T_Alignment_engine::Aligned_pair
-     typedef typename Base::Aligned_pair                                        Aligned_pair;
-
+      typedef typename Base::Aligned_pair                                        Aligned_pair;
       //! \copydoc T_Alignment_engine::Alignment_type
-     typedef typename Base::Alignment_type                                      Alignment_type;
-      
+      typedef typename Base::Alignment_type                                      Alignment_type;
       //! \copydoc T_Alignment_engine::Substitution_matrix
       typedef typename Base::Substitution_matrix                                Substitution_matrix;
-
       //! \copydoc T_Alignment_engine::Matrix_function
       typedef typename Base::Matrix_function                                    Matrix_function;
-
       //! \copydoc T_Alignment_engine::Sequence_length_type
       typedef typename Base::Sequence_length_type                               Sequence_length_type;
 
@@ -178,11 +168,8 @@ namespace SBL
     public:
 
       inline const Distance_difference_matrix& get_distance_difference_matrix(void);
-
       inline FT get_dRMSD(void);
-
       inline FT get_lRMSD(void);
-
       inline void statistics(std::ostream& out, Sequence_length_type type);
 
     private:
