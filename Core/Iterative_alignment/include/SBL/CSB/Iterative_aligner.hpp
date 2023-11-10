@@ -262,10 +262,10 @@ namespace SBL
 	}
 
       //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
-      std::ofstream out_stats("haha_statistics.txt");
-      std::ofstream out_scores("haha_scores.txt");
-      this->write_statistics(out_stats, out_scores);
-      out_stats.close(); out_scores.close();
+      //std::ofstream out_stats("haha_statistics.txt");
+      //std::ofstream out_scores("haha_scores.txt");
+      //this->write_statistics(out_stats, out_scores);
+      //out_stats.close(); out_scores.close();
 
       //return the score
       double score = this->m_optimal_alignment.first;
