@@ -13,18 +13,17 @@
 
 
 
-\section sec-Kpax-goals  Goals
+\section sec-Kpax-goals  Goals and algorithm overview
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Kpax-using-goals Goals
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The \latex{\kpax} algorithm is a reference structural aligner
 developed by the late Dave Ritchie \cite ritchie2012fast . This
 package provides a generic implementation of this algorithm. This
 generic implementation is instantiated for the case of proteins, but
 other biomolecules could easily be handled.
-
-\section sec-Kpax-using  Using Kpax
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Kpax-using-prereqs Algorithm overview
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -70,6 +69,11 @@ case, a predefined number of random seeds is computed. A random seed
 is a crossing free random alignment between the two sequences, whose
 length is set to the size of the smallest protein.  
 \sbl_end{remark}
+
+
+\section sec-Kpax-using  Using Kpax
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 
 \subsection sec-Kpax-using-input Input: Specifications and File Types
