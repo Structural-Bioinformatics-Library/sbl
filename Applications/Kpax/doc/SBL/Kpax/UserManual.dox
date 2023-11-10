@@ -26,15 +26,51 @@ other biomolecules could easily be handled.
 \section sec-Kpax-using  Using Kpax
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Kpax-using-prereqs Pre-requisites
+\subsection sec-Kpax-using-prereqs Algorithm overview
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The version of Kpax provided aligns two proteins, based on local frames associated to Calpha carbons.
+In short, having computed  an initial 3D superposition of the two structures based on so-called seeds,
+Kpax performs a number of iterations involving two steps \cite ritchie2012fast :
 
-The best structural alignment obtained is selected based on a score
-mixing the spatial score, the local score, and the sequence score -- see details in
-\cite ritchie2012fast . For this reason, the alignment obtained may not minimize the lRMSD
-for a given alignment length.
+\li run a dynamic programming step to compute an alignment, based on a score \eql{\ktotij}
+measuring the similarity between two residues.
+
+\li using the alignment obtained, computes a novel rigid motion to superimpose the two structures.
+
+To get insights on the similarity measure used, we only recall the definition
+of the score \eql{\ktotij}, based on the following three terms:
+
+\li \eql{\klocij} : a local similarity for a pair of residues, calculated in a
+common coordinate frame.  More precisely, this term is calculated as a
+Gaussian of the weighted sum of the squared distances between pairs of
+up-stream and down-stream \eql{\Calpha} atoms.
+
+\li \eql{\kcomij}: a term measuring the spatial similarity with respect to the relative
+position of the center of mass (COM) of a protein (also calculated in the same frame).
+
+\li \eql{\kbloij}:  the Blosum62 amino acid similarity score
+
+With these, the  total Kpax score for two residues of the two structures to be aligned reads as
+\f{equation}{
+\ktotij = w_l \klocij + w_s \kcomij + w_b \kbloij, w_l + w_s + w_b =1.
+\f}
+
+
+\sbl_begin{remark}
+Because Kpax uses the previous score and not the lRMSD, for a given alignment length,
+the optimal alignment obtained may not be that minimizing the lRMSD.
+\sbl_end{remark}
+
+\sbl_begin{remark} An important implementation detail for Kpax is the
+following.  The aforementioned iterative process starts from an
+initial alignment computed from scores encoding so-called canonized
+fragments.  If this alignment is too small (current threshold: 4
+a.a.), seeds to start the iterative process cannot be found. In that
+case, a predefined number of random seeds is computed. A random seed
+is a crossing free random alignment between the two sequences, whose
+length is set to the size of the smallest protein.  
+\sbl_end{remark}
+
 
 \subsection sec-Kpax-using-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -85,24 +121,6 @@ Use the option --alignment-viewer to obtain visualization files for VMD or pymol
 \section sec-Kpax-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In short, having computed  an initial 3D superposition of the two structures based on so-called seeds,
-the algorithm  performs a number of iterations involving two steps:
-
-\li run a dynamic programming step to compute an alignment, based on geometric properties of
-the two superimposed structures
-
-\li using the alignment obtained, computes a novel rigid motion to superimpose the two structures.
-
-
-\sbl_begin{remark} An important implementation detail for Kpax is the
-following.  The aforementioned iterative process starts from an
-initial alignment computed from scores encoding so-called canonized
-fragments.  If this alignment is too small (current threshold: 4
-a.a.), seeds to start the iterative process cannot be found. In that
-case, a predefined number of random seeds is computed. A random seed
-is a crossing free random alignment between the two sequences, whose
-length is set to the size of the smallest protein.  
-\sbl_end{remark}
 
 
 \section sec-Kpax-code  Implementation and workflow
@@ -156,7 +174,8 @@ proteins).
 
 <br><p><b> Structures.</b>
 \li Class T_Alignment_residue: contains the original residue; plus
-the canonized residue, the coordinates of the CA carbon, and the \tored{virtual atoms}.
+the canonized residue, the coordinates of the CA carbon, and the so-called 
+<em> virtual atoms</em> used to compute the score \eql{\kcomij}.
 
 \li Class T_Structure_from_alignment_residue:  inherits from a vector<T_Alignment_residue>
 and stores in its vector all residues which have a CA carbon.
@@ -173,9 +192,9 @@ SBL::CSB::T_Iterative_aligner<class StructureType, class SeederType, class Score
 
 <br><p><b> Constructing structures from PDB/mmCIF files.</b>
 To load a PDB/mmCIF files, 
-one iterates on all chains of a protein, collects the Calpha carbons (from all chains),
+one iterates on all chains of a protein, collects the \eql{\Calpha} carbons (from all chains),
 builds the canonized representations, and collect distances
-from each Calpha carbon to neighbors.
+from each \eql{\Calpha} carbon to neighbors.
 
 The resulting data structure is an instance of T_Structure_for_kpax,
 which, as explained above, is a vector of T_Alignment_residue.
@@ -184,11 +203,11 @@ Two comments are in order:
 \li  Because the loading step processes all chains, use option --load-chains to specify 
 the subsets of chains to be loaded, one subset for each file.
 
-\li The the alignment will record pairs of indices (in \eql{R_1=[0, n_1)} 
-for structure_1, and in \eql{R_2=[0, n_2)} for structure_2).
+\li The the alignment will record pairs of indices (in \eql{R_1=[0, n_1-1]} 
+for structure_1, and in \eql{R_2=[0, n_2-1]} for structure_2).
 
 <br><p><b> Dumping alignments.</b>  As just explained, an alignment is
-recorded as a list of aligned residues \eql{(i1 \in R_1, i2 \in R_2)}.
+recorded as a list of aligned residues \eql{(i_1 \in R_1, i_2 \in R_2)}.
 
 On the other hand, the alignment structure is a vector of alignment
 residues, such that each contains its original residue.

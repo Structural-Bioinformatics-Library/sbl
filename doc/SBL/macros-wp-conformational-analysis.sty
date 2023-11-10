@@ -19,8 +19,10 @@
 \newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Structural alignments 
+%% Structural alignments  and decompositions
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\sblspectrus}{\codecx{sbl-spectrus.exe}}
+
 \newcommand{\algopaul}{\codecx{PAUL}}
 \newcommand{\algocmo}{\codecx{CMO}}
 \newcommand{\algokpax}{\codecx{Kpax}}
@@ -170,10 +172,11 @@
 % sbl-executables computing rmsdcombs - combined rmsd
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-%% \newcommand{\sblrmsdflexprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
-%% \newcommand{\sblrmsdflexprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
-%% \newcommand{\sblrmsdflexconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
-%% \newcommand{\sblrmsdflexmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
+\newcommand{\sblrmsdflexprot}{\codecx{sbl-rmsd-flexible-proteins.exe}}
+\newcommand{\sblrmsdflexprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
+\newcommand{\sblrmsdflexprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
+\newcommand{\sblrmsdflexconf}{\codecx{sbl-rmsd-flexible-conformations.exe}}
+\newcommand{\sblrmsdflexmot}{\codecx{sbl-rmsd-flexible-motifs.exe}}
 
 \newcommand{\sblrmsdcombprotkpax}{\codecx{sbl-rmsd-flexible-proteins-kpax.exe}}
 \newcommand{\sblrmsdcombprotapurva}{\codecx{sbl-rmsd-flexible-proteins-apurva.exe}}
@@ -617,3 +620,26 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newcommand{\sbltlc}{\codecx{sbl-tripeptide-loop-closure.exe}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  Paper kpax in the sbl
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newcommand{\klocgeomij}{\ensuremath{K^{\text{LocGeom.}}_{ij}}}
+\newcommand{\klocgeomijK}{\ensuremath{K^{\text{LocGeomK.}}_{ij}}}
+\newcommand{\klocgeomijE}{\ensuremath{K^{\text{LocGeomE}}_{ij}}}
+
+\newcommand{\klocij}{\ensuremath{K^{\text{Loc.}}_{ij}}}
+\newcommand{\kcomij}{\ensuremath{K^{\text{Spa.}}_{ij}}}
+\newcommand{\kbloij}{\ensuremath{K^{\text{Blo.}}_{ij}}}
+\newcommand{\ktotij}{\ensuremath{K_{ij}}}
+\newcommand{\gposeij}{\ensuremath{G_{ij}^{pose}}}
+
+\newcommand{\ktrsf}[1]{\ensuremath{\underline{K}_{#1}}}
+
+\newcommand{\cpathA}[1]{CP_A[#1]}
+\newcommand{\cpathB}[1]{CP_B[#1]}
+
+\newcommand{\cpsupportA}[1]{I_A[#1]}
+\newcommand{\cpsupportB}[1]{I_B[#1]}
+
+\newcommand{\gappenalty}[2]{P_{#1}^{#2}}
