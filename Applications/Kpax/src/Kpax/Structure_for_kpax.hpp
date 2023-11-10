@@ -174,7 +174,9 @@ public:
   inline void set_SSE_type(SSE_Type type) {this->m_sse_type = type; }
 
   //Accessors
+  // Used by T_Alignment_engine::print_alignment()
   inline Residue_name get_name(void)const{return residue_to_one_letter_code(*this->m_res);}
+  
   inline double x(void)const{return this->m_x;}
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}

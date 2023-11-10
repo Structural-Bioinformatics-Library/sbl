@@ -455,9 +455,14 @@ namespace SBL
     {
       //Dot graph
       std::ofstream dot_out((prefix + "_alignment.dot").c_str());
-      this->m_engine->print_alignment(dot_out);
+      this->m_engine->print_alignment_dot(dot_out);
       dot_out.close();
       
+      // TXT alignment
+      // xfc, nov 2023: added when polishing Kpax
+      std::ofstream txt_out((prefix + "_opt_alignment.txt").c_str());
+      this->m_engine->print_alignment_txt(txt_out);
+      txt_out.close();
       
       //Molecular viewers
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";

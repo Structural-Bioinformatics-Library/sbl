@@ -427,10 +427,10 @@ namespace SBL
       inline void statistics(std::ostream& out, Sequence_length_type type)const;
 
       //! Print the alignment in txt format
-      inline void print_txt_alignment(std::ostream& out)const;
+      inline void print_alignment_txt(std::ostream& out)const; // used to be: print_txt_alignment
 
       //! Print the alignment as a dot graph.
-      inline void print_alignment(std::ostream& out)const;
+      inline void print_alignment_dot(std::ostream& out)const;
 
       //! @}
     
@@ -709,7 +709,7 @@ namespace SBL
 
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_txt_alignment(std::ostream& out)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_alignment_txt(std::ostream& out)const
     {
       for(unsigned i = 0; i < this->get_alignment().size(); i++)
         {
@@ -725,7 +725,7 @@ namespace SBL
 
     template <class SequenceOrStructure, class AlignerAlgorithm, class FT>
     void
-    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_alignment(std::ostream& out)const
+    T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm, FT>::print_alignment_dot(std::ostream& out)const
     {
 
       out << "graph Alignment{" << std::endl;
@@ -736,9 +736,7 @@ namespace SBL
 	  if(this->get_alignment()[i].first >= 0)
 	    out << "V" << i << "[label=\"" << this->m_sos_1[this->get_alignment()[i].first].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"green\"];" << std::endl;
 	  else
-	    {
 	      out << "V" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
-	    }
 	  if(i > 0)
 	    out << "V" << (i-1) << " -- V" << i << ";" << std::endl;
 
@@ -746,9 +744,7 @@ namespace SBL
 	  if(this->get_alignment()[i].second >= 0)
 	    out << "U" << i << "[label=\"" << this->m_sos_2[this->get_alignment()[i].second].get_name() << "\", shape=\"rectangle\", style=\"filled\", fillcolor=\"red\"];" << std::endl;
 	  else
-	    {
 	      out << "U" << i << "[label=\"-\",shape=\"rectangle\"];" << std::endl;
-	    }
 	  if(i > 0)
 	    out << "U" << (i-1) << " -- U" << i << ";" << std::endl;
 

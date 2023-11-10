@@ -609,7 +609,6 @@ namespace SBL
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
     write_statistics() const
     {
-
       std::ofstream out_stats("iterative_alignment_statistics.txt");
       out_stats << this->m_seed_iterations.size() << " seeds" << std::endl;
       out_stats << "Number of iterations per seed: " << std::endl;
