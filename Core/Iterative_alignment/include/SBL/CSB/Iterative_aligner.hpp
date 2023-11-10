@@ -166,6 +166,8 @@ namespace SBL
 
       inline double get_seeder_score(void)const {return this->m_seeder_score; };
 
+      inline void write_statistics(std::ostream& out_stats, std::ostream& out_scores)const; // called from Alignment_structures_module
+      
     private:
 
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
@@ -187,7 +189,7 @@ namespace SBL
 
       inline unsigned find_optimal_index();
 
-      inline void write_statistics()const;
+
       
       // return 0 is alignment is new, or cycle_length+1 if a cycle has been found
       inline unsigned detect_fixed_point(const Alignment_type& alignment);
@@ -243,25 +245,27 @@ namespace SBL
       // Final output: 
       // * alignment passed into the ostream      put in output iterator
       // * optimal alignment with pairs of resids obtained from the Alignment_residues
-      std::ofstream out_ali("opt_alignment.txt");
+
       Alignment_type alignment = this->m_optimal_alignment.second;
       for(typename Alignment_type::iterator it = alignment.begin();  it != alignment.end();     it++)
         {
 	  *out = std::make_pair(it->first, it->second);
-	  
+	  /* moved to Alignment_engine:print_alignment_txt
 	  // The previous are indices in the vectors containing the Alignment_residues/units
 	  // We retrieve the Alignment residues/units
 	  char ch1 = struct_1[it->first].chain_identifier();
 	  char ch2 = struct_2[it->second].chain_identifier();
-	  
 	  unsigned id1 = struct_1[it->first].unit_id(); // residue_sequence_number();
 	  unsigned id2 = struct_2[it->second].unit_id(); // residue_sequence_number();
 	  out_ali << ch1 << " " << id1 << " " << ch2 << " " << id2 << "\n";
-	  } // xfc enfin
-      out_ali.close();
+	  } */
+	}
 
       //XRT: THIS WILL BE REPLACED BY A PROPER SERIALIZATION OR SOMETHING
-      this->write_statistics();
+      std::ofstream out_stats("haha_statistics.txt");
+      std::ofstream out_scores("haha_scores.txt");
+      this->write_statistics(out_stats, out_scores);
+      out_stats.close(); out_scores.close();
 
       //return the score
       double score = this->m_optimal_alignment.first;
@@ -607,9 +611,8 @@ namespace SBL
     template <class StructureType, class Seeder, class ScoreComputer>
     void
     T_Iterative_aligner<StructureType, Seeder, ScoreComputer>::
-    write_statistics() const
+    write_statistics(std::ostream& out_stats, std::ostream& out_scores) const
     {
-      std::ofstream out_stats("iterative_alignment_statistics.txt");
       out_stats << this->m_seed_iterations.size() << " seeds" << std::endl;
       out_stats << "Number of iterations per seed: " << std::endl;
       unsigned no_convergence = 0;
@@ -619,14 +622,10 @@ namespace SBL
         else
           out_stats << *it << std::endl;
       out_stats << no_convergence << " seeds did not converge" << std::endl;
-      out_stats.close();
-
+      
       //To perform pareto calculations
-      std::ofstream out_score("score_points.txt");
       for(typename std::vector<Point_2>::const_iterator it = this->m_score_points.begin(); it != this->m_score_points.end(); it++)
-        out_score << it->x() << " " << it->y() << std::endl;
-      out_score.close();
-
+        out_scores << it->x() << " " << it->y() << std::endl;
     };
 
   }//end namespace CSB

@@ -715,9 +715,9 @@ namespace SBL
         {
           if(this->get_alignment()[i].first < 0 || this->get_alignment()[i].second < 0)
             continue;
-
-          out << this->m_sos_1[this->get_alignment()[i].first].residue_sequence_number()
-              << " "
+	  out << this->m_sos_1[this->get_alignment()[i].first].chain_identifier() << " "
+              << this->m_sos_1[this->get_alignment()[i].first].residue_sequence_number()  << " "
+	      << this->m_sos_2[this->get_alignment()[i].second].chain_identifier() << " "
               << this->m_sos_2[this->get_alignment()[i].second].residue_sequence_number()
               << std::endl;
         }

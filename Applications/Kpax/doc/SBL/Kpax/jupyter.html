@@ -14629,7 +14629,7 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
      <div class="CodeMirror cm-s-jupyter">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">re</span>  <span class="c1">#regular expressions</span>
@@ -14646,11 +14646,11 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span> <span class="p">(</span><span class="s2">&quot;mkdir </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">odir</span><span class="p">)</span> <span class="p">)</span>
     
     <span class="c1"># check executable exists and is visible</span>
-    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-iterative-alignment-kpax.exe&quot;</span><span class="p">)</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;sbl-kpax-iterative-alignment.exe&quot;</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">exe</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">((</span><span class="s2">&quot;Using executable </span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">exe</span><span class="p">))</span>
-        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;sbl-iterative-alignment-kpax.exe -f </span><span class="si">%s</span><span class="s2"> -f </span><span class="si">%s</span><span class="s2"> -v -l -d </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span>\
-              <span class="p">(</span><span class="n">pdb1</span><span class="p">,</span> <span class="n">pdb2</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
+        <span class="n">cmd</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> -f </span><span class="si">%s</span><span class="s2"> -f </span><span class="si">%s</span><span class="s2"> -v -l -d </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span>\
+              <span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="n">pdb1</span><span class="p">,</span> <span class="n">pdb2</span><span class="p">,</span> <span class="n">odir</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">chains1</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cmd</span> <span class="o">+=</span> <span class="s2">&quot; --chains </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">chains1</span>
         <span class="k">if</span> <span class="n">chains2</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
@@ -14686,7 +14686,7 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
      <div class="CodeMirror cm-s-jupyter">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># Simple example with 2 helices </span>
@@ -14713,12 +14713,12 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain">
 <pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-iterative-alignment-kpax.exe
+Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe
 
-sbl-iterative-alignment-kpax.exe -f data/theor-helix-5.pdb -f data/theor-helix-5.pdb -v -l -d tmp-results
-All output files: [&#39;sbl-kpax__alignment.dot\n&#39;, &#39;sbl-kpax__log.txt\n&#39;]
+/user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe -f data/theor-helix-5.pdb -f data/theor-helix-5.pdb -v -l -d tmp-results
+All output files: [&#39;sbl-kpax__alignment.dot\n&#39;, &#39;sbl-kpax__alignment.txt\n&#39;, &#39;sbl-kpax__log.txt\n&#39;]
 Log file is: tmp-results/sbl-kpax__log.txt
-Running:  sbl-iterative-alignment-kpax.exe -f data/theor-helix-5.pdb -f data/theor-helix-5.pdb -v -l -d tmp-results
+Running:  /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe -f data/theor-helix-5.pdb -f data/theor-helix-5.pdb -v -l -d tmp-results
 
 Protein representation loader
 Statistics:
@@ -14811,8 +14811,8 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Iterative alignment: 0.000858
-Total: 0.000858
+-- Iterative alignment: 0.001094
+Total: 0.001094
 
 Marker : Calculation Ended
 </pre>
@@ -14838,7 +14838,7 @@ Marker : Calculation Ended
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In&nbsp;[5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
      <div class="CodeMirror cm-s-jupyter">
 <div class=" highlight hl-ipython3"><pre><span></span><span class="c1"># Example from the molecular motions DB, see http://www0.molmovdb.org/cgi-bin/motion.cgi?ID=anxtrp</span>
@@ -14869,9 +14869,9 @@ Marker : Calculation Ended
 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain">
 <pre>Marker : Calculation Started
-Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-iterative-alignment-kpax.exe
+Using executable /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe
 
-sbl-iterative-alignment-kpax.exe -f data/1anx.pdb -f data/2ran.pdb -v -l -d tmp-results
+/user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe -f data/1anx.pdb -f data/2ran.pdb -v -l -d tmp-results
 </pre>
 </div>
 </div>
@@ -14891,9 +14891,9 @@ sbl-iterative-alignment-kpax.exe -f data/1anx.pdb -f data/2ran.pdb -v -l -d tmp-
 
 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain">
-<pre>All output files: [&#39;sbl-kpax__alignment.dot\n&#39;, &#39;sbl-kpax__log.txt\n&#39;]
+<pre>All output files: [&#39;sbl-kpax__alignment.dot\n&#39;, &#39;sbl-kpax__alignment.txt\n&#39;, &#39;sbl-kpax__log.txt\n&#39;]
 Log file is: tmp-results/sbl-kpax__log.txt
-Running:  sbl-iterative-alignment-kpax.exe -f data/1anx.pdb -f data/2ran.pdb -v -l -d tmp-results
+Running:  /user/fcazals/home/projects/proj-soft/sbl-install/bin/sbl-kpax-iterative-alignment.exe -f data/1anx.pdb -f data/2ran.pdb -v -l -d tmp-results
 
 Protein representation loader
 Statistics:
@@ -14991,8 +14991,8 @@ End Run
 General Statistics:
 
 Times elapsed for computations (in seconds):
--- Iterative alignment: 5.367030
-Total: 5.367030
+-- Iterative alignment: 7.027162
+Total: 7.027162
 
 Marker : Calculation Ended
 </pre>

@@ -139,7 +139,7 @@ incident edges, and let \eql{D} be the corresponding diagonal matrix.
 Consider  the usual unnormalized Laplacian \eql{L = D-W}.
 
 The clustering method uses the top k eigenvectors of the symmetric
-Laplacian \eql{D^{−1/2} L D^{−1/2}}, see \cite ng2001spectral.
+Laplacian \eql{D^{-1/2} L D^{-1/2}}, see \cite ng2001spectral.
 
 The method consists of clustering the normalized rows of the matrix of
 k eigenvectors truncated to their first k coordinates.  This
@@ -175,9 +175,9 @@ ratio is denoted \eql{r_{12}}.
 
 In our case, for a given number of clusters, whence a fixed dimension
 of the unit sphere \eql{\Sd{k}}, we also compute this ratio for random
-points on \eql{\Sd{k}}. Denote it \eql{r_{12}_{ref}}.
+points on \eql{\Sd{k}}. Denote it \eql{r_{12}[ref]}.
 
-The fitness score retained for that value of k is  \eql{r_{12} / r_{12}_{ref}}.
+The fitness score retained for that value of k is  \eql{r_{12} / r_{12}[ref]}.
 
 <b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
 and retain the clustering with the best fitness score.

@@ -49,6 +49,11 @@
 #include <math.h>
 #endif
 
+namespace SBL
+{
+  namespace CSB
+  {
+
 //List of classes
 template <class Traits>
 class T_Iterative_alignment_workflow;
@@ -207,5 +212,8 @@ build(void)
   this->m_workflow.set_end_module(m_alignment_module);
   this->m_workflow.set_start_module(m_alignment_module);
 }
+
+  }//end namespace CSB
+}//end namespace SBL
 
 #endif

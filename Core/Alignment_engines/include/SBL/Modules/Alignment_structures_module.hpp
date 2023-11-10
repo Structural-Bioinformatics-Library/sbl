@@ -144,9 +144,7 @@ namespace SBL
       Structure* m_struct_2;
 
       // Engine
-
       Aligner_algorithm      m_algorithm;
-
       Alignment_engine*      m_engine;
 
       // Optional outputs
@@ -460,9 +458,18 @@ namespace SBL
       
       // TXT alignment
       // xfc, nov 2023: added when polishing Kpax
-      std::ofstream txt_out((prefix + "_opt_alignment.txt").c_str());
+      std::ofstream txt_out((prefix + "_alignment.txt").c_str());
       this->m_engine->print_alignment_txt(txt_out);
       txt_out.close();
+      
+      // stats
+      // xfc, nov 2023: added when polishing Kpax
+      std::ofstream out_stats((prefix + "_statistics.txt").c_str());
+      std::ofstream out_scores((prefix + "_scores.txt").c_str());
+      //m_algorithm.write_statistics(out_stats, out_scores);
+      m_engine->get_aligner().write_statistics(out_stats, out_scores);
+      
+      out_stats.close(); out_scores.close();
       
       //Molecular viewers
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";
