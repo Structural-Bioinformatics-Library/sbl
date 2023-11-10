@@ -144,7 +144,7 @@ namespace SBL
       Structure* m_struct_2;
 
       // Engine
-      Aligner_algorithm      m_algorithm;
+      // Aligner_algorithm      m_algorithm; // xfc: set in Alignment_engine !
       Alignment_engine*      m_engine;
 
       // Optional outputs
@@ -290,7 +290,7 @@ namespace SBL
       : Base(),
         m_struct_1(NULL),
         m_struct_2(NULL),
-        m_algorithm(),
+        // m_algorithm(),
         m_engine(NULL)
     {
     }
@@ -301,7 +301,7 @@ namespace SBL
       : Base(),
         m_struct_1(NULL),
         m_struct_2(NULL),
-        m_algorithm(),
+        // m_algorithm(),
         m_engine(NULL)
     {
     }
@@ -337,7 +337,8 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)
     {
-      return this->m_algorithm;
+      // return this->m_algorithm;
+      return this->m_engine->get_aligner();
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
@@ -345,7 +346,8 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)const
     {
-      return this->m_algorithm;
+      // return this->m_algorithm;
+      return this->m_engine->get_aligner();
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
@@ -371,7 +373,10 @@ namespace SBL
     {
       if(this->m_engine != NULL)
         delete this->m_engine;
-      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      Aligner_algorithm      useless_algo;
+      // this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, useless_algo);
+
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
     }
 
