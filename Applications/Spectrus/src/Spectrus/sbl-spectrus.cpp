@@ -40,9 +40,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 typedef std::vector<double>                                                               Conformation;
 
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 
