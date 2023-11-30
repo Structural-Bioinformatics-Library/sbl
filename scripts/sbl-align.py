@@ -1,5 +1,6 @@
 #! /usr/bin/python
 # adapted from https://gist.github.com/andersx/6354971#file-align-py
+# see also test_PDB_StructureAlignment.py
 
 import sys
 import argparse
@@ -14,40 +15,57 @@ class Aligner:
 
         if len(self.options.fnames)!=2:
             sys.exit("I need two pdb files")
+        if len(self.options.chains)!=2:
+            sys.exit("I need two chains")
 
         # todo: indices
         self.id_start = 1
         self.id_end   = 70
-        self.atoms_to_be_aligned = range(self.id_start, self.id_end + 1)
+        self.atoms_to_be_aligned = set(range(self.id_start, self.id_end + 1))
 
         pdb_parser = Bio.PDB.PDBParser(QUIET = True)
         self.structure_1 = pdb_parser.get_structure("structure_1", self.options.fnames[0])
         self.structure_2 = pdb_parser.get_structure("structure_2", self.options.fnames[1])
+
+    def select_chain(self, model, chainid):
+        for chain in model:
+            if chain.get_id() == chainid:
+                return chain
+        return None
+
+    def get_resids_in_range(self, chain):
+        resids = set()
+        for res in chain:
+            if res.get_id()[1] in self.atoms_to_be_aligned:
+                resids.add(res.get_id()[1])
+        return resids
+
+    def get_CA_in_set(self, chain, aset):
+        atoms = []
+        for res in chain:
+            if res.get_id()[1] in aset:
+                atoms.append(res['CA'])
+        return atoms
 
     def run(self):
         # todo: provide model numbers?
         model_1 = self.structure_1[0]
         model_2 = self.structure_2[0]
 
+        # Residues in model_1
+        chain_1 = self.select_chain(model_1, self.options.chains[0])
+        assert(chain_1 != None)
+        chain_2 = self.select_chain(model_2, self.options.chains[1])
+        assert(chain_2 != None)
+
+        set_1 = self.get_resids_in_range(chain_1)
+        set_2 = self.get_resids_in_range(chain_2)
+        set_12 = set_1.intersection(set_2)
+        print("Sizes:", len(set_1), len(set_2), len(set_12))
+
         # List of atoms to be aligned: CA here
-        atoms_1 = []
-        atoms_2 = []
-
-        # Atoms in model_1
-        for chain_1 in model_1:
-            print(chain_1.__repr__())
-            for ref_res in chain_1:
-                # Check if residue number ( .get_id() ) is in the list
-                if ref_res.get_id()[1] in self.atoms_to_be_aligned:
-                    # Append CA atom to list
-                    atoms_1.append(ref_res['CA'])
-
-        # Atoms in model_2
-        for chain_2 in model_2:
-            print(chain_2.__repr__())
-            for sample_res in chain_2:
-                if sample_res.get_id()[1] in self.atoms_to_be_aligned:
-                    atoms_2.append(sample_res['CA'])
+        atoms_1 = self.get_CA_in_set(chain_1, set_12)
+        atoms_2 = self.get_CA_in_set(chain_2, set_12)
 
         # Now we initiate the superimposer
         print(len(atoms_1), len(atoms_2))
