@@ -5,19 +5,23 @@ Parameters:
 Debug:
 * msa, k=5 6 : provide kmin kmax to spectrus
 
-./sbl-spectrus-run.py --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt --sim-max-dist 20
+
+sbl-spectrus.exe --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --msa-subspec-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
+
+./sbl-spectrus.py --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --msa-subspec-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
 
 
 
 default values:
 
 * general mode: DM
-* mode for non covalent stiffness : soft ie k = k_) * exp ( -(dij- d_0)^2/s/sigma^2 )
+* mode for non covalent stiffness : soft ie k = k_0 * exp ( -(dij- d_0)^2/s/sigma^2 )
 * dist for non cov contacts: 8 A
 
 # Typical use cases
 # i ##############################################################################
 
+NB: -f for .exe BUT --pdb-fpath for .py
 (DM)
 sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
 ./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A

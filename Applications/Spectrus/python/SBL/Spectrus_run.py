@@ -41,10 +41,16 @@ class Spectrus_run :
 
         # Specific name for the dataset processed
         spec_name = ""
-        if self.options["msa_fpath"] != None and os.path.exists(self.options["msa_fpath"]):
-            entry = self.options["msa_fpath"]
-        elif self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
-            entry = self.options["pdb_fpath"]
+        if self.options["msa_fpath"] != None:
+            if os.path.exists(self.options["msa_fpath"]):
+                entry = self.options["msa_fpath"]
+            else:
+                sys.exit( (self.options["msa_fpath"] + " does not exist") )
+        elif self.options["pdb_fpath"] != None:
+            if os.path.exists(self.options["pdb_fpath"]):
+                entry = self.options["pdb_fpath"]
+            else:
+                sys.exit( (self.options["pdb_fpath"] + " does not exist") )
         # ff = os.path.basename(entry)
         spec_name = os.path.basename(os.path.basename(entry)) # /a/b/toto.txt : b
         spec_name = re.sub("\.\w{3}$", "", spec_name)
@@ -56,7 +62,7 @@ class Spectrus_run :
             pdb_fpath = self.options["pdb_fpath"],
             chain = self.options["chain"],
             msa_fpath = self.options["msa_fpath"],
-            structures_fpath = self.options["structures_fpath"],
+            msa_subspec_fpath = self.options["msa_subspec_fpath"],
             dssp_fpath = self.options["dssp_fpath"]
         )
         # to manipulate via options! todo: move as self.m_ds
@@ -107,7 +113,7 @@ class Spectrus_run :
         if self.options["mode"] == "MSA":
             self.command += ["--mode", "MSA"]
             self.command += ["--msa-fpath", self.options["dataset"].get_msa_fpath()]
-            self.command += ["--structures-fpath", self.options["dataset"].get_structures_fpath()]
+            self.command += ["--msa-subspec-fpath", self.options["dataset"].get_msa_subspec_fpath()]
 
         if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
             self.command += ["--mode", self.options["mode"]]
@@ -161,7 +167,7 @@ class Spectrus_run :
 
     # In case of MSA mode: 1 cluster per structure
     def get_clusterings_for_k(self, k):
-        cmd = "ls %s/spectrus-cluster*-k%s.txt" % (self.odir_path, k)
+        cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
         return os.popen(cmd).readlines()
 
     def get_quality_scores_all(self):

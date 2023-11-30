@@ -1,6 +1,6 @@
 
 class Spectrus_dataset :
-    def __init__(self, short_name, long_name, pdb_fpath, chain, msa_fpath, structures_fpath, dssp_fpath):
+    def __init__(self, short_name, long_name, pdb_fpath, chain, msa_fpath, msa_subspec_fpath, dssp_fpath):
         self.short_name = short_name
         self.long_name  = long_name
 
@@ -8,7 +8,7 @@ class Spectrus_dataset :
         self.chain = chain
 
         self.msa_fpath = msa_fpath
-        self.structures_fpath = structures_fpath
+        self.msa_subspec_fpath = msa_subspec_fpath
         self.dssp_fpath = dssp_fpath
 
 
@@ -24,8 +24,8 @@ class Spectrus_dataset :
 
     def get_msa_fpath(self):
         return self.msa_fpath
-    def get_structures_fpath(self):
-        return self.structures_fpath
+    def get_msa_subspec_fpath(self):
+        return self.msa_subspec_fpath
 
     def get_dssp_fpath(self):
         return self.dssp_fpath

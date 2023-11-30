@@ -36,10 +36,6 @@ class Project:
         if self.options["pdb_fpath"] and self.options["chain"]  is None:
             sys.exit("Provide the chain id")
 
-        # dssp with filename : toto.pdb -> toto.dssp
-        if self.options["dssp"]:
-            self.options["dssp_fpath"] = re.sub(".pdb", ".dssp", self.options["pdb_fpath"])
-
         self.pdb_list = []
 
     # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
@@ -52,10 +48,10 @@ class Project:
         #1URZ.pdb A
         #1RER.pdb A
         #...
-        elif self.options["structures_fpath"] and os.path.exists(self.options["structures_fpath"]):
-            dirname = os.path.dirname(self.options["structures_fpath"])
+        elif self.options["msa_subspec_fpath"] and os.path.exists(self.options["msa_subspec_fpath"]):
+            dirname = os.path.dirname(self.options["msa_subspec_fpath"])
 
-            lines = open(self.options["structures_fpath"]).readlines()
+            lines = open(self.options["msa_subspec_fpath"]).readlines()
             for line in lines:
                 rem =  pdb_chain_re.search(line.rstrip())
                 if rem:
@@ -101,7 +97,7 @@ class Project:
                 self.get_pdbPath_pdbId_chain_list()
                 for (pdb_fp, pdb_id, chain) in self.pdb_list:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                    cmd = "ls %s/spectrus-cluster-%s*.txt" % (odirp, pdb_id)
+                    cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
                     visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
                 print("--- Spectrus-run.py analysis done\n")
@@ -116,10 +112,9 @@ parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
-parser.add_argument("--dssp", action="store_true", dest="dssp", default=False, help="Use as dssp file the pdb-filename with dssp suffix")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
-parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+parser.add_argument("--msa-subspec-fpath", dest="msa_subspec_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 
