@@ -19,6 +19,8 @@ from Bio import SeqIO
 import pdb
 
 
+
+
 class PDB_chain_info_in_model:
     def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max):
         self.model_index = model_index
@@ -36,6 +38,16 @@ class PDB_chain_info_in_model:
 
 class SBL_PDB_toolbox:
 
+    # Bio.pairwise2 doest not produce a Seqres and we cannot use
+    # AlignIO.write(alignments,  ofname, "fasta")
+    # Solution from: https://github.com/biopython/biopython/issues/1729
+    @staticmethod
+    def save_pairwise2_alignment(ali, odir, pdbid1, pdbid2):
+        for index, (align1, align2, score, begin, end) in enumerate([ali]):
+            ofname = "%s/%s-%s.faa" % (odir, pdbid1, pdbid2)
+            with open(ofname, "w") as handle:
+                handle.write(">A\n%s\n>B\n%s\n" % (align1, align2))
+                print("Saved alignment ", ofname)
     # returns a set <pdb_id
     @staticmethod
     def list_chains(pdb_id):

@@ -13,6 +13,9 @@ from Bio import SeqIO
 from Bio import pairwise2
 from Bio import AlignIO
 
+from SBL import SBL_PDB_toolbox
+from SBL_PDB_toolbox  import SBL_PDB_toolbox
+
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None
     def __init__(self, options):
@@ -28,7 +31,6 @@ class Aligner:
             odir = "."
         self.pdbid_4L_1 = os.path.splitext(os.path.split(self.options.fnames[0])[1])[0]
         self.pdbid_4L_2 = os.path.splitext(os.path.split(self.options.fnames[1])[1])[0]
-
 
         # structures and chain selection
         # todo: provide model numbers?
@@ -59,14 +61,8 @@ class Aligner:
         scores = [ali.score for ali in alignments]
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
-
-        #AlignIO.write(alignments,  ofname, "fasta")
-        for index, (align1, align2, score, begin, end) in enumerate([best_ali]):
-            ofname = "%s/%s-%s--%d.faa" % (odir, self.pdbid_4L_1, self.pdbid_4L_1, index)
-            with open(ofname, "w") as handle:
-                handle.write(">A\n%s\n>B\n%s\n" % (align1, align2))
-                print("Done")
-        print("+++Seq align:", alignments)
+        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, odir, self.pdbid_4L_1, self.pdbid_4L_2)
+        print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
 
         # resid range selection
         self.atoms_to_be_aligned = set(range(1, max(len(self.seq_1), len(self.seq_2))))
@@ -121,8 +117,8 @@ class Aligner:
         super_imposer.apply(self.model_2.get_atoms())
 
         # Print RMSD:
-        msg = "lRMSD %.2f using %d residues" % (super_imposer.rms, len(set_12))
-        print("lRMSD ", super_imposer.rms)
+        msg = "lRMSD for the id alignment using %d residues: %.2f" % (len(set_12), super_imposer.rms)
+        print(msg)
 
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[1])

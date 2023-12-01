@@ -10,7 +10,7 @@ import random
 import numpy as np
 
 from SBL import SBL_PDB_toolbox
-from  SBL_PDB_toolbox  import SBL_PDB_toolbox
+from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 class Project:
     def __init__(self, options):
