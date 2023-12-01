@@ -21,8 +21,6 @@ class Project:
         for f in self.options.fnames:
             SBL_PDB_toolbox.list_chains(f)
 
-
-
 ##================================================================================
 #options
 parser = argparse.ArgumentParser(description='My parser')

@@ -10,6 +10,7 @@
 #     from Bio import SeqIO
 # import warnings
 
+import os.path
 from Bio import SearchIO
 from Bio.PDB.PDBParser import PDBParser
 from Bio import PDB
@@ -38,8 +39,11 @@ class SBL_PDB_toolbox:
     # returns a set <pdb_id
     @staticmethod
     def list_chains(pdb_id):
-        file_to_chains = dict()
 
+        if os.path.splitext(pdb_id)[1] == "":
+            pdb_id = pdb_id + ".pdb"
+
+        file_to_chains = dict()
         p=PDBParser()
         structure=p.get_structure('my-name', pdb_id)
         cs = []

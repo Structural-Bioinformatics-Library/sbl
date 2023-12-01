@@ -1,4 +1,9 @@
-1eps 1g6s
+# 1eps 1g6s
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+1g6s.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+
+
 1ggg 1wdn
 1k20 1k23
 1k93 1k8t
