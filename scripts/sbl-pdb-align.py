@@ -11,6 +11,7 @@ import re
 import Bio.PDB
 from Bio import SeqIO
 from Bio import pairwise2
+from Bio import AlignIO
 
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None
@@ -21,6 +22,12 @@ class Aligner:
             sys.exit("I need two pdb files")
         if len(self.options.chains)!=2:
             sys.exit("I need two chains")
+
+        odir = os.path.split(self.options.fnames[0])[0]
+        if odir == "":
+            odir = "."
+        self.pdbid_4L_1 = os.path.splitext(os.path.split(self.options.fnames[0])[1])[0]
+        self.pdbid_4L_2 = os.path.splitext(os.path.split(self.options.fnames[1])[1])[0]
 
 
         # structures and chain selection
@@ -48,8 +55,17 @@ class Aligner:
         self.seq_1 = chain_record_1.seq
         self.seq_2 = chain_record_2.seq
         print("Sequences have length:", len(self.seq_1), len(self.seq_2), "\n")
-        alignments = pairwise2.align.globalxx(self.seq_1, self.seq_2)
+        alignments = Bio.pairwise2.align.globalxx(self.seq_1, self.seq_2)
+        scores = [ali.score for ali in alignments]
+        # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
+        best_ali = alignments[ scores.index(max(scores)) ]
 
+        #AlignIO.write(alignments,  ofname, "fasta")
+        for index, (align1, align2, score, begin, end) in enumerate([best_ali]):
+            ofname = "%s/%s-%s--%d.faa" % (odir, self.pdbid_4L_1, self.pdbid_4L_1, index)
+            with open(ofname, "w") as handle:
+                handle.write(">A\n%s\n>B\n%s\n" % (align1, align2))
+                print("Done")
         print("+++Seq align:", alignments)
 
         # resid range selection
