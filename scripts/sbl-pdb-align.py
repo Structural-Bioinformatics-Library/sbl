@@ -55,31 +55,33 @@ class Aligner:
         # Residues in model_1
         chain_1 = self.select_chain(model_1, self.options.chains[0])
         assert(chain_1 != None)
+        chain_1_id = chain_1.get_id(); print("Chain 1:", chain_1_id)
+
         chain_2 = self.select_chain(model_2, self.options.chains[1])
         assert(chain_2 != None)
+        chain_2_id = chain_2.get_id(); print("Chain 2:", chain_2_id)
 
         set_1 = self.get_resids_in_range(chain_1)
         set_2 = self.get_resids_in_range(chain_2)
         set_12 = set_1.intersection(set_2)
-        print("Sizes:", len(set_1), len(set_2), len(set_12))
+        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
 
         # List of atoms to be aligned: CA here
         atoms_1 = self.get_CA_in_set(chain_1, set_12)
         atoms_2 = self.get_CA_in_set(chain_2, set_12)
 
-        # Now we initiate the superimposer
-        print(len(atoms_1), len(atoms_2))
+        # Now we initiate the superimposer: NB: rigid motion applied to whole model -- not just chain
+        assert(len(atoms_1) == len(atoms_2))
         super_imposer = Bio.PDB.Superimposer()
         super_imposer.set_atoms(atoms_1, atoms_2)
         super_imposer.apply(model_2.get_atoms())
 
         # Print RMSD:
-        print(super_imposer.rms)
+        print("lRMSD:", super_imposer.rms)
 
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[1])
-        ofname = filename + "-aligned" + fname_ext
-        sys.exit(ofname)
+        ofname = fname + "-aligned" + fname_ext
 
         io = Bio.PDB.PDBIO()
         io.set_structure(self.structure_2)

@@ -50,6 +50,7 @@ class SBL_PDB_toolbox:
 
         # real size of the chain from sequences
         # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
+        # NB: parse() returns  a SetIO iterator
         num_aa_in_seq = dict()
         for record in SeqIO.parse(pdb_id, "pdb-seqres"):
             num_aa_in_seq[record.annotations["chain"]] = len(record.seq)
