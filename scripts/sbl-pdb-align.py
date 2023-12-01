@@ -21,10 +21,6 @@ class Aligner:
         if len(self.options.chains)!=2:
             sys.exit("I need two chains")
 
-        # todo: indices
-        self.id_start = 1
-        self.id_end   = 70
-        self.atoms_to_be_aligned = set(range(self.id_start, self.id_end + 1))
 
         # structures and chain selection
         # todo: provide model numbers?
@@ -48,13 +44,17 @@ class Aligner:
         record_iter_2 = SeqIO.parse(self.options.fnames[1], "pdb-seqres")
         chain_record_1 = self.select_chain_record(record_iter_1, self.chain_1.get_id())
         chain_record_2 = self.select_chain_record(record_iter_2, self.chain_2.get_id())
-        self.chainseq_1 = chain_record_1.seq
-        self.chainseq_2 = chain_record_2.seq
-        print(self.chainseq_1)
+        self.seq_1 = chain_record_1.seq
+        self.seq_2 = chain_record_2.seq
+        print("chainseqs ref:", len(self.seq_1), len(self.seq_2))
 
-    def select_chain_in_model(self, model, chainid):
+        # resid range selection
+        self.atoms_to_be_aligned = set(range(1, max(len(self.seq_1), len(self.seq_2))))
+
+
+    def select_chain_in_model(self, model, chain_id):
         for chain in model:
-            if chain.get_id() == chainid:
+            if chain.get_id() == chain_id:
                 return chain
         return None
 
@@ -67,13 +67,6 @@ class Aligner:
                 return record
         return None
 
-    def get_resids_in_range(self, chain):
-        resids = set()
-        for res in chain:
-            if res.get_id()[1] in self.atoms_to_be_aligned:
-                resids.add(res.get_id()[1])
-        return resids
-
     def get_CA_in_set(self, chain, aset):
         atoms = []
         for res in chain:
@@ -81,9 +74,22 @@ class Aligner:
                 atoms.append(res['CA'])
         return atoms
 
-   # perfrom the struct align using the common resids in set_12
+    def get_resids_in_range(self, chain):
+        resids = set()
+        for res in chain:
+            if res.get_id()[1] in self.atoms_to_be_aligned:
+                resids.add(res.get_id()[1])
+        return resids
+
+    # perfrom the struct align using the common resids in set_12
     # also rewrite the second structure
-    def align_struct(self, chain_1, chain_2, set_12):
+    def align_struct(self, chain_1, chain_2):
+
+        set_1 = self.get_resids_in_range(self.chain_1)
+        set_2 = self.get_resids_in_range(self.chain_2)
+        set_12 = set_1.intersection(set_2)
+        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
+
         # List of atoms to be aligned: CA here
         atoms_1 = self.get_CA_in_set(chain_1, set_12)
         atoms_2 = self.get_CA_in_set(chain_2, set_12)
@@ -107,18 +113,9 @@ class Aligner:
 
         print("Files: ", self.options.fnames[0], ofname)
 
+
     def run(self):
-
-
-        # Residues in self.model_1
-
-        set_1 = self.get_resids_in_range(self.chain_1)
-        set_2 = self.get_resids_in_range(self.chain_2)
-        set_12 = set_1.intersection(set_2)
-        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
-
-
-        self.align_struct(self.chain_1, self.chain_2, set_12)
+        self.align_struct(self.chain_1, self.chain_2)
 
 
 # Main
