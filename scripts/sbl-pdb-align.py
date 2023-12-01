@@ -26,9 +26,9 @@ class Aligner:
         if len(self.options.chains)!=2:
             sys.exit("I need two chains")
 
-        odir = os.path.split(self.options.fnames[0])[0]
-        if odir == "":
-            odir = "."
+        self.odir = os.path.split(self.options.fnames[0])[0]
+        if self.odir == "":
+            self.odir = "."
         self.pdbid_4L_1 = os.path.splitext(os.path.split(self.options.fnames[0])[1])[0]
         self.pdbid_4L_2 = os.path.splitext(os.path.split(self.options.fnames[1])[1])[0]
 
@@ -61,7 +61,7 @@ class Aligner:
         scores = [ali.score for ali in alignments]
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
-        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, odir, self.pdbid_4L_1, self.pdbid_4L_2)
+        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, self.pdbid_4L_1, self.pdbid_4L_2, self.odir)
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
 
         # resid range selection
@@ -129,6 +129,8 @@ class Aligner:
         io.save(ofname)
 
         print("Files: ", self.options.fnames[0], ofname)
+        SBL_PDB_toolbox.save_vmd_state(self.options.fnames[0], self.chain_1.get_id(), \
+                                       ofname, self.chain_2.get_id(), self.odir)
 
 
     def run(self):

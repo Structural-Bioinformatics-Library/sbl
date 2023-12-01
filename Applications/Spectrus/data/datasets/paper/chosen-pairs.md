@@ -1,8 +1,3 @@
-# 1eps 1g6s
-## 1eps.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
-## 1g6s.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
 
 
 # 1ggg 1wdn
@@ -61,3 +56,8 @@ model idx:0 chain_id:B aa_in_seq:645 aa_in_struct:645 resid_min:1003 resid_max:1
 
 
 
+# 1eps 1g6s
+## 1eps.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+## 1g6s.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
