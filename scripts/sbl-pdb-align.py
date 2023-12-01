@@ -4,9 +4,12 @@
 
 import sys
 import argparse
-import Bio.PDB
 import os.path
 import pdb
+import re
+
+import Bio.PDB
+from Bio import SeqIO
 
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None
@@ -23,14 +26,45 @@ class Aligner:
         self.id_end   = 70
         self.atoms_to_be_aligned = set(range(self.id_start, self.id_end + 1))
 
+        # structures and chain selection
+        # todo: provide model numbers?
         pdb_parser = Bio.PDB.PDBParser(QUIET = True)
         self.structure_1 = pdb_parser.get_structure("structure_1", self.options.fnames[0])
+        self.model_1 = self.structure_1[0]
         self.structure_2 = pdb_parser.get_structure("structure_2", self.options.fnames[1])
+        self.model_2 = self.structure_2[0]
 
-    def select_chain(self, model, chainid):
+        self.chain_1 = self.select_chain_in_model(self.model_1, self.options.chains[0])
+        assert(self.chain_1 != None)
+        print("Chain 1:", self.chain_1.get_id())
+
+        self.chain_2 = self.select_chain_in_model(self.model_2, self.options.chains[1])
+        assert(self.chain_2 != None)
+        print("Chain 2:", self.chain_2.get_id())
+
+        # sequences and seq records
+        # NB: parse() returns a SeqRecord iterator
+        record_iter_1 = SeqIO.parse(self.options.fnames[0], "pdb-seqres")
+        record_iter_2 = SeqIO.parse(self.options.fnames[1], "pdb-seqres")
+        chain_record_1 = self.select_chain_record(record_iter_1, self.chain_1.get_id())
+        chain_record_2 = self.select_chain_record(record_iter_2, self.chain_2.get_id())
+        self.chainseq_1 = chain_record_1.seq
+        self.chainseq_2 = chain_record_2.seq
+        print(self.chainseq_1)
+
+    def select_chain_in_model(self, model, chainid):
         for chain in model:
             if chain.get_id() == chainid:
                 return chain
+        return None
+
+    # Exple: SeqRecord(seq=Seq('ADKKLVVATDTAFVPFEFKQGDLYVGFDVDLWAAIAKELKLDYELKPMDFSGII...EPK'), id='1GGG:A', name='1GGG:A', description='UNP:P10344 GLNH_ECOLI', dbxrefs=['UNP:P10344', 'UNP:GLNH_ECOLI'])
+    def select_chain_record(self, seq_records, chain_id):
+        for record in seq_records:
+            cid = re.split(":", record.name)[1]
+            if cid == chain_id:
+                print("yes")
+                return record
         return None
 
     def get_resids_in_range(self, chain):
@@ -47,25 +81,9 @@ class Aligner:
                 atoms.append(res['CA'])
         return atoms
 
-    def run(self):
-        # todo: provide model numbers?
-        model_1 = self.structure_1[0]
-        model_2 = self.structure_2[0]
-
-        # Residues in model_1
-        chain_1 = self.select_chain(model_1, self.options.chains[0])
-        assert(chain_1 != None)
-        chain_1_id = chain_1.get_id(); print("Chain 1:", chain_1_id)
-
-        chain_2 = self.select_chain(model_2, self.options.chains[1])
-        assert(chain_2 != None)
-        chain_2_id = chain_2.get_id(); print("Chain 2:", chain_2_id)
-
-        set_1 = self.get_resids_in_range(chain_1)
-        set_2 = self.get_resids_in_range(chain_2)
-        set_12 = set_1.intersection(set_2)
-        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
-
+   # perfrom the struct align using the common resids in set_12
+    # also rewrite the second structure
+    def align_struct(self, chain_1, chain_2, set_12):
         # List of atoms to be aligned: CA here
         atoms_1 = self.get_CA_in_set(chain_1, set_12)
         atoms_2 = self.get_CA_in_set(chain_2, set_12)
@@ -74,7 +92,7 @@ class Aligner:
         assert(len(atoms_1) == len(atoms_2))
         super_imposer = Bio.PDB.Superimposer()
         super_imposer.set_atoms(atoms_1, atoms_2)
-        super_imposer.apply(model_2.get_atoms())
+        super_imposer.apply(self.model_2.get_atoms())
 
         # Print RMSD:
         print("lRMSD:", super_imposer.rms)
@@ -88,6 +106,20 @@ class Aligner:
         io.save(ofname)
 
         print("Files: ", self.options.fnames[0], ofname)
+
+    def run(self):
+
+
+        # Residues in self.model_1
+
+        set_1 = self.get_resids_in_range(self.chain_1)
+        set_2 = self.get_resids_in_range(self.chain_2)
+        set_12 = set_1.intersection(set_2)
+        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
+
+
+        self.align_struct(self.chain_1, self.chain_2, set_12)
+
 
 # Main
 #i################################################################################
