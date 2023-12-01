@@ -1,0 +1,82 @@
+# import warnings
+# from Bio import BiopythonExperimentalWarning
+# with warnings.catch_warnings():
+#     warnings.simplefilter('ignore', BiopythonExperimentalWarning)
+#     from Bio import SearchIO
+#     from Bio.PDB.PDBParser import PDBParser
+
+#     from Bio import PDB
+#     from Bio.PDB import PDBIO
+#     from Bio import SeqIO
+# import warnings
+
+from Bio import SearchIO
+from Bio.PDB.PDBParser import PDBParser
+from Bio import PDB
+from Bio.PDB import PDBIO
+from Bio import SeqIO
+import pdb
+
+
+class PDB_chain_info_in_model:
+    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max):
+        self.model_index = model_index
+        self.chain_id = chain_id
+        self.num_aa_in_seq = num_aa_in_seq
+        self.num_aa_in_struct = num_aa_in_struct
+        self.resid_min = resid_min
+        self.resid_max = resid_max
+        self.resid_span = resid_max-resid_min+1
+
+    def dump(self):
+        msg = "model idx:%d chain_id:%s aa_in_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
+            (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+        print(msg)
+
+class SBL_PDB_toolbox:
+
+    # returns a set <pdb_id
+    @staticmethod
+    def list_chains(pdb_id):
+        file_to_chains = dict()
+
+        p=PDBParser()
+        structure=p.get_structure('my-name', pdb_id)
+        cs = []
+
+        # real size of the chain from sequences
+        # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
+        num_aa_in_seq = dict()
+        for record in SeqIO.parse(pdb_id, "pdb-seqres"):
+            num_aa_in_seq[record.annotations["chain"]] = len(record.seq)
+
+        # counting residues present in the chain
+        # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
+        model_index = -1
+        for model in structure:
+            model_index += 1
+            rid_min = 0
+            rid_max = 0
+
+            for chain in model:
+                chain_id = chain.get_id()
+                num_aa_in_struct = 0
+                for res in chain:
+                    if PDB.is_aa(res):
+                        # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
+                        fid = res.get_full_id()
+                        rid = fid[3][1]
+                        if num_aa_in_struct == 0:
+                            rid_min = rid; rid_max = rid
+                        else:
+                            rid_min = min(rid_min, rid)
+                            rid_max = max(rid_max, rid)
+                        num_aa_in_struct += 1
+                #cs.append( (model_index, num_aa_in_seq[chain_id], num_aa_in_struct,  rid_min, rid_max, rid_max-rid_min+1) )
+                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max)
+                cs.append(chain_in_model)
+
+            # chains
+            print("\n" + pdb_id)
+            for c in cs:
+                c.dump()
