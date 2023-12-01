@@ -59,10 +59,11 @@ class Aligner:
         print("Sequences have length:", len(self.seq_1), len(self.seq_2), "\n")
         alignments = Bio.pairwise2.align.globalxx(self.seq_1, self.seq_2)
         scores = [ali.score for ali in alignments]
+        print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
         SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, self.pdbid_4L_1, self.pdbid_4L_2, self.odir)
-        print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
+
 
         # resid range selection
         self.atoms_to_be_aligned = set(range(1, max(len(self.seq_1), len(self.seq_2))))

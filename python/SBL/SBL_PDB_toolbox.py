@@ -77,7 +77,7 @@ class SBL_PDB_toolbox:
             ofname = "%s/%s-%s.faa" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
                 handle.write(">A\n%s\n>B\n%s\n" % (align1, align2))
-                print("Saved alignment ", ofname)
+                print("Saved alignment in file ", ofname)
     # returns a set <pdb_id
     @staticmethod
     def list_chains(pdb_id):
