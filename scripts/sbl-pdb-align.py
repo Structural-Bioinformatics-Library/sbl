@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python -W ignore
 # adapted from https://gist.github.com/andersx/6354971#file-align-py
 # see also test_PDB_StructureAlignment.py
 
@@ -10,6 +10,7 @@ import re
 
 import Bio.PDB
 from Bio import SeqIO
+from Bio import pairwise2
 
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None
@@ -32,11 +33,11 @@ class Aligner:
 
         self.chain_1 = self.select_chain_in_model(self.model_1, self.options.chains[0])
         assert(self.chain_1 != None)
-        print("Chain 1:", self.chain_1.get_id())
+        print("pdb_id1 and chain 1:", os.path.split(self.options.fnames[0])[1], self.chain_1.get_id())
 
         self.chain_2 = self.select_chain_in_model(self.model_2, self.options.chains[1])
         assert(self.chain_2 != None)
-        print("Chain 2:", self.chain_2.get_id())
+        print("pdb_id2 and chain 2:", os.path.split(self.options.fnames[1])[1], self.chain_2.get_id())
 
         # sequences and seq records
         # NB: parse() returns a SeqRecord iterator
@@ -46,7 +47,10 @@ class Aligner:
         chain_record_2 = self.select_chain_record(record_iter_2, self.chain_2.get_id())
         self.seq_1 = chain_record_1.seq
         self.seq_2 = chain_record_2.seq
-        print("chainseqs ref:", len(self.seq_1), len(self.seq_2))
+        print("Sequences have length:", len(self.seq_1), len(self.seq_2), "\n")
+        alignments = pairwise2.align.globalxx(self.seq_1, self.seq_2)
+
+        print("+++Seq align:", alignments)
 
         # resid range selection
         self.atoms_to_be_aligned = set(range(1, max(len(self.seq_1), len(self.seq_2))))
@@ -63,7 +67,6 @@ class Aligner:
         for record in seq_records:
             cid = re.split(":", record.name)[1]
             if cid == chain_id:
-                print("yes")
                 return record
         return None
 
@@ -88,7 +91,8 @@ class Aligner:
         set_1 = self.get_resids_in_range(self.chain_1)
         set_2 = self.get_resids_in_range(self.chain_2)
         set_12 = set_1.intersection(set_2)
-        print("Num residues for chain_1 chain_2 intersection:", len(set_1), len(set_2), len(set_12))
+        msg = "\n+++Struct align, num residues chain_1:%d chain_2:%d intersection:%d" % (len(set_1), len(set_2), len(set_12))
+        print(msg)
 
         # List of atoms to be aligned: CA here
         atoms_1 = self.get_CA_in_set(chain_1, set_12)
@@ -101,7 +105,8 @@ class Aligner:
         super_imposer.apply(self.model_2.get_atoms())
 
         # Print RMSD:
-        print("lRMSD:", super_imposer.rms)
+        msg = "lRMSD %.2f using %d residues" % (super_imposer.rms, len(set_12))
+        print("lRMSD ", super_imposer.rms)
 
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[1])
@@ -124,6 +129,7 @@ class Aligner:
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
 parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
+parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
 
 options = parser.parse_args()
 # https://docs.python.org/3/library/argparse.html
