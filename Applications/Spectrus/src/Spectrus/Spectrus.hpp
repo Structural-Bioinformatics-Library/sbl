@@ -110,11 +110,11 @@ class T_Spectrus
   // Sparce matrix
   typedef Eigen::SparseMatrix<double> Matrix_sparse;
   typedef Eigen::Triplet<double> Triplet_matrix_elem;
-
+  
   // To access C alphas by their indices
   typedef std::vector<Point_xyz_with_atom> Index_to_C_alpha;
-  typedef std::vector<Index_to_C_alpha> Index_to_C_alpha_table;
-
+  typedef std::vector<Index_to_C_alpha>    Index_to_C_alpha_table;
+  
   private:
   // parameters
   // TODO : getters and setters for the parameters
@@ -303,10 +303,11 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 
   for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i; j < m_dim; ++j){
-
+      
+      // xfc toto: as for MSA ... i and j must take gaps into account
       const Atom *atom_i = C_alphas[i].get_atom();
       const Atom *atom_j = C_alphas[j].get_atom();
-
+      
       double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
       assert( ! std::isnan(distance) );
 
@@ -403,10 +404,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 	
 
 	// need to check existence in case a small num of - would be tolerated in a column of the MSA
-	/*
-	  if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,i))) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index,m_msa->valid_alignment_index_to_sequence_index(chain_index,j))))
-	*/
 	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
@@ -450,10 +447,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
         Index_to_C_alpha& C_alphas = m_index_to_C_alpha_table[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
 
-	/*
-        if (m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,i)) ) &&
-            m_msa->unit_exist(chain_index, m_msa->sequence_index_to_alignment_index(chain_index, m_msa->valid_alignment_index_to_sequence_index(chain_index,j)) ))
-	*/
 	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
           const Atom *atom_i = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = C_alphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
