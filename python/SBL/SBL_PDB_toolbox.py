@@ -22,7 +22,7 @@ import pdb
 
 
 class PDB_chain_info_in_model:
-    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max):
+    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, aa_set):
         self.model_index = model_index
         self.chain_id = chain_id
         self.num_aa_in_seq = num_aa_in_seq
@@ -30,11 +30,14 @@ class PDB_chain_info_in_model:
         self.resid_min = resid_min
         self.resid_max = resid_max
         self.resid_span = resid_max-resid_min+1
+        self.aa_set = aa_set
 
-    def dump(self):
+    def dump(self, with_aa=False):
         msg = "model idx:%d chain_id:%s aa_in_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
             (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
+        if with_aa:
+            print(self.aa_set)
 
 class SBL_PDB_toolbox:
 
@@ -105,6 +108,7 @@ class SBL_PDB_toolbox:
             model_index += 1
             rid_min = 0
             rid_max = 0
+            aa_set = set()
 
             for chain in model:
                 chain_id = chain.get_id()
@@ -120,11 +124,12 @@ class SBL_PDB_toolbox:
                             rid_min = min(rid_min, rid)
                             rid_max = max(rid_max, rid)
                         num_aa_in_struct += 1
+                        aa_set.add( fid[3] )
                 #cs.append( (model_index, num_aa_in_seq[chain_id], num_aa_in_struct,  rid_min, rid_max, rid_max-rid_min+1) )
-                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max)
+                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max, aa_set)
                 cs.append(chain_in_model)
 
             # chains
             print("\n" + pdb_id)
             for c in cs:
-                c.dump()
+                c.dump() # True)
