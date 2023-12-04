@@ -1,8 +1,13 @@
+1/ cluster_engine_k_means_center_of_mass.hpp  Cluster_engine_k_means_seed_selectors.hpp  
+Cluster_engine_k_means_generic.hpp         Cluster_engine_spectral_clustering.hpp   
+
+2/  bug in compute_index_to_C_alpha_table()()  / MSA mode
 
 
-bug in compute_index_to_C_alpha_table()()  / MSA mode
 
-queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1wdn-1ggg.fasta --msa-subspec 1wdn-1ggg.txt
+
+
+queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1wdn-1ggg.fasta --structures-fpath  1wdn-1ggg.txt
 
 * Spectrus_Experiment_T :
 
@@ -12,9 +17,9 @@ Debug:
 * msa, k=5 6 : provide kmin kmax to spectrus
 
 
-sbl-spectrus.exe --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --msa-subspec-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
+sbl-spectrus.exe --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --structures-fpath-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
 
-./sbl-spectrus.py --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --msa-subspec-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
+./sbl-spectrus.py --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --structures-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
 
 
 
