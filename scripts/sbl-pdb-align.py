@@ -29,44 +29,45 @@ class Aligner:
         self.odir = os.path.split(self.options.fnames[0])[0]
         if self.odir == "":
             self.odir = "."
-        self.pdbid_4L_1 = os.path.splitext(os.path.split(self.options.fnames[0])[1])[0]
-        self.pdbid_4L_2 = os.path.splitext(os.path.split(self.options.fnames[1])[1])[0]
 
-        # structures and chain selection
-        # todo: provide model numbers?
+        self.m_pdbids = []
+        self.m_structures = []
+        self.m_models = []
+        self.m_chains = []
+
+        self.m_seq_record_iter = []
+        self.m_seqs = []
+
         pdb_parser = Bio.PDB.PDBParser(QUIET = True)
-        self.structure_1 = pdb_parser.get_structure("structure_1", self.options.fnames[0])
-        self.model_1 = self.structure_1[0]
-        self.structure_2 = pdb_parser.get_structure("structure_2", self.options.fnames[1])
-        self.model_2 = self.structure_2[0]
+        for i in range(0, len(self.options.fnames)):
+            f = self.options.fnames[i]
+            self.m_pdbids.append( os.path.splitext(os.path.split(f)[1])[0] )
+            self.m_structures.append( pdb_parser.get_structure( "structure_1", f) )
+            self.m_models.append( self.m_structures[i][0] ) # todo: spec model numder
 
-        self.chain_1 = self.select_chain_in_model(self.model_1, self.options.chains[0])
-        assert(self.chain_1 != None)
-        print("pdb_id1 and chain 1:", os.path.split(self.options.fnames[0])[1], self.chain_1.get_id())
+            self.m_chains.append( self.select_chain_in_model(self.m_models[i], self.options.chains[i]) )
+            assert(self.m_chains[i] != None)
+            msg = "pdb_id%s and chain %s:" %(os.path.split(f)[1], self.m_chains[i].get_id())
+            print(msg)
 
-        self.chain_2 = self.select_chain_in_model(self.model_2, self.options.chains[1])
-        assert(self.chain_2 != None)
-        print("pdb_id2 and chain 2:", os.path.split(self.options.fnames[1])[1], self.chain_2.get_id())
+            # sequences and seq records
+            # NB: parse() returns a SeqRecord iterator
+            self.m_seq_record_iter.append( SeqIO.parse(f, "pdb-seqres") )
+            chain_record = self.select_chain_record(self.m_seq_record_iter[i], self.m_chains[i].get_id())
+            self.m_seqs.append( chain_record.seq )
 
-        # sequences and seq records
-        # NB: parse() returns a SeqRecord iterator
-        record_iter_1 = SeqIO.parse(self.options.fnames[0], "pdb-seqres")
-        record_iter_2 = SeqIO.parse(self.options.fnames[1], "pdb-seqres")
-        chain_record_1 = self.select_chain_record(record_iter_1, self.chain_1.get_id())
-        chain_record_2 = self.select_chain_record(record_iter_2, self.chain_2.get_id())
-        self.seq_1 = chain_record_1.seq
-        self.seq_2 = chain_record_2.seq
-        print("Sequences have length:", len(self.seq_1), len(self.seq_2), "\n")
-        alignments = Bio.pairwise2.align.globalxx(self.seq_1, self.seq_2)
+            print("Sequences has length:", len(self.m_seqs[i]), "\n")
+
+
+
+    def align_seqs(self):
+        alignments = Bio.pairwise2.align.globalxx(self.m_seqs[0], self.m_seqs[1])
         scores = [ali.score for ali in alignments]
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
-        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, self.pdbid_4L_1, self.pdbid_4L_2, self.odir)
+        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, self.m_pdbids[0], self.m_pdbids[1], self.odir)
 
-
-        # resid range selection
-        self.atoms_to_be_aligned = set(range(1, max(len(self.seq_1), len(self.seq_2))))
 
 
     def select_chain_in_model(self, model, chain_id):
@@ -99,43 +100,50 @@ class Aligner:
 
     # perfrom the struct align using the common resids in set_12
     # also rewrite the second structure
-    def align_struct(self, chain_1, chain_2):
+    def align_struct(self, i_index, j_index):
+        model_i = self.m_models[i_index]; model_j = self.m_models[j_index]
+        chain_i = self.m_chains[i_index]; chain_j = self.m_chains[j_index]
 
-        set_1 = self.get_resids_in_range(self.chain_1)
-        set_2 = self.get_resids_in_range(self.chain_2)
-        set_12 = set_1.intersection(set_2)
-        msg = "\n+++Struct align, num residues chain_1:%d chain_2:%d intersection:%d" % (len(set_1), len(set_2), len(set_12))
+        set_i = self.get_resids_in_range(chain_i)
+        set_j = self.get_resids_in_range(chain_j)
+        set_ij = set_i.intersection(set_j)
+        msg = "\n+++Struct align, num residues chain_1:%d chain_2:%d intersection:%d" % (len(set_i), len(set_j), len(set_ij))
         print(msg)
 
         # List of atoms to be aligned: CA here
-        atoms_1 = self.get_CA_in_set(chain_1, set_12)
-        atoms_2 = self.get_CA_in_set(chain_2, set_12)
+        atoms_i = self.get_CA_in_set(chain_i, set_ij)
+        atoms_j = self.get_CA_in_set(chain_j, set_ij)
 
         # Now we initiate the superimposer: NB: rigid motion applied to whole model -- not just chain
-        assert(len(atoms_1) == len(atoms_2))
+        assert(len(atoms_i) == len(atoms_j))
         super_imposer = Bio.PDB.Superimposer()
-        super_imposer.set_atoms(atoms_1, atoms_2)
-        super_imposer.apply(self.model_2.get_atoms())
+        super_imposer.set_atoms(atoms_i, atoms_j)
+        super_imposer.apply(model_j.get_atoms())
 
         # Print RMSD:
-        msg = "lRMSD for the id alignment using %d residues: %.2f" % (len(set_12), super_imposer.rms)
+        msg = "lRMSD for the id alignment using %d residues: %.2f" % (len(set_ij), super_imposer.rms)
         print(msg)
 
         # Save the aligned version of 1UBQ.pdb
-        fname, fname_ext = os.path.splitext(self.options.fnames[1])
+        fname, fname_ext = os.path.splitext(self.options.fnames[j_index])
         ofname = fname + "-aligned" + fname_ext
 
         io = Bio.PDB.PDBIO()
-        io.set_structure(self.structure_2)
+        io.set_structure(self.m_structures[j_index])
         io.save(ofname)
 
-        print("Files: ", self.options.fnames[0], ofname)
-        SBL_PDB_toolbox.save_vmd_state(self.options.fnames[0], self.chain_1.get_id(), \
-                                       ofname, self.chain_2.get_id(), self.odir)
+        print("Files: ", self.options.fnames[i_index], ofname)
+        SBL_PDB_toolbox.save_vmd_state(self.options.fnames[i_index], self.m_chains[i_index].get_id(), \
+                                       ofname, self.m_chains[j_index].get_id(), self.odir)
 
 
     def run(self):
-        self.align_struct(self.chain_1, self.chain_2)
+        self.align_seqs()
+
+        # resid range selection
+        self.atoms_to_be_aligned = set(range(1, max(len(self.m_seqs[0]), len(self.m_seqs[1]))))
+
+        self.align_struct(0, 1)
 
 
 # Main
