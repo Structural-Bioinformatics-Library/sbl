@@ -1,5 +1,8 @@
-queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1wdn-1ggg.fasta --msa-subspec 1wdn-1ggg.txt
 
+
+bug in compute_index_to_C_alpha_table()()  / MSA mode
+
+queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1wdn-1ggg.fasta --msa-subspec 1wdn-1ggg.txt
 
 * Spectrus_Experiment_T :
 
