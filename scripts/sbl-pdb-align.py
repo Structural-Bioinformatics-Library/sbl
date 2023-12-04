@@ -66,8 +66,9 @@ class Aligner:
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
-        SBL_PDB_toolbox.save_pairwise2_alignment(best_ali, self.m_pdbids[0], self.m_pdbids[1], self.odir)
-
+        SBL_PDB_toolbox.save_pairwise2_alignment(self.odir, best_ali,
+                                                 self.m_pdbids[0], self.m_chains[0].get_id(),
+                                                 self.m_pdbids[1], self.m_chains[1].get_id())
 
 
     def select_chain_in_model(self, model, chain_id):
@@ -100,7 +101,7 @@ class Aligner:
 
     # perfrom the struct align using the common resids in set_12
     # also rewrite the second structure
-    def align_struct(self, i_index, j_index):
+    def align_two_structures(self, i_index, j_index):
         model_i = self.m_models[i_index]; model_j = self.m_models[j_index]
         chain_i = self.m_chains[i_index]; chain_j = self.m_chains[j_index]
 
@@ -143,7 +144,7 @@ class Aligner:
         # resid range selection
         self.atoms_to_be_aligned = set(range(1, max(len(self.m_seqs[0]), len(self.m_seqs[1]))))
 
-        self.align_struct(0, 1)
+        self.align_two_structures(0, 1)
 
 
 # Main

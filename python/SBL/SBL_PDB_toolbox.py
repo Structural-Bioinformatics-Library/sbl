@@ -72,11 +72,12 @@ class SBL_PDB_toolbox:
     # AlignIO.write(alignments,  ofname, "fasta")
     # Solution from: https://github.com/biopython/biopython/issues/1729
     @staticmethod
-    def save_pairwise2_alignment(ali, pdbid1, pdbid2, odir):
+    def save_pairwise2_alignment(odir, ali, pdbid1, chainid1, pdbid2, chainid2):
         for index, (align1, align2, score, begin, end) in enumerate([ali]):
-            ofname = "%s/%s-%s.faa" % (odir, pdbid1, pdbid2)
+            ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
-                handle.write(">A\n%s\n>B\n%s\n" % (align1, align2))
+                line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
+                handle.write(line)
                 print("Saved alignment in file ", ofname)
     # returns a set <pdb_id
     @staticmethod
