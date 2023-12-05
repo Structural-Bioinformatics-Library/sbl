@@ -217,8 +217,51 @@ with the atomic serial numbers of the matched atoms;</li>
 n and m polypetide chains respectively, for each pair out of (n,m),
 the result of the previous calculation is reported (the number of
 matched residues and of matched atoms).</li>
-
 </ul>
+
+\section sec-alignment-msa Multiple Sequence Alignments
+
+This package also provides the class
+SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
+<a HREF="https://en.wikipedia.org/wiki/FASTA_format"> FASTA </a> files.
+
+
+In working with MSA, one must handle - symbols which account for unaligned units.
+This is done using two mechanisms:
+
+\li Valid positions. A position in the MSA is termed valid if it features less
+than a user-defined number of - symbols -- called m_valid_threshold.
+A default value of 0 is used, meaning that a column in the MSA is valid iff
+no sequence contains - at this position.
+
+\li Mapping alignment indices to sequence indices and vice-versa. This is done
+using the following data structures, which are set 
+when parsing the MSA file:
+
+\code
+typedef std::vector<unsigned> Alignment_index_to_chain_index;
+typedef std::vector<unsigned> Chain_index_to_alignment_index;
+typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_index_table;
+typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
+\endcode
+
+Using these types, the following data structures are used/provided:
+\code
+Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
+Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
+
+Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
+Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
+\endcode
+
+Practically,  one calls the function  m_msa->get_valid_length()
+to get the number N of valid  positions. Then, 
+with \eql{i\in 0..N-1}, the sequence index / resid 
+is obtained via  
+\code
+m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
+\endcode
+
 
 \section sec-alignment-examples Examples
 

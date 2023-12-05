@@ -103,9 +103,9 @@ namespace SBL
       
       Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
-
+      
       std::vector<unsigned> m_sequence_length;
-
+      
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
 
@@ -113,9 +113,7 @@ namespace SBL
       // https://en.cppreference.com/w/cpp/regex
       // Dico of regex to split an input string
       std::regex m_rgx;
-
- 
-
+      
       bool m_verbose = false;
 
     private:

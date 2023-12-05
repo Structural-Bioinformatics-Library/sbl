@@ -121,7 +121,7 @@ class Spectrus_run :
             self.command += ["--load-chains", self.options["dataset"].get_chain()]
 
             # in using dssp: stiffness of hbonds can be changed too
-            if self.options["dssp"] :
+            if self.options["dssp_fpath"] :
                 self.odir_info.append("DSSP")
                 self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
 
