@@ -72,15 +72,10 @@ namespace SBL {
     private:
 
       //Internal Classes
-
       class Is_Calpha;
-
       class Is_Heavy;
-
       class Is_Phi_angle;
-
       class Is_Psi_angle;
-
       class Is_Omega_angle;
 
     public:

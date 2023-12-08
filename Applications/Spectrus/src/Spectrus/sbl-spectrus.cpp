@@ -301,10 +301,14 @@ int main(int argv, char** argc) {
   
     std::cout << "MSA--trivial for FLUCT mode\n";
     msa.print();
-    msa.set_verbose(true);
     // msa.print_alignment_index_to_chain_index(); // debug
-    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
+    msa.set_verbose(true);
+    
     // default is 0: no dash "-" tolerated for a MSA column to be valid
+    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
+
+    Spectrus_PCR_resindex_filter chains_filter(pcrep_chains);
+    msa.set_unit_filter(&chains_filter);
     msa.setup_valid_alignment(max_num_dashes); 
     
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);

@@ -66,7 +66,7 @@ namespace SBL
       
       // Call before the next function to use an extra filter
       void set_unit_filter(Seq_unit_presence_filter* unit_filter){m_unit_filter = unit_filter;}
-      void  compute_nb_missing_residue_per_position();
+      void compute_nb_missing_residue_per_position();
  
     };//end class
 

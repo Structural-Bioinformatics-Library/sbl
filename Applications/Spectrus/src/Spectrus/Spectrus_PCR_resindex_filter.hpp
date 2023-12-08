@@ -25,9 +25,10 @@ public:
     for(auto pcr : chains){
       unsigned n = pcr->get_number_of_residues();
       
-      // todo: record resindex
+      // Calpha_const_iterator::value_type : atoms which are CA
       typename PCR::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
+	unsigned resid = (*ca_itb).residue_sequence_number();
 	// Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
 	// Calphas.push_back(p);
 	std::cout << "1";

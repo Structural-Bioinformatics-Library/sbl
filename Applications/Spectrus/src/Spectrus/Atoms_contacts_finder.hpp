@@ -44,7 +44,15 @@ namespace SBL
   namespace CSB
   {
 
+    template <class AtomType>  class T_Point_xyz_with_atom;
+    template <class AtomType>  struct Construct_coord_iterator;
+    class DSSP_line;
+    template <class PCRep> class T_Atoms_contacts_finder;
+
+
+
 // Define a custom Point type for the Kd_tree used to find neighboring residues
+//i===============================================================================
 template <class AtomType>
 class T_Point_xyz_with_atom{
 public:
@@ -78,6 +86,8 @@ public:
     const Atom_type* get_atom() const {return m_atom;}
   }; //end of class
 
+// Used in the search traits, see below
+//i===============================================================================
   template <class AtomType>
   struct Construct_coord_iterator {
     typedef  const double* result_type;
@@ -88,7 +98,8 @@ public:
   };
 
 
-// class able to parse a line of the table at the end of a DSSP file
+// Class able to parse a line of the table at the end of a DSSP file
+//i===============================================================================
 class DSSP_line{
   private:
     bool m_is_discontinuity;
@@ -149,7 +160,7 @@ const int D = 3;
 // Recall that iterators on PCRep return Atoms;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
-
+//i===============================================================================
 
 template <class PCRep>
 class T_Atoms_contacts_finder{
