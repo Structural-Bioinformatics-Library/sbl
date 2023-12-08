@@ -44,7 +44,7 @@
 #include "Elastic_network_model.hpp"
 #include "Cluster_engine_spectral_clustering.hpp"
 #include "prefactor.hpp"
-
+#include "Spectrus_PCR_resindex_maps.hpp"
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_DM, Spectrus_ENM, Spectrus_FLUCT, Spectrus_MSA};

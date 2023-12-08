@@ -1,0 +1,51 @@
+
+#ifndef _SBL_SPECTRUS_PCR_RESINDEX_MAPS_HPP_
+#define _SBL_SPECTRUS_PCR_RESINDEX_MAPS_HPP_
+
+#include <iostream>
+#include <set>
+ 
+// Classe used as filter in T_Multiple_sequence_alignment_DS
+//   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
+
+template <class PCR>
+class T_Spectrus_PCR_res_maps{
+  protected:
+  
+  typedef PCR Polypeptide_chain_representation;
+  // record the reside INDICES in chain_i
+  std::vector< std::set<unsigned> > m_sets; // one set per chain
+
+public:
+  T_Spectrus_PCR_res_maps(std::vector<PCR*>& chains) : m_set(chains.size()){
+    // One set for the ids of each chain
+    for(unsigned i=0; i<chains.size(); i++)
+      m_set[i] = new std::set<unsigned>;
+
+    for(auto c : chains){
+      unsigned n = c->get_number_of_residues();
+      
+      // todo: record resindex
+      typename PCR::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+      for ( ; ca_itb != ca_ite; ca_itb++){
+	// Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
+	// Calphas.push_back(p);
+	std::cout << "1";
+      }
+    }// end chains
+  }
+  
+  ~T_Spectrus_PCR_res_maps(){
+    for(unsigned i=0; i<chains.size(); i++)
+      delete m_set[i];
+  }
+  
+  bool operator()(unsigned i, unsigned j){
+    assert( i <=  m_sets.size() );
+    return m_sets[i]->find(j) != m_sets[i]->end();
+  }
+
+};
+
+
+#endif
