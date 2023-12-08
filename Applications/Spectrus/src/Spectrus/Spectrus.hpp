@@ -40,7 +40,7 @@
 #include <boost/random/normal_distribution.hpp>
 
 // xfc todo: move these files
-#include "Atoms_contacts_finder.hpp"
+#include "Spectrus_utilities.hpp"
 #include "Elastic_network_model.hpp"
 #include "Cluster_engine_spectral_clustering.hpp"
 #include "prefactor.hpp"
