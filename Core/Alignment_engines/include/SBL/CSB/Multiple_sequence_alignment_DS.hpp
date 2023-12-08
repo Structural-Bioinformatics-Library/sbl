@@ -131,7 +131,7 @@ protected:
 
       // Compute a vector that associate to each position in the alignment, the
       // number of time this position is blank in a sequence.
-      void compute_nb_missing_residue_per_position();
+      virtual void compute_nb_missing_residue_per_position(); // see Class _DS_PCR
 
       //void compute_valid_chain_index_to_alignment_index();
       void compute_valid_alignment_length();
@@ -404,27 +404,11 @@ protected:
     {
       m_nb_missing_residue_per_position.resize(get_alignment_length());
       for (unsigned j=0 ; j < get_alignment_length() ; j++ ){
-	// Former version: no filtering via the additional functor
         unsigned missing1 = 0;
         for (auto& msa_seq : m_MSA){//msa_seq: vector<Unit_type>
           if (msa_seq[j] == m_alignment_blank_unit)
             missing1++;
         }//end seqs
-
-	/*
-	// Here, we also filter using the Unit_presence_functor
-	unsigned missing2=0;
-	for(unsigned i=0; i<m_MSA.size(); i++){
-	  Alignment_index_to_chain_index& r = m_alignment_idx_to_chain_idx[i];
-	  // r[j] in chain i: yes/keep or not/discard ?
-	  unsigned ij_chain_index = r[j];
-	  bool missing = false;
-	  if (m_extra_filter != NULL && !m_extra_filter->operator()(i, ij_chain_index))
-	    missing = true;
-	  if (m_MSA[i][j] == m_alignment_blank_unit || missing)
-            missing2++;
-	}//end seqs
-	*/
 	
 	// missing2: filtered by the 2 filters 
         m_nb_missing_residue_per_position[j] = missing1;

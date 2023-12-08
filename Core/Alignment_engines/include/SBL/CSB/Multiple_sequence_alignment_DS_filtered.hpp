@@ -55,6 +55,7 @@ namespace SBL
       public T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> {
 
     public:
+      typedef T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> Base;
       typedef SeqUnitPresenceFilter  Unit_filter;
 
     protected:
@@ -64,33 +65,33 @@ namespace SBL
       T_Multiple_sequence_alignment_DS_filtered() : m_unit_filter(NULL) {}
       
       // Call before the next function to use an extra filter
-      void set_extra_filter(Unit_filter* unit_filter){m_unit_filter = unit_filter;}
+      void set_unit_filter(Unit_filter* unit_filter){m_unit_filter = unit_filter;}
       void  compute_nb_missing_residue_per_position();
  
     };//end class
 
  
-  template<class SeqName, class UnitRep, class Score, class PCR> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, PCR>::
+  template<class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter> 
+    void T_Multiple_sequence_alignment_DS_filtered<SeqName, UnitRep, Score, SeqUnitPresenceFilter>::
     compute_nb_missing_residue_per_position()
     {
-      m_nb_missing_residue_per_position.resize(get_alignment_length());
-      for (unsigned j=0 ; j < get_alignment_length() ; j++ ){
-	// Here, we also filter using the Unit_presence_functor
+      Base::m_nb_missing_residue_per_position.resize(Base::get_alignment_length());
+      for (unsigned j=0 ; j < Base::get_alignment_length() ; j++ ){
+	std::cout << "here\n";
 	unsigned missing2=0;
-	for(unsigned i=0; i<m_MSA.size(); i++){
-	  Alignment_index_to_chain_index& r = m_alignment_idx_to_chain_idx[i];
+	for(unsigned i=0; i<Base::m_MSA.size(); i++){
+	  typename Base::Alignment_index_to_chain_index& r = Base::m_alignment_idx_to_chain_idx[i];
 	  // r[j] in chain i: yes/keep or not/discard ?
 	  unsigned ij_chain_index = r[j];
 	  bool missing = false;
-	  if (m_extra_filter != NULL && !m_extra_filter->operator()(i, ij_chain_index))
+	  if (m_unit_filter != NULL && !m_unit_filter->operator()(i, ij_chain_index))
 	    missing = true;
-	  if (m_MSA[i][j] == m_alignment_blank_unit || missing)
+	  if (Base::m_MSA[i][j] == Base::m_alignment_blank_unit || missing)
             missing2++;
 	}//end seqs
 	
 	// missing2: filtered by the 2 filters 
-        m_nb_missing_residue_per_position[j] = missing2;
+        Base::m_nb_missing_residue_per_position[j] = missing2;
       }
     }
 

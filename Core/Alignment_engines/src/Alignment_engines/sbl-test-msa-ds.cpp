@@ -6,7 +6,7 @@
 #include <boost/format.hpp>
 
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
-#include <SBL/CSB/Multiple_sequence_alignment_DS_PCR.hpp>
+#include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 
 // Possible instantiations
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Nucleotide_code, float> MSA_Nucl;
@@ -18,17 +18,19 @@ typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residu
 
 
 // Test: even residues present !
- class AA_even_index_present{
+ class AA_even_index_filter{
  public:
    bool operator()(unsigned i, unsigned j){return j%2 == 0;}
  };
 
-// typedef SBL::CSB::T_Multiple_sequence_alignment_DS_PCR<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_present> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_filter> MSA_one_letter_code_filtered;
 
 int main (int argc, char **argv)
 {
   
   MSA_one_letter_code msa;
+  MSA_one_letter_code_filtered msa_filtered;
+  
   unsigned valid_threshold = 0;
 
   if (argc == 3){
@@ -42,23 +44,24 @@ int main (int argc, char **argv)
   std::cout << "Valid threshold set to " << valid_threshold << "\n";
   std::cout << "MSA file set to " << argv[1]<<"\n\n" << std::endl;
 
-
-  if (! msa.load(std::string(argv[1]))) {
-    return 0;
-  }
-
-
-  std::cout << "MSA\n";
+  std::cout << "\n\n=== MSA\n";
+  if (! msa.load(std::string(argv[1]))) return 0;
   msa.print();
-  std::cout << "\nalignment_index_to_chain_index\n";
   msa.print_alignment_index_to_chain_index();
-
-  //AA_even_index_present aa_filter = AA_even_index_present();
-  // msa.set_extra_filter(& aa_filter);
   
   msa.setup_valid_alignment(valid_threshold);
-  std::cout << "\nvalid_alignment_index_to_chain_index\n";
   msa.print_valid_alignment_index_to_chain_index();
 
+  std::cout << "\n\n=== MSA-filtered\n";
+  if (! msa_filtered.load(std::string(argv[1]))) return 0;
+  msa_filtered.print();
+  msa_filtered.print_alignment_index_to_chain_index();
+
+  AA_even_index_filter aa_filter = AA_even_index_filter();
+  msa_filtered.set_unit_filter(& aa_filter);
+  msa_filtered.setup_valid_alignment(valid_threshold);
+  
+  msa_filtered.print_valid_alignment_index_to_chain_index();
+  
   return 1;
 }
