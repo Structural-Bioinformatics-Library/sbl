@@ -23,8 +23,8 @@
 //
 //
 
-#ifndef _SBL_ATOMS_CONTACTS_FINDER_HPP_
-#define _SBL_ATOMS_CONTACTS_FINDER_HPP_
+#ifndef _SBL_SPECTRUS_UTILITIES_HPP_
+#define _SBL_SPECTRUS_UTILITIES_HPP_
 
 // https://doc.cgal.org/latest/Spatial_searching/index.html#title8
 //#include <CGAL/Epick_d.h>
@@ -37,7 +37,7 @@
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
 
-#include "Polypeptide_chain_contact_map.hpp"  // Q: is it ok o put this here??
+#include "Polypeptide_chain_contact_map.hpp"  // xfc move file
 
 namespace SBL
 {
@@ -360,44 +360,48 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
 // Classe used as filter in T_Multiple_sequence_alignment_DS
 //   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
 //i===============================================================================
-template <class PCRep>
+template <class PCRep> 
 class T_Spectrus_PCR_resindex_filter{
   protected:
-  
-  typedef PCRep Polypeptide_chain_representation;
-  // record the reside INDICES in chain_i
-  std::vector< std::set<unsigned>* > m_sets; // one set per chain
+  typedef PCRep    Polypeptide_chain_representation;
+  typedef typename Polypeptide_chain_representation::Atom Atom;
+  typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
+
+  // record the reside INDICES in chain_i
+  typedef std::map<unsigned,Point_xyz_with_atom> Res_seq_num_to_atom;
+  std::vector< Res_seq_num_to_atom* > m_maps; // one set per chain
+  
 public:
-  T_Spectrus_PCR_resindex_filter(std::vector<PCR*>& chains) : m_sets(chains.size()){
+  T_Spectrus_PCR_resindex_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
     // One set for the ids of each chain
     for(unsigned i=0; i<chains.size(); i++)
-      m_sets[i] = new std::set<unsigned>;
+      m_maps[i] = new Res_seq_num_to_atom;
 
-    for(auto pcr : chains){
+    for(unsigned i=0; i< chains.size(); i++){
+      auto pcr = chains[i];
       unsigned n = pcr->get_number_of_residues();
       
       // Calpha_const_iterator::value_type : atoms which are CA
-      typename PCR::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+      typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
 	unsigned resid = (*ca_itb).residue_sequence_number();
-	// Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
-	// Calphas.push_back(p);
+	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
+	m_maps[i]->insert( std::make_pair(resid, p) );
 	std::cout << "1";
       }
     }// end chains
   }
   
   ~T_Spectrus_PCR_resindex_filter(){
-    for(unsigned i=0; i<m_sets.size(); i++)
-      delete m_sets[i];
+    for(unsigned i=0; i<m_maps.size(); i++)
+      delete m_maps[i];
   }
 
   bool operator()(unsigned i, unsigned j){
-    assert(i <=  m_sets.size());
-    return m_sets[i]->find(j) != m_sets[i]->end();
+    assert(i <=  m_maps.size());
+    return m_maps[i]->find(j) != m_maps[i]->end();
   }
-
 };
 
 

@@ -326,7 +326,8 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
     unsigned valid_index = 0;
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
-      Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
+      //coords of CA
+      Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
       Calphas.push_back(p);
     }
     chain_index++;
