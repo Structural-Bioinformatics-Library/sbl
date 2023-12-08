@@ -38,18 +38,18 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 
 
-// todo: check const for functions and arguments
 namespace SBL
 {
   namespace CSB
   {
 
-    template <class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter>    
-    class T_Multiple_sequence_alignment_DS_filtered;
+    /*
+      Class which inherits from T_Multiple_sequence_alignment_DS and add an extra filtering on columns
+      of the MSA. This filtering is provided by  and instance of the class SeqUnitPresenceFilter,
+      which is expected to provide a functor ()(unsigned seq_index, unsigned msa_col_index)
 
-    // Filter from indices
-    //i===============================================================================
-    
+     */
+
     template <class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter>
     class T_Multiple_sequence_alignment_DS_filtered : 
       public T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> {
