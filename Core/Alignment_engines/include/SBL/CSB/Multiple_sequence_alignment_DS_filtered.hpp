@@ -22,8 +22,8 @@
 // Contact       : sbl-contact@inria.fr
 //
 //
-#ifndef _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_HPP_
-#define _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_HPP_
+#ifndef _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_EXTRA_FILTER_HPP_
+#define _SBL_CSB_MULTIPLE_SEQUENCE_ALIGNMENT_DS_EXTRA_FILTER_HPP_
 
 #include <iostream>
 
@@ -44,74 +44,28 @@ namespace SBL
   namespace CSB
   {
 
-    template <class PCR> class T_Spectrus_PCR_resindex_maps;
-    
-    template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter>    
-    class T_Multiple_sequence_alignment_DS_PCR;
-
-    // Filter from indices
-    //i===============================================================================
-    template <class PCR>
-    class T_Unit_index_filter{
-    protected:
-  
-  typedef PCR Polypeptide_chain_representation;
-  // record the reside INDICES in chain_i
-  std::vector< std::set<unsigned>* > m_sets; // one set per chain
-
-public:
-      T_Unit_index_filter(std::vector<PCR*>& chains) : m_sets(chains.size()){
-	// One set for the ids of each chain
-	for(unsigned i=0; i<chains.size(); i++)
-	  m_sets[i] = new std::set<unsigned>;
-
-	for(auto pcr : chains){
-	  unsigned n = pcr->get_number_of_residues();
-      
-	  // todo: record resindex
-	  typename PCR::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
-	  for ( ; ca_itb != ca_ite; ca_itb++){
-	    // Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
-	    // Calphas.push_back(p);
-	    std::cout << "1";
-	  }
-	}// end chains
-      }// constructor
-  
-      ~T_Unit_index_filter(){
-	for(unsigned i=0; i<m_sets.size(); i++)
-	  delete m_sets[i];
-      }
-
-      bool operator()(unsigned i, unsigned j){
-	assert(i <=  m_sets.size());
-	return m_sets[i]->find(j) != m_sets[i]->end();
-      }
-
-    };
+    template <class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter>    
+    class T_Multiple_sequence_alignment_DS_filtered;
 
     // Filter from indices
     //i===============================================================================
     
-    template <class SeqName, class UnitRep, class Score, class PCR>
-    class T_Multiple_sequence_alignment_DS_PCR : 
-      public T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, PCR> {
+    template <class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter>
+    class T_Multiple_sequence_alignment_DS_filtered : 
+      public T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> {
 
-      public:
-      typename       T_Unit_index_filter<PCR> Unit_index_filter;
+    public:
+      typedef SeqUnitPresenceFilter  Unit_filter;
 
     protected:
-      Seq_unit_presence_filter* m_extra_filter;
+      Unit_filter* m_unit_filter;
 
       public:
-
+      T_Multiple_sequence_alignment_DS_filtered() : m_unit_filter(NULL) {}
       
-
-      void  compute_nb_missing_residue_per_position();
-      
-
       // Call before the next function to use an extra filter
-      void set_extra_filter(std::vector<PCR*>& pcrs);
+      void set_extra_filter(Unit_filter* unit_filter){m_unit_filter = unit_filter;}
+      void  compute_nb_missing_residue_per_position();
  
     };//end class
 
