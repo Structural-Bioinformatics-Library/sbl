@@ -56,16 +56,16 @@ namespace SBL
 
     public:
       typedef T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> Base;
-      typedef SeqUnitPresenceFilter  Unit_filter;
+      typedef SeqUnitPresenceFilter  Seq_unit_presence_filter;
 
     protected:
-      Unit_filter* m_unit_filter;
+      Seq_unit_presence_filter* m_unit_filter;
 
       public:
       T_Multiple_sequence_alignment_DS_filtered() : m_unit_filter(NULL) {}
       
       // Call before the next function to use an extra filter
-      void set_unit_filter(Unit_filter* unit_filter){m_unit_filter = unit_filter;}
+      void set_unit_filter(Seq_unit_presence_filter* unit_filter){m_unit_filter = unit_filter;}
       void  compute_nb_missing_residue_per_position();
  
     };//end class

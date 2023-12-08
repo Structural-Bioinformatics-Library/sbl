@@ -22,9 +22,10 @@
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 
-#include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
+// #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
+#include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 
-#include "Spectrus_PCR_resindex_maps.hpp"
+#include "Spectrus_PCR_resindex_filter.hpp"
 #include "Spectrus.hpp"
 
 // Existing
@@ -45,11 +46,11 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 // Filter for MSA_DS and MDA_DS
-typedef T_Spectrus_PCR_resindex_maps<Polypeptide_chain_representation> Spectrus_PCR_resindex_filter;
+typedef T_Spectrus_PCR_resindex_filter<Polypeptide_chain_representation> Spectrus_PCR_resindex_filter;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float,Spectrus_PCR_resindex_filter> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float,Spectrus_PCR_resindex_filter> MSA_one_letter_code;
 
 class Spectrus_traits_class_sbl{
   public:

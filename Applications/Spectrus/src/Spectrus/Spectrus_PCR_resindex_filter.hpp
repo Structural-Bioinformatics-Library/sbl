@@ -1,6 +1,6 @@
 
-#ifndef _SBL_SPECTRUS_PCR_RESINDEX_MAPS_HPP_
-#define _SBL_SPECTRUS_PCR_RESINDEX_MAPS_HPP_
+#ifndef _SBL_SPECTRUS_PCR_RESINDEX_FILTER_HPP_
+#define _SBL_SPECTRUS_PCR_RESINDEX_FILTER_HPP_
 
 #include <iostream>
 #include <set>
@@ -9,7 +9,7 @@
 //   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
 
 template <class PCR>
-class T_Spectrus_PCR_resindex_maps{
+class T_Spectrus_PCR_resindex_filter{
   protected:
   
   typedef PCR Polypeptide_chain_representation;
@@ -17,7 +17,7 @@ class T_Spectrus_PCR_resindex_maps{
   std::vector< std::set<unsigned>* > m_sets; // one set per chain
 
 public:
-  T_Spectrus_PCR_resindex_maps(std::vector<PCR*>& chains) : m_sets(chains.size()){
+  T_Spectrus_PCR_resindex_filter(std::vector<PCR*>& chains) : m_sets(chains.size()){
     // One set for the ids of each chain
     for(unsigned i=0; i<chains.size(); i++)
       m_sets[i] = new std::set<unsigned>;
@@ -35,7 +35,7 @@ public:
     }// end chains
   }
   
-  ~T_Spectrus_PCR_resindex_maps(){
+  ~T_Spectrus_PCR_resindex_filter(){
     for(unsigned i=0; i<m_sets.size(); i++)
       delete m_sets[i];
   }
