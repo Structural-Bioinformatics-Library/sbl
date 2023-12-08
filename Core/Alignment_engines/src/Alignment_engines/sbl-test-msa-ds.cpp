@@ -6,10 +6,16 @@
 #include <boost/format.hpp>
 
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
+#include <SBL/CSB/Multiple_sequence_alignment_DS_PCR.hpp>
 
 // Possible instantiations
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Nucleotide_code, float> MSA_Nucl;
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_three_letter_code, float> MSA_type_three_letter_code;
+
+
+
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
+
 
 // Test: even residues present !
  class AA_even_index_present{
@@ -17,7 +23,7 @@
    bool operator()(unsigned i, unsigned j){return j%2 == 0;}
  };
 
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_present> MSA_one_letter_code;
+// typedef SBL::CSB::T_Multiple_sequence_alignment_DS_PCR<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_present> MSA_one_letter_code;
 
 int main (int argc, char **argv)
 {
@@ -47,6 +53,9 @@ int main (int argc, char **argv)
   std::cout << "\nalignment_index_to_chain_index\n";
   msa.print_alignment_index_to_chain_index();
 
+  //AA_even_index_present aa_filter = AA_even_index_present();
+  // msa.set_extra_filter(& aa_filter);
+  
   msa.setup_valid_alignment(valid_threshold);
   std::cout << "\nvalid_alignment_index_to_chain_index\n";
   msa.print_valid_alignment_index_to_chain_index();

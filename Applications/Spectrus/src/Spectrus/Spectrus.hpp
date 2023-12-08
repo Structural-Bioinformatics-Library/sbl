@@ -44,7 +44,7 @@
 #include "Elastic_network_model.hpp"
 #include "Cluster_engine_spectral_clustering.hpp"
 #include "prefactor.hpp"
-#include "Spectrus_PCR_resindex_maps.hpp"
+
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
 enum Spectrus_mode {Spectrus_DM, Spectrus_ENM, Spectrus_FLUCT, Spectrus_MSA};
@@ -84,12 +84,13 @@ class T_Spectrus
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   typedef typename Polypeptide_chain_representation::Residues_iterator Residues_iterator;
   typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
-
+  typedef typename Multiple_sequence_alignment::Seq_unit_presence_filter Seq_unit_presence_filter;
+  
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Residue Residue;
   typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
-
+  
   // For contact map construction
   typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
 
