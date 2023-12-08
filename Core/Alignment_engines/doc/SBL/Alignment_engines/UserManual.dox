@@ -13,6 +13,7 @@
 \tableofcontents
 
 \section sec-alignment-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Define an alignment engine as an alignment algorithms producing
 suitable statistics. This package unifies the two main ways alignments
@@ -39,6 +40,7 @@ this package does not provide any algorithm, per se, as sequence and
 structural alignments are borrowed from external libraries.
 
 \section sec-alignment-implementation Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Alignment engines are designed so that it is easy to wrap an existing
 sequence or structural alignment algorithm into the engines. In order
@@ -220,6 +222,15 @@ matched residues and of matched atoms).</li>
 </ul>
 
 \section sec-alignment-msa Multiple Sequence Alignments
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-alignment-msa-ds Data structures for MSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\code
+bool load(std::string fname);
+void setup_valid_alignment(unsigned valid_threshold = 0)
+\endcode
 
 This package also provides the class
 SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
@@ -262,8 +273,12 @@ is obtained via
 m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
 \endcode
 
+\subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 \section sec-alignment-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The following examples show how to use the two specializations of the
 alignment engines with \seqan and \Apurva, and how to

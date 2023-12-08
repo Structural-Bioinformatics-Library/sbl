@@ -105,7 +105,7 @@ void stats_chain(Polypeptide_chain_representation& P){
       else if(atom_name.compare("C") == 0) cs.push_back(*it); 
       else if(atom_name.compare("N") == 0) ns.push_back(*it);
     }
-  std::cout << "-- -- Found in the backbone between residues " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+  std::cout << "-- -- Found in the backbone between resids " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
   if(P.get_number_of_components() > 1)
     for(std::size_t i = 0; i < P.get_number_of_components(); i++)
       {

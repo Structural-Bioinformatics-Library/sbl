@@ -60,10 +60,17 @@ namespace SBL
     NB: a position is valid in the MSA provided that the number of blanks in that colume is <= valid_threshold
 
     */
-    template <class SeqName, class UnitRep, class Score>
-    class T_Multiple_sequence_alignment_DS;
 
-    template <class SeqName, class UnitRep, class Score>
+    // Semantics of the filter: Is_present
+    // Example application: the filter states whether resid-1 is present in structure_i associated to sequence_i
+    class Dummy_unit_presence_filter{
+      public:
+      bool operator()(unsigned i, unsigned j){return true;}
+    };
+
+    template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter>    class T_Multiple_sequence_alignment_DS;
+
+    template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>
     class T_Multiple_sequence_alignment_DS
     {
     protected:
@@ -80,31 +87,30 @@ namespace SBL
       typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_index_table;
       typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
       
-      typedef std::vector<unsigned> Number_missing_residues_per_position;
-
+      typedef SeqUnitIsPresentFilter Is_unit_present_filter; // To possibly futher filter out positions in the alignment
+      
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
       Index_to_sequence_vec m_index_to_map;
 
       // The Unit that code for a missing unit in the alignment, typically a "-"
       Unit_type m_alignment_blank_unit;
+      
+      // Sequences and valid positions in the alignment
+      std::vector<unsigned> m_sequence_length;//length of each sequence
+      unsigned m_nb_sequence = 0;
+      unsigned m_alignment_length = 0;
+      
+      std::vector<unsigned> m_nb_missing_residue_per_position;
+      unsigned m_valid_threshold = 0; // max num of missing residues tolerated at that position
+      unsigned m_valid_length = 0; // num of valid positions/columns in the MSA
 
       // Table to look up the index of a Unit within a sequence
       // from the index of this Unit within the alignment
       Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
-
-      unsigned m_nb_sequence = 0;
-      unsigned m_alignment_length = 0;
-      
-      Number_missing_residues_per_position m_nb_missing_residue_per_position;
-      unsigned m_valid_threshold = 0; // max num of missing residues tolerated at that position
-      unsigned m_valid_length = 0; // num of valid positions/columns in the MSA
-      
       Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
-      
-      std::vector<unsigned> m_sequence_length;
       
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
@@ -175,6 +181,8 @@ namespace SBL
       // Possible errors: one seq. too short; too many sequences
       bool load(std::string fname);
 
+
+
       // Print the MSA
       void set_verbose(bool v){m_verbose = v;}
       unsigned get_nb_sequences(){ return m_nb_sequence;}
@@ -231,8 +239,8 @@ namespace SBL
 // Implementation
 //i===============================================================================
     
-    template<class SeqName, class UnitRep, class Score> 
-    bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::load(std::string fname)
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::load(std::string fname)
     {
       std::ifstream ifs(fname);
 
@@ -336,8 +344,8 @@ namespace SBL
 
 // Alignment index and chain index
 //i===============================================================================
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_alignment_index_to_chain_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_alignment_index_to_chain_index()
     {
       m_alignment_idx_to_chain_idx.resize(m_nb_sequence);
       m_sequence_length.resize(m_nb_sequence);
@@ -367,8 +375,8 @@ namespace SBL
     }
 
 //
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::
     invert_vec(const Alignment_index_to_chain_index& ali_seqi, Chain_index_to_alignment_index& seqi_ali){
       for (unsigned alignment_i = ali_seqi.size()-1; alignment_i != static_cast<unsigned>(-1); alignment_i--){
         if (ali_seqi[alignment_i] != static_cast<unsigned>(-1))
@@ -379,8 +387,8 @@ namespace SBL
     // inverts m_alignment_idx_to_chain_idx :
     // for each pair m_alignment_idx_to_chain_idx[i] = j
     // creates a par m_chain_idx_to_alignment_idx[j] = i
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_chain_index_to_alignment_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_chain_index_to_alignment_index()
     {
       m_chain_idx_to_alignment_idx.resize(m_nb_sequence);
       for (unsigned j=0; j<m_nb_sequence; j++){
@@ -395,24 +403,38 @@ namespace SBL
 //i===============================================================================
 
     // valid indices
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_nb_missing_residue_per_position()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::
+    compute_nb_missing_residue_per_position()
     {
       m_nb_missing_residue_per_position.resize(get_alignment_length());
-      for (unsigned al_i=0 ; al_i < get_alignment_length() ; al_i++ ){
-        unsigned missing_residue_count = 0;
-        for (auto& msa_seq : m_MSA){
-          if (msa_seq[al_i] == m_alignment_blank_unit) {
-            missing_residue_count++;
-          }
-        }
-        m_nb_missing_residue_per_position[al_i] = missing_residue_count;
+      for (unsigned j=0 ; j < get_alignment_length() ; j++ ){
+	/* Former version: no filtering via the additional functor
+        unsigned missing1 = 0;
+        for (auto& msa_seq : m_MSA){//msa_seq: vector<Unit_type>
+          if (msa_seq[j] == m_alignment_blank_unit)
+            missing1++;
+        }//end seqs
+	*/
+      
+	// Here, we also filter using the Unit_presence_functor
+	unsigned missing2=0;
+	for(unsigned i=0; i<m_MSA.size(); i++){
+	  Alignment_index_to_chain_index& r = m_alignment_idx_to_chain_idx[i];
+	  // r[j] in chain i: yes/keep or not/discard ?
+	  unsigned ij_chain_index = r[j];
+	  if (m_MSA[i][j] == m_alignment_blank_unit || !Is_unit_present_filter()(i, ij_chain_index))
+            missing2++;
+	}//end seqs
+	
+	// missing2: filtered by the 2 filters 
+        m_nb_missing_residue_per_position[j] = missing2;
       }
     }
 
     // a position is considered valid if less than n sequences have a blank unit at this position
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_length()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_valid_alignment_length()
     {
       unsigned nb_valid_residues_count = 0;
       for (unsigned i=0; i<get_alignment_length(); i++ ){
@@ -424,8 +446,8 @@ namespace SBL
     }
 
     // a position is considered valid if less than n sequences have a blank unit at this position
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_index_to_chain_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_valid_alignment_index_to_chain_index()
     {
       // allocate the table of valid_alignment index for each chain -- this number of the same for all
       m_valid_alignment_idx_to_chain_idx.resize(get_nb_sequences());
@@ -448,8 +470,8 @@ namespace SBL
 
 
 
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_chain_index_to_valid_alignment_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_chain_index_to_valid_alignment_index()
     {
       m_chain_idx_to_valid_alignment_idx.resize(m_nb_sequence);
       for (unsigned j=0; j<m_nb_sequence; j++){
@@ -461,8 +483,8 @@ namespace SBL
 
 
     // todo replace a some operator << with an output stream; const
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print() const{
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::print() const{
 
       for(unsigned i = 0; i< m_MSA.size() ; ++i){
         std::cout << "Chain and size:" << m_index_to_map[i] << " " << m_sequence_length[i] << "\n";
@@ -473,8 +495,8 @@ namespace SBL
       }
     }
 
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_alignment_index_to_chain_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::print_alignment_index_to_chain_index()
     {
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_alignment_index_to_chain_index\n";
@@ -488,8 +510,8 @@ namespace SBL
       }
     }
 
-    template<class SeqName, class UnitRep, class Score> 
-    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_valid_alignment_index_to_chain_index()
+    template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::print_valid_alignment_index_to_chain_index()
     {
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_valid_alignment_index_to_chain_index\n";
@@ -506,8 +528,8 @@ namespace SBL
 
 
 
-    // template<class SeqName, class UnitRep, class Score> 
-    // void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_chain_index_to_alignment_index()
+    // template<class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter> 
+    // void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score, SeqUnitIsPresentFilter>::compute_valid_chain_index_to_alignment_index()
     // {
 
     // }

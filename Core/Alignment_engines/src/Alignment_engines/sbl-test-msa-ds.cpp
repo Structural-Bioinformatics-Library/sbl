@@ -3,13 +3,21 @@
 #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
+#include <boost/format.hpp>
 
 #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 
+// Possible instantiations
+// typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Nucleotide_code, float> MSA_Nucl;
+// typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_three_letter_code, float> MSA_type_three_letter_code;
 
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Nucleotide_code, float> MSA_Nucl;
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_three_letter_code, float> MSA_type_three_letter_code;
+// Test: even residues present !
+ class AA_even_index_present{
+ public:
+   bool operator()(unsigned i, unsigned j){return j%2 == 0;}
+ };
+
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_present> MSA_one_letter_code;
 
 int main (int argc, char **argv)
 {

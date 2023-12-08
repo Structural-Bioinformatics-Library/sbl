@@ -268,12 +268,14 @@ int main(int argv, char** argc) {
     return -1;
   }
 
+  // Load the chains
   std::vector<Polypeptide_chain_representation*> pcrep_chains;
   for(auto& protein : loader.get_protein_representations()) {
     pcrep_chains.push_back( &(protein->chains_begin()->second) );
   }
 
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
+  // xfc todo: filter MSA with structures
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA || spectrus_mode == Spectrus_mode::Spectrus_FLUCT){
     MSA_one_letter_code msa;
@@ -296,9 +298,9 @@ int main(int argv, char** argc) {
     msa.set_verbose(true);
     // msa.print_alignment_index_to_chain_index(); // debug
     unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
-    msa.setup_valid_alignment(max_num_dashes); // default is 0: no dash "-" tolerated for a MSA column to be valid
-    // msa.print_valid_alignment_index_to_chain_index(); // debug
-
+    // default is 0: no dash "-" tolerated for a MSA column to be valid
+    msa.setup_valid_alignment(max_num_dashes); 
+    
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_msa(&msa);
     spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
@@ -310,7 +312,7 @@ int main(int argv, char** argc) {
     spectrus.doit_all();
   }// Spectrus_MSA or Spectrus_FLUCT
 
-  // modes other than MSA: DM or ENM
+  // modes DM or ENM: single structure used
   else	{
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_spectrus_mode(spectrus_mode);

@@ -82,6 +82,7 @@ class T_Spectrus
   public:
   typedef T_Spectrus<SpectrusTraitsClass> Self;
   typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
+  typedef typename Polypeptide_chain_representation::Residues_iterator Residues_iterator;
   typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
 
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
@@ -242,7 +243,7 @@ class T_Spectrus
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  
+  void collect_Calphas();  
 
   // ENM model
   void build_ENM(Polypeptide_chain_representation*);
@@ -256,7 +257,6 @@ class T_Spectrus
  
 
   // Generic functions
-  void collect_Calphas();
   //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
   void initialize_sparse_fluctuation_matrix(); // Matrix_sparse&);
 
@@ -290,6 +290,51 @@ class T_Spectrus
 // Implementation
 //i===============================================================================
 
+
+template <class SpectrusTraitsClass>
+void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
+  // xfc todo: use to collect Calpha
+  Residues_iterator rib =  m_pcr_vec[0]->residues_begin(), rie = m_pcr_vec[0]->residues_end();
+  for(; rib != rie; rib++){
+    unsigned resid = rib->residue_sequence_number();
+  }
+
+  
+  // single structure: last aa index given by chain->get_last_residue().residue_sequence_number();
+  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || Spectrus_mode::Spectrus_DM){
+      m_dim = m_pcr_vec[0]->get_number_of_residues();
+
+      unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
+      m_valid_alignment_idx_to_chain_idx.reserve(m_dim);
+      m_chain_idx_to_valid_alignment_idx.reserve(m_dim);
+      
+      std::cout << "Mode EM/ENM: " << m_dim << " residues\n";
+    }
+    else{
+      m_dim = m_msa->get_valid_length();
+      std::cout << "Mode MSA: valid alignment length is " << m_dim << " residues\n";
+    }
+  m_Calphas_vectors.resize(m_pcr_vec.size());
+  
+  // process all chains
+  unsigned chain_index = 0;
+  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
+    Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
+    Calphas.reserve( m_dim );
+
+    unsigned valid_index = 0;
+    typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+    for ( ; ca_itb != ca_ite; ca_itb++){
+      Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
+      Calphas.push_back(p);
+    }
+    chain_index++;
+  }
+}
+
+
+
+
 // ENM
 //i===============================================================================
 
@@ -297,6 +342,7 @@ class T_Spectrus
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 {
+
   // a single structure: therefore, the max distance matrix is just a distance matrix
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
   Calphas_vector& Calphas = m_Calphas_vectors[0];
@@ -389,11 +435,10 @@ void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 {
-  
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim,m_dim);
-   unsigned num_pairs=0;
-   // inspect all pairs of Calpha in the alignment
-   for (unsigned i = 0; i < m_dim; ++i)
+  unsigned num_pairs=0;
+  // inspect all pairs of Calpha in the alignment, on a per-structure basis
+  for (unsigned i = 0; i < m_dim; ++i)
     for (unsigned j = i+1; j < m_dim; ++j){
       bool ij_set = false;
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
@@ -401,7 +446,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
 	
 
-	// need to check existence in case a small num of - would be tolerated in a column of the MSA
+	// need to check existence in the alignment in case a small num of - would be tolerated in a column of the MSA
 	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
           const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
           const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
@@ -487,54 +532,6 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 
 // Generic functions
 //i===============================================================================
-
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || Spectrus_mode::Spectrus_DM){
-      m_dim = m_pcr_vec[0]->get_number_of_residues();
-      std::cout << "Mode EM/ENM: " << m_dim << " residues\n";
-    }
-    else{
-      m_dim = m_msa->get_valid_length();
-      std::cout << "Mode MSA: valid alignment length is " << m_dim << " residues\n";
-    }
-  m_Calphas_vectors.resize(m_pcr_vec.size());
-
-  unsigned chain_index = 0;
-  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
-    Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
-
-    // The number of C alpha is not always equal to the number of residues
-    // but the number of residue is an upper bound. thus, set the capacite ... but not the size
-    // Calphas.reserve(pcr->get_number_of_residues());// xfc old
-    Calphas.reserve( m_dim );
-    unsigned counter = 0;
-    for (typename Polypeptide_chain_representation::Calpha_const_iterator it = pcr->calphas_begin(); it != pcr->calphas_end(); it++)
-    {
-      Point_xyz_with_atom p(pcr->get_x(*it), pcr->get_y(*it), pcr->get_z(*it), &(*it));//coords of CA
-      Calphas.push_back(p);
-      // xfc todo
-      if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM){
-	// seqindex_to_valid_index[??] = counter;
-	// valid_index_to_seq_index[counter] = ??;
-      }
-    }
-    // In case, we are in msa mode, than we can use the msa to get the number
-    // of C alpha, because I assume that the sequence in the msa is the sequence of
-    // residue that have a C alpha. Else we cannot check
-    /*
-    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA){
-      if (Calphas.size() != m_msa->get_sequence_length(chain_index)){
-        std::cerr << "Sequence given "<<chain_index<<" : "<< m_msa->get_sequence_name(chain_index)<<" different than the sequence in pdb file:\n#c_alphas: " 
-		  << Calphas.size() << "\nsequence length: " << m_msa->get_sequence_length(chain_index) << std::endl;
-      }
-      // assert(Calphas.size() == m_msa->get_sequence_length(chain_index));
-    }
-    */
-  chain_index++;
-  }
-}
-
 
 
 
