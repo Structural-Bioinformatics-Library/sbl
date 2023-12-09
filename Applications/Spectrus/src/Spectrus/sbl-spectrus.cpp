@@ -287,6 +287,8 @@ int main(int argv, char** argc) {
   MSA_one_letter_code msa;
   Spectrus_PCR_resid_filter chains_filter(pcrep_chains);
   msa.set_unit_filter(&chains_filter); // used by set_valid_alignment()
+  // default is 0: no dash "-" tolerated for a MSA column to be valid
+  unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
   
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA || spectrus_mode == Spectrus_mode::Spectrus_FLUCT){
     // option MSA passed ... but no MSA file
@@ -296,12 +298,9 @@ int main(int argv, char** argc) {
       if (!msa.load(msa_file_path)) { return -1; }
     }
     std::cout << "MSA\n";
-    msa.print();
+    // msa.print();
     // msa.print_alignment_index_to_chain_index(); // debug
     msa.set_verbose(true);
-    
-    // default is 0: no dash "-" tolerated for a MSA column to be valid
-    unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
     msa.setup_valid_alignment(max_num_dashes); 
     
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
@@ -319,10 +318,13 @@ int main(int argv, char** argc) {
   else	{
     assert( pcrep_chains.size() == 1);
     std::string seq = chains_filter.get_my_unique_chain_seq();
-    std::cout << seq << "\nRESUME HERE\N";
-    assert(0);
+    // std::cout << seq << "\nRESUME HERE\N";
+    msa.store_unique_seq("dummy_seq", seq);
     
+    msa.setup_valid_alignment(max_num_dashes); 
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
+    spectrus.set_msa(&msa);
+    
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_ncov_mode(ncov_mode);

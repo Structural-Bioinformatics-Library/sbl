@@ -33,7 +33,7 @@ class PDB_chain_info_in_model:
         self.aa_set = aa_set
 
     def dump(self, with_aa=False):
-        msg = "model idx:%d chain_id:%s aa_in_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
+        msg = "model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
             (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
         if with_aa:
