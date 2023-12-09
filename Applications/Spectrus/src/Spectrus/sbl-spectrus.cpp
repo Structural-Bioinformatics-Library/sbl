@@ -319,7 +319,7 @@ int main(int argv, char** argc) {
   else	{
     assert( pcrep_chains.size() == 1);
     std::string seq = chains_filter.get_my_unique_chain_seq();
-    std::cout << seq << "\n";
+    std::cout << seq << "\nRESUME HERE\N";
     assert(0);
     
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
