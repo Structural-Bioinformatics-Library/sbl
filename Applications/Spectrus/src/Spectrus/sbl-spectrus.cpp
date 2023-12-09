@@ -283,32 +283,25 @@ int main(int argv, char** argc) {
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
   // xfc todo: filter MSA with structures
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  
+  MSA_one_letter_code msa;
+  Spectrus_PCR_resid_filter chains_filter(pcrep_chains);
+  msa.set_unit_filter(&chains_filter); // used by set_valid_alignment()
+  
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA || spectrus_mode == Spectrus_mode::Spectrus_FLUCT){
-    MSA_one_letter_code msa;
-    
     // option MSA passed ... but no MSA file
     if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
-      if (vm.count("msa-fpath") == 0) 
-	std::cerr << "For spectrus MSA, provide a msa file with --msa_file." << std::endl;
-
+      if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
       std::string msa_file_path = vm["msa-fpath"].as<std::string>();
       if (!msa.load(msa_file_path)) { return -1; }
-
-    }// MSA
-    else{ // FLUCT: set trivial MSA todo
-      std::cout << "To be implemented\n"; exit(0);
     }
-  
-    std::cout << "MSA--trivial for FLUCT mode\n";
+    std::cout << "MSA\n";
     msa.print();
     // msa.print_alignment_index_to_chain_index(); // debug
     msa.set_verbose(true);
     
     // default is 0: no dash "-" tolerated for a MSA column to be valid
     unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
-
-    Spectrus_PCR_resid_filter chains_filter(pcrep_chains);
-    msa.set_unit_filter(&chains_filter);
     msa.setup_valid_alignment(max_num_dashes); 
     
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
@@ -324,6 +317,11 @@ int main(int argv, char** argc) {
 
   // modes DM or ENM: single structure used
   else	{
+    assert( pcrep_chains.size() == 1);
+    std::string seq = chains_filter.get_my_unique_chain_seq();
+    std::cout << seq << "\n";
+    assert(0);
+    
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);

@@ -111,27 +111,28 @@ public:
     const Atom_type* m_atom;// Atom from the PCRep
 
 public:
-    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+  T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
 
-    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) :
-     vec{x, y, z},
-     m_atom(p)
-     {}
+  T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) :
+    vec{x, y, z},
+    m_atom(p)
+  {}
     //{ vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = &p;}
 
 
-    double x() const { return vec[ 0 ]; }
-    double y() const { return vec[ 1 ]; }
-    double z() const { return vec[ 2 ]; }
-    double& x() { return vec[ 0 ]; }
-    double& y() { return vec[ 1 ]; }
-    double& z() { return vec[ 2 ]; }
-    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
-      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
-    }
-    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
+  double x() const { return vec[ 0 ]; }
+  double y() const { return vec[ 1 ]; }
+  double z() const { return vec[ 2 ]; }
+  double& x() { return vec[ 0 ]; }
+  double& y() { return vec[ 1 ]; }
+  double& z() { return vec[ 2 ]; }
+  bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
+    return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
+  }
+  bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
 
-    const Atom_type* get_atom() const {return m_atom;}
+  const Atom_type* get_atom() const {return m_atom;}
+  std::string get_resname() const {return m_atom->residue_name();}
   }; //end of class
 
 // Used in the search traits, see below
@@ -369,27 +370,52 @@ class T_Spectrus_PCR_resid_filter{
   // record the reside INDICES in chain_i
   typedef std::map<unsigned,Point_xyz_with_atom> Res_seq_num_to_atom;
   std::vector< Res_seq_num_to_atom* > m_maps; // one set per chain
+  std::vector<unsigned> m_max_resid;
+  std::string m_unique_chain_seq;
   
 public:
   T_Spectrus_PCR_resid_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
     // One set for the ids of each chain
     for(unsigned i=0; i<chains.size(); i++)
       m_maps[i] = new Res_seq_num_to_atom;
-
+    m_max_resid.reserve( chains.size() );
+    
     for(unsigned i=0; i< chains.size(); i++){
       auto pcr = chains[i];
       unsigned n = pcr->get_number_of_residues();
       
       // Calpha_const_iterator::value_type : atoms which are CA
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+      unsigned max_resid = 0;
       for ( ; ca_itb != ca_ite; ca_itb++){
 	unsigned resid = ca_itb->residue_sequence_number();
+	max_resid = std::max(resid, max_resid);
 	std::string resname = ca_itb->residue_name();
 	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
 	m_maps[i]->insert( std::make_pair(resid, p) );
-	std::cout << "1";
-      }
+      }//end chain
+      // record max resid for that chain
+      m_max_resid[i] = max_resid;
+      std::cout << "map size " << m_maps[i]->size() << " and  max resid " << max_resid << "\n";
     }// end chains
+
+    
+    // Single chain mode: build the sequence
+    if (m_maps.size() > 1) return;
+    
+    // resids from 1 to N: if present then letter; else -
+    // NB: we do not care about the precise letter ... use A !
+    m_unique_chain_seq.resize(m_max_resid[0]);
+    for(unsigned i = 1; i<=m_max_resid[0]; i++){
+      // todo: collect
+      auto it = m_maps[0]->find(i);
+      char c;
+      if (it != m_maps[0]->end())
+	c = 'A'; // it->second->residue_name();
+      else
+	c = '-';
+      m_unique_chain_seq[i-1]=c;
+    }
   }
   
   ~T_Spectrus_PCR_resid_filter(){
@@ -401,6 +427,8 @@ public:
     assert(ali_index <=  m_maps.size());
     return m_maps[ali_index]->find(resid_j) != m_maps[ali_index]->end();
   }
+
+  std::string get_my_unique_chain_seq() const {return m_unique_chain_seq;}
 };
 
 
