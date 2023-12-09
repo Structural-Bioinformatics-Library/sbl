@@ -43,60 +43,11 @@ namespace SBL
 {
   namespace CSB
   {
-
-    template <class AtomType>  class T_Point_xyz_with_atom;
-    template <class AtomType>  struct Construct_coord_iterator;
     class DSSP_line;
+    template <class AtomType>  class T_Point_xyz_with_atom;
+    template <class AtomType>  struct Construct_coord_iterator; // used for CGAL's spatial seach
     template <class PCRep> class T_Atoms_contacts_finder;
-    template <class PCRep> class T_Spectrus_PCR_resindex_filter;
-
-
-// Define a custom Point type for the Kd_tree used to find neighboring residues
-//i===============================================================================
-template <class AtomType>
-class T_Point_xyz_with_atom{
-public:
-  typedef AtomType Atom_type;
-
-public:
-    double vec[3];
-    const Atom_type* m_atom;// Atom from the PCRep
-
-public:
-    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
-
-    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) :
-     vec{x, y, z},
-     m_atom(p)
-     {}
-    //{ vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = &p;}
-
-
-    double x() const { return vec[ 0 ]; }
-    double y() const { return vec[ 1 ]; }
-    double z() const { return vec[ 2 ]; }
-    double& x() { return vec[ 0 ]; }
-    double& y() { return vec[ 1 ]; }
-    double& z() { return vec[ 2 ]; }
-    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
-      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
-    }
-    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
-
-    const Atom_type* get_atom() const {return m_atom;}
-  }; //end of class
-
-// Used in the search traits, see below
-//i===============================================================================
-  template <class AtomType>
-  struct Construct_coord_iterator {
-    typedef  const double* result_type;
-    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p) const
-    { return static_cast<const double*>(p.vec); }
-    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p, int)  const
-    { return static_cast<const double*>(p.vec+3); }
-  };
-
+    template <class PCRep> class T_Spectrus_PCR_resid_filter;
 
 // Class able to parse a line of the table at the end of a DSSP file
 //i===============================================================================
@@ -147,7 +98,53 @@ class DSSP_line{
 
 };
 
-const int D = 3;
+
+// Define a custom Point type for the Kd_tree used to find neighboring residues
+//i===============================================================================
+template <class AtomType>
+class T_Point_xyz_with_atom{
+public:
+  typedef AtomType Atom_type;
+
+public:
+    double vec[3];
+    const Atom_type* m_atom;// Atom from the PCRep
+
+public:
+    T_Point_xyz_with_atom() { vec[0]= vec[1] = vec[2] = 0; m_atom=NULL;}
+
+    T_Point_xyz_with_atom(double x, double y, double z, const Atom_type* p) :
+     vec{x, y, z},
+     m_atom(p)
+     {}
+    //{ vec[0]=x; vec[1]=y; vec[2]=z;  m_atom = &p;}
+
+
+    double x() const { return vec[ 0 ]; }
+    double y() const { return vec[ 1 ]; }
+    double z() const { return vec[ 2 ]; }
+    double& x() { return vec[ 0 ]; }
+    double& y() { return vec[ 1 ]; }
+    double& z() { return vec[ 2 ]; }
+    bool operator==(const T_Point_xyz_with_atom<Atom_type>& p) const{
+      return (x() == p.x()) && (y() == p.y()) && (z() == p.z())  ;
+    }
+    bool  operator!=(const T_Point_xyz_with_atom<Atom_type>& p) const { return ! (*this == p); }
+
+    const Atom_type* get_atom() const {return m_atom;}
+  }; //end of class
+
+// Used in the search traits, see below
+//i===============================================================================
+  template <class AtomType>
+  struct Construct_coord_iterator {
+    typedef  const double* result_type;
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p) const
+    { return static_cast<const double*>(p.vec); }
+    const double* operator()(const T_Point_xyz_with_atom<AtomType>& p, int)  const
+    { return static_cast<const double*>(p.vec+3); }
+  };
+
 
 // This class performs a range search on the atoms of a polypeptide
 // chain, so as to report all neighbors of selected query points.  It
@@ -161,6 +158,7 @@ const int D = 3;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
 //i===============================================================================
+// const int D = 3;
 
 template <class PCRep>
 class T_Atoms_contacts_finder{
@@ -361,7 +359,7 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
 //   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
 //i===============================================================================
 template <class PCRep> 
-class T_Spectrus_PCR_resindex_filter{
+class T_Spectrus_PCR_resid_filter{
   protected:
   typedef PCRep    Polypeptide_chain_representation;
   typedef typename Polypeptide_chain_representation::Atom Atom;
@@ -373,7 +371,7 @@ class T_Spectrus_PCR_resindex_filter{
   std::vector< Res_seq_num_to_atom* > m_maps; // one set per chain
   
 public:
-  T_Spectrus_PCR_resindex_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
+  T_Spectrus_PCR_resid_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
     // One set for the ids of each chain
     for(unsigned i=0; i<chains.size(); i++)
       m_maps[i] = new Res_seq_num_to_atom;
@@ -385,7 +383,8 @@ public:
       // Calpha_const_iterator::value_type : atoms which are CA
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
-	unsigned resid = (*ca_itb).residue_sequence_number();
+	unsigned resid = ca_itb->residue_sequence_number();
+	std::string resname = ca_itb->residue_name();
 	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
 	m_maps[i]->insert( std::make_pair(resid, p) );
 	std::cout << "1";
@@ -393,14 +392,14 @@ public:
     }// end chains
   }
   
-  ~T_Spectrus_PCR_resindex_filter(){
+  ~T_Spectrus_PCR_resid_filter(){
     for(unsigned i=0; i<m_maps.size(); i++)
       delete m_maps[i];
   }
 
-  bool operator()(unsigned i, unsigned j){
-    assert(i <=  m_maps.size());
-    return m_maps[i]->find(j) != m_maps[i]->end();
+  bool operator()(unsigned ali_index, unsigned resid_j){
+    assert(ali_index <=  m_maps.size());
+    return m_maps[ali_index]->find(resid_j) != m_maps[ali_index]->end();
   }
 };
 

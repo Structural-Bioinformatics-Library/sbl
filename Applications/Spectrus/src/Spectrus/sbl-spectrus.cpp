@@ -46,11 +46,11 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 // Filter for MSA_DS and MDA_DS
-typedef SBL::CSB::T_Spectrus_PCR_resindex_filter<Polypeptide_chain_representation> Spectrus_PCR_resindex_filter;
+typedef SBL::CSB::T_Spectrus_PCR_resid_filter<Polypeptide_chain_representation> Spectrus_PCR_resid_filter;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Spectrus_PCR_resindex_filter> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Spectrus_PCR_resid_filter> MSA_one_letter_code;
 
 class Spectrus_traits_class_sbl{
   public:
@@ -307,7 +307,7 @@ int main(int argv, char** argc) {
     // default is 0: no dash "-" tolerated for a MSA column to be valid
     unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
 
-    Spectrus_PCR_resindex_filter chains_filter(pcrep_chains);
+    Spectrus_PCR_resid_filter chains_filter(pcrep_chains);
     msa.set_unit_filter(&chains_filter);
     msa.setup_valid_alignment(max_num_dashes); 
     

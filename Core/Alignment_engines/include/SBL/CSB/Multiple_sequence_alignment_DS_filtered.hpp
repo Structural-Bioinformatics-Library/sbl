@@ -77,7 +77,6 @@ namespace SBL
     {
       Base::m_nb_missing_residue_per_position.resize(Base::get_alignment_length());
       for (unsigned j=0 ; j < Base::get_alignment_length() ; j++ ){
-	std::cout << "here\n";
 	unsigned missing2=0;
 	for(unsigned i=0; i<Base::m_MSA.size(); i++){
 	  typename Base::Alignment_index_to_chain_index& r = Base::m_alignment_idx_to_chain_idx[i];
