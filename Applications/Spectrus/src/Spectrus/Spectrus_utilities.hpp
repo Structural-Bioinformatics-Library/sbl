@@ -356,11 +356,11 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
   std::cout << "End collect_hbond_contacts num contacts " <<  m_contacts.get_num_contacts(CT_HBOND)  << std::endl;
 }
 
-// Classe used as filter in T_Multiple_sequence_alignment_DS
+// Classe used as filter in T_Multiple_sequence_alignment_DS_filtered
 //   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
 //i===============================================================================
 template <class PCRep> 
-class T_Spectrus_PCR_resid_filter{
+class T_Spectrus_PCR_resid_struct_filter{
   protected:
   typedef PCRep    Polypeptide_chain_representation;
   typedef typename Polypeptide_chain_representation::Atom Atom;
@@ -374,7 +374,7 @@ class T_Spectrus_PCR_resid_filter{
   std::string m_unique_chain_seq;
   
 public:
-  T_Spectrus_PCR_resid_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
+  T_Spectrus_PCR_resid_struct_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
     // One set for the ids of each chain
     for(unsigned i=0; i<chains.size(); i++)
       m_maps[i] = new Res_seq_num_to_atom;
@@ -418,7 +418,7 @@ public:
     }
   }
   
-  ~T_Spectrus_PCR_resid_filter(){
+  ~T_Spectrus_PCR_resid_struct_filter(){
     for(unsigned i=0; i<m_maps.size(); i++)
       delete m_maps[i];
   }

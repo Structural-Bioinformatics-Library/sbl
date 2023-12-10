@@ -46,11 +46,11 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 // Filter for MSA_DS and MDA_DS
-typedef SBL::CSB::T_Spectrus_PCR_resid_filter<Polypeptide_chain_representation> Spectrus_PCR_resid_filter;
+typedef SBL::CSB::T_Spectrus_PCR_resid_struct_filter<Polypeptide_chain_representation> Spectrus_PCR_resid_struct_filter;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Spectrus_PCR_resid_filter> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Spectrus_PCR_resid_struct_filter> MSA_one_letter_code;
 
 class Spectrus_traits_class_sbl{
   public:
@@ -267,7 +267,9 @@ int main(int argv, char** argc) {
   mcsl.set_allow_incomplete_chains(true);
   // mcsl.set_occupancy_factor(1);
 
-  // load the covalent structures
+   
+  // 1. Load the chains and prepare the struct filters
+  //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
   if (!b) {
     std::cout << "error while loading pdb files" << std::endl;
@@ -279,75 +281,67 @@ int main(int argv, char** argc) {
   for(auto& protein : loader.get_protein_representations()) {
     pcrep_chains.push_back( &(protein->chains_begin()->second) );
   }
-
+  // Prepare the struct filters -- one per chain
+  Spectrus_PCR_resid_struct_filter chains_filter(pcrep_chains);
+  
+  // 2. MSA and valid indices 
+  //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+  
   // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
   // xfc todo: filter MSA with structures
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
   
   MSA_one_letter_code msa;
-  Spectrus_PCR_resid_filter chains_filter(pcrep_chains);
   msa.set_unit_filter(&chains_filter); // used by set_valid_alignment()
-  // default is 0: no dash "-" tolerated for a MSA column to be valid
+
   unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
-  
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA || spectrus_mode == Spectrus_mode::Spectrus_FLUCT){
-    // option MSA passed ... but no MSA file
-    if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
-      if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
-      std::string msa_file_path = vm["msa-fpath"].as<std::string>();
-      if (!msa.load(msa_file_path)) { return -1; }
-    }
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+    if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
+    std::string msa_file_path = vm["msa-fpath"].as<std::string>();
+    if (!msa.load(msa_file_path)) { return -1; }
+
     std::cout << "MSA\n";
     // msa.print();
     // msa.print_alignment_index_to_chain_index(); // debug
     msa.set_verbose(true);
     msa.setup_valid_alignment(max_num_dashes); 
-    
-    Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
-    spectrus.set_msa(&msa);
-    spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
-    
-    spectrus.set_min_k( vm["kmin"].as<unsigned>() );
-    spectrus.set_max_k( vm["kmax"].as<unsigned>() );
-    
-    spectrus.set_verbose(vm["verbose"].as<bool>());
-    spectrus.doit_all();
-  }// Spectrus_MSA or Spectrus_FLUCT
-
-  // modes DM or ENM: single structure used
-  else	{
+  }
+  // Mode: ENM or DM
+  else{
     assert( pcrep_chains.size() == 1);
     std::string seq = chains_filter.get_my_unique_chain_seq();
-    // std::cout << seq << "\nRESUME HERE\N";
     msa.store_unique_seq("dummy_seq", seq);
-    
     msa.setup_valid_alignment(max_num_dashes); //xfc
-    Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
-    spectrus.set_msa(&msa);
-    
+
+  }
+
+  // Common options
+  Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
+  spectrus.set_msa(&msa);
+  spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
+  spectrus.set_min_k( vm["kmin"].as<unsigned>() );
+  spectrus.set_max_k( vm["kmax"].as<unsigned>() );
+  spectrus.set_verbose(vm["verbose"].as<bool>());
+
+  // Specific options
+  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+  }
+  // modes DM or ENM: single structure used
+  else	{
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_ncov_mode(ncov_mode);
-
-    spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
-  
-    spectrus.set_min_k( vm["kmin"].as<unsigned>() );
-    spectrus.set_max_k( vm["kmax"].as<unsigned>() );
-    
-    spectrus.set_verbose(vm["verbose"].as<bool>());
-
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
-
     spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
 
     if (vm.count("dssp-fpath")) {
       spectrus.set_use_dssp(true);
       spectrus.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
     }
-
-    spectrus.doit_all();
-  }
+  }// DM or ENM
+  
+  spectrus.doit_all();
 }

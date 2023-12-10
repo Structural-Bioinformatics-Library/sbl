@@ -434,8 +434,6 @@ protected:
           if (msa_seq[j] == m_alignment_blank_unit)
             missing1++;
         }//end seqs
-	
-	// missing2: filtered by the 2 filters 
         m_nb_missing_residue_per_position[j] = missing1;
       }
     }
