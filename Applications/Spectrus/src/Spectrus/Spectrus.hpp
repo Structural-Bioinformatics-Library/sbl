@@ -302,7 +302,7 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
 
   
   // single structure: last aa index given by chain->get_last_residue().residue_sequence_number();
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || Spectrus_mode::Spectrus_DM){
+  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       m_dim = m_pcr_vec[0]->get_number_of_residues();
 
       unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
@@ -670,7 +670,8 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<std::size_t>& clustering)
 {
   // ENM or DM mode: single pdb file processed
-  if (m_msa == nullptr){
+  // if (m_msa == nullptr){
+  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
     std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
@@ -689,7 +690,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
       out_clusters << aa_index; // xfc todo: recover seq index from contiguous_ca_index
     }
   }
-  // MSA mode
+  // MSA or FLUCT mode
   else {
     for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
       std::ostringstream file_name_stream;

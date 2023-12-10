@@ -321,7 +321,7 @@ int main(int argv, char** argc) {
     // std::cout << seq << "\nRESUME HERE\N";
     msa.store_unique_seq("dummy_seq", seq);
     
-    msa.setup_valid_alignment(max_num_dashes); 
+    msa.setup_valid_alignment(max_num_dashes); //xfc
     Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
     spectrus.set_msa(&msa);
     
