@@ -47,8 +47,8 @@
 
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
-enum Spectrus_mode {Spectrus_DM, Spectrus_ENM, Spectrus_FLUCT, Spectrus_MSA};
-const char* Spectrus_mode_str[] = {"Spectrus_DM", "Spectrus_ENM", "Spectrus_FLUCT", "Spectrus_MSA"};
+enum Spectrus_mode {Spectrus_DM, Spectrus_ENM, Spectrus_MSA};
+const char* Spectrus_mode_str[] = {"Spectrus_DM", "Spectrus_ENM", "Spectrus_MSA"};
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>
@@ -73,7 +73,7 @@ class T_Spectrus_scores : public K_means_score
 
 // xfc NB: the algo works with a set of contiguous indices corresponding to the Calphas found in the structure, which means:
 // * single structure: indices contiguous even if gaps in the structure
-// * multiple structures (MSA or FLUCT modes): contiguous corresponding to valide positions in the MSA
+// * multiple structures (MSA_mode): contiguous corresponding to valide positions in the MSA
 // NB: num of such residues / Calphas is m_dim_nvi
 template <class SpectrusTraitsClass>
 class T_Spectrus
@@ -165,9 +165,6 @@ class T_Spectrus
   unsigned m_dim_nvi = 0; // dim  : num valid indices in MSA
   
   Calpha_vectors m_Calphas_vectors;
-  // xfc: used in ENM mode only; todo:use ./Core/Alignment_engines/include/SBL/CSB/Multiple_sequence_alignment_DS.hpp
-  std::vector<unsigned> m_valid_alignment_idx_to_chain_idx;
-  std::vector<unsigned> m_chain_idx_to_valid_alignment_idx;
   
   // m_msa is only used if mode = MSA
   Multiple_sequence_alignment* m_msa = nullptr;
@@ -304,11 +301,7 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
   // single structure: last aa index given by chain->get_last_residue().residue_sequence_number();
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       m_dim_nvi = m_pcr_vec[0]->get_number_of_residues();
-
-      unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
-      m_valid_alignment_idx_to_chain_idx.reserve(m_dim_nvi);
-      m_chain_idx_to_valid_alignment_idx.reserve(m_dim_nvi);
-      
+      // unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
       std::cout << "Mode EM/ENM: " << m_dim_nvi << " residues\n";
     }
     else{
@@ -666,6 +659,7 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
 }
 
 // cluster name: spectrus-cluster-{pdbid-chainid|msa}-k.txt
+// Clustering: for each valid index, index of the cluster it belongs to
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<std::size_t>& clustering)
 {
@@ -680,28 +674,21 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
     file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     bool first_line = true;
-    for (std::size_t aa_index : clustering){
-      if (first_line) {
-        first_line = false;
-      }
-      else {
-        out_clusters << "\n";
-      }
-      out_clusters << aa_index; // xfc todo: recover seq index from contiguous_ca_index
+    
+    // NB: maps are with indices: +1 to get resid
+    out_clusters << "#resid cluster_index\n";
+    for(unsigned i=0; i<m_dim_nvi; i++){
+      out_clusters << 1+m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
     }
-  }
-  // MSA or FLUCT mode
+  }  // MSA 
   else {
     for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
       std::ostringstream file_name_stream;
-      if (m_result_dir.size() != 0){
-        file_name_stream << m_result_dir << "/";
-      }
-      // file_name_stream << "cluster_" << k << "_" << m_msa->get_sequence_name(chaini) << ".txt";
+      if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
       file_name_stream << "spectrus-clustering-" << m_pdb_ids[chaini] << "-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
-
-      // parse all positions in the sequence/MSA: only dump the aa processed in the clustering ie corresponding to valid positions
+      
+      // process sequence/MSA: only dump the aa processed in the clustering ie corresponding to valid positions
       bool first_line = true;
       for (unsigned i=0 ; i < m_msa->get_sequence_length(chaini) ; i++){
         if (first_line)           first_line = false;
@@ -713,10 +700,9 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
         else {
           out_clusters << "-";
         }
-
       }
-    }
-  }
+    }// chain i
+  } // MSA
 }
 
 template <class SpectrusTraitsClass>
@@ -899,20 +885,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     save_scores(spectrus_scores_best,"scores-best.csv");                        
     save_scores(spectrus_scores_all,"scores-repeats.csv");                      
     std::cout << "---Spectrus++ done\n";         
-
-    /*
-    std::string sfname;
-    // best scores
-    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA) sfname = "spectrus-scores-best-MSA.csv";
-    else                                                sfname = "spectrus-scores-best-" + m_pdb_id + ".csv";
-    save_scores(spectrus_scores_best, sfname + "" + ".csv");
     
-    // all scores ie for all repeats
-    if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA) sfname = "spectrus-scores-repeats-MSA.csv";
-    else                                                sfname = "spectrus-scores-repeats-" + m_pdb_id + ".csv";
-    save_scores(spectrus_scores_all, sfname + "");
-    */
-
     std::cout << "---Spectrus++ done\n";
   }
 

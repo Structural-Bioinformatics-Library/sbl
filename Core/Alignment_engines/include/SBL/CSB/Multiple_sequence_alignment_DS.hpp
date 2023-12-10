@@ -214,7 +214,7 @@ protected:
 
       unsigned sequence_index_to_valid_alignment_index(unsigned chain_index,unsigned sequence_index){
         return m_chain_idx_to_valid_alignment_idx[chain_index][sequence_index];  }
-      
+
     
       void setup_valid_alignment(unsigned valid_threshold = 0){
         m_valid_threshold = valid_threshold;

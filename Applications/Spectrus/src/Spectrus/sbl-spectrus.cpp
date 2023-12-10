@@ -176,7 +176,6 @@ int main(int argv, char** argc) {
 	  if (tmp == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
 	  else if (tmp == "DM")  spectrus_mode = Spectrus_mode::Spectrus_DM;
 	  else if (tmp == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
-	  else if (tmp == "FLUCT") spectrus_mode = Spectrus_mode::Spectrus_FLUCT;
 	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
   }
 
@@ -292,7 +291,7 @@ int main(int argv, char** argc) {
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
   
   MSA_one_letter_code msa;
-  msa.set_unit_filter(&chains_filter); // used by set_valid_alignment()
+  msa.set_unit_filter(&chains_filter); // positions valid in MSA but with missing res in structures: discarded
 
   unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){

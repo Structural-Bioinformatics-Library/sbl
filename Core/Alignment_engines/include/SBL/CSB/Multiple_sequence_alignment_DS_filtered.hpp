@@ -76,14 +76,15 @@ namespace SBL
     compute_nb_missing_residue_per_position()
     {
       Base::m_nb_missing_residue_per_position.resize(Base::get_alignment_length());
-      for (unsigned j=0 ; j < Base::get_alignment_length() ; j++ ){
+      for (unsigned j=0 ; j < Base::get_alignment_length() ; j++ ){// j: alignment index, not resid!
 	unsigned missing2=0;
+	// parse all seqs
 	for(unsigned i=0; i<Base::m_MSA.size(); i++){
 	  typename Base::Alignment_index_to_chain_index& r = Base::m_alignment_idx_to_chain_idx[i];
 	  // r[j] in chain i: yes/keep or not/discard ?
-	  unsigned ij_chain_index = r[j];
+	  unsigned chain_i_resid_j = r[j]+1;
 	  bool missing = false;
-	  if (m_unit_filter != NULL && !m_unit_filter->operator()(i, ij_chain_index))
+	  if (m_unit_filter != NULL && !m_unit_filter->operator()(i, chain_i_resid_j))
 	    missing = true;
 	  if (Base::m_MSA[i][j] == Base::m_alignment_blank_unit || missing)
             missing2++;
