@@ -60,7 +60,9 @@ class Spectrus_VMD_visu:
 
         print("Num res. in clusters and in chain::", len(resids_in_clusters), len(chain_resids_set))
         # index -1: missing residues
-        cluster_to_resids[-1] = chain_resids_set - resids_in_clusters
+        missing = chain_resids_set - resids_in_clusters
+        if len(missing)>0:
+            cluster_to_resids[-1] = missing
 
         # dump selection
         re_cid = re.compile("-k(\d+).txt")
@@ -78,14 +80,18 @@ class Spectrus_VMD_visu:
         # for cl in list(cid_set):
         for k in list(cluster_to_resids.keys()):
             if k==-1:
+                # fp.write("mol representation CPK 1.000000 0.300000 12.000000 12.000000\n")
                 fp.write("mol representation CPK 1.000000 0.300000 12.000000 12.000000\n")
+                fp.write("mol color Element\n")
+                resids_str = [str(r) for r in cluster_to_resids[k]]
+                fp.write( ("mol selection {chain %s and backbone and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
+
             else:
                 fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
+                fp.write("mol color ColorID {0}\n".format(1+k)) #+1 to avoid negative ids since -1 is the key for missing residues
+                resids_str = [str(r) for r in cluster_to_resids[k]]
+                fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
 
-            fp.write("mol color ColorID {0}\n".format(1+k)) #+1 to avoid negative ids since -1 is the key for missing residues
-            resids_str = [str(r) for r in cluster_to_resids[k]]
-
-            fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
             fp.write("mol material Opaque\n")
             fp.write("mol addrep top\n\n")
         fp.write( "display resetview\n")

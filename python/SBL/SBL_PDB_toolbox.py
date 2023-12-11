@@ -122,21 +122,23 @@ class SBL_PDB_toolbox:
 
             for chain in model:
                 chain_id = chain.get_id()
-                num_aa_in_struct = 0
+                num_aa_in_chain = 0
                 for res in chain:
                     if PDB.is_aa(res):
                         # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
                         fid = res.get_full_id()
                         rid = fid[3][1]
-                        if num_aa_in_struct == 0:
+                        if num_aa_in_chain == 0:
                             rid_min = rid; rid_max = rid
                         else:
                             rid_min = min(rid_min, rid)
                             rid_max = max(rid_max, rid)
-                        num_aa_in_struct += 1
+                        num_aa_in_chain += 1
                         resids_set.add( fid[3] )
-                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max, resids_set)
-                cs[chain_id] = chain_in_model # cs.append(chain_in_model)
+                # record iff the chain is from a protein
+                if num_aa_in_chain>0:
+                    chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_chain, rid_min, rid_max, resids_set)
+                    cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
             # chains
             if dump:
