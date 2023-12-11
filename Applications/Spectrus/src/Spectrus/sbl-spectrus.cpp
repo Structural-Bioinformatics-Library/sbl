@@ -298,12 +298,16 @@ int main(int argv, char** argc) {
     if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
     std::string msa_file_path = vm["msa-fpath"].as<std::string>();
     if (!msa.load(msa_file_path)) { return -1; }
-
-    std::cout << "MSA\n";
-    // msa.print();
-    // msa.print_alignment_index_to_chain_index(); // debug
-    msa.set_verbose(true);
+    
     msa.setup_valid_alignment(max_num_dashes); 
+    
+    if (vm["verbose"].as<bool>()){
+    msa.set_verbose(true);
+    std::cout << "MSA\n";
+    msa.print();
+    msa.print_alignment_index_to_chain_index();
+    msa.print_valid_alignment_index_to_chain_index();
+    }
   }
   // Mode: ENM or DM
   else{

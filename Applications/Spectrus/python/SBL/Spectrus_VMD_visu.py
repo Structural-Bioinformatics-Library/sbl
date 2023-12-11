@@ -19,6 +19,7 @@ class Spectrus_VMD_visu:
         print("View best cluster:", self.vmd_cmd_best)
 
     def collect_resids_in_PDB(self, pdb_fpath):
+        pdb.set_trace()
         with open(pdb_fpath) as pf:
             for line in pf:
                 if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chainid:
@@ -49,20 +50,16 @@ class Spectrus_VMD_visu:
             for line in cf:
                 if line[0] == "#":
                     continue
-                p = line.split()
+                p = line.split() # pair (resid, cluster_index or cid)
                 pairs.append( (int(p[0]), int(p[1])) )
         cid_values =  [p[1]  for p in pairs]
         cid_set    = set(cid_values)
-
-        # make sure each resid has its cluster index
-        if len(self.resids) != len(clusters):
-            print("ERROR since len(resids) != len(clusters): ", len(self.resids), len(clusters), file=sys.stderr)
 
         # groups all resids of the same cluster
         cluster_to_resids = {}
         for cid in list(cid_set):
             resids = [p[0] for p in pairs if p[1]==cid]
-            cluster_to_resids[cid] = resids
+            cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
 
         # dump selection
         re_cid = re.compile("-k(\d+).txt")
@@ -82,7 +79,8 @@ class Spectrus_VMD_visu:
 
             fp.write("mol color ColorID {0}\n".format(cl))
             resids_str = [str(r) for r in cluster_to_resids[cl]]
-            fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list(resids_str)))))) )
+
+            fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
             fp.write("mol material Opaque\n")
             fp.write("mol addrep top\n\n")
         fp.write( "display resetview\n")

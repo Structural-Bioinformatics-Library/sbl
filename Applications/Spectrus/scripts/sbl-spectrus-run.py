@@ -42,16 +42,20 @@ class Project:
     def get_pdbPath_pdbId_chain_list(self):
         pdb_chain_re = re.compile("^([a-zA-Z0-9_-]+.pdb)\s+(\w)")
 
-        if self.options["pdb_fpath"] and os.path.exists(self.options["pdb_fpath"]):
+
+        if self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
             pdb_id = re.sub(".pdb", "", os.path.basename(self.options["pdb_fpath"]))
             self.pdb_list.append( (self.options["pdb_fpath"], pdb_id, self.options["chain"]) )
         #1URZ.pdb A
         #1RER.pdb A
         #...
-        elif self.options["msa_subspec_fpath"] and os.path.exists(self.options["msa_subspec_fpath"]):
-            dirname = os.path.dirname(self.options["msa_subspec_fpath"])
+        elif self.options["structures_fpath"] != None and os.path.exists(self.options["structures_fpath"]):
+            dirname = os.path.dirname(self.options["structures_fpath"])
+            if dirname == "":
+                dirname = "."
+            pdb.set_trace()
 
-            lines = open(self.options["msa_subspec_fpath"]).readlines()
+            lines = open(self.options["structures_fpath"]).readlines()
             for line in lines:
                 rem =  pdb_chain_re.search(line.rstrip())
                 if rem:
@@ -114,7 +118,7 @@ parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
-parser.add_argument("--msa-subspec-fpath", dest="msa_subspec_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 

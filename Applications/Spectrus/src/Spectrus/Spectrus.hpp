@@ -443,8 +443,10 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 
 	// need to check existence in the alignment in case a small num of - would be tolerated in a column of the MSA
 	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
-          const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+          // const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          // const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+	  const Atom *atom_i = Calphas[i].get_atom();
+          const Atom *atom_j = Calphas[j].get_atom();
 	  
           double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
           assert( ! std::isnan(distance) );
@@ -484,13 +486,14 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
         Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
-
+	
 	// NB: validity_size>0: a position can be valid and still harbour - for some sequences
 	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
-	  // xfc  bug: Calpha is not a seq index but a contiguous_aa_index
-          const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-
+          // const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
+          // const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
+	  const Atom *atom_i = Calphas[i].get_atom();
+          const Atom *atom_j = Calphas[j].get_atom();
+	  
           double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
           assert( ! std::isnan(square_distance) );
 	  
@@ -660,9 +663,12 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
 
 // cluster name: spectrus-cluster-{pdbid-chainid|msa}-k.txt
 // Clustering: for each valid index, index of the cluster it belongs to
+// NB: there is no point in dumping resid not valid
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<std::size_t>& clustering)
 {
+  assert( clustering.size() == m_dim_nvi ); // each valid index must be in a cluster
+  
   // ENM or DM mode: single pdb file processed
   // if (m_msa == nullptr){
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
@@ -673,14 +679,14 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
     assert(m_pdb_ids.size() == 1);
     file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
-    bool first_line = true;
     
     // NB: maps are with indices: +1 to get resid
     out_clusters << "#resid cluster_index\n";
-    for(unsigned i=0; i<m_dim_nvi; i++){
+    for(unsigned i=0; i<m_dim_nvi; i++)
       out_clusters << 1+m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
-    }
-  }  // MSA 
+    out_clusters.close();
+  }  // ENM or DM
+  // MSA 
   else {
     for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
       std::ostringstream file_name_stream;
@@ -689,18 +695,13 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
       std::ofstream out_clusters(file_name_stream.str());
       
       // process sequence/MSA: only dump the aa processed in the clustering ie corresponding to valid positions
-      bool first_line = true;
-      for (unsigned i=0 ; i < m_msa->get_sequence_length(chaini) ; i++){
-        if (first_line)           first_line = false;
-        else           out_clusters << "\n";
-	
-        if (m_msa->is_position_valid(m_msa->sequence_index_to_alignment_index(chaini,i))){
+      /* for (unsigned i=0 ; i < m_msa->get_sequence_length(chaini) ; i++)
+        if (m_msa->is_position_valid(m_msa->sequence_index_to_alignment_index(chaini,i)))
           out_clusters << clustering[ m_msa->sequence_index_to_valid_alignment_index(chaini,i) ];
-        }
-        else {
-          out_clusters << "-";
-        }
-      }
+        else           out_clusters << "-";
+      */
+      for(unsigned i=0; i<m_dim_nvi; i++)
+	out_clusters << 1+m_msa->valid_alignment_index_to_sequence_index(chaini, i) << " " << clustering[i] << "\n";
     }// chain i
   } // MSA
 }

@@ -1,13 +1,15 @@
 1/ cluster_engine_k_means_center_of_mass.hpp  Cluster_engine_k_means_seed_selectors.hpp  
 Cluster_engine_k_means_generic.hpp         Cluster_engine_spectral_clustering.hpp   
 
-2/  bug in compute_index_to_C_alpha_table()()  / MSA mode
 
 
 
 
 
-queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1wdn-1ggg.fasta --structures-fpath  1wdn-1ggg.txt
+queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
+
+
+
 
 * Spectrus_Experiment_T :
 
@@ -34,6 +36,7 @@ default values:
 
 NB: -f for .exe BUT --pdb-fpath for .py
 (DM)
+
 sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
 ./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
 
