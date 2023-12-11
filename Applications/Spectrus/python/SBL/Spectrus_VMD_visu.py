@@ -19,7 +19,6 @@ class Spectrus_VMD_visu:
         print("View best cluster:", self.vmd_cmd_best)
 
     def collect_resids_in_PDB(self, pdb_fpath):
-        pdb.set_trace()
         with open(pdb_fpath) as pf:
             for line in pf:
                 if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chainid:

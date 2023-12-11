@@ -53,7 +53,6 @@ class Project:
             dirname = os.path.dirname(self.options["structures_fpath"])
             if dirname == "":
                 dirname = "."
-            pdb.set_trace()
 
             lines = open(self.options["structures_fpath"]).readlines()
             for line in lines:
