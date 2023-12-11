@@ -3,31 +3,25 @@ import re
 import sys
 import pdb
 
+from SBL_PDB_toolbox  import SBL_PDB_toolbox
+
+
 # A file dumping one VMD file for each clustering produced by Spectrus
 class Spectrus_VMD_visu:
 
-    def __init__(self, odir, pdb_fpath, pdb_id, chain, cluster_files, k_best, original_spectrus=False):
+    def __init__(self, odir, pdb_fpath, pdb_id, chain, cluster_files, best_k, original_spectrus=False):
         self.odir = odir
         self.chainid = chain
         self.original_spectrus = original_spectrus
         self.resids = []
         self.vmd_cmd_best = ""
 
-        self.collect_resids_in_PDB(pdb_fpath)
+        # self.collect_resids_in_PDB(pdb_fpath)
+        cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
+        resids = cs[chain].get_resids_set()
         for f in cluster_files:
-            self.dump_cluster(pdb_fpath, pdb_id, chain, f.rstrip(), k_best)
+            self.dump_cluster(pdb_fpath, pdb_id, chain, resids, f.rstrip(), best_k)
         print("View best cluster:", self.vmd_cmd_best)
-
-    def collect_resids_in_PDB(self, pdb_fpath):
-        with open(pdb_fpath) as pf:
-            for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.chainid:
-                    resid = line[22:26].strip()
-                    if resid in self.resids:
-                        print("Spectrus VMD visu -- WARNING: double CA", resid, file=sys.stderr)
-                        continue
-
-                    self.resids.append(line[22:26].strip())
 
 # Example clustering file
 # #resid cluster_index
@@ -42,7 +36,7 @@ class Spectrus_VMD_visu:
 # 9 0
 # 10 0
 # 11 0
-    def dump_cluster(self, pdb_fpath, pdb_id, chain, clustering_fpath, k_best):
+    def dump_cluster(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:
@@ -54,11 +48,19 @@ class Spectrus_VMD_visu:
         cid_values =  [p[1]  for p in pairs]
         cid_set    = set(cid_values)
 
+        # all resids present in clusters
+        resids_in_clusters = set( [p[0] for p in pairs] )
+
         # groups all resids of the same cluster
         cluster_to_resids = {}
-        for cid in list(cid_set):
+
+        for cid in list(cid_set): # process cluster whose index is cid
             resids = [p[0] for p in pairs if p[1]==cid]
             cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
+
+        print("Num res. in clusters and in chain::", len(resids_in_clusters), len(chain_resids_set))
+        # index -1: missing residues
+        cluster_to_resids[-1] = chain_resids_set - resids_in_clusters
 
         # dump selection
         re_cid = re.compile("-k(\d+).txt")
@@ -66,18 +68,22 @@ class Spectrus_VMD_visu:
         if not rem:
             print(os.path.basename(clustering_fpath))
             sys.exit("Cluster filename dot not end with -k(\d+).txt")
-        clust_k = int(rem.group(1))
+        clust_k = int(rem.group(1)) #
         ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
-        if clust_k == k_best:
+        if clust_k == best_k:
             self.vmd_cmd_best = "vmd -e %s" % ofp
 
         fp = open(ofp, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
-        for cl in list(cid_set):
-            fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
+        # for cl in list(cid_set):
+        for k in list(cluster_to_resids.keys()):
+            if k==-1:
+                fp.write("mol representation CPK 1.000000 0.300000 12.000000 12.000000\n")
+            else:
+                fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
 
-            fp.write("mol color ColorID {0}\n".format(cl))
-            resids_str = [str(r) for r in cluster_to_resids[cl]]
+            fp.write("mol color ColorID {0}\n".format(1+k)) #+1 to avoid negative ids since -1 is the key for missing residues
+            resids_str = [str(r) for r in cluster_to_resids[k]]
 
             fp.write( ("mol selection {chain %s and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
             fp.write("mol material Opaque\n")

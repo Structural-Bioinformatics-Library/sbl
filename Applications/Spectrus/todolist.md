@@ -1,5 +1,5 @@
-1/ cluster_engine_k_means_center_of_mass.hpp  Cluster_engine_k_means_seed_selectors.hpp  
-Cluster_engine_k_means_generic.hpp         Cluster_engine_spectral_clustering.hpp   
+1/ cluster_engine_k_means_center_of_mass.hpp  Cluster_engine_k_means_seed_selectors.hpp
+Cluster_engine_k_means_generic.hpp         Cluster_engine_spectral_clustering.hpp
 
 
 
@@ -43,8 +43,8 @@ sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
 sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 ./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
-
 ./sbl-spectrus-run.py --pdb-fpath ../data/datasets/class_II_fusion/1URZ.pdb --load-chain A
+./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
 
 
 

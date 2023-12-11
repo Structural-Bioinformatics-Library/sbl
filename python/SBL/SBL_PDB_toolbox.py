@@ -22,7 +22,7 @@ import pdb
 
 
 class PDB_chain_info_in_model:
-    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, aa_set):
+    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
         self.model_index = model_index
         self.chain_id = chain_id
         self.num_aa_in_seq = num_aa_in_seq
@@ -30,14 +30,17 @@ class PDB_chain_info_in_model:
         self.resid_min = resid_min
         self.resid_max = resid_max
         self.resid_span = resid_max-resid_min+1
-        self.aa_set = aa_set
+        self.residues_as_triples = residues_as_triples
+
+    def get_resids_set(self):
+        return set([t[1] for t in self.residues_as_triples])
 
     def dump(self, with_aa=False):
         msg = "model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
             (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
         if with_aa:
-            print(self.aa_set)
+            print(sorted(self.resids_set))
 
 class SBL_PDB_toolbox:
 
@@ -76,15 +79,22 @@ class SBL_PDB_toolbox:
     # Solution from: https://github.com/biopython/biopython/issues/1729
     @staticmethod
     def save_pairwise2_alignment(odir, ali, pdbid1, chainid1, pdbid2, chainid2):
+        ofname2 = "%s/%s-%s.txt" % (odir, pdbid1, pdbid2)
+        fp = open(ofname2, "w")
+        line = "%s.pdb %s\n%s.pdb %s\n" % (pdbid1, chainid1, pdbid2, chainid2)
+        fp.write(line)
+        fp.close()
+
         for index, (align1, align2, score, begin, end) in enumerate([ali]):
             ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
                 handle.write(line)
                 print("Saved alignment in file ", ofname)
+
     # returns a set <pdb_id
     @staticmethod
-    def list_chains(pdb_id):
+    def list_chains(pdb_id, dump=True):
 
         if os.path.splitext(pdb_id)[1] == "":
             pdb_id = pdb_id + ".pdb"
@@ -92,7 +102,7 @@ class SBL_PDB_toolbox:
         file_to_chains = dict()
         p=PDBParser()
         structure=p.get_structure('my-name', pdb_id)
-        cs = []
+        cs = {} # chain set
 
         # real size of the chain from sequences
         # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
@@ -108,7 +118,7 @@ class SBL_PDB_toolbox:
             model_index += 1
             rid_min = 0
             rid_max = 0
-            aa_set = set()
+            resids_set = set()
 
             for chain in model:
                 chain_id = chain.get_id()
@@ -124,12 +134,14 @@ class SBL_PDB_toolbox:
                             rid_min = min(rid_min, rid)
                             rid_max = max(rid_max, rid)
                         num_aa_in_struct += 1
-                        aa_set.add( fid[3] )
-                #cs.append( (model_index, num_aa_in_seq[chain_id], num_aa_in_struct,  rid_min, rid_max, rid_max-rid_min+1) )
-                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max, aa_set)
-                cs.append(chain_in_model)
+                        resids_set.add( fid[3] )
+                chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_struct, rid_min, rid_max, resids_set)
+                cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
             # chains
-            print("\n" + pdb_id)
-            for c in cs:
-                c.dump() # True)
+            if dump:
+                print("\n" + pdb_id)
+                for (k,v) in iter(cs.items()):
+                    v.dump() # True)
+
+            return cs

@@ -1,6 +1,9 @@
 
 
-# 1ggg 1wdn
+# 1ggg 1wdn OK
+sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
+./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
+
 ## 1ggg.pdb
 model idx:0 chain_id:A aa_in_seq:226 aa_in_struct:220 resid_min:5 resid_max:224 resid_span:220
 model idx:0 chain_id:B aa_in_seq:226 aa_in_struct:220 resid_min:5 resid_max:224 resid_span:220
@@ -9,6 +12,9 @@ model idx:0 chain_id:A aa_in_seq:226 aa_in_struct:224 resid_min:4 resid_max:227 
 
 
 # 1k20 1k23
+sbl-pdb-align.py -f 1k20.pdb 1k23.pdb --chains A A
+./sbl-spectrus-run.py --msa-fpath 1k20-1k23.fasta --structures-fpath 1k20-1k23.txt
+
 ## 1k20.pdb
 model idx:0 chain_id:A aa_in_seq:310 aa_in_struct:310 resid_min:2 resid_max:311 resid_span:310
 model idx:0 chain_id:B aa_in_seq:310 aa_in_struct:310 resid_min:2 resid_max:311 resid_span:310
