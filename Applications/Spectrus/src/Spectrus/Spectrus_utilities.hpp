@@ -403,7 +403,7 @@ public:
       std::cout << "Spectrus_PCR_resid_struct_filter: map size " << m_maps[i]->size() << " and  max resid " << max_resid << "\n";
     }// end chains
 
-    dump_resids_in_maps();
+    // dump_resids_in_maps();
 
     // Single chain mode: build the sequence
     if (m_maps.size() > 1) return;
