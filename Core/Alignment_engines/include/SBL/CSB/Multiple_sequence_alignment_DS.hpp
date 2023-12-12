@@ -181,7 +181,7 @@ protected:
       void set_verbose(bool v){m_verbose = v;}
       unsigned get_nb_sequences(){ return m_nb_sequence;}
       unsigned get_alignment_length(){ return m_alignment_length;}
-      unsigned get_valid_length(){ return m_valid_length;}
+      unsigned get_valid_alignment_length(){ return m_valid_length;}
       
       unsigned alignment_index_to_sequence_index(unsigned chain_index,unsigned alignment_index){
         return m_alignment_idx_to_chain_idx[chain_index][alignment_index];
@@ -460,7 +460,7 @@ protected:
       // allocate the table of valid_alignment index for each chain -- this number of the same for all
       m_valid_alignment_idx_to_chain_idx.resize(get_nb_sequences());
       for (auto& valid_alignment : m_valid_alignment_idx_to_chain_idx ){
-        valid_alignment.resize(get_valid_length());
+        valid_alignment.resize(get_valid_alignment_length());
       }
       
       // copies the values of m_alignment_idx_to_chain_idx into m_valid_alignment_idx_to_chain_idx

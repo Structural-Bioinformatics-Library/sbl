@@ -1,13 +1,60 @@
-sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
+sbl-pdb-align.py -f  --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath
 
+# sec-OK
+# i################################################################################
 
-# 1ggg 1wdn OK
+# 1ggg 1wdn
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
 
+* lRMSD = 5.34
+* Spectrus mode MSA: valid length and alignment length are  220 226 residues
+* ccl: OK
+
+# 1eps 1g6s
+# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
+./sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt
+
+* lRMSD = 7.59
+* Spectrus mode MSA: valid length and alignment length are  425 429 residues
+* ccl: OK
+
+
+## 1eps.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+## 1g6s.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+
+## Acrb ???
+
+## Class II fusion???
+
+
+# 1n0u 1n0v
+# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
+./sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt
+
+* lRMSD = 13.6
+* Spectrus mode MSA: valid length and alignment length are  818 842 residues
+* ccl: OK
+
+
+## 1n0u.pdb
+model idx:0 chain_id:A aa_in_seq:842 aa_in_struct:819 resid_min:3 resid_max:842 resid_span:840
+## 1n0v.pdb
+model idx:0 chain_id:C aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+model idx:0 chain_id:D aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+
+
+# i################################################################################
+# sec-KO
+# i################################################################################
 
 
 # 1k20 1k23 KO: too many - in MSA ... despite the length of the alignment
@@ -15,6 +62,10 @@ sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
 
 sbl-pdb-align.py -f 1k20.pdb 1k23.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1k20-1k23.fasta --structures-fpath 1k20-1k23.txt
+
+* lRMSD = 11.65
+* Spectrus mode MSA: valid length and alignment length are  190 427 residues !!!!!!!!!!!
+* ccl: too few aligned+valid residues
 
 ## 1k20.pdb
 model idx:0 chain_id:A aa_in_seq:310 aa_in_struct:310 resid_min:2 resid_max:311 resid_span:310
@@ -32,9 +83,9 @@ model idx:0 chain_id:D aa_in_seq:309 aa_in_struct:231 resid_min:1 resid_max:307 
 sbl-pdb-align.py -f 1k93.pdb 1k8t.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath ./1k93-1k8t.fasta --structures-fpath ./1k93-1k8t.txt
 
-BUG since 485 and 498 aa
-sbl-spectrus.exe --msa-fpath ./1k93-1k8t.fasta --structures-fpath ./1k93-1k8t.txt
-Mode MSA: valid alignment length is 219 residues
+* lRMSD = 1.28
+* Spectrus mode MSA: valid length and alignment length are  474 510 residues
+* ccl: structural differences hardly visible
 
 ## 1k93.pdb
 model idx:0 chain_id:A aa_in_seq:510 aa_in_struct:485 resid_min:292 resid_max:798 resid_span:507
@@ -46,19 +97,37 @@ model idx:0 chain_id:F aa_in_seq:144 aa_in_struct:143 resid_min:5 resid_max:147 
 ## 1k8t.pdb
 model idx:0 chain_id:A aa_in_seq:510 aa_in_struct:498 resid_min:291 resid_max:799 resid_span:509
 
-# 1n0u 1n0v
+# 1cu1 8ohm 
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+sbl-pdb-align.py -f   1cu1.pdb 8ohm.pdb --chains A A
+./sbl-spectrus-run.py --msa-fpath 1cu1-8ohm.fasta --structures-fpath 1cu1-8ohm.txt
+
+* lRMSD = 4.39
+* Spectrus mode MSA: valid length and alignment length are  411 661 residues
+* ccl: too much fragmentation
+
+## 8ohm.pdb
+model idx:0 chain_id:A aa_in_seq:435 aa_in_struct:435 resid_min:190 resid_max:624 resid_span:435
+## 1cu1.pdb
+model idx:0 chain_id:A aa_in_seq:645 aa_in_struct:645 resid_min:3 resid_max:720 resid_span:718
+model idx:0 chain_id:B aa_in_seq:645 aa_in_struct:645 resid_min:1003 resid_max:1720 resid_span:718
 
 
-## 1n0u.pdb
-model idx:0 chain_id:A aa_in_seq:842 aa_in_struct:819 resid_min:3 resid_max:842 resid_span:840
-## 1n0v.pdb
-model idx:0 chain_id:C aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
-model idx:0 chain_id:D aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+# i################################################################################
+# i################################################################################
 
 
-# 1tfd 1bp5
+
+
+# 1bp5 1tfd 
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+sbl-pdb-align.py -f 1bp5.pdb 1tfd.pdb  --chains A A
+./sbl-spectrus-run.py --msa-fpath 1bp5-1tfd.fasta --structures-fpath 1bp5-1tfd.txt
+
+
+* lRMSD = 6.64
+* Spectrus mode MSA: valid length and alignment length are  246 388 residues
+* ccl: use kpax ... confo changes within domains
 
 ## 1tfd.pdb
 model idx:0 chain_id:A aa_in_seq:304 aa_in_struct:294 resid_min:6 resid_max:304 resid_span:299
@@ -68,37 +137,26 @@ model idx:0 chain_id:B aa_in_seq:337 aa_in_struct:328 resid_min:4 resid_max:331 
 model idx:0 chain_id:C aa_in_seq:337 aa_in_struct:334 resid_min:4 resid_max:337 resid_span:334
 model idx:0 chain_id:D aa_in_seq:337 aa_in_struct:334 resid_min:4 resid_max:337 resid_span:334
 
-# 8ohm 1cu1
-# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-
-## 8ohm.pdb
-model idx:0 chain_id:A aa_in_seq:435 aa_in_struct:435 resid_min:190 resid_max:624 resid_span:435
-## 1cu1.pdb
-model idx:0 chain_id:A aa_in_seq:645 aa_in_struct:645 resid_min:3 resid_max:720 resid_span:718
-model idx:0 chain_id:B aa_in_seq:645 aa_in_struct:645 resid_min:1003 resid_max:1720 resid_span:718
 
 
 #i################################################################################
 
-
-## 1ggg.pdb KO for chains A and A: too many
-# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-
-model idx:0 chain_id:A aa_in_seq:226 aa_in_struct:220 resid_min:5 resid_max:224 resid_span:220
-model idx:0 chain_id:B aa_in_seq:226 aa_in_struct:220 resid_min:5 resid_max:224 resid_span:220
-## 1wdn.pdb
-model idx:0 chain_id:A aa_in_seq:226 aa_in_struct:224 resid_min:4 resid_max:227 resid_span:224
+* lRMSD for the id alignment using 372 residues: 25.47
+* Spectrus mode MSA: valid length and alignment length are  141 645 residues
+* ccl: try the alignment from "Structural Basis of Eukaryotic Cell-Cell Fusion" Cell 2014
 
 
+queyras23-fcazals> sbl-pdb-parse.py  -f 1RER.pdb 1URZ.pdb 
 
-# 1eps 1g6s KO: pb in 1eps.pdb
-# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+1RER.pdb
+model idx:0 chain_id:A aa_in_primary_seq:391 aa_in_struct:391 resid_min:1 resid_max:391 resid_span:391
+model idx:0 chain_id:B aa_in_primary_seq:391 aa_in_struct:391 resid_min:1 resid_max:391 resid_span:391
+model idx:0 chain_id:C aa_in_primary_seq:391 aa_in_struct:391 resid_min:1 resid_max:391 resid_span:391
 
-sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt
-
-## 1eps.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
-## 1g6s.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
-
+1URZ.pdb
+model idx:0 chain_id:A aa_in_primary_seq:401 aa_in_struct:382 resid_min:2 resid_max:401 resid_span:400
+model idx:0 chain_id:B aa_in_primary_seq:401 aa_in_struct:387 resid_min:2 resid_max:401 resid_span:400
+model idx:0 chain_id:C aa_in_primary_seq:401 aa_in_struct:385 resid_min:2 resid_max:401 resid_span:400
+model idx:0 chain_id:D aa_in_primary_seq:401 aa_in_struct:386 resid_min:2 resid_max:401 resid_span:400
+model idx:0 chain_id:E aa_in_primary_seq:401 aa_in_struct:382 resid_min:2 resid_max:401 resid_span:400
+model idx:0 chain_id:F aa_in_primary_seq:401 aa_in_struct:388 resid_min:2 resid_max:401 resid_span:400

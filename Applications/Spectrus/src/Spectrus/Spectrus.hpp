@@ -299,8 +299,9 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
       std::cout << "Spectrus mode EM/ENM: " << m_dim_nvi << " residues\n";
     }
     else{
-      m_dim_nvi = m_msa->get_valid_length();
-      std::cout << "Spectrus mode MSA: valid alignment length is " << m_dim_nvi << " residues\n";
+      m_dim_nvi = m_msa->get_valid_alignment_length();
+      std::cout << "Spectrus mode MSA: valid length and alignment length are  " 
+		<< m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
     }
   m_Calphas_vectors.resize(m_pcr_vec.size());
   
