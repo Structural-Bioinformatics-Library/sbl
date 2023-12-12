@@ -9,7 +9,7 @@ from SBL_PDB_toolbox  import SBL_PDB_toolbox
 # A file dumping one VMD file for each clustering produced by Spectrus
 class Spectrus_VMD_visu:
 
-    def __init__(self, odir, pdb_fpath, pdb_id, chain, cluster_files, best_k, original_spectrus=False):
+    def __init__(self, odir, pdb_fpath, pdb_id, chain, clusterings, best_k, original_spectrus=False):
         self.odir = odir
         self.chainid = chain
         self.original_spectrus = original_spectrus
@@ -20,8 +20,27 @@ class Spectrus_VMD_visu:
         # self.collect_resids_in_PDB(pdb_fpath)
         cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
         resids = cs[chain].get_resids_set()
-        for f in cluster_files:
-            self.dump_clustering(pdb_fpath, pdb_id, chain, resids, f.rstrip(), best_k)
+
+        re_cid = re.compile("-k(\d+).txt")
+
+        for f in clusterings:
+            f = f.rstrip()
+            rem = re_cid.search(os.path.basename(f))
+            if not rem:
+                print(os.path.basename(f))
+                sys.exit("Cluster filename dot not end with -k(\d+).txt")
+            clust_k = int(rem.group(1)) #
+            ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
+            self.dump_clustering(pdb_fpath, resids, f.rstrip(), ofp)
+
+            if clust_k == best_k:
+                self.vmd_cmd_best = "vmd -e %s" % ofp
+                # for that file: also dump the spec file
+                self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, f)
+
+
+
+
         print("Command to view best cluster:", self.vmd_cmd_best)
 
     def get_combined_rmsd_args(self):
@@ -35,7 +54,8 @@ class Spectrus_VMD_visu:
 # 9 0
 # 10 0
 # ...
-    def dump_clustering(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
+    # def dump_clustering(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
+    def dump_clustering(self, pdb_fpath, chain_resids_set, clustering_fpath, ofp):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:
@@ -64,18 +84,6 @@ class Spectrus_VMD_visu:
             cluster_to_resids[-1] = missing
 
         # dump selection
-        re_cid = re.compile("-k(\d+).txt")
-        rem = re_cid.search(os.path.basename(clustering_fpath))
-        if not rem:
-            print(os.path.basename(clustering_fpath))
-            sys.exit("Cluster filename dot not end with -k(\d+).txt")
-        clust_k = int(rem.group(1)) #
-        ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
-        if clust_k == best_k:
-            self.vmd_cmd_best = "vmd -e %s" % ofp
-            # for that file: also dump the spec file
-            self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, clustering_fpath)
-
         fp = open(ofp, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
         # for cl in list(cid_set):
