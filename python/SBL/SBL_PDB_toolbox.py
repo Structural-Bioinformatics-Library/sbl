@@ -10,6 +10,8 @@
 #     from Bio import SeqIO
 # import warnings
 
+import re
+
 import os.path
 from Bio import SearchIO
 from Bio.PDB.PDBParser import PDBParser
@@ -117,11 +119,64 @@ class SBL_PDB_toolbox:
 
             return cs
 
-domains-template-begin Tone
-D1 list-of resids
-D2 list-of-resids
-end
 
-chains-enumeration-begin
-A like Tone
-end
+        # Given a clustering of resids: dump a spec file,
+    # see https://sbl.inria.fr/doc/MolecularSystemLabelsTraits-user-manual.html
+    # -- Example clustering file
+    # #resid cluster_index
+    # 1 1
+    # 2 1
+    # ...
+    # 9 0
+    # 10 0
+    # ...
+    # Example spec file
+    # domains-template-begin Tone
+    # D1 list-of resids
+    # D2 list-of-resids
+    # end
+    # chains-enumeration-begin
+    # A like Tone
+    # end
+    @staticmethod
+    def dump_clustering_into_spec_file(odir, pdb_id, chain, clustering_fpath):
+        clusters = []
+        pairs = []
+        with open(clustering_fpath) as cf:
+            for line in cf:
+                if line[0] == "#":
+                    continue
+                p = line.split() # pair (resid, cluster_index or cid)
+                pairs.append( (int(p[0]), int(p[1])) )
+        cid_values =  [p[1]  for p in pairs]
+        cid_set    = set(cid_values)
+
+        # groups all resids of the same cluster
+        cluster_to_resids = {}
+        for cid in list(cid_set): # process cluster whose index is cid
+            resids = [p[0] for p in pairs if p[1]==cid]
+            cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
+
+        # dump selection
+        re_cid = re.compile("-k(\d+).txt")
+        rem = re_cid.search(os.path.basename(clustering_fpath))
+        if not rem:
+            print(os.path.basename(clustering_fpath))
+            sys.exit("Cluster filename dot not end with -k(\d+).txt")
+        clust_k = int(rem.group(1)) #
+        ofp = "%s/domains-%s-%s-k%s.spec" % (odir, pdb_id, chain, clust_k)
+
+        fp = open(ofp, "w")
+        spec_text = "domains-template-begin template-name\n"
+        for i in list(cluster_to_resids.keys()):
+            resids_str = [str(r) for r in cluster_to_resids[i]]
+            spec_text += "\nDom-%s %s" % (i,  format(" ".join(sorted(list( resids_str )))) )
+        spec_text += "\nend\n"
+        spec_text += "\nchains-enumeration-begin\n"
+        spec_text += "%s like template-name\n"  % chain
+        spec_text += "end\n"
+        fp.write(spec_text)
+        fp.close()
+        print( ("Dumped " + ofp) )
+        cmd = " -f %s.pdb --domain-labels %s --load-chains %s" % (pdb_id, ofp, chain)
+        return cmd

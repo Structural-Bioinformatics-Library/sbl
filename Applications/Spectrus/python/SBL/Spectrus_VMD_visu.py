@@ -15,27 +15,26 @@ class Spectrus_VMD_visu:
         self.original_spectrus = original_spectrus
         self.resids = []
         self.vmd_cmd_best = ""
+        self.combined_rmsd_args = ""
 
         # self.collect_resids_in_PDB(pdb_fpath)
         cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
         resids = cs[chain].get_resids_set()
         for f in cluster_files:
             self.dump_clustering(pdb_fpath, pdb_id, chain, resids, f.rstrip(), best_k)
-        print("View best cluster:", self.vmd_cmd_best)
+        print("Command to view best cluster:", self.vmd_cmd_best)
+
+    def get_combined_rmsd_args(self):
+        return self.combined_rmsd_args
 
 # Example clustering file
 # #resid cluster_index
 # 1 1
 # 2 1
-# 3 1
-# 4 1
-# 5 1
-# 6 1
-# 7 1
-# 8 1
+# ...
 # 9 0
 # 10 0
-# 11 0
+# ...
     def dump_clustering(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
         clusters = []
         pairs = []
@@ -58,7 +57,7 @@ class Spectrus_VMD_visu:
             resids = [p[0] for p in pairs if p[1]==cid]
             cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
 
-        print("Num res. in clusters and in chain::", len(resids_in_clusters), len(chain_resids_set))
+        # print("Num res. in clusters and in chain:", len(resids_in_clusters), len(chain_resids_set))
         # index -1: missing residues
         missing = chain_resids_set - resids_in_clusters
         if len(missing)>0:
@@ -74,6 +73,8 @@ class Spectrus_VMD_visu:
         ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
         if clust_k == best_k:
             self.vmd_cmd_best = "vmd -e %s" % ofp
+            # for that file: also dump the spec file
+            self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, clustering_fpath)
 
         fp = open(ofp, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )

@@ -16,6 +16,9 @@ from Spectrus_dataset import Spectrus_dataset
 from SBL import Spectrus_run
 from Spectrus_run import Spectrus_run
 
+from SBL import SBL_PDB_toolbox
+from SBL_PDB_toolbox  import SBL_PDB_toolbox
+
 from SBL import Spectrus_VMD_visu
 from Spectrus_VMD_visu import Spectrus_VMD_visu
 
@@ -97,14 +100,17 @@ class Project:
 
                 # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
                 # [(a/b/c/toto.pdb, toto, chain_id),...]
+                cmd_align = "sbl-rmsd-flexible-proteins-kpax.exe "
                 self.get_pdbPath_pdbId_chain_list()
                 for (pdb_fp, pdb_id, chain) in self.pdb_list:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
                     cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
+                    # todo: find best_k !!!
                     visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
+                    cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
-
+                print(cmd_align)
 
 
 #i################################################################################

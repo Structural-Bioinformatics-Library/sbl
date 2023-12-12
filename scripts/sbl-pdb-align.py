@@ -14,6 +14,8 @@ from Bio import pairwise2
 from Bio import AlignIO
 
 from SBL import SBL_PDB_toolbox
+from SBL import SBL_VMD_toolbox
+
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 class Aligner:
@@ -134,7 +136,7 @@ class Aligner:
         io.save(ofname)
 
         print("Files: ", self.options.fnames[i_index], ofname)
-        SBL_PDB_toolbox.save_vmd_state(self.options.fnames[i_index], self.m_chains[i_index].get_id(), \
+        SBL_VMD_toolbox.save_vmd_state(self.options.fnames[i_index], self.m_chains[i_index].get_id(), \
                                        ofname, self.m_chains[j_index].get_id(), self.odir)
 
 
