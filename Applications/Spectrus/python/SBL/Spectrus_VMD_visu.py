@@ -20,7 +20,7 @@ class Spectrus_VMD_visu:
         cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
         resids = cs[chain].get_resids_set()
         for f in cluster_files:
-            self.dump_cluster(pdb_fpath, pdb_id, chain, resids, f.rstrip(), best_k)
+            self.dump_clustering(pdb_fpath, pdb_id, chain, resids, f.rstrip(), best_k)
         print("View best cluster:", self.vmd_cmd_best)
 
 # Example clustering file
@@ -36,7 +36,7 @@ class Spectrus_VMD_visu:
 # 9 0
 # 10 0
 # 11 0
-    def dump_cluster(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
+    def dump_clustering(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:
@@ -79,13 +79,14 @@ class Spectrus_VMD_visu:
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
         # for cl in list(cid_set):
         for k in list(cluster_to_resids.keys()):
+            # k==-1: residues from the structure which are absent from the clusters/domains
             if k==-1:
                 # fp.write("mol representation CPK 1.000000 0.300000 12.000000 12.000000\n")
                 fp.write("mol representation CPK 1.000000 0.300000 12.000000 12.000000\n")
                 fp.write("mol color Element\n")
                 resids_str = [str(r) for r in cluster_to_resids[k]]
                 fp.write( ("mol selection {chain %s and backbone and (resid %s)}\n" % (self.chainid, format(" ".join(sorted(list( resids_str )))))) )
-
+            # other clusters,each corresponding to a cluster/domain
             else:
                 fp.write("mol representation NewCartoon 0.300000 10.000000 4.100000 0\n")
                 fp.write("mol color ColorID {0}\n".format(1+k)) #+1 to avoid negative ids since -1 is the key for missing residues

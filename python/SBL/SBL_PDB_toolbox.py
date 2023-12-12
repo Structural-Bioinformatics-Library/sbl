@@ -19,8 +19,6 @@ from Bio import SeqIO
 import pdb
 
 
-
-
 class PDB_chain_info_in_model:
     def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
         self.model_index = model_index
@@ -44,36 +42,6 @@ class PDB_chain_info_in_model:
 
 class SBL_PDB_toolbox:
 
-    @staticmethod
-    def save_vmd_state(pdbid1, chainid1, pdbid2, chainid2, odir):
-        ofname = "%s/%s-%s--%s-%s.vmd" % (odir, pdbid1, chainid1, pdbid2, chainid2)
-
-        vmd = "mol new %s type pdb first 0 last -1 step 1 filebonds 1 autobonds 1 waitfor all\n" % pdbid1
-        vmd += "mol delrep 0 top\n"
-        vmd += "mol representation Ribbons\n"
-        vmd += "mol color ColorID 0\n"
-        vmd += "mol selection {chain %s and backbone}\n" % chainid1
-        vmd += "mol material Opaque\n"
-        vmd += "mol addrep top\n"
-        vmd += "mol rename top %s\n\n" % os.path.split(pdbid1)[1]
-
-        vmd += "mol new %s type pdb first 0 last -1 step 1 filebonds 1 autobonds 1 waitfor all\n" % pdbid2
-        vmd += "mol delrep 0 top\n"
-        vmd += "mol representation NewRibbons\n"
-        vmd += "mol color ColorID 1\n"
-        vmd += "mol selection {chain %s and backbone}\n" % chainid2
-        vmd += "mol material Opaque\n"
-        vmd += "mol addrep top\n"
-        vmd += "mol rename top %s\n" % os.path.split(pdbid2)[1]
-
-        fp = open(ofname, "w")
-        fp.write(vmd)
-        fp.close
-        msg = "vmd -e %s" % ofname
-        print(msg)
-
-
-
     # Bio.pairwise2 doest not produce a Seqres and we cannot use
     # AlignIO.write(alignments,  ofname, "fasta")
     # Solution from: https://github.com/biopython/biopython/issues/1729
@@ -91,6 +59,7 @@ class SBL_PDB_toolbox:
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
                 handle.write(line)
                 print("Saved alignment in file ", ofname)
+
 
     # returns a set <pdb_id
     @staticmethod
@@ -147,3 +116,12 @@ class SBL_PDB_toolbox:
                     v.dump() # True)
 
             return cs
+
+domains-template-begin Tone
+D1 list-of resids
+D2 list-of-resids
+end
+
+chains-enumeration-begin
+A like Tone
+end
