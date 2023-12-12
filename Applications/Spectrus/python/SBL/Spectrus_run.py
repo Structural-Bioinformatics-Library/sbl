@@ -158,11 +158,10 @@ class Spectrus_run :
         sys.exit()
         return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))
 
-    def get_best_scores_df(self):
-        return pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
-
     def get_best_k(self):
-        best_scores_df = self.get_best_scores_df()
+        best_scores_df = pd.read_csv(path.join(self.odir_path,"scores-best.csv"))
+        best_scores_df.replace([np.inf, -np.inf], np.nan, inplace=True)
+        best_scores_df.dropna(inplace=True)
         return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
 
     # In case of MSA mode: 1 cluster per structure
