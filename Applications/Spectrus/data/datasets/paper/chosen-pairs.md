@@ -1,5 +1,6 @@
 sbl-pdb-align.py -f  --chains A A
-./sbl-spectrus-run.py --msa-fpath --structures-fpath
+./sbl-spectrus-run.py --msa-fpath --structures-fpath 
+sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
 
 # sec-OK
 # i################################################################################
@@ -9,16 +10,38 @@ sbl-pdb-align.py -f  --chains A A
 
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
+sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb ---load-chains A --load-chains A -v 2
+sbl-rmsd-flexible-proteins-kpax.exe -f 1ggg.pdb --domain-labels spec1.spec --load-chains A -f 1wdn.pdb --domain-labels spec2.spec --load-chains A -v
+
+
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels spec1.spec --chains A  -f 1wdn.pdb --domain-labels spec2.spec --chains A  -v -l 
+
+// --allow-incomplete-chains -p 3
+// -d results-new/two-pc 
 
 * lRMSD = 5.34
 * Spectrus mode MSA: valid length and alignment length are  220 226 residues
 * ccl: OK
+
+* kpax: 
+Alignment length: 164
+Alignment score : 74.435674
+Alignment identity percentage: 0.378049
+Alignment similarity percentage: 0.445122
+Alignment lRMSD : 3.275461
+
+* flex-rmsd:
+D1 0.867	119
+D2 1.912	96
+Weighted lRMSD 1.431 involving a total of 215 amino acids
+
 
 # 1eps 1g6s
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt
+sbl-kpax-iterative-alignment.exe -f 1eps.pdb -f 1g6s.pdb  --load-chains A --load-chains A -v 2 (BUG)
 
 * lRMSD = 7.59
 * Spectrus mode MSA: valid length and alignment length are  425 429 residues
@@ -30,19 +53,25 @@ model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 
 ## 1g6s.pdb
 model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
 
-## Acrb ???
-
-## Class II fusion???
 
 
 # 1n0u 1n0v
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
 ./sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt
+sbl-kpax-iterative-alignment.exe -f  1n0u.pdb  -f 1n0v.pdb --load-chains A --load-chains C -v 2
 
 * lRMSD = 13.6
 * Spectrus mode MSA: valid length and alignment length are  818 842 residues
 * ccl: OK
+
+* kpax:
+Alignment length: 537
+Alignment score : 412.277153
+Alignment identity percentage: 0.851024
+Alignment similarity percentage: 0.869646
+Alignment lRMSD : 4.173821
+Alignment dRMSD : 2.799473
 
 
 ## 1n0u.pdb
@@ -50,6 +79,11 @@ model idx:0 chain_id:A aa_in_seq:842 aa_in_struct:819 resid_min:3 resid_max:842 
 ## 1n0v.pdb
 model idx:0 chain_id:C aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
 model idx:0 chain_id:D aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+
+## Acrb ???
+
+## Class II fusion???
+
 
 
 # i################################################################################
