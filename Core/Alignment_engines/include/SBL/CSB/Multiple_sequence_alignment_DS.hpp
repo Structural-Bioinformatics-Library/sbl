@@ -447,6 +447,8 @@ protected:
         if (is_position_valid(i)){
           nb_valid_residues_count++;
         }
+	else if (m_verbose)
+	  std::cout << "position not valid " << i << " ";
       }
       m_valid_length = nb_valid_residues_count;
     }

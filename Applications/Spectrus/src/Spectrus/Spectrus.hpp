@@ -291,22 +291,16 @@ class T_Spectrus
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
-  // xfc todo: use to collect Calpha
-  Residues_iterator rib =  m_pcr_vec[0]->residues_begin(), rie = m_pcr_vec[0]->residues_end();
-  for(; rib != rie; rib++){
-    unsigned resid = rib->residue_sequence_number();
-  }
-
   
   // single structure: last aa index given by chain->get_last_residue().residue_sequence_number();
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       m_dim_nvi = m_pcr_vec[0]->get_number_of_residues();
       // unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
-      std::cout << "Mode EM/ENM: " << m_dim_nvi << " residues\n";
+      std::cout << "Spectrus mode EM/ENM: " << m_dim_nvi << " residues\n";
     }
     else{
       m_dim_nvi = m_msa->get_valid_length();
-      std::cout << "Mode MSA: valid alignment length is " << m_dim_nvi << " residues\n";
+      std::cout << "Spectrus mode MSA: valid alignment length is " << m_dim_nvi << " residues\n";
     }
   m_Calphas_vectors.resize(m_pcr_vec.size());
   

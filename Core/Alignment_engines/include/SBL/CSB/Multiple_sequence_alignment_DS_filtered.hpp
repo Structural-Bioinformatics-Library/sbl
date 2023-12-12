@@ -80,11 +80,8 @@ namespace SBL
 	unsigned missing2=0;
 	// parse all seqs
 	for(unsigned i=0; i<Base::m_MSA.size(); i++){
-	  typename Base::Alignment_index_to_chain_index& r = Base::m_alignment_idx_to_chain_idx[i];
-	  // r[j] in chain i: yes/keep or not/discard ?
-	  unsigned chain_i_resid_j = r[j]+1;
 	  bool missing = false;
-	  if (m_unit_filter != NULL && !m_unit_filter->operator()(i, chain_i_resid_j))
+	  if (m_unit_filter != NULL && !m_unit_filter->operator()(i, Base::m_alignment_idx_to_chain_idx[i][j]))
 	    missing = true;
 	  if (Base::m_MSA[i][j] == Base::m_alignment_blank_unit || missing)
             missing2++;
@@ -92,7 +89,7 @@ namespace SBL
 	
 	// missing2: filtered by the 2 filters 
         Base::m_nb_missing_residue_per_position[j] = missing2;
-      }
+      }// ali length
     }
 
  } // end namespace CSB
