@@ -15,6 +15,7 @@ from Bio import AlignIO
 
 from SBL import SBL_PDB_toolbox
 from SBL import SBL_VMD_toolbox
+from SBL_VMD_toolbox import SBL_VMD_toolbox
 
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 

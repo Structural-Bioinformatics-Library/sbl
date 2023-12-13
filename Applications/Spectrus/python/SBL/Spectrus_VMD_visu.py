@@ -38,9 +38,6 @@ class Spectrus_VMD_visu:
                 # for that file: also dump the spec file
                 self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, f)
 
-
-
-
         print("Command to view best cluster:", self.vmd_cmd_best)
 
     def get_combined_rmsd_args(self):

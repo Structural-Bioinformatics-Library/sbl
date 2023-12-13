@@ -110,7 +110,7 @@ class Project:
                     visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
-                print(cmd_align)
+                print("Command to run the combined RMSD calculation:\n", cmd_align)
 
 
 #i################################################################################
