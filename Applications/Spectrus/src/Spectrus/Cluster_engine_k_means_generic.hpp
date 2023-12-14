@@ -489,7 +489,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_selector_mode = "random";
       std::sort(ratios_d21.begin(),ratios_d21.end());
       std::sort(ratios_d12.begin(),ratios_d12.end());
       
-      FT median_d21 = get_vec_median(ratios_d21);
+      // FT median_d21 = get_vec_median(ratios_d21);
       FT median_d12 = get_vec_median(ratios_d12);
       //std::cout <<  "medians:" << median_d21 << " " <<  median_d12 << " " << 1/median_d12 << "\n";
       

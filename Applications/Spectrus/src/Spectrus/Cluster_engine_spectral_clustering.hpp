@@ -32,6 +32,7 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
 #include <boost/property_map/property_map.hpp>
+#include <boost/format.hpp>
 
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/Eigenvalues>
@@ -345,9 +346,14 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
 
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
-    char clusters_fn[20];
-    sprintf(clusters_fn, "spectral-clust-clusters_k%03d.txt", k);
-    std::ofstream out_clusters(clusters_fn);
+    //char clusters_fn[20];
+    //sprintf(clusters_fn, "spectral-clust-clusters_k%03d.txt", k);
+    //std::ofstream out_clusters(clusters_fn);
+    
+    boost::format fmt = boost::format("spectral-clust-clusters_k%03d.txt")  % k ;
+    std::string clusters_fn = fmt.str();
+    std::ofstream out_clusters(clusters_fn.c_str());
+    
     km.dump_clusters(l_clusters->begin(), l_clusters->end(), out_clusters);
     out_clusters.close();
   }

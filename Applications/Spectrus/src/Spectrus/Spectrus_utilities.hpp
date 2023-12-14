@@ -383,7 +383,6 @@ public:
     
     for(unsigned i=0; i< chains.size(); i++){
       auto pcr = chains[i];
-      unsigned n = pcr->get_number_of_residues();
       
       // Calpha_const_iterator::value_type : atoms which are CA
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();

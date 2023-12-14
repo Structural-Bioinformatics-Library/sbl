@@ -126,8 +126,6 @@ class T_Spectrus
   // parameters
   // TODO : getters and setters for the parameters
 
-  // where to put the output files
-  std::string m_result_dir = "";
 
   // number of time to run k_means for each k to find the best clustering
   unsigned m_number_k_means_repeats = 10;
@@ -143,7 +141,7 @@ class T_Spectrus
   // have a similarity set to 0
   double m_similarity_dist_threshold = 10.;
 
-  Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_DM;
 
   // Whether the elastic network model must use a dssp file to get info about h-bonds
   bool m_use_dssp = false;
@@ -193,7 +191,9 @@ class T_Spectrus
   Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_max_dist_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SC_graph_type m_g;
-
+  
+  // where to put the output files
+  std::string m_result_dir = "";
 
   public :
 
@@ -292,17 +292,16 @@ class T_Spectrus
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
   
-  // single structure: last aa index given by chain->get_last_residue().residue_sequence_number();
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
-      m_dim_nvi = m_pcr_vec[0]->get_number_of_residues();
-      // unsigned resid_last  = m_pcr_vec[0]->get_last_residue().residue_sequence_number();
-      std::cout << "Spectrus mode EM/ENM: " << m_dim_nvi << " residues\n";
-    }
-    else{
-      m_dim_nvi = m_msa->get_valid_alignment_length();
-      std::cout << "Spectrus mode MSA: valid length and alignment length are  " 
-		<< m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
-    }
+    m_dim_nvi = m_msa->get_valid_alignment_length();
+    std::cout << "Spectrus mode DM/ENM: valid length and num residues are " 
+	      << m_dim_nvi << " " << m_pcr_vec[0]->get_number_of_residues() << " residues\n";
+  }
+  else{
+    m_dim_nvi = m_msa->get_valid_alignment_length();
+    std::cout << "Spectrus mode MSA: valid length and alignment length are  " 
+	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
+  }
   m_Calphas_vectors.resize(m_pcr_vec.size());
   
   // process all chains
@@ -310,11 +309,9 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
   for (Polypeptide_chain_representation *pcr : m_pcr_vec){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
     Calphas.reserve( m_dim_nvi );
-
-    unsigned valid_index = 0;
+    
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
-      //coords of CA
       Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
       Calphas.push_back(p);
     }

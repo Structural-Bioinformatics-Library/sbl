@@ -107,7 +107,8 @@ class SBL_PDB_toolbox:
                         num_aa_in_chain += 1
                         resids_set.add( fid[3] )
                 # record iff the chain is from a protein
-                if num_aa_in_chain>0:
+                # nb: second check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
+                if num_aa_in_chain>0 and chain_id in num_aa_in_seq:
                     chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_chain, rid_min, rid_max, resids_set)
                     cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
