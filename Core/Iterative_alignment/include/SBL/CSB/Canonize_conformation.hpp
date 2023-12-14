@@ -316,6 +316,8 @@ namespace SBL
 	    }
 	}
 	
+      if (!found_C || !found_N)
+	std::cerr << "C or N not found, cannot canonize conformation. check the input/PDB structure\n";
       assert(found_C && found_N);
       return std::make_pair(found_C && found_N, std::make_pair(c, n));
     }

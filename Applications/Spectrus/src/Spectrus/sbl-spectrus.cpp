@@ -170,7 +170,7 @@ int main(int argv, char** argc) {
   parse_command_line(argv, argc, vm, loader);
 
   // Spectrus mode
-  Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_DM;//default
   if (vm.count("mode")){
 	  std::string tmp =   vm["mode"].as<std::string>();
 	  if (tmp == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
@@ -178,7 +178,8 @@ int main(int argv, char** argc) {
 	  else if (tmp == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
 	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
   }
-
+  if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  
   // stiffness mode: max or sum
   SBL::CSB::ENM_stiffness_mode stiffness_mode = SBL::CSB::ENM_weights_max;
   if (vm.count("stiffness-mode")){
@@ -285,11 +286,6 @@ int main(int argv, char** argc) {
   
   // 2. MSA and valid indices 
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  
-  // We treat differently the MSA mode and the ENM/DM modes, since arguments are different
-  // xfc todo: filter MSA with structures
-  if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
-  
   MSA_one_letter_code msa;
   msa.set_unit_filter(&chains_filter); // positions valid in MSA but with missing res in structures: discarded
 
@@ -320,6 +316,7 @@ int main(int argv, char** argc) {
 
   // Common options
   Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
+  spectrus.set_spectrus_mode(spectrus_mode);
   spectrus.set_msa(&msa);
   spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
   spectrus.set_min_k( vm["kmin"].as<unsigned>() );

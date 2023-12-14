@@ -41,6 +41,7 @@ Weighted lRMSD 1.431 involving a total of 215 amino acids
 
 # 1eps 1g6s
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+ATT: 1eps only has CA atoms => cannot run Kpax
 
 sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt
