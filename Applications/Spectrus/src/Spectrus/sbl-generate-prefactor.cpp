@@ -2,9 +2,8 @@
 #include <eigen3/Eigen/Core>
 #include <random>
 
-// xfc move these files
-#include "Cluster_engine_k_means_center_of_mass.hpp"
-#include "Cluster_engine_k_means_generic.hpp"
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
+#include <SBL/GT/Cluster_engine_k_means_generic.hpp>
 
 using namespace boost;
 

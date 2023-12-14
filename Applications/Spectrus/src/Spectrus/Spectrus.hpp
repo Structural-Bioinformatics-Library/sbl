@@ -40,9 +40,10 @@
 #include <boost/random/normal_distribution.hpp>
 
 // xfc todo: move these files
+#include <SBL/GT/Cluster_engine_spectral_clustering.hpp>
+
 #include "Spectrus_utilities.hpp"
 #include "Elastic_network_model.hpp"
-#include "Cluster_engine_spectral_clustering.hpp"
 #include "prefactor.hpp"
 
 
@@ -100,7 +101,7 @@ class T_Spectrus
   typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
 
   typedef std::list<unsigned> Domain_type;
-  typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
+  typedef SBL::GT::T_Spectral_clustering<SBL::GT::SC_graph_type> Spectral_clust;
 
   // For k-means used in spectal clustering: all score including stdev of distances,
   // ave ratio of distances to first 2 cluster centers
@@ -190,7 +191,7 @@ class T_Spectrus
   Matrix_sparse m_fluctuations;
   Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_max_dist_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
-  SC_graph_type m_g;
+  SBL::GT::SC_graph_type m_g;
   
   // where to put the output files
   std::string m_result_dir = "";
@@ -603,14 +604,14 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similarities()
 {
   // add vertices
-  std::vector<SCG_vertex> vces(m_dim_nvi);
+  std::vector<SBL::GT::SCG_vertex> vces(m_dim_nvi);
   for (unsigned i = 0; i < m_dim_nvi; i++)
     vces[i] = add_vertex(m_g);
   // add edges
   for (int k=0; k<m_sim_DM_weight_matrix.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_sim_DM_weight_matrix,k); it; ++it){
       if (it.row() != it.col()){
-        SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
+        SBL::GT::SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
         m_g[e].weight = it.value();
       }
     }

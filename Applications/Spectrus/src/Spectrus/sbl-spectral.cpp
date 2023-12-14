@@ -12,16 +12,16 @@
 // Defining the traits class and instantiating Spectrus
 //i===============================================================================
 // #include <../../../include/SBL/CSB/Spectrus.hpp> // WHY THE CORRECT ONE DOES NOT WORK? 
-#include "Cluster_engine_spectral_clustering.hpp"
+#include <SBL/GT/Cluster_engine_spectral_clustering.hpp>
 
 
-typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
+typedef SBL::GT::T_Spectral_clustering<SBL::GT::SC_graph_type> Spectral_clust;
 
 // build the complete graph Kn on n vertices
-void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces, 
+void build_complete_graph(SBL::GT::SC_graph_type& g, std::vector<SBL::GT::SCG_vertex>& vces, 
 			  unsigned first, unsigned last)//vertices in the current copy of Kn
 {
-  SCG_edge e;
+  SBL::GT::SCG_edge e;
   
   for(unsigned i = first; i < last; i++)
     for(unsigned j = i+1; j <=last ; j++){
@@ -33,13 +33,13 @@ void build_complete_graph(SC_graph_type& g, std::vector<SCG_vertex>& vces,
 
 // link n copies of Km
 // Nb: no need of coords here: coords will be those of eigenvectors
-void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
+void build_path_of_complete_graphs(SBL::GT::SC_graph_type& g, unsigned n, unsigned m)
 {
   unsigned i;
-  SCG_edge e;
+  SBL::GT::SCG_edge e;
   
   // allocate all n x m vertices
-  std::vector<SCG_vertex>  vces(n*m);  
+  std::vector<SBL::GT::SCG_vertex>  vces(n*m);  
   for(i =0; i<n*m; i++)
     vces[i] = add_vertex(g); // add vertex
   std::cout << "Built graph with num vertices " << num_vertices(g) << "\n";
@@ -63,7 +63,7 @@ void build_path_of_complete_graphs(SC_graph_type& g, unsigned n, unsigned m)
 int main(int argv, char** argc){
   
   // todo add vertices and edges
-  SC_graph_type g;
+  SBL::GT::SC_graph_type g;
   build_path_of_complete_graphs(g, 3, 5);
   
   
