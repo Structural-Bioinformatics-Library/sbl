@@ -26,8 +26,6 @@
 #ifndef _SBL_SPECTRAL_CLUSTERING_HPP_
 #define _SBL_SPECTRAL_CLUSTERING_HPP_
 
-
-
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
@@ -94,6 +92,10 @@ HOWEVER, problem with the property vertex_index: impossible to set it: not an lv
 => switching to bundled properties, which are easier to use
 */
 
+namespace SBL
+{
+  namespace GT
+  {
 
 // Spectral clustering graph type: design with bundled properties
 // https://www.boost.org/doc/libs/1_55_0/libs/graph/doc/bundles.html
@@ -373,5 +375,10 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   // stdev of distances to centers + ration of distances to first 2 NN
   return km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end()); // , centers);
 }
+
+
+  }//end namespace GT
+}//end namespace SBL
+
 
 #endif
