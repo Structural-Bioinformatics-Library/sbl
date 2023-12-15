@@ -1,0 +1,15 @@
+6XRA.pdb C
+7E9T.pdb C
+7E9T.pdb B
+7A93.pdb B
+7WGZ.pdb A
+6XRA.pdb B
+7WGZ.pdb C
+6VXX.pdb C
+7A93.pdb C
+7E9T.pdb A
+7A93.pdb A
+7WGZ.pdb B
+6VXX.pdb B
+6VXX.pdb A
+6XRA.pdb A
