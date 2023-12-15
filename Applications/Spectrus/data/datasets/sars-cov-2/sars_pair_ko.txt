@@ -1,2 +1,2 @@
-6XRA.pdb C
 7A93.pdb B
+6XRA.pdb C

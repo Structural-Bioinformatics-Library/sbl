@@ -164,7 +164,8 @@ class T_Spectrus
   unsigned m_dim_nvi = 0; // dim  : num valid indices in MSA
   
   Calpha_vectors m_Calphas_vectors;
-  
+  std::vector<unsigned> m_Calphas_smallest_resid; // resid of the first Calpha found in a chain
+
   // m_msa is only used if mode = MSA
   Multiple_sequence_alignment* m_msa = nullptr;
 
@@ -304,16 +305,22 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
 	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
   }
   m_Calphas_vectors.resize(m_pcr_vec.size());
-  
+  m_Calphas_smallest_resid.resize(m_pcr_vec.size());
+
+
   // process all chains
   unsigned chain_index = 0;
   for (Polypeptide_chain_representation *pcr : m_pcr_vec){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
     Calphas.reserve( m_dim_nvi );
-    
+
+    m_Calphas_smallest_resid[chain_index] = pcr->get_first_residue().residue_sequence_number();
+    std::cout << "haha " << m_Calphas_smallest_resid[chain_index] << "\n";
+      
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
       Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
+      unsigned resid = p.get_atom()->residue_sequence_number();
       Calphas.push_back(p);
     }
     chain_index++;
@@ -673,28 +680,24 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
     file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     
-    // NB: maps are with indices: +1 to get resid
+    // NB: maps are sequences indices: add smallest resid  for that sequence
     out_clusters << "#resid cluster_index\n";
     for(unsigned i=0; i<m_dim_nvi; i++)
-      out_clusters << 1+m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
+      out_clusters << 
+	m_Calphas_smallest_resid[0] + m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
     out_clusters.close();
   }  // ENM or DM
   // MSA 
   else {
-    for (unsigned chaini = 0; chaini < m_msa->get_nb_sequences(); chaini++){
+    for (unsigned chain_index = 0; chain_index < m_msa->get_nb_sequences(); chain_index++){
       std::ostringstream file_name_stream;
       if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
-      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chaini] << "-" << m_msa->get_sequence_name(chaini) << "-k" << k << ".txt";
+      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_index] << "-" << m_msa->get_sequence_name(chain_index) << "-k" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
       
-      // process sequence/MSA: only dump the aa processed in the clustering ie corresponding to valid positions
-      /* for (unsigned i=0 ; i < m_msa->get_sequence_length(chaini) ; i++)
-        if (m_msa->is_position_valid(m_msa->sequence_index_to_alignment_index(chaini,i)))
-          out_clusters << clustering[ m_msa->sequence_index_to_valid_alignment_index(chaini,i) ];
-        else           out_clusters << "-";
-      */
       for(unsigned i=0; i<m_dim_nvi; i++)
-	out_clusters << 1+m_msa->valid_alignment_index_to_sequence_index(chaini, i) << " " << clustering[i] << "\n";
+	out_clusters << 
+	  m_Calphas_smallest_resid[chain_index] + m_msa->valid_alignment_index_to_sequence_index(chain_index, i) << " " << clustering[i] << "\n";
     }// chain i
   } // MSA
 }

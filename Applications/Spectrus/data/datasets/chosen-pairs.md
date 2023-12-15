@@ -1,8 +1,40 @@
 sbl-pdb-align.py -f  --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath 
 sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
+sbl-rmsd-flexible-proteins-kpax.exe...
 
-# sec-OK
+
+
+# sars-cov-2
+# i################################################################################
+
+sbl-pdb-align.py -f xx.pdb yy.pdb --chains A A
+./sbl-spectrus-run.py --msa-fpath --structures-fpath 
+sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
+sbl-rmsd-flexible-proteins-kpax.exe...
+
+* lRMSD for the id alignment using 300 residues: 50.80
+* Spectrus mode MSA: valid length and alignment length are  343 1341 residues
+
+
+
+## 7A93.pdb
+
+7A93.pdb
+model idx:0 chain_id:A aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 resid_max:1146 resid_span:1133
+model idx:0 chain_id:B aa_in_primary_seq:1287 aa_in_struct:1073 resid_min:14 resid_max:1146 resid_span:1133
+model idx:0 chain_id:C aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 resid_max:1146 resid_span:1133
+
+6XRA.pdb
+model idx:0 chain_id:C aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
+model idx:0 chain_id:A aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
+
+
+
+
+
+
+# DB mmolecular motions
 # i################################################################################
 
 # 1ggg 1wdn
