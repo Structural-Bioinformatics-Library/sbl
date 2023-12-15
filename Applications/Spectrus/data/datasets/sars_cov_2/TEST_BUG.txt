@@ -1,8 +1,8 @@
 # KO: WHOLE ALIGNMENT
-sbl-spectrus.exe --kmin 2 --kmax 10 --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --ncov-max-dist 8 --sim-max-dist 10 --mode MSA --msa-fpath seqs.afa --structures-fpath sars.txt --result-dir results_seqs_DM_10_1_5
+sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --msa-fpath seqs.afa --structures-fpath sars.txt --result-dir results_seqs_DM_10_1_5
 
 # KO: PAIR OF CHAINS FROM TWO DIFFERENT PDB FILES
-sbl-spectrus.exe --kmin 2 --kmax 10 --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --ncov-max-dist 8 --sim-max-dist 10 --mode MSA --msa-fpath seqs_pair_ko.afa --structures-fpath sars_pair_ko.txt --result-dir results_seqs_DM_10_1_5
+sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --msa-fpath seqs_pair_ko.afa --structures-fpath sars_pair_ko.txt --result-dir results_seqs_DM_10_1_5
 
 # OK: FIRST CHAIN OF THAT PAIR AGAINST ITSELF
 sbl-spectrus.exe --kmin 2 --kmax 10 --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --ncov-max-dist 8 --sim-max-dist 10 --mode MSA --msa-fpath seqs_pair_ok.afa --structures-fpath sars_pair_ok.txt --result-dir results_seqs_DM_10_1_5
