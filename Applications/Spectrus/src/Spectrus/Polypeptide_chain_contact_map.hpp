@@ -189,55 +189,6 @@ public:
 
 
 
-/*
-  // todo
-
-    // Using iterator to access
-    // key, value pairs present
-    // inside the map
-
-    for (auto it = contact_map.begin();
-         it != contact_map.end();
-         it++) {
-
-        // Key is integer
-        std::cout << it->first << " => ";
-
-        // Value is a set of int
-        std::set<int> st = it->second;
-
-        // Ints will be printed
-        // in sorted order as set
-        // maintains the order
-        for (auto it = st.begin();
-             it != st.end(); it++) {
-            std::cout << (*it) << ' ';
-        }
-        std::cout << '\n';
-    }
-
-    for (auto it = covalent_contact_map.begin();
-         it != covalent_contact_map.end();
-         it++) {
-
-        // Key is integer
-        std::cout << it->first << " => ";
-
-        // Value is a set of int
-        std::set<int> st = it->second;
-
-        // Ints will be printed
-        // in sorted order as set
-        // maintains the order
-        for (auto it = st.begin();
-             it != st.end(); it++) {
-            std::cout << (*it) << ' ';
-        }
-        std::cout << '\n';
-    }
-};
-*/
-
   }//end namespace GT
 }//end namespace CSB
 

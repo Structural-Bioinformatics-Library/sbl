@@ -17,8 +17,16 @@ sbl-rmsd-flexible-proteins-kpax.exe...
 * Spectrus mode MSA: valid length and alignment length are  343 1341 residues
 
 
+## 7A93.pdb chains A and C: open and closed conformations of the RBD
+sbl-pdb-align.py -f 7A93.pdb 7A93.pdb --chains A C
+./sbl-spectrus-run.py --msa-fpath  7A93-7A93.fasta --structures-fpath  7A93-7A93.txt
 
-## 7A93.pdb
+
+* lRMSD for the id alignment using 1074 residues: 10.10
+* Spectrus mode MSA: valid length and alignment length are  1074 1287 residues
+
+
+## 7A93.pdb 6XRA.pdb : fusion machinery
 
 7A93.pdb
 model idx:0 chain_id:A aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 resid_max:1146 resid_span:1133

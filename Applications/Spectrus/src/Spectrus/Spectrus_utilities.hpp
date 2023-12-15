@@ -158,6 +158,7 @@ public:
 // Recall that iterators on PCRep return Atoms;
 // From one  atom, we get the coordindates via get_x() etc operations. Note that these coordinates
 // may not be those from the PDB file if the PCRep underwent sampling/coordinate changes.
+// Output: pairs of residues in contact, identified by their sequence numbers
 //i===============================================================================
 // const int D = 3;
 
@@ -246,7 +247,6 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
       //std::cout << "Num atom neighbors found for residue INSIDE\n";
       int jrn = jt->get_atom()->residue_sequence_number();
       if (irn != jrn){
-        //std::cout << "Num atom neighbors found for residue ADD CONTACT\n";
         m_contacts.add_contact(CT_NCOV, irn, jrn);
       }
     }
@@ -368,16 +368,31 @@ class T_Spectrus_PCR_resid_struct_filter{
 
 
   // record the reside INDICES in chain_i
-  typedef std::map<unsigned,Point_xyz_with_atom> Res_seq_num_to_atom;
-  std::vector< Res_seq_num_to_atom* > m_maps; // one set per chain
+  typedef std::map<unsigned,Point_xyz_with_atom> Resid_to_atom;
+  typedef std::map<unsigned,unsigned>            Resid_to_chain_index;
+  
+  std::vector< Resid_to_atom* >        m_maps_resid2atom;        // one set per chain
+  std::vector< Resid_to_chain_index* > m_maps_resid2chainindex; // one set per chain
   std::vector<unsigned> m_min_resid, m_max_resid;
   std::string m_unique_chain_seq;
   
 public:
-  T_Spectrus_PCR_resid_struct_filter(std::vector<PCRep*>& chains) : m_maps(chains.size()){
+
+  unsigned get_chain_index_of_resid(unsigned chain_i, unsigned resid){
+    auto it  = m_maps_resid2chainindex[chain_i]->find(resid);
+    assert(it !=  m_maps_resid2chainindex[chain_i]->end() );
+    return it->second;
+  }
+  
+  T_Spectrus_PCR_resid_struct_filter(std::vector<PCRep*>& chains) {
+    m_maps_resid2atom.resize(chains.size());
+    m_maps_resid2chainindex.resize(chains.size());
+    
     // One set for the ids of each chain
-    for(unsigned i=0; i<chains.size(); i++)
-      m_maps[i] = new Res_seq_num_to_atom;
+    for(unsigned i=0; i<chains.size(); i++){
+      m_maps_resid2atom[i] = new Resid_to_atom;
+      m_maps_resid2chainindex[i] = new Resid_to_chain_index;
+    }
     m_min_resid.reserve( chains.size() );
     m_max_resid.reserve( chains.size() );
     
@@ -386,7 +401,8 @@ public:
       
       // Calpha_const_iterator::value_type : atoms which are CA
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
-      unsigned min_resid = std::numeric_limits<unsigned>::max(), max_resid = 0;
+      unsigned min_resid = std::numeric_limits<unsigned>::max(), max_resid = 0, 
+	chain_index = 0;
       for ( ; ca_itb != ca_ite; ca_itb++){
 	unsigned resid = ca_itb->residue_sequence_number();
 	min_resid = std::min(resid, min_resid);
@@ -394,27 +410,28 @@ public:
 
 	std::string resname = ca_itb->residue_name();
 	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
-	m_maps[i]->insert( std::make_pair(resid, p) );
+	m_maps_resid2atom[i]->insert( std::make_pair(resid, p) );
+	m_maps_resid2chainindex[i]->insert( std::make_pair(resid, chain_index++) );
       }//end chain
       // record max resid for that chain
       m_min_resid[i] = min_resid;
       m_max_resid[i] = max_resid;
-      std::cout << "Spectrus_PCR_resid_struct_filter: map size " << m_maps[i]->size() << " and  max resid " << max_resid << "\n";
+      std::cout << "Spectrus_PCR_resid_struct_filter: map size " << m_maps_resid2atom[i]->size() << " and  max resid " << max_resid << "\n";
     }// end chains
 
     // dump_resids_in_maps();
 
     // Single chain mode: build the sequence
-    if (m_maps.size() > 1) return;
+    if (m_maps_resid2atom.size() > 1) return;
     
     // resids from 1 to N: if present then letter; else -
     // NB: we do not care about the precise letter ... use A !
     m_unique_chain_seq.resize(m_max_resid[0]);
     for(unsigned i = 1; i<=m_max_resid[0]; i++){
       // todo: collect
-      auto it = m_maps[0]->find(i);
+      auto it = m_maps_resid2atom[0]->find(i);
       char c;
-      if (it != m_maps[0]->end())
+      if (it != m_maps_resid2atom[0]->end())
 	c = 'A'; // it->second->residue_name();
       else
 	c = '-';
@@ -423,13 +440,15 @@ public:
   }
   
   ~T_Spectrus_PCR_resid_struct_filter(){
-    for(unsigned i=0; i<m_maps.size(); i++)
-      delete m_maps[i];
+    for(unsigned i=0; i<m_maps_resid2atom.size(); i++){
+      delete m_maps_resid2atom[i];
+      delete m_maps_resid2chainindex[i];
+    }
   }
 
   void dump_resids_in_maps() const{
-    for(unsigned i=0; i<m_maps.size(); i++){
-      Res_seq_num_to_atom *m = m_maps[i];
+    for(unsigned i=0; i<m_maps_resid2atom.size(); i++){
+      Resid_to_atom *m = m_maps_resid2atom[i];
       std::cout << "Map of index " << i << "\n";
       for(auto c = m->begin(); c != m->end(); c++){
 	std::cout << c->first << " ";
@@ -441,8 +460,8 @@ public:
   // NB: chain_i_index_j is a sequence index in the MSA: need to be offsetted by the min_resid of the chain
   bool operator()(unsigned chain_i, unsigned chain_i_index_j){
     unsigned resid = m_min_resid[chain_i] + chain_i_index_j;
-    assert(chain_i <=  m_maps.size());
-    bool present = m_maps[chain_i]->find(resid) != m_maps[chain_i]->end();
+    assert(chain_i <=  m_maps_resid2atom.size());
+    bool present = m_maps_resid2atom[chain_i]->find(resid) != m_maps_resid2atom[chain_i]->end();
     return present;
   }
 

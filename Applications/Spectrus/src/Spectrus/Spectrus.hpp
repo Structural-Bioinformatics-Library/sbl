@@ -39,9 +39,9 @@
 #include <boost/random.hpp>
 #include <boost/random/normal_distribution.hpp>
 
-// xfc todo: move these files
 #include <SBL/GT/Cluster_engine_spectral_clustering.hpp>
 
+// todo move files
 #include "Spectrus_utilities.hpp"
 #include "Elastic_network_model.hpp"
 #include "prefactor.hpp"
@@ -108,7 +108,6 @@ class T_Spectrus
   typedef Spectral_clust::K_means_scores K_means_scores; // Used to be Scores
   typedef T_Spectrus_scores<K_means_scores> Spectrus_scores;
 
-  // todo: define types: either local, or imported from the traits class
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_generic;
@@ -124,15 +123,12 @@ class T_Spectrus
   typedef std::vector<Calphas_vector>    Calpha_vectors;
   
   private:
-  // parameters
-  // TODO : getters and setters for the parameters
-
 
   // number of time to run k_means for each k to find the best clustering
   unsigned m_number_k_means_repeats = 10;
 
   // Distance threshold used to build the contact map
-  double m_cm_dist_threshold = 8;
+  double m_cm_dist_threshold = 9;
 
   // max k to perform k-means
   unsigned m_min_k = 2;
@@ -140,7 +136,7 @@ class T_Spectrus
 
   // all pairs of residues that have a max distance higher than m_similarity_dist_threshold
   // have a similarity set to 0
-  double m_similarity_dist_threshold = 10.;
+  double m_similarity_dist_threshold = 9.;
 
   Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_DM;
 
@@ -189,7 +185,7 @@ class T_Spectrus
   double m_stiffness_SS  = 10;
 
   // Matrices for the clustering process
-  Matrix_sparse m_fluctuations;
+  Matrix_sparse m_fluctuations_vai;
   Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_max_dist_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SBL::GT::SC_graph_type m_g;
@@ -243,7 +239,7 @@ class T_Spectrus
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  void collect_Calphas();  
+  void collect_valid_Calphas();  
 
   // ENM model
   void build_ENM(Polypeptide_chain_representation*);
@@ -258,10 +254,10 @@ class T_Spectrus
 
   // Generic functions
   //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
-  void initialize_sparse_fluctuation_matrix(); // Matrix_sparse&);
+  void initialize_sparse_fluctuation_matrix__valid_indices(); 
 
   void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
-  void build_diffusion_map_graph_from_similarities();
+  void build_weighted_graph_from_similarities();
 
   // Clustering
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -292,7 +288,7 @@ class T_Spectrus
 
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
+void T_Spectrus<SpectrusTraitsClass>::collect_valid_Calphas(){
   
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
     m_dim_nvi = m_msa->get_valid_alignment_length();
@@ -305,25 +301,35 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas(){
 	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
   }
   m_Calphas_vectors.resize(m_pcr_vec.size());
-  m_Calphas_smallest_resid.resize(m_pcr_vec.size());
+  m_Calphas_smallest_resid.resize(m_pcr_vec.size()); // smallest resid in each chain
 
 
   // process all chains
-  unsigned chain_index = 0;
+  unsigned chain_i = 0;
   for (Polypeptide_chain_representation *pcr : m_pcr_vec){
-    Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
+    Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
     Calphas.reserve( m_dim_nvi );
+    
+    m_Calphas_smallest_resid[chain_i] = pcr->get_first_residue().residue_sequence_number();
 
-    m_Calphas_smallest_resid[chain_index] = pcr->get_first_residue().residue_sequence_number();
-    std::cout << "haha " << m_Calphas_smallest_resid[chain_index] << "\n";
-      
+    // Bug: valid calphas only    
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
-      Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
-      unsigned resid = p.get_atom()->residue_sequence_number();
-      Calphas.push_back(p);
+      // ENM/DM mode: valid <=> present in the structure anyway!
+      // MSA mode: 
+      unsigned resid_j = ca_itb->residue_sequence_number();
+      
+      unsigned chain_index_j = m_msa->get_resid_struct_filter()->get_chain_index_of_resid(chain_i, resid_j);
+      unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, chain_index_j);
+      bool is_valid = m_msa->is_position_valid(ali_index);
+      
+      if (is_valid){
+	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
+	Calphas.push_back(p);
+      }
     }
-    chain_index++;
+    assert(Calphas.size() == m_dim_nvi);
+    chain_i++;
   }
 }
 
@@ -380,7 +386,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
   if (m_use_SB)
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
-  // return
+  // NB: get_contacts() returns pairs of resids in contact
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode, m_ncov_mode);
   m_elastic_network_model->set_verbose(m_verbose);
 }
@@ -390,7 +396,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 {
-  initialize_sparse_fluctuation_matrix(); // m_fluctuations);
+  initialize_sparse_fluctuation_matrix__valid_indices();
   
   // Route as in Spectrus:
   // 1. Find contact maps: external
@@ -404,7 +410,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // should go into compute_distance_fluctuation_matrix() ?
   m_elastic_network_model->compute_normal_modes(m_use_BDCSVD);
   // std::cout << "End compute_normal_modes" << std::endl;
-  m_elastic_network_model->compute_atomic_fluctuations(m_fluctuations);
+  m_elastic_network_model->compute_atomic_fluctuations(m_fluctuations_vai);
   // std::cout << "End compute_atomic_fluctuations" << std::endl;
 }
 
@@ -436,27 +442,25 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
   for (unsigned i = 0; i < m_dim_nvi; ++i)
     for (unsigned j = i+1; j < m_dim_nvi; ++j){
       bool ij_set = false;
-      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
-        Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
+      for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
+        Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
+        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
 	
+	// no need to check: recorded Calphas are valid
+	// if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
 
-	// need to check existence in the alignment in case a small num of - would be tolerated in a column of the MSA
-	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
-          // const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          // const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-	  const Atom *atom_i = Calphas[i].get_atom();
-          const Atom *atom_j = Calphas[j].get_atom();
+	const Atom *atom_i = Calphas[i].get_atom();
+	const Atom *atom_j = Calphas[j].get_atom();
 	  
-          double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
-          assert( ! std::isnan(distance) );
+	double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
+	assert( ! std::isnan(distance) );
 	  
-	  if (!ij_set) {num_pairs++; ij_set = true;}
+	if (!ij_set) {num_pairs++; ij_set = true;}
 	  
-          if (distance > m_Calpha_max_dist_matrix(i,j)){
-            m_Calpha_max_dist_matrix(i,j) = distance;
-          }
-        }
+	if (distance > m_Calpha_max_dist_matrix(i,j)){
+	  m_Calpha_max_dist_matrix(i,j) = distance;
+	}
+        //}//if valid
       }//loop on chains
     }// loo on j
   std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim_nvi % num_pairs;
@@ -465,43 +469,41 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 
 // Compute the standard deviation of the distance of each pair of residues over
 // all structures given. m_fluctuation must already have the correct size.
-// NB: in MSA mode, the num of entries in m_fluctuations is the number of pairs
+// NB: in MSA mode, the num of entries in m_fluctuations_vai is the number of pairs
 // of  Calpha for which the max distance is less than the threshold
 // Also: m_dim_nvi is the alignment length
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 {
-  initialize_sparse_fluctuation_matrix(); // m_fluctuations);
+  initialize_sparse_fluctuation_matrix__valid_indices(); 
   
   // Iterating over all non null entries
   unsigned num_pairs=0;
-  for (int k=0; k<m_fluctuations.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
+  for (int k=0; k<m_fluctuations_vai.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations_vai,k); it; ++it){
       unsigned i = it.row(), j = it.col(); // (i,j) \in [0, m_dim_nvi-1] x [0, m_dim_nvi-1]
       num_pairs++;
 
       // For each chain: see whether the distance (i,j) is available
       unsigned num_pairs_ij = 0;
       double sum = 0., sum2 = 0.;
-      for (unsigned chain_index = 0; chain_index<m_msa->get_nb_sequences();++chain_index){
-        Calphas_vector& Calphas = m_Calphas_vectors[chain_index];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_index];
+      for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
+        Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
+        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
 	
 	// NB: validity_size>0: a position can be valid and still harbour - for some sequences
-	if (m_msa->unit_exists_from_vai(chain_index, i) && m_msa->unit_exists_from_vai(chain_index, j)){
-          // const Atom *atom_i = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,i)].get_atom();
-          // const Atom *atom_j = Calphas[m_msa->valid_alignment_index_to_sequence_index(chain_index,j)].get_atom();
-	  const Atom *atom_i = Calphas[i].get_atom();
-          const Atom *atom_j = Calphas[j].get_atom();
+	//if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
+	const Atom *atom_i = Calphas[i].get_atom();
+	const Atom *atom_j = Calphas[j].get_atom();
 	  
-          double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
-          assert( ! std::isnan(square_distance) );
+	double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
+	assert( ! std::isnan(square_distance) );
 	  
-          num_pairs_ij++;
-          sum += sqrt(square_distance);
-          sum2 += square_distance;
-        }
-      }
+	num_pairs_ij++;
+	sum += sqrt(square_distance);
+	sum2 += square_distance;
+        //}//if valid
+      }//end for sequences
 
       // check for pairs of residues that never coexist and need to be considered when computing fluctuations
       if (num_pairs_ij == 0){
@@ -523,7 +525,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       double fluctuation = std::sqrt( sum2/num_pairs_ij - pow(sum / num_pairs_ij,2) );
       it.valueRef() = fluctuation;
     }
-  unsigned s = m_fluctuations.outerSize();
+  unsigned s = m_fluctuations_vai.outerSize();
   std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim_nvi % num_pairs;
   std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n")   % num_pairs % s % s % (s*s);
 }
@@ -535,7 +537,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Matrix_sparse& matrix)
+void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__valid_indices()
 {
   //To efficiently construct an Eigen Sparse Matrix, we need
   //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
@@ -543,7 +545,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Ma
   sparse_matrix_triplets.reserve(m_dim_nvi*m_dim_nvi); // at most m_dim_nvi^2 values
   unsigned num=0, nope=0;
   for (unsigned i = 0; i < m_dim_nvi; ++i)
-    for (unsigned j = i+1; j < m_dim_nvi; ++j){
+    for (unsigned j = i+1; j < m_dim_nvi; j++){ // ++j !!!
       if (m_Calpha_max_dist_matrix(i,j)  <= m_similarity_dist_threshold){
         sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
@@ -553,8 +555,8 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix()//Ma
 
   // matrix = Matrix_sparse(m_dim_nvi,m_dim_nvi);
   // matrix.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
-  m_fluctuations = Matrix_sparse(m_dim_nvi,m_dim_nvi);
-  m_fluctuations.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
+  m_fluctuations_vai = Matrix_sparse(m_dim_nvi,m_dim_nvi);
+  m_fluctuations_vai.setFromTriplets(sparse_matrix_triplets.begin(), sparse_matrix_triplets.end());
 
 }
 
@@ -571,8 +573,8 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
   unsigned number_pairs = 0;
 
   // outerSize: num rows
-  for (int k=0; k<m_fluctuations.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
+  for (int k=0; k<m_fluctuations_vai.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations_vai,k); it; ++it){
       mf_flat.push_back(it.value());
       sum += it.value();
       number_pairs++;
@@ -590,9 +592,9 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
   }
 
   // fill similarity matrix
-  DM_weights = Matrix_sparse(m_fluctuations);
-  for (int k=0; k<m_fluctuations.outerSize(); ++k)
-    for (Matrix_sparse::InnerIterator it(m_fluctuations,k); it; ++it){
+  DM_weights = Matrix_sparse(m_fluctuations_vai);
+  for (int k=0; k<m_fluctuations_vai.outerSize(); ++k)
+    for (Matrix_sparse::InnerIterator it(m_fluctuations_vai,k); it; ++it){
       double similarity = exp(-pow(it.value(), 2) / (2. * pow(mean, 2)));
 
       if (std::isnan(similarity)){
@@ -602,23 +604,27 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
       DM_weights.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
     }
 
-  std::cout << boost::format("T_Spectrus::compute_similarity_matrix_from_fluctuations:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
+  std::cout << boost::format("T_Spectrus::compute_similarity_matrix_from_fluctuations_vai:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
 }
 
 
-
+// NB: weights have been built irrespective of the MSA and valid indices. 
+// Thus, we now need to retain selected weights only
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::build_diffusion_map_graph_from_similarities()
+void T_Spectrus<SpectrusTraitsClass>::build_weighted_graph_from_similarities()
 {
-  // add vertices
+  // add vertices: indices are valid_indices only
   std::vector<SBL::GT::SCG_vertex> vces(m_dim_nvi);
   for (unsigned i = 0; i < m_dim_nvi; i++)
     vces[i] = add_vertex(m_g);
   // add edges
   for (int k=0; k<m_sim_DM_weight_matrix.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_sim_DM_weight_matrix,k); it; ++it){
-      if (it.row() != it.col()){
-        SBL::GT::SCG_edge e = add_edge(vces[it.row()], vces[it.col()], m_g).first;
+      unsigned resid_i = it.row(), resid_j = it.col();
+      if (resid_i != resid_j){
+	// bug: vces is for valid indices only
+	// todo use resid_to_valid_seq_index ???
+        SBL::GT::SCG_edge e = add_edge(vces[resid_i], vces[resid_j], m_g).first;
         m_g[e].weight = it.value();
       }
     }
@@ -689,15 +695,15 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
   }  // ENM or DM
   // MSA 
   else {
-    for (unsigned chain_index = 0; chain_index < m_msa->get_nb_sequences(); chain_index++){
+    for (unsigned chain_i = 0; chain_i < m_msa->get_nb_sequences(); chain_i++){
       std::ostringstream file_name_stream;
       if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
-      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_index] << "-" << m_msa->get_sequence_name(chain_index) << "-k" << k << ".txt";
+      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_i] << "-" << m_msa->get_sequence_name(chain_i) << "-k" << k << ".txt";
       std::ofstream out_clusters(file_name_stream.str());
       
       for(unsigned i=0; i<m_dim_nvi; i++)
 	out_clusters << 
-	  m_Calphas_smallest_resid[chain_index] + m_msa->valid_alignment_index_to_sequence_index(chain_index, i) << " " << clustering[i] << "\n";
+	  m_Calphas_smallest_resid[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
     }// chain i
   } // MSA
 }
@@ -771,7 +777,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       std::cout << boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
     else
       std::cout << "\n";
-    collect_Calphas();
+    collect_valid_Calphas();
 
     // Find the dimension of the matrices to compute and
     // compute the max distance between each residues to optimize out the
@@ -790,17 +796,14 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       dump_matrix(m_Calpha_max_dist_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
-    // DM mode: sim. matrix is the contact matrix
+    // DM mode: sim. matrix is the contact matrix of the ENM
     if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
+      // bug todo: in ENM ... fill with resindices rather than resids ???
       m_elastic_network_model->fill_DM_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix
     else {
-      // we initialize the sparse matrix to only account for pairs of residue of distance lower
-      // than a threshold
-      // initialize_sparse_fluctuation_matrix(); // m_fluctuations);
-
       // ENM case : Fluctuations are derived from the ENM
       if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM)
         compute_fluctuation_matrix_ENM();
@@ -809,7 +812,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
         compute_fluctuation_matrix_MSA();
 
       if (m_verbose)
-        dump_matrix(m_fluctuations,"fluctuation.txt");
+        dump_matrix(m_fluctuations_vai,"fluctuation.txt");
 
       // Step 3: similarity matrix computed from fluctuations
       compute_similarity_matrix_from_fluctuations(m_sim_DM_weight_matrix);
@@ -820,7 +823,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
     // Step 4: spectral clustering for a given value of k: external
     // compute_graph();
-    build_diffusion_map_graph_from_similarities();
+    build_weighted_graph_from_similarities();
     Spectral_clust sc(m_g); // preprocess already called in constructor
     // sc.set_verbose(m_verbose);
 
@@ -839,8 +842,6 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       for (unsigned i = 0; i < m_number_k_means_repeats; i++){
         std::vector<std::size_t> clustering;// index of cluster for each data point
         K_means_scores km_scores = sc.run_k_means(k, &clustering);
-
-	// std::cout << boost::format("haha k i empty-clusts: %d %d %d\n") % k % i % km_scores.get_num_empty_clusters();
 
 	// empty clusters => discard clustering
 	if (km_scores.get_num_empty_clusters() > 0)
