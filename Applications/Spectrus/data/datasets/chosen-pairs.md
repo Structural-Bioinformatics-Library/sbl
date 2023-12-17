@@ -38,8 +38,13 @@ model idx:0 chain_id:C aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 res
 model idx:0 chain_id:A aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
 
 
+# AcrB
+# i################################################################################
 
-
+sbl-pdb-align.py -f 4zit.pdb --chains A B C
+mv unaligned.fasta 4zit_ABC.fasta   # Identical chains -> No alignemnt to make
+mv unaligned.txt 4zit_ABC.txt
+./sbl-spectrus-run.py --msa-fpath 4zit_ABC.fasta --structures-fpath 4zit_ABC.txt
 
 
 # DB mmolecular motions

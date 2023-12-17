@@ -24,10 +24,13 @@ class Aligner:
     def __init__(self, options):
         self.options = options
 
-        if len(self.options.fnames)!=2:
-            sys.exit("I need two pdb files")
-        if len(self.options.chains)!=2:
-            sys.exit("I need two chains")
+        if not ( (len(self.options.fnames) == 1 and len(self.options.chains) > 1) or\
+                 (len(self.options.fnames) > 1 and len(self.options.fnames) == len(self.options.chains)) ):
+            sys.exit("I need either one pdb file and N chains or N pdb files and N chains (N > 1)")
+        if len(self.options.fnames) == 1:
+            self.options.fnames = self.options.fnames*len(self.options.chains)
+        if len(self.options.fnames) > 2:
+            print("WARNING: only 'dump_sequence_chains' method can work with more than 2 chains")
 
         self.odir = os.path.split(self.options.fnames[0])[0]
         if self.odir == "":
@@ -60,6 +63,20 @@ class Aligner:
             self.m_seqs.append( chain_record.seq )
 
             print("Sequences has length:", len(self.m_seqs[i]), "\n")
+
+        if len(self.m_chains) > 2:
+            self.dump_sequence_chains()
+            exit(1)
+
+
+    def dump_sequence_chains(self):
+        print("+++Unaligned sequences dump:", "unaligned.fasta")
+        with open("unaligned.fasta", "w") as f, open("unaligned.txt", "w") as g:
+            for i in range(len(self.m_chains)):
+                f.write(">"+self.m_pdbids[i]  +"_"+self.m_chains[i].get_id()+"\n")
+                f.write(str(self.m_seqs[i])+"\n")
+                g.write(self.options.fnames[i]+" "+self.options.chains[i]+"\n")
+                print(self.m_pdbids[i], self.m_chains[i].get_id())
 
 
 
@@ -153,13 +170,14 @@ class Aligner:
 # Main
 #i################################################################################
 
-parser = argparse.ArgumentParser(description='My parser')
-parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
-parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
-parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description='My parser')
+    parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
+    parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
+    parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
 
-options = parser.parse_args()
-# https://docs.python.org/3/library/argparse.html
-#options = vars(options) # conversion to dictionary ... if {} needed
-ali   = Aligner(options)
-ali.run()
+    options = parser.parse_args()
+    # https://docs.python.org/3/library/argparse.html
+    #options = vars(options) # conversion to dictionary ... if {} needed
+    ali = Aligner(options)
+    ali.run()
