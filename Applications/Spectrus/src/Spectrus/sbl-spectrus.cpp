@@ -26,6 +26,8 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 
 #include "Spectrus_utilities.hpp"
+#include "Resid_resindex_filter.hpp"
+
 #include "Spectrus.hpp"
 
 // Existing
@@ -46,7 +48,7 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 // Filter for MSA_DS and MDA_DS
-typedef SBL::CSB::T_Spectrus_PCR_resid_struct_filter<Polypeptide_chain_representation> Spectrus_PCR_resid_struct_filter;
+typedef SBL::CSB::T_Chains_present_resids_maps<Polypeptide_chain_representation> Spectrus_PCR_resid_struct_filter;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter

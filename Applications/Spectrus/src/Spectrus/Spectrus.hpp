@@ -72,9 +72,9 @@ class T_Spectrus_scores : public K_means_score
 };
 
 
-// xfc NB: the algo works with a set of contiguous indices corresponding to the Calphas found in the structure, which means:
+// Algo uses contiguous indices corresponding to the Calphas found in the structure, which means:
 // * single structure: indices contiguous even if gaps in the structure
-// * multiple structures (MSA_mode): contiguous corresponding to valide positions in the MSA
+// * multiple structures (MSA_mode): contiguous corresponding to valid positions in the MSA
 // NB: num of such residues / Calphas is m_dim_nvi
 template <class SpectrusTraitsClass>
 class T_Spectrus
@@ -319,8 +319,9 @@ void T_Spectrus<SpectrusTraitsClass>::collect_valid_Calphas(){
       // MSA mode: 
       unsigned resid_j = ca_itb->residue_sequence_number();
       
-      unsigned chain_index_j = m_msa->get_resid_struct_filter()->get_chain_index_of_resid(chain_i, resid_j);
-      unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, chain_index_j);
+      // seq_index: resid-1
+      // todo: handle insertion codes
+      unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, resid_j - 1);
       bool is_valid = m_msa->is_position_valid(ali_index);
       
       if (is_valid){
@@ -800,6 +801,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
       // bug todo: in ENM ... fill with resindices rather than resids ???
+      // todo: pass a mode to use resindex and not resids !!!
       m_elastic_network_model->fill_DM_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix

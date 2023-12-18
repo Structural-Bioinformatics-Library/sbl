@@ -185,13 +185,15 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
     for ( ; itb != ite; itb++){
       unsigned kk = *itb;
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
-      unsigned resid_i = ij.first;
-      unsigned resid_j = ij.second;
+      // Contact finder records resids
+      unsigned resid_i = ij.first, resid_j = ij.second;
 
+      unsigned present_resid_i =resid_i-1,  present_resid_j =resid_j-1;
+      
       double k_spring_tuned = k_spring;
       if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_C_alphas[resid_i];
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_C_alphas[resid_j];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_C_alphas[present_resid_i];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_C_alphas[present_resid_j];
 	const Atom* atom_i = calpha_i.get_atom();
 	const Atom* atom_j = calpha_j.get_atom();
 	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
@@ -199,7 +201,7 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
 	k_spring_tuned = k_spring*exp( - pow(dij-d0, 2) * 0.5); // we use \sigma = 1
 	// std::cout << "tuning " << std::flush;
       }
-      triplets.push_back( std::make_tuple(resid_i, resid_j, k_spring_tuned) );
+      triplets.push_back( std::make_tuple(present_resid_i, present_resid_j, k_spring_tuned) );
     }
   }//one contact map
   std::cout << boost::format("...ENM check: num Calphas is %d\n") % m_C_alphas.size();

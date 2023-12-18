@@ -73,7 +73,7 @@ namespace SBL
       typedef typename UnitRep::Unit Unit_type;
       typedef std::vector<Unit_type> Row_type;
       typedef std::vector<Row_type> MSA_type;
-
+      
       // types for the the alignment index to chain index table
       typedef std::vector<unsigned> Alignment_index_to_chain_index;
       typedef std::vector<unsigned> Chain_index_to_alignment_index;
