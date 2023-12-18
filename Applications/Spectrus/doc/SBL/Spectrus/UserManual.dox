@@ -224,10 +224,10 @@ NB2: PDB files must be in the same directory
 sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
 \sbl_end{verbatim}
 
-
-
-\section sec-Spectrus-exples Implementation and functionalities
+\section sec-Spectrus-exples Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The implementation requires a diverse set of pieces, which we now briefly present.
 
 \subsection sec-spectrus-main-classes Main classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -245,8 +245,11 @@ a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cups \
 <br><p><b> Alignments.</b>
 Consider a MSA of length N, and assume each sequence has length n_i.
 
-Def: a MSA position is valid provided there are at most p dashes in a MSA column. assume there
+\anchor def-valid-msa
+\sbl_begin{definition}
+A MSA position is valid provided there are at most p dashes in a MSA column. assume there
 are N_v valid positions.
+\sbl_end{definition}
 
 SBL::CSB::T_Multiple_sequence_alignment_DS records res_indices (aka chain_indices), and maps them to 
 two types of indices: 
@@ -261,9 +264,12 @@ The class  SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
 has the same interface as SBL::CSB::T_Multiple_sequence_alignment_DS, except
 that it implements an extra check on each position of the MSA:
 
+\anchor def-valid-msa-struct
+\sbl_begin{definition}
 a position of the MSA  is valid if it is valid for SBL::CSB::T_Multiple_sequence_alignment_DS,
 and if the residue associated to a MSA position is present in every structure -- which we verify
 using the class  SBL::CSB::T_Chains_residues_contiguous_indexer
+\sbl_end{definition}
 
 <br><p><b> Contacts.</b>
 Given a polypeptide chain, consider the following classes of contacts, defined as interacting residues
@@ -305,15 +311,38 @@ and also within the structure. On the other hand, indices in Eigen start at 0.
 Therefore, residue sequence numbers are converted to contiguous indices using the class
  SBL::CSB::T_Chains_residues_contiguous_indexer .
 
+<br><p><b>Clustering and spectral clustering.</b>
+Spectral clustering is implemented in the class
+SBL::GT::T_Spectral_clustering, which is parameterized
+by a traits class provide an edge weighted boost graph. The weight
+\eql{\wij} associated with an edge is used to define the Laplacian and weighted
+Laplacians of this graph \cite von2007tutorial .
 
 
+The class SBL::GT::T_Spectral_clustering 
+which internally uses the generic version of \latex{\kmeanspp}
+which handles points on the unit sphere \eql{\Sd{k-1}}, via the class
+SBL::GT::T_Cluster_engine_k_means .
 
 
-<br><p><b> Spectrus.</b>
+<br><p><b> Spectrus.</b> We finally arrive
+at the class T_Spectrus  which implements the aforementioned three modes: 
 
- T_Spectrus : the main class,  implementing the aforementioned three modes.
+\li Modes ENM and DM: a single structure is processed, using either an ENM model
+of the diffusion matrix directly derived from stiffness coefficients.
 
+\li Mode MSA: handles a MSA and fluctuations are computed from atomic positions 
+of the Calpha carbons of the structures associated to the sequences of the MSA.
 
+To handle these two modes coherently, valid indices, see Defs.  \ref
+def-valid-msa-struct and \ref def-valid-msa-struct are used throughout
+the code of T_Spectrus.
+
+Let N_v be the number of valid indices. Spectral clustering returns
+clusters containing indices in the range 0..N_v-1.
+
+One obtains the residue_sequence_numbers using
+the reverse maps provided by the class  SBL::CSB::T_Multiple_sequence_alignment_DS .
 
 \subsection sec-spectrus-main-hparams Hyper-parameters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
