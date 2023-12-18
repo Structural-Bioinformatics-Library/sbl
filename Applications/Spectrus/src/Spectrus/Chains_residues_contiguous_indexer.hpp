@@ -82,7 +82,7 @@ public:
 	if (resid-resid_prev > 1){
 	  // resid_prev and resid taken care of
 	  for(unsigned j=resid_prev+1; j<resid; j++){
-	    seq[j-1] = '-';
+	    seq[j-1] = 'X'; // not in the structure, but exists in the sequence !!!
 	    present[j-1] = std::numeric_limits<unsigned>::max();
 	  }
 	}//gap
@@ -99,11 +99,11 @@ public:
   
   
   // NB: chain_i_index_j is a sequence index in the MSA: need to be offsetted by the min_resid of the chain
-  bool operator()(unsigned chain_i, unsigned seq_index){
+  bool is_missing(unsigned chain_i, unsigned seq_index){
     // we are inquiring about a resid that is beyond the last one seen in the structure
     // may happens for a MSA other structures have this req_index
-    if (seq_index >= m_residm1_to_contig_index[chain_i].size()) return false;
-    return m_residm1_to_contig_index[chain_i][seq_index] != std::numeric_limits<unsigned>::max();
+    if (seq_index >= m_residm1_to_contig_index[chain_i].size()) return true;
+    return m_residm1_to_contig_index[chain_i][seq_index] == std::numeric_limits<unsigned>::max();
   }
 
   unsigned get_contig_index(unsigned chain_i, unsigned resid){
