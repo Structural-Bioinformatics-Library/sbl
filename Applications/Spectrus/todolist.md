@@ -37,8 +37,8 @@ default values:
 NB: -f for .exe BUT --pdb-fpath for .py
 (DM)
 
-sbl-spectrus.exe --mode DM -f ../data/datasets/paper/7kgq.pdb --load-chains A
-./sbl-spectrus-run.py  --mode DM --pdb-fpath ../data/datasets/paper/7kgq.pdb --load-chains A
+sbl-spectrus.exe --mode DM -f 7kgq.pdb --load-chains A
+./sbl-spectrus-run.py  --mode DM --pdb-fpath 7kgq.pdb --load-chains A
 
 sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 ./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A

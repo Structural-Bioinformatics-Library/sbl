@@ -34,10 +34,11 @@ class T_Chains_residues_contiguous_indexer{
   protected:
   typedef PCRep    Polypeptide_chain_representation;
   
-  //typedef std::vector<bool> Boolvec;
+  // NB: cannot use a vector since pcr->get_last_residue().residue_sequence_number() is not informative:
+  // we do not know how many resids are present in the sequence after the last one present in the structure !!!
   typedef std::vector<unsigned> Chain_res_set_num_to_contig_index;
-
-  std::vector< Chain_res_set_num_to_contig_index > m_residm1;
+  
+  std::vector< Chain_res_set_num_to_contig_index > m_residm1_to_contig_index;
   std::vector<unsigned> m_resids_min;
   std::vector<std::string> m_sequences;
 
@@ -51,7 +52,7 @@ public:
   T_Chains_residues_contiguous_indexer(std::vector<const PCRep*>& chains){process(chains);}
     
   void process(std::vector<const PCRep*>& chains) {
-    m_residm1.resize(chains.size());
+    m_residm1_to_contig_index.resize(chains.size());
     m_sequences.resize(chains.size());
     m_resids_min.resize(chains.size());
     
@@ -63,19 +64,19 @@ public:
       unsigned resid_max = pcr->get_last_residue().residue_sequence_number();
 
       // true/false for each (resid-1)
-      Chain_res_set_num_to_contig_index& present = m_residm1[i]; present.resize(resid_max);      
+      Chain_res_set_num_to_contig_index& present = m_residm1_to_contig_index[i]; present.resize(resid_max);      
       
       // a.a. symbol or - for each (resid-1)
       std::string& seq = m_sequences[i]; seq.resize(resid_max);
       m_resids_min[0] = resid_min;
       
       // Calpha_const_iterator::value_type : atoms which are CA
-      unsigned resid, resid_prev=0, index_present=0;
+      unsigned resid, resid_prev=0, contig_index=0;
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resid = ca_itb->residue_sequence_number();
 	seq[resid-1] = SBL::CSB::Three_letters_to_one_letter_aa_code::convert( ca_itb->residue_name() );
-	present[resid-1] = index_present++;
+	present[resid-1] = contig_index++;
 	
 	// gap: update seq and resid2resinde
 	if (resid-resid_prev > 1){
@@ -99,13 +100,17 @@ public:
   
   // NB: chain_i_index_j is a sequence index in the MSA: need to be offsetted by the min_resid of the chain
   bool operator()(unsigned chain_i, unsigned seq_index){
-    return m_residm1[chain_i][seq_index] != std::numeric_limits<unsigned>::max();
+    // we are inquiring about a resid that is beyond the last one seen in the structure
+    // may happens for a MSA other structures have this req_index
+    if (seq_index >= m_residm1_to_contig_index[chain_i].size()) return false;
+    return m_residm1_to_contig_index[chain_i][seq_index] != std::numeric_limits<unsigned>::max();
   }
 
-  unsigned get_contig_index(unsigned resid){
+  unsigned get_contig_index(unsigned chain_i, unsigned resid){
     assert(m_sequences.size() == 1);
-    assert(m_residm1[0][resid-1] != std::numeric_limits<unsigned>::max());
-    return m_residm1[0][resid-1];
+    assert(resid <= m_residm1_to_contig_index[chain_i].size());
+    assert(m_residm1_to_contig_index[chain_i][resid-1] != std::numeric_limits<unsigned>::max());
+    return m_residm1_to_contig_index[chain_i][resid-1];
   }
   std::string get_my_unique_chain_seq() const {
     assert(m_sequences.size() == 1);

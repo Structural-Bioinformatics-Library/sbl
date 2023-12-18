@@ -47,7 +47,6 @@ namespace SBL
     template <class AtomType>  class T_Point_xyz_with_atom;
     template <class AtomType>  struct Construct_coord_iterator; // used for CGAL's spatial seach
     template <class PCRep> class T_Atoms_contacts_finder;
-    template <class PCRep> class T_Spectrus_PCR_resid_filter;
 
 // Class able to parse a line of the table at the end of a DSSP file
 //i===============================================================================

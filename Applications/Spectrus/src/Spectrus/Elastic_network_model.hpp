@@ -171,7 +171,7 @@ void  T_Elastic_network_model<PCRep>::collect_Calphas(){
   for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
     Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
-    m_Calphas[ m_resid_contig_indexer.get_contig_index(it->residue_sequence_number()) ] = p;
+    m_Calphas[ m_resid_contig_indexer.get_contig_index(0, it->residue_sequence_number()) ] = p;
   }
 }
  
@@ -199,8 +199,8 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
       // Contact finder records resids
       unsigned resid_i = ij.first, resid_j = ij.second;
       
-      unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(resid_i),
-	 contig_index_j       = m_resid_contig_indexer.get_contig_index(resid_j);
+      unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resid_i),
+	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resid_j);
       
       double k_spring_tuned = k_spring;
       if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
