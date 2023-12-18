@@ -26,7 +26,7 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 
 #include "Spectrus_utilities.hpp"
-#include "Chains_resids_presence_mapper.hpp"
+#include "Chains_residues_contiguous_indexer.hpp"
 
 #include "Spectrus.hpp"
 

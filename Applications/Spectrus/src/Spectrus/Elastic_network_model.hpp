@@ -44,7 +44,7 @@
 #include<SBL/CSB/Conformation_traits_vector.hpp>
 
 #include "Spectrus_utilities.hpp"
-#include "Chains_resids_presence_mapper.hpp"
+#include "Chains_residues_contiguous_indexer.hpp"
 
 #include<chrono>
 // Map used to store the spring constant associated with each contact type
@@ -80,7 +80,7 @@ class T_Elastic_network_model{
   typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
   typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
   
-  typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_presence_mapper;
+  typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_contig_indexer;
 
 public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
@@ -111,7 +111,7 @@ private:
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
-  Resids_presence_mapper m_resid_presence_mapper;
+  Resids_contig_indexer m_resid_contig_indexer;
   std::vector<Point_xyz_with_atom> m_Calphas;
   
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
@@ -136,7 +136,7 @@ public:
 			  const Spring_constants_order_vec& stiffnesses,
 			  ENM_stiffness_mode s_smode, NCOV_mode n_mode):
     m_PC(P),
-    m_resid_presence_mapper(P),
+    m_resid_contig_indexer(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
     m_stiffness_mode(s_smode),
@@ -171,7 +171,7 @@ void  T_Elastic_network_model<PCRep>::collect_Calphas(){
   for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
     // Coordinates and pointer to the atom
     Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
-    m_Calphas[ m_resid_presence_mapper.get_contig_index(it->residue_sequence_number()) ] = p;
+    m_Calphas[ m_resid_contig_indexer.get_contig_index(it->residue_sequence_number()) ] = p;
   }
 }
  
@@ -199,8 +199,8 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
       // Contact finder records resids
       unsigned resid_i = ij.first, resid_j = ij.second;
       
-      unsigned contig_index_i = m_resid_presence_mapper.get_contig_index(resid_i),
-	 contig_index_j       = m_resid_presence_mapper.get_contig_index(resid_j);
+      unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(resid_i),
+	 contig_index_j       = m_resid_contig_indexer.get_contig_index(resid_j);
       
       double k_spring_tuned = k_spring;
       if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){

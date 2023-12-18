@@ -72,7 +72,7 @@ public:
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resid = ca_itb->residue_sequence_number();
-	seq[resid-1] = 'A'; // todo graph correct letter
+	seq[resid-1] = Three_letters_to_one_letter_aa_code::convert( ca_itb->residue_name() );
 	present[resid-1] = index_present++;
 	
 	// gap: update seq and resid2resinde

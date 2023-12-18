@@ -16,39 +16,6 @@
 #include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
 
-class Three_letters_to_one_letter_aa_code
-{
-private:
-  // amino-acid three letters code to one letter code
-  const static std::map<std::string, char> _t_to_o;
-
-public:
-  static char convert(const std::string &tlc);
-
-};
-  
-const std::map<std::string, char>
-Three_letters_to_one_letter_aa_code::_t_to_o = 
-  boost::assign::map_list_of("ALA",'A') ("CYS",'C') ("ASP",'D') 
-  ("GLU",'E') ("PHE",'F') ("GLY",'G') ("HIS",'H') ("ILE",'I') 
-  ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P') 
-  ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
-  ("TRP",'W') ("TYR",'Y');
-
-char
-Three_letters_to_one_letter_aa_code::convert(const std::string &tlc)
-{
-  std::map<std::string, char>::const_iterator it = Three_letters_to_one_letter_aa_code::_t_to_o.find(tlc);
-  if (it == Three_letters_to_one_letter_aa_code::_t_to_o.end())
-    {
-      // std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
-      // 	  << tlc << std::endl;
-      // std::exit(EXIT_FAILURE);
-      return 'X';
-    }
-  return it->second;
-}
-
 
 // Classes needed by the aligner
 class Alignment_item
