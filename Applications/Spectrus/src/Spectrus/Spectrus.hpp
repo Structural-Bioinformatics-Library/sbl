@@ -166,7 +166,7 @@ class T_Spectrus
   Multiple_sequence_alignment* m_msa = nullptr;
 
   std::vector<std::string>& m_pdb_ids;
-  std::vector<Polypeptide_chain_representation*>& m_pcr_vec;
+  std::vector<const Polypeptide_chain_representation*>& m_pcr_vec;
   
   // This vector is filled with the pair of residues that never coexist or coexist only once
   // it's currently useless, but could be used to implement a strategy to deal with such pairs of residues
@@ -196,14 +196,14 @@ class T_Spectrus
   public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<Polypeptide_chain_representation*>& pcr_vec, 
+  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec, 
 	     std::string result_dir) :
     m_pdb_ids(pdb_ids),
     m_pcr_vec(pcr_vec),
     m_result_dir(result_dir)
   {}
 
-  T_Spectrus(Polypeptide_chain_representation* pcr, std::string result_dir) :
+  T_Spectrus(const Polypeptide_chain_representation* pcr, std::string result_dir) :
     m_result_dir(result_dir)
   { m_pcr_vec.push_back(pcr);  }
 
@@ -239,10 +239,10 @@ class T_Spectrus
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  void collect_valid_Calphas();  
+  void collect_Calphas__valid();  
 
   // ENM model
-  void build_ENM(Polypeptide_chain_representation*);
+  void build_ENM(const Polypeptide_chain_representation*);
   void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
   void compute_fluctuation_matrix_ENM();
 
@@ -288,7 +288,7 @@ class T_Spectrus
 
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::collect_valid_Calphas(){
+void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
   
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
     m_dim_nvi = m_msa->get_valid_alignment_length();
@@ -306,7 +306,7 @@ void T_Spectrus<SpectrusTraitsClass>::collect_valid_Calphas(){
 
   // process all chains
   unsigned chain_i = 0;
-  for (Polypeptide_chain_representation *pcr : m_pcr_vec){
+  for (const Polypeptide_chain_representation *pcr : m_pcr_vec){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
     Calphas.reserve( m_dim_nvi );
     
@@ -348,7 +348,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
   // a single structure: therefore, the max distance matrix is just a distance matrix
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim_nvi,m_dim_nvi);
   Calphas_vector& Calphas = m_Calphas_vectors[0];
-  Polypeptide_chain_representation* pcr = m_pcr_vec[0];
+  const Polypeptide_chain_representation* pcr = m_pcr_vec[0];
 
   // remember that we work with contiguous indices in 0..m_dim_nvi-1
   for (unsigned i = 0; i < m_dim_nvi; ++i)
@@ -365,7 +365,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::build_ENM(Polypeptide_chain_representation* chain){
+void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
   if (m_use_dssp)
@@ -445,7 +445,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
       bool ij_set = false;
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
+        const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
 	
 	// no need to check: recorded Calphas are valid
 	// if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
@@ -490,7 +490,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       double sum = 0., sum2 = 0.;
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
-        Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
+        const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
 	
 	// NB: validity_size>0: a position can be valid and still harbour - for some sequences
 	//if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
@@ -778,7 +778,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       std::cout << boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
     else
       std::cout << "\n";
-    collect_valid_Calphas();
+    collect_Calphas__valid();
 
     // Find the dimension of the matrices to compute and
     // compute the max distance between each residues to optimize out the

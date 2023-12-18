@@ -200,7 +200,7 @@ private:
 public:
   // Desctructor
   // Constructor
-  T_Atoms_contacts_finder(Polypeptide_chain_representation& P, double cm_dist_threshold) :
+  T_Atoms_contacts_finder(const Polypeptide_chain_representation& P, double cm_dist_threshold) :
     m_ncov_dist_threshold(cm_dist_threshold)
 {
   // enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};//indexed from 0 to N-1
@@ -213,8 +213,8 @@ public:
   const Pairwise_contacts_for_polypeptide_chain& get_contacts() const {return m_contacts;}
 
   // Functions finding the contacts, eash stored as an integer
-  void collect_covalent_contacts(Polypeptide_chain_representation& P);
-  void collect_non_covalent_contacts(Polypeptide_chain_representation& P);
+  void collect_covalent_contacts(const Polypeptide_chain_representation& P);
+  void collect_non_covalent_contacts(const Polypeptide_chain_representation& P);
   void collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain);
 
   //Functions returning the deconded contacs -- one contact ie one std::pair
@@ -224,10 +224,10 @@ public:
 
 template <class PCRep>
 void T_Atoms_contacts_finder<PCRep>::
-collect_non_covalent_contacts(Polypeptide_chain_representation& P)
+collect_non_covalent_contacts(const Polypeptide_chain_representation& P)
 {
   std::list<Point_xyz_with_atom> Heavy_atoms;
-  for(typename Polypeptide_chain_representation::Heavy_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
+  for(typename Polypeptide_chain_representation::Heavy_const_iterator it = P.heavy_begin(); it != P.heavy_end(); it++){
     Point_xyz_with_atom p(P.get_x(*it),  P.get_y(*it), P.get_z(*it), &(*it));
     Heavy_atoms.push_back(p);
   }
@@ -257,8 +257,8 @@ collect_non_covalent_contacts(Polypeptide_chain_representation& P)
 
 template <class PCRep>
 void  T_Atoms_contacts_finder<PCRep>::
-collect_covalent_contacts(Polypeptide_chain_representation& P){
-  for(typename Polypeptide_chain_representation::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
+collect_covalent_contacts(const Polypeptide_chain_representation& P){
+  for(typename Polypeptide_chain_representation::Bond_const_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
     int rn1 = (*it).get_first_atom().residue_sequence_number();
     int rn2 = (*it).get_second_atom().residue_sequence_number();
     m_contacts.add_contact(CT_COV, rn1, rn2);

@@ -13,8 +13,8 @@
 //
 //
 
-#ifndef _SBL_RESID_RESINDEX_FILTER_HPP_
-#define _SBL_RESID_RESINDEX_FILTER_HPP_
+#ifndef _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
+#define _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
 
 namespace SBL
 {
@@ -27,21 +27,28 @@ namespace SBL
 
 // Chains_structural_fitlers
 template <class PCRep> 
-class T_Chains_resids_presence_mapper{
+class T_Chains_residues_contiguous_indexer{
 
   protected:
   typedef PCRep    Polypeptide_chain_representation;
   
   //typedef std::vector<bool> Boolvec;
-  typedef std::vector<unsigned> Present_resid_to_its_index;
+  typedef std::vector<unsigned> Chain_res_set_num_to_contig_index;
 
-  std::vector< Present_resid_to_its_index > m_residm1;
+  std::vector< Chain_res_set_num_to_contig_index > m_residm1;
   std::vector<unsigned> m_resids_min;
   std::vector<std::string> m_sequences;
 
 public:
+  T_Chains_residues_contiguous_indexer(const PCRep& chain) {
+    std::vector<const PCRep*> chains;
+    chains.push_back(&chain);
+    process(chains);
+  }
   
-  T_Chains_resids_presence_mapper(std::vector<PCRep*>& chains) {
+  T_Chains_residues_contiguous_indexer(std::vector<const PCRep*>& chains){process(chains);}
+    
+  void process(std::vector<const PCRep*>& chains) {
     m_residm1.resize(chains.size());
     m_sequences.resize(chains.size());
     m_resids_min.resize(chains.size());
@@ -51,10 +58,10 @@ public:
       auto pcr = chains[i];
       
       unsigned resid_min = pcr->get_first_residue().residue_sequence_number();
-      unsigned resid_max =  pcr->get_last_residue().residue_sequence_number();
+      unsigned resid_max = pcr->get_last_residue().residue_sequence_number();
 
       // true/false for each (resid-1)
-      Present_resid_to_its_index& present = m_residm1[i]; present.resize(resid_max);      
+      Chain_res_set_num_to_contig_index& present = m_residm1[i]; present.resize(resid_max);      
       
       // a.a. symbol or - for each (resid-1)
       std::string& seq = m_sequences[i]; seq.resize(resid_max);
@@ -66,7 +73,7 @@ public:
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resid = ca_itb->residue_sequence_number();
 	seq[resid-1] = 'A'; // todo graph correct letter
-	present[resid-1] = index_present;
+	present[resid-1] = index_present++;
 	
 	// gap: update seq and resid2resinde
 	if (resid-resid_prev > 1){
@@ -79,8 +86,6 @@ public:
 	resid_prev = resid;
       }//CA of chain i
     }//chain i
-      // Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));//coords of CA
-      // m_maps_resid2CA[i]->insert( std::make_pair(resid, p) );
   }
   
   
@@ -89,6 +94,11 @@ public:
     return m_residm1[chain_i][seq_index] != std::numeric_limits<unsigned>::max();
   }
 
+  unsigned get_contig_index(unsigned resid){
+    assert(m_sequences.size() == 1);
+    assert(m_residm1[0][resid-1] != std::numeric_limits<unsigned>::max());
+    return m_residm1[0][resid-1];
+  }
   std::string get_my_unique_chain_seq() const {
     assert(m_sequences.size() == 1);
     return m_sequences[0];

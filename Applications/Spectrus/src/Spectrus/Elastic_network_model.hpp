@@ -44,6 +44,7 @@
 #include<SBL/CSB/Conformation_traits_vector.hpp>
 
 #include "Spectrus_utilities.hpp"
+#include "Chains_resids_presence_mapper.hpp"
 
 #include<chrono>
 // Map used to store the spring constant associated with each contact type
@@ -78,6 +79,8 @@ class T_Elastic_network_model{
 
   typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
   typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
+  
+  typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_presence_mapper;
 
 public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_generic;
@@ -108,7 +111,8 @@ private:
   // References to the objects used to avoid copying; const since we only read
   // const Polypeptide_chain_representation& m_PC;
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
-  std::map<unsigned, Point_xyz_with_atom> m_C_alphas;
+  Resids_presence_mapper m_resid_presence_mapper;
+  std::vector<Point_xyz_with_atom> m_Calphas;
   
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
@@ -132,15 +136,17 @@ public:
 			  const Spring_constants_order_vec& stiffnesses,
 			  ENM_stiffness_mode s_smode, NCOV_mode n_mode):
     m_PC(P),
+    m_resid_presence_mapper(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
     m_stiffness_mode(s_smode),
-    m_ncov_mode(n_mode) {}
+    m_ncov_mode(n_mode) {
+  }
 
   void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
   void set_ncov_mode(NCOV_mode n_mode) {m_ncov_mode = n_mode;}
 
-  // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
+  void collect_Calphas();
   void convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets);
 
   // Two functions to set the diffusion weights stored in the matrix Diff Maps DM_weights
@@ -160,23 +166,28 @@ public:
 
 // Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
 template <class PCRep>
+void  T_Elastic_network_model<PCRep>::collect_Calphas(){
+  m_Calphas.resize( m_PC.get_number_of_residues() );
+  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
+    // Coordinates and pointer to the atom
+    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
+    m_Calphas[ m_resid_presence_mapper.get_contig_index(it->residue_sequence_number()) ] = p;
+  }
+}
+ 
+
+template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
 convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
 
   std::cout << "->ENM::convert_contact_maps_to_sorted_triplets...\n";
-  
-  for(typename Polypeptide_chain_representation::Calpha_const_iterator it = m_PC.calphas_begin(); it != m_PC.calphas_end(); it++){
-    // Coordinates and pointer to the atom
-    Point_xyz_with_atom p(m_PC.get_x(*it),  m_PC.get_y(*it), m_PC.get_z(*it), &(*it));
-    m_C_alphas.insert( {p.get_atom()->residue_sequence_number(), p} );
-  }
   
   // Process all contacts of a given type
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     SBL::CSB::PC_contact_type c_type = v_itb->first;
     double k_spring = v_itb->second;
-    const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(c_type); // v_itb->first);
+    const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(c_type);
     
     SBL::CSB::Contact_map_for_one_ctype::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     std::cout << boost::format("...stiffness %s=%.2f : processing %d contacts") %  \
@@ -187,13 +198,14 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
       std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
       // Contact finder records resids
       unsigned resid_i = ij.first, resid_j = ij.second;
-
-      unsigned present_resid_i =resid_i-1,  present_resid_j =resid_j-1;
+      
+      unsigned contig_index_i = m_resid_presence_mapper.get_contig_index(resid_i),
+	 contig_index_j       = m_resid_presence_mapper.get_contig_index(resid_j);
       
       double k_spring_tuned = k_spring;
       if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_C_alphas[present_resid_i];
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_C_alphas[present_resid_j];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
 	const Atom* atom_i = calpha_i.get_atom();
 	const Atom* atom_j = calpha_j.get_atom();
 	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
@@ -201,10 +213,10 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_ijk>& triplets){
 	k_spring_tuned = k_spring*exp( - pow(dij-d0, 2) * 0.5); // we use \sigma = 1
 	// std::cout << "tuning " << std::flush;
       }
-      triplets.push_back( std::make_tuple(present_resid_i, present_resid_j, k_spring_tuned) );
+      triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
   }//one contact map
-  std::cout << boost::format("...ENM check: num Calphas is %d\n") % m_C_alphas.size();
+  std::cout << boost::format("...ENM check: num Calphas is %d\n") % m_Calphas.size();
 			     
   // lexico sort on (i,j) for the triplets
   std::sort(triplets.begin(), triplets.end(), less_for_triplets);
@@ -217,9 +229,10 @@ template <class PCRep>
 void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 {
   std::vector<Triplet_ijk> triplets;
+  collect_Calphas();
   convert_contact_maps_to_sorted_triplets(triplets);
   
-  unsigned dim = m_C_alphas.size() * 3;
+  unsigned dim = m_Calphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
 
@@ -258,8 +271,8 @@ void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_contacts()
 	if (idi == idj) continue; // diag terms take care of when i != j
 	
 	// atoms and squared distance from the Point_3 of the atoms
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_C_alphas[idi];
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_C_alphas[idj];
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[idi]; // bug
+	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[idj];
 	const Atom* atom_i = calpha_i.get_atom();
 	const Atom* atom_j = calpha_j.get_atom();
 	double dij2 = CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) );
@@ -419,10 +432,10 @@ void T_Elastic_network_model<PCRep>::
 fill_DM_weights_matrix_from_contacts(Matrix_sparse& DM_weights)
 {
   std::vector<Triplet_ijk> triplets;
+  collect_Calphas();
   convert_contact_maps_to_sorted_triplets(triplets);
   
-  unsigned dim = m_C_alphas.size();
-  // std::cout << "Num Calphas " << dim << std::endl;
+  unsigned dim = m_Calphas.size();
   std::cout <<
 	boost::format("...ENM::fill_DM_weights_matrix_from_contacts for mode %s, matrix size %s x %s\n") % ENM_stiffness_mode_str[m_stiffness_mode] % dim % dim;
 

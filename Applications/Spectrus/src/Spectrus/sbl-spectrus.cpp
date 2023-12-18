@@ -26,7 +26,7 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 
 #include "Spectrus_utilities.hpp"
-#include "Resid_resindex_filter.hpp"
+#include "Chains_resids_presence_mapper.hpp"
 
 #include "Spectrus.hpp"
 
@@ -48,11 +48,11 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
 
 // Filter for MSA_DS and MDA_DS
-typedef SBL::CSB::T_Chains_present_resids_maps<Polypeptide_chain_representation> Spectrus_PCR_resid_struct_filter;
+typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_presence_mapper;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter
-typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Spectrus_PCR_resid_struct_filter> MSA_one_letter_code;
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Resids_presence_mapper> MSA_one_letter_code;
 
 class Spectrus_traits_class_sbl{
   public:
@@ -279,12 +279,12 @@ int main(int argv, char** argc) {
   }
 
   // Load the chains
-  std::vector<Polypeptide_chain_representation*> pcrep_chains;
+  std::vector<const Polypeptide_chain_representation*> pcrep_chains;
   for(auto& protein : loader.get_protein_representations()) {
     pcrep_chains.push_back( &(protein->chains_begin()->second) );
   }
   // Prepare the struct filters -- one per chain
-  Spectrus_PCR_resid_struct_filter chains_filter(pcrep_chains);
+  Resids_presence_mapper chains_filter(pcrep_chains);
   
   // 2. MSA and valid indices 
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
