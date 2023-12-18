@@ -4,6 +4,8 @@
 #include <string>
 #include <boost/program_options.hpp>
 
+#include <SBL/CSB/Residues_coding_converters.hpp>
+
 #include "PDB_residues_and_atoms_matching.hpp"
 
 int main (int argc, char **argv)

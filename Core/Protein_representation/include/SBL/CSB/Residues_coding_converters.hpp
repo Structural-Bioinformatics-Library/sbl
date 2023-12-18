@@ -25,6 +25,8 @@
 #ifndef _SBL_RESIDUES_CODING_CONVERTERS_HPP_
 #define _SBL_RESIDUES_CODING_CONVERTERS_HPP_
 
+#include <boost/assign/list_of.hpp>
+
 namespace SBL
 {
   namespace CSB
@@ -67,3 +69,5 @@ Three_letters_to_one_letter_aa_code::convert(const std::string &tlc)
 
   }//end namespace GT
 }//end namespace CSB
+
+#endif

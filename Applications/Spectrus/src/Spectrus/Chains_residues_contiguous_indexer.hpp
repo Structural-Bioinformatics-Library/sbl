@@ -16,6 +16,8 @@
 #ifndef _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
 #define _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
 
+#include <SBL/CSB/Residues_coding_converters.hpp>
+
 namespace SBL
 {
   namespace CSB
@@ -72,7 +74,7 @@ public:
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resid = ca_itb->residue_sequence_number();
-	seq[resid-1] = Three_letters_to_one_letter_aa_code::convert( ca_itb->residue_name() );
+	seq[resid-1] = SBL::CSB::Three_letters_to_one_letter_aa_code::convert( ca_itb->residue_name() );
 	present[resid-1] = index_present++;
 	
 	// gap: update seq and resid2resinde
@@ -86,6 +88,12 @@ public:
 	resid_prev = resid;
       }//CA of chain i
     }//chain i
+    
+    // for fun
+    std::cout << "All sequences:\n";
+    for(auto s : m_sequences)
+      std::cout << s << "\n";
+    std::cout << "\n";
   }
   
   
