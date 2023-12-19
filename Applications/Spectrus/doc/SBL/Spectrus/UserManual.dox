@@ -45,6 +45,17 @@ for spectral clustering, removing the calculations of the ENM model.
 one exploits atomic fluctuations (for \eql{\Calpha} carbons) associated to conformational changes
 observed in the given structures.
 
+\section sec-Spectrus-using Using Spectrus
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sblspectrus : implementation of the  previous algorithm.
+Main options
+
+\li DSSP file
+
+\li \tored{file for specific chemical interactions}
+
+
 \section sec-Spectrus-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -264,6 +275,43 @@ provides two types of maps:
 \li first, alignment indices to sequence indices, i.e. maps from \eql{0..N-1} to \eql{0..s_i-1}
 \li second, alignment indices to valid sequences indices, i.e. maps from \eql{0..N-1} to \eql{0..N_v}.
 
+This mappings and the reserve mappings are provided by the following data members:
+\code{.cpp}
+      Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
+      Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
+      Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
+      Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
+\endcode
+
+\tored{move to package MSA}
+\verbatim
+Valid threshold set to 0
+MSA file set to fictitious-2prots.fasta
+
+MSA
+Chain and size:A 6
+AAA-AAA
+Chain and size:B 6
+A-AAAAA
+
+alignment_index_to_chain_index
+File chain is A; 7 indices in the table alignment_index_to_chain_index
+0 1 2 4294967295 3 4 5 
+File chain is B; 7 indices in the table alignment_index_to_chain_index
+0 4294967295 1 2 3 4 5 
+
+valid_alignment_index_to_chain_index
+File chain is A; 2 indices in the table 
+0 4 
+File chain is B; 2 indices in the table 
+0 4 
+\endverbatim
+
+\sbl_begin{remark}
+In practice, one proceeds in 2 steps: (i) Setup tables (1,2); then process columns of the MSA and setup tables (3,4).
+\sbl_end{remark}
+
+
 The previous class overlooks the presence of residues in the structures associated to the sequences of
 the MSI.
 
@@ -283,6 +331,7 @@ SBL::CSB::T_Chains_residues_contiguous_indexer, which contains a map
 from a residue sequence number (minus 1) to contiguous indices.
 
 \code{.cpp}
+    // parse all sequences and count missing residues at position j of the MSA
 	for(i=0; i<Base::m_MSA.size(); i++){
 	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
 	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
@@ -372,6 +421,18 @@ clusters containing indices in the range 0..N_v-1.
 One obtains the residue_sequence_numbers using
 the reverse maps provided by the class  SBL::CSB::T_Multiple_sequence_alignment_DS .
 
+
+<br><p><b> Spectrus : one versus multiple structures.</b>
+
+\li When loading the structure and its $\Calpha$ carbons,
+the corresponding sequence is built -- with X letters for residues missed
+in the structure.  The sequence thus has length max\_resid.
+
+\li m A structural filter is used to record missing residues
+-- thus invalid positions in the trivial MSA reduced to one sequence.
+We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
+
+
 \subsection sec-spectrus-main-hparams Hyper-parameters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -387,15 +448,6 @@ two Calpha are in  contact,
 \subsection sec-spectrus-main-programs Programs provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section sec-Spectrus-advanced Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\sblspectrus : implementation of the  previous algorithm.
-Main options
-
-\li DSSP file
-
-\li \tored{file for specific chemical interactions}
 
 \sbl_end_package_user_manual{Spectrus}
 */
