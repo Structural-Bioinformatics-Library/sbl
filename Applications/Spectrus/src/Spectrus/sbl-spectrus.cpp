@@ -310,10 +310,9 @@ int main(int argv, char** argc) {
   // Mode: ENM or DM
   else{
     assert( pcrep_chains.size() == 1);
-    std::string seq = chains_filter.get_my_unique_chain_seq();
+    std::string seq = chains_filter.get_seq_of_chain(0);
     msa.store_unique_seq("dummy_seq", seq);
-    msa.setup_valid_alignment(max_num_dashes); //xfc
-
+    msa.setup_valid_alignment(0); // max_num_dashes);
   }
 
   // Common options

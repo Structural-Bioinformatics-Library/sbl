@@ -9,7 +9,6 @@
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Edoardo Sarti  <edoardo.sarti@inria.fr>
 //
 //
 
@@ -38,7 +37,9 @@ class T_Chains_residues_contiguous_indexer{
   // we do not know how many resids are present in the sequence after the last one present in the structure !!!
   typedef std::vector<unsigned> Chain_res_set_num_to_contig_index;
   
+  // residue seq index minus one to a contiguous index
   std::vector< Chain_res_set_num_to_contig_index > m_residm1_to_contig_index;
+  
   std::vector<unsigned> m_resids_min;
   std::vector<std::string> m_sequences;
 
@@ -111,9 +112,12 @@ public:
     assert(m_residm1_to_contig_index[chain_i][resid-1] != std::numeric_limits<unsigned>::max());
     return m_residm1_to_contig_index[chain_i][resid-1];
   }
-  std::string get_my_unique_chain_seq() const {
-    assert(m_sequences.size() == 1);
-    return m_sequences[0];
+
+  // Used by Spectrus in single structure mode. since we use the MSA class, we need to provide
+  // the sequence -- to fill all tables
+  std::string get_seq_of_chain(unsigned chain_i) const {
+    assert(chain_i <= m_sequences.size());
+    return m_sequences[chain_i];
   }
 };
 

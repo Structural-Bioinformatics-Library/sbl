@@ -84,9 +84,9 @@ namespace SBL
 
 	// parse all seqs
 	for(i=0; i<Base::m_MSA.size(); i++){
-	  bool missing_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
-	  bool missing_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
-	  missing_at_j += missing_seq || missing_struct;
+	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
+	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
+	  missing_at_j += missing_in_seq || missing_in_struct;
 	}
 	std::cerr << "debug-msa " << " " << j << " missing " << missing_at_j << "\n";
 	Base::m_nb_missing_residue_per_position[j] = missing_at_j;

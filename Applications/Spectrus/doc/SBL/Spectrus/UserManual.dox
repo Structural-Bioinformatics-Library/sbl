@@ -235,27 +235,34 @@ The implementation requires a diverse set of pieces, which we now briefly presen
 
 <br><p><b> Filters on sequences and structures.</b>
 
-Consider a set of p structures, each containing m_i residues while the corresponding sequence has length n_i.
+\tored{Move to MSA engines}
+
+Consider a set of \eql{p} structures, each containing \eql{n_i} residues while the
+corresponding sequence has length \eql{s_i}.
 
 The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
-is a map from 0..n_i-1 to 0..n_i-1 : it maps
+is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
 a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cups \infty}.
 
+This class is constructed from a set of structures. Their sequences are not known,
+but we build the observed sequence on the fly, with exactly M residues if M
+is the largest residue sequence number. The one letter code of the amino acid is used,
+with X for residues missing in the structure.
 
 <br><p><b> Alignments.</b>
-Consider a MSA of length N, and assume each sequence has length n_i.
+Consider a MSA of length \eql{N}, and assume each sequence has length \eql{s_i}.
 
 \anchor def-valid-msa
 \sbl_begin{definition}
-A MSA position is valid provided there are at most p dashes in a MSA column. assume there
-are N_v valid positions.
+A MSA position is valid provided there are at most \eql{p} dashes in a MSA column. 
+The number of valid positions is denoted \eql{N_v}.
 \sbl_end{definition}
 
-SBL::CSB::T_Multiple_sequence_alignment_DS records res_indices (aka chain_indices), and maps them to 
-two types of indices: 
+SBL::CSB::T_Multiple_sequence_alignment_DS 
+provides two types of maps:
 
-\li first, sequence indices: map from 0..N-1 to 0..n_i-1
-\li second, valid sequences indices: map from 0..N-1 to 0..N_v
+\li first, alignment indices to sequence indices, i.e. maps from \eql{0..N-1} to \eql{0..s_i-1}
+\li second, alignment indices to valid sequences indices, i.e. maps from \eql{0..N-1} to \eql{0..N_v}.
 
 The previous class overlooks the presence of residues in the structures associated to the sequences of
 the MSI.
@@ -266,13 +273,25 @@ that it implements an extra check on each position of the MSA:
 
 \anchor def-valid-msa-struct
 \sbl_begin{definition}
-a position of the MSA  is valid if it is valid for SBL::CSB::T_Multiple_sequence_alignment_DS,
-and if the residue associated to a MSA position is present in every structure -- which we verify
-using the class  SBL::CSB::T_Chains_residues_contiguous_indexer
+Consider a MSA and the associated structures.
+A position of the MSA  is valid if it is valid for SBL::CSB::T_Multiple_sequence_alignment_DS,
+and if the residue associated to a MSA position is present in every structure 
 \sbl_end{definition}
 
-<br><p><b> Contacts.</b>
-Given a polypeptide chain, consider the following classes of contacts, defined as interacting residues
+In practice, this latter check is provided by the class
+SBL::CSB::T_Chains_residues_contiguous_indexer, which contains a map
+from a residue sequence number (minus 1) to contiguous indices.
+
+\code{.cpp}
+	for(i=0; i<Base::m_MSA.size(); i++){
+	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
+	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
+	  missing_at_j += missing_in_seq || missing_in_struct;
+	}
+\endcode
+
+<br><p><b> Contacts.</b>  Given a polypeptide chain, consider the
+following classes of contacts, defined as interacting residues
 
 \li CT_COV: covalent contacts
 \li CT_NCOV: non covalent contacts
