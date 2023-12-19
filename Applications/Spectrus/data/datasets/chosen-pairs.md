@@ -4,6 +4,13 @@ sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe...
 
 
+# Comparison with ecod
+# i################################################################################
+#  wget http://prodata.swmed.edu/ecod/distributions/ecod.latest.domains.txt -> in prod
+
+# For now it's manual. Have to implement optimal transport
+python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clustering-4zit-A-k9.txt 4zit.pdb A
+
 
 # sars-cov-2
 # i################################################################################
