@@ -1,21 +1,15 @@
+#! /usr/bin/python3
+
 import os
 import sys
 import subprocess
+from SBL import Spectrus_stats_utils
 
 results_fn = sys.argv[1]
 pdb_fn = sys.argv[2]
 ch = sys.argv[3]
 
-def extract_domains_spectrus(results_fn, pdb_fn, ch):
-    cluster_ids_list = []
-
-    with open(results_fn) as f:
-        for line in f:
-            if not line.startswith("#"):
-                cid = line.split()[1]
-                cluster_ids_list.append(cid)
-    cluster_ids_set = set(cluster_ids_list)
-    
+def extract_chain_resids_from_coords(pdb_fn, ch):
     resids_list = []
     with open(pdb_fn) as f:
         for line in f:
@@ -23,7 +17,19 @@ def extract_domains_spectrus(results_fn, pdb_fn, ch):
                 resid = line[22:26].strip()
                 if resid not in resids_list:
                     resids_list.append(resid)
-    
+    return resids_list
+
+
+def extract_domains_spectrus(results_fn, resids_list):
+    cluster_ids_list = []
+
+    with open(results_fn) as f:
+        for line in f:
+            if not line.startswith("#"):
+                cid = line.split()[1]
+                cluster_ids_list.append(int(cid))
+    cluster_ids_set = set(cluster_ids_list)
+
     if len(resids_list) != len(cluster_ids_list):
         print(len(resids_list), len(cluster_ids_list))
         print(resids_list)
@@ -49,21 +55,73 @@ def extract_domains_spectrus(results_fn, pdb_fn, ch):
                     ranges[-1].append(ranges[-1][0])
                 consecutive = False
         all_ranges.append((cid, ranges))
-    
-    return sorted(all_ranges, key= lambda x:int((x[1][0][0])))
+
+    # Format cluster files
+    for i, resid in enumerate(resids_list):
+        cluster_ids_list[i]
+
+    return sorted(all_ranges, key= lambda x:int((x[1][0][0]))), cluster_ids_list
+
+def extract_domains_ecod(pdbid, ch, ecod_fn):
+    pdbid = os.path.basename(pdb_fn)[:4]
+    ecod_fn = "${SBL_DIR}/Applications/Spectrus/prod/ecod.latest.domains.txt"
+    p = subprocess.run(f"bash sblprod-get-domains-ecod.sh {pdbid} {ch} {ecod_fn}", shell=True, stdout=subprocess.PIPE)
+    domains_ecod_txt_list = p.stdout.decode('utf-8').split()
+
+    domains_list = []
+    for dom_txt in domains_ecod_txt_list:
+        ranges = [x.split(":")[1].split("-") for x in dom_txt.split(",")]
+        domains_list.append(ranges)
+    return domains_list
+
+
+def perform_d_family_matching(clust1, clust2):
+    with open("clust1.tmp.txt", "w") as f:
+        for i in clust1:
+            f.write(str(i)+"\n")
+    with open("clust2.tmp.txt", "w") as f:
+        for i in clust2:
+            f.write(str(i)+"\n")
+
+    subprocess.run("sbl-cmp-clust-dfam.exe -f clust1.tmp.txt -f clust2.tmp.txt -d test.txt --log", shell=True)
 
 
 def compare_domains(results_fn, pdb_fn, ch):
+    resids_list = extract_chain_resids_from_coords(pdb_fn, ch)
+    domains_spectrus_with_names, clusters_ids_spectrus_list = extract_domains_spectrus(results_fn, resids_list)
+
     domains_spectrus = []
-    for cid, r in extract_domains_spectrus(results_fn, pdb_fn, ch):
+    for cid, r in domains_spectrus_with_names:
         domains_spectrus.append(r)
+
     pdbid = os.path.basename(pdb_fn)[:4]
     ecod_fn = "${SBL_DIR}/Applications/Spectrus/prod/ecod.latest.domains.txt"
-    p = subprocess.run(f"bash get_domains_ecod.sh {pdbid} {ch} {ecod_fn}", shell=True, stdout=subprocess.PIPE)
-    domains_ecod = p.stdout.decode('utf-8').split()
+    domains_ecod = extract_domains_ecod(pdbid, ch, ecod_fn)
 
     print(domains_spectrus)
     print(domains_ecod)
+
+    clusters_ids_ecod_list = [-1]*len(resids_list)
+    for idom, dom in enumerate(domains_ecod):
+        for r in dom:
+            b = resids_list.index(r[0])
+            e = resids_list.index(r[1])
+        for i in range(b, e+1):
+            clusters_ids_ecod_list[i] = idom
+    sup = max(clusters_ids_ecod_list)+1
+    for i in range(len(clusters_ids_ecod_list)):
+        if clusters_ids_ecod_list[i] == -1:
+            clusters_ids_ecod_list[i] = sup
+    
+    for i in range(len(resids_list)):
+        print(resids_list[i], clusters_ids_spectrus_list[i], clusters_ids_ecod_list[i])
+
+    # VoI
+    print(clusters_ids_spectrus_list,)
+    print(clusters_ids_ecod_list)
+    print(Spectrus_stats_utils.VoI(clusters_ids_spectrus_list, clusters_ids_ecod_list))
+
+    perform_d_family_matching(clusters_ids_spectrus_list, clusters_ids_ecod_list)
 
 
 if __name__ == "__main__":

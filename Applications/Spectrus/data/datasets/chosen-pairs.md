@@ -7,11 +7,11 @@ sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wd
 
 # Comparison with ecod
 # i################################################################################
+# Download the domain database (one file txt)
 #  wget http://prodata.swmed.edu/ecod/distributions/ecod.latest.domains.txt -> in prod
 
-# For now it's manual. Have to implement optimal transport
+# D_family_matching
 python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clustering-4zit-A-k9.txt 4zit.pdb A
-
 
 # sars-cov-2
 # i################################################################################
