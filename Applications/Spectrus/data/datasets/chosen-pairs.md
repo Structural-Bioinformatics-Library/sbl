@@ -2,6 +2,7 @@ sbl-pdb-align.py -f  --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath 
 sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe...
+sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
 
 
 
@@ -11,7 +12,10 @@ sbl-rmsd-flexible-proteins-kpax.exe...
 sbl-pdb-align.py -f xx.pdb yy.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath 
 sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
-sbl-rmsd-flexible-proteins-kpax.exe...
+
+todo sbl-rmsd-flexible-proteins-kpax.exe...
+
+
 
 * lRMSD for the id alignment using 300 residues: 50.80
 * Spectrus mode MSA: valid length and alignment length are  343 1341 residues
@@ -20,10 +24,13 @@ sbl-rmsd-flexible-proteins-kpax.exe...
 ## 7A93.pdb chains A and C: open and closed conformations of the RBD
 sbl-pdb-align.py -f 7A93.pdb 7A93.pdb --chains A C
 ./sbl-spectrus-run.py --msa-fpath  7A93-7A93.fasta --structures-fpath  7A93-7A93.txt
-
+sbl-kpax-iterative-alignment.exe -f 7A93.pdb -f 7A93.pdb  --load-chains A --load-chains A --load-chains C -v 2
+sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C
 
 * lRMSD for the id alignment using 1074 residues: 10.10
 * Spectrus mode MSA: valid length and alignment length are  1074 1287 residues
+
+
 
 
 ## 7A93.pdb 6XRA.pdb : fusion machinery
@@ -110,10 +117,10 @@ model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
 ./sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt
 sbl-kpax-iterative-alignment.exe -f  1n0u.pdb  -f 1n0v.pdb --load-chains A --load-chains C -v 2
-sbl-rmsd-flexible-proteins-kpax.exe  -f 1n0u.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0u-A-k3.spec --load-chains A -f 1n0v.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0v-C-k3.spec --load-chains C
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1n0u.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0u-A-k2.spec --load-chains A -f 1n0v.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0v-C-k2.spec --load-chains C
 
 * lRMSD for the id alignment using 818 residues: 13.60
-* Spectrus mode MSA: valid length and alignment length are  818 842 residues
+* Spectrus mode MSA: valid length and alignment length are  819 842 residues
 * ccl: OK
 
 * kpax:
@@ -126,10 +133,9 @@ Alignment dRMSD : 2.799473
 
 * combined-rmsd:
 Label comparison between chain A of  and chain C of  -- one line: label lRMSD #amino acids
-Dom-0 1.001	455
-Dom-1 0.878	73
-Dom-2 4.115	282
-Weighted lRMSD 2.555 involving a total of 810 amino acids
+Dom-0 1.244	459
+Dom-1 2.106	325
+Weighted lRMSD 1.657 involving a total of 784 amino acids
 
 
 
