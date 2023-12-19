@@ -64,17 +64,7 @@ Dom-2 0.870	388
 Weighted lRMSD 4.127 involving a total of 1015 amino acids
 
 
-## 7A93.pdb 6XRA.pdb : fusion machinery
-
-7A93.pdb
-model idx:0 chain_id:A aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 resid_max:1146 resid_span:1133
-model idx:0 chain_id:B aa_in_primary_seq:1287 aa_in_struct:1073 resid_min:14 resid_max:1146 resid_span:1133
-model idx:0 chain_id:C aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 resid_max:1146 resid_span:1133
-
-6XRA.pdb
-model idx:0 chain_id:C aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
-model idx:0 chain_id:A aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
-
+## 7A93.pdb 6XRA.pdb : fusion machinery : too many refolding events => of no interest
 
 
 # AcrB

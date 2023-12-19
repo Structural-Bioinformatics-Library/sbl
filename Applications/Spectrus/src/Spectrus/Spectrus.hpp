@@ -405,7 +405,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // 3. Build similarity matrix passed to spectral clustering
 
   build_ENM(m_pcr_vec[0]);
-  m_elastic_network_model->fill_ENM_Hessian_from_contacts();
+  m_elastic_network_model->fill_ENM_Hessian_from_residue_contacts();
   m_elastic_network_model->dump_Hessian();
 
   // should go into compute_distance_fluctuation_matrix() ?
@@ -802,7 +802,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       build_ENM(m_pcr_vec[0]);
       // bug todo: in ENM ... fill with resindices rather than resids ???
       // todo: pass a mode to use resindex and not resids !!!
-      m_elastic_network_model->fill_DM_weights_matrix_from_contacts(m_sim_DM_weight_matrix);
+      m_elastic_network_model->fill_DM_weights_matrix_from_residue_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix
     else {

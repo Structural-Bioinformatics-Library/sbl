@@ -91,10 +91,9 @@ public:
     }//chain i
     
     // for fun
-    std::cout << "All sequences:\n";
-    for(auto s : m_sequences)
-      std::cout << s << "\n";
-    std::cout << "\n";
+    //std::cout << "All sequences:\n";
+    //for(auto s : m_sequences)       std::cout << s << "\n";
+    // std::cout << "\n";
   }
   
   

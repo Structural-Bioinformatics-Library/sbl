@@ -302,14 +302,23 @@ Given one polypeptide chain,
 the class SBL::CSB::T_Elastic_network_model implements the ENM model from 
 \cite atilgan2001anisotropy .
 
+As usual, the structure processed may have missing residues at the C-ter and/or N-ter,
+and also within the structure. On the other hand, indices in Eigen start at 0.
+Therefore, residue sequence numbers are converted to contiguous indices using the class
+ SBL::CSB::T_Chains_residues_contiguous_indexer .
+
+An ENM model can be seen as a graph whose vertices are residues, connected by edges.
+
+The Calphas are collected and inserted into a vector indexed by contiguous indices.
+
+Contacts are sought between residue sequence numbers.  These contacts
+are also converted to contiguous indices which can be used in Eigen
+matrices -- Eigen indices start at 0.
+
 Linear algebra operations are carried out using the 
 <a HREF="https://eigen.tuxfamily.org/"> Eigen</a> library.
 
-As usual, the structure processed may have missing residues at the C-ter and/or N-ter,
-and also within the structure. On the other hand, indices in Eigen start at 0.
 
-Therefore, residue sequence numbers are converted to contiguous indices using the class
- SBL::CSB::T_Chains_residues_contiguous_indexer .
 
 <br><p><b>Clustering and spectral clustering.</b>
 Spectral clustering is implemented in the class
