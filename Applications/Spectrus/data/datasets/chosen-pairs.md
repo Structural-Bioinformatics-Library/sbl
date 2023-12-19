@@ -18,7 +18,8 @@ python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clu
 
 sbl-pdb-align.py -f xx.pdb yy.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath 
-sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
+
+ sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec 
 
 todo sbl-rmsd-flexible-proteins-kpax.exe...
 
@@ -31,13 +32,36 @@ todo sbl-rmsd-flexible-proteins-kpax.exe...
 ## 7A93.pdb chains A and C: open and closed conformations of the RBD
 sbl-pdb-align.py -f 7A93.pdb 7A93.pdb --chains A C
 ./sbl-spectrus-run.py --msa-fpath  7A93-7A93.fasta --structures-fpath  7A93-7A93.txt
-sbl-kpax-iterative-alignment.exe -f 7A93.pdb -f 7A93.pdb  --load-chains A --load-chains A --load-chains C -v 2
-sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C
+sbl-kpax-iterative-alignment.exe -f 7A93.pdb --load-chains A -f 7A93.pdb --load-chains C  -v 2
+
+sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C
+
 
 * lRMSD for the id alignment using 1074 residues: 10.10
 * Spectrus mode MSA: valid length and alignment length are  1074 1287 residues
 
+* kpax
+Statistics:
+Alignment length: 882
+Alignment score : 673.970199
+Alignment identity percentage: 0.927438
+Alignment similarity percentage: 0.933107
+Alignment lRMSD : 1.696043
+Alignment dRMSD : 1.278701
 
+
+* combined-rmsd with k=2
+Label comparison between chain A of  and chain C of  -- one line: label lRMSD #amino acids
+Dom-0 9.401	627
+Dom-1 0.870	388
+Weighted lRMSD 7.409 involving a total of 1015 amino acids
+
+* combined-rmsd with k=3
+Label comparison between chain A of  and chain C of  -- one line: label lRMSD #amino acids
+Dom-0 1.700	358
+Dom-1 7.702	269
+Dom-2 0.870	388
+Weighted lRMSD 4.127 involving a total of 1015 amino acids
 
 
 ## 7A93.pdb 6XRA.pdb : fusion machinery
@@ -50,6 +74,7 @@ model idx:0 chain_id:C aa_in_primary_seq:1287 aa_in_struct:1074 resid_min:14 res
 6XRA.pdb
 model idx:0 chain_id:C aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
 model idx:0 chain_id:A aa_in_primary_seq:1310 aa_in_struct:348 resid_min:703 resid_max:1197 resid_span:495
+
 
 
 # AcrB

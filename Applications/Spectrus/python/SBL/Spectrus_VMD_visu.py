@@ -35,7 +35,8 @@ class Spectrus_VMD_visu:
 
             if clust_k == best_k:
                 self.vmd_cmd_best = "vmd -e %s" % ofp
-                # for that file: also dump the spec file
+
+            if clust_k == best_k or clust_k == best_k+1:
                 self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, f)
 
         print("Command to view best cluster:", self.vmd_cmd_best)
