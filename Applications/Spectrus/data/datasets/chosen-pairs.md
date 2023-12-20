@@ -1,9 +1,21 @@
+# Overview of sections
+# i################################################################################
+# Generic commands used throughout
+# Comparison with ecod
+# Sars-Cov-2
+# AcrB
+# DB of molecular motions
+# KO cases
+
+
+# i################################################################################
+# Generic commands used throughout
+# i################################################################################
 sbl-pdb-align.py -f  --chains A A
 ./sbl-spectrus-run.py --msa-fpath --structures-fpath 
 sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe...
 sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
-
 
 # i################################################################################
 # Comparison with ecod
@@ -38,7 +50,7 @@ SPECTRUS [[['1', '175']], [['176', '276']]]
 ECOD [[['182', '276']], [['1', '181']]]
 
 # i################################################################################
-# sars-cov-2
+# Sars-Cov-2
 # i################################################################################
 
 sbl-pdb-align.py -f xx.pdb yy.pdb --chains A A
@@ -101,7 +113,7 @@ mv unaligned.txt 4zit_ABC.txt
 ./sbl-spectrus-run.py --msa-fpath 4zit_ABC.fasta --structures-fpath 4zit_ABC.txt
 
 # i################################################################################
-# DB mmolecular motions
+# DB of molecular motions
 # i################################################################################
 
 # 1ggg 1wdn
@@ -203,7 +215,7 @@ model idx:0 chain_id:D aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 
 
 
 # i################################################################################
-# sec-KO
+# KO cases
 # i################################################################################
 
 

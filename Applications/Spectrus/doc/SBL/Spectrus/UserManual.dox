@@ -11,8 +11,6 @@
 
 \tableofcontents
 
-\fc{
-calculation of eigenvals and vec:  Eigen::Success}
 
 \section sec-Spectrus-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -60,6 +58,11 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
+\subsection sec-spectrus-using-one Single structure: modes ENM and DM
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
 
 <br><p><b> Single structure modes: ENM and DM.</b>
 
@@ -67,12 +70,8 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 
 \li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
 
-
-
-<br><p><b> Multiple structures modes: MSA.</b>
-
-Summarizing, the following two files are dumped:
-
+\subsection sec-spectrus-using-many Many structures: mode MSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Main options
 
@@ -165,8 +164,17 @@ Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting atoms is assigned one or several stiffness
-values. In case of duplicate values for two residues, the max value
-is used. The matrix \eql{W} of these stiffnesses is directly used by
+values. In case of duplicate values for two residues, the max value is
+used. To alleviate the incidence of the distance threshold used to
+identify neighboring residues -- see above, each stiffness constant is
+softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
+
+\anchor eq-gamma-soft
+\f{equation}
+\gamma_{\text{soft}} = \gamma_\text{contact}*exp( - (\dij-d_0)^2 / 2)  .
+\f}
+
+The corresponding matrix \eql{W}  is directly used by
 the spectral clustering algorithm, see below.
 
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
@@ -175,7 +183,7 @@ disimilar sequences.  Given a MSA, the atomic distance fluctuation
 of  Eq. \ref eq-fluct is computed from the distances observed in the structures.
 
 
-\subsection sec-spectrus-step-three Spectral clustering for a fixed number of clusters/domains
+\subsection sec-spectrus-step-three Spectral clustering for a fixed number k of clusters/domains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The similarity matrix \eql{W} is used to perform spectral clustering, see
@@ -365,6 +373,12 @@ The class SBL::GT::T_Spectral_clustering
 which internally uses the generic version of \latex{\kmeanspp}
 which handles points on the unit sphere \eql{\Sd{k-1}}, via the class
 SBL::GT::T_Cluster_engine_k_means .
+
+\sbl_begin{remark}
+As a sanity check, spectral clustering uses the post-condition based
+on Eigen::Success to ensure that the computation of eigenvalues/vectors succeeded.
+Naturally, the corresponding assert is discarded for optimized compiled codes.
+\sbl_end{remark}
 
 \sbl_comment{todo: mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand}
 
