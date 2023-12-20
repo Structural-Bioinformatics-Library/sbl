@@ -273,6 +273,9 @@ is obtained via
 m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
 \endcode
 
+\sbl_comment{In practice, one proceeds in 2 steps: (i) Setup tables (1,2); then process columns of the MSA and setup tables (3,4).}
+
+
 \subsection sec-alignment-contig-index Contiguous indexers
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -307,7 +310,92 @@ denoted with the letter X in the sequence.
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> Sequence information.</b>
+The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered specializes
+SBL::CSB::T_Multiple_sequence_alignment_DS , making it possible
+to filter the valid positions of the MSA using a functor.
+See section below for one example.
+
+\sbl_begin{remark}
+A non trivial filtering example is provided in the package
+\sbl_ref_package{Spectrus}, where valid positions in the MSA
+are invalidated if one (or several) structures miss a particular residue.
+\sbl_end{remark}
+
+\section sec-alignment-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following examples show how to use the two specializations of the
+alignment engines with \seqan and \Apurva, and how to
+use the two provided modules.
+
+\subsection sec-alignment-examples-seqan Sequence alignments with Seqan
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example loads an input set of polypeptidic chains from two PDB
+files and align their sequences. Then it dumps the aligner score from
+\seqan, together with the identity and similarity percentages. Note
+that a fifth argument is required corresponding to the occupancy
+policy, i.e how atoms with an occupancy lower than 1 in the PDB file
+should be treated.
+
+\include "Alignment_engines/example_alignment_engine_sequences.cpp"
+
+See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
+
+\sbl_begin{remark} The file "SBL/CSB/residue_to_one_letter_code.hpp"
+defines the method residue_to_one_letter_code(), which converts the 3
+letters code of a residue to its 1 letter version.  
+\sbl_end{remark}
+
+
+\subsection sec-alignment-examples-apurva Structural alignments with Apurva
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example loads an input set of polypeptidic chains from two PDB
+files and align their structures. The coordinates of the residues are
+the coordinates of the carbon \eql{\alpha} of the residue. Then it
+dumps the aligner score from \Apurva, the identity
+and similarity percentages, and the dRMSD and the lRMSD of the output
+alignment. Note that a fifth argument is required corresponding to the
+occupancy policy, i.e how atoms with an occupancy lower than 1 in the
+PDB file should be treated.
+
+\include "Alignment_engines/example_alignment_engine_structures.cpp"
+
+
+\sbl_begin{remark}The definition of the Structure data structure is
+the same as the Sequence data structure.\sbl_end{remark}
+
+Note that \Apurva can filter the alignment with
+Secondary Structure Elements (SSE), if these are provided. The
+Sequence data structure is designed so that \Apurva
+uses the SSE information in the PDB file to filter the alignment.
+
+\subsection sec-alignment-examples-module-sequences Module for sequence alignments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example is similar to the example in section \ref sec-alignment-examples-seqan, except that it uses a module to perform
+the work. In particular, the alignment and the analysis are done
+within the module. It also offers the possibility to report the
+alignment into a \Graphviz file.
+
+\include "Alignment_engines/example_alignment_sequences_module.cpp"
+
+\subsection sec-alignment-examples-module-structures Module for structural alignments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example is similar to the example in section \ref sec-alignment-examples-apurva, except that it uses a module to perform
+the work. In particular, the alignment and the analysis are done within the module. It
+also offers the possibility to report the alignment into a \Graphviz
+file.
+
+\include "Alignment_engines/example_alignment_structures_module.cpp"
+
+\subsection sec-alignment-msa-filtered-vs-non-filtered MSA: filtered versus non filtered
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We provide a toy example to compare the data structures
+SBL::CSB::T_Multiple_sequence_alignment_DS and SBL::CSB::T_Multiple_sequence_alignment_DS_filtered .
 
 <br><p><b> Toy example.</b>
 Consider the following alignment between two chains of length 7:
@@ -371,73 +459,6 @@ File chain is B; 2 indices in the table m_valid_alignment_idx_to_chain_idx
 Note in particular that if one filters out - and position for which residues are missing
 (even residues in our dummy example), sequence indices 3 and 5 only remain valid.
 
-
-
-\section sec-alignment-examples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The following examples show how to use the two specializations of the
-alignment engines with \seqan and \Apurva, and how to
-use the two provided modules.
-
-\subsection sec-alignment-examples-seqan Sequence alignments with Seqan
-
-This example loads an input set of polypeptidic chains from two PDB
-files and align their sequences. Then it dumps the aligner score from
-\seqan, together with the identity and similarity percentages. Note
-that a fifth argument is required corresponding to the occupancy
-policy, i.e how atoms with an occupancy lower than 1 in the PDB file
-should be treated.
-
-\include "Alignment_engines/example_alignment_engine_sequences.cpp"
-
-See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
-
-\sbl_begin{remark} The file "SBL/CSB/residue_to_one_letter_code.hpp"
-defines the method residue_to_one_letter_code(), which converts the 3
-letters code of a residue to its 1 letter version.  
-\sbl_end{remark}
-
-
-\subsection sec-alignment-examples-apurva Structural alignments with Apurva
-
-This example loads an input set of polypeptidic chains from two PDB
-files and align their structures. The coordinates of the residues are
-the coordinates of the carbon \eql{\alpha} of the residue. Then it
-dumps the aligner score from \Apurva, the identity
-and similarity percentages, and the dRMSD and the lRMSD of the output
-alignment. Note that a fifth argument is required corresponding to the
-occupancy policy, i.e how atoms with an occupancy lower than 1 in the
-PDB file should be treated.
-
-\include "Alignment_engines/example_alignment_engine_structures.cpp"
-
-
-\sbl_begin{remark}The definition of the Structure data structure is
-the same as the Sequence data structure.\sbl_end{remark}
-
-Note that \Apurva can filter the alignment with
-Secondary Structure Elements (SSE), if these are provided. The
-Sequence data structure is designed so that \Apurva
-uses the SSE information in the PDB file to filter the alignment.
-
-\subsection sec-alignment-examples-module-sequences Module for sequence alignments
-
-This example is similar to the example in section \ref sec-alignment-examples-seqan, except that it uses a module to perform
-the work. In particular, the alignment and the analysis are done
-within the module. It also offers the possibility to report the
-alignment into a \Graphviz file.
-
-\include "Alignment_engines/example_alignment_sequences_module.cpp"
-
-\subsection sec-alignment-examples-module-structures Module for structural alignments
-
-This example is similar to the example in section \ref sec-alignment-examples-apurva, except that it uses a module to perform
-the work. In particular, the alignment and the analysis are done within the module. It
-also offers the possibility to report the alignment into a \Graphviz
-file.
-
-\include "Alignment_engines/example_alignment_structures_module.cpp"
 
 \sbl_end_package_user_manual{Alignment_engines}
 */
