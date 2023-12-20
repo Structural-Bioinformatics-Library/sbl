@@ -44,11 +44,14 @@ class Spectrus_run :
         if self.options["msa_fpath"] != None:
             if os.path.exists(self.options["msa_fpath"]):
                 entry = self.options["msa_fpath"]
+                self.options["mode"] = "MSA"
             else:
                 sys.exit( (self.options["msa_fpath"] + " does not exist") )
         elif self.options["pdb_fpath"] != None:
             if os.path.exists(self.options["pdb_fpath"]):
                 entry = self.options["pdb_fpath"]
+                if self.options["mode"] != "DM" and self.options["mode"] != "ENM":
+                    sys.exit("Expecting DM or ENM mode here")
             else:
                 sys.exit( (self.options["pdb_fpath"] + " does not exist") )
         # ff = os.path.basename(entry)
@@ -76,7 +79,7 @@ class Spectrus_run :
         # Command and info to create the output directory
         # These are fleshed when inspecting the individual options
         self.command = [self.spectrus_exe]
-        self.odir_info = ["results", self.options["dataset"].get_short_name(), self.options["mode"]]
+        self.odir_info = [self.options["dataset"].get_short_name(), self.options["mode"]]
 
         # Num clusters
         if self.options["kmin"] != None:
@@ -84,29 +87,37 @@ class Spectrus_run :
         if self.options["kmax"] != None:
             self.command += ["--kmax", str(self.options["kmax"])]
 
-        # Stiffness mode
-        if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
-            self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
-        if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
-            self.command += ["--ncov-mode", self.options["ncov_mode"]]
-
-        # Values of stiffnesses: COV, NCOV, HBONDs
-        if self.options["stiffness_cov"] != None:
-            self.command += ["--stiffness-cov",  str(self.options["stiffness_cov"])]
-            self.odir_info.append(str(self.options["stiffness_cov"]))
-        if self.options["stiffness_ncov"] != None:
-            self.command += ["--stiffness-ncov",  str(self.options["stiffness_ncov"])]
-            self.odir_info.append(str(self.options["stiffness_ncov"]))
-        if self.options["stiffness_hbond"] != None:
-            self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
-            self.odir_info.append(str(self.options["stiffness_hbond"]))
-
         # Distance thresholds for similarities
         if self.options["ncov_max_dist"] != None:
             self.command += ["--ncov-max-dist", str(self.options["ncov_max_dist"])]
         if self.options["sim_max_dist"] != None:
             self.command += ["--sim-max-dist", str(self.options["sim_max_dist"])]
 
+        # Single structure mode
+        if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
+            self.command += ["--mode", self.options["mode"]]
+            self.command += ["--filename", self.options["dataset"].get_pdb_fpath()]
+            self.command += ["--load-chains", self.options["dataset"].get_chain()]
+
+        # Stiffness mode
+        if self.options["mode"] == "DM":
+            if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
+                self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
+            if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
+                self.command += ["--ncov-mode", self.options["ncov_mode"]]
+
+            # Values of stiffnesses: COV, NCOV, HBONDs
+            if self.options["stiffness_cov"] != None:
+                self.command += ["--stiffness-cov",  str(self.options["stiffness_cov"])]
+                self.odir_info.append(str(self.options["stiffness_cov"]))
+            if self.options["stiffness_ncov"] != None:
+                self.command += ["--stiffness-ncov",  str(self.options["stiffness_ncov"])]
+                self.odir_info.append(str(self.options["stiffness_ncov"]))
+            if self.options["stiffness_hbond"] != None:
+                self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
+                self.odir_info.append(str(self.options["stiffness_hbond"]))
+
+        # MSA
         msa_fpath = self.options["dataset"].get_msa_fpath()
         if self.options["msa_fpath"] != None and os.path.exists(self.options["msa_fpath"]):
             self.options["mode"] =  "MSA"
@@ -115,16 +126,11 @@ class Spectrus_run :
             self.command += ["--msa-fpath", self.options["dataset"].get_msa_fpath()]
             self.command += ["--structures-fpath", self.options["dataset"].get_structures_fpath()]
 
-        if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
-            self.command += ["--mode", self.options["mode"]]
-            self.command += ["--filename", self.options["dataset"].get_pdb_fpath()]
-            self.command += ["--load-chains", self.options["dataset"].get_chain()]
 
             # in using dssp: stiffness of hbonds can be changed too
             if self.options["dssp_fpath"] :
                 self.odir_info.append("DSSP")
                 self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
-
 
         self.odir_name = "_".join(self.odir_info)
         self.odir_path = self.odir_name # path.join(self.options["exp_path"], self.odir_name)
@@ -197,7 +203,9 @@ class Spectrus_run :
             y = "norm_ave_ratio_distances_NN1_NN2",
             ax = ax
         )
-        self.quality_score_box_plot_path = path.join(self.odir_path,"quality_score_box_plot.pdf")
+
+        tmp = re.sub(".fasta_", "--", self.odir_path)
+        self.quality_score_box_plot_path = path.join(self.odir_path, ("%s-quality-score-plot.pdf" % tmp))
         ax.figure.savefig(self.quality_score_box_plot_path)
         return self.quality_score_box_plot_path
 

@@ -12,7 +12,7 @@
 \tableofcontents
 
 
-\section sec-Spectrus-intro Introduction
+\section sec-Spectrus-intro Introduction: from \latex{\spectrus} to \latex{\spectruspp}
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Defining <em> domains</em> within a polypeptide chain or protein

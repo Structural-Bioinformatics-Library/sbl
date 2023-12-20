@@ -175,6 +175,9 @@ model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 
 
 # 1n0u 1n0v
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+./sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A
+
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
 ./sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt
 sbl-kpax-iterative-alignment.exe -f  1n0u.pdb  -f 1n0v.pdb --load-chains A --load-chains C -v 2

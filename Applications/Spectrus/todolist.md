@@ -1,6 +1,7 @@
-1/ cluster_engine_k_means_center_of_mass.hpp  Cluster_engine_k_means_seed_selectors.hpp
-Cluster_engine_k_means_generic.hpp         Cluster_engine_spectral_clustering.hpp
-
+* package_main classes for the packages used/modified
+* arguments of spectrus.exe
+* notebook
+* website
 
 
 
@@ -15,21 +16,7 @@ queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1ggg-1wdn.fasta --structures-fpa
 
 Parameters:
 
-Debug:
-* msa, k=5 6 : provide kmin kmax to spectrus
 
-
-sbl-spectrus.exe --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --structures-fpath-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
-
-./sbl-spectrus.py --msa-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.fst --structures-fpath /user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --result-dir results_aligned-2prots_DM_10_1_5
-
-
-
-default values:
-
-* general mode: DM
-* mode for non covalent stiffness : soft ie k = k_0 * exp ( -(dij- d_0)^2/s/sigma^2 )
-* dist for non cov contacts: 8 A
 
 # Typical use cases
 # i ##############################################################################
