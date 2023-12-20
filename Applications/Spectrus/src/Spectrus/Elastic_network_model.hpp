@@ -40,11 +40,11 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/SVD> // SVD for least squares problem
 
-// Q: FT is not defined: how to include it?? Why is this not working??
 #include<SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
 
 #include "Spectrus_utilities.hpp"
-#include "Chains_residues_contiguous_indexer.hpp"
+
 
 #include<chrono>
 // Map used to store the spring constant associated with each contact type
@@ -442,7 +442,7 @@ fill_DM_weights_matrix_from_residue_contacts(Matrix_sparse& DM_weights)
   std::vector<Eigen_triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values
 
-  unsigned ccc=0;
+  // unsigned ccc=0;
   for(auto triple : triplets){
 	unsigned contig_index_i = get<0>(triple);
 	unsigned contig_index_j = get<1>(triple);

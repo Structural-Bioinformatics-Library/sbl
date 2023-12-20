@@ -17,17 +17,13 @@
 
 #include <SBL/IO/Protein_representation_loader.hpp>
 
-//#include<SBL/CSB/Multiple_sequence_alignment_polypeptide_representation.hpp>
-
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 
-// #include <SBL/CSB/Multiple_sequence_alignment_DS.hpp>
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
+#include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
 
 #include "Spectrus_utilities.hpp"
-#include "Chains_residues_contiguous_indexer.hpp"
-
 #include "Spectrus.hpp"
 
 // Existing

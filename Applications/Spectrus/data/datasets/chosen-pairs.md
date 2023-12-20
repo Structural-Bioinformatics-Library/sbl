@@ -111,6 +111,8 @@ ATOMS chainid also changed
 
 HET    GLN  B 227       9
 
+./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A
+
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
 sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb ---load-chains A --load-chains A -v 2
