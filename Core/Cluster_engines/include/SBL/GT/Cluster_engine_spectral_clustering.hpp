@@ -19,7 +19,6 @@
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Edoardo Sarti  <edoardo.sarti@inria.fr>
 //
 //
 

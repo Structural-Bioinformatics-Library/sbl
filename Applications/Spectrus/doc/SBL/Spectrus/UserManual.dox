@@ -23,7 +23,7 @@ inter-domain interactions. This problem is closely related to
 graph partitioning techniques, and spectral clustering in particular
 \cite von2007tutorial.
 
-The \spectrus algorithm from \cite ponzoni2015spectrus proposes a
+The \latex{\spectrus} algorithm from \cite ponzoni2015spectrus proposes a
 solution to this problem based on spectral techniques applied
 to a coarse-grain model involving \eql{\Calpha} carbons.
 In a nutshell, assume one is able to compute a pairwise fluctuation
@@ -60,7 +60,56 @@ fluctuations of \eql{\Calpha} carbons provided by the structures.
 \section sec-Spectrus-using Using Spectrus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{provide examples from the paper}
+
+<br><p><b> Hyper-parameters.</b>
+
+The algorithm uses the following important hyper-parameters:
+
+\li Contact map distance threshold:  threshold used to consider that
+two Calpha are in  contact,
+
+\li Stiffness constants,
+
+\li Similarity distance threshold: when creating the similarity matrix, max distance between two Calpha for which a similarity is non null.
+
+
+<br><p><b> Single structure modes: ENM and DM.</b>
+
+\li scores_repeats.csv: the scores obtained for all repeats and all values of k.
+
+\li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
+
+
+
+<br><p><b> Multiple structures modes: MSA.</b>
+
+Summarizing, the following two files are dumped:
+
+
+Main options
+
+\li --msa-file: a/b/c/aligned.afa 
+NB: this options automatically triggers the MSA mode
+
+\li --structures-list-file : list of PDB/mmCIF files and associated chains.
+NB1: this allows using a subset of the MSA
+NB2: PDB files must be in the same directory
+
+\li Other options: similar to ENM and DM modes. In particular:
+--sim-max-dist 20
+
+\sbl_begin{verbatim}
+1URZ.pdb A
+1RER.pdb A
+4CYL.pdb A
+2ALA.pdb A
+4OJC.pdb A
+1SVB.pdb A
+\sbl_end{verbatim}
+
+\sbl_begin{verbatim}
+sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
+\sbl_end{verbatim}
 
 
 \section sec-Spectrus-algos Algorithm
@@ -143,20 +192,16 @@ Define the degree of a vertex as the sum of similarities for incident
 edges, and let \eql{D} be the corresponding diagonal matrix.
 
 Consider  the usual unnormalized Laplacian \eql{L = D-W}.
-
-The clustering method uses the top k eigenvectors of the symmetric
+The clustering method uses the eigenvectors
+associated with the lowest \eql{k} eigenvalues of the symmetric
 Laplacian \eql{D^{-1/2} L D^{-1/2}}, see \cite ng2001spectral.
 
-The method consists of clustering the normalized rows of the matrix of
-k eigenvectors truncated to their first k coordinates.  This
+Then, one clusters the normalized rows of the \eql{n\times k} matrix of
+eigenvectors truncated to their first \eql{k} coordinates.  This
 clustering step on the unit sphere \eql{\Sd{k}} yields \eql{k}
 clusters.
 
-This step is carried out using
-algorithm k-means on the sphere  \eql{\Sd{k}},
-as implemented in the class  CSB::GT::T_Cluster_engine_k_means .
-
-\sbl_begin{remark} The original \spectrus uses k-medoid instead of
+\sbl_begin{remark} The original \latex{\spectrus} uses k-medoid instead of
 k-means \cite ponzoni2015spectrus .  There is so theoretical
 justification to this choice, and we opt for \kmeanspp implemented in
 a generic fashion to accommodate points on the unit sphere
@@ -195,40 +240,7 @@ range. Moreover, for each  \eql{k \in [k_{min}, k_{max}]}, a default number
 of repeats \eql{N_r=10} clusterings is performed and the best is retained for that
 value of \eql{k}.
 
-Summarizing, the following two files are dumped:
 
-\li scores_repeats.csv: the scores obtained for all repeats and all values of k.
-
-\li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
-
-
-\subsection sec-spectrus-mode-msa Multiple Sequence Alignment mode
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Main options
-
-\li --msa-file: a/b/c/aligned.afa 
-NB: this options automatically triggers the MSA mode
-
-\li --structures-list-file : list of PDB/mmCIF files and associated chains.
-NB1: this allows using a subset of the MSA
-NB2: PDB files must be in the same directory
-
-\li Other options: similar to ENM and DM modes. In particular:
---sim-max-dist 20
-
-\sbl_begin{verbatim}
-1URZ.pdb A
-1RER.pdb A
-4CYL.pdb A
-2ALA.pdb A
-4OJC.pdb A
-1SVB.pdb A
-\sbl_end{verbatim}
-
-\sbl_begin{verbatim}
-sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
-\sbl_end{verbatim}
 
 \section sec-Spectrus-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -429,20 +441,11 @@ in the structure.  The sequence thus has length max\_resid.
 We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
 
 
-\subsection sec-spectrus-main-hparams Hyper-parameters
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The algorithm uses the following important hyper-parameters:
-
-\li Contact map distance threshold:  threshold used to consider that
-two Calpha are in  contact,
-
-\li Stiffness constants,
-
-\li Similarity distance threshold: when creating the similarity matrix, max distance between two Calpha for which a similarity is non null.
 
 \subsection sec-spectrus-main-programs Programs provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+toto
 
 
 \sbl_end_package_user_manual{Spectrus}
