@@ -98,7 +98,7 @@ bonds -- e.g. from \dssp, CT_SALTB: contacts for salt bridges, etc.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now explain how the weights \eql{\wij} of the similarity matrix
-used for spectral clustering are coputed.
+used for spectral clustering are computed.
 
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting atoms is assigned one or several stiffness
@@ -121,9 +121,8 @@ w_{ij} =  exp^{ \frac{- f_{ij}^2} { 2 m^2}}.
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
 (MSA) mode handles the case of molecules with similar structures and
 disimilar sequences.  Given a MSA, the atomic distance fluctuation for
-a pair of a.a. is defined as the standard deviation of the distances
-across all structures given.
-This fluctuation is turned into a similarity using the previous formula.
+a pair of a.a., see Eq. \ref eq-fluct, 
+is computed from the distances observed in the structures.
 
 \sbl_begin{remark} This mode makes it possible to compare structures
 with very dissimilar sequences, e.g. fusion proteins in the same
@@ -135,12 +134,13 @@ class, provided that a MSA has been computed.
 \subsection sec-spectrus-step-three Spectral clustering at fixed k
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The similarity matrix is used to perform spectral clustering,
+The similarity matrix \eql{W} is used to perform spectral clustering,
 as proposed in \cite ng2001spectral -- see  also \cite von2007tutorial .
 
-In short, consider an edge weighted undirected graph, with weight matrix
-\eql{W}.  Define the degree of a vertex as the sum of similarities for
-incident edges, and let \eql{D} be the corresponding diagonal matrix.
+Consider the edge weighted undirected graph whose vertices are the
+individual residues, and whose edge weights are the \eql{\wij}.
+Define the degree of a vertex as the sum of similarities for incident
+edges, and let \eql{D} be the corresponding diagonal matrix.
 
 Consider  the usual unnormalized Laplacian \eql{L = D-W}.
 
