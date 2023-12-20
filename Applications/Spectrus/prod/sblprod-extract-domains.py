@@ -1,5 +1,14 @@
 #! /usr/bin/python3
 
+## Accessing environment variable
+#i################################################################################
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+
 import os
 import sys
 import subprocess
@@ -35,7 +44,7 @@ def extract_domains_spectrus(results_fn, resids_list):
         print(resids_list)
         print(cluster_ids_list)
         sys.exit("Discrepancy between residues in clustering results and residues in pdb chain")
-    
+
     all_ranges = []
     for cid in sorted(list(cluster_ids_set)):
         ranges = []
@@ -112,7 +121,7 @@ def compare_domains(results_fn, pdb_fn, ch):
     for i in range(len(clusters_ids_ecod_list)):
         if clusters_ids_ecod_list[i] == -1:
             clusters_ids_ecod_list[i] = sup
-    
+
     for i in range(len(resids_list)):
         print(resids_list[i], clusters_ids_spectrus_list[i], clusters_ids_ecod_list[i])
 

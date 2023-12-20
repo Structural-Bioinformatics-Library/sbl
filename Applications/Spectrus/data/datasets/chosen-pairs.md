@@ -5,6 +5,7 @@ sbl-rmsd-flexible-proteins-kpax.exe...
 sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
 
 
+# i################################################################################
 # Comparison with ecod
 # i################################################################################
 # Download the domain database (one file txt)
@@ -36,6 +37,7 @@ sblprod-extract-domains.py test_DM_mode/results-7kgq/spectrus-clustering-7kgq-A-
 SPECTRUS [[['1', '175']], [['176', '276']]]
 ECOD [[['182', '276']], [['1', '181']]]
 
+# i################################################################################
 # sars-cov-2
 # i################################################################################
 
@@ -89,7 +91,7 @@ Weighted lRMSD 4.127 involving a total of 1015 amino acids
 
 ## 7A93.pdb 6XRA.pdb : fusion machinery : too many refolding events => of no interest
 
-
+# i################################################################################
 # AcrB
 # i################################################################################
 
@@ -98,7 +100,7 @@ mv unaligned.fasta 4zit_ABC.fasta   # Identical chains -> No alignemnt to make
 mv unaligned.txt 4zit_ABC.txt
 ./sbl-spectrus-run.py --msa-fpath 4zit_ABC.fasta --structures-fpath 4zit_ABC.txt
 
-
+# i################################################################################
 # DB mmolecular motions
 # i################################################################################
 
