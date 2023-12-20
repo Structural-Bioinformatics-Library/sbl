@@ -26,9 +26,19 @@ graph partitioning techniques, and spectral clustering in particular
 The \spectrus algorithm from \cite ponzoni2015spectrus proposes a
 solution to this problem based on spectral techniques applied
 to a coarse-grain model involving \eql{\Calpha} carbons.
+In a nutshell, assume one is able to compute a pairwise fluctuation
+for two residues, akin to a standard deviation of their mutual distance:
+\anchor eq-fluct
+\f{equation}
+f_{i,j} = \sqrt{ \brave{d_{i,j}^2} - \brave{d_{i,j}}^2 }.  
+\f}
+This fluctuation is turned into a similarity \eql{\wij}, and the
+corresponding matrix \eql{W} is used for spectral clustering, yielding
+clusters/domains.
+
 
 This package presents \latex{\spectruspp} \cite cazals2024simpler,
-which simplifies and extends the original \spectrus algorithm,
+which simplifies and extends the original \latex{\spectrus} algorithm,
 offering three modes:
 
 \li Spectrus_ENM: the original mode, which applies to a single molecule.
@@ -87,10 +97,13 @@ bonds -- e.g. from \dssp, CT_SALTB: contacts for salt bridges, etc.
 \subsection sec-spectrus-step-two Building the similarity matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+We now explain how the weights \eql{\wij} of the similarity matrix
+used for spectral clustering are coputed.
+
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting atoms is assigned one or several stiffness
-values. \tored{In case of duplicate values for two residues, we use
-the max.}  The matrix \eql{W} of these stiffnesses is directly used by
+values. In case of duplicate values for two residues, we use
+the max.  The matrix \eql{W} of these stiffnesses is directly used by
 the spectral clustering algorithm, see below.
 
 <br><p><b> Mode Spectrus_ENM.</b>  Following \cite
@@ -98,11 +111,11 @@ atilgan2001anisotropy , an elastic network model (ENM) is built from
 the covalent graph.  The corresponding normal modes are computed, from
 which distance fluctuations for pairs of residues are obtained.
 
-Denote \eql{m} the mean fluctuation over all pairs. Fluctuation
+Denote \eql{m} the mean fluctuation over all pairs. The fluctuation
 \eql{f_{ij}} is turned into the similarity \eql{w_{ij}} as follows:
-\sbl_begin{equation}
+\f{equation}
 w_{ij} =  exp^{ \frac{- f_{ij}^2} { 2 m^2}}.
-\sbl_end{equation}
+\f}
 
 
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
