@@ -235,8 +235,6 @@ reads as
 \f}
 
 
-\tored{mention prefactors; }
-
 <b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
 and retain the clustering with the best fitness score.
 
@@ -417,6 +415,20 @@ SBL::GT::T_Cluster_engine_k_means .
 
 \tored{mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand;}
 
+
+<br><p><b> Prefactors for kmeans.</b>
+
+./sbl-generate-prefactor.exe
+data/prefactors/prefactors.csv 
+
+sbl-spectrus-prefactor-header-writer.py
+-> generates the kmeans-prefactors.hpp
+
+
+
+\tored{mention prefactors; }
+
+
 <br><p><b> Spectrus.</b> We finally arrive
 at the class T_Spectrus  which implements the aforementioned three modes: 
 
@@ -452,10 +464,11 @@ We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
 \subsection sec-spectrus-main-programs Programs provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+sbl-generate-prefactor.cpp/exe
+sbl-spectrus-prefactor-header-writer.py
 
-sbl-spectrus.exe
-
-./sbl-spectrus-run.py
+sbl-spectrus.cpp/exe
+sbl-spectrus-run.py
 
 \sbl_end_package_user_manual{Spectrus}
 */
