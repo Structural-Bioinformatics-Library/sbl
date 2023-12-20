@@ -227,7 +227,8 @@ nearest centers.  (When clusters are well separated, this ratio should
 be small.)  This average ratio for \eql{} points is denoted
 \eql{\kmratiokn{k}{n}}.  To compare this value to a null model, let
 \eql{\kmratiorefkn{k}{n}} be the same computed for \eql{n} random points
-\eql{\Sd{k}}.  The \latex{\spectrus} fitness score retained for that value of \eql{k}
+\eql{\Sd{k}} -- these are called prefactors in the sequel.
+The \latex{\spectrus} fitness score retained for that value of \eql{k}
 reads as
 \anchor eq-spectrusscore
 \f{equation}
@@ -417,58 +418,54 @@ SBL::GT::T_Cluster_engine_k_means .
 
 
 <br><p><b> Prefactors for kmeans.</b>
-
-./sbl-generate-prefactor.exe
-data/prefactors/prefactors.csv 
-
-sbl-spectrus-prefactor-header-writer.py
--> generates the kmeans-prefactors.hpp
-
-
-
-\tored{mention prefactors; }
+Prefactors are the denominators involved in Eq. \ref eq-spectrusscore .
+They are simply computed by running \latex{\kmeanspp} for random points
+on the unit sphere \eql{\Sd{k-1}}, for various values of \eql{k}. 
+In practice, a table is stored in a cpp file at compile time, see below.
 
 
 <br><p><b> Spectrus.</b> We finally arrive
 at the class T_Spectrus  which implements the aforementioned three modes: 
 
-\li Modes ENM and DM: a single structure is processed, using either an ENM model
+\li Single structure for modes ENM and DM: a single structure is processed, using either an ENM model
 of the diffusion matrix directly derived from stiffness coefficients.
 
-\li Mode MSA: handles a MSA and fluctuations are computed from atomic positions 
-of the Calpha carbons of the structures associated to the sequences of the MSA.
-
-To handle these two modes coherently, valid indices, see Defs.  \ref
-def-valid-msa-struct and \ref def-valid-msa-struct are used throughout
-the code of T_Spectrus.
-
-Let N_v be the number of valid indices. Spectral clustering returns
-clusters containing indices in the range 0..N_v-1.
-
-One obtains the residue_sequence_numbers using
-the reverse maps provided by the class  SBL::CSB::T_Multiple_sequence_alignment_DS .
-
-
-<br><p><b> Spectrus : one versus multiple structures.</b>
-
-\li When loading the structure and its $\Calpha$ carbons,
+When loading the structure and its \eql{\Calpha} carbons,
 the corresponding sequence is built -- with X letters for residues missed
 in the structure.  The sequence thus has length max\_resid.
 
-\li m A structural filter is used to record missing residues
+\li Multiple structures for the mode MSA: handles a MSA and fluctuations are computed from atomic positions 
+of the Calpha carbons of the structures associated to the sequences of the MSA.
+A structural filter is used to record missing residues
 -- thus invalid positions in the trivial MSA reduced to one sequence.
 We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
 
+
+<p> Both cases are handled 
+coherently using the notion of valid indices, see Defs.  \ref
+def-valid-msa-struct and \ref def-valid-msa-struct are used throughout
+the code of T_Spectrus.
+
+Let \eql{N_v} be the number of valid indices. Spectral clustering
+returns clusters containing indices in the range \eql{0..N_v-1}.  One
+obtains the residue_sequence_numbers using the reverse maps provided
+by the class SBL::CSB::T_Multiple_sequence_alignment_DS .
 
 
 \subsection sec-spectrus-main-programs Programs provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-sbl-generate-prefactor.cpp/exe
-sbl-spectrus-prefactor-header-writer.py
+<br><p><b> \latex{\spectruspp}.</b>
+\li \latex{\sblspectrus}: the main program, as described above.
 
-sbl-spectrus.cpp/exe
-sbl-spectrus-run.py
+\li sbl-spectrus-run.py: a script calling \latex{\sblspectrus}, and also providing a number
+of post-processing steps, including
+(i) the generation of visualization files for VMD, and (ii) the generation of spec files
+to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distances_flexible} .
+
+<br><p><b> Handling prefactors.</b>
+To compute and manipulate prefactors involved in scores, the package provides
+sbl-generate-prefactor.cpp/exe and sbl-spectrus-prefactor-header-writer.py .
 
 \sbl_end_package_user_manual{Spectrus}
 */
