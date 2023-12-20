@@ -15,6 +15,7 @@
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
+#include <SBL/CSB/Residues_coding_converters.hpp>
 
 
 // Classes needed by the aligner
@@ -49,7 +50,7 @@ public:
   inline Residue_name get_name(void)const
   {
     assert(this->m_res != NULL);
-    return Three_letters_to_one_letter_aa_code::convert(this->m_res->residue_name());
+    return SBL::CSB::Three_letters_to_one_letter_aa_code::convert(this->m_res->residue_name());
   }
   inline const Residue_type* get_residue(void)const{return m_res;}
 };
@@ -409,8 +410,8 @@ PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(const Alignment_ite
 	  std::cerr << "WARNING: Number of atoms mismatch between residues " 
 		    << r1->residue_sequence_number() << " and " 
 		    << r2->residue_sequence_number() << " (" 
-		    << Three_letters_to_one_letter_aa_code::convert(r1->residue_name()) << " and " 
-		    << Three_letters_to_one_letter_aa_code::convert(r2->residue_name())
+		    << SBL::CSB::Three_letters_to_one_letter_aa_code::convert(r1->residue_name()) << " and " 
+		    << SBL::CSB::Three_letters_to_one_letter_aa_code::convert(r2->residue_name())
 		    << "): " <<  r1->number_of_atoms() << " != "
 		    << r2->number_of_atoms() << std::endl;
 	}

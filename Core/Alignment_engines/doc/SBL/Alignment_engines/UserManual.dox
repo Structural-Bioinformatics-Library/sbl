@@ -281,25 +281,95 @@ accompanied by structures. Assume there are \eql{p} sequences and
 structures, with \eql{n_i} the number of residues in the structure and
 \eql{s_i} the length of the associated primary sequence.
 
-The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
-is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
-a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \infty}.
-
-This class is instantiated from a set of structures -- e.g. polypeptide chains
+The class SBL::CSB::T_Chains_residues_contiguous_indexer 
+ is instantiated from a set of structures -- e.g. polypeptide chains
 of the package \sbl_ref_package{Protein_representation}.
-The sequences of these structures
-can be retrieved from the seqres field of the structure file,
-or built on the fly when parsing the atoms of the structure.
-In this latter case, 
-if \eql{M_i} is the largest residue sequence number in the i-th structure,
-the corresponding sequence has length \eql{M_i}.
-Absent residues are denoted with  the letter X in the sequence.
+For each sequence/structure, it  contains two pieces of information.
+
+
+<br><p><b> Structural information.</b>
+Assume the i-th chain has gaps--some residues have not been reported.
+In that case, \eql{n_i<s_i}.
+The <em>contiguous index </em> of a residue is an integer in the range \eql{0..n_i-1}.
+
+For each sequence/structure, the class SBL::CSB::T_Chains_residues_contiguous_indexer 
+records a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
+a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \{\infty \}}.
+This map can be queried to know whether a particular residue is present in the structure.
+
+<br><p><b> Sequence information.</b>  A sequence can be retrieved from
+the seqres field of the structure file.  Or it can be built while
+parsing the atoms of the structure.  In this latter case, if \eql{M_i}
+is the largest residue sequence number in the i-th structure, the
+corresponding sequence has length \eql{M_i}.  Absent residues are
+denoted with the letter X in the sequence.
 
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This package also provides the class
-SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
+<br><p><b> Sequence information.</b>
+
+<br><p><b> Toy example.</b>
+Consider the following alignment between two chains of length 7:
+\verbatim
+> cat  ../../../data/fictitious-2prots.fasta
+>A
+AAA-AAA
+>B
+A-AAAAA
+\endverbatim
+
+Also consider the following example filter, which retains even columns of the MSA
+\code{.cpp}
+// Test: even residues missing
+ class AA_even_index_filter{
+ public:
+   bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index%2 == 0;}
+ };
+
+// No filter
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
+
+// Previous filter
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_filter> MSA_one_letter_code_filtered;
+\endcode
+
+Upon building instances of the classes  MSA_one_letter_code and 
+MSA_one_letter_code_filtered on our toy alignment with two sequences, we get:
+
+\verbatim
+=== MSA
+Chain and size:A 6
+AAA-AAA
+Chain and size:B 6
+A-AAAAA
+File chain is A; 7 indices in the table m_alignment_index_to_chain_index
+0 1 2 4294967295 3 4 5 
+File chain is B; 7 indices in the table m_alignment_index_to_chain_index
+0 4294967295 1 2 3 4 5 
+File chain is A; 5 indices in the table m_valid_alignment_idx_to_chain_idx
+0 2 3 4 5 
+File chain is B; 5 indices in the table m_valid_alignment_idx_to_chain_idx
+0 1 3 4 5 
+
+
+=== MSA-filtered
+Chain and size:A 6
+AAA-AAA
+Chain and size:B 6
+A-AAAAA
+File chain is A; 7 indices in the table m_alignment_index_to_chain_index
+0 1 2 4294967295 3 4 5 
+File chain is B; 7 indices in the table m_alignment_index_to_chain_index
+0 4294967295 1 2 3 4 5 
+File chain is A; 2 indices in the table m_valid_alignment_idx_to_chain_idx
+3 5 
+File chain is B; 2 indices in the table m_valid_alignment_idx_to_chain_idx
+3 5 
+\endverbatim
+
+Note in particular that if one filters out - and position for which residues are missing
+(even residues in our dummy example), sequence indices 3 and 5 only remain valid.
 
 
 

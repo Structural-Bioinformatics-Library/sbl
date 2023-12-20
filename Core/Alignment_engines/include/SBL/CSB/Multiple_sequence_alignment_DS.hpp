@@ -509,7 +509,7 @@ protected:
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_alignment_index_to_chain_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-	std::cout << boost::format("File chain is %s; %d indices in the table alignment_index_to_chain_index\n") 
+	std::cout << boost::format("File chain is %s; %d indices in the table m_alignment_index_to_chain_index\n") 
          % m_index_to_map[i] % m_alignment_idx_to_chain_idx[i].size();
         for (unsigned chain_i : m_alignment_idx_to_chain_idx[i]){
           std::cout << chain_i<<" ";
@@ -524,7 +524,7 @@ protected:
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_valid_alignment_index_to_chain_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-	std::cout << boost::format("File chain is %s; %d indices in the table \n") 
+	std::cout << boost::format("File chain is %s; %d indices in the table m_valid_alignment_idx_to_chain_idx\n") 
          % m_index_to_map[i] % m_valid_alignment_idx_to_chain_idx[i].size();
 	
         for (unsigned chain_i : m_valid_alignment_idx_to_chain_idx[i]){

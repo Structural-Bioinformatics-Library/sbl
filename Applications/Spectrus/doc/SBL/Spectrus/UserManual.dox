@@ -253,20 +253,9 @@ The implementation requires a diverse set of pieces, which we now briefly presen
 
 
 <br><p><b> Filters on sequences and structures.</b>
-Consider a set of \eql{p} sequences and structures, with \eql{n_i} the
-number of residues in the structure and \eql{s_i} the length of the
-associated primary sequence.
-
-
-The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
-is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
-a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \infty}.
-
-This class is constructed from a set of structures. Their sequences are not known,
-but we build the observed sequence on the fly, with exactly M residues if M
-is the largest residue sequence number. The one letter code of the amino acid is used,
-with X for residues missing in the structure.
-
+The class SBL::CSB::T_Chains_residues_contiguous_indexer  is used to 
+record the residues present in the structures associated with the sequences of the MSA.
+ 
 <br><p><b> Alignments.</b>
 Consider a MSA of length \eql{N}, and assume each sequence has length \eql{s_i}.
 
