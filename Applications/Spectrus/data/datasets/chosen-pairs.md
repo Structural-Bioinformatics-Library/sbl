@@ -10,8 +10,31 @@ sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wd
 # Download the domain database (one file txt)
 #  wget http://prodata.swmed.edu/ecod/distributions/ecod.latest.domains.txt -> in prod
 
+# ii###############################################################################
 # D_family_matching
+
+# Run AcrB mode MSA (see section below)
 python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clustering-4zit-A-k9.txt 4zit.pdb A
+
+# Run mode DM
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/7kgq.pdb --load-chains A -r results-7kgq
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/1l96.pdb --load-chains A -r results-1l96
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/4ldb.pdb --load-chains A -r results-4ldb
+
+# spectrus finds 2 domains, ecod 1. There are visibly 2 domains...
+sblprod-extract-domains.py test_DM_mode/results-1l96/spectrus-clustering-1l96-A-k2.txt ../data/datasets/benchmark-DM-mode/1l96.pdb A
+SPECTRUS [[['1', '73']], [['74', '162']]]
+ECOD [[['1', '162']]]
+
+# spectrus finds 3 domains, ecod 2 that correspond to spectrus's 1 and 2+3
+sblprod-extract-domains.py test_DM_mode/results-4ldb/spectrus-clustering-4ldb-A-k3.txt ../data/datasets/benchmark-DM-mode/4ldb.pdb A
+SPECTRUS [[['44', '187']], [['188', '191'], ['231', '296']], [['192', '221'], ['297', '319']]]
+ECOD [[['194', '319']], [['44', '193']]]
+
+# Easy case, almost perfect
+sblprod-extract-domains.py test_DM_mode/results-7kgq/spectrus-clustering-7kgq-A-k2.txt ../data/datasets/benchmark-DM-mode/7kgq.pdb A
+SPECTRUS [[['1', '175']], [['176', '276']]]
+ECOD [[['182', '276']], [['1', '181']]]
 
 # sars-cov-2
 # i################################################################################
