@@ -59,16 +59,6 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \section sec-Spectrus-using Using Spectrus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<br><p><b> Hyper-parameters.</b>
-
-The algorithm uses the following important hyper-parameters:
-
-\li Contact map distance threshold:  threshold used to consider that
-two Calpha are in  contact,
-
-\li Stiffness constants,
-
-\li Similarity distance threshold: when creating the similarity matrix, max distance between two Calpha for which a similarity is non null.
 
 
 <br><p><b> Single structure modes: ENM and DM.</b>
@@ -109,31 +99,45 @@ NB2: PDB files must be in the same directory
 sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
 \sbl_end{verbatim}
 
+<br><p><b> Hyper-parameters.</b> The algorithm uses the following hyper-parameters:
+
+\li Stiffness constants. Values
+\eql{\stiffc (=10)} and \eql{\stiffnc = (1)} are used for covalent and non-covalent
+contacts, respectively. 
+
+\li Contact map distance threshold:  threshold used to consider that
+two Calpha are in  contact. The default value is 9 Angstroms.
+
+
+\li Similarity distance threshold. When  creating the similarity
+matrix, max distance between two Calpha for which a similarity is non
+null. The default value is 9 Angstroms.
+
+
 
 \section sec-Spectrus-algos Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We now review the main steps of the algorithm, see
-\cite ponzoni2015spectrus and also \cite cazals2024simpler.
+\cite ponzoni2015spectrus and \cite cazals2024simpler.
 The user is also referred to Section \ref sec-Spectrus-impl
-for more details on the C++ implementation.
+for more details on the C++ classes involved.
 
-\subsection sec-spectrus-step-one Step 1: building contact maps
+\subsection sec-spectrus-step-one Building contact maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We take for granted a method to report neighoring atoms via range
-searching. Using this operation, the class SBL::CSB::Contact_map builds the
- contacts maps corresponding to the types in the following enum:
+We record contacts between pairs of residues, identified by their sequence numbers.
 
-\li CT_COV : contacts corresponding to the covalent graph,
+<br><p><b> Covalent contacts (CT_COV).</b>
+These contacts are directly derived from the covalent graph.
 
-\li CT_NCOV: contacts specified by the aforementioned spatial proximity.
-Found by spatial search, using a cutoff distance on distances between heavy atoms.
-The final contact maps register the \eql{\Calpha}
-carbon of the residues these atoms belong to.
+The stiffness constant associated with a covalent contact is denoted \eql{\stiffc (=10)}.
 
-In pratice, the following stiffness values are used: 
-\eql{\stiffc (=10), \stiffnc = (1)}.
+<br><p><b> Non-covalent contacts.</b>
+We take for granted a method to report neighoring heavy atoms in a 3D structure, via range
+searching. A distance cutoff applies, see below.
+
+The stiffness constant associated with a covalent contact is denoted \eql{\stiffnc (=1)}.
 
 \sbl_begin{remark} Other types of contacts can easily be accommodated:
 CT_SS: contacts for disulfide bonds, CT_HBOND: contacts for Hydrogen
@@ -147,42 +151,35 @@ bonds -- e.g. from \dssp, CT_SALTB: contacts for salt bridges, etc.
 We now explain how the weights \eql{\wij} of the similarity matrix
 used for spectral clustering are computed.
 
-<br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
-neighboring / interacting atoms is assigned one or several stiffness
-values. In case of duplicate values for two residues, we use
-the max.  The matrix \eql{W} of these stiffnesses is directly used by
-the spectral clustering algorithm, see below.
-
-<br><p><b> Mode Spectrus_ENM.</b>  Following \cite atilgan2001anisotropy,
-an elastic network model (ENM) is built from
-the covalent graph.  The corresponding normal modes are computed, from
-which distance fluctuations for pairs of residues are obtained.
-
-Denote \eql{m} the mean fluctuation over all pairs. The fluctuation
+<br><p><b> Mode Spectrus_ENM.</b>  
+Following \cite atilgan2001anisotropy, an elastic network model (ENM) is built from
+covalent and non covalent contacts.  The corresponding normal modes
+are computed, from which distance fluctuations for pairs of residues
+are obtained \cite atilgan2001anisotropy.
+Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 \eql{f_{ij}} is turned into the similarity \eql{w_{ij}} as follows:
 \f{equation}
-w_{ij} =  exp^{ \frac{- f_{ij}^2} { 2 m^2}}.
+\wij =  \expL{ -\frac{f_{ij}^2} { 2 \sigma^2}}.
 \f}
 
 
+<br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
+neighboring / interacting atoms is assigned one or several stiffness
+values. In case of duplicate values for two residues, the max value
+is used. The matrix \eql{W} of these stiffnesses is directly used by
+the spectral clustering algorithm, see below.
+
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
 (MSA) mode handles the case of molecules with similar structures and
-disimilar sequences.  Given a MSA, the atomic distance fluctuation for
-a pair of a.a., see Eq. \ref eq-fluct, 
-is computed from the distances observed in the structures.
-
-\sbl_begin{remark} This mode makes it possible to compare structures
-with very dissimilar sequences, e.g. fusion proteins in the same
-class, provided that a MSA has been computed.
-\sbl_end{remark}
+disimilar sequences.  Given a MSA, the atomic distance fluctuation 
+of  Eq. \ref eq-fluct is computed from the distances observed in the structures.
 
 
-
-\subsection sec-spectrus-step-three Spectral clustering at fixed k
+\subsection sec-spectrus-step-three Spectral clustering for a fixed number of clusters/domains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The similarity matrix \eql{W} is used to perform spectral clustering,
-as proposed in \cite ng2001spectral -- see  also \cite von2007tutorial .
+The similarity matrix \eql{W} is used to perform spectral clustering, see
+ \cite ng2001spectral and \cite von2007tutorial .
 
 Consider the edge weighted undirected graph whose vertices are the
 individual residues, and whose edge weights are the \eql{\wij}.
@@ -192,47 +189,46 @@ edges, and let \eql{D} be the corresponding diagonal matrix.
 Consider  the usual unnormalized Laplacian \eql{L = D-W}.
 The clustering method uses the eigenvectors
 associated with the lowest \eql{k} eigenvalues of the symmetric
-Laplacian \eql{D^{-1/2} L D^{-1/2}}, see \cite ng2001spectral.
+Laplacian \eql{\lapSym = D^{-1/2} L D^{-1/2}} .
 
 Then, one clusters the normalized rows of the \eql{n\times k} matrix of
 eigenvectors truncated to their first \eql{k} coordinates.  This
-clustering step on the unit sphere \eql{\Sd{k}} yields \eql{k}
+clustering step on the unit sphere \eql{\Sd{k-1}} yields \eql{k}
 clusters.
 
-\sbl_begin{remark} The original \latex{\spectrus} uses k-medoid instead of
-k-means \cite ponzoni2015spectrus .  There is so theoretical
-justification to this choice, and we opt for \kmeanspp implemented in
-a generic fashion to accommodate points on the unit sphere
-\eql{\Sd{k}}. Note that in this generic version, the distance between
-a data point and a cluster center is the length of the shortest great
-circle arc joining them. Likewise, a center of mass used in k-means in
-constrained  to lie on the unit sphere \eql{\Sd{k}}.
+\sbl_begin{remark} The original \latex{\spectrus} uses k-medoid
+instead of k-means \cite ponzoni2015spectrus .  We use
+\latex{\kmeanspp} instead, to enjoy implemented in a generic fashion
+to accommodate points on the unit sphere \eql{\Sd{k}}. Note that in
+this generic version, the distance between a data point and a cluster
+center is the length of the shortest great circle arc joining
+them. Likewise, a center of mass used in k-means in constrained to lie
+on the unit sphere \eql{\Sd{k-1}}.  
 \sbl_end{remark}
 
 \subsection sec-spectrus-opt-clust Optimal number of clusters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Fixed value of k.</b> For a fixed value of k, we assess the quality
+<b>Fixed value of k.</b> For a fixed value of \eql{k}, we assess the quality
 of the clustering using the <em>fitness </em> score used in \cite
 ponzoni2015spectrus .
 
+Assume there are \eql{n} residues. Spectral clustering requires
+clustering \eql{n} unit vectors on the sphere \eql{\Sd{k-1}}.  Recall
+that in \kmeans or k-medoids, one assigns a data point to the nearest
+center.  To assess whether this assignment is stable, one computes the
+ratio of distances to the first and second nearest centers.  (When
+clusters are well separated, this ratio should be small.)  This
+average ratio for \eql{n} points is denoted \eql{\kmratiokn{k}{n}}.  To
+compare this value to a null model, let \eql{\kmratiorefkn{k}{n}} be
+the same computed for \eql{n} random points \eql{\Sd{k-1}} -- these
+are called prefactors in the sequel.  The \latex{\spectrus} fitness
+score retained for that value of \eql{k} reads as 
 
-Spectral clustering requires clustering \eql{n} unit vectors on the sphere
-\eql{\Sd{k-1}}.  Recall that in \kmeans or k-medoids, one assigns a data
-point to the nearest center.  To assess whether this assignment is
-stable, one computes the ratio of distances to the first and second
-nearest centers.  (When clusters are well separated, this ratio should
-be small.)  This average ratio for \eql{} points is denoted
-\eql{\kmratiokn{k}{n}}.  To compare this value to a null model, let
-\eql{\kmratiorefkn{k}{n}} be the same computed for \eql{n} random points
-\eql{\Sd{k}} -- these are called prefactors in the sequel.
-The \latex{\spectrus} fitness score retained for that value of \eql{k}
-reads as
-\anchor eq-spectrusscore
-\f{equation}
-\spectrusscore{k}{n} =  \frac{\kmratiokn{k}{n}}{\kmratiorefkn{k}{n}}.
+\anchor eq-spectrusscore 
+\f{equation} 
+\spectrusscore{k}{n} = \frac{\kmratiokn{k}{n}}{\kmratiorefkn{k}{n}}.  
 \f}
-
 
 <b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
 and retain the clustering with the best fitness score.
@@ -244,7 +240,8 @@ range. Moreover, for each  \eql{k \in [k_{min}, k_{max}]}, a default number
 of repeats \eql{N_r=10} clusterings is performed and the best is retained for that
 value of \eql{k}.
 
-
+<b>Quality plot.</b>
+The <em>quality plot</em> is the box plot of the score Eq. \ref eq-spectrusscore.
 
 \section sec-Spectrus-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -256,11 +253,10 @@ The implementation requires a diverse set of pieces, which we now briefly presen
 
 
 <br><p><b> Filters on sequences and structures.</b>
+Consider a set of \eql{p} sequences and structures, with \eql{n_i} the
+number of residues in the structure and \eql{s_i} the length of the
+associated primary sequence.
 
-\tored{Move to MSA engines}
-
-Consider a set of \eql{p} structures, each containing \eql{n_i} residues while the
-corresponding sequence has length \eql{s_i}.
 
 The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
 is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
@@ -349,6 +345,10 @@ from a residue sequence number (minus 1) to contiguous indices.
 	  missing_at_j += missing_in_seq || missing_in_struct;
 	}
 \endcode
+
+
+<br><p><b> Representation of polypeptide chains.</b>
+\tored{mention bla bla}
 
 <br><p><b> Contacts.</b>  Given a polypeptide chain, consider the
 following classes of contacts, defined as interacting residues
@@ -450,7 +450,7 @@ obtains the residue_sequence_numbers using the reverse maps provided
 by the class SBL::CSB::T_Multiple_sequence_alignment_DS .
 
 
-\subsection sec-spectrus-main-programs Programs provided
+\subsection sec-spectrus-main-programs Programs and scripts provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> \latex{\spectruspp}.</b>

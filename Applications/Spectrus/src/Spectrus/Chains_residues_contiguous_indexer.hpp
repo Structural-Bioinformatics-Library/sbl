@@ -22,8 +22,7 @@ namespace SBL
   namespace CSB
   {
 
-// Classe used as filter in T_Multiple_sequence_alignment_DS_filtered
-//   template <class SeqName, class UnitRep, class Score, class SeqUnitIsPresentFilter = Dummy_unit_presence_filter>     class T_Multiple_sequence_alignment_DS
+// Todo
 //i===============================================================================
 
 // Chains_structural_fitlers

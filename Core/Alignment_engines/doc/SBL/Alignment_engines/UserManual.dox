@@ -273,8 +273,34 @@ is obtained via
 m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
 \endcode
 
+\subsection sec-alignment-contig-index Contiguous indexers
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An important case is that where the sequences of the MSA are
+accompanied by structures. Assume there are \eql{p} sequences and
+structures, with \eql{n_i} the number of residues in the structure and
+\eql{s_i} the length of the associated primary sequence.
+
+The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
+is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
+a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \infty}.
+
+This class is instantiated from a set of structures -- e.g. polypeptide chains
+of the package \sbl_ref_package{Protein_representation}.
+The sequences of these structures
+can be retrieved from the seqres field of the structure file,
+or built on the fly when parsing the atoms of the structure.
+In this latter case, 
+if \eql{M_i} is the largest residue sequence number in the i-th structure,
+the corresponding sequence has length \eql{M_i}.
+Absent residues are denoted with  the letter X in the sequence.
+
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This package also provides the class
+SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
+
 
 
 \section sec-alignment-examples Examples
