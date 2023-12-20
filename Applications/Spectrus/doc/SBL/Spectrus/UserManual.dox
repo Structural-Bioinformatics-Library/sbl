@@ -445,8 +445,10 @@ We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
 \subsection sec-spectrus-main-programs Programs provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-toto
 
+sbl-spectrus.exe
+
+./sbl-spectrus-run.py
 
 \sbl_end_package_user_manual{Spectrus}
 */
