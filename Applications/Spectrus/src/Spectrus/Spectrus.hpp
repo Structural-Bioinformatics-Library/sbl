@@ -44,7 +44,7 @@
 // todo move files
 #include "Spectrus_utilities.hpp"
 #include "Elastic_network_model.hpp"
-#include "prefactor.hpp"
+#include "kmeans-prefactors.hpp"
 
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
