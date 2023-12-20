@@ -98,8 +98,8 @@ def compare_domains(results_fn, pdb_fn, ch):
     ecod_fn = "${SBL_DIR}/Applications/Spectrus/prod/ecod.latest.domains.txt"
     domains_ecod = extract_domains_ecod(pdbid, ch, ecod_fn)
 
-    print(domains_spectrus)
-    print(domains_ecod)
+    print("SPECTRUS", domains_spectrus)
+    print("ECOD", domains_ecod)
 
     clusters_ids_ecod_list = [-1]*len(resids_list)
     for idom, dom in enumerate(domains_ecod):
