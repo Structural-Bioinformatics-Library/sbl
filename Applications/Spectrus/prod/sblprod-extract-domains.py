@@ -8,6 +8,12 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
+db = getenv_or_die("EKOD_DB")
+
+if not os.path.exists(db):
+    sys.exit()
+
+
 
 import os
 import sys
