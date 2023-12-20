@@ -18,10 +18,38 @@
 \newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
 \newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
 
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Spectrus
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\spectrusori}{\codecx{SPECTRUS-ori.}}
+\newcommand{\sblspectrus}{\codecx{sbl-spectrus.exe}}
+
+%%\newcommand{\spectruspp}{\codecx{SPECTRUS++}}
+%% to pass the mode ENM, DM, ETC
+\NewDocumentCommand\spectruspp{g}{%
+\IfNoValueTF{#1}
+{\codecx{SPECTRUS++}}
+{\codecx{SPECTRUS++/#1}}
+}
+
+
+% #1: k; #2: n
+\newcommand{\kmratiokn}[2]{\overline{r}_{#1, #2}^{12}}
+\newcommand{\kmratiorefkn}[2]{\overline{r}_{#1, #2}^{12}[\text{Ref}]}
+\newcommand{\spectrusscore}[2]{\text{Score}_{#1,#2}}
+
+\NewDocumentCommand\stiffc{g}{\IfNoValueTF{#1}{\gamma^\text{Cov}}{\gamma^\text{Cov}_{#1}}}
+\NewDocumentCommand\stiffnc{g}{\IfNoValueTF{#1}{\gamma^\text{NCov}}{\gamma^\text{NCov}_{#1}}}
+\NewDocumentCommand\stiffhbond{g}{\IfNoValueTF{#1}{\gamma^\text{HB}}{\gamma^\text{HB}_{#1}}}
+\NewDocumentCommand\stiffSB{g}{\IfNoValueTF{#1}{\gamma^\text{SB}}{\gamma^\text{SB}_{#1}}}
+
+
+
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Structural alignments  and decompositions
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\sblspectrus}{\codecx{sbl-spectrus.exe}}
+
 
 \newcommand{\algopaul}{\codecx{PAUL}}
 \newcommand{\algocmo}{\codecx{CMO}}

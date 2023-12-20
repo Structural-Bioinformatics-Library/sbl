@@ -44,7 +44,7 @@
 // todo move files
 #include "Spectrus_utilities.hpp"
 #include "Elastic_network_model.hpp"
-#include "prefactor.hpp"
+#include "kmeans-prefactors.hpp"
 
 
 // Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
@@ -179,8 +179,8 @@ class T_Spectrus
   SBL::CSB::NCOV_mode m_ncov_mode = SBL::CSB::NCOV_soft;
 
   double m_stiffness_COV = 10.;
-  double m_stiffness_HBOND = 5.;
   double m_stiffness_NCOV = 1.;
+  double m_stiffness_HBOND = 5.;
   double m_stiffness_SB  = 10;
   double m_stiffness_SS  = 10;
 
