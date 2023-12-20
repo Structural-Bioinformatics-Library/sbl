@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-\fc{mention prefactors; 
+\fc{
 calculation of eigenvals and vec:  Eigen::Success}
 
 \section sec-Spectrus-intro Introduction
@@ -218,17 +218,24 @@ constrained  to lie on the unit sphere \eql{\Sd{k}}.
 of the clustering using the <em>fitness </em> score used in \cite
 ponzoni2015spectrus .
 
-Recall that in \kmeans, one assigns a data point to the nearest center.
-To assess whether this assignment is stable or not, one computes the ratio
-of distances to the first and second nearest centers.
-At the  global  kmeans level, i.e. for the entire clustering, this
-ratio is denoted \eql{r_{12}}.
 
-In our case, for a given number of clusters, whence a fixed dimension
-of the unit sphere \eql{\Sd{k}}, we also compute this ratio for random
-points on \eql{\Sd{k}}. Denote it \eql{r_{12}[ref]}.
+Spectral clustering requires clustering \eql{n} unit vectors on the sphere
+\eql{\Sd{k-1}}.  Recall that in \kmeans or k-medoids, one assigns a data
+point to the nearest center.  To assess whether this assignment is
+stable, one computes the ratio of distances to the first and second
+nearest centers.  (When clusters are well separated, this ratio should
+be small.)  This average ratio for \eql{} points is denoted
+\eql{\kmratiokn{k}{n}}.  To compare this value to a null model, let
+\eql{\kmratiorefkn{k}{n}} be the same computed for \eql{n} random points
+\eql{\Sd{k}}.  The \latex{\spectrus} fitness score retained for that value of \eql{k}
+reads as
+\anchor eq-spectrusscore
+\f{equation}
+\spectrusscore{k}{n} =  \frac{\kmratiokn{k}{n}}{\kmratiorefkn{k}{n}}.
+\f}
 
-The fitness score retained for that value of k is  \eql{r_{12} / r_{12}[ref]}.
+
+\tored{mention prefactors; }
 
 <b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
 and retain the clustering with the best fitness score.
