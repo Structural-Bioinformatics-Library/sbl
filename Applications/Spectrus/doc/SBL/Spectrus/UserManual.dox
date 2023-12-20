@@ -7,11 +7,11 @@
 
 \sbl_add_logo_legend{Spectrus}
 
-\sbl_add_authors{F. Cazals and J. Herrmann and E. Sarti}
+\sbl_add_authors{F. Cazals and E. Sarti}
 
 \tableofcontents
 
-\fc{mention prefactors; mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand;
+\fc{mention prefactors; 
 calculation of eigenvals and vec:  Eigen::Success}
 
 \section sec-Spectrus-intro Introduction
@@ -27,80 +27,62 @@ The \spectrus algorithm from \cite ponzoni2015spectrus proposes a
 solution to this problem based on spectral techniques applied
 to a coarse-grain model involving \eql{\Calpha} carbons.
 
-This package presents \spectruspp, an extension of the original \spectrus algorithm,
-with two new modes:
+This package presents \latex{\spectruspp} \cite cazals2024simpler,
+which simplifies and extends the original \spectrus algorithm,
+offering three modes:
 
 \li Spectrus_ENM: the original mode, which applies to a single molecule.
 The domain decomposition is obtained using
 a similarity between residues, based on the atomic fluctuations associated with
 an elastic network model (ENM).
 
-\li Spectrus_DM: the mode diffusion maps (DM) simplifies the previous
-mode by plainly defining the similarity matrix using spring constants
-associated to covalent and non-covalent interactions -- see details
+\li Spectrus_DM: the mode diffusion maps (DM) which simplifies the previous
+mode by plainly defining the similarity matrix from spring constants
+associated to pairwise covalent and non-covalent interactions -- see details
 below. These stiffnesses are directly used as weight/similarity matrix
 for spectral clustering, removing the calculations of the ENM model.
 
-\li Spectrus_MSA: a mode to handle a collection of conformations.   In this setting,
-one exploits atomic fluctuations (for \eql{\Calpha} carbons) associated to conformational changes
-observed in the given structures.
+\li Spectrus_MSA: a mode to handle a collection of conformations of
+homologous proteins.  In this setting, one exploits the atomic
+fluctuations of \eql{\Calpha} carbons provided by the structures.
+
 
 \section sec-Spectrus-using Using Spectrus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sblspectrus : implementation of the  previous algorithm.
-Main options
-
-\li DSSP file
-
-\li \tored{file for specific chemical interactions}
+\tored{provide examples from the paper}
 
 
-\section sec-Spectrus-algos Algorithms
+\section sec-Spectrus-algos Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The main steps of the \spectrus algorithm from
-\cite ponzoni2015spectrus , are as  follows:
-
+We now review the main steps of the algorithm, see
+\cite ponzoni2015spectrus and also \cite cazals2024simpler.
+The user is also referred to Section \ref sec-Spectrus-impl
+for more details on the C++ implementation.
 
 \subsection sec-spectrus-step-one Step 1: building contact maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-In the sequel, we take for granted a method to report neighoring atoms via range
-searching. In practice,
-the class SBL::CSB::T_Atoms_contacts_finder which it
-resorts to
-<a HREF="https://doc.cgal.org/latest/Spatial_searching/index.html"> kd-tree</a>
-from CGAL.
-
-Using this operation, the class SBL::CSB::Contact_map builds the
+We take for granted a method to report neighoring atoms via range
+searching. Using this operation, the class SBL::CSB::Contact_map builds the
  contacts maps corresponding to the types in the following enum:
 
 \li CT_COV : contacts corresponding to the covalent graph,
-
-\li CT_SS: contacts for disulfide bonds,
-\tored{from where?}
-
-\li CT_HBOND: contacts for Hydrogen bonds. Hydrogen bounds  are identified using
-\dssp, and the corresponding pairs of amino acids recorded.
-
-\li CT_SALTB: contacts for salt bridges (amino acids DE vs RKH),
-\tored{from where?}
 
 \li CT_NCOV: contacts specified by the aforementioned spatial proximity.
 Found by spatial search, using a cutoff distance on distances between heavy atoms.
 The final contact maps register the \eql{\Calpha}
 carbon of the residues these atoms belong to.
 
-Each contact type is associated with a spring constant, also called stiffness. Default values are as follows:
-\li CT_COV
-\li CT_SS
-\li CT_HBOND
-\li CT_SALTB \tored{do they systematically show up due to local packing properties?}
-\li CT_NCOV
+In pratice, the following stiffness values are used: 
+\eql{\stiffc (=10), \stiffnc = (1)}.
 
-\tored{specify stiffness values}
+\sbl_begin{remark} Other types of contacts can easily be accommodated:
+CT_SS: contacts for disulfide bonds, CT_HBOND: contacts for Hydrogen
+bonds -- e.g. from \dssp, CT_SALTB: contacts for salt bridges, etc.
+\sbl_end{remark}
+
 
 \subsection sec-spectrus-step-two Building the similarity matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -235,7 +217,7 @@ NB2: PDB files must be in the same directory
 sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
 \sbl_end{verbatim}
 
-\section sec-Spectrus-exples Implementation
+\section sec-Spectrus-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The implementation requires a diverse set of pieces, which we now briefly present.
@@ -253,7 +235,7 @@ corresponding sequence has length \eql{s_i}.
 
 The class SBL::CSB::T_Chains_residues_contiguous_indexer maps 
 is a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
-a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cups \infty}.
+a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \infty}.
 
 This class is constructed from a set of structures. Their sequences are not known,
 but we build the observed sequence on the fly, with exactly M residues if M
@@ -401,6 +383,7 @@ which internally uses the generic version of \latex{\kmeanspp}
 which handles points on the unit sphere \eql{\Sd{k-1}}, via the class
 SBL::GT::T_Cluster_engine_k_means .
 
+\tored{mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand;}
 
 <br><p><b> Spectrus.</b> We finally arrive
 at the class T_Spectrus  which implements the aforementioned three modes: 
