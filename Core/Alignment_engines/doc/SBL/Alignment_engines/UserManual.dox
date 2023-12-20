@@ -240,9 +240,13 @@ SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
 In working with MSA, one must handle - symbols which account for unaligned units.
 This is done using two mechanisms:
 
-\li Valid positions. A position in the MSA is termed valid if it features less
-than a user-defined number of - symbols -- called m_valid_threshold.
-A default value of 0 is used, meaning that a column in the MSA is valid iff
+\anchor def-valid-msa-bis
+\sbl_begin{definition}
+A MSA position is valid provided there are at most \eql{t} dashes in a MSA column. 
+The number of valid positions is denoted \eql{N_v\leq N}, with \eql{N} the length 
+(number of columns) of the MSA.
+\sbl_end{definition}
+If \eql{t=0}, a column in the MSA is valid iff
 no sequence contains - at this position.
 
 \li Mapping alignment indices to sequence indices and vice-versa. This is done
@@ -256,7 +260,10 @@ typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_ind
 typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
 \endcode
 
-Using these types, the following data structures are used/provided:
+Using these types, the following data structures are provided to
+navigate between alignment indices, sequence indices, and valid
+alignment indices:
+
 \code
 Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
 Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
@@ -280,9 +287,10 @@ m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 An important case is that where the sequences of the MSA are
-accompanied by structures. Assume there are \eql{p} sequences and
-structures, with \eql{n_i} the number of residues in the structure and
-\eql{s_i} the length of the associated primary sequence.
+accompanied by structures. Given a set of sequences and associated
+structures, \eql{n_i} stands for the number of residues in the
+structure, and \eql{s_i} the length of the associated primary
+sequence.
 
 The class SBL::CSB::T_Chains_residues_contiguous_indexer 
  is instantiated from a set of structures -- e.g. polypeptide chains
@@ -302,13 +310,24 @@ This map can be queried to know whether a particular residue is present in the s
 
 <br><p><b> Sequence information.</b>  A sequence can be retrieved from
 the seqres field of the structure file.  Or it can be built while
-parsing the atoms of the structure.  In this latter case, if \eql{M_i}
+parsing the atoms of the structure.  In this latter case, if \eql{m_i}
 is the largest residue sequence number in the i-th structure, the
-corresponding sequence has length \eql{M_i}.  Absent residues are
+corresponding sequence has length \eql{m_i}.  Absent residues are
 denoted with the letter X in the sequence.
 
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To enrich the notion of valid position in a MSA by taking into account
+the presence of residues in structures, we define:
+
+\anchor def-valid-msa-struct
+\sbl_begin{definition}
+Consider a MSA and the associated structures.  A position of the MSA
+is valid if it is valid if the sense of Def. \ref
+def-valid-msa-bis--with no gap tolerated, and if the residue
+associated to a MSA position is present in every structure.
+\sbl_end{definition}
 
 The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered specializes
 SBL::CSB::T_Multiple_sequence_alignment_DS , making it possible

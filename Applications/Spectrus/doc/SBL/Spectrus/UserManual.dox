@@ -252,48 +252,44 @@ The implementation requires a diverse set of pieces, which we now briefly presen
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<br><p><b> Filters on sequences and structures.</b>
+<br><p><b> Filters for residues in structures.</b>
 The class SBL::CSB::T_Chains_residues_contiguous_indexer  is used to 
 record the residues present in the structures associated with the sequences of the MSA.
- 
-<br><p><b> Alignments.</b>
-Consider a MSA of length \eql{N}, and assume each sequence has length \eql{s_i}.
+Contiguous indices for resids are the contiguous integers which reference
+the resids, irrespective of gaps. 
 
-\tored{ we recall \sbl_ref_package{Alignment_engines}    }
+<br><p><b> Multiple sequence alignments.</b>  Consider a MSA of length \eql{N}, and
+assume each sequence has length \eql{s_i}.  We recall selected notions
+from the package \sbl_ref_package{Alignment_engines}.
 
-\anchor def-valid-msa
+We consider 
+\anchor def-valid-msa-bis
 \sbl_begin{definition}
-A MSA position is valid provided there are at most \eql{p} dashes in a MSA column. 
-The number of valid positions is denoted \eql{N_v}.
+A MSA position is valid provided there are at most \eql{t} dashes in a MSA column. 
+The number of valid positions is denoted \eql{N_v\leq N}, with \eql{N} the length 
+(number of columns) of the MSA.
 \sbl_end{definition}
 
-SBL::CSB::T_Multiple_sequence_alignment_DS 
+The class SBL::CSB::T_Multiple_sequence_alignment_DS 
 provides two types of maps:
 
 \li first, alignment indices to sequence indices, i.e. maps from \eql{0..N-1} to \eql{0..s_i-1}
 \li second, alignment indices to valid sequences indices, i.e. maps from \eql{0..N-1} to \eql{0..N_v}.
 
-This mappings and the reserve mappings are provided by the following data members:
-\code{.cpp}
-      Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
-      Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
-      Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
-      Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
-\endcode
-
-
 The previous class overlooks the presence of residues in the structures associated to the sequences of
 the MSI.
 
-The class  SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
-has the same interface as SBL::CSB::T_Multiple_sequence_alignment_DS, except
-that it implements an extra check on each position of the MSA:
+The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered has the
+same interface as SBL::CSB::T_Multiple_sequence_alignment_DS, except
+that it implements an extra check based on residues associated with a
+MSA position:
 
-\anchor def-valid-msa-struct
+\anchor def-valid-msa-struct-bis
 \sbl_begin{definition}
-Consider a MSA and the associated structures.
-A position of the MSA  is valid if it is valid for SBL::CSB::T_Multiple_sequence_alignment_DS,
-and if the residue associated to a MSA position is present in every structure 
+Consider a MSA and the associated structures.  A position of the MSA
+is valid if it is valid if the sense of Def. \ref
+def-valid-msa-bis--with no gap tolerated, and if the residue
+associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
 In practice, this latter check is provided by the class
@@ -309,9 +305,10 @@ from a residue sequence number (minus 1) to contiguous indices.
 	}
 \endcode
 
-
 <br><p><b> Representation of polypeptide chains.</b>
-\tored{mention bla bla}
+The class SBL::CSB::T_Polypeptide_chain_representation
+from the package \sbl_ref_package{Protein_representation} is used
+to access all pieces of information on polypeptide chains.
 
 <br><p><b> Contacts.</b>  Given a polypeptide chain, consider the
 following classes of contacts, defined as interacting residues
