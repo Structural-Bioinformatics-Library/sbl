@@ -331,7 +331,17 @@ associated to a MSA position is present in every structure.
 
 The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered specializes
 SBL::CSB::T_Multiple_sequence_alignment_DS , making it possible
-to filter the valid positions of the MSA using a functor.
+to filter the valid positions based on a functor implementing the function is_missing():
+
+\code{.cpp}
+    // parse all sequences and count missing residues at position j of the MSA
+	for(i=0; i<Base::m_MSA.size(); i++){
+	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
+	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
+	  missing_at_j += missing_in_seq || missing_in_struct;
+	}
+\endcode
+
 See section below for one example.
 
 \sbl_begin{remark}

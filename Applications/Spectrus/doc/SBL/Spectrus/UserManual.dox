@@ -287,23 +287,15 @@ MSA position:
 \anchor def-valid-msa-struct-bis
 \sbl_begin{definition}
 Consider a MSA and the associated structures.  A position of the MSA
-is valid if it is valid if the sense of Def. \ref
-def-valid-msa-bis--with no gap tolerated, and if the residue
+is valid if it is valid if the sense of Def. 
+\ref def-valid-msa-bis with no gap tolerated, and if the residue
 associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
 In practice, this latter check is provided by the class
-SBL::CSB::T_Chains_residues_contiguous_indexer, which contains a map
-from a residue sequence number (minus 1) to contiguous indices.
-
-\code{.cpp}
-    // parse all sequences and count missing residues at position j of the MSA
-	for(i=0; i<Base::m_MSA.size(); i++){
-	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
-	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
-	  missing_at_j += missing_in_seq || missing_in_struct;
-	}
-\endcode
+SBL::CSB::T_Chains_residues_contiguous_indexer. (Recall that this
+class contains a map from a residue sequence number (minus 1) to
+contiguous indices.)
 
 <br><p><b> Representation of polypeptide chains.</b>
 The class SBL::CSB::T_Polypeptide_chain_representation
@@ -319,10 +311,10 @@ following classes of contacts, defined as interacting residues
 \li CT_SB: salt bridges
 \li CT_SS: disulfide bonds
 
-
-The class SBL::CSB::Pairwise_contacts_for_polypeptide_chain records
-for each contact type, a set pairs of interacting residues. NB: the pair is recordes
-as a pair of residue_sequence_numbers .
+For each contact type, the class
+SBL::CSB::Pairwise_contacts_for_polypeptide_chain records a set pairs
+of interacting residues. (NB: the pair is recorded as a pair of
+residue_sequence_numbers.)
 
 The class SBL::CSB::T_Atoms_contacts_finder finds all such contacts.
 In particular, the search of non covalent contacts 
@@ -336,19 +328,21 @@ SBL::CSB::T_Point_xyz_with_atom , which contains the point used for
 spatial search (CGAL), and also knows the atom from the polypeptide
 chain representation.
 
-<br><p><b> ENM and pairwise interaction fields.</b>
+<br><p><b> Elatic Network Model and pairwise interactions.</b>
 Given one polypeptide chain,
 the class SBL::CSB::T_Elastic_network_model implements the ENM model from 
-\cite atilgan2001anisotropy .
+\cite atilgan2001anisotropy , providing in particular a calculation of
+anisotropic fluctuations associated with normal modes.
 
 As usual, the structure processed may have missing residues at the C-ter and/or N-ter,
 and also within the structure. On the other hand, indices in Eigen start at 0.
-Therefore, residue sequence numbers are converted to contiguous indices using the class
+Therefore, residue sequence numbers are converted to 
+<b> contiguous indices </b>  using the class
  SBL::CSB::T_Chains_residues_contiguous_indexer .
 
 An ENM model can be seen as a graph whose vertices are residues, connected by edges.
 
-The Calphas are collected and inserted into a vector indexed by contiguous indices.
+The \eql{\Calpha}s are collected and inserted into a vector indexed by contiguous indices.
 
 Contacts are sought between residue sequence numbers.  These contacts
 are also converted to contiguous indices which can be used in Eigen
@@ -372,8 +366,7 @@ which internally uses the generic version of \latex{\kmeanspp}
 which handles points on the unit sphere \eql{\Sd{k-1}}, via the class
 SBL::GT::T_Cluster_engine_k_means .
 
-\tored{mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand;}
-
+\sbl_comment{todo: mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand}
 
 <br><p><b> Prefactors for kmeans.</b>
 Prefactors are the denominators involved in Eq. \ref eq-spectrusscore .
@@ -383,31 +376,30 @@ In practice, a table is stored in a cpp file at compile time, see below.
 
 
 <br><p><b> Spectrus.</b> We finally arrive
-at the class T_Spectrus  which implements the aforementioned three modes: 
+at the class T_Spectrus  which implements the aforementioned three modes.
+Given that the DM and ENM modes use a single structure but not MSA, we use
+the following trick to handle the three modes coherently
+and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
 
-\li Single structure for modes ENM and DM: a single structure is processed, using either an ENM model
-of the diffusion matrix directly derived from stiffness coefficients.
 
-When loading the structure and its \eql{\Calpha} carbons,
+\li Single structure for modes ENM and DM. When loading the structure and its \eql{\Calpha} carbons,
 the corresponding sequence is built -- with X letters for residues missed
-in the structure.  The sequence thus has length max\_resid.
+in the structure.  A filter instantiating
+the class 
+SBL::CSB::T_Chains_residues_contiguous_indexer
+and storing the unique reconstructed sequence 
+is passed to  the derived class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered.
 
-\li Multiple structures for the mode MSA: handles a MSA and fluctuations are computed from atomic positions 
-of the Calpha carbons of the structures associated to the sequences of the MSA.
-A structural filter is used to record missing residues
--- thus invalid positions in the trivial MSA reduced to one sequence.
-We use the class SBL::CSB::T\_Chains\_residues\_contiguous\_indexer .
+\li Multiple structures for the mode MSA.
+An instance of type SBL::CSB::T_Chains_residues_contiguous_indexer
+is also used to  record missing residues of all structures.
 
-
-<p> Both cases are handled 
-coherently using the notion of valid indices, see Defs.  \ref
-def-valid-msa-struct and \ref def-valid-msa-struct are used throughout
-the code of T_Spectrus.
-
-Let \eql{N_v} be the number of valid indices. Spectral clustering
-returns clusters containing indices in the range \eql{0..N_v-1}.  One
-obtains the residue_sequence_numbers using the reverse maps provided
-by the class SBL::CSB::T_Multiple_sequence_alignment_DS .
+<br><p><b> Back to structures from clusters.</b>  Let \eql{N_v} be the
+number of valid indices -- Def. \ref def-valid-msa-struct-bis.
+Spectral clustering returns clusters containing indices in the range
+\eql{0..N_v-1}.  One obtains the residue_sequence_numbers using the
+reverse maps provided by the class
+SBL::CSB::T_Multiple_sequence_alignment_DS .
 
 
 \subsection sec-spectrus-main-programs Programs and scripts provided
