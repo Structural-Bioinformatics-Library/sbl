@@ -27,7 +27,7 @@ The \latex{\spectrus} algorithm from \cite ponzoni2015spectrus proposes a
 solution to this problem based on spectral techniques applied
 to a coarse-grain model involving \eql{\Calpha} carbons.
 In a nutshell, assume one is able to compute a pairwise fluctuation
-for two residues, akin to a standard deviation of their mutual distance:
+for two residues, akin to the standard deviation of their mutual distance:
 \anchor eq-fluct
 \f{equation}
 f_{i,j} = \sqrt{ \brave{d_{i,j}^2} - \brave{d_{i,j}}^2 }.  
@@ -37,29 +37,27 @@ corresponding matrix \eql{W} is used for spectral clustering, yielding
 clusters/domains.
 
 
-This package presents \latex{\spectruspp} \cite cazals2024simpler,
+This package implements \latex{\spectruspp} \cite cazals2024simpler,
 which simplifies and extends the original \latex{\spectrus} algorithm,
 offering three modes:
 
 \li Spectrus_ENM: the original mode, which applies to a single molecule.
-The domain decomposition is obtained using
-a similarity between residues, based on the atomic fluctuations associated with
-an elastic network model (ENM).
+The fluctuation of Eq. \ref eq-fluct
+is derived from  an elastic network model (ENM) 
+and the associated normal modes \cite atilgan2001anisotropy.
 
-\li Spectrus_DM: the mode diffusion maps (DM) which simplifies the previous
+\li Spectrus_DM: the diffusion maps (DM) mode which simplifies the previous
 mode by plainly defining the similarity matrix from spring constants
-associated to pairwise covalent and non-covalent interactions -- see details
-below. These stiffnesses are directly used as weight/similarity matrix
-for spectral clustering, removing the calculations of the ENM model.
+associated to pairwise covalent and non-covalent interactions.
+That is, the stiffnesses are directly used as weight/similarity matrix
+for spectral clustering, removing the calculations of normal modes.
 
 \li Spectrus_MSA: a mode to handle a collection of conformations of
-homologous proteins.  In this setting, one exploits the atomic
-fluctuations of \eql{\Calpha} carbons provided by the structures.
-
+homologous proteins.  In this setting,  the fluctuation of Eq. \ref eq-fluct
+is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the structures.
 
 \section sec-Spectrus-using Using Spectrus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 <br><p><b> Hyper-parameters.</b>
 
@@ -155,8 +153,8 @@ values. In case of duplicate values for two residues, we use
 the max.  The matrix \eql{W} of these stiffnesses is directly used by
 the spectral clustering algorithm, see below.
 
-<br><p><b> Mode Spectrus_ENM.</b>  Following \cite
-atilgan2001anisotropy , an elastic network model (ENM) is built from
+<br><p><b> Mode Spectrus_ENM.</b>  Following \cite atilgan2001anisotropy,
+an elastic network model (ENM) is built from
 the covalent graph.  The corresponding normal modes are computed, from
 which distance fluctuations for pairs of residues are obtained.
 
