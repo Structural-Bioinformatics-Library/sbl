@@ -410,7 +410,7 @@ the work. In particular, the alignment and the analysis are done
 within the module. It also offers the possibility to report the
 alignment into a \Graphviz file.
 
-\include "Alignment_engines/examples/example_alignment_sequences_module.cpp"
+\include "Alignment_engines/example_alignment_sequences_module.cpp"
 
 \subsection sec-alignment-examples-module-structures Module for structural alignments
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -420,7 +420,7 @@ the work. In particular, the alignment and the analysis are done within the modu
 also offers the possibility to report the alignment into a \Graphviz
 file.
 
-\include "Alignment_engines/examples/example_alignment_structures_module.cpp"
+\include "Alignment_engines/example_alignment_structures_module.cpp"
 
 \subsection sec-alignment-msa-filtered-vs-non-filtered MSA: filtered versus non filtered
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -428,8 +428,7 @@ file.
 We provide a toy example to compare the data structures
 SBL::CSB::T_Multiple_sequence_alignment_DS and SBL::CSB::T_Multiple_sequence_alignment_DS_filtered .
 
-<br><p><b> Toy example.</b>
-Consider the following alignment between two chains of length 7:
+<br><p><b> Toy example.</b> To  describe the processing done in sbl-test-msa-ds.cpp (see snippet below), consider the following alignment between two chains of length 7:
 \verbatim
 > cat  ../../../data/fictitious-2prots.fasta
 >A
