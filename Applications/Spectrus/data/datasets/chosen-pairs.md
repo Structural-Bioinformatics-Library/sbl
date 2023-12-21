@@ -176,6 +176,9 @@ model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 
 # 1n0u 1n0v
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+10u: Elongation factor 2 (EF2) in complex with sordarin
+
+
 ./sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A
 
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
