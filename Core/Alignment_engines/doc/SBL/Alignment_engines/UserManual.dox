@@ -224,34 +224,37 @@ matched residues and of matched atoms).</li>
 \section sec-alignment-msa Multiple Sequence Alignments
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+We consider a set of  sequences and possibly associated
+structures;  \eql{n_i} stands for the number of residues in the
+structure, and \eql{s_i} the length of the associated primary
+sequence.
+
 \subsection sec-alignment-msa-ds Data structures for MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\code
-bool load(std::string fname);
-void setup_valid_alignment(unsigned valid_threshold = 0)
-\endcode
-
-This package also provides the class
-SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
+The class SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
 <a HREF="https://en.wikipedia.org/wiki/FASTA_format"> FASTA </a> files.
-
 
 In working with MSA, one must handle - symbols which account for unaligned units.
 This is done using two mechanisms:
 
 \anchor def-valid-msa-bis
 \sbl_begin{definition}
-A MSA position is valid provided there are at most \eql{t} dashes in a MSA column. 
+A MSA position is valid provided there are at most \eql{t} dashes in 
+the corresponding MSA column. 
 The number of valid positions is denoted \eql{N_v\leq N}, with \eql{N} the length 
 (number of columns) of the MSA.
 \sbl_end{definition}
 If \eql{t=0}, a column in the MSA is valid iff
 no sequence contains - at this position.
 
-\li Mapping alignment indices to sequence indices and vice-versa. This is done
-using the following data structures, which are set 
-when parsing the MSA file:
+In using MSA, three types of indices are of interest:
+
+\li the alignment index in \eql{0..N-1},
+\li the sequence/chain index for each sequence, in \eql{0.. s_i-1}
+\li the valid alignment index, in \eql{0..N_v-1}.
+
+Consider the following types:
 
 \code
 typedef std::vector<unsigned> Alignment_index_to_chain_index;
@@ -260,7 +263,7 @@ typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_ind
 typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
 \endcode
 
-Using these types, the following data structures are provided to
+Using them,  the following data structures are provided to
 navigate between alignment indices, sequence indices, and valid
 alignment indices:
 
@@ -273,8 +276,8 @@ Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
 \endcode
 
 Practically,  one calls the function  m_msa->get_valid_length()
-to get the number N of valid  positions. Then, 
-with \eql{i\in 0..N-1}, the sequence index / resid 
+to get the number \eql{N_v} of valid  positions. Then, 
+with \eql{i\in 0..N_v-1}, the sequence index
 is obtained via  
 \code
 m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
@@ -287,10 +290,7 @@ m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 An important case is that where the sequences of the MSA are
-accompanied by structures. Given a set of sequences and associated
-structures, \eql{n_i} stands for the number of residues in the
-structure, and \eql{s_i} the length of the associated primary
-sequence.
+accompanied by structures. 
 
 The class SBL::CSB::T_Chains_residues_contiguous_indexer 
  is instantiated from a set of structures -- e.g. polypeptide chains
@@ -318,8 +318,8 @@ denoted with the letter X in the sequence.
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To enrich the notion of valid position in a MSA by taking into account
-the presence of residues in structures, we define:
+Def. \ref def-valid-msa focuses solely on sequences in the MSA.
+We enrich it to account for the presence of residues in structures:
 
 \anchor def-valid-msa-struct
 \sbl_begin{definition}
@@ -329,9 +329,11 @@ def-valid-msa-bis--with no gap tolerated, and if the residue
 associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
-The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered specializes
-SBL::CSB::T_Multiple_sequence_alignment_DS , making it possible
-to filter the valid positions based on a functor implementing the function is_missing():
+The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
+specializes SBL::CSB::T_Multiple_sequence_alignment_DS.  In
+particular, the function compute_nb_missing_residue_per_position()
+which is used to identify the valid position, incorporates the call to
+a functor providing the is_missing() function:
 
 \code{.cpp}
     // parse all sequences and count missing residues at position j of the MSA
@@ -342,13 +344,13 @@ to filter the valid positions based on a functor implementing the function is_mi
 	}
 \endcode
 
-See section below for one example.
+See the section below for a toy  example using such a functor.
 
-\sbl_begin{remark}
-A non trivial filtering example is provided in the package
-\sbl_ref_package{Spectrus}, where valid positions in the MSA
-are invalidated if one (or several) structures miss a particular residue.
-\sbl_end{remark}
+A non trivial example is provided in the package
+\sbl_ref_package{Spectrus}, where valid positions in the MSA are
+invalidated if one (or several) structures miss a particular residue,
+using an instance of the class
+SBL::CSB::T_Chains_residues_contiguous_indexer .
 
 \section sec-alignment-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -367,7 +369,7 @@ that a fifth argument is required corresponding to the occupancy
 policy, i.e how atoms with an occupancy lower than 1 in the PDB file
 should be treated.
 
-\include "Alignment_engines/example_alignment_engine_sequences.cpp"
+\include "Alignment_engines/examples/example_alignment_engine_sequences.cpp"
 
 See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
 
@@ -389,7 +391,7 @@ alignment. Note that a fifth argument is required corresponding to the
 occupancy policy, i.e how atoms with an occupancy lower than 1 in the
 PDB file should be treated.
 
-\include "Alignment_engines/example_alignment_engine_structures.cpp"
+\include "Alignment_engines/examples/example_alignment_engine_structures.cpp"
 
 
 \sbl_begin{remark}The definition of the Structure data structure is
@@ -408,7 +410,7 @@ the work. In particular, the alignment and the analysis are done
 within the module. It also offers the possibility to report the
 alignment into a \Graphviz file.
 
-\include "Alignment_engines/example_alignment_sequences_module.cpp"
+\include "Alignment_engines/examples/example_alignment_sequences_module.cpp"
 
 \subsection sec-alignment-examples-module-structures Module for structural alignments
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -418,7 +420,7 @@ the work. In particular, the alignment and the analysis are done within the modu
 also offers the possibility to report the alignment into a \Graphviz
 file.
 
-\include "Alignment_engines/example_alignment_structures_module.cpp"
+\include "Alignment_engines/examples/example_alignment_structures_module.cpp"
 
 \subsection sec-alignment-msa-filtered-vs-non-filtered MSA: filtered versus non filtered
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -485,8 +487,14 @@ File chain is B; 2 indices in the table m_valid_alignment_idx_to_chain_idx
 3 5 
 \endverbatim
 
-Note in particular that if one filters out - and position for which residues are missing
-(even residues in our dummy example), sequence indices 3 and 5 only remain valid.
+Note in particular that if one filters out - and position for which
+residues are missing (even residues in our dummy example), sequence
+indices 3 and 5 only remain valid. (NB: sequence indices are sequence
+specific and run from 0 to 5 for each of our two toy sequences.)
+
+See the snippet 
+\include "Alignment_engines/sbl-test-msa-ds.cpp"
+
 
 
 \sbl_end_package_user_manual{Alignment_engines}
