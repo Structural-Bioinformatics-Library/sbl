@@ -369,7 +369,7 @@ that a fifth argument is required corresponding to the occupancy
 policy, i.e how atoms with an occupancy lower than 1 in the PDB file
 should be treated.
 
-\include "Alignment_engines/examples/example_alignment_engine_sequences.cpp"
+\include "Alignment_engines/example_alignment_engine_sequences.cpp"
 
 See the reference manual of SBL::CSB::T_Alignment_sequence for the definition of the Sequence data structure.
 
@@ -391,7 +391,7 @@ alignment. Note that a fifth argument is required corresponding to the
 occupancy policy, i.e how atoms with an occupancy lower than 1 in the
 PDB file should be treated.
 
-\include "Alignment_engines/examples/example_alignment_engine_structures.cpp"
+\include "Alignment_engines/example_alignment_engine_structures.cpp"
 
 
 \sbl_begin{remark}The definition of the Structure data structure is
@@ -442,7 +442,7 @@ Also consider the following example filter, which retains even columns of the MS
 // Test: even residues missing
  class AA_even_index_filter{
  public:
-   bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index%2 == 0;}
+  bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index <= 2;}
  };
 
 // No filter
@@ -480,16 +480,16 @@ File chain is A; 7 indices in the table m_alignment_index_to_chain_index
 0 1 2 4294967295 3 4 5 
 File chain is B; 7 indices in the table m_alignment_index_to_chain_index
 0 4294967295 1 2 3 4 5 
-File chain is A; 2 indices in the table m_valid_alignment_idx_to_chain_idx
-3 5 
-File chain is B; 2 indices in the table m_valid_alignment_idx_to_chain_idx
-3 5 
+File chain is A; 3 indices in the table m_valid_alignment_idx_to_chain_idx
+3 4 5 
+File chain is B; 3 indices in the table m_valid_alignment_idx_to_chain_idx
+3 4 5 
 \endverbatim
 
 Note in particular that if one filters out - and position for which
-residues are missing (even residues in our dummy example), sequence
-indices 3 and 5 only remain valid. (NB: sequence indices are sequence
-specific and run from 0 to 5 for each of our two toy sequences.)
+sequences indices are less than 2, sequences indices 3, 4 and 5 only
+remain valid. (NB: sequence indices are sequence specific and run from
+0 to 5 for each of our two toy sequences.)
 
 See the snippet 
 \include "Alignment_engines/sbl-test-msa-ds.cpp"

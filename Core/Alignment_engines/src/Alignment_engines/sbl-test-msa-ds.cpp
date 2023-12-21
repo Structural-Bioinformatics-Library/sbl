@@ -16,7 +16,7 @@
 // Test: even residues missing
  class AA_even_index_filter{
  public:
-   bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index%2 == 0;}
+   bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index <= 2;}
  };
 
 // No filter

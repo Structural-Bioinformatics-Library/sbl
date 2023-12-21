@@ -12,7 +12,7 @@
 \tableofcontents
 
 
-\section sec-Spectrus-intro Introduction: from \latex{\spectrus} to \latex{\spectruspp}
+\section sec-Spectrus-intro Introduction: from Spectrus to Spectrus++
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Defining <em> domains</em> within a polypeptide chain or protein
@@ -171,7 +171,7 @@ softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
 \anchor eq-gamma-soft
 \f{equation}
-\gamma_{\text{soft}} = \gamma_\text{contact}*exp( - (\dij-d_0)^2 / 2)  .
+\gamma^{'}_{ij}  = \gamma_{ij}*exp( - (\dij-d_0)^2 / 2)  .
 \f}
 
 The corresponding matrix \eql{W}  is directly used by

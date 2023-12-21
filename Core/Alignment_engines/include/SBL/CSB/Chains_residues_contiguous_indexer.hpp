@@ -21,8 +21,16 @@ namespace SBL
 {
   namespace CSB
   {
+
 /**
-\sbl_add_package_main_class{Alignment_engines,T_Chains_residues_contiguous_indexer, 
+\sbl_add_package_main_class{pack-name, class-name,one-sentence,
+    \details paragraph
+    \tparam param-one
+    \tparam param-two
+}
+*/
+/**
+\sbl_add_package_main_class{Alignment_engines,T_Chains_residues_contiguous_indexer,Data structure to handle the contiguous indices of residues/units in a chain even in the presence of missing residues/units.,
      \details  Data structure to handle the contiguous indices of residues/units in a chain even in the presence of missing residues/units.
     \tparam PCRep stands for Polypeptide chain representation.
 }
