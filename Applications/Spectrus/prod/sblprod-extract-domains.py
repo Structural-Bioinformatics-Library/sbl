@@ -1,28 +1,15 @@
 #! /usr/bin/python3
+import os
+import sys
+import subprocess
+from SBL import Spectrus_stats_utils
 
-## Accessing environment variable
-#i################################################################################
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
         sys.exit(("The env. %s must be defined. exiting." % name))
     else:
         return os.environ.get(name)
 
-db = getenv_or_die("EKOD_DB")
-
-if not os.path.exists(db):
-    sys.exit()
-
-
-
-import os
-import sys
-import subprocess
-from SBL import Spectrus_stats_utils
-
-results_fn = sys.argv[1]
-pdb_fn = sys.argv[2]
-ch = sys.argv[3]
 
 def extract_chain_resids_from_coords(pdb_fn, ch):
     resids_list = []
@@ -105,13 +92,17 @@ def compare_domains(results_fn, pdb_fn, ch):
     resids_list = extract_chain_resids_from_coords(pdb_fn, ch)
     domains_spectrus_with_names, clusters_ids_spectrus_list = extract_domains_spectrus(results_fn, resids_list)
 
+    # ECOD
+    ecod_fn = getenv_or_die("ECOD_DB")
+    if not os.path.exists(db):
+        sys.exit(f"ECOD database file ${ecod_fn} not found.")
+    pdbid = os.path.basename(pdb_fn)[:4]
+    domains_ecod = extract_domains_ecod(pdbid, ch, ecod_fn)
+
+    # Spectrus
     domains_spectrus = []
     for cid, r in domains_spectrus_with_names:
         domains_spectrus.append(r)
-
-    pdbid = os.path.basename(pdb_fn)[:4]
-    ecod_fn = "${SBL_DIR}/Applications/Spectrus/prod/ecod.latest.domains.txt"
-    domains_ecod = extract_domains_ecod(pdbid, ch, ecod_fn)
 
     print("SPECTRUS", domains_spectrus)
     print("ECOD", domains_ecod)
