@@ -42,7 +42,7 @@
 
 #include<SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation_atoms_contacts_finder.hpp>
+#include <SBL/CSB/Polypeptide_chain_representation_contacts_finder.hpp>
 #include<chrono>
 
 namespace SBL

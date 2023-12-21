@@ -23,8 +23,8 @@
 //
 //
 
-#ifndef _SBL_PCREP_ATOMS_CONTACTS_FINDER_HPP_
-#define _SBL_PCREP_ATOMS_CONTACTS_FINDER_HPP_
+#ifndef _SBL_PCREP_CONTACTS_FINDER_HPP_
+#define _SBL_PCREP_CONTACTS_FINDER_HPP_
 
 // https://doc.cgal.org/latest/Spatial_searching/index.html
 //#include <CGAL/Epick_d.h>
@@ -46,7 +46,7 @@ namespace SBL
     class DSSP_line;
     template <class AtomType>  class T_Point_xyz_with_atom;     // used for CGAL's spatial seach
     template <class AtomType>  struct Construct_coord_iterator; // used for CGAL's spatial seach
-    template <class PCRep> class T_Atoms_contacts_finder;
+    template <class PCRep> class T_Polypeptide_chain_contacts_finder;
 
 // Class able to parse a line of the table at the end of a DSSP file
 //i===============================================================================
@@ -148,7 +148,7 @@ public:
 
 
 /**
-\sbl_add_package_main_class{Protein_representation,T_Atoms_contacts_finder,
+\sbl_add_package_main_class{Protein_representation,T_Polypeptide_chain_contacts_finder,
 Class    to find pairwise atomic contacts withing a polypeptide chain.,
     \details paragraph This class performs a range search on the atoms
     of a polypeptide chain, so as to report all neighbors of selected
@@ -165,7 +165,7 @@ Class    to find pairwise atomic contacts withing a polypeptide chain.,
 }
 */
 template <class PCRep>
-class T_Atoms_contacts_finder{
+class T_Polypeptide_chain_contacts_finder{
   public:
 
   // Recover selected types defined in the Protein_representation
@@ -202,11 +202,11 @@ private:
 public:
   // Desctructor
   // Constructor
-  T_Atoms_contacts_finder(const Polypeptide_chain_representation& P, double cm_dist_threshold) :
+  T_Polypeptide_chain_contacts_finder(const Polypeptide_chain_representation& P, double cm_dist_threshold) :
     m_ncov_dist_threshold(cm_dist_threshold)
 {
   // enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};//indexed from 0 to N-1
-  std::cout << "->Atoms_contacts_finder...\n";
+  std::cout << "->Polypeptide_chain_contacts_finder...\n";
   collect_covalent_contacts(P);
   collect_non_covalent_contacts(P);
 }
@@ -221,11 +221,11 @@ public:
 
   //Functions returning the deconded contacs -- one contact ie one std::pair
   void get_decoded_non_cov_contacts();
-};//end T_Atoms_contacts_finder
+};//end T_Polypeptide_chain_contacts_finder
 
 
 template <class PCRep>
-void T_Atoms_contacts_finder<PCRep>::
+void T_Polypeptide_chain_contacts_finder<PCRep>::
 collect_non_covalent_contacts(const Polypeptide_chain_representation& P)
 {
   std::list<Point_xyz_with_atom> Heavy_atoms;
@@ -259,7 +259,7 @@ collect_non_covalent_contacts(const Polypeptide_chain_representation& P)
 
 // Since we care for contacts between residues: just collect bonds and the associated residues
 template <class PCRep>
-void  T_Atoms_contacts_finder<PCRep>::
+void  T_Polypeptide_chain_contacts_finder<PCRep>::
 collect_covalent_contacts(const Polypeptide_chain_representation& P){
   for(typename Polypeptide_chain_representation::Bond_const_iterator it = P.bonds_begin(); it != P.bonds_end(); it++){
     int rn1 = (*it).get_first_atom().residue_sequence_number();
@@ -272,7 +272,7 @@ collect_covalent_contacts(const Polypeptide_chain_representation& P){
 // opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
 // chain P. Parses the file and add each H-bond identified into the contact map.
 template <class PCRep>
-void  T_Atoms_contacts_finder<PCRep>::
+void  T_Polypeptide_chain_contacts_finder<PCRep>::
 collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
   std::ifstream ifs(DSSP_fname);
 

@@ -40,7 +40,7 @@
 #include <boost/random/normal_distribution.hpp>
 
 #include <SBL/GT/Cluster_engine_spectral_clustering.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation_atoms_contacts_finder.hpp>
+#include <SBL/CSB/Polypeptide_chain_representation_contacts_finder.hpp>
 
 #include "Elastic_network_model.hpp" // todo move
 #include "kmeans-prefactors.hpp"
@@ -92,7 +92,7 @@ class T_Spectrus
   typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
   
   // For contact map construction
-  typedef SBL::CSB::T_Atoms_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
+  typedef SBL::CSB::T_Polypeptide_chain_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
 
   typedef SBL::CSB::T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;

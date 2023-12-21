@@ -343,7 +343,7 @@ Various types of contacts are of interest in a polypeptide chain:
 The class SBL::CSB::Pairwise_contacts_for_polypeptide_chain contains a set of contacts
 for each of the previous types. By defaults, pairs of residues in contact are recorded and provided.
 
-In particular, the class SBL::CSB::T_Atoms_contacts_finder uses
+In particular, the class SBL::CSB::T_Polypeptide_chain_contacts_finder uses
 <a HREF=" https://doc.cgal.org/latest/Spatial_searching/index.html"> CGAL's</a> Kd_tree to perform a spatial search
 and find pairs of heavy atoms within a distance threshold.
 
