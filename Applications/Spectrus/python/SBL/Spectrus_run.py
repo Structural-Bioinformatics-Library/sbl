@@ -134,7 +134,7 @@ class Spectrus_run :
 
         self.odir_name = "_".join(self.odir_info)
         self.odir_path = self.odir_name # path.join(self.options["exp_path"], self.odir_name)
-        self.command += ["--result-dir", self.odir_path]
+        self.command += ["--output-dir", self.odir_path]
         self.create_odir_path()
 
         # if self.options["use-jacobi-svd"]:

@@ -71,18 +71,17 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     
     ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+    ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
     ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
 
-    ("result-dir,r", boost::program_options::value<std::string>(), "Directory to put the output")
-
-
+    ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
+    
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
 
-    ("sim-max-dist", boost::program_options::value<double>()->default_value(10.), "Distance threshold for similarities")
-    ("ncov-max-dist", boost::program_options::value<double>()->default_value(8), "Distance threshold for non covalent contacts")
+    ("sim-max-dist", boost::program_options::value<double>()->default_value(9.), "Distance threshold for similarities")
+    ("ncov-max-dist", boost::program_options::value<double>()->default_value(9.), "Distance threshold for non covalent contacts")
 
     ("kmin", boost::program_options::value<unsigned>()->default_value(2), "Min num of clusters")
     ("kmax", boost::program_options::value<unsigned>()->default_value(10), "Max num of clusters")
@@ -218,9 +217,9 @@ int main(int argv, char** argc) {
 	}
   }//end else
 
-  // result_dir_path
+  // output_dir_path
   std::filesystem::path result_dir_path;
-  if (vm.count("result-dir"))    result_dir_path = std::filesystem::path(vm["result-dir"].as<std::string>());
+  if (vm.count("output-dir"))    result_dir_path = std::filesystem::path(vm["output-dir"].as<std::string>());
   else     result_dir_path = std::filesystem::path("./results-default");
 
   if (!std::filesystem::directory_entry(result_dir_path).is_directory()){

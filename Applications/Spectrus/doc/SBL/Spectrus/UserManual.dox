@@ -57,61 +57,86 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \section sec-Spectrus-using Using Spectrus
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 \subsection sec-spectrus-using-one Single structure: modes ENM and DM
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<br><p><b> Background.</b> We first provide some key elements:
+
+\li \latex{\spectrus} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
+to two major modes: single structure (ENM, DM), and multiple structures (MSA).
+
+Modes ENM/DM  require a PDB/mmCIF file and the specification of a chain.
+
+Mode MSA requires a multiple sequence alignment in MSA format, as well as a file
 
 
+\li For a fixed value of \eql{k}, the score \eql{\spectrusscore{k}{n}}
+ detailed thereafter is an assessment of the corresponding clustering
+ with respect to a null model.  The decomposition yielded by
+ \latex{\spectrus} is in fact a random variable since it uses
+ internally \kmeans, which is solved using a random initialization.
+ By <em>quality plot </em>, we refer to th e
+boxplot \eql{\spectrusscore{k}{n}}, obtained for  a fixed number \eql{N_r(=10)} of runs of \latex{\kmeanspp}.
 
-<br><p><b> Single structure modes: ENM and DM.</b>
+The main options are:
+\sbl_begin{options}
+\sbl_program_option_string{--mode arg (=DM),  Mode: MSA, DM, ENM}
+\sbl_program_option_string{--msa-fpath arg, Multiple sequence alignment in a fasta file}
+\sbl_program_option_string{--structures-fpath arg  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
+\sbl_program_option_string{-r [ --result-dir ] arg, Output directory}
+\sbl_program_option_string{--stiffness-cov arg (=10), Stiffness of covalent bonds}
+\sbl_program_option_string{--stiffness-ncov arg (=1), Stiffness of non covalent bonds}
+\sbl_program_option_string{--stiffness-hbond arg (=5), Stiffness of hydrogen bonds (only used if --dssp-file is set)}
+\sbl_program_option_string{--sim-max-dist arg (=9), Distance threshold for similarities}
+\sbl_program_option_string{--ncov-max-dist arg (=9), Distance threshold for non covalent contacts}
+\sbl_program_option_string{--kmin arg (=2), Min num of clusters}
+\sbl_program_option_string{--kmax arg (=10), Max num of clusters}
+\sbl_end{options}
 
-\li scores_repeats.csv: the scores obtained for all repeats and all values of k.
+\tored{remove}
+  --msa-dashes arg (=0)           Max num dashes in a column of the MSA
+  --stiffness-mode arg (=max)     Stiffness mode: sum, max
+  --ncov-mode arg (=soft)         NCOV interaction mode: soft, hard
 
-\li scores_best.csv: the best scores for each value of k -- thus \eql{N_c} values.
 
-\subsection sec-spectrus-using-many Many structures: mode MSA
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<br><p><b> Output.</b>
+\eql{N_r}
 
-Main options
+\li Two csv files containing scores: scores_repeats.csv, i.e. the scores obtained for all repeats and all values of \eql{k};
+and  scores_best.csv: the best scores for each value of \eql{k} -- thus \eql{k*N_r} values.
 
-\li --msa-file: a/b/c/aligned.afa 
-NB: this options automatically triggers the MSA mode
+\tored{explain}
 
-\li --structures-list-file : list of PDB/mmCIF files and associated chains.
-NB1: this allows using a subset of the MSA
-NB2: PDB files must be in the same directory
+Each line contains 5 numbers:
+\verbatim
+k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC
+\endverbatim
 
-\li Other options: similar to ENM and DM modes. In particular:
---sim-max-dist 20
+\li For each structure and each value of \eql{k}, one text file
+spectrus-clustering-pdbid-chaind-k.txt containing a list of pairs
+\eql{(resid \in 1..num\_valid\_residues, cluster_index \in 0..k)}.  As
+detailed below, valid residues are defined using - in the MSA and
+missing residues in structures.
 
-\sbl_begin{verbatim}
-1URZ.pdb A
-1RER.pdb A
-4CYL.pdb A
-2ALA.pdb A
-4OJC.pdb A
-1SVB.pdb A
-\sbl_end{verbatim}
-
-\sbl_begin{verbatim}
-sbl-spectrus.exe --result-dir msa --msa-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa --structures-list-file ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt  --mode MSA --verbose --sim-max-dist 20
-\sbl_end{verbatim}
+\li  For each structure and each value of \eql{k}, a VMD visualization
+state grouping all residue of the same domain/cluster in the same representation.
+We also create a \eql{(k+1)-th} representation, in CPK mode,
+for those resides which are present in a structure, but are invalidated
+by the MSA or the other structures.
 
 <br><p><b> Hyper-parameters.</b> The algorithm uses the following hyper-parameters:
 
-\li Stiffness constants. Values
-\eql{\stiffc (=10)} and \eql{\stiffnc = (1)} are used for covalent and non-covalent
-contacts, respectively. 
+\li Stiffness constants. For the DM and ENM modes, values \eql{\stiffc
+(=10)} and \eql{\stiffnc = (1)} are used for covalent and non-covalent
+contacts, respectively.
 
 \li Contact map distance threshold:  threshold used to consider that
-two Calpha are in  contact. The default value is 9 Angstroms.
+two \eql{\Calpha} are in  contact. The default value is 9 Angstroms.
 
 
 \li Similarity distance threshold. When  creating the similarity
 matrix, max distance between two Calpha for which a similarity is non
-null. The default value is 9 Angstroms.
-
+null. The default value is also 9 Angstroms, and the above remark applies.
 
 
 \section sec-Spectrus-algos Algorithm
@@ -238,7 +263,7 @@ score retained for that value of \eql{k} reads as
 \spectrusscore{k}{n} = \frac{\kmratiokn{k}{n}}{\kmratiorefkn{k}{n}}.  
 \f}
 
-<b>Repeats.</b> For a fixed value of k, we perform \eql{N_c=10} repeats,
+<b>Repeats.</b> For a fixed value of k, we perform \eql{N_r=10} repeats,
 and retain the clustering with the best fitness score.
 
 <b>Range for k and repeats.</b>
