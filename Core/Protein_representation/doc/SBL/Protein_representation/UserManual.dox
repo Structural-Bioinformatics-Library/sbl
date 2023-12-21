@@ -341,7 +341,8 @@ Various types of contacts are of interest in a polypeptide chain:
 \li CT_SS: disulfide bonds
 
 The class SBL::CSB::Pairwise_contacts_for_polypeptide_chain contains a set of contacts
-for each of the previous types. By defaults, pairs of residues in contact are recorded and provided.
+for each of the previous types. By defaults, pairs of residues in contact, identified
+by their sequence number (i.e. resid) are recorded.
 
 In particular, the class SBL::CSB::T_Polypeptide_chain_contacts_finder uses
 <a HREF=" https://doc.cgal.org/latest/Spatial_searching/index.html"> CGAL's</a> Kd_tree to perform a spatial search
