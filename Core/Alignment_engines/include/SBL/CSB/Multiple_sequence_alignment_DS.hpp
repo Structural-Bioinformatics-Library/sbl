@@ -58,11 +58,18 @@ namespace SBL
     - a function `to_unit` that takes a token (a string) and returns a Unit
 
     NB: a position is valid in the MSA provided that the number of blanks in that colume is <= valid_threshold
-
     */
 
     template <class SeqName, class UnitRep, class Score>    class T_Multiple_sequence_alignment_DS;
-    
+    /**
+   \sbl_add_package_main_class{Alignment_engines,T_Multiple_sequence_alignment_DS,
+   Data structure to handle MSA.
+   \details  Data structure to handle MSA and manipulate all types of indices ie alignment indices, chain/sequence indices, and valid sequence indices.
+    \tparam SeqName the sequence name eg  a string
+    \tparam UnitRep the type used to represent a unit eg a character
+    \tparam Score the number type used to represent a score
+    }
+    */    
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS
     {

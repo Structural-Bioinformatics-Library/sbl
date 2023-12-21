@@ -42,17 +42,8 @@
 
 #include<SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
-
-#include "Spectrus_utilities.hpp"
-
-
+#include <SBL/CSB/Polypeptide_chain_representation_atoms_contacts_finder.hpp>
 #include<chrono>
-// Map used to store the spring constant associated with each contact type
-// from enum PC_contact_type
-//i===============================================================================
-//typedef std::pair<PC_contact_type, double> Spring_constant;
-//typedef std::vector< std::pair<PC_contact_type, double> > Spring_constants_order_vec;
-//i===============================================================================
 
 namespace SBL
 {

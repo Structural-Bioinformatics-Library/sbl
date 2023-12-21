@@ -12,8 +12,8 @@
 //
 //
 
-#ifndef _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
-#define _SBL_CHAINS_RESIDS_PRESENCE_MAPPER_HPP_
+#ifndef _SBL_CHAINS_RESIDS_CONTIGUOUS_INDEXER_HPP_
+#define _SBL_CHAINS_RESIDS_CONTIGUOUS_INDEXER_HPP_
 
 #include <SBL/CSB/Residues_coding_converters.hpp>
 
@@ -21,11 +21,13 @@ namespace SBL
 {
   namespace CSB
   {
+/**
+\sbl_add_package_main_class{Alignment_engines,T_Chains_residues_contiguous_indexer, 
+     \details  Data structure to handle the contiguous indices of residues/units in a chain even in the presence of missing residues/units.
+    \tparam PCRep stands for Polypeptide chain representation.
+}
+*/
 
-// Todo
-//i===============================================================================
-
-// Chains_structural_fitlers
 template <class PCRep> 
 class T_Chains_residues_contiguous_indexer{
 

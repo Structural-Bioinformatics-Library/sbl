@@ -42,14 +42,18 @@ namespace SBL
 {
   namespace CSB
   {
-
-    /*
-      Class which inherits from T_Multiple_sequence_alignment_DS and add an extra filtering on columns
+/**
+   \sbl_add_package_main_class{Alignment_engines,T_Multiple_sequence_alignment_DS_filtered,
+   Data structure to handle MSA equipped with an additional functor stating whether a position is valid,
+   \details Class which inherits from T_Multiple_sequence_alignment_DS and add an extra filtering on columns
       of the MSA. This filtering is provided by  and instance of the class SeqUnitPresenceFilter,
-      which is expected to provide a functor ()(unsigned seq_index, unsigned msa_col_index)
-
-     */
-
+      which is expected to provide a functor ()(unsigned seq_index, unsigned chain_index).
+    \tparam SeqName the sequence name eg  a string
+    \tparam UnitRep the type used to represent a unit eg a character
+    \tparam Score the number type used to represent a score
+    \tparam SeqUnitPresenceFilter functor providing the function  used to filter out positions in the MSA
+}
+*/
     template <class SeqName, class UnitRep, class Score, class SeqUnitPresenceFilter>
     class T_Multiple_sequence_alignment_DS_filtered : 
       public T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score> {
