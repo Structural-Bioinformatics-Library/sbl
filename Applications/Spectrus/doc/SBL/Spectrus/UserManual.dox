@@ -18,11 +18,11 @@
 Defining <em> domains</em> within a polypeptide chain or protein
 amounts to  maximizing intra-domain  interactions while minimizing
 inter-domain interactions. This problem is closely related to
-graph partitioning techniques, and spectral clustering in particular
+graph partitioning techniques, and in particular spectral clustering 
 \cite von2007tutorial.
 
 The \latex{\spectrus} algorithm from \cite ponzoni2015spectrus proposes a
-solution to this problem based on spectral techniques applied
+solution to this problem using spectral techniques applied
 to a coarse-grain model involving \eql{\Calpha} carbons.
 In a nutshell, assume one is able to compute a pairwise fluctuation
 for two residues, akin to the standard deviation of their mutual distance:
@@ -31,30 +31,32 @@ for two residues, akin to the standard deviation of their mutual distance:
 f_{i,j} = \sqrt{ \brave{d_{i,j}^2} - \brave{d_{i,j}}^2 }.  
 \f}
 This fluctuation is turned into a similarity \eql{\wij}, and the
-corresponding matrix \eql{W} is used for spectral clustering, yielding
-clusters/domains.
+corresponding matrix \eql{W} is passed to  spectral clustering to
+infer a predefined number of domains/clusters \eql{k} -- a number which is subsequently 
+optimized.
+
 
 
 This package implements \latex{\spectruspp} \cite cazals2024simpler,
-which simplifies and extends the original \latex{\spectrus} algorithm,
-offering three modes:
+which simplifies and extends the original \latex{\spectrus} algorithm:
 
 \li Spectrus_ENM: the original mode, which applies to a single molecule.
 The fluctuation of Eq. \ref eq-fluct
 is derived from  an elastic network model (ENM) 
 and the associated normal modes \cite atilgan2001anisotropy.
 
-\li Spectrus_DM: the diffusion maps (DM) mode which simplifies the previous
+\li Spectrus_DM: the novel diffusion maps (DM) mode which simplifies the previous
 mode by plainly defining the similarity matrix from spring constants
 associated to pairwise covalent and non-covalent interactions.
 That is, the stiffnesses are directly used as weight/similarity matrix
 for spectral clustering, removing the calculations of normal modes.
 
-\li Spectrus_MSA: a mode to handle a collection of conformations of
+\li Spectrus_MSA: the novel Multiple Sequence Alignment mode,
+to handle a collection of conformations of
 homologous proteins.  In this setting,  the fluctuation of Eq. \ref eq-fluct
 is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the structures.
 
-\section sec-Spectrus-using Using Spectrus
+\section sec-Spectrus-using Using Spectrus++
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-spectrus-using-one Single structure: modes ENM and DM
@@ -65,20 +67,23 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \li \latex{\spectrus} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
 to two major modes: single structure (ENM, DM), and multiple structures (MSA).
 
-Modes ENM/DM  require a PDB/mmCIF file and the specification of a chain.
+Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain.
 
 Mode MSA requires a multiple sequence alignment in MSA format, as well as a file
+giving access to the structures processed.
 
 
 \li For a fixed value of \eql{k}, the score \eql{\spectrusscore{k}{n}}
  detailed thereafter is an assessment of the corresponding clustering
  with respect to a null model.  The decomposition yielded by
- \latex{\spectrus} is in fact a random variable since it uses
- internally \kmeans, which is solved using a random initialization.
- By <em>quality plot </em>, we refer to th e
-boxplot \eql{\spectrusscore{k}{n}}, obtained for  a fixed number \eql{N_r(=10)} of runs of \latex{\kmeanspp}.
+ \latex{\spectrus} is not deterministic since the \latex{\kmeans} with
+ random initialization is internally used.  
+The stability assessment is obtained via a 
+ <em>quality plot </em>, namely the boxplot \eql{\spectrusscore{k}{n}}
+obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
+\latex{\kmeanspp}.
 
-The main options are:
+The main options of \latex{\spectruspp} are:
 \sbl_begin{options}
 \sbl_program_option_string{--mode arg (=DM),  Mode: MSA, DM, ENM}
 \sbl_program_option_string{--msa-fpath arg, Multiple sequence alignment in a fasta file}
@@ -114,7 +119,7 @@ k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BI
 
 \li For each structure and each value of \eql{k}, one text file
 spectrus-clustering-pdbid-chaind-k.txt containing a list of pairs
-\eql{(resid \in 1..num\_valid\_residues, cluster_index \in 0..k)}.  As
+\eql{(\text{resid} \in 1..\text{num\_valid\_residues}, \text{cluster\_index} \in 0..k)}.  As
 detailed below, valid residues are defined using - in the MSA and
 missing residues in structures.
 
@@ -136,7 +141,8 @@ two \eql{\Calpha} are in  contact. The default value is 9 Angstroms.
 
 \li Similarity distance threshold. When  creating the similarity
 matrix, max distance between two Calpha for which a similarity is non
-null. The default value is also 9 Angstroms, and the above remark applies.
+null. The default value is also 9 Angstroms. (As we shall see
+with Eq. \ref  eq-gamma-soft, these values have little incidence.)
 
 
 \section sec-Spectrus-algos Algorithm
@@ -165,7 +171,7 @@ The stiffness constant associated with a covalent contact is denoted \eql{\stiff
 
 \sbl_begin{remark} Other types of contacts can easily be accommodated:
 CT_SS: contacts for disulfide bonds, CT_HBOND: contacts for Hydrogen
-bonds -- e.g. from \dssp, CT_SALTB: contacts for salt bridges, etc.
+bonds -- e.g. from \latex{\dssp}, CT_SALTB: contacts for salt bridges, etc.
 \sbl_end{remark}
 
 
@@ -188,19 +194,19 @@ Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 
 
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
-neighboring / interacting atoms is assigned one or several stiffness
+neighboring / interacting residues is assigned one or several stiffness
 values. In case of duplicate values for two residues, the max value is
 used. To alleviate the incidence of the distance threshold used to
-identify neighboring residues -- see above, each stiffness constant is
+identify neighboring residues, each stiffness constant is
 softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
 \anchor eq-gamma-soft
 \f{equation}
-\gamma^{'}_{ij}  = \gamma_{ij}*exp( - (\dij-d_0)^2 / 2)  .
+\wij = \gamma_{ij}*exp( - (\dij-d_0)^2 / 2)  .
 \f}
 
 The corresponding matrix \eql{W}  is directly used by
-the spectral clustering algorithm, see below.
+the spectral clustering algorithm.
 
 <br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
 (MSA) mode handles the case of molecules with similar structures and
@@ -231,8 +237,8 @@ clusters.
 
 \sbl_begin{remark} The original \latex{\spectrus} uses k-medoid
 instead of k-means \cite ponzoni2015spectrus .  We use
-\latex{\kmeanspp} instead, to enjoy implemented in a generic fashion
-to accommodate points on the unit sphere \eql{\Sd{k}}. Note that in
+\latex{\kmeanspp} instead, implemented in a generic fashion
+to accommodate points on the unit sphere \eql{\Sd{k-1}}. Note that in
 this generic version, the distance between a data point and a cluster
 center is the length of the shortest great circle arc joining
 them. Likewise, a center of mass used in k-means in constrained to lie
@@ -248,14 +254,14 @@ ponzoni2015spectrus .
 
 Assume there are \eql{n} residues. Spectral clustering requires
 clustering \eql{n} unit vectors on the sphere \eql{\Sd{k-1}}.  Recall
-that in \kmeans or k-medoids, one assigns a data point to the nearest
+that in \latex{\kmeans} or k-medoids, one assigns a data point to the nearest
 center.  To assess whether this assignment is stable, one computes the
 ratio of distances to the first and second nearest centers.  (When
 clusters are well separated, this ratio should be small.)  This
 average ratio for \eql{n} points is denoted \eql{\kmratiokn{k}{n}}.  To
 compare this value to a null model, let \eql{\kmratiorefkn{k}{n}} be
 the same computed for \eql{n} random points \eql{\Sd{k-1}} -- these
-are called prefactors in the sequel.  The \latex{\spectrus} fitness
+reference values are called prefactors in the sequel.  The \latex{\spectrus} fitness
 score retained for that value of \eql{k} reads as 
 
 \anchor eq-spectrusscore 
@@ -295,16 +301,17 @@ the resids, irrespective of gaps.
 assume each sequence has length \eql{s_i}.  We recall selected notions
 from the package \sbl_ref_package{Alignment_engines}.
 
-We consider 
+We consider the following:
 \anchor def-valid-msa-bis
 \sbl_begin{definition}
 A MSA position is valid provided there are at most \eql{t} dashes in a MSA column. 
-The number of valid positions is denoted \eql{N_v\leq N}, with \eql{N} the length 
-(number of columns) of the MSA.
+The number of valid positions is denoted \eql{N_v\leq N}.
 \sbl_end{definition}
 
-The class SBL::CSB::T_Multiple_sequence_alignment_DS 
-provides two types of maps:
+\tored{att: t 0 or not?}
+
+The class SBL::CSB::T_Multiple_sequence_alignment_DS is the data structure to handle MSA;
+it provides in particular the following  two mappings:
 
 \li first, alignment indices to sequence indices, i.e. maps from \eql{0..N-1} to \eql{0..s_i-1}
 \li second, alignment indices to valid sequences indices, i.e. maps from \eql{0..N-1} to \eql{0..N_v}.
@@ -333,7 +340,8 @@ contiguous indices.)
 <br><p><b> Representation of polypeptide chains.</b>
 The class SBL::CSB::T_Polypeptide_chain_representation
 from the package \sbl_ref_package{Protein_representation} is used
-to access all pieces of information on polypeptide chains.
+to access all pieces of information on polypeptide chains (covalent neighbors, atomic
+coordinates).
 
 <br><p><b> Contacts.</b>  Given a polypeptide chain, consider the
 following classes of contacts, defined as interacting residues
@@ -377,7 +385,7 @@ An ENM model can be seen as a graph whose vertices are residues, connected by ed
 
 The \eql{\Calpha}s are collected and inserted into a vector indexed by contiguous indices.
 
-Contacts are sought between residue sequence numbers.  These contacts
+Contacts are sought between residue identified by their sequence numbers.  These contacts
 are also converted to contiguous indices which can be used in Eigen
 matrices -- Eigen indices start at 0.
 
@@ -393,9 +401,10 @@ by a traits class provide an edge weighted boost graph. The weight
 \eql{\wij} associated with an edge is used to define the Laplacian and weighted
 Laplacians of this graph \cite von2007tutorial .
 
+\tored{document classes for spectral clust}
 
 The class SBL::GT::T_Spectral_clustering 
-which internally uses the generic version of \latex{\kmeanspp}
+internally uses the generic version of \latex{\kmeanspp}
 which handles points on the unit sphere \eql{\Sd{k-1}}, via the class
 SBL::GT::T_Cluster_engine_k_means .
 
@@ -417,7 +426,7 @@ In practice, a table is stored in a cpp file at compile time, see below.
 <br><p><b> Spectrus.</b> We finally arrive
 at the class T_Spectrus  which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
-the following trick to handle the three modes coherently
+the following design pattern to handle the three modes coherently
 and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
 
 
@@ -445,7 +454,7 @@ SBL::CSB::T_Multiple_sequence_alignment_DS .
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> \latex{\spectruspp}.</b>
-\li \latex{\sblspectrus}: the main program, as described above.
+\li \latex{\sblspectrus}: the main program implementing \latex{\spectruspp}, as described above.
 
 \li sbl-spectrus-run.py: a script calling \latex{\sblspectrus}, and also providing a number
 of post-processing steps, including
@@ -454,7 +463,9 @@ to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distan
 
 <br><p><b> Handling prefactors.</b>
 To compute and manipulate prefactors involved in scores, the package provides
-sbl-generate-prefactor.cpp/exe and sbl-spectrus-prefactor-header-writer.py .
+
+\li sbl-generate-prefactor.cpp/exe,
+\li sbl-spectrus-prefactor-header-writer.py .
 
 \sbl_end_package_user_manual{Spectrus}
 */
