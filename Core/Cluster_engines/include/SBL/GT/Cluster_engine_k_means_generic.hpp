@@ -19,12 +19,11 @@
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals
-//                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //
 //
-#ifndef _SBL_GT_CLUSTER_ENGINE_K_MEANS_HPP_
-#define _SBL_GT_CLUSTER_ENGINE_K_MEANS_HPP_
+#ifndef _SBL_GT_CLUSTER_ENGINE_K_MEANS_GENERIC_HPP_
+#define _SBL_GT_CLUSTER_ENGINE_K_MEANS_GENERIC_HPP_
 
 
 /**
@@ -90,9 +89,7 @@
 #include <boost/program_options.hpp>
 #endif
 
-// xfc move this file
-#include "Cluster_engine_k_means_seed_selectors.hpp"
-
+#include <SBL/GT/Cluster_engine_k_means_seed_selectors.hpp>
 #include <fstream>
 
 namespace SBL
@@ -102,7 +99,39 @@ namespace SBL
     template <class KMTraits>  class T_Cluster_engine_k_means;
     class K_means_scores;
 
-    /**
+/**
+   \sbl_add_package_main_class{Cluster_engines, K_means_scores, Various scores for K_means,
+
+    \details 
+    This class stores various scores computed for a K_means clustering including (i) the usual distance stdev\, 
+    (ii) the averate ratio of distances to the first two nearest neighbors\, and (iii) a BIC score.
+    }
+*/
+
+
+    class K_means_scores
+    {
+      protected:
+      unsigned m_k;
+      double m_stdev;
+      double m_dist_ratio_d1_d2;
+      double m_BIC;
+      std::size_t m_num_empty_clusters;
+
+      public:
+      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio_d1_d2(0.), m_BIC(0.), m_num_empty_clusters(0) {}
+      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_stdev(stdev),m_dist_ratio_d1_d2(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
+
+      //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio_d1_d2 = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
+
+      unsigned get_k() const { return m_k;}
+      double get_stdev() const { return m_stdev;}
+      double get_dist_ratio() const { return m_dist_ratio_d1_d2;}
+      double get_BIC() const { return m_BIC;}
+      std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
+    };
+
+   /**
        \sbl_add_package_main_class{Cluster_engines, T_Cluster_engine_k_means,
        K-means algorithm,
 
@@ -128,30 +157,6 @@ namespace SBL
 
        }
     */
-
-    class K_means_scores
-    {
-      protected:
-      unsigned m_k;
-      double m_stdev;
-      double m_dist_ratio_d1_d2;
-      double m_BIC;
-      std::size_t m_num_empty_clusters;
-
-      public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio_d1_d2(0.), m_BIC(0.), m_num_empty_clusters(0) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_stdev(stdev),m_dist_ratio_d1_d2(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
-
-      //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio_d1_d2 = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
-
-      unsigned get_k() const { return m_k;}
-      double get_stdev() const { return m_stdev;}
-      double get_dist_ratio() const { return m_dist_ratio_d1_d2;}
-      double get_BIC() const { return m_BIC;}
-      std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
-    };
-
-
     // template <class PointType, class VectorType, class Distance, class CenterOfMass>
     template <class KMTraits>
     class T_Cluster_engine_k_means

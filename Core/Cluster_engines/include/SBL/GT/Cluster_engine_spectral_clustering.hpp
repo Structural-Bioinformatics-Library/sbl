@@ -47,7 +47,7 @@
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
 
 // An edge weighted graph for which we can compute vertex degrees, and therefore
-// the matrices D and W -- whence L and L_s
+// the matrices D and W -- whence L and L_normalized
 
 // Steps
 // 1. compute symmetryc laplacian
@@ -159,7 +159,14 @@ typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
 
 //i===============================================================================
 
+/**
+\sbl_add_package_main_class{Cluster_engines,T_Spectral_clustering, Spectral clustering algorithm from Ng et al at NeurIPS 2001,
 
+    \details Performs kmeans on the normalized rows coding the least eigenvectors of the normalized Laplacian of the graph processed.
+
+    \tparam GraphType The edge weighted graph to which the clustering is applied -- for example SC_graph_type.
+}
+*/
 // Constraints the graph type must provide:
 // Vertices: index, weight/degree as property
 template <class GraphType>
