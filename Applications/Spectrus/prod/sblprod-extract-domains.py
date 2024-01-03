@@ -77,7 +77,7 @@ def extract_domains_ecod(pdbid, ch, ecod_fn):
     return domains_list
 
 
-def perform_d_family_matching(clust1, clust2):
+def perform_d_family_matching(clust1, clust2, out_dir):
     with open("clust1.tmp.txt", "w") as f:
         for i in clust1:
             f.write(str(i)+"\n")
@@ -85,16 +85,17 @@ def perform_d_family_matching(clust1, clust2):
         for i in clust2:
             f.write(str(i)+"\n")
 
-    subprocess.run("sbl-cmp-clust-dfam.exe -f clust1.tmp.txt -f clust2.tmp.txt -d test.txt --log", shell=True)
+    subprocess.run(f"sbl-cmp-clust-dfam.exe -f clust1.tmp.txt -f clust2.tmp.txt -d {out_dir} --diameter-constraint 1 --log", shell=True)
 
 
-def compare_domains(results_fn, pdb_fn, ch):
+def compare_domains(results_fn, pdb_fn, ch, out_dir):
     resids_list = extract_chain_resids_from_coords(pdb_fn, ch)
     domains_spectrus_with_names, clusters_ids_spectrus_list = extract_domains_spectrus(results_fn, resids_list)
+    #clusters_ids_spectrus_list = [x+1 for x in clusters_ids_spectrus_list]
 
     # ECOD
     ecod_fn = getenv_or_die("ECOD_DB")
-    if not os.path.exists(db):
+    if not os.path.exists(ecod_fn):
         sys.exit(f"ECOD database file ${ecod_fn} not found.")
     pdbid = os.path.basename(pdb_fn)[:4]
     domains_ecod = extract_domains_ecod(pdbid, ch, ecod_fn)
@@ -112,27 +113,30 @@ def compare_domains(results_fn, pdb_fn, ch):
         for r in dom:
             b = resids_list.index(r[0])
             e = resids_list.index(r[1])
-        for i in range(b, e+1):
-            clusters_ids_ecod_list[i] = idom
+            for i in range(b, e+1):
+                clusters_ids_ecod_list[i] = idom
     sup = max(clusters_ids_ecod_list)+1
     for i in range(len(clusters_ids_ecod_list)):
         if clusters_ids_ecod_list[i] == -1:
             clusters_ids_ecod_list[i] = sup
+    #clusters_ids_ecod_list = [x+1 for x in clusters_ids_ecod_list]
+
 
     for i in range(len(resids_list)):
         print(resids_list[i], clusters_ids_spectrus_list[i], clusters_ids_ecod_list[i])
 
     # VoI
-    print(clusters_ids_spectrus_list,)
+    print(clusters_ids_spectrus_list)
     print(clusters_ids_ecod_list)
     print(Spectrus_stats_utils.VoI(clusters_ids_spectrus_list, clusters_ids_ecod_list))
 
-    perform_d_family_matching(clusters_ids_spectrus_list, clusters_ids_ecod_list)
+    perform_d_family_matching(clusters_ids_spectrus_list, clusters_ids_ecod_list, out_dir)
 
 
 if __name__ == "__main__":
     results_fn = sys.argv[1]
     pdb_fn = sys.argv[2]
     ch = sys.argv[3]
+    out_dir = sys.argv[4]
 
-    compare_domains(results_fn, pdb_fn, ch)
+    compare_domains(results_fn, pdb_fn, ch, out_dir)

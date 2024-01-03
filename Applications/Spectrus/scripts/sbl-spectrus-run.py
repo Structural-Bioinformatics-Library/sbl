@@ -43,7 +43,7 @@ class Project:
 
     # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
     def get_pdbPath_pdbId_chain_list(self):
-        pdb_chain_re = re.compile("^([a-zA-Z0-9_-]+.pdb)\s+(\w)")
+        pdb_chain_re = re.compile("^([/a-zA-Z0-9_-]+.pdb)\s+(\w)")
 
 
         if self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
@@ -61,7 +61,11 @@ class Project:
             for line in lines:
                 rem =  pdb_chain_re.search(line.rstrip())
                 if rem:
-                    pdb_fpath  = dirname+"/"+rem[1]
+                    if "/" in rem[1]:
+                        pdb_fpath  = rem[1]
+                    else:
+                        pdb_fpath  = dirname+"/"+rem[1]
+
                     pdb_id = re.sub(".pdb", "", os.path.basename(pdb_fpath))
                     self.pdb_list.append( (pdb_fpath, pdb_id, rem[2]) )
         print("pdb-list here:", self.pdb_list)
