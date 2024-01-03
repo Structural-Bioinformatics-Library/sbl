@@ -14,8 +14,8 @@ const std::vector<std::vector<double>> prefactor::M_table =
 {{3}};
 """
 
-def main(prefacto_file,output_file):
-    df = pd.read_csv(prefacto_file)
+def main(prefactors_file, output_file):
+    df = pd.read_csv(prefactors_file)
 
     df = df.pivot(columns="nb_points",index="k",values = "score")
     M_ik_to_map = "{" + ",".join(str(i) for i in df.index) + "}"
@@ -30,17 +30,11 @@ def main(prefacto_file,output_file):
 
 
 
+    prefactors_file = "../data/prefactors/prefactors.csv"
+    out_file = "../src/Spectrus/kmeans-prefactors.hpp"
 
+    if not os.path.exists(prefactors_file):
+        msg = "Could not find file %s; exiting" % prefactors_file
+        sys.exit(msg)
 
-if __name__=="__main__":
-    # TODO : use argparse to parse options
-    # Usage write_prefactor_header.py [input_csv_file] [output_header_file]
-
-    if len(sys.argv) == 3:
-        prefacto_file = sys.argv[1]
-        out_file = sys.argv[2]
-    else :
-        prefacto_file = "../data/prefactors/prefactors.csv"
-        out_file = "../src/Spectrus/kmeans-prefactors.hpp"
-
-    main(prefacto_file,out_file)
+    main(prefactors_file, out_file)

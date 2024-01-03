@@ -30,9 +30,9 @@ sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wd
 python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clustering-4zit-A-k9.txt 4zit.pdb A
 
 # Run mode DM
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/7kgq.pdb --load-chains A -r results-7kgq
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/1l96.pdb --load-chains A -r results-1l96
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/4ldb.pdb --load-chains A -r results-4ldb
+sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/7kgq.pdb --load-chains A -r results-7kgq
+spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/1l96.pdb --load-chains A -r results-1l96
+sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/4ldb.pdb --load-chains A -r results-4ldb
 
 # spectrus finds 2 domains, ecod 1. There are visibly 2 domains...
 sblprod-extract-domains.py test_DM_mode/results-1l96/spectrus-clustering-1l96-A-k2.txt ../data/datasets/benchmark-DM-mode/1l96.pdb A
@@ -127,8 +127,8 @@ HET    GLN  B 227       9
 ./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A
 
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txtq
-sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb ---load-chains A --load-chains A -v 2
+./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
+sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
 
 

@@ -49,13 +49,9 @@ public:
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>     Matrix_sample;
   typedef T_Spectral_clustering<SC_graph_type> Spectral_clust;
 
-  //Matrix_sample sample_coords;
-  //SC_graph_type m_g;
-  //std::vector< Eigen::VectorXd >  m_unit_vecs_Rk; // points/unit vectors to be clustered
-
-
-  //Spectral_prefactor() : {};
-
+public:
+  Spectral_prefactor() {}
+  
   // Generate uniform sample on d-sphere
   void d_muller(unsigned dim, unsigned npoints, Matrix_sample& sample_coords);
 

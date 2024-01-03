@@ -120,30 +120,30 @@ parser = argparse.ArgumentParser(description='My parser')
 # todo: MSA ... several pdb files needed
 
 parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
+parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
 parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
-parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
-
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
-parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
-parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
+# parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
+# parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
 
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
-parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=8, help="Max distance for NCOV contacts")
-parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=10, help="Max  distance for similarity threshold")
+parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=9, help="Max distance for NCOV contacts")
+parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=9, help="Max  distance for similarity threshold")
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
 parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
 parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")
 
+parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
+
 options = parser.parse_args()
-options_map = vars(options) # conversion to dictionary ... if {} needed
-# proj   = Project(options)
+options_map = vars(options)
 proj   = Project(options_map)
 
 proj.run()

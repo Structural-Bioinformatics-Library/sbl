@@ -35,13 +35,8 @@
 #include <eigen3/Eigen/Eigenvalues>
 
 // To use the usual k-means with points on S^d
-// xfc todo move these files
-#include "Cluster_engine_k_means_center_of_mass.hpp"
-#include "Cluster_engine_k_means_generic.hpp"
-
-
-//#include <vector>
-//#include <algorithm>    // std::random_shuffle
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
+#include <SBL/GT/Cluster_engine_k_means_generic.hpp>
 
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
@@ -341,11 +336,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     l_clusters = new std::vector<std::size_t>;
   else
     l_clusters = p_clusters;
-  // todo: retrieve NN1 from kmeans itself ???
 
-  // xfc debug
-  // run the algorithm for the value of k specified
-  //km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
   km.set_verbose(Self::s_verbose);

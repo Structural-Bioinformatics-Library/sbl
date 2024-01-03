@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Spectrus, F. Cazals and E. Sarti, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Spectrus, F. Cazals and J. Herrmann and E. Sarti, Here you should put an abstract of your package}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Spectrus}
 
-\sbl_add_authors{F. Cazals and E. Sarti}
+\sbl_add_authors{F. Cazals and J. Herrmann and E. Sarti}
 
 \tableofcontents
 
@@ -70,7 +70,7 @@ to two major modes: single structure (ENM, DM), and multiple structures (MSA).
 
 \li Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain.
 
-\li Mode MSA requires a multiple sequence alignment in MSA format, as well as a file
+\li Mode MSA requires a multiple sequence alignment in FASTA format, as well as a file
 giving access to the structures processed. A position in the MSA is termed valid
 provided that no dash is present in that column, and all residues have been resolved in that
 structure. See below for details.
@@ -461,8 +461,12 @@ to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distan
 <br><p><b> Handling prefactors.</b>
 To compute and manipulate prefactors involved in scores, the package provides
 
-\li sbl-generate-prefactor.cpp/exe,
-\li sbl-spectrus-prefactor-header-writer.py .
+\li sbl-generate-prefactor.cpp/exe : runs \latex{\kmeanspp}
+for random points on a sphere of various dimension, and generates a csv file containing the prefactors;
+
+\li sbl-spectrus-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
+which is used to compile \latex{\sblspectrus}.
+
 
 \sbl_end_package_user_manual{Spectrus}
 */
