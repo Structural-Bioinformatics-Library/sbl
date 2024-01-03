@@ -154,8 +154,7 @@ class Aligner:
 
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[j_index])
-        ofname = fname + "-aligned" + fname_ext
-
+        ofname = "%s-aligned%s" % (fname, fname_ext)
         io = Bio.PDB.PDBIO()
         io.set_structure(self.m_structures[j_index])
         io.save(ofname)
