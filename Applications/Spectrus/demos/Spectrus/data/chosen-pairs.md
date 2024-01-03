@@ -6,7 +6,7 @@
 # AcrB
 # DB of molecular motions
 # KO cases
-
+# Command for the notebook
 
 # i################################################################################
 # Generic commands used throughout
@@ -331,3 +331,26 @@ model idx:0 chain_id:C aa_in_primary_seq:401 aa_in_struct:385 resid_min:2 resid_
 model idx:0 chain_id:D aa_in_primary_seq:401 aa_in_struct:386 resid_min:2 resid_max:401 resid_span:400
 model idx:0 chain_id:E aa_in_primary_seq:401 aa_in_struct:382 resid_min:2 resid_max:401 resid_span:400
 model idx:0 chain_id:F aa_in_primary_seq:401 aa_in_struct:388 resid_min:2 resid_max:401 resid_span:400
+
+
+# i ##############################################################################
+# Commands for the notebook
+# i ##############################################################################
+
+## sbl-spectrus-run.py --pdb-fpath data/DB-molecular-motions/1ggg.pdb --load-chains A --output-dir 1ggg-1wdn
+sbl-spectrus-run.py --pdb-fpath data/DB-molecular-motions/1wdn.pdb --load-chains A --output-dir 1ggg-1wdn
+
+# todo: fix
+sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A
+
+# todo: if --output-dir passed: all outputs into that dir
+sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A --output-dir 1ggg-1wdn
+
+
+# todo: copy the ori pdf files too???
+sbl-spectrus-run.py --msa-fpath 1ggg-1wdn/1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn/1ggg-1wdn.txt  --output-dir 1ggg-1wdn
+
+
+sbl-kpax-iterative-alignment.exe -f data/DB-molecular-motions/1ggg.pdb -f data/DB-molecular-motions/1wdn.pdb --load-chains A --load-chains A -v 2
+
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels 1ggg-1wdn/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels 1ggg-1wdn/domains-1wdn-A-k2.spec --load-chains A
