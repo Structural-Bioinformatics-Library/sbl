@@ -343,6 +343,7 @@ sbl-spectrus-run.py --pdb-fpath data/DB-molecular-motions/1wdn.pdb --load-chains
 # todo: fix
 sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A
 
+
 # todo: if --output-dir passed: all outputs into that dir
 sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A --output-dir 1ggg-1wdn
 
