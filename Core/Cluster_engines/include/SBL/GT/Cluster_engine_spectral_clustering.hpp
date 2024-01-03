@@ -35,19 +35,14 @@
 #include <eigen3/Eigen/Eigenvalues>
 
 // To use the usual k-means with points on S^d
-// xfc todo move these files
-#include "Cluster_engine_k_means_center_of_mass.hpp"
-#include "Cluster_engine_k_means_generic.hpp"
-
-
-//#include <vector>
-//#include <algorithm>    // std::random_shuffle
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
+#include <SBL/GT/Cluster_engine_k_means_generic.hpp>
 
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001
 
 // An edge weighted graph for which we can compute vertex degrees, and therefore
-// the matrices D and W -- whence L and L_s
+// the matrices D and W -- whence L and L_normalized
 
 // Steps
 // 1. compute symmetryc laplacian
@@ -159,7 +154,14 @@ typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
 
 //i===============================================================================
 
+/**
+\sbl_add_package_main_class{Cluster_engines,T_Spectral_clustering, Spectral clustering algorithm from Ng et al at NeurIPS 2001,
 
+    \details Performs kmeans on the normalized rows coding the least eigenvectors of the normalized Laplacian of the graph processed.
+
+    \tparam GraphType The edge weighted graph to which the clustering is applied -- for example SC_graph_type.
+}
+*/
 // Constraints the graph type must provide:
 // Vertices: index, weight/degree as property
 template <class GraphType>
@@ -334,11 +336,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     l_clusters = new std::vector<std::size_t>;
   else
     l_clusters = p_clusters;
-  // todo: retrieve NN1 from kmeans itself ???
 
-  // xfc debug
-  // run the algorithm for the value of k specified
-  //km.set_seed(10);
   km.set_k(k);
   km.set_mode("plusplus");// km.set_mode("random");
   km.set_verbose(Self::s_verbose);

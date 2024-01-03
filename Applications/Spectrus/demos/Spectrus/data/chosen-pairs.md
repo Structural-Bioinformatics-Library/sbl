@@ -6,7 +6,7 @@
 # AcrB
 # DB of molecular motions
 # KO cases
-
+# Command for the notebook
 
 # i################################################################################
 # Generic commands used throughout
@@ -30,9 +30,9 @@ sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wd
 python3 sblprod-extract-domains.py results_4zit_ABC.fasta_DM_10_1_5/spectrus-clustering-4zit-A-k9.txt 4zit.pdb A
 
 # Run mode DM
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/7kgq.pdb --load-chains A -r results-7kgq
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/1l96.pdb --load-chains A -r results-1l96
-$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/4ldb.pdb --load-chains A -r results-4ldb
+sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/7kgq.pdb --load-chains A -r results-7kgq
+spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/1l96.pdb --load-chains A -r results-1l96
+sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/data/datasets/benchmark-DM-mode/4ldb.pdb --load-chains A -r results-4ldb
 
 # spectrus finds 2 domains, ecod 1. There are visibly 2 domains...
 sblprod-extract-domains.py test_DM_mode/results-1l96/spectrus-clustering-1l96-A-k2.txt ../data/datasets/benchmark-DM-mode/1l96.pdb A
@@ -123,13 +123,15 @@ ATOMS chainid also changed
 
 HET    GLN  B 227       9
 
-./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A
-./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A
+./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A --output-dir 1ggg-1wdn
+
+./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A --output-dir 1ggg-1wdn
 
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txtq
-sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb ---load-chains A --load-chains A -v 2
-sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
+./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt  --output-dir 1ggg-1wdn
+
+sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb --load-chains A --load-chains A -v 2
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels 1ggg-1wdn/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels 1ggg-1wdn/domains-1wdn-A-k2.spec --load-chains A
 
 
 // --allow-incomplete-chains -p 3
@@ -329,3 +331,27 @@ model idx:0 chain_id:C aa_in_primary_seq:401 aa_in_struct:385 resid_min:2 resid_
 model idx:0 chain_id:D aa_in_primary_seq:401 aa_in_struct:386 resid_min:2 resid_max:401 resid_span:400
 model idx:0 chain_id:E aa_in_primary_seq:401 aa_in_struct:382 resid_min:2 resid_max:401 resid_span:400
 model idx:0 chain_id:F aa_in_primary_seq:401 aa_in_struct:388 resid_min:2 resid_max:401 resid_span:400
+
+
+# i ##############################################################################
+# Commands for the notebook
+# i ##############################################################################
+
+## sbl-spectrus-run.py --pdb-fpath data/DB-molecular-motions/1ggg.pdb --load-chains A --output-dir 1ggg-1wdn
+sbl-spectrus-run.py --pdb-fpath data/DB-molecular-motions/1wdn.pdb --load-chains A --output-dir 1ggg-1wdn
+
+# todo: fix
+sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A
+
+
+# todo: if --output-dir passed: all outputs into that dir
+sbl-pdb-align.py -f data/DB-molecular-motions/1ggg.pdb data/DB-molecular-motions/1wdn.pdb --chains A A --output-dir 1ggg-1wdn
+
+
+# todo: copy the ori pdf files too???
+sbl-spectrus-run.py --msa-fpath 1ggg-1wdn/1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn/1ggg-1wdn.txt  --output-dir 1ggg-1wdn
+
+
+sbl-kpax-iterative-alignment.exe -f data/DB-molecular-motions/1ggg.pdb -f data/DB-molecular-motions/1wdn.pdb --load-chains A --load-chains A -v 2
+
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels 1ggg-1wdn/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels 1ggg-1wdn/domains-1wdn-A-k2.spec --load-chains A

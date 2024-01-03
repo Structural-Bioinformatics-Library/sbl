@@ -1,6 +1,5 @@
 #! /usr/bin/python -W ignore
 # adapted from https://gist.github.com/andersx/6354971#file-align-py
-# see also test_PDB_StructureAlignment.py
 
 import sys
 import argparse
@@ -32,9 +31,17 @@ class Aligner:
         if len(self.options.fnames) > 2:
             print("WARNING: only 'dump_sequence_chains' method can work with more than 2 chains")
 
-        self.odir = os.path.split(self.options.fnames[0])[0]
-        if self.odir == "":
-            self.odir = "."
+        # default: directory containing the structures
+        if self.options.output_dir != None:
+            self.odir = self.options.output_dir
+        # directory containing the input file0 ... or . by default
+        else:
+            self.odir = os.path.split(self.options.fnames[0])[0]
+            if self.odir == "":
+                self.odir = "."
+        if not os.path.exists(self.odir):
+            cmd = "mkdir %s" % self.odir
+            os.system(cmd)
 
         self.m_pdbids = []
         self.m_structures = []
@@ -147,8 +154,7 @@ class Aligner:
 
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[j_index])
-        ofname = fname + "-aligned" + fname_ext
-
+        ofname = "%s-aligned%s" % (fname, fname_ext)
         io = Bio.PDB.PDBIO()
         io.set_structure(self.m_structures[j_index])
         io.save(ofname)
@@ -169,15 +175,12 @@ class Aligner:
 
 # Main
 #i################################################################################
+parser = argparse.ArgumentParser(description='My parser')
+parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
+parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
+parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
+parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description='My parser')
-    parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
-    parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
-    parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
-
-    options = parser.parse_args()
-    # https://docs.python.org/3/library/argparse.html
-    #options = vars(options) # conversion to dictionary ... if {} needed
-    ali = Aligner(options)
-    ali.run()
+options = parser.parse_args()
+ali = Aligner(options)
+ali.run()

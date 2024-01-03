@@ -101,10 +101,11 @@ class Spectrus_run :
 
         # Stiffness mode
         if self.options["mode"] == "DM":
-            if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
-                self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
-            if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
-                self.command += ["--ncov-mode", self.options["ncov_mode"]]
+            # NB: the following 2 modes are commented ou tin sbl-spectrus-run.py
+            # if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
+            #     self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
+            # if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
+            #     self.command += ["--ncov-mode", self.options["ncov_mode"]]
 
             # Values of stiffnesses: COV, NCOV, HBONDs
             if self.options["stiffness_cov"] != None:
@@ -132,8 +133,12 @@ class Spectrus_run :
                 self.odir_info.append("DSSP")
                 self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
 
-        self.odir_name = "_".join(self.odir_info)
-        self.odir_path = self.odir_name # path.join(self.options["exp_path"], self.odir_name)
+        if self.options["output_dir"]:
+            self.odir_path = self.options["output_dir"]
+        else:
+            self.odir_name = "_".join(self.odir_info)
+            self.odir_path = self.odir_name
+
         self.command += ["--output-dir", self.odir_path]
         self.create_odir_path()
 

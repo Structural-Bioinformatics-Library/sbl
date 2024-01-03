@@ -1,5 +1,5 @@
 /**
-\sbl_new_Conformational_package{Spectrus, F. Cazals and E. Sarti, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Spectrus, F. Cazals and J. Herrmann and E. Sarti, Here you should put an abstract of your package}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Spectrus}
 
-\sbl_add_authors{F. Cazals and E. Sarti}
+\sbl_add_authors{F. Cazals and J. Herrmann and E. Sarti}
 
 \tableofcontents
 
@@ -31,7 +31,7 @@ for two residues, akin to the standard deviation of their mutual distance:
 f_{i,j} = \sqrt{ \brave{d_{i,j}^2} - \brave{d_{i,j}}^2 }.  
 \f}
 This fluctuation is turned into a similarity \eql{\wij}, and the
-corresponding matrix \eql{W} is passed to  spectral clustering to
+corresponding matrix \eql{W=(\wij)_{ij}} is passed to  spectral clustering to
 infer a predefined number of domains/clusters \eql{k} -- a number which is subsequently 
 optimized.
 
@@ -40,7 +40,8 @@ optimized.
 This package implements \latex{\spectruspp} \cite cazals2024simpler,
 which simplifies and extends the original \latex{\spectrus} algorithm:
 
-\li Spectrus_ENM: the original mode, which applies to a single molecule.
+\li Spectrus_ENM: the original \latex{\spectrus} mode \cite ponzoni2015spectrus,
+which applies to a single molecule.
 The fluctuation of Eq. \ref eq-fluct
 is derived from  an elastic network model (ENM) 
 and the associated normal modes \cite atilgan2001anisotropy.
@@ -62,22 +63,24 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \subsection sec-spectrus-using-one Single structure: modes ENM and DM
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> Background.</b> We first provide some key elements:
+<br><p><b> Background.</b> We first provide some key elements.
 
-\li \latex{\spectrus} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
+\latex{\spectruspp} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
 to two major modes: single structure (ENM, DM), and multiple structures (MSA).
 
-Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain.
+\li Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain.
 
-Mode MSA requires a multiple sequence alignment in MSA format, as well as a file
-giving access to the structures processed.
+\li Mode MSA requires a multiple sequence alignment in FASTA format, as well as a file
+giving access to the structures processed. A position in the MSA is termed valid
+provided that no dash is present in that column, and all residues have been resolved in that
+structure. See below for details.
 
 
 \li For a fixed value of \eql{k}, the score \eql{\spectrusscore{k}{n}}
  detailed thereafter is an assessment of the corresponding clustering
  with respect to a null model.  The decomposition yielded by
- \latex{\spectrus} is not deterministic since the \latex{\kmeans} with
- random initialization is internally used.  
+ \latex{\spectrus} is not deterministic since the \latex{\kmeanspp} with
+ random initialization is internally used \cite arthur2007k.
 The stability assessment is obtained via a 
  <em>quality plot </em>, namely the boxplot \eql{\spectrusscore{k}{n}}
 obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
@@ -85,7 +88,6 @@ obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
 
 The main options of \latex{\spectruspp} are:
 \sbl_begin{options}
-
 \sbl_program_option_string{--mode arg (=DM),  Mode: MSA, DM, ENM}
 \sbl_program_option_string{--msa-fpath arg, Multiple sequence alignment in a fasta file}
 \sbl_program_option_string{--structures-fpath arg  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
@@ -99,21 +101,15 @@ The main options of \latex{\spectruspp} are:
 \sbl_program_option_string{--kmax arg (=10), Max num of clusters}
 \sbl_end{options}
 
-\tored{remove}
-  --msa-dashes arg (=0)           Max num dashes in a column of the MSA
-  --stiffness-mode arg (=max)     Stiffness mode: sum, max
-  --ncov-mode arg (=soft)         NCOV interaction mode: soft, hard
-
 
 <br><p><b> Output.</b>
-\eql{N_r}
+We noted above that \latex{\spectruspp} internally resorts to 
+\eql{N_r} runs of \latex{\kmeanspp}. This said, the output is as follows:
 
 \li Two csv files containing scores: scores_repeats.csv, i.e. the scores obtained for all repeats and all values of \eql{k};
 and  scores_best.csv: the best scores for each value of \eql{k} -- thus \eql{k*N_r} values.
 
-\tored{explain}
-
-Each line contains 5 numbers:
+As illustrated in the notebook below, each line contains 5 numbers:
 \verbatim
 k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC
 \endverbatim
@@ -136,11 +132,11 @@ by the MSA or the other structures.
 (=10)} and \eql{\stiffnc = (1)} are used for covalent and non-covalent
 contacts, respectively.
 
-\li Contact map distance threshold:  threshold used to consider that
+\li Contact map distance threshold \eql{\dmax}. Threshold used to consider that
 two \eql{\Calpha} are in  contact. The default value is 9 Angstroms.
 
 
-\li Similarity distance threshold. When  creating the similarity
+\li Similarity distance threshold \eql{\dmax}. When  creating the similarity
 matrix, max distance between two Calpha for which a similarity is non
 null. The default value is also 9 Angstroms. (As we shall see
 with Eq. \ref  eq-gamma-soft, these values have little incidence.)
@@ -244,6 +240,8 @@ this generic version, the distance between a data point and a cluster
 center is the length of the shortest great circle arc joining
 them. Likewise, a center of mass used in k-means in constrained to lie
 on the unit sphere \eql{\Sd{k-1}}.  
+The generic implementation of \latex{\kmeanspp} summarizes all 
+scores of a clustering within the class SBL::GT::K_means_scores.
 \sbl_end{remark}
 
 \subsection sec-spectrus-opt-clust Optimal number of clusters
@@ -274,9 +272,9 @@ score retained for that value of \eql{k} reads as
 and retain the clustering with the best fitness score.
 
 <b>Range for k and repeats.</b>
-Consider now a range of values for \eql{k \in [k_{min}, k_{max}]}.  The
+Consider now a range of values for \eql{k \in [\kmin, \kmax]}.  The
 previous step is iterated to optimize the number of domains in this
-range. Moreover, for each  \eql{k \in [k_{min}, k_{max}]}, a default number
+range. Moreover, for each  \eql{k \in [\kmin, \kmax]}, a default number
 of repeats \eql{N_r=10} clusterings is performed and the best is retained for that
 value of \eql{k}.
 
@@ -302,14 +300,15 @@ the resids, irrespective of gaps.
 assume each sequence has length \eql{s_i}.  We recall selected notions
 from the package \sbl_ref_package{Alignment_engines}.
 
-We consider the following:
+In order for atomic fluctuations to be computed using the same number of pairs
+(i.e. the binomial coefficient \eql{\binom{\text{num. sequences}}{2}}), we define:
+
 \anchor def-valid-msa-bis
 \sbl_begin{definition}
-A MSA position is valid provided there are at most \eql{t} dashes in a MSA column. 
+A MSA position is valid provided there are no dashes in a MSA column. 
 The number of valid positions is denoted \eql{N_v\leq N}.
 \sbl_end{definition}
 
-\tored{att: t 0 or not?}
 
 The class SBL::CSB::T_Multiple_sequence_alignment_DS is the data structure to handle MSA;
 it provides in particular the following  two mappings:
@@ -379,8 +378,7 @@ anisotropic fluctuations associated with normal modes.
 As usual, the structure processed may have missing residues at the C-ter and/or N-ter,
 and also within the structure. On the other hand, indices in Eigen start at 0.
 Therefore, residue sequence numbers are converted to 
-<b> contiguous indices </b>  using the class
- SBL::CSB::T_Chains_residues_contiguous_indexer .
+<b> contiguous indices </b>  using the class  SBL::CSB::T_Chains_residues_contiguous_indexer.
 
 An ENM model can be seen as a graph whose vertices are residues, connected by edges.
 
@@ -401,8 +399,6 @@ SBL::GT::T_Spectral_clustering, which is parameterized
 by a traits class provide an edge weighted boost graph. The weight
 \eql{\wij} associated with an edge is used to define the Laplacian and weighted
 Laplacians of this graph \cite von2007tutorial .
-
-\tored{document classes for spectral clust}
 
 The class SBL::GT::T_Spectral_clustering 
 internally uses the generic version of \latex{\kmeanspp}
@@ -465,8 +461,12 @@ to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distan
 <br><p><b> Handling prefactors.</b>
 To compute and manipulate prefactors involved in scores, the package provides
 
-\li sbl-generate-prefactor.cpp/exe,
-\li sbl-spectrus-prefactor-header-writer.py .
+\li sbl-generate-prefactor.cpp/exe : runs \latex{\kmeanspp}
+for random points on a sphere of various dimension, and generates a csv file containing the prefactors;
+
+\li sbl-spectrus-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
+which is used to compile \latex{\sblspectrus}.
+
 
 \sbl_end_package_user_manual{Spectrus}
 */

@@ -67,12 +67,12 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   description.add_options()
  
     ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
-    ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
-    ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
+    // ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
+    // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     
     ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
     ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
-    ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
+    // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
 
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
     
@@ -176,23 +176,27 @@ int main(int argv, char** argc) {
   }
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
   
-  // stiffness mode: max or sum
+  // stiffness mode: max imposed
   SBL::CSB::ENM_stiffness_mode stiffness_mode = SBL::CSB::ENM_weights_max;
+  /*
   if (vm.count("stiffness-mode")){
 	std::string tmp =  vm["stiffness-mode"].as<std::string>();
 	if (tmp == "sum") stiffness_mode = SBL::CSB::ENM_weights_sum;
 	else if (tmp != "max")
 	  {std::cerr << "ENM stiffness mode unknown: " << tmp  << " .exiting.\n"; exit(0); }
   }
+  */
 
-  // NCOV mode: soft or hard
+  // NCOV mode: soft or hard => soft mode imposed
   SBL::CSB::NCOV_mode ncov_mode = SBL::CSB::NCOV_soft;
+  /*
   if (vm.count("ncov-mode")){
 	std::string tmp =  vm["ncov-mode"].as<std::string>();
 	if (tmp == "hard") ncov_mode = SBL::CSB::NCOV_hard;
 	else if (tmp != "soft")
 	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
+  */
 
   // structures_fpath for MSA has priority over a single pdb file
   if (vm.count("structures-fpath")) {
@@ -284,8 +288,9 @@ int main(int argv, char** argc) {
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   MSA_one_letter_code msa;
   msa.set_unit_filter(&chains_filter); // positions valid in MSA but with missing res in structures: discarded
-
-  unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>();
+  
+  // unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>(); // 0 imposed
+  unsigned max_num_dashes = 0;
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
     if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
     std::string msa_file_path = vm["msa-fpath"].as<std::string>();
