@@ -1,3 +1,0 @@
-/home/jules/Documents/stage-INRIA/clustering-encompass-data/encompassDATAFiles_v2/database/structures/chains/4dx6_B.pdb B
-/home/jules/Documents/stage-INRIA/clustering-encompass-data/encompassDATAFiles_v2/database/structures/chains/2i6w_A.pdb A
-/home/jules/Documents/stage-INRIA/clustering-encompass-data/encompassDATAFiles_v2/database/structures/chains/4zjl_B.pdb B
