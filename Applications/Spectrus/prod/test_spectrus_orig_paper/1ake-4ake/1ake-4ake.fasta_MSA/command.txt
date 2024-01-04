@@ -1,0 +1,1 @@
+/user/esarti/home/projects/sbl-install/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --mode MSA --msa-fpath 1ake-4ake.fasta --structures-fpath 1ake-4ake.txt --output-dir 1ake-4ake.fasta_MSA

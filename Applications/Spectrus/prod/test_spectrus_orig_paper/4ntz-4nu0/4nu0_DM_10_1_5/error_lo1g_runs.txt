@@ -1,0 +1,1 @@
+...Total num of contacts irrespective of type is 3488

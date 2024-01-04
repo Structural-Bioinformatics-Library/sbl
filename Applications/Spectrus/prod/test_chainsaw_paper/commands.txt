@@ -1,0 +1,4 @@
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/demos/Spectrus/data/chainsaw/1b23.pdb --load-chains P -r results-1b23
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/demos/Spectrus/data/chainsaw/1a8e.pdb --load-chains A -r results-1a8e
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/demos/Spectrus/data/chainsaw/1cx8.pdb --load-chains A -r results-1cx8
+$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f $SBL_DIR/Applications/Spectrus/demos/Spectrus/data/chainsaw/1jnr.pdb --load-chains A -r results-1jnr
