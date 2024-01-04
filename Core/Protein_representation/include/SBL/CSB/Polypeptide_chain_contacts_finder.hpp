@@ -37,7 +37,7 @@
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
 
-#include <SBL/CSB/Polypeptide_chain_contact_map.hpp>
+#include <SBL/CSB/Polypeptide_chain_contacts_map.hpp>
 
 namespace SBL
 {
@@ -152,7 +152,8 @@ public:
 Class    to find pairwise atomic contacts withing a polypeptide chain.,
 
     \details 
-    This class performs a range search on the atoms
+    This class returns pairs of residues in contact\, via their sequence numbers.
+    This is obtained via a range search on the atoms
     of a polypeptide chain\, so as to report all neighbors of selected
     query points.  It uses the Kd_tree from CGAL The point data
     structure used by the Kd_tree is a local/custom one recording the
@@ -181,7 +182,7 @@ class T_Polypeptide_chain_contacts_finder{
 
   typedef T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
-  typedef std::pair<unsigned, unsigned> Pairwise_contact;//pair of resid in contact
+  typedef std::pair<int, int> Pairwise_contact;//pair of resid in contact
 
 
   // Data members
@@ -199,6 +200,7 @@ private:
   typedef CGAL::Fuzzy_sphere<Search_traits> Fuzzy_sphere;
 
   // Type to parse DSSP file
+  // Todo: check whether residue sequence numbers can be negative in DSSP...can be so in PDB files
   typedef std::pair<unsigned,unsigned> Res_pair;
   typedef std::set<Res_pair> H_bond_set;
 
@@ -241,18 +243,17 @@ collect_non_covalent_contacts(const Polypeptide_chain_representation& P)
   Kd_tree tree(Heavy_atoms.begin(), Heavy_atoms.end());
   
   typename std::list<Point_xyz_with_atom>::iterator hib = Heavy_atoms.begin(),  hie = Heavy_atoms.end();
-  // unsigned nn = std::distance(hib, hie);
   for( ; hib != hie; hib++){
     Fuzzy_sphere fs(*hib, m_ncov_dist_threshold, 2.0);
     std::list<Point_xyz_with_atom> neighbors;
     tree.search(std::back_inserter(neighbors), fs);
-    int irn = hib->get_atom()->residue_sequence_number();
-    //std::cout << "Num atom neighbors found for residue " << irn << " : " << neighbors.size() << "\n";
+    int resseqnum_i = hib->get_atom()->residue_sequence_number();
+    //std::cout << "Num atom neighbors found for residue " << resseqnum_i << " : " << neighbors.size() << "\n";
     for(typename std::list<Point_xyz_with_atom>::iterator jt = neighbors.begin(); jt != neighbors.end(); jt++){
       //std::cout << "Num atom neighbors found for residue INSIDE\n";
-      int jrn = jt->get_atom()->residue_sequence_number();
-      if (irn != jrn){
-        m_contacts.add_contact(CT_NCOV, irn, jrn);
+      int resseqnum_j = jt->get_atom()->residue_sequence_number();
+      if (resseqnum_i != resseqnum_j){
+        m_contacts.add_contact(CT_NCOV, resseqnum_i, resseqnum_j);
       }
     }
   }

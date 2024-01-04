@@ -22,8 +22,8 @@
 
 
 
-#ifndef _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
-#define _SBL_POLYPEPTIDE_CHAIN_CONTACT_MAP_HPP
+#ifndef _SBL_POLYPEPTIDE_CHAIN_CONTACTS_MAP_HPP
+#define _SBL_POLYPEPTIDE_CHAIN_CONTACTS_MAP_HPP
 
 #include <set>
 #include <map>
@@ -34,7 +34,7 @@ namespace SBL
   {
 
 // symmetric in i,j
-class canonical_NNtoN_encoder{
+class NNtoN_encoder_canonical{
   public:
   unsigned operator()(unsigned i, unsigned j) {
     unsigned ii = std::min(i, j), jj = std::max(i, j);
@@ -55,18 +55,16 @@ class NtoNN_decoder{
   }
 };
 
+
 enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};
 const char* PC_contact_type_str[] = {"CT_COV", "CT_NCOV", "CT_HBOND", "CT_SB", "CT_SS"};
-
-// A generic contact map, which can be used for whaterver (cov, non cov, etc)
-// NB: keys are int and not unsigned: when used for resids, resids can be < 1
-//i===============================================================================
 
 /**
 \sbl_add_package_main_class{Protein_representation, Contact_map_for_one_ctype, Records pairs of interacting residues for one contact type,
     \details 
-    Contacts are recorded as pairs of integers with the convention min the max. We do not use unsigned since
-    residue sequence numbers can be negative.
+    Contacts are recorded as pairs of integers with the convention min the max. 
+    In general\, these integers are resique sequence numbers. 
+    We do not use unsigned since residue sequence numbers can be negative.
 }
 */
 class Contact_map_for_one_ctype{
@@ -88,7 +86,7 @@ public:
   Contacts_set::const_iterator contacts_cend() const {return m_contacts.cend(); }
   
   inline void add_contact(int i, int j){
-    // m_contacts.insert(canonical_NNtoN_encoder()(i, j));// former version...invalid with negative values
+    // m_contacts.insert(NNtoN_encoder_canonical()(i, j));// former version...invalid with negative values
     m_contacts.insert( std::make_pair( std::min(i, j), std::max(i, j)) );
   }
 

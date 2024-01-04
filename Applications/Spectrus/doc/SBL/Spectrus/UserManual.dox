@@ -352,13 +352,9 @@ following classes of contacts, defined as interacting residues
 \li CT_SB: salt bridges
 \li CT_SS: disulfide bonds
 
-For each contact type, the class
-SBL::CSB::Pairwise_contacts_for_polypeptide_chain records a set pairs
-of interacting residues. (NB: the pair is recorded as a pair of
-residue_sequence_numbers.)
-
-The class SBL::CSB::T_Atoms_contacts_finder finds all such contacts.
-In particular, the search of non covalent contacts 
+The class SBL::CSB::T_Polypeptide_chain_contacts_finder finds all such
+contacts, and provides them as pairs of residue sequence numbers --in
+(min, max) order.  In particular, the search of non covalent contacts
 uses the
 <a HREF="https://doc.cgal.org/latest/Spatial_searching"> spatial
 search engine</a> from
@@ -376,7 +372,8 @@ the class SBL::CSB::T_Elastic_network_model implements the ENM model from
 anisotropic fluctuations associated with normal modes.
 
 As usual, the structure processed may have missing residues at the C-ter and/or N-ter,
-and also within the structure. On the other hand, indices in Eigen start at 0.
+and also within the structure. Also, its residue sequence numbers may start
+with negative values. On the other hand, indices in Eigen start at 0.
 Therefore, residue sequence numbers are converted to 
 <b> contiguous indices </b>  using the class  SBL::CSB::T_Chains_residues_contiguous_indexer.
 

@@ -40,7 +40,7 @@
 #include <boost/random/normal_distribution.hpp>
 
 #include <SBL/GT/Cluster_engine_spectral_clustering.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation_contacts_finder.hpp>
+#include <SBL/CSB/Polypeptide_chain_contacts_finder.hpp>
 
 #include "Elastic_network_model.hpp" // todo move
 #include "kmeans-prefactors.hpp"
