@@ -11,10 +11,9 @@
 # i################################################################################
 # debug
 # i################################################################################
+sbl-spectrus-run.py --pdb-fpath 4ntz.pdb --load-chains A
 
 sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 9 --sim-max-dist 9 --mode DM --filename 4ntz.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --output-dir 4ntz_DM_10_1_5
-
-
 sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --mode DM --filename 4w5h.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --output-dir 4w5h_DM_10_1_5
 
 # i################################################################################
