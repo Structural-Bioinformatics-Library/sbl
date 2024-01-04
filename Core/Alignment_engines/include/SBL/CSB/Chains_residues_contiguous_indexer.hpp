@@ -88,7 +88,8 @@ public:
       sequence.resize(resseqn_max-resseqn_min+1);
       
       // Calpha_const_iterator::value_type : atoms which are CA
-      int resseqn, resseqn_prev=0, contig_index=0;
+      int resseqn, resseqn_prev=m_resseqnum_min[i], 
+	contig_index=0;
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resseqn = ca_itb->residue_sequence_number();
