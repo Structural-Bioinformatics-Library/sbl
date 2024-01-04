@@ -24,32 +24,12 @@ Parameters:
 NB: -f for .exe BUT --pdb-fpath for .py
 (DM)
 
-sbl-spectrus.exe --mode DM -f 7kgq.pdb --load-chains A
-./sbl-spectrus-run.py  --mode DM --pdb-fpath 7kgq.pdb --load-chains A
+sbl-spectrus.exe    -f DB-molecular-motions/7kgq.pdb --load-chains A
+sbl-spectrus-run.py --pdb-fpath DB-molecular-motions/7kgq.pdb --load-chains A
 
-sbl-spectrus.exe --f ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
-./sbl-spectrus-run.py --pdb-fpath ../data/datasets/glucosamine_kinase/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+sbl-spectrus.exe    --f AF2/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
+sbl-spectrus-run.py --pdb-fpath AF2/AF-Q9UJ70-F1-model_v4.pdb --load-chains A
 
-./sbl-spectrus-run.py --pdb-fpath ../data/datasets/class_II_fusion/1URZ.pdb --load-chain A
-./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
-
-
-
-(MSA)
-
-* todo 1: debug with --kmin 5 : why infinite .. or very large values ?
-* todo 2: check vmd outputs
-
-sbl-spectrus.exe --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.afa --structures-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --sim-max-dist 20
-
-./sbl-spectrus-run.py --msa-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned-2prots.afa --structures-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted-2prots.txt --sim-max-dist 20
-
-
-
-sbl-spectrus.exe --result-dir msa
---msa-fpath         ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/aligned.afa
---structures-fpath ${SBL_DIR}/Applications/Spectrus/data/datasets/class_II_fusion/sorted_pdb.txt
---mode MSA --verbose --sim-max-dist 20
 
 
 

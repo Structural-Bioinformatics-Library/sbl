@@ -59,12 +59,20 @@ enum PC_contact_type {CT_COV, CT_NCOV, CT_HBOND, CT_SB, CT_SS};
 const char* PC_contact_type_str[] = {"CT_COV", "CT_NCOV", "CT_HBOND", "CT_SB", "CT_SS"};
 
 // A generic contact map, which can be used for whaterver (cov, non cov, etc)
+// NB: keys are int and not unsigned: when used for resids, resids can be < 1
 //i===============================================================================
+
+/**
+\sbl_add_package_main_class{Protein_representation, Contact_map_for_one_ctype, Records pairs of interacting residues for one contact type,
+    \details 
+    Contacts are recorded as pairs of integers with the convention min the max. We do not use unsigned since
+    residue sequence numbers can be negative.
+}
+*/
 class Contact_map_for_one_ctype{
 public:
-  typedef std::set<unsigned> Contacts_set; // for one atom/particle
-  typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set;
-
+  typedef std::set< std::pair<int, int> > Contacts_set; // for one atom/particle
+  
 private:
   PC_contact_type m_ctype;
   Contacts_set m_contacts;
@@ -78,33 +86,10 @@ public:
   // const iterators
   Contacts_set::const_iterator contacts_cbegin() const {return m_contacts.cbegin(); }
   Contacts_set::const_iterator contacts_cend() const {return m_contacts.cend(); }
-
-
-  inline void add_contact(unsigned i, unsigned j){
-    m_contacts.insert(canonical_NNtoN_encoder()(i, j));
-  }
-
-  Ext_contacts_set get_all_contacts() const {
-    Contacts_set::iterator itb = m_contacts.begin();
-    Contacts_set::iterator ite = m_contacts.end();
-    Ext_contacts_set ext_cset;
-    for (; itb != ite; itb++) {
-      ext_cset.insert(NtoNN_decoder()(*itb));
-    }
-    return ext_cset;
-  }
-
-  Ext_contacts_set get_contacts(unsigned i)const {
-    Contacts_set::iterator itb = m_contacts.begin();
-    Contacts_set::iterator ite = m_contacts.end();
-    Ext_contacts_set ext_cset;
-    for (; itb != ite; itb++) {
-      std::pair<unsigned, unsigned> pair = NtoNN_decoder()(*itb);
-      if (pair.first == i || pair.second == i) {
-        ext_cset.insert(NtoNN_decoder()(*itb));
-      }
-    }
-    return ext_cset;
+  
+  inline void add_contact(int i, int j){
+    // m_contacts.insert(canonical_NNtoN_encoder()(i, j));// former version...invalid with negative values
+    m_contacts.insert( std::make_pair( std::min(i, j), std::max(i, j)) );
   }
 
   PC_contact_type get_ctype() const {return m_ctype; }
@@ -123,8 +108,7 @@ Class providing a list of contacts between pairs of residues.,
 */
 class Pairwise_contacts_for_polypeptide_chain{
 public:
-  typedef std::set<unsigned> Contacts_set;
-  typedef std::set<std::pair<unsigned, unsigned>> Ext_contacts_set;
+  // typedef std::set<unsigned> Contacts_set;
 
 private:
 // To make the maps symmetric: use the classical bijection N x N -> N
@@ -182,7 +166,7 @@ public:
 
 
   // pick the right map and add the (i, j) contact
-  void add_contact(PC_contact_type ct, unsigned i, unsigned j){
+  void add_contact(PC_contact_type ct, int i, int j){
     m_maps[ct]->add_contact(i,j);
   }
 

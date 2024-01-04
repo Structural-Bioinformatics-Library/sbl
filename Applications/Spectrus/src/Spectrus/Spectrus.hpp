@@ -159,7 +159,7 @@ class T_Spectrus
   unsigned m_dim_nvi = 0; // dim  : num valid indices in MSA
   
   Calpha_vectors m_Calphas_vectors;
-  std::vector<unsigned> m_Calphas_smallest_resid; // resid of the first Calpha found in a chain
+  std::vector<int> m_resseqnum_min; // resid of the first Calpha found in a chain
 
   // m_msa is only used if mode = MSA
   Multiple_sequence_alignment* m_msa = nullptr;
@@ -300,7 +300,7 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
 	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
   }
   m_Calphas_vectors.resize(m_pcr_vec.size());
-  m_Calphas_smallest_resid.resize(m_pcr_vec.size()); // smallest resid in each chain
+  m_resseqnum_min.resize(m_pcr_vec.size()); // smallest resid in each chain
 
 
   // process all chains
@@ -308,19 +308,16 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
   for (const Polypeptide_chain_representation *pcr : m_pcr_vec){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
     Calphas.reserve( m_dim_nvi );
+    m_resseqnum_min[chain_i] = pcr->get_first_residue().residue_sequence_number();
     
-    m_Calphas_smallest_resid[chain_i] = pcr->get_first_residue().residue_sequence_number();
-
-    // Bug: valid calphas only    
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
-      // ENM/DM mode: valid <=> present in the structure anyway!
-      // MSA mode: 
-      unsigned resid_j = ca_itb->residue_sequence_number();
+      int resseqnum_j = ca_itb->residue_sequence_number();
       
       // seq_index: resid-1
       // todo: handle insertion codes
-      unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, resid_j - 1);
+      // nb: m_resseqnum_min[chain_i] handles he case resid_min < 1
+      unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, resseqnum_j-m_resseqnum_min[chain_i]);
       bool is_valid = m_msa->is_position_valid(ali_index);
       
       if (is_valid){
@@ -618,13 +615,14 @@ void T_Spectrus<SpectrusTraitsClass>::build_weighted_graph_from_similarities()
   for (unsigned i = 0; i < m_dim_nvi; i++)
     vces[i] = add_vertex(m_g);
   // add edges
+  // NB: recall that ENM manipulates contiguous indices and not residue sequence numbers
   for (int k=0; k<m_sim_DM_weight_matrix.outerSize(); ++k)
     for (Matrix_sparse::InnerIterator it(m_sim_DM_weight_matrix,k); it; ++it){
-      unsigned resid_i = it.row(), resid_j = it.col();
-      if (resid_i != resid_j){
+      unsigned contigi_i = it.row(), contigi_j = it.col();
+      if (contigi_i != contigi_j){
 	// bug: vces is for valid indices only
-	// todo use resid_to_valid_seq_index ???
-        SBL::GT::SCG_edge e = add_edge(vces[resid_i], vces[resid_j], m_g).first;
+	// todo use contigi_to_valid_seq_index ???
+        SBL::GT::SCG_edge e = add_edge(vces[contigi_i], vces[contigi_j], m_g).first;
         m_g[e].weight = it.value();
       }
     }
@@ -690,7 +688,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
     out_clusters << "#resid cluster_index\n";
     for(unsigned i=0; i<m_dim_nvi; i++)
       out_clusters << 
-	m_Calphas_smallest_resid[0] + m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
+	m_resseqnum_min[0] + m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
     out_clusters.close();
   }  // ENM or DM
   // MSA 
@@ -703,7 +701,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
       
       for(unsigned i=0; i<m_dim_nvi; i++)
 	out_clusters << 
-	  m_Calphas_smallest_resid[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
+	  m_resseqnum_min[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
     }// chain i
   } // MSA
 }
@@ -799,8 +797,6 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     // DM mode: sim. matrix is the contact matrix of the ENM
     if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      // bug todo: in ENM ... fill with resindices rather than resids ???
-      // todo: pass a mode to use resindex and not resids !!!
       m_elastic_network_model->fill_DM_weights_matrix_from_residue_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix

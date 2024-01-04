@@ -302,8 +302,8 @@ int main(int argv, char** argc) {
     msa.set_verbose(true);
     std::cout << "MSA\n";
     msa.print();
-    msa.print_alignment_index_to_chain_index();
-    msa.print_valid_alignment_index_to_chain_index();
+    msa.print_alignment_index_to_sequence_index();
+    msa.print_valid_alignment_index_to_sequence_index();
     }
   }
   // Mode: ENM or DM

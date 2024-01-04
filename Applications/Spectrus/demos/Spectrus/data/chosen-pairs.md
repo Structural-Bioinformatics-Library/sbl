@@ -9,10 +9,19 @@
 # Command for the notebook
 
 # i################################################################################
+# debug
+# i################################################################################
+
+sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 9 --sim-max-dist 9 --mode DM --filename 4ntz.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --output-dir 4ntz_DM_10_1_5
+
+
+sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --mode DM --filename 4w5h.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --output-dir 4w5h_DM_10_1_5
+
+# i################################################################################
 # Generic commands used throughout
 # i################################################################################
 sbl-pdb-align.py -f  --chains A A
-./sbl-spectrus-run.py --msa-fpath --structures-fpath 
+./sbl-spectrus-run.py --msa-fpath --structures-fpath
 sbl-kpax-iterative-alignment.exe -f  -f --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe...
 sbl-rmsd-flexible-proteins-kpax.exe  -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1ggg-A-k2.spec --load-chains A -f xxx.pdb --domain-labels results_1ggg-1wdn.fasta_DM_10_1_5/domains-1wdn-A-k2.spec --load-chains A
@@ -54,9 +63,9 @@ ECOD [[['182', '276']], [['1', '181']]]
 # i################################################################################
 
 sbl-pdb-align.py -f xx.pdb yy.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath --structures-fpath 
+./sbl-spectrus-run.py --msa-fpath --structures-fpath
 
- sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec 
+ sbl-rmsd-flexible-proteins-kpax.exe  -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec --load-chains A -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-A-k2.spec -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec --load-chains C -f 7A93.pdb --domain-labels results_7A93-7A93.fasta_DM_10_1_5/domains-7A93-C-k2.spec
 
 todo sbl-rmsd-flexible-proteins-kpax.exe...
 
@@ -118,7 +127,7 @@ mv unaligned.txt 4zit_ABC.txt
 
 # 1ggg 1wdn
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-NB: 1wdn.pdb patched to assign GLN 227 to a new chain B 
+NB: 1wdn.pdb patched to assign GLN 227 to a new chain B
 ATOMS chainid also changed
 
 HET    GLN  B 227       9
@@ -135,13 +144,13 @@ sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels 1ggg-1wdn/domai
 
 
 // --allow-incomplete-chains -p 3
-// -d results-new/two-pc 
+// -d results-new/two-pc
 
 * lRMSD for the id alignment using 220 residues: 5.34
 * Spectrus mode MSA: valid length and alignment length are  220 226 residues
 * ccl: OK
 
-* kpax: 
+* kpax:
 Alignment length: 164
 Alignment score : 74.435674
 Alignment identity percentage: 0.378049
@@ -268,7 +277,7 @@ model idx:0 chain_id:F aa_in_seq:144 aa_in_struct:143 resid_min:5 resid_max:147 
 ## 1k8t.pdb
 model idx:0 chain_id:A aa_in_seq:510 aa_in_struct:498 resid_min:291 resid_max:799 resid_span:509
 
-# 1cu1 8ohm 
+# 1cu1 8ohm
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 sbl-pdb-align.py -f   1cu1.pdb 8ohm.pdb --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1cu1-8ohm.fasta --structures-fpath 1cu1-8ohm.txt
@@ -290,7 +299,7 @@ model idx:0 chain_id:B aa_in_seq:645 aa_in_struct:645 resid_min:1003 resid_max:1
 
 
 
-# 1bp5 1tfd 
+# 1bp5 1tfd
 # ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 sbl-pdb-align.py -f 1bp5.pdb 1tfd.pdb  --chains A A
 ./sbl-spectrus-run.py --msa-fpath 1bp5-1tfd.fasta --structures-fpath 1bp5-1tfd.txt
@@ -317,7 +326,7 @@ model idx:0 chain_id:D aa_in_seq:337 aa_in_struct:334 resid_min:4 resid_max:337 
 * ccl: try the alignment from "Structural Basis of Eukaryotic Cell-Cell Fusion" Cell 2014
 
 
-queyras23-fcazals> sbl-pdb-parse.py  -f 1RER.pdb 1URZ.pdb 
+queyras23-fcazals> sbl-pdb-parse.py  -f 1RER.pdb 1URZ.pdb
 
 1RER.pdb
 model idx:0 chain_id:A aa_in_primary_seq:391 aa_in_struct:391 resid_min:1 resid_max:391 resid_span:391

@@ -47,7 +47,7 @@ namespace SBL
    Data structure to handle MSA equipped with an additional functor stating whether a position is valid,
    \details Class which inherits from T_Multiple_sequence_alignment_DS and add an extra filtering on columns
       of the MSA. This filtering is provided by  and instance of the class SeqUnitPresenceFilter,
-      which is expected to provide a functor ()(unsigned seq_index, unsigned chain_index).
+      which is expected to provide a functor ()(unsigned seq_index, unsigned seq_index).
     \tparam SeqName the sequence name eg  a string
     \tparam UnitRep the type used to represent a unit eg a character
     \tparam Score the number type used to represent a score
@@ -89,7 +89,7 @@ namespace SBL
 	// parse all sequences and count missing residues at position j of the MSA
 	for(i=0; i<Base::m_MSA.size(); i++){
 	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
-	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
+	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_seq_idx[i][j]));
 	  missing_at_j += missing_in_seq || missing_in_struct;
 	}
 	// std::cerr << "debug-msa " << " " << j << " missing " << missing_at_j << "\n";

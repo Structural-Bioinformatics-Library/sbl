@@ -57,6 +57,16 @@ enum NCOV_mode {NCOV_soft, NCOV_hard};
 const char* NCOV_mode_str[] = {"NCOV_soft", "NCOV_hard"};
 
 
+/**
+\sbl_add_package_main_class{Spectrus,T_Elastic_network_model,Elastic network model for a polypeptide chain,
+
+    \details Implements the ENM of Bahar et all 2001. Importantly\, all indices manipulated
+are contiguous indices as provided by the class T_Chains_residues_contiguous_indexer. This
+makes it possible to handle chains with missing residues.
+
+    \tparam PCRep stand for the polypeptide chain representation used.
+}
+*/
 template <class PCRep>
 class T_Elastic_network_model{
   public:
@@ -155,7 +165,7 @@ public:
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
-// Build triplets (resid_i, resid_j, stiffness). NB: (resid_i, resid_j) can occur in several contact maps
+
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::collect_Calphas(){
   m_Calphas.resize( m_PC.get_number_of_residues() );
@@ -185,10 +195,11 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplet
       SBL::CSB::PC_contact_type_str[v_itb->first] % k_spring % std::distance(itb, ite) <<  std::endl;
 
     for ( ; itb != ite; itb++){
-      unsigned kk = *itb;
-      std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()(kk);
-      // Contact finder records resids
-      unsigned resid_i = ij.first, resid_j = ij.second;
+      // NB: former version when using pairs of unsigned for resids
+      // std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()( *itb);
+      // Now, the following accomodates pairs of ints in case some resids are < 0
+      std::pair<int, int> ij = *itb;
+      int resid_i = ij.first, resid_j = ij.second;
       
       unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resid_i),
 	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resid_j);
