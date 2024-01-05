@@ -62,8 +62,8 @@ const char* PC_contact_type_str[] = {"CT_COV", "CT_NCOV", "CT_HBOND", "CT_SB", "
 /**
 \sbl_add_package_main_class{Protein_representation, Contact_map_for_one_ctype, Records pairs of interacting residues for one contact type,
     \details 
-    Contacts are recorded as pairs of integers with the convention min the max. 
-    In general\, these integers are resique sequence numbers. 
+    Contacts are recorded as pairs of integers with the convention min then max. 
+    In general\, these integers are residue sequence numbers. 
     We do not use unsigned since residue sequence numbers can be negative.
 }
 */

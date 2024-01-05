@@ -1,15 +1,27 @@
+
+# Version with multiple chains
+
+* Polypeptide_chain_contacts_map: int -> (char,int)
+*  T_Polypeptide_chain_contacts_finder / collect non covalent contacts: process multiple chains
+
+* Elastic_network_model:  on residue signature (chain, resid, insertion code) and not resseqnum
+
+  (i) convert_contact_maps_to_sorted_triplets() : resseqnum_i -> ressig_i for residue signature + 
+  (ii) collect Calphas per chain ???
+
+* Spectrus, mode DM/ENM (MSA: not affected)
+  
+  valid indices ... aggregate contig indices/signatures for several chains ?
+
+
+# Todolist
+
 * package_main classes for the packages used/modified
 * arguments of spectrus.exe
 * notebook
 * website
 
-
-
-
-
 queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
-
-
 
 
 * Spectrus_Experiment_T :

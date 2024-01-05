@@ -199,10 +199,10 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplet
       // std::pair<unsigned, unsigned> ij = SBL::CSB::NtoNN_decoder()( *itb);
       // Now, the following accomodates pairs of ints in case some resids are < 0
       std::pair<int, int> ij = *itb;
-      int resid_i = ij.first, resid_j = ij.second;
+      int resseqnum_i = ij.first, resseqnum_j = ij.second;
       
-      unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resid_i),
-	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resid_j);
+      unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resseqnum_i),
+	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resseqnum_j);
       
       double k_spring_tuned = k_spring;
       if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
