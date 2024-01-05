@@ -175,7 +175,6 @@ class T_Spectrus
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
   SBL::CSB::ENM_stiffness_mode m_stiffness_mode = SBL::CSB::ENM_weights_max;
-  SBL::CSB::NCOV_mode m_ncov_mode = SBL::CSB::NCOV_soft;
 
   double m_stiffness_COV = 10.;
   double m_stiffness_NCOV = 1.;
@@ -218,12 +217,11 @@ class T_Spectrus
   }
 
   void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
-  void set_stiffness_mode(SBL::CSB::ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
-  void set_ncov_mode(SBL::CSB::NCOV_mode n_mode) {m_ncov_mode  = n_mode; }
-
+  
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 
+  void set_stiffness_mode(SBL::CSB::ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
   void set_hbond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
@@ -384,7 +382,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // NB: get_contacts() returns pairs of resids in contact
-  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode, m_ncov_mode);
+  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode);
   m_elastic_network_model->set_verbose(m_verbose);
 }
 
@@ -401,7 +399,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
   // 3. Build similarity matrix passed to spectral clustering
 
   build_ENM(m_pcr_vec[0]);
-  m_elastic_network_model->fill_ENM_Hessian_from_residue_contacts();
+  m_elastic_network_model->fill_matrix_ENM_Hessian_from_residue_contacts();
   m_elastic_network_model->dump_Hessian();
 
   // should go into compute_distance_fluctuation_matrix() ?
@@ -772,7 +770,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
   {
     std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode];
     if (m_spectrus_mode != Spectrus_MSA)
-      std::cout << boost::format(", with ENM modes sitffness: %s, and ncov: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode] %  SBL::CSB::NCOV_mode_str[m_ncov_mode];
+      std::cout << boost::format(", with ENM modes sitffness: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode];
     else
       std::cout << "\n";
     collect_Calphas__valid();
@@ -797,7 +795,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     // DM mode: sim. matrix is the contact matrix of the ENM
     if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
       build_ENM(m_pcr_vec[0]);
-      m_elastic_network_model->fill_DM_weights_matrix_from_residue_contacts(m_sim_DM_weight_matrix);
+      m_elastic_network_model->fill_matrix_DM_weights_from_residue_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix
     else {

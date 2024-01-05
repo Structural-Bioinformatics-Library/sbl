@@ -53,8 +53,8 @@ namespace SBL
 enum ENM_stiffness_mode {ENM_weights_max, ENM_weights_sum};
 const char* ENM_stiffness_mode_str[] = {"ENM_weights_max", "ENM_weights_sum"};
 
-enum NCOV_mode {NCOV_soft, NCOV_hard};
-const char* NCOV_mode_str[] = {"NCOV_soft", "NCOV_hard"};
+enum NCOV_mode {NCOV_undef, NCOV_soft, NCOV_hard};
+const char* NCOV_mode_str[] = {"NCOV_undef", "NCOV_soft", "NCOV_hard"};
 
 
 /**
@@ -69,7 +69,10 @@ makes it possible to handle chains with missing residues.
 */
 template <class PCRep>
 class T_Elastic_network_model{
-  public:
+protected:
+  typedef T_Elastic_network_model<PCRep> Self;
+
+public:
 
   // Recover selected types defined in the Protein_representation
   typedef PCRep Polypeptide_chain_representation;
@@ -119,8 +122,7 @@ private:
 
   const Spring_constants_order_vec m_stiffnesses;
   ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
-  NCOV_mode m_ncov_mode = NCOV_soft;
-
+  
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Vector m_eigenvalues;
@@ -130,31 +132,31 @@ private:
   bool m_verbose = false;
 
 public:
+  static double s_d0;
+  static double s_sigma;
+
+public:
   // Constructor
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
 			  const Spring_constants_order_vec& stiffnesses,
-			  ENM_stiffness_mode s_smode, NCOV_mode n_mode):
+			  ENM_stiffness_mode s_smode):
     m_PC(P),
     m_resid_contig_indexer(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses),
-    m_stiffness_mode(s_smode),
-    m_ncov_mode(n_mode) {
-  }
-
-  void set_stiffness_mode(ENM_stiffness_mode m){m_stiffness_mode = m;}
-  void set_ncov_mode(NCOV_mode n_mode) {m_ncov_mode = n_mode;}
-
+    m_stiffness_mode(s_smode)
+  {}
+  
   void collect_Calphas();
-  void convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplets);
+  void convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triplets, NCOV_mode ncov_mode);
 
   // Two functions to set the diffusion weights stored in the matrix Diff Maps DM_weights
-  void fill_DM_weights_matrix_from_residue_contacts(Matrix_sparse& DM_weights);
+  void fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights);
 
   // Hessian for ENM, as in Bahar 2001
-  void fill_ENM_Hessian_from_residue_contacts();
+  void fill_matrix_ENM_Hessian_from_residue_contacts();
   void dump_Hessian();
 
   // Normal modes and associated fluctuations
@@ -164,6 +166,10 @@ public:
 
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
+
+
+template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 8; // 4;
+template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 1;
 
 
 template <class PCRep>
@@ -176,12 +182,12 @@ void  T_Elastic_network_model<PCRep>::collect_Calphas(){
   }
 }
  
-
+// Important since DM uses NCOV_soft, ENM uses NCOV_hard
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
-convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplets){
+convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triplets, NCOV_mode ncov_mode){
 
-  std::cout << "->ENM::convert_contact_maps_to_sorted_triplets...\n";
+  std::cout << "->ENM::convert_contact_maps_to_triplets_ijstiff...\n";
   
   // Process all contacts of a given type
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
@@ -203,17 +209,17 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplet
       
       unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resseqnum_i),
 	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resseqnum_j);
-      
+
+      // We soften the stiffness for the DM mode only: stiffness not changed for ENM mode
       double k_spring_tuned = k_spring;
-      if (c_type == SBL::CSB::CT_NCOV && m_ncov_mode == NCOV_soft){
+      if (c_type == SBL::CSB::CT_NCOV && ncov_mode == NCOV_soft){
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i];
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
 	const Atom* atom_i = calpha_i.get_atom();
 	const Atom* atom_j = calpha_j.get_atom();
 	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
-	double d0 = 4;
-	k_spring_tuned = k_spring*exp( - pow(dij-d0, 2) * 0.5); // we use \sigma = 1
-	// std::cout << "tuning " << std::flush;
+	
+	k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
@@ -228,11 +234,11 @@ convert_contact_maps_to_sorted_triplets(std::vector<Triplet_contig_ijk>& triplet
 
 
 template <class PCRep>
-void  T_Elastic_network_model<PCRep>::fill_ENM_Hessian_from_residue_contacts()
+void  T_Elastic_network_model<PCRep>::fill_matrix_ENM_Hessian_from_residue_contacts()
 {
   std::vector<Triplet_contig_ijk> triplets;
   collect_Calphas();
-  convert_contact_maps_to_sorted_triplets(triplets);
+  convert_contact_maps_to_triplets_ijstiff(triplets, NCOV_hard);
   
   unsigned dim = m_Calphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
@@ -431,11 +437,11 @@ void  T_Elastic_network_model<PCRep>::compute_atomic_fluctuations(Matrix_sparse&
 
 template <class PCRep>
 void T_Elastic_network_model<PCRep>::
-fill_DM_weights_matrix_from_residue_contacts(Matrix_sparse& DM_weights)
+fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
 {
   std::vector<Triplet_contig_ijk> triplets;
   collect_Calphas();
-  convert_contact_maps_to_sorted_triplets(triplets);
+  convert_contact_maps_to_triplets_ijstiff(triplets, NCOV_soft);
   
   unsigned dim = m_Calphas.size();
   std::cout <<

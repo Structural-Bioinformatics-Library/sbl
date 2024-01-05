@@ -57,6 +57,8 @@ class Spectrus_traits_class_sbl{
 };
 typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 
+typedef Spectrus::Elastic_network_model Elastic_network_model;
+
 
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Loader& loader)
 {
@@ -157,6 +159,11 @@ bool load_structures_list_file(std::string& structures_fpath){
 
 
 int main(int argv, char** argc) {
+
+// xfc todo add options
+Elastic_network_model::s_d0 = 8;
+Elastic_network_model::s_sigma = 1;
+
   Loader loader;
   Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
@@ -184,17 +191,6 @@ int main(int argv, char** argc) {
 	if (tmp == "sum") stiffness_mode = SBL::CSB::ENM_weights_sum;
 	else if (tmp != "max")
 	  {std::cerr << "ENM stiffness mode unknown: " << tmp  << " .exiting.\n"; exit(0); }
-  }
-  */
-
-  // NCOV mode: soft or hard => soft mode imposed
-  SBL::CSB::NCOV_mode ncov_mode = SBL::CSB::NCOV_soft;
-  /*
-  if (vm.count("ncov-mode")){
-	std::string tmp =  vm["ncov-mode"].as<std::string>();
-	if (tmp == "hard") ncov_mode = SBL::CSB::NCOV_hard;
-	else if (tmp != "soft")
-	  {std::cerr << "NCOV mode unknown: " << tmp << " .exiting.\n"; exit(0); }
   }
   */
 
@@ -330,7 +326,6 @@ int main(int argv, char** argc) {
   else	{
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
-    spectrus.set_ncov_mode(ncov_mode);
     spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
