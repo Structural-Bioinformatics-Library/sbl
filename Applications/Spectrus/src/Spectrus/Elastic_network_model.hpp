@@ -140,13 +140,11 @@ public:
   // Contacts: stores spring constants and DEFINES THE PRIORITY OF THE CONTACT MAPS
   T_Elastic_network_model(const Polypeptide_chain_representation& P,
 			  const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& contacts,
-			  const Spring_constants_order_vec& stiffnesses,
-			  ENM_stiffness_mode s_smode):
+			  const Spring_constants_order_vec& stiffnesses):
     m_PC(P),
     m_resid_contig_indexer(P),
     m_contacts(contacts),
-    m_stiffnesses(stiffnesses),
-    m_stiffness_mode(s_smode)
+    m_stiffnesses(stiffnesses)
   {}
   
   void collect_Calphas();
@@ -445,7 +443,7 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
   
   unsigned dim = m_Calphas.size();
   std::cout <<
-	boost::format("...ENM::fill_DM_weights_matrix_from_residue_contacts for mode %s, matrix size %s x %s\n") % ENM_stiffness_mode_str[m_stiffness_mode] % dim % dim;
+	boost::format("...ENM::fill_DM_weights_matrix_from_residue_contacts, matrix size %s x %s\n")  % dim % dim;
 
   std::vector<Eigen_triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values

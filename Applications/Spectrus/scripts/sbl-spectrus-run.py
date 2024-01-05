@@ -98,9 +98,7 @@ class Project:
                 print("Best value of k is:", best_k)
                 print("\nBest clusterings are:", best_clusterings)
 
-                # quality plot
-                qp = run.save_quality_score_plot()
-                print("Quality plot dumped:\n\t okular " + qp)
+
 
                 # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
                 # [(a/b/c/toto.pdb, toto, chain_id),...]
@@ -116,6 +114,12 @@ class Project:
                 print("--- Spectrus-run.py analysis done\n")
                 print("Command to run the combined RMSD calculation:\n", cmd_align)
 
+                # quality plot
+                qp = run.save_quality_score_plot()
+                print("Quality plot dumped:\n\t okular " + qp)
+                if self.options["view_qp"]:
+                    cmd = "okular " + qp
+                    os.system (cmd)
 
 #i################################################################################
 
@@ -127,8 +131,8 @@ parser = argparse.ArgumentParser(description='My parser')
 # parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
 # parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 
-parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
-parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
+parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="Input PDB file")
+parser.add_argument("-c", "--load-chains", dest="chain",     help="Chain of interest")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
 parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
@@ -150,6 +154,7 @@ parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max valu
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
+parser.add_argument("-v", "--view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
 
 options = parser.parse_args()
 options_map = vars(options)

@@ -85,6 +85,8 @@ class Spectrus_VMD_visu:
         # dump selection
         fp = open(ofp, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
+        fp.write( "mol showrep top 0 0\n\n")
+
         # for cl in list(cid_set):
         for k in list(cluster_to_resids.keys()):
             # k==-1: residues from the structure which are absent from the clusters/domains
@@ -104,5 +106,6 @@ class Spectrus_VMD_visu:
             fp.write("mol material Opaque\n")
             fp.write("mol addrep top\n\n")
         fp.write( "display resetview\n")
+        fp.write("render TachyonInternal  tmp.tga\n")
         fp.close()
         print( ("Dumped " + ofp) )

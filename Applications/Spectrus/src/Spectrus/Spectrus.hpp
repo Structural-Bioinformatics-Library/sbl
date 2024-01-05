@@ -393,7 +393,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
 	stiffnesses.push_back(std::make_pair(SBL::CSB::CT_SB, m_stiffness_SB));
 
   // NB: get_contacts() returns pairs of resids in contact
-  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode);
+  m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses);
   m_elastic_network_model->set_verbose(Self::s_verbose);
 }
 
@@ -780,10 +780,10 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
   {
     std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode];
-    if (m_spectrus_mode != Spectrus_MSA)
-      std::cout << boost::format(", with ENM modes sitffness: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode];
-    else
-      std::cout << "\n";
+    //if (m_spectrus_mode != Spectrus_MSA)
+    //  std::cout << boost::format(", with ENM modes sitffness: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode];
+    //else
+    //  std::cout << "\n";
     collect_Calphas__valid();
 
     // Find the dimension of the matrices to compute and
