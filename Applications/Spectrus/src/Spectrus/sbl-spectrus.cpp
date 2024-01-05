@@ -66,31 +66,43 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
   bool help = false;
 
+  /*
+  spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
+  spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
+  spectrus.set_min_k( vm["kmin"].as<unsigned>() );
+  spectrus.set_max_k( vm["kmax"].as<unsigned>() );
+  spectrus.set_verbose(vm["verbose"].as<bool>());
+*/
+  
   description.add_options()
- 
-    ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
     // ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
+    // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
+    // ("dmax-similarities", boost::program_options::value<double>(&Spectrus::s_dmax_similarities)->default_value(9.),  "Dmax or similarities")
+
+    ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
     
     ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
     ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
-    // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
-
+      
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
-    
+
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
-
-    ("sim-max-dist", boost::program_options::value<double>()->default_value(9.), "Distance threshold for similarities")
-    ("ncov-max-dist", boost::program_options::value<double>()->default_value(9.), "Distance threshold for non covalent contacts")
-
-    ("kmin", boost::program_options::value<unsigned>()->default_value(2), "Min num of clusters")
-    ("kmax", boost::program_options::value<unsigned>()->default_value(10), "Max num of clusters")
-    
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
+    
+    ("d0", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
+    ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(1.), "ENM sigma")
+      
+    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax for contacts")
+    
+    ("kmin", boost::program_options::value<unsigned>(&Spectrus::s_min_k)->default_value(2), "Min num of clusters")
+    ("kmax", boost::program_options::value<unsigned>(&Spectrus::s_max_k)->default_value(10), "Max num of clusters")
+    ("verbose,v", boost::program_options::bool_switch(&Spectrus::s_verbose)->implicit_value(true)->default_value(false), "print log messages")
+    
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
-    ("verbose,v", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "print log messages")
+
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   description.add( loader.add_options() );
@@ -159,10 +171,6 @@ bool load_structures_list_file(std::string& structures_fpath){
 
 
 int main(int argv, char** argc) {
-
-// xfc todo add options
-Elastic_network_model::s_d0 = 8;
-Elastic_network_model::s_sigma = 1;
 
   Loader loader;
   Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
@@ -314,11 +322,15 @@ Elastic_network_model::s_sigma = 1;
   Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
   spectrus.set_spectrus_mode(spectrus_mode);
   spectrus.set_msa(&msa);
+
+  /*
+  spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
   spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
   spectrus.set_min_k( vm["kmin"].as<unsigned>() );
   spectrus.set_max_k( vm["kmax"].as<unsigned>() );
   spectrus.set_verbose(vm["verbose"].as<bool>());
-
+  */
+  
   // Specific options
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
   }
@@ -326,7 +338,6 @@ Elastic_network_model::s_sigma = 1;
   else	{
     spectrus.set_spectrus_mode(spectrus_mode);
     spectrus.set_stiffness_mode(stiffness_mode);
-    spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());

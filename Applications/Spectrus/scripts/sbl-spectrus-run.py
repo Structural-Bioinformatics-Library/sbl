@@ -100,7 +100,7 @@ class Project:
 
                 # quality plot
                 qp = run.save_quality_score_plot()
-                print("Quality plot dumped " + qp)
+                print("Quality plot dumped:\n\t okular " + qp)
 
                 # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
                 # [(a/b/c/toto.pdb, toto, chain_id),...]
@@ -121,30 +121,35 @@ class Project:
 
 parser = argparse.ArgumentParser(description='My parser')
 
-# todo: MSA ... several pdb files needed
+# parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
+# parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
+# parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=9, help="Max  distance for similarity threshold")
+# parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
+# parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 
 parser.add_argument("--pdb-fpath",  dest="pdb_fpath", help="Input PDB file")
 parser.add_argument("--load-chains",      dest="chain",     help="Chain of interest")
-parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
 parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
-# parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
-# parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
+parser.add_argument("--d0",     type=float, default=8, dest="d0",     help="DM mode, value of d0")
+parser.add_argument("--sigma",  type=float, default=1, dest="sigma",  help="DM mode, vlaue of sigma")
 
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
-parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
-parser.add_argument("--ncov-max-dist", dest="ncov_max_dist",    type=float, default=9, help="Max distance for NCOV contacts")
-parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=9, help="Max  distance for similarity threshold")
 
-parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
+parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=9, help="Dist max for non covalent contacts")
+
+
+
 parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
 parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")
 
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
+
+parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
 
 options = parser.parse_args()
 options_map = vars(options)

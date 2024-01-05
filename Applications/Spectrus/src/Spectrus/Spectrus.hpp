@@ -126,16 +126,6 @@ class T_Spectrus
   // number of time to run k_means for each k to find the best clustering
   unsigned m_number_k_means_repeats = 10;
 
-  // Distance threshold used to build the contact map
-  double m_cm_dist_threshold = 9;
-
-  // max k to perform k-means
-  unsigned m_min_k = 2;
-  unsigned m_max_k = 10;
-
-  // all pairs of residues that have a max distance higher than m_similarity_dist_threshold
-  // have a similarity set to 0
-  double m_similarity_dist_threshold = 9.;
 
   Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_DM;
 
@@ -152,9 +142,7 @@ class T_Spectrus
   // Eigensolver
   bool m_use_BDCSVD = true;
 
-  // Verbosity
-  bool m_verbose = false;
-
+ 
   //Data structures
   unsigned m_dim_nvi = 0; // dim  : num valid indices in MSA
   
@@ -191,7 +179,22 @@ class T_Spectrus
   // where to put the output files
   std::string m_result_dir = "";
 
-  public :
+public:
+  
+  // Distance threshold used to build the contact map
+  static double s_dmax_contacts; // m_cm_dist_threshold = 9;
+  
+  // threshold for similarities 
+  static double s_dmax_similarities; // m_similarity_dist_threshold = 9.;
+  
+  // max k to perform k-means
+  static unsigned s_min_k; //  = 2;
+  static unsigned s_max_k; //  = 10;
+
+  // Verbosity
+  static bool s_verbose;
+
+public :
 
   // Public interface: if no mode is provided, default to MSA
   T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec, 
@@ -229,10 +232,10 @@ class T_Spectrus
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
   // void set_chain_id(char chain_id){m_chain_id = chain_id;} // obsolete
   // matrices of distances between pairs of Calpha
-  void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
+  // void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
-  void set_verbose (bool verbose ){m_verbose = verbose ;}
+  // void set_verbose (bool verbose ){m_verbose = verbose ;}
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -253,13 +256,13 @@ class T_Spectrus
   //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
   void initialize_sparse_fluctuation_matrix__valid_indices(); 
 
-  void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
+  // void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
   void build_weighted_graph_from_similarities();
 
   // Clustering
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  void set_min_k(unsigned min_k){m_min_k = min_k;}
-  void set_max_k(unsigned max_k){m_max_k = max_k;}
+  //void set_min_k(unsigned min_k){m_min_k = min_k;}
+  //void set_max_k(unsigned max_k){m_max_k = max_k;}
 
  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
   Spectrus_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
@@ -283,6 +286,14 @@ class T_Spectrus
 // Implementation
 //i===============================================================================
 
+// Static params for the command line
+template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_contacts = 9;
+template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_similarities = 9.;
+
+template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_min_k = 2;
+template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_max_k = 10;
+
+template <class SpectrusTraitsClass> bool   T_Spectrus<SpectrusTraitsClass>::s_verbose = false;
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
@@ -361,7 +372,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
-  m_contacts_finder = new Atoms_contact_finder(*chain, m_cm_dist_threshold);
+  m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
   if (m_use_dssp)
     m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, m_chain_id);
 
@@ -383,7 +394,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
 
   // NB: get_contacts() returns pairs of resids in contact
   m_elastic_network_model = new Elastic_network_model(*chain, m_contacts_finder->get_contacts(), stiffnesses, m_stiffness_mode);
-  m_elastic_network_model->set_verbose(m_verbose);
+  m_elastic_network_model->set_verbose(Self::s_verbose);
 }
 
 
@@ -541,7 +552,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__vali
   unsigned num=0, nope=0;
   for (unsigned i = 0; i < m_dim_nvi; ++i)
     for (unsigned j = i+1; j < m_dim_nvi; j++){ // ++j !!!
-      if (m_Calpha_max_dist_matrix(i,j)  <= m_similarity_dist_threshold){
+      if (m_Calpha_max_dist_matrix(i,j)  <= Self::s_dmax_similarities){
         sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
     }
@@ -788,7 +799,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       break;
     }
 
-    if (m_verbose)
+    if (Self::s_verbose)
       dump_matrix(m_Calpha_max_dist_matrix, "max distance");
 
     // Step 1 : Compute a similarity matrix
@@ -806,27 +817,26 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
       else
         compute_fluctuation_matrix_MSA();
 
-      if (m_verbose)
+      if (Self::s_verbose)
         dump_matrix(m_fluctuations_vai,"fluctuation.txt");
 
       // Step 3: similarity matrix computed from fluctuations
       compute_similarity_matrix_from_fluctuations(m_sim_DM_weight_matrix);
     }
 
-    if (m_verbose)
+    if (Self::s_verbose)
       dump_matrix(m_sim_DM_weight_matrix,"similarity.txt");
 
     // Step 4: spectral clustering for a given value of k: external
     // compute_graph();
     build_weighted_graph_from_similarities();
     Spectral_clust sc(m_g); // preprocess already called in constructor
-    // sc.set_verbose(m_verbose);
 
     // Step 4b: k_means iterations
     std::vector<Spectrus_scores> spectrus_scores_best;
     std::vector<Spectrus_scores> spectrus_scores_all;
     std::cout << "...Spectrus: running  k_means for k = ";
-    for (unsigned k = m_min_k; k <= m_max_k; k++){
+    for (unsigned k = Self::s_min_k; k <= Self::s_max_k; k++){
       std::cout << k << " ";
       std::vector<std::size_t> best_clustering;
       K_means_scores km_scores_best;

@@ -66,7 +66,7 @@ class Spectrus_run :
             chain = self.options["chain"],
             msa_fpath = self.options["msa_fpath"],
             structures_fpath = self.options["structures_fpath"],
-            dssp_fpath = self.options["dssp_fpath"]
+            dssp_fpath = "" # self.options["dssp_fpath"]
         )
         # to manipulate via options! todo: move as self.m_ds
         self.options["dataset"] = ds
@@ -88,10 +88,10 @@ class Spectrus_run :
             self.command += ["--kmax", str(self.options["kmax"])]
 
         # Distance thresholds for similarities
-        if self.options["ncov_max_dist"] != None:
-            self.command += ["--ncov-max-dist", str(self.options["ncov_max_dist"])]
-        if self.options["sim_max_dist"] != None:
-            self.command += ["--sim-max-dist", str(self.options["sim_max_dist"])]
+        if self.options["dmax_contacts"] != None:
+            self.command += ["--dmax-contacts", str(self.options["dmax_contacts"])]
+        #if self.options["sim_max_dist"] != None:
+        #    self.command += ["--sim-max-dist", str(self.options["sim_max_dist"])]
 
         # Single structure mode
         if self.options["mode"] == "ENM" or self.options["mode"] == "DM":
@@ -110,13 +110,17 @@ class Spectrus_run :
             # Values of stiffnesses: COV, NCOV, HBONDs
             if self.options["stiffness_cov"] != None:
                 self.command += ["--stiffness-cov",  str(self.options["stiffness_cov"])]
-                self.odir_info.append(str(self.options["stiffness_cov"]))
+                self.odir_info.append( ("COV%.2f" % self.options["stiffness_cov"]) )
             if self.options["stiffness_ncov"] != None:
                 self.command += ["--stiffness-ncov",  str(self.options["stiffness_ncov"])]
-                self.odir_info.append(str(self.options["stiffness_ncov"]))
-            if self.options["stiffness_hbond"] != None:
+                self.odir_info.append( ("NCOV%.2f" % self.options["stiffness_ncov"]) )
+            if "stiffness_hbond" in self.options and self.options["stiffness_hbond"] != None:
                 self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
-                self.odir_info.append(str(self.options["stiffness_hbond"]))
+                self.odir_info.append( ("HB%.2f" % self.options["stiffness_hbond"]) )
+
+            if "d0" in self.options and self.options["d0"] != None:
+                self.command += ["--d0",  str(self.options["d0"])]
+                self.odir_info.append( ("dzero%.2f" % self.options["d0"]) )
 
         # MSA
         msa_fpath = self.options["dataset"].get_msa_fpath()
@@ -128,10 +132,10 @@ class Spectrus_run :
             self.command += ["--structures-fpath", self.options["dataset"].get_structures_fpath()]
 
 
-            # in using dssp: stiffness of hbonds can be changed too
-            if self.options["dssp_fpath"] :
-                self.odir_info.append("DSSP")
-                self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
+            # # in using dssp: stiffness of hbonds can be changed too
+            # if self.options["dssp_fpath"] :
+            #     self.odir_info.append("DSSP")
+            #     self.command += ["--dssp-fpath", self.options["dataset"].get_dssp_fpath()]
 
         if self.options["output_dir"]:
             self.odir_path = self.options["output_dir"]
