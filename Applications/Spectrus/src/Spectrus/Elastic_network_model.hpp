@@ -210,14 +210,17 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 
       // We soften the stiffness for the DM mode only: stiffness not changed for ENM mode
       double k_spring_tuned = k_spring;
-      if (c_type == SBL::CSB::CT_NCOV && ncov_mode == NCOV_soft){
+      // if (c_type == SBL::CSB::CT_NCOV && ncov_mode == NCOV_soft){
+      if (ncov_mode == NCOV_soft){
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i];
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
 	const Atom* atom_i = calpha_i.get_atom();
 	const Atom* atom_j = calpha_j.get_atom();
 	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
 	
-	k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
+	// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
+	// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
+	k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }

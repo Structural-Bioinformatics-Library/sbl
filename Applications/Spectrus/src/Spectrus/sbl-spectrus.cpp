@@ -87,9 +87,9 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
       
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
 
-    ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds")
-    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds")
-    ("stiffness-hbond", boost::program_options::value<double>()->default_value(5.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
+    ("stiffness-cov", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds") // 10
+    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds") // 1
+    ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     
     ("d0", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
