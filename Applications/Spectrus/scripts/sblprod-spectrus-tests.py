@@ -22,7 +22,7 @@ def model(pdbid, chain, dvalues):
     cmd = "ack --no-color quality " + res
     lines = os.popen(cmd).readlines()
     for line in lines:
-        print(line
+        print(line)
 
 
 
