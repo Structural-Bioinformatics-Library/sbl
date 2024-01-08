@@ -92,7 +92,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     
-    ("d0", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
+    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
     ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(1.), "ENM sigma")
       
     ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax for contacts")

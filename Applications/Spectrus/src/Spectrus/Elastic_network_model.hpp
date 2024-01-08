@@ -83,7 +83,7 @@ public:
 
   typedef typename std::pair<SBL::CSB::PC_contact_type, double> Spring_constant;
   typedef typename std::vector< std::pair<SBL::CSB::PC_contact_type, double> > Spring_constants_order_vec;
-  
+
   typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_contig_indexer;
 
 public:
@@ -104,7 +104,7 @@ public:
   struct   {
         bool operator()(Triplet_contig_ijk a, Triplet_contig_ijk b) const {
 		  if (get<0>(a) < get<0>(b)) return true;
-		  else 
+		  else
 		    if (get<0>(b) < get<0>(a)) return false;
 		    else return get<1>(a) < get<1>(b);//sort on second
 		}
@@ -117,12 +117,12 @@ private:
   const Polypeptide_chain_representation& m_PC;//todo: put back ref and check const &
   Resids_contig_indexer m_resid_contig_indexer;
   std::vector<Point_xyz_with_atom> m_Calphas;
-  
+
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
   const Spring_constants_order_vec m_stiffnesses;
   ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
-  
+
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
   Vector m_eigenvalues;
@@ -146,7 +146,7 @@ public:
     m_contacts(contacts),
     m_stiffnesses(stiffnesses)
   {}
-  
+
   void collect_Calphas();
   void convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triplets, NCOV_mode ncov_mode);
 
@@ -179,21 +179,21 @@ void  T_Elastic_network_model<PCRep>::collect_Calphas(){
     m_Calphas[ m_resid_contig_indexer.get_contig_index(0, it->residue_sequence_number()) ] = p;
   }
 }
- 
+
 // Important since DM uses NCOV_soft, ENM uses NCOV_hard
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::
 convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triplets, NCOV_mode ncov_mode){
 
   std::cout << "->ENM::convert_contact_maps_to_triplets_ijstiff...\n";
-  
+
   // Process all contacts of a given type
   typename Spring_constants_order_vec::const_iterator v_itb = m_stiffnesses.begin(), v_ite = m_stiffnesses.end();
   for (; v_itb != v_ite; v_itb++) {
     SBL::CSB::PC_contact_type c_type = v_itb->first;
     double k_spring = v_itb->second;
     const SBL::CSB::Contact_map_for_one_ctype& cmap = m_contacts.get_contact_map(c_type);
-    
+
     SBL::CSB::Contact_map_for_one_ctype::Contacts_set::const_iterator itb = cmap.contacts_cbegin(), ite = cmap.contacts_cend();
     std::cout << boost::format("...stiffness %s=%.2f : processing %d contacts") %  \
       SBL::CSB::PC_contact_type_str[v_itb->first] % k_spring % std::distance(itb, ite) <<  std::endl;
@@ -204,7 +204,7 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
       // Now, the following accomodates pairs of ints in case some resids are < 0
       std::pair<int, int> ij = *itb;
       int resseqnum_i = ij.first, resseqnum_j = ij.second;
-      
+
       unsigned contig_index_i = m_resid_contig_indexer.get_contig_index(0, resseqnum_i),
 	 contig_index_j       = m_resid_contig_indexer.get_contig_index(0, resseqnum_j);
 
@@ -212,21 +212,22 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
       double k_spring_tuned = k_spring;
       // if (c_type == SBL::CSB::CT_NCOV && ncov_mode == NCOV_soft){
       if (ncov_mode == NCOV_soft){
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i];
-	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
-	const Atom* atom_i = calpha_i.get_atom();
-	const Atom* atom_j = calpha_j.get_atom();
-	double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
-	
-	// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
+		SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i];
+		SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
+		const Atom* atom_i = calpha_i.get_atom();
+		const Atom* atom_j = calpha_j.get_atom();
+		double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
+
+		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
 	// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
-	k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
+		std::cerr << Self::s_d0 << " ";
+		k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
   }//one contact map
   std::cout << boost::format("...ENM check: num Calphas is %d\n") % m_Calphas.size();
-			     
+
   // lexico sort on (i,j) for the triplets
   std::sort(triplets.begin(), triplets.end(), less_for_triplets);
   std::cerr << "...Total num of contacts irrespective of type is " << triplets.size() << "\n";
@@ -240,7 +241,7 @@ void  T_Elastic_network_model<PCRep>::fill_matrix_ENM_Hessian_from_residue_conta
   std::vector<Triplet_contig_ijk> triplets;
   collect_Calphas();
   convert_contact_maps_to_triplets_ijstiff(triplets, NCOV_hard);
-  
+
   unsigned dim = m_Calphas.size() * 3;
   m_H = Matrix_hessian::Zero(dim, dim);
   Vector diff(3);
@@ -276,9 +277,9 @@ void  T_Elastic_network_model<PCRep>::fill_matrix_ENM_Hessian_from_residue_conta
 	unsigned contig_index_j = get<1>(triplet);
 	double k_spring = get<2>(triplet);
 	// std::cerr << "(" << contig_index_i << "," << contig_index_j << ") ";
-	
+
 	if (contig_index_i == contig_index_j) continue; // diag terms take care of when i != j
-	
+
 	// atoms and squared distance from the Point_3 of the atoms
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_i = m_Calphas[contig_index_i]; // bug
 	SBL::CSB::T_Point_xyz_with_atom<Atom> calpha_j = m_Calphas[contig_index_j];
@@ -443,7 +444,7 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
   std::vector<Triplet_contig_ijk> triplets;
   collect_Calphas();
   convert_contact_maps_to_triplets_ijstiff(triplets, NCOV_soft);
-  
+
   unsigned dim = m_Calphas.size();
   std::cout <<
 	boost::format("...ENM::fill_DM_weights_matrix_from_residue_contacts, matrix size %s x %s\n")  % dim % dim;

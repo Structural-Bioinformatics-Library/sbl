@@ -118,9 +118,9 @@ class Spectrus_run :
                 self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
                 self.odir_info.append( ("HB%.2f" % self.options["stiffness_hbond"]) )
 
-            if "d0" in self.options and self.options["d0"] != None:
-                self.command += ["--d0",  str(self.options["d0"])]
-                self.odir_info.append( ("dzero%.2f" % self.options["d0"]) )
+            if "dzero" in self.options and self.options["dzero"] != None:
+                self.command += ["--dzero",  str(self.options["dzero"])]
+                self.odir_info.append( ("dzero%.2f" % self.options["dzero"]) )
 
         # MSA
         msa_fpath = self.options["dataset"].get_msa_fpath()
