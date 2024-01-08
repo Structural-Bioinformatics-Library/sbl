@@ -11,17 +11,18 @@ from os import path
 import pdb
 import sys
 
-def model(pdb, chain, dvalues):
-    res = "%s-all.txt" % re.sub(".pdb", "", pdb)
+def model(options):
+    res = "%s-all.txt" % re.sub(".pdb", "", options.pdb)
     cmd = "rm " + res
 
     if os.path.exists(res):
         os.system(cmd)
 
-    for i in range(0, len(dvalues)):
-        cmd = "sbl-spectrus-run.py -f %s -c %s --d0 %s >> %s" % (pdb, chain, dvalues[i], res)
+    for i in range(0, len(options.dvalues)):
+        cmd = "sbl-spectrus-run.py -f %s -c %s --dzero %s >> %s" % (options.pdb, options.chain, options.dvalues[i], res)
         print(cmd)
-        os.system(cmd)
+        if not options.dry:
+            os.system(cmd)
 
 
     cmd = "ack --no-color \"view best\" " + res
@@ -39,10 +40,11 @@ def model(pdb, chain, dvalues):
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-f", dest="pdb", help="Input PDB file")
 parser.add_argument("-c", dest="chain", help="Chain")
+parser.add_argument("--dry", dest="dry", action="store_true", default=False, help="Chain")
 
 parser.add_argument("-d", dest="dvalues", type=int, nargs='+', default=[0, 3.5,7], help="Input PDBID file")
 options = parser.parse_args()
 #options_map = vars(options)
 
 if options.pdb != None and options.chain != None:
-    model(options.pdb,  options.chain,  options.dvalues)
+    model(options)
