@@ -1,6 +1,9 @@
 //! \sbl_add_program_to_Applications{sbl-energy-BLN.exe, Computes the potential energy of a list of conformations using the BLN force field, Molecular_potential_energy}
 
 #include <iostream>
+
+#include <SBL/IO/PathFileToPaths.h>
+
 #include "Force_field_coarse_BLN.hpp"
 
 struct Options
@@ -64,7 +67,7 @@ int main(int argv, char** argc){
 
   //Conformations
   if(options.confpdb_fn != "") {
-    ms_conformation_loader.set_loaded_file_paths({options.confpdb_fn});
+    ms_conformation_loader.set_loaded_file_paths(SBL::IO::path_file_to_paths(options.confpdb_fn));
   }
   ms_conformation_loader.set_loaded_hydrogens(true);
   if(options.confpoints_fn != "") {

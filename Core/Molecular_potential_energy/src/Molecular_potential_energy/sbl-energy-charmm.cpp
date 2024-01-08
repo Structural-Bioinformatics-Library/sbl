@@ -3,7 +3,11 @@
 // sbl-energy-charmm.exe -c list-file-conformations.txt -s sequence-file.pdb -p charmm36.xml
 
 #include <iostream>
+
 #include <SBL/CSB/Molecular_potential_energy.hpp>
+
+#include <SBL/IO/PathFileToPaths.h>
+
 #include "Force_field_atomic_charmm.hpp"
 
 struct Options
@@ -86,7 +90,7 @@ int main(int argv, char** argc){
 
   //Conformations
   if(options.confpdb_fn != "") {
-    ms_conformation_loader.set_loaded_file_paths({options.confpdb_fn});
+    ms_conformation_loader.set_loaded_file_paths(SBL::IO::path_file_to_paths(options.confpdb_fn));
   }
   ms_conformation_loader.set_loaded_water(options.load_water);
   ms_conformation_loader.set_loaded_hydrogens(true);
