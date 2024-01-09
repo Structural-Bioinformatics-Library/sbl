@@ -136,7 +136,7 @@ class T_Spectrus
   bool m_use_SB = false;
   std::string m_SB_fname = "";
 
-  // PDB and chain id -- when mode != MSA
+  // chain id: used for HBonds in DSSP files
   char m_chain_id = 'A';
   
   // Eigensolver
@@ -164,11 +164,11 @@ class T_Spectrus
   Elastic_network_model* m_elastic_network_model = nullptr;
   SBL::CSB::ENM_stiffness_mode m_stiffness_mode = SBL::CSB::ENM_weights_max;
 
-  double m_stiffness_COV = 10.;
+  double m_stiffness_COV = 2.; // 10.;
   double m_stiffness_NCOV = 1.;
-  double m_stiffness_HBOND = 5.;
-  double m_stiffness_SB  = 10;
-  double m_stiffness_SS  = 10;
+  double m_stiffness_HBOND = 0.5;
+  double m_stiffness_SB  = 2;
+  double m_stiffness_SS  = 2;
 
   // Matrices for the clustering process
   Matrix_sparse m_fluctuations_vai;
@@ -183,9 +183,6 @@ public:
   
   // Distance threshold used to build the contact map
   static double s_dmax_contacts; // m_cm_dist_threshold = 9;
-  
-  // threshold for similarities 
-  static double s_dmax_similarities; // m_similarity_dist_threshold = 9.;
   
   // max k to perform k-means
   static unsigned s_min_k; //  = 2;
@@ -230,7 +227,7 @@ public :
   void set_hbond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
-  // void set_chain_id(char chain_id){m_chain_id = chain_id;} // obsolete
+  void set_chain_id(char chain_id){m_chain_id = chain_id;} // used for HBonds in DSSP files
   // matrices of distances between pairs of Calpha
   // void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   
@@ -287,8 +284,7 @@ public :
 //i===============================================================================
 
 // Static params for the command line
-template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_contacts = 9;
-template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_similarities = 9.;
+template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_contacts = 10;
 
 template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_min_k = 2;
 template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_max_k = 10;
@@ -552,7 +548,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__vali
   unsigned num=0, nope=0;
   for (unsigned i = 0; i < m_dim_nvi; ++i)
     for (unsigned j = i+1; j < m_dim_nvi; j++){ // ++j !!!
-      if (m_Calpha_max_dist_matrix(i,j)  <= Self::s_dmax_similarities){
+      if (m_Calpha_max_dist_matrix(i,j)  <= Self::s_dmax_contacts){
         sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
     }

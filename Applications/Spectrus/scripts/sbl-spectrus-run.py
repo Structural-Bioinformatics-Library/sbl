@@ -138,15 +138,10 @@ parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
 parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
-parser.add_argument("--dzero",     type=float, default=8, dest="dzero",     help="DM mode, value of d0")
-parser.add_argument("--sigma",  type=float, default=1, dest="sigma",  help="DM mode, vlaue of sigma")
-
+parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dist max for non covalent contacts")
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=2, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
-
-parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dist max for non covalent contacts")
-
-
+parser.add_argument("--dzero",     type=float, default=3.5, dest="dzero",     help="DM mode, value of d0")
 
 parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
 parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")

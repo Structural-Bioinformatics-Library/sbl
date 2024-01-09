@@ -78,8 +78,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     // ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
     // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
-    // ("dmax-similarities", boost::program_options::value<double>(&Spectrus::s_dmax_similarities)->default_value(9.),  "Dmax or similarities")
-
+    
     ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
     
     ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
