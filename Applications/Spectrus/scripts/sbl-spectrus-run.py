@@ -98,8 +98,14 @@ class Project:
                 print("K values for local maxima:", k_values)
                 print("\nBest clusterings are:", best_clusterings)
 
+                # QUALITY PLOT
+                qp = run.save_quality_score_plot()
+                print("\n=== Quality plot dumped:\n\t okular " + qp)
+                if self.options["view_qp"]:
+                    cmd = "okular " + qp
+                    os.system (cmd)
 
-
+                # COMMAND to run sbl-rmsd-flexible-proteins-kpax.exe
                 # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
                 # [(a/b/c/toto.pdb, toto, chain_id),...]
                 cmd_align = "sbl-rmsd-flexible-proteins-kpax.exe "
@@ -111,14 +117,17 @@ class Project:
                     visu = Spectrus_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
-                print("\nCommand to run the combined RMSD calculation:\n", cmd_align)
+                print("\n=== Command to run the combined RMSD calculation:\n", cmd_align)
 
-                # quality plot
-                qp = run.save_quality_score_plot()
-                print("Quality plot dumped:\n\t okular " + qp)
-                if self.options["view_qp"]:
-                    cmd = "okular " + qp
-                    os.system (cmd)
+                # COMMAND to run sbl-cmp-clust-dfam.exe
+                print("\n=== Command to run DFAM on pairs of consecutive local maxima\n")
+                dfam_files = visu.get_dfam_files()
+                for i in range(0, len(dfam_files)-1):
+                    cmd =  "sbl-cmp-clust-dfam.exe -f %s -f %s" % (dfam_files[i], dfam_files[i+1])
+                    cmd += " --diameter-constraint 2 --num-iterations 100" #  -d results-2"
+                    print("(dfam) ", cmd)
+
+
 
 #i################################################################################
 

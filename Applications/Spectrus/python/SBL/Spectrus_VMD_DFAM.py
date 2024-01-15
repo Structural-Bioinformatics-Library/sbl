@@ -5,9 +5,7 @@ import pdb
 
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
-
 # A class dumping (i) one VMD file for each clustering produced by Spectrus (ii) one file for DFAM matching
-
 class Spectrus_VMD_DFAM:
 
     def __init__(self, odir, pdb_fpath, pdb_id, chain, clusterings, k_values, original_spectrus=False):
@@ -16,6 +14,7 @@ class Spectrus_VMD_DFAM:
         self.original_spectrus = original_spectrus
         self.resids = []
         self.combined_rmsd_args = ""
+        self.dfam_files = []
 
         # self.collect_resids_in_PDB(pdb_fpath)
         cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
@@ -31,16 +30,21 @@ class Spectrus_VMD_DFAM:
                 sys.exit("Cluster filename dot not end with -k(\d+).txt")
             clust_k = int(rem.group(1)) #
             ofp_vmd = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
-            self.dump_clustering(pdb_fpath, resids, f.rstrip(), ofp_vmd)
+            self.dump_clustering_vmd(pdb_fpath, resids, f.rstrip(), ofp_vmd) # for VMD
 
             if clust_k in k_values:
                 vmd_cmd = "vmd -e %s" % ofp_vmd
                 vmd_commands.append( vmd_cmd )
 
-
-            # also dump spec file for k_best+1
+            # special processing for local maxima
             if clust_k in k_values:
                 self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_rmsdcomb_spec_file(self.odir, pdb_id, chain, f)
+
+                ofp_dfam = "%s/dfam-%s-%s-k%s.txt" % (self.odir, pdb_id, chain, clust_k)
+                self.dump_clustering_dfam(pdb_fpath, f.rstrip(), ofp_dfam)       # for DFAM
+
+
+
 
         print("\nVMD commands for local maxima:")
         for cmd in vmd_commands:
@@ -57,7 +61,29 @@ class Spectrus_VMD_DFAM:
 # 9 0
 # 10 0
 # ...
-    def dump_clustering(self, pdb_fpath, chain_resids_set, clustering_fpath, ofp_vmd):
+    def dump_clustering_dfam(self, pdb_fpath, clustering_fpath, ofp_dfam):
+        fp =  open(ofp_dfam, "w")
+        for line in open(clustering_fpath):
+            if line[0] == "#":
+                continue
+            p = line.split() # pair (resid, cluster_index or cid)
+            fp.write(p[1]+"\n")
+        fp.close()
+        print( ("(dfam) Dumped " + ofp_dfam) )
+        self.dfam_files.append(ofp_dfam)
+
+    def get_dfam_files(self):
+        return self.dfam_files
+
+# Example clustering file
+# #resid cluster_index
+# 1 1
+# 2 1
+# ...
+# 9 0
+# 10 0
+# ...
+    def dump_clustering_vmd(self, pdb_fpath, chain_resids_set, clustering_fpath, ofp_vmd):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:
