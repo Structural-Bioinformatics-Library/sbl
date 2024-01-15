@@ -179,16 +179,23 @@ class Spectrus_run :
         best_scores_df.replace([np.inf, -np.inf], np.nan, inplace=True)
         best_scores_df.dropna(inplace=True)
 
-        # was to select the best score
-        best_k = best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
-        indices = []
+        # was to select the best score: idxmax() returns the index of occurence of first max
+        best_k = best_scores_df["k"] [best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
+
+        pairs_index_value = []
         values = best_scores_df["norm_ave_ratio_distances_NN1_NN2"].values.tolist()
+        # first value is often of interest
+        if values[0]>values[1]:
+            pairs_index_value.append( (0, values[0]) )
+        # remaining points:
         for i in range(1, len(values)-1):
             if values[i]>values[i-1] and values[i]>values[i+1]:
-                indices.append(i)
-        maxima = [best_scores_df["k"][ i ] for i in indices]
-        print(best_k, maxima)
-        return maxima
+                pairs_index_value.append( (i, values[i]) )
+        # maxima = [ best_scores_df["k"][i] for i in indices]
+        # sort the indices by decreasing associated score
+        res = sorted(pairs_index_value, key=lambda x: x[1], reverse=True)
+        # recover the k values of the indices
+        return [best_scores_df["k"][i[0]] for i in res]
 
 
     # In case of MSA mode: 1 cluster per structure
