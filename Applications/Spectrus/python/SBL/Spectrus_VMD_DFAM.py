@@ -43,10 +43,7 @@ class Spectrus_VMD_DFAM:
                 ofp_dfam = "%s/dfam-%s-%s-k%s.txt" % (self.odir, pdb_id, chain, clust_k)
                 self.dump_clustering_dfam(pdb_fpath, f.rstrip(), ofp_dfam)       # for DFAM
 
-
-
-
-        print("\nVMD commands for local maxima:")
+        print("\n=== (vmd) Commands for local maxima--in order of decreasing score:")
         for cmd in vmd_commands:
             print(cmd)
 

@@ -91,7 +91,10 @@ class Project:
 
             # stats
             if self.options["run_mode"] != "run":
-                print("\n+++ Spectrus-run.py analysis...\n")
+                print("\n")
+                print("#i################################################################################")
+                print("+++ Spectrus-run.py analysis...")
+                print("#i################################################################################")
                 # best clustering
                 k_values = run.get_best_k() # todo: local max
                 best_clusterings = run.get_clusterings_for_k_values(k_values)
@@ -117,15 +120,15 @@ class Project:
                     visu = Spectrus_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
-                print("\n=== Command to run the combined RMSD calculation:\n", cmd_align)
+                print("\n=== (rmsdcomb) Command to run the combined RMSD calculation:\n", cmd_align)
 
                 # COMMAND to run sbl-cmp-clust-dfam.exe
-                print("\n=== Command to run DFAM on pairs of consecutive local maxima\n")
+                print("\n=== (dfam) Command to run DFAM on pairs of consecutive local maxima")
                 dfam_files = visu.get_dfam_files()
                 for i in range(0, len(dfam_files)-1):
                     cmd =  "sbl-cmp-clust-dfam.exe -f %s -f %s" % (dfam_files[i], dfam_files[i+1])
                     cmd += " --diameter-constraint 2 --num-iterations 100" #  -d results-2"
-                    print("(dfam) ", cmd)
+                    print(cmd)
 
 
 
