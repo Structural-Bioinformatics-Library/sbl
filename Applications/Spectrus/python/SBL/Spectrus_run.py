@@ -178,12 +178,30 @@ class Spectrus_run :
         # remove inf values which may be present if clustering failed
         best_scores_df.replace([np.inf, -np.inf], np.nan, inplace=True)
         best_scores_df.dropna(inplace=True)
-        return best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
+
+        # was to select the best score
+        best_k = best_scores_df["k"][best_scores_df["norm_ave_ratio_distances_NN1_NN2"].idxmax()]
+        indices = []
+        values = best_scores_df["norm_ave_ratio_distances_NN1_NN2"].values.tolist()
+        for i in range(1, len(values)-1):
+            if values[i]>values[i-1] and values[i]>values[i+1]:
+                indices.append(i)
+        maxima = [best_scores_df["k"][ i ] for i in indices]
+        print(best_k, maxima)
+        return maxima
+
 
     # In case of MSA mode: 1 cluster per structure
-    def get_clusterings_for_k(self, k):
-        cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
-        return os.popen(cmd).readlines()
+    def get_clusterings_for_k_values(self, k_values):
+        fnames = []
+        for k in k_values:
+            cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
+            lines = os.popen(cmd).readlines()
+            if len(lines)!=1:
+                print(lines)
+                sys.exit("Expecting a single cluster file\n")
+            fnames.append(lines[0].rstrip())
+        return fnames
 
     def get_quality_scores_all(self):
         return pd.read_csv(path.join(self.odir_path,"scores-repeats.csv"))

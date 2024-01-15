@@ -140,7 +140,7 @@ class SBL_PDB_toolbox:
     # A like Tone
     # end
     @staticmethod
-    def dump_clustering_into_spec_file(odir, pdb_id, chain, clustering_fpath):
+    def dump_clustering_into_rmsdcomb_spec_file(odir, pdb_id, chain, clustering_fpath):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:

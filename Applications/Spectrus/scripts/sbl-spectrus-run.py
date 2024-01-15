@@ -19,8 +19,8 @@ from Spectrus_run import Spectrus_run
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
-from SBL import Spectrus_VMD_visu
-from Spectrus_VMD_visu import Spectrus_VMD_visu
+from SBL import Spectrus_VMD_DFAM
+from Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
 
 #  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-max-dist 10 --mode ENM
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
@@ -93,9 +93,9 @@ class Project:
             if self.options["run_mode"] != "run":
                 print("\n+++ Spectrus-run.py analysis...\n")
                 # best clustering
-                best_k = run.get_best_k()
-                best_clusterings = run.get_clusterings_for_k(best_k)
-                print("Best value of k is:", best_k)
+                k_values = run.get_best_k() # todo: local max
+                best_clusterings = run.get_clusterings_for_k_values(k_values)
+                print("K values for local maxima:", k_values)
                 print("\nBest clusterings are:", best_clusterings)
 
 
@@ -108,11 +108,10 @@ class Project:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
                     cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
-                    # todo: find best_k !!!
-                    visu = Spectrus_VMD_visu(odirp, pdb_fp, pdb_id, chain, my_clusters, best_k)
+                    visu = Spectrus_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
-                print("Command to run the combined RMSD calculation:\n", cmd_align)
+                print("\nCommand to run the combined RMSD calculation:\n", cmd_align)
 
                 # quality plot
                 qp = run.save_quality_score_plot()

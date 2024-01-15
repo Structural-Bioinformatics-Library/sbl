@@ -6,15 +6,15 @@ import pdb
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 
-# A file dumping one VMD file for each clustering produced by Spectrus
-class Spectrus_VMD_visu:
+# A class dumping (i) one VMD file for each clustering produced by Spectrus (ii) one file for DFAM matching
 
-    def __init__(self, odir, pdb_fpath, pdb_id, chain, clusterings, best_k, original_spectrus=False):
+class Spectrus_VMD_DFAM:
+
+    def __init__(self, odir, pdb_fpath, pdb_id, chain, clusterings, k_values, original_spectrus=False):
         self.odir = odir
         self.chainid = chain
         self.original_spectrus = original_spectrus
         self.resids = []
-        self.vmd_cmd_best = ""
         self.combined_rmsd_args = ""
 
         # self.collect_resids_in_PDB(pdb_fpath)
@@ -22,7 +22,7 @@ class Spectrus_VMD_visu:
         resids = cs[chain].get_resids_set()
 
         re_cid = re.compile("-k(\d+).txt")
-
+        vmd_commands = []
         for f in clusterings:
             f = f.rstrip()
             rem = re_cid.search(os.path.basename(f))
@@ -30,17 +30,21 @@ class Spectrus_VMD_visu:
                 print(os.path.basename(f))
                 sys.exit("Cluster filename dot not end with -k(\d+).txt")
             clust_k = int(rem.group(1)) #
-            ofp = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
-            self.dump_clustering(pdb_fpath, resids, f.rstrip(), ofp)
+            ofp_vmd = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
+            self.dump_clustering(pdb_fpath, resids, f.rstrip(), ofp_vmd)
 
-            if clust_k == best_k:
-                self.vmd_cmd_best = "vmd -e %s" % ofp
+            if clust_k in k_values:
+                vmd_cmd = "vmd -e %s" % ofp_vmd
+                vmd_commands.append( vmd_cmd )
+
 
             # also dump spec file for k_best+1
-            if clust_k == best_k or clust_k == best_k+1:
-                self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_spec_file(self.odir, pdb_id, chain, f)
+            if clust_k in k_values:
+                self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_rmsdcomb_spec_file(self.odir, pdb_id, chain, f)
 
-        print("Command to view best cluster:", self.vmd_cmd_best)
+        print("\nVMD commands for local maxima:")
+        for cmd in vmd_commands:
+            print(cmd)
 
     def get_combined_rmsd_args(self):
         return self.combined_rmsd_args
@@ -53,8 +57,7 @@ class Spectrus_VMD_visu:
 # 9 0
 # 10 0
 # ...
-    # def dump_clustering(self, pdb_fpath, pdb_id, chain, chain_resids_set, clustering_fpath, best_k):
-    def dump_clustering(self, pdb_fpath, chain_resids_set, clustering_fpath, ofp):
+    def dump_clustering(self, pdb_fpath, chain_resids_set, clustering_fpath, ofp_vmd):
         clusters = []
         pairs = []
         with open(clustering_fpath) as cf:
@@ -83,7 +86,7 @@ class Spectrus_VMD_visu:
             cluster_to_resids[-1] = missing
 
         # dump selection
-        fp = open(ofp, "w")
+        fp = open(ofp_vmd, "w")
         fp.write( "mol new {0}\n".format(os.path.abspath(pdb_fpath)) )
         fp.write( "mol showrep top 0 0\n\n")
 
@@ -108,4 +111,4 @@ class Spectrus_VMD_visu:
         fp.write( "display resetview\n")
         fp.write("render TachyonInternal  tmp.tga\n")
         fp.close()
-        print( ("Dumped " + ofp) )
+        # print( ("Dumped " + ofp_vmd) )
