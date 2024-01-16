@@ -77,54 +77,46 @@ int main(int argv, char** argc){
   Options options;
   parse_command_line(argv, argc, options);
   
-  Covalent_structure_loader structure_loader;
+  Covalent_structure_loader covstruct_loader;
   Conformations_loader conformation_loader;
   Conformations_loader::Molecular_system_loader& ms_conformation_loader = conformation_loader.get_molecular_system_loader();
   Potential_energy_parameters_loader parameters_loader;
 
-  //Molecular covalent structures
-  structure_loader.set_loaded_file_paths({options.structure_fn});
-  structure_loader.set_loaded_water(options.load_water);
-  structure_loader.set_coarse_level(0);
-  structure_loader.set_loaded_hydrogens(true);
+  // Molecular covalent structure: parameterize and load
+  covstruct_loader.set_loaded_file_paths({options.structure_fn});
+  covstruct_loader.set_loaded_water(options.load_water);
+  covstruct_loader.set_coarse_level(0);
+  covstruct_loader.set_loaded_hydrogens(true);
+  // Load
+  if(options.verbose)     std::cout << "Loading covalent structure..." << std::endl;
+  covstruct_loader.load(options.verbose, std::cout);
 
-  //Conformations
-  if(options.confpdb_fn != "") {
-    ms_conformation_loader.set_loaded_file_paths(SBL::IO::path_file_to_paths(options.confpdb_fn));
-  }
+  //Conformations: parameterize and load
+  if(options.confpdb_fn != "")     ms_conformation_loader.set_loaded_file_paths(SBL::IO::path_file_to_paths(options.confpdb_fn));
   ms_conformation_loader.set_loaded_water(options.load_water);
   ms_conformation_loader.set_loaded_hydrogens(true);
-  if(options.confpoints_fn != "") {
+  if(options.confpoints_fn != "") 
     conformation_loader.set_point_file_names({options.confpoints_fn});
-  }
-
-  //Force field
-  if(options.non_bonded_threshold > 0) {
+  // Load
+  if(options.verbose)    std::cout << "Loading conformations..." << std::endl;
+  conformation_loader.load(options.verbose, std::cout);
+  
+  //Force field: parameterize and load
+  if(options.non_bonded_threshold > 0)
     Non_bonded_visitor::set_threshold(options.non_bonded_threshold);
-  }
   parameters_loader.set_file_name(options.parameters_fn);
   parameters_loader.set_is_nanometer(false);//CHARMM metric scale in Angstrom
   parameters_loader.set_is_degree(true);//CHARMM angles in degree
   parameters_loader.set_is_kilojoule(false);//CHARMM constants are for calories
   parameters_loader.set_is_coulomb(true);
-
-
-  if(options.verbose) {
-    std::cout << "Loading conformations..." << std::endl;
-  }
-  conformation_loader.load(options.verbose, std::cout);
-  if(options.verbose) {
-    std::cout << "Loading force field parameters..." << std::endl;
-  }
+  // Load
+  if(options.verbose) std::cout << "Loading force field parameters..." << std::endl;
   parameters_loader.load(options.verbose);
-  if(options.verbose) {
-    std::cout << "Loading covalent structure..." << std::endl;
-  }
-  structure_loader.load(options.verbose, std::cout);
-    
-  Covalent_structure S;
+  
   //Use only the first model of the first system
-  Build_structure_parameters()(structure_loader.get_molecular_covalent_structures()[0], S);
+  // NB: in theory, functor requires the force field to be loaded
+  Covalent_structure S;
+  PE_build_structure_parameters()(covstruct_loader.get_molecular_covalent_structures()[0], S);
 
   Non_bonded_contributions bonded_funct;
   Bonded_contributions nbonded_funct;
