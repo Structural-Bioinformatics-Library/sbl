@@ -47,9 +47,9 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base,
 //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
 //<Covalent_structure_base, Potential_energy_parameters_loader>                          PE_Structure_parameters_traits;
 typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal<Covalent_structure_base, Potential_energy_parameters_loader>         PE_Structure_parameters_traits;
-typedef PE_tructure_parameters_traits::Covalent_structure          Covalent_structure;
-typedef PE_tructure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
-typedef PE_tructure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
+typedef PE_Structure_parameters_traits::Covalent_structure          Covalent_structure;
+typedef PE_Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
+typedef PE_Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
 
 
 //Visitors
