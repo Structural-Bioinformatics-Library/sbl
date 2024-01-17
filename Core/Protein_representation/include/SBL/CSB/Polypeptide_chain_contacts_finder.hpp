@@ -26,6 +26,10 @@
 #ifndef _SBL_PCREP_CONTACTS_FINDER_HPP_
 #define _SBL_PCREP_CONTACTS_FINDER_HPP_
 
+#include <boost/regex.hpp>
+#include <boost/format.hpp>
+#include <sstream>
+
 // https://doc.cgal.org/latest/Spatial_searching/index.html
 //#include <CGAL/Epick_d.h>
 //#include <CGAL/point_generators_d.h>
@@ -36,6 +40,7 @@
 #include <CGAL/Search_traits.h>
 #include <CGAL/Fuzzy_sphere.h>
 #include <iterator>
+
 
 #include <SBL/CSB/Polypeptide_chain_contacts_map.hpp>
 
@@ -223,6 +228,7 @@ public:
   void collect_covalent_contacts(const Polypeptide_chain_representation& P);
   void collect_non_covalent_contacts(const Polypeptide_chain_representation& P);
   void collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain);
+  void collect_sse_contacts_from_PDB_file(std::string pdb_fname, char chain);
 
   //Functions returning the deconded contacs -- one contact ie one std::pair
   void get_decoded_non_cov_contacts();
@@ -272,6 +278,63 @@ collect_covalent_contacts(const Polypeptide_chain_representation& P){
   }
   std::cout << "...covalent_contacts num contacts " <<  m_contacts.get_num_contacts(CT_COV)  << std::endl;
 }
+/*
+  #https://www.wwpdb.org/documentation/file-format-content/format33/sect5.html
+    # HELIX    1   1 LYS P   24  GLU P   38  1                                  15
+    # 22 - 25        Integer        initSeqNum    Sequence number of the initial residue.
+    # 32             Character      endChainID    Chain identifier for the chain containing
+    # 34 - 37        Integer        endSeqNum     Sequence number of the terminal residue.
+    # 39 - 40        Integer        helixClass    Helix class (see below).
+
+        Helix_class = ["Right-handed alpha", "Right-handed omega", "Right-handed pi", "Right-handed gamma", "Right-handed 3 - 10", "Left-handed alpha", "Left-handed omega", "Left-handed gamma", "2-7 ribbon/helix", "Polyproline"]
+
+*/
+template <class PCRep>
+void  T_Polypeptide_chain_contacts_finder<PCRep>::
+collect_sse_contacts_from_PDB_file(std::string pdb_fname, char chain)
+{
+  const boost::regex re_pdb(".pdb");
+  const boost::regex re_helix("^HELIX");
+  
+  // todo: handle insertion codes
+  // todo: pass pdb_fpath
+  if (! boost::regex_search(pdb_fname, re_pdb))
+    pdb_fname += ".pdb";
+  std::ifstream input_file(pdb_fname);
+  
+  std::stringstream buffer;
+  buffer << input_file.rdbuf();
+  std::string file_contents = buffer.str();
+  std::istringstream iss(file_contents);
+  
+  unsigned b, e, c;
+  for (std::string line; std::getline(iss, line); ) {
+    if (! boost::regex_search(line, re_helix))
+      continue;
+
+    // std::string str2 = str.substr (3,5);
+    std::string chain = line.substr(31, 1);
+    // unsigned b = int(line.substr(21, 4).c_str());
+    std::istringstream( line.substr(21, 4) ) >> b;
+    //unsigned e = int(line.substr(33, 4).c_str());
+    std::istringstream( line.substr(33, 4) ) >> e;
+    //unsigned c = int(line.substr(38, 2).c_str());
+    std::istringstream( line.substr(38, 2) ) >> c;
+    
+    // hclass = Helix_class[ c ]
+    std::cerr << b << " " << e << "\n";
+    
+    // alpha-helix: H-bonds between i and i+3
+    for(auto i = b; i<= e-3; i++){
+      m_contacts.add_contact(CT_HBOND, i, i+2);
+      m_contacts.add_contact(CT_HBOND, i, i+3);
+    }
+  }
+  std::cout << "...hbond_contacts from sse " <<  chain << " is " << m_contacts.get_num_contacts(CT_HBOND)  << std::endl;
+}
+
+
+
 
 // opens DSSP_filename, which is assumed to be a valid DSSP file containing informations about the polypeptide
 // chain P. Parses the file and add each H-bond identified into the contact map.

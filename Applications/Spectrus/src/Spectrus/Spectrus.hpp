@@ -367,8 +367,10 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
-  if (m_use_dssp)
-    m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id()); // m_chain_id);
+  if (m_use_dssp){
+    // m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id()); // m_chain_id);
+    m_contacts_finder->collect_sse_contacts_from_PDB_file(m_pdb_ids[0], chain->get_chain_id());
+  }
 
   // Step 2: build ENM
   // Spring constants

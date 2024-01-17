@@ -482,7 +482,7 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
 				 [] (const double &a,const double &b) { return a+b; });
 
     // debut: to check the sum mode does work
-    std::cout << "mat-debug\n" << Matrix_generic(DM_weights).colwise().maxCoeff();
+    // std::cout << "mat-debug\n" << Matrix_generic(DM_weights).colwise().maxCoeff();
 }
 
 
