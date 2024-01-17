@@ -168,9 +168,10 @@ the time (at a millisecond scale) of the execution of the program.
 
 
 
-\subsection end-user-tuto-data-biomolecules Biomolecules and the PDB format
+\subsection end-user-tuto-data-biomolecules Biomolecules: PDB and mmCIF formats
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<br><p><b> PDB format.</b>
 Quoting the <a
 HREF="http://www.rcsb.org/pdb/static.do?p=file_formats/pdb/index.html">
 PDB</a>, <em> 
@@ -189,9 +190,34 @@ deal with coordinates.</a>
 
 One difficulty with PDB files is the lack of topological information,
 that is chemical bonds between the atoms whose coordinates are
-listed. For proteins, this is not a real issue since the topology of
-amino-acids and peptide bonds is known. The situation for other
-molecules is different, as explained below.
+listed. For standard amino acids in proteins, the connectivity is naturally known
+from the chemical structure of each side chain. Non standard connectivity 
+information is provided in the 
+<a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect10.html"> CONNECT section</a>  of the PDB file.
+
+\sbl_begin{remark}
+PDB files from simulations sometimes merely contain the list of atoms.
+The parsing of files provides in the SBL,
+using
+<a HREF="https://github.com/PDB-REDO/libcifpp">libcifpp</a>,
+requires a one-line 
+<a HREF="https://proteopedia.org/wiki/index.php/Header_of_PDB_file"> PDB header</a>, such as e.g.
+\verbatim
+HEADER    DNA BINDING PROTEIN/DNA                 30-APR-01   1IJW   
+\endverbatim
+\sbl_end{remark}
+
+<br><p><b> Macromolecular Crystallographic Information File (mmCIF) format.</b>
+Quoting 
+<a HREF="https://en.wikipedia.org/wiki/Macromolecular_Crystallographic_Information_File"> mmCIF Wikipedia page</a>, 
+the &laquo;  <em> mmCIF was designed to address limitations of the PDB format in terms of capacity and flexibility, especially with the increasing size and complexity of macromolecular structures being determined. </em>&raquo;
+
+See also 
+<a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/beginner%E2%80%99s-guide-to-pdb-structures-and-the-pdbx-mmcif-format"> Beginner’s Guide to PDB Structures and the PDBx/mmCIF Format</a>.
+
+The SBL uses
+<a HREF="https://github.com/PDB-REDO/libcifpp">libcifpp</a> 
+to parse PDB and mmCIF files.
 
 
 \subsection end-user-tuto-data-beyond Beyond the PDB format

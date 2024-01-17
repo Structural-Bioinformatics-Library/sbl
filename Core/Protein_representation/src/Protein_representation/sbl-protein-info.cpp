@@ -31,10 +31,10 @@ typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_
 
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Loader;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_rep_loader;
 
 
-void parse_command_line(int argc, char *argv[], Loader& loader)
+void parse_command_line(int argc, char *argv[], Protein_rep_loader& loader)
 {
   boost::program_options::options_description description("Options");
 
@@ -218,7 +218,7 @@ void stats_chain(Polypeptide_chain_representation& P){
   
 int main(int argv, char** argc){
   
-  Loader loader;
+  Protein_rep_loader loader;
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
   
