@@ -227,7 +227,8 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 		
 		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
 		// std::cerr << Self::s_d0 << " ";
-		k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
+		double cc = 0.5; // was: log(2)/2;
+		k_spring_tuned = k_spring*exp( -cc*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
