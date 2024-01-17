@@ -217,9 +217,8 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 		const Atom* atom_i = calpha_i.get_atom();
 		const Atom* atom_j = calpha_j.get_atom();
 		double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
-
-		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) / 2*Self::s_sigma*Self::s_sigma ); // we use \sigma = 1
-	// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
+		
+		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
 		std::cerr << Self::s_d0 << " ";
 		k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
       }
