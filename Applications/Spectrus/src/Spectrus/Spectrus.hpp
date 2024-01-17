@@ -137,7 +137,7 @@ class T_Spectrus
   std::string m_SB_fname = "";
 
   // chain id: used for HBonds in DSSP files
-  char m_chain_id = 'A';
+  // char m_chain_id = 'A';
   
   // Eigensolver
   bool m_use_BDCSVD = true;
@@ -162,8 +162,7 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
-  SBL::CSB::ENM_stiffness_mode m_stiffness_mode = SBL::CSB::ENM_weights_max;
-
+  
   double m_stiffness_COV = 2.; // 10.;
   double m_stiffness_NCOV = 1.;
   double m_stiffness_HBOND = 0.5;
@@ -221,13 +220,12 @@ public :
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 
-  void set_stiffness_mode(SBL::CSB::ENM_stiffness_mode s_mode) {m_stiffness_mode = s_mode; }
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
   void set_hbond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
   void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
   void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
-  void set_chain_id(char chain_id){m_chain_id = chain_id;} // used for HBonds in DSSP files
+  // void set_chain_id(char chain_id){m_chain_id = chain_id;} // used for HBonds in DSSP files
   // matrices of distances between pairs of Calpha
   // void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
   
@@ -370,7 +368,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
   if (m_use_dssp)
-    m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, m_chain_id);
+    m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id()); // m_chain_id);
 
   // Step 2: build ENM
   // Spring constants
@@ -686,7 +684,7 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
       file_name_stream << m_result_dir << "/";
     }
     assert(m_pdb_ids.size() == 1);
-    file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_chain_id << "-k" << k << ".txt";
+    file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_pcr_vec[0]->get_chain_id() <<  "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
     
     // NB: maps are sequences indices: add smallest resid  for that sequence
@@ -775,11 +773,8 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
   {
-    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode];
-    //if (m_spectrus_mode != Spectrus_MSA)
-    //  std::cout << boost::format(", with ENM modes sitffness: %s\n") %   SBL::CSB::ENM_stiffness_mode_str[m_stiffness_mode];
-    //else
-    //  std::cout << "\n";
+    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode] << "\n";
+    
     collect_Calphas__valid();
 
     // Find the dimension of the matrices to compute and

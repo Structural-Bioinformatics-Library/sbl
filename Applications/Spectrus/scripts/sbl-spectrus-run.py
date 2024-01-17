@@ -136,11 +136,13 @@ class Project:
 
 parser = argparse.ArgumentParser(description='My parser')
 
-# parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
+
 # parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
 # parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=9, help="Max  distance for similarity threshold")
-# parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=5, help="Stiffness for HBonds")
-# parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
+
+
+parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
+
 
 parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="Input PDB file")
 parser.add_argument("-c", "--load-chains", dest="chain",     help="Chain of interest")
@@ -152,7 +154,10 @@ parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM
 parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dist max for non covalent contacts")
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=2, help="Stiffness for COV contcts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
+parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=1, help="Stiffness for HBonds")
+
 parser.add_argument("--dzero",     type=float, default=3.5, dest="dzero",     help="DM mode, value of d0")
+parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
 
 parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
 parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")

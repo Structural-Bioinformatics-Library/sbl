@@ -121,7 +121,7 @@ private:
   const SBL::CSB::Pairwise_contacts_for_polypeptide_chain& m_contacts;
 
   const Spring_constants_order_vec m_stiffnesses;
-  ENM_stiffness_mode m_stiffness_mode = ENM_weights_max;
+
 
   Matrix_hessian m_H; // Hessian / quadratic form
   //Matrix_fluctuations m_F; // one number for each pair of atomic coordinates
@@ -132,6 +132,9 @@ private:
   bool m_verbose = false;
 
 public:
+
+  static std::string  s_stiffness_mode_str;
+  static ENM_stiffness_mode s_stiffness_mode;
   static double s_d0;
   static double s_sigma;
 
@@ -145,7 +148,11 @@ public:
     m_resid_contig_indexer(P),
     m_contacts(contacts),
     m_stiffnesses(stiffnesses)
-  {}
+  {
+    // default is max
+    std::cerr << "haha " << Self::s_stiffness_mode_str << "\n";
+    if (Self::s_stiffness_mode_str == "sum") Self::s_stiffness_mode = ENM_weights_sum;
+}
 
   void collect_Calphas();
   void convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triplets, NCOV_mode ncov_mode);
@@ -165,10 +172,10 @@ public:
   void set_verbose(bool verbose){m_verbose = verbose;}
 };//end T_Elastic_network_model
 
-
-template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 8; // 4;
+template <class PCRep>  std::string T_Elastic_network_model<PCRep>::s_stiffness_mode_str = "max";
+template <class PCRep>  ENM_stiffness_mode T_Elastic_network_model<PCRep>::s_stiffness_mode = ENM_weights_max;
+template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 8;
 template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 1;
-
 
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::collect_Calphas(){
@@ -219,8 +226,8 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 		double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
 		
 		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
-		std::cerr << Self::s_d0 << " ";
-		k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
+		// std::cerr << Self::s_d0 << " ";
+		k_spring_tuned = k_spring*exp( -log(2)/3*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
@@ -308,10 +315,10 @@ void  T_Elastic_network_model<PCRep>::fill_matrix_ENM_Hessian_from_residue_conta
 		  dejavu_ijk.insert(triplet);
 		}
 		else{
-		  m_H(contig_index_i*3+i,contig_index_j*3+j) -= Dup_functor_ijk()(m_H(contig_index_i*3+i,contig_index_j*3+j), t, m_stiffness_mode);
-		  m_H(contig_index_j*3+i,contig_index_i*3+j) -= Dup_functor_ijk()(m_H(contig_index_j*3+i,contig_index_i*3+j), t, m_stiffness_mode);
-		  m_H(contig_index_i*3+i,contig_index_i*3+j) += Dup_functor_ijk()(m_H(contig_index_i*3+i,contig_index_i*3+j), t, m_stiffness_mode);
-		  m_H(contig_index_j*3+i,contig_index_j*3+j) += Dup_functor_ijk()(m_H(contig_index_j*3+i,contig_index_j*3+j), t, m_stiffness_mode);
+		  m_H(contig_index_i*3+i,contig_index_j*3+j) -= Dup_functor_ijk()(m_H(contig_index_i*3+i,contig_index_j*3+j), t, Self::s_stiffness_mode);
+		  m_H(contig_index_j*3+i,contig_index_i*3+j) -= Dup_functor_ijk()(m_H(contig_index_j*3+i,contig_index_i*3+j), t, Self::s_stiffness_mode);
+		  m_H(contig_index_i*3+i,contig_index_i*3+j) += Dup_functor_ijk()(m_H(contig_index_i*3+i,contig_index_i*3+j), t, Self::s_stiffness_mode);
+		  m_H(contig_index_j*3+i,contig_index_j*3+j) += Dup_functor_ijk()(m_H(contig_index_j*3+i,contig_index_j*3+j), t, Self::s_stiffness_mode);
 		}
 	  }
 	}//3x3 block
@@ -445,9 +452,9 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
   convert_contact_maps_to_triplets_ijstiff(triplets, NCOV_soft);
 
   unsigned dim = m_Calphas.size();
-  std::cout <<
-	boost::format("...ENM::fill_DM_weights_matrix_from_residue_contacts, matrix size %s x %s\n")  % dim % dim;
-
+  std::cout << boost::format("...ENM::fill_DM_weights_matrix_from_residue_contacts in stiffness mode %s, matrix size %s x %s\n") \
+    % ENM_stiffness_mode_str[Self::s_stiffness_mode] % dim % dim;
+  
   std::vector<Eigen_triplet_matrix_elem> sparse_matrix_triplets;
   sparse_matrix_triplets.reserve(dim*(dim-1)/2); // at most m_dim^2 values
 
@@ -456,7 +463,7 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
 	unsigned contig_index_i = get<0>(triple);
 	unsigned contig_index_j = get<1>(triple);
 	double k_spring = get<2>(triple);
-	// std::cout << "debug " << ccc++ << " " << contig_index_i << " " << contig_index_j << " " << k_spring << "\n";
+	// std::cout << "triplet " << ccc++ << " " << contig_index_i << " " << contig_index_j << " " << k_spring << "\n";
 	sparse_matrix_triplets.push_back(Eigen_triplet_matrix_elem(contig_index_i,contig_index_j,k_spring));
   }
 
@@ -466,14 +473,16 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
     // NB: value used is value = duplicate_functor(OldValue, NewValue)
 
     // Use a functor returning the max
-    if (m_stiffness_mode == ENM_weights_max)
+    if (Self::s_stiffness_mode == ENM_weights_max)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return b>a ? b : a; });
     // Use a functor returning the sum
-    else if (m_stiffness_mode == ENM_weights_sum)
+    else if (Self::s_stiffness_mode == ENM_weights_sum)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return a+b; });
 
+    // debut: to check the sum mode does work
+    // std::cout << "mat-debug\n" << Matrix_generic(DM_weights).colwise().maxCoeff();
 }
 
 

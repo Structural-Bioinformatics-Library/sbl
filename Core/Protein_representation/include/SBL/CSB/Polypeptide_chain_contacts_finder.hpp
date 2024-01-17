@@ -257,8 +257,8 @@ collect_non_covalent_contacts(const Polypeptide_chain_representation& P)
       }
     }
   }
-  std::cout << boost::format("...non_covalent_contacts %d contacts with dist threshold %.2f\n") % \
-    m_contacts.get_num_contacts(CT_NCOV)  % m_ncov_dist_threshold << std::endl;
+  std::cout << boost::format("...non_covalent_contacts contacts with distance threshold %.2f is %d\n") % \
+    m_ncov_dist_threshold %    m_contacts.get_num_contacts(CT_NCOV)  ;
 }
 
 // Since we care for contacts between residues: just collect bonds and the associated residues
@@ -360,7 +360,7 @@ collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain){
       catch (std::out_of_range const& e){}// ignore hbonds between 2 different chains
     }//for
   }// line
-  std::cout << "End collect_hbond_contacts num contacts " <<  m_contacts.get_num_contacts(CT_HBOND)  << std::endl;
+  std::cout << "...hbond_contacts for chain " <<  chain << " is " << m_contacts.get_num_contacts(CT_HBOND)  << std::endl;
 }
 
 

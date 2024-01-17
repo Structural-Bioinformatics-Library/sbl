@@ -40,7 +40,7 @@ typedef std::vector<double>                                                     
 
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Loader;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Protein_rep_loader;
 
 // Filter for MSA_DS and MDA_DS
 typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_presence_mapper;
@@ -60,22 +60,14 @@ typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
 typedef Spectrus::Elastic_network_model Elastic_network_model;
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Loader& loader)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_rep_loader& loader)
 {
   boost::program_options::options_description description("General Options");
 
   bool help = false;
 
-  /*
-  spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
-  spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
-  spectrus.set_min_k( vm["kmin"].as<unsigned>() );
-  spectrus.set_max_k( vm["kmax"].as<unsigned>() );
-  spectrus.set_verbose(vm["verbose"].as<bool>());
-*/
-  
   description.add_options()
-    // ("stiffness-mode", boost::program_options::value<std::string>()->default_value("max"), "Stiffness mode: sum, max")
+
     // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
     
@@ -91,6 +83,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
     ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
     
+    ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum, max")    
     ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
     ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(1.), "ENM sigma")
       
@@ -171,8 +164,8 @@ bool load_structures_list_file(std::string& structures_fpath){
 
 int main(int argv, char** argc) {
 
-  Loader loader;
-  Loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
+  Protein_rep_loader loader;
+  Protein_rep_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // add spectrus options and parse command line
   // bool help  = false;
@@ -190,17 +183,6 @@ int main(int argv, char** argc) {
   }
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
   
-  // stiffness mode: max imposed
-  SBL::CSB::ENM_stiffness_mode stiffness_mode = SBL::CSB::ENM_weights_max;
-  /*
-  if (vm.count("stiffness-mode")){
-	std::string tmp =  vm["stiffness-mode"].as<std::string>();
-	if (tmp == "sum") stiffness_mode = SBL::CSB::ENM_weights_sum;
-	else if (tmp != "max")
-	  {std::cerr << "ENM stiffness mode unknown: " << tmp  << " .exiting.\n"; exit(0); }
-  }
-  */
-
   // structures_fpath for MSA has priority over a single pdb file
   if (vm.count("structures-fpath")) {
 	std::string structures_fpath = vm["structures-fpath"].as<std::string>();
@@ -336,7 +318,6 @@ int main(int argv, char** argc) {
   // modes DM or ENM: single structure used
   else	{
     spectrus.set_spectrus_mode(spectrus_mode);
-    spectrus.set_stiffness_mode(stiffness_mode);
     spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
