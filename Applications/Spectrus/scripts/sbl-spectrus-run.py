@@ -156,7 +156,7 @@ parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, def
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=1, help="Stiffness for HBonds")
 
-parser.add_argument("--dzero",     type=float, default=3.5, dest="dzero",     help="DM mode, value of d0")
+parser.add_argument("--dzero",     type=float, default=4.5, dest="dzero",     help="DM mode, value of d0")
 parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
 
 parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")

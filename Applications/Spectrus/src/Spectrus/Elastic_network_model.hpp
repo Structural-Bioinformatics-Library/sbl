@@ -174,7 +174,7 @@ public:
 
 template <class PCRep>  std::string T_Elastic_network_model<PCRep>::s_stiffness_mode_str = "max";
 template <class PCRep>  ENM_stiffness_mode T_Elastic_network_model<PCRep>::s_stiffness_mode = ENM_weights_max;
-template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 8;
+template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 4.5;
 template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 1;
 
 template <class PCRep>
@@ -227,7 +227,7 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 		
 		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
 		// std::cerr << Self::s_d0 << " ";
-		k_spring_tuned = k_spring*exp( -log(2)/3*fabs(dij-Self::s_d0) );
+		k_spring_tuned = k_spring*exp( -log(2)/2*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }
@@ -482,7 +482,7 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
 				 [] (const double &a,const double &b) { return a+b; });
 
     // debut: to check the sum mode does work
-    // std::cout << "mat-debug\n" << Matrix_generic(DM_weights).colwise().maxCoeff();
+    std::cout << "mat-debug\n" << Matrix_generic(DM_weights).colwise().maxCoeff();
 }
 
 

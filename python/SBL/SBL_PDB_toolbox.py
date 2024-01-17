@@ -117,11 +117,38 @@ class SBL_PDB_toolbox:
                 print("\n" + pdb_id)
                 for (k,v) in iter(cs.items()):
                     v.dump() # True)
-
             return cs
 
+    #https://www.wwpdb.org/documentation/file-format-content/format33/sect5.html
+    # HELIX    1   1 LYS P   24  GLU P   38  1                                  15
+    # 22 - 25        Integer        initSeqNum    Sequence number of the initial residue.
+    # 32             Character      endChainID    Chain identifier for the chain containing
+    # 34 - 37        Integer        endSeqNum     Sequence number of the terminal residue.
+    # 39 - 40        Integer        helixClass    Helix class (see below).
 
-        # Given a clustering of resids: dump a spec file,
+
+    @staticmethod
+    def list_helices(fname):
+        Helix_class = ["Right-handed alpha", "Right-handed omega", "Right-handed pi", "Right-handed gamma", "Right-handed 3 - 10", "Left-handed alpha", "Left-handed omega", "Left-handed gamma", "2-7 ribbon/helix", "Polyproline"]
+
+        n = 0
+        lines = open(fname).readlines()
+        for line in lines:
+            if not re.search("^HELIX", line):
+                continue
+            # print(line)
+            chain = line[31]
+            b = int(line[21:25])
+            e = int(line[33:37])
+            c = int(line[38:40])
+            hclass = Helix_class[ c ]
+            n += e-b+1
+            msg = "Helix of class %s in chain %s: %d-%d" % (hclass, chain, b, e)
+            print(msg)
+        print("Tot num residues involved in all helices:", n)
+
+
+    # Given a clustering of resids: dump a spec file,
     # see https://sbl.inria.fr/doc/MolecularSystemLabelsTraits-user-manual.html
     # -- Example clustering file
     # #resid cluster_index
