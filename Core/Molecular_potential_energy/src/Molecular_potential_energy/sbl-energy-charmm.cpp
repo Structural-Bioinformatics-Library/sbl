@@ -17,7 +17,7 @@ struct Options
   std::string confpoints_fn;
   std::string confpdb_fn;
   std::string structure_fn;
-  std::string parameters_fn;
+  std::string ff_parameters_fn;
   double      non_bonded_threshold;
   bool        verbose;
   bool        dimensionless;
@@ -29,7 +29,7 @@ struct Options
       confpoints_fn(""),
       confpdb_fn(""),
       structure_fn(""),
-      parameters_fn(""),
+      ff_parameters_fn(""),
       non_bonded_threshold(-1),
       verbose(false),
       dimensionless(false),
@@ -48,7 +48,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("conf-from-pdbs,c", boost::program_options::value<std::string>(&options.confpdb_fn), "File listing conformations as PDB files")
     ("conf-from-points,C", boost::program_options::value<std::string>(&options.confpoints_fn), "File listing conformations as D points")
     ("structure,s", boost::program_options::value<std::string>(&options.structure_fn), "PDB file for the covalent structure of the molecule")
-    ("parameters,p", boost::program_options::value<std::string>(&options.parameters_fn), "FFXML file for the force fields parameters")
+    ("ff", boost::program_options::value<std::string>(&options.ff_parameters_fn), "FFXML file for the force fields parameters")
     ("non-bonded-threshold,t", boost::program_options::value<double>(&options.non_bonded_threshold), "Threshold over non-bonded distances (non positive is ignored)")
     ("verbose,v", boost::program_options::bool_switch(&options.verbose)->implicit_value(true)->default_value(false), "Toggle to verbose mode")
     ("dimensionless,d", boost::program_options::bool_switch(&options.dimensionless)->implicit_value(true)->default_value(false), "Remove the unit from the output values")
@@ -104,7 +104,7 @@ int main(int argv, char** argc){
   //Force field: parameterize and load
   if(options.non_bonded_threshold > 0)
     Non_bonded_visitor::set_threshold(options.non_bonded_threshold);
-  parameters_loader.set_file_name(options.parameters_fn);
+  parameters_loader.set_file_name(options.ff_parameters_fn);
   parameters_loader.set_is_nanometer(false);//CHARMM metric scale in Angstrom
   parameters_loader.set_is_degree(true);//CHARMM angles in degree
   parameters_loader.set_is_kilojoule(false);//CHARMM constants are for calories
@@ -129,10 +129,10 @@ int main(int argv, char** argc){
       tot_ene = tot_funct(conformation_loader.get_conformations()[0][i], S);
 
       Molar_energy bonded_ene;
-      //bonded_ene =  bonded_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      bonded_ene =  bonded_funct(conformation_loader.get_conformations()[0][i], S);
 
       Molar_energy nbonded_ene;
-      //nbonded_ene = nbonded_funct(conformation_loader.get_geometric_model_ensemble()[i], S);
+      nbonded_ene = nbonded_funct(conformation_loader.get_conformations()[0][i], S);
 
       Molar_energy lj_ene;
       lj_ene = lj_funct(conformation_loader.get_conformations()[0][i], S);
@@ -140,14 +140,14 @@ int main(int argv, char** argc){
       //std::cout << "Dumping bonded/non-bonded/total/LJ energies\n";
       if(options.dimensionless){
         std::cout << Unit_system_traits::value(tot_ene) << std::endl;
-        // std::cout << Unit_system_traits::value(bonded_ene) << std::endl;
-        // std::cout << Unit_system_traits::value(nbonded_ene) << std::endl;
+        std::cout << Unit_system_traits::value(bonded_ene) << std::endl;
+        std::cout << Unit_system_traits::value(nbonded_ene) << std::endl;
         std::cout << Unit_system_traits::value(lj_ene) << std::endl;
       }
       else{
         std::cout << tot_ene << std::endl;
-        // std::cout << bonded_ene << std::endl;
-        // std::cout << nbonded_ene << std::endl;
+        std::cout << bonded_ene << std::endl;
+        std::cout << nbonded_ene << std::endl;
         std::cout << lj_ene << std::endl;
       }
     }
