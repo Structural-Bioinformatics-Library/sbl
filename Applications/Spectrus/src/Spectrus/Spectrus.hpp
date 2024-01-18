@@ -130,7 +130,7 @@ class T_Spectrus
   Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_DM;
 
   // Whether the elastic network model must use a dssp file to get info about h-bonds
-  bool m_use_dssp = false;
+  bool m_use_SSE = false;
   std::string m_dssp_fname = "";
 
   bool m_use_SB = false;
@@ -182,6 +182,7 @@ public:
   
   // Distance threshold used to build the contact map
   static double s_dmax_contacts; // m_cm_dist_threshold = 9;
+  static bool s_use_SSE;
   
   // max k to perform k-means
   static unsigned s_min_k; //  = 2;
@@ -223,8 +224,8 @@ public :
   void set_non_covalent_stiffness(double non_covalent_stiffness){m_stiffness_NCOV = non_covalent_stiffness;}
   void set_covalent_stiffness(double covalent_stiffness){m_stiffness_COV = covalent_stiffness;}
   void set_hbond_stiffness(double h_bond_stiffness){m_stiffness_HBOND = h_bond_stiffness;}
-  void set_use_dssp(bool use_dssp){m_use_dssp = use_dssp;}
-  void set_dssp_fname(std::string dssp_fname){m_dssp_fname = dssp_fname;}
+  void use_SSE(){Self::s_use_SSE = true;}
+  void set_dssp_fname(std::string dssp_fname){Self::s_use_SSE=true; m_dssp_fname = dssp_fname;}
   // void set_chain_id(char chain_id){m_chain_id = chain_id;} // used for HBonds in DSSP files
   // matrices of distances between pairs of Calpha
   // void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
@@ -283,6 +284,7 @@ public :
 
 // Static params for the command line
 template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_contacts = 10;
+template <class SpectrusTraitsClass> bool   T_Spectrus<SpectrusTraitsClass>::s_use_SSE = false;
 
 template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_min_k = 2;
 template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_max_k = 10;
@@ -367,11 +369,11 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
-  if (m_use_dssp){
-    // m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id()); // m_chain_id);
-    m_contacts_finder->collect_sse_contacts_from_PDB_file(m_pdb_ids[0], chain->get_chain_id());
-  }
-
+  if (m_dssp_fname  != "")
+    m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id());
+  else if (Self::s_use_SSE)
+    m_contacts_finder->collect_SSE_contacts_from_PDB_file(m_pdb_ids[0], chain->get_chain_id());
+  
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
@@ -381,7 +383,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
   stiffnesses.push_back(std::make_pair(SBL::CSB::CT_NCOV, m_stiffness_NCOV));
 
   // H bonds
-  if (m_use_dssp)
+  if (Self::s_use_SSE)
     stiffnesses.push_back(std::make_pair(SBL::CSB::CT_HBOND, m_stiffness_HBOND));
 
   // Salt bridges

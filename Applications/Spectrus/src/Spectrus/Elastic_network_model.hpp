@@ -175,7 +175,7 @@ public:
 template <class PCRep>  std::string T_Elastic_network_model<PCRep>::s_stiffness_mode_str = "max";
 template <class PCRep>  ENM_stiffness_mode T_Elastic_network_model<PCRep>::s_stiffness_mode = ENM_weights_max;
 template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 4.5;
-template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 1;
+template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 0.5;
 
 template <class PCRep>
 void  T_Elastic_network_model<PCRep>::collect_Calphas(){
@@ -225,10 +225,9 @@ convert_contact_maps_to_triplets_ijstiff(std::vector<Triplet_contig_ijk>& triple
 		const Atom* atom_j = calpha_j.get_atom();
 		double dij = sqrt(CGAL::squared_distance( m_PC.get_coordinates(*atom_i), m_PC.get_coordinates(*atom_j) ) );
 		
-		// k_spring_tuned = k_spring*exp( - pow(dij-Self::s_d0, 2) );
-		// std::cerr << Self::s_d0 << " ";
-		double cc = 0.5; // was: log(2)/2;
-		k_spring_tuned = k_spring*exp( -cc*fabs(dij-Self::s_d0) );
+		// std::cerr << Self::s_d0 << " " << Self::s_sigma << "\n";
+		// sigma was: log(2)/2;
+		k_spring_tuned = k_spring*exp( -Self::s_sigma*fabs(dij-Self::s_d0) );
       }
       triplets.push_back( std::make_tuple(contig_index_i, contig_index_j, k_spring_tuned) );
     }

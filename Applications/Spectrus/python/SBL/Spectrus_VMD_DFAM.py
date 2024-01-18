@@ -32,6 +32,9 @@ class Spectrus_VMD_DFAM:
             ofp_vmd = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
             self.dump_clustering_vmd(pdb_fpath, resids, f.rstrip(), ofp_vmd) # for VMD
 
+            ofp_dfam = "%s/dfam-%s-%s-k%s.txt" % (self.odir, pdb_id, chain, clust_k)
+            self.dump_clustering_dfam(pdb_fpath, f.rstrip(), ofp_dfam)       # for DFAM
+
             if clust_k in k_values:
                 vmd_cmd = "vmd -e %s" % ofp_vmd
                 vmd_commands.append( vmd_cmd )
@@ -40,8 +43,7 @@ class Spectrus_VMD_DFAM:
             if clust_k in k_values:
                 self.combined_rmsd_args += SBL_PDB_toolbox.dump_clustering_into_rmsdcomb_spec_file(self.odir, pdb_id, chain, f)
 
-                ofp_dfam = "%s/dfam-%s-%s-k%s.txt" % (self.odir, pdb_id, chain, clust_k)
-                self.dump_clustering_dfam(pdb_fpath, f.rstrip(), ofp_dfam)       # for DFAM
+
 
         print("\n=== (vmd) Commands for local maxima--in order of decreasing score:")
         for cmd in vmd_commands:

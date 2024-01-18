@@ -228,7 +228,7 @@ public:
   void collect_covalent_contacts(const Polypeptide_chain_representation& P);
   void collect_non_covalent_contacts(const Polypeptide_chain_representation& P);
   void collect_hbond_contacts_from_DSSP_file(std::string &DSSP_fname, char chain);
-  void collect_sse_contacts_from_PDB_file(std::string pdb_fname, char chain);
+  void collect_SSE_contacts_from_PDB_file(std::string pdb_fname, char chain);
 
   //Functions returning the deconded contacs -- one contact ie one std::pair
   void get_decoded_non_cov_contacts();
@@ -291,7 +291,7 @@ collect_covalent_contacts(const Polypeptide_chain_representation& P){
 */
 template <class PCRep>
 void  T_Polypeptide_chain_contacts_finder<PCRep>::
-collect_sse_contacts_from_PDB_file(std::string pdb_fname, char chain)
+collect_SSE_contacts_from_PDB_file(std::string pdb_fname, char chain)
 {
   const boost::regex re_pdb(".pdb");
   const boost::regex re_helix("^HELIX");
@@ -322,7 +322,7 @@ collect_sse_contacts_from_PDB_file(std::string pdb_fname, char chain)
     std::istringstream( line.substr(38, 2) ) >> c;
     
     // hclass = Helix_class[ c ]
-    std::cerr << b << " " << e << "\n";
+    // std::cout << b << " " << e << "\n" << std::flush;
     
     // alpha-helix: H-bonds between i and i+3
     for(auto i = b; i<= e-3; i++){

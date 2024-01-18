@@ -80,17 +80,19 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     ("stiffness-cov", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds") // 10
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds") // 1
-    ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds (only used if --dssp-file is set)")
-    ("dssp-fpath,d", boost::program_options::value<std::string>(), "path to a dssp file")
-    
+    ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds -- only used with SSE")
+    ("dssp-fpath,d", boost::program_options::value<std::string>(), "Path to a dssp file")
+
+        
     ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum, max")    
-    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(8.), "ENM d0")
-    ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(1.), "ENM sigma")
-      
-    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax for contacts")
+    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "ENM d0")
+    ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(0.5), "ENM sigma for softening")
+    
+    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax distance for contacts")
     
     ("kmin", boost::program_options::value<unsigned>(&Spectrus::s_min_k)->default_value(2), "Min num of clusters")
     ("kmax", boost::program_options::value<unsigned>(&Spectrus::s_max_k)->default_value(10), "Max num of clusters")
+    ("sse", boost::program_options::bool_switch(&Spectrus::s_use_SSE)->implicit_value(true)->default_value(false), "Use SSE info from PDB file for h-bonds")
     ("verbose,v", boost::program_options::bool_switch(&Spectrus::s_verbose)->implicit_value(true)->default_value(false), "print log messages")
     
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
@@ -322,11 +324,9 @@ int main(int argv, char** argc) {
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
     spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
-
-    if (vm.count("dssp-fpath")) {
-      spectrus.set_use_dssp(true);
+    
+    if (vm.count("dssp-fpath"))
       spectrus.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
-    }
   }// DM or ENM
   
   spectrus.doit_all();

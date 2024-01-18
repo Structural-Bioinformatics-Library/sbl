@@ -142,6 +142,7 @@ parser = argparse.ArgumentParser(description='My parser')
 
 
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
+parser.add_argument("--sse", dest="sse", action="store_true", default=False, help="Use SSE info from PDB file for h-bonds")
 
 
 parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="Input PDB file")
@@ -165,7 +166,7 @@ parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max valu
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
-parser.add_argument("-v", "--view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
+parser.add_argument("-v,view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
 
 options = parser.parse_args()
 options_map = vars(options)

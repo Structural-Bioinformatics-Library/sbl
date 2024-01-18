@@ -119,16 +119,17 @@ class Spectrus_run :
                 self.command += ["--dzero",  str(self.options["dzero"])]
                 self.odir_info.append( ("dzero%.2f" % self.options["dzero"]) )
 
-            # In using dssp: stiffness of hbonds can be changed too
-            if self.options["dssp_fpath"] :
-                self.odir_info.append("DSSP")
-                self.command += ["--dssp-fpath", self.options["dssp_fpath"]]
-
+            # hbonds used
+            if self.options["dssp_fpath"] or self.options["sse"]:
+                self.odir_info.append("SSE")
                 self.command += ["--stiffness-mode", "sum"]
-
                 self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
                 self.odir_info.append( ("HB%.2f" % self.options["stiffness_hbond"]) )
 
+                if self.options["sse"]:
+                    self.command += ["--sse"]
+                if self.options["dssp_fpath"]:
+                    self.command += ["--dssp-fpath", self.options["dssp_fpath"]]
 
         # MSA
         msa_fpath = self.options["dataset"].get_msa_fpath()
