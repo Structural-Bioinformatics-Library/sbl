@@ -50,8 +50,8 @@ namespace SBL
   namespace CSB
   {
 
-enum ENM_stiffness_mode {ENM_weights_max, ENM_weights_sum};
-const char* ENM_stiffness_mode_str[] = {"ENM_weights_max", "ENM_weights_sum"};
+enum ENM_stiffness_mode {Stiffness_mode_max, Stiffness_mode_sum};
+const char* ENM_stiffness_mode_str[] = {"Stiffness_mode_max", "Stiffness_mode_sum"};
 
 enum NCOV_mode {NCOV_undef, NCOV_soft, NCOV_hard};
 const char* NCOV_mode_str[] = {"NCOV_undef", "NCOV_soft", "NCOV_hard"};
@@ -151,7 +151,7 @@ public:
   {
     // default is max
     std::cerr << "haha " << Self::s_stiffness_mode_str << "\n";
-    if (Self::s_stiffness_mode_str == "sum") Self::s_stiffness_mode = ENM_weights_sum;
+    if (Self::s_stiffness_mode_str == "sum") Self::s_stiffness_mode = Stiffness_mode_sum;
 }
 
   void collect_Calphas();
@@ -173,7 +173,7 @@ public:
 };//end T_Elastic_network_model
 
 template <class PCRep>  std::string T_Elastic_network_model<PCRep>::s_stiffness_mode_str = "max";
-template <class PCRep>  ENM_stiffness_mode T_Elastic_network_model<PCRep>::s_stiffness_mode = ENM_weights_max;
+template <class PCRep>  ENM_stiffness_mode T_Elastic_network_model<PCRep>::s_stiffness_mode = Stiffness_mode_max;
 template <class PCRep> double  T_Elastic_network_model<PCRep>::s_d0 = 4.5;
 template <class PCRep> double  T_Elastic_network_model<PCRep>::s_sigma = 0.5;
 
@@ -271,8 +271,8 @@ void  T_Elastic_network_model<PCRep>::fill_matrix_ENM_Hessian_from_residue_conta
 	public:
 	// operator() considered as static => cannot use m_stiffness_mode
 	double operator()(double old_val, double new_val, ENM_stiffness_mode mode) const{
-	  assert(mode == ENM_weights_max || mode == ENM_weights_sum);
-	  if (mode == ENM_weights_max)
+	  assert(mode == Stiffness_mode_max || mode == Stiffness_mode_sum);
+	  if (mode == Stiffness_mode_max)
 		return std::max(old_val, new_val);
 	  return old_val+new_val;
 	}
@@ -473,11 +473,11 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
     // NB: value used is value = duplicate_functor(OldValue, NewValue)
 
     // Use a functor returning the max
-    if (Self::s_stiffness_mode == ENM_weights_max)
+    if (Self::s_stiffness_mode == Stiffness_mode_max)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return b>a ? b : a; });
     // Use a functor returning the sum
-    else if (Self::s_stiffness_mode == ENM_weights_sum)
+    else if (Self::s_stiffness_mode == Stiffness_mode_sum)
       DM_weights.setFromTriplets(sparse_matrix_triplets.begin(),sparse_matrix_triplets.end(),
 				 [] (const double &a,const double &b) { return a+b; });
 
