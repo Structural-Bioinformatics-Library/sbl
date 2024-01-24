@@ -73,7 +73,7 @@ class Spectrus_run :
 
         lines =  os.popen('which sbl-spectrus.exe').readlines()
         if len(lines)!=1:
-            sys.exit("Pb in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
+            sys.exit("Problem in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
         self.spectrus_exe = lines[0].strip()
 
         # Command and info to create the output directory
