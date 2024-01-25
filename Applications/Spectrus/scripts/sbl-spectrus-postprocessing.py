@@ -1,7 +1,10 @@
 import os
 import sys
 import glob
+import argparse
 import subprocess
+
+from SBL.Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
 
 class Postprocessing:
     # nb: keys not set have value None
@@ -13,7 +16,23 @@ class Postprocessing:
         if not os.path.exists(self.options["results_dir"]):
             sys.exit("Path to SPECTRUS results directory does not exist: {0}".format(self.options["results_dir"]))
 
+        with open(self.options["results_dir"] + "/command.txt") as f:
+            words = f.readlines()[0].split()
+            pdb_fn = words[words.index("--filename")+1]
+            pdb_id = os.path.basename(pdb_fn).replace(".pdb", "")
+            chain = words[words.index("--load-chains")+1]
 
+        k_peaks = self.retrieve_peaks_from_results_dir()
+        print("Peaks: ", k_peaks)
+        if len(k_peaks) > 1:
+            resid, clust1, clust2 = self.find_metaclusters(k_peaks[0], k_peaks[1])
+            cuts = self.find_cuts(clust1, clust2)
+            clust, clust_fn = self.generate_clust_from_cuts(resid, clust1, cuts)
+            print(clust)
+            print(self.options["results_dir"], pdb_fn, pdb_id, chain, [clust_fn], [])
+            visu = Spectrus_VMD_DFAM(self.options["results_dir"], pdb_fn, pdb_id, chain, [clust_fn], [])
+
+    
     def _find_peaks_in_list(self, l):
         if len(l) < 2:
             sys.exit("The list provided contains less than 2 elements: no peak can be found")
@@ -23,19 +42,19 @@ class Postprocessing:
         for i in range(len(l)):
             left = i-1 if i-1 >= 0 else None
             right = i+1 if i+1 < len(l) else None
-            if (left is None and i > right) or (right is None and i > left) or (i > right and i > left):
+            if (left is None and right is not None and l[i] > l[right]) or (right is None and left is not None and l[i] > l[left]) or (right is not None and left is not None and l[i] > l[right] and l[i] > l[left]):
                 peaks.append(i)
         return peaks
 
 
     def retrieve_peaks_from_results_dir(self):
-        best_scores_fn = self.options["results_dir"] + "/scores_best.csv"
+        best_scores_fn = self.options["results_dir"] + "/scores-best.csv"
 
         if not os.path.exists(best_scores_fn):
             sys.exit("Best scores CSV file not found: {0}".format(best_scores_fn))
 
         with open(best_scores_fn) as f:
-            k_score_list = []
+            k_list, score_list = [], []
             for line in f.readlines()[1:]:
                 fields = line.split(",")
                 k = int(fields[0])
@@ -43,111 +62,122 @@ class Postprocessing:
                 k_list.append(k)
                 score_list.append(score)
 
-        k_peaks = [k_list[y] for y in _find_peaks_in_list([x[0] for x in score_list])]
+        k_peaks = [k_list[y] for y in self._find_peaks_in_list(score_list)]
+        return k_peaks
 
 
     def launch_dfamily(self, k1, k2):
-        lines =  os.popen('which sbl-spectrus.exe').readlines()
+        lines =  os.popen('which sbl-cmp-clust-dfam.exe').readlines()
+
         if len(lines)!=1:
-            sys.exit("Problem in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
-        subprocess.run("")
+            sys.exit("Problem in retrieving the executable sbl-cmp-clust-dfam.exe. Make sure it is in your PATH")
+
+        dfam1 = self.options["results_dir"] + f"/dfam-1ake-A-k{k1}.txt"
+        dfam2 = self.options["results_dir"] + f"/dfam-1ake-A-k{k2}.txt"
+        subprocess.run(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100", shell=True) 
+
+
+    def find_metaclusters(self, k1, k2):
+        self.launch_dfamily(k1, k2)
+
+        meta_conv1 = {}
+        with open("sbl-d-family-matching__clust1_meta_clusters.txt") as f:
+            for line in f:
+                fields = line.split()
+                meta_conv1[fields[0]] = fields[1]
+
+        meta_conv2 = {}
+        with open("sbl-d-family-matching__clust2_meta_clusters.txt") as f:
+            for line in f:
+                fields = line.split()
+                meta_conv2[fields[0]] = fields[1]
+
+        resid = []
+        clust1 = []
+        clust1_query = self.options["results_dir"] + f"spectrus-clustering-????-?-k{k1}.txt"
+        clust1_fn = glob.glob(clust1_query)[0]
+        with open(clust1_fn) as f:
+            for line in f.readlines()[1:]:
+                fields = line.split()
+                resid.append(fields[0])
+                clust1.append(fields[1])
+ 
+        clust2 = []
+        clust2_query = self.options["results_dir"] + f"spectrus-clustering-????-?-k{k2}.txt"
+        clust2_fn = glob.glob(clust2_query)[0]
+        with open(clust2_fn) as f:
+            for line in f.readlines()[1:]:
+                fields = line.split()
+                clust2.append(fields[1])
+ 
+        for i in range(len(clust1)):
+            clust1[i] = meta_conv1[clust1[i]]
+            clust2[i] = meta_conv2[clust2[i]]
+ 
+        return resid, clust1, clust2
+
+
+    def _find_cuts(self, clust):
+        cuts = []
+
+        for i in range(1,len(clust)):
+            if clust[i-1] != clust[i]:
+                cuts.append((i, (clust[i-1], clust[i])))
+
+        return cuts
 
         
+    def find_cuts(self, clust1, clust2, perc_thr=0.05):
+        assert len(clust1) == len(clust2), "The two lists must be the same size"
 
-    # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
-    def get_pdbPath_pdbId_chain_list(self):
-        pdb_chain_re = re.compile("^([/a-zA-Z0-9_-]+.pdb)\s+(\w)")
+        cuts1 = self._find_cuts(clust1)
+        cuts2 = self._find_cuts(clust2)
 
+        print("CUTS1", cuts1)
+        print("CUTS2", cuts2)
 
-        if self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
-            pdb_id = re.sub(".pdb", "", os.path.basename(self.options["pdb_fpath"]))
-            self.pdb_list.append( (self.options["pdb_fpath"], pdb_id, self.options["chain"]) )
-        #1URZ.pdb A
-        #1RER.pdb A
-        #...
-        elif self.options["structures_fpath"] != None and os.path.exists(self.options["structures_fpath"]):
-            dirname = os.path.dirname(self.options["structures_fpath"])
-            if dirname == "":
-                dirname = "."
+        # ASYMMETRY HERE: cuts1 seek confirmation in cuts2
+        confirmed_cuts1 = []
+        thr = int(perc_thr*len(clust1))
+        for cut in cuts1:
+            ic_found = None
+            for ic in range(len(cuts2)):
+                if abs(cut[0]-cuts2[ic][0]) < thr and cut[1] == cuts2[ic][1]:
+                    confirmed_cuts1.append(cut)
+                    ic_found = ic
+                    break
+            if ic_found is not None:
+                cuts2.pop(ic_found)
 
-            lines = open(self.options["structures_fpath"]).readlines()
-            for line in lines:
-                rem =  pdb_chain_re.search(line.rstrip())
-                if rem:
-                    if "/" in rem[1]:
-                        pdb_fpath  = rem[1]
-                    else:
-                        pdb_fpath  = dirname+"/"+rem[1]
+        print("CONFIRMED CUTS1", confirmed_cuts1)
 
-                    pdb_id = re.sub(".pdb", "", os.path.basename(pdb_fpath))
-                    self.pdb_list.append( (pdb_fpath, pdb_id, rem[2]) )
-        print("pdb-list here:", self.pdb_list)
+        return confirmed_cuts1
 
 
-    def run(self):
+    def generate_clust_from_cuts(self, resid, orig_clust, cuts):
+        orig_cuts = self._find_cuts(orig_clust)
+        
+        clust_len = len(resid)
+        cut_idx = [x[0] for x in cuts]
+        orig_cuts = [x for x in orig_cuts if x[0] in cut_idx]
+        c = orig_cuts[0][1][0]
+        new_clust = []
+        for i in range(clust_len):
+            if i in cut_idx:
+                idx = cut_idx.index(i)
+                c = orig_cuts[idx][1][1]
+            new_clust.append(c)
 
-        run = Spectrus_run(self.options)
-        # odirn = run.get_odir_name() # filename
-        odirp = run.get_odir_path()   # directory
+        newk = len(set(new_clust))
+        newk = 0
+        new_clust_fn = self.options["results_dir"] + f"postprocessing-clustering-k{newk}.txt"
+        with open(new_clust_fn, "w") as f:
+            f.write("#resid cluster_index\n")
+            for i in range(len(resid)):
+                f.write("{0} {1}\n".format(resid[i], new_clust[i]))
 
-        if not path.exists(odirp):
-            os.system("mkdir -p" + odirp)
-
-        with open(path.join(odirp,"error_lo1g_runs.txt"),"w") as error_f:
-            command = run.get_command()
-            print(run.dump_command_line())
-
-            # results already computed => stats only => no execution of sbl-spectrus.exe
-            if self.options["run_mode"] != "stats":
-                p = subprocess.Popen(command,stderr = error_f)
-                p_status = p.wait()
-
-            # stats
-            if self.options["run_mode"] != "run":
-                print("\n")
-                print("#i################################################################################")
-                print("+++ Spectrus-run.py analysis...")
-                print("#i################################################################################")
-                # best clustering
-                k_values = run.get_best_k() # todo: local max
-                best_clusterings = run.get_clusterings_for_k_values(k_values)
-                print("K values for local maxima:", k_values)
-                print("\nBest clusterings are:", best_clusterings)
-
-                # QUALITY PLOT
-                qp = run.save_quality_score_plot()
-                print("\n=== Quality plot dumped:\n\t okular " + qp)
-                if self.options["view_qp"]:
-                    cmd = "okular " + qp
-                    os.system (cmd)
-
-                # COMMAND to run sbl-rmsd-flexible-proteins-kpax.exe
-                # ['results/test/results_test_DM_10_1_5/cluster_10_1RER_A.txt\n', 'results/test/results_test_DM_10_1_5/cluster_10_1SVB_A.txt\n',...]
-                # [(a/b/c/toto.pdb, toto, chain_id),...]
-                cmd_align = "sbl-rmsd-flexible-proteins-kpax.exe "
-                self.get_pdbPath_pdbId_chain_list()
-                for (pdb_fp, pdb_id, chain) in self.pdb_list:
-                    pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                    cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
-                    my_clusters = os.popen(cmd).readlines()
-                    visu = Spectrus_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
-                    cmd_align += visu.get_combined_rmsd_args()
-                print("--- Spectrus-run.py analysis done\n")
-                print("\n=== (rmsdcomb) Command to run the combined RMSD calculation:\n", cmd_align)
-
-                # COMMAND to run sbl-cmp-clust-dfam.exe
-                print("\n=== (dfam) Command to run DFAM on pairs of consecutive local maxima")
-                dfam_files = visu.get_dfam_files()
-                for i in range(0, len(dfam_files)-1):
-                    cmd =  "sbl-cmp-clust-dfam.exe -f %s -f %s" % (dfam_files[i], dfam_files[i+1])
-                    cmd += " --diameter-constraint 2 --num-iterations 100" #  -d results-2"
-                    print(cmd)
-class 
-
-        lines =  os.popen('which sbl-spectrus.exe').readlines()
-        if len(lines)!=1:
-            sys.exit("Problem in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
-
+        return new_clust, new_clust_fn
+       
 
 #i################################################################################
 
@@ -157,6 +187,4 @@ parser.add_argument("-r", "--results-dir", dest="results_dir", help="Path to res
 
 options = parser.parse_args()
 options_map = vars(options)
-proj = Project(options_map)
-
-proj.run()
+proj = Postprocessing(options_map)
