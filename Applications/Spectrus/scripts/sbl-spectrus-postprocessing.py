@@ -18,19 +18,28 @@ class Postprocessing:
 
         with open(self.options["results_dir"] + "/command.txt") as f:
             words = f.readlines()[0].split()
-            pdb_fn = words[words.index("--filename")+1]
-            pdb_id = os.path.basename(pdb_fn).replace(".pdb", "")
-            chain = words[words.index("--load-chains")+1]
+            self.pdb_fn = words[words.index("--filename")+1]
+            self.pdb_id = os.path.basename(self.pdb_fn).replace(".pdb", "")
+            self.chain = words[words.index("--load-chains")+1]
 
+        cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-????-?-k?.txt")[0]
+        self.n_resid = int(subprocess.run(f"wc -l {cl_fn}", shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').split()[0])
+        print("NRESID", self.n_resid)
+        self.nclust_thr = int(self.n_resid / 35)
         k_peaks = self.retrieve_peaks_from_results_dir()
         print("Peaks: ", k_peaks)
         if len(k_peaks) > 1:
             resid, clust1, clust2 = self.find_metaclusters(k_peaks[0], k_peaks[1])
+            stretches = self.find_stretches(clust1)
+            clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
+            """
             cuts = self.find_cuts(clust1, clust2)
             clust, clust_fn = self.generate_clust_from_cuts(resid, clust1, cuts)
             print(clust)
-            print(self.options["results_dir"], pdb_fn, pdb_id, chain, [clust_fn], [])
-            visu = Spectrus_VMD_DFAM(self.options["results_dir"], pdb_fn, pdb_id, chain, [clust_fn], [])
+            print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
+            """
+            print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
+            visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
     
     def _find_peaks_in_list(self, l):
@@ -58,11 +67,16 @@ class Postprocessing:
             for line in f.readlines()[1:]:
                 fields = line.split(",")
                 k = int(fields[0])
-                score = float(fields[3])
-                k_list.append(k)
-                score_list.append(score)
+                if k < self.nclust_thr:
+                    score = float(fields[3])
+                    k_list.append(k)
+                    score_list.append(score)
 
         k_peaks = [k_list[y] for y in self._find_peaks_in_list(score_list)]
+        if len(k_peaks) < 2 and len(k_list) > 1:
+            k_score = list(zip(k_list, score_list))
+            second_best_k = sorted(k_score, key= lambda x:x[1])[-2]
+            k_peaks.append(second_best_k[0])
         return k_peaks
 
 
@@ -72,8 +86,11 @@ class Postprocessing:
         if len(lines)!=1:
             sys.exit("Problem in retrieving the executable sbl-cmp-clust-dfam.exe. Make sure it is in your PATH")
 
-        dfam1 = self.options["results_dir"] + f"/dfam-1ake-A-k{k1}.txt"
-        dfam2 = self.options["results_dir"] + f"/dfam-1ake-A-k{k2}.txt"
+        pdb_id = self.pdb_id
+        chain = self.chain
+        dfam1 = self.options["results_dir"] + f"/dfam-{pdb_id}-{chain}-k{k1}.txt"
+        dfam2 = self.options["results_dir"] + f"/dfam-{pdb_id}-{chain}-k{k2}.txt"
+        print(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100")
         subprocess.run(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100", shell=True) 
 
 
@@ -109,13 +126,47 @@ class Postprocessing:
             for line in f.readlines()[1:]:
                 fields = line.split()
                 clust2.append(fields[1])
- 
+
+        print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
         for i in range(len(clust1)):
             clust1[i] = meta_conv1[clust1[i]]
             clust2[i] = meta_conv2[clust2[i]]
  
         return resid, clust1, clust2
 
+
+    def find_stretches(self, clust):
+        stretches = []
+        c_old = ""
+        i_old = -1
+        for i, c in enumerate(clust):
+            if c != c_old:
+                if i_old >= 0:
+                    stretches.append(((i_old, i-1), c_old))
+                c_old = c
+                i_old = i
+        stretches.append(((i_old, i), c_old))
+        return stretches
+
+
+    def reassign_stretches(self, stretches, clust, resid):
+        new_clust = []
+        for stretch in stretches:
+            clust_s = set(clust[stretch[0][0]:stretch[0][1]+1])
+            c_max = sorted([(clust[stretch[0][0]:stretch[0][1]+1].count(c), c) for c in clust_s], key= lambda x: x[0])[-1][1]
+            if stretch[1] != c_max:
+                print("REASSIGNMENT", stretch, "BECOMES", c_max)
+            new_clust += [c_max]*(stretch[0][1]+1-stretch[0][0])
+
+        newk = 0
+        new_clust_fn = self.options["results_dir"] + f"postprocessing-clustering-k{newk}.txt"
+        with open(new_clust_fn, "w") as f:
+            f.write("#resid cluster_index\n")
+            for i in range(len(resid)):
+                f.write("{0} {1}\n".format(resid[i], new_clust[i]))        
+
+        return new_clust, new_clust_fn
+ 
 
     def _find_cuts(self, clust):
         cuts = []
@@ -160,6 +211,7 @@ class Postprocessing:
         clust_len = len(resid)
         cut_idx = [x[0] for x in cuts]
         orig_cuts = [x for x in orig_cuts if x[0] in cut_idx]
+        print("CONFIRMED ORIG CUTS1", orig_cuts)
         c = orig_cuts[0][1][0]
         new_clust = []
         for i in range(clust_len):
