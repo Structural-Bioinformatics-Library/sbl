@@ -210,7 +210,7 @@ class Spectrus_run :
             lines = os.popen(cmd).readlines()
             if len(lines)!=1:
                 print(lines)
-                sys.exit("Expecting a single cluster file\n")
+                #sys.exit("Expecting a single cluster file\n")
             fnames.append(lines[0].rstrip())
         return fnames
 
@@ -233,14 +233,17 @@ class Spectrus_run :
             data = df,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            whis = 0
+            whis = 0,
+            palette = "Blues"
         )
         sns.lineplot(
             data = df_best,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            ax = ax
+            ax = ax,
+            palette = "Blues"
         )
+        #ax.fill_between(range(2,k_max+1), 1, where=s > 0, facecolor='grey', alpha=.5)
 
         tmp = re.sub(".fasta_", "--", self.odir_path)
         self.quality_score_box_plot_path = path.join(self.odir_path, ("%s-quality-score-plot.pdf" % tmp))
