@@ -136,12 +136,13 @@ ATOMS chainid also changed
 
 HET    GLN  B 227       9
 
-./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A --output-dir 1ggg-1wdn
+(DM)
+./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A --output-dir 1ggg-1wdn-dm
+./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A --output-dir 1ggg-1wdn-dm
 
-./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A --output-dir 1ggg-1wdn
-
+(MSA)
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt  --output-dir 1ggg-1wdn
+sbl-spectrus-run.py --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt  --output-dir 1ggg-1wdn
 
 sbl-kpax-iterative-alignment.exe -f 1ggg.pdb -f 1wdn.pdb --load-chains A --load-chains A -v 2
 sbl-rmsd-flexible-proteins-kpax.exe  -f 1ggg.pdb --domain-labels 1ggg-1wdn/domains-1ggg-A-k2.spec --load-chains A -f 1wdn.pdb --domain-labels 1ggg-1wdn/domains-1wdn-A-k2.spec --load-chains A
@@ -168,25 +169,6 @@ Dom-1 1.912	96
 Weighted lRMSD 1.431 involving a total of 215 amino acids
 
 
-# 1eps 1g6s
-# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-ATT: 1eps only has CA atoms => cannot run Kpax
-
-sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
-./sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt
-sbl-kpax-iterative-alignment.exe -f 1eps.pdb -f 1g6s.pdb  --load-chains A --load-chains A -v 2 (BUG)
-sbl-rmsd-flexible-proteins-kpax.exe  -f 1eps.pdb --domain-labels results_1eps-1g6s.fasta_DM_10_1_5/domains-1eps-A-k2.spec --load-chains A -f 1g6s.pdb --domain-labels results_1eps-1g6s.fasta_DM_10_1_5/domains-1g6s-A-k2.spec --load-chains A
-
-* lRMSD for the id alignment using 426 residues: 7.59
-* Spectrus mode MSA: valid length and alignment length are  425 429 residues
-* ccl: OK
-
-
-## 1eps.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
-## 1g6s.pdb
-model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
-
 
 
 # 1n0u 1n0v
@@ -194,11 +176,22 @@ model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 
 
 10u: Elongation factor 2 (EF2) in complex with sordarin
 
+queyras23-fcazals> sbl-pdb-parse.py  -f 1n0u.pdb 
+1n0u.pdb
+model idx:0 chain_id:A aa_in_primary_seq:842 aa_in_struct:819 resid_min:3 resid_max:842 resid_span:840
 
-./sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A
+
+queyras23-fcazals> sbl-pdb-parse.py -f 1n0v.pdb
+1n0v.pdb
+model idx:0 chain_id:C aa_in_primary_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+model idx:0 chain_id:D aa_in_primary_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+
+
+sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A --output-dir 1n0u-1n0v
 
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
-./sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt
+sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt --output-dir 1n0u-1n0v-msa
+
 sbl-kpax-iterative-alignment.exe -f  1n0u.pdb  -f 1n0v.pdb --load-chains A --load-chains C -v 2
 sbl-rmsd-flexible-proteins-kpax.exe  -f 1n0u.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0u-A-k2.spec --load-chains A -f 1n0v.pdb --domain-labels results_1n0u-1n0v.fasta_DM_10_1_5/domains-1n0v-C-k2.spec --load-chains C
 
@@ -221,14 +214,34 @@ Dom-1 2.106	325
 Weighted lRMSD 1.657 involving a total of 784 amino acids
 
 
-
-
-
 ## 1n0u.pdb
 model idx:0 chain_id:A aa_in_seq:842 aa_in_struct:819 resid_min:3 resid_max:842 resid_span:840
 ## 1n0v.pdb
 model idx:0 chain_id:C aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
 model idx:0 chain_id:D aa_in_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
+
+
+# 1eps 1g6s
+# ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+ATT: 1eps only has CA atoms => cannot run Kpax
+
+sbl-pdb-align.py -f 1eps.pdb 1g6s.pdb --chains A A
+sbl-spectrus-run.py --msa-fpath 1eps-1g6s.fasta --structures-fpath 1eps-1g6s.txt --output-dir 1eps-1g6s
+
+sbl-kpax-iterative-alignment.exe -f 1eps.pdb -f 1g6s.pdb  --load-chains A --load-chains A -v 2 (BUG)
+sbl-rmsd-flexible-proteins-kpax.exe  -f 1eps.pdb --domain-labels results_1eps-1g6s.fasta_DM_10_1_5/domains-1eps-A-k2.spec --load-chains A -f 1g6s.pdb --domain-labels results_1eps-1g6s.fasta_DM_10_1_5/domains-1g6s-A-k2.spec --load-chains A
+
+* lRMSD for the id alignment using 426 residues: 7.59
+* Spectrus mode MSA: valid length and alignment length are  425 429 residues
+* ccl: OK
+
+
+## 1eps.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+## 1g6s.pdb
+model idx:0 chain_id:A aa_in_seq:427 aa_in_struct:427 resid_min:1 resid_max:427 resid_span:427
+
+
 
 ## Acrb ???
 

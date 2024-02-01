@@ -208,7 +208,7 @@ class Spectrus_run :
         for k in k_values:
             cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
             lines = os.popen(cmd).readlines()
-            if len(lines)!=1:
+            if len(lines)!=1 and len(lines) != 2:
                 print(lines)
                 #sys.exit("Expecting a single cluster file\n")
             fnames.append(lines[0].rstrip())
