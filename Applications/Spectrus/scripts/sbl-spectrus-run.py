@@ -72,10 +72,13 @@ class Project:
 
 
     def run(self):
+        # edo: set kmax_shading
+        self.kmax_shading = min(10, self.options.kmax)
 
         run = Spectrus_run(self.options)
         # odirn = run.get_odir_name() # filename
         odirp = run.get_odir_path()   # directory
+
 
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
@@ -84,12 +87,12 @@ class Project:
             command = run.get_command()
             print(run.dump_command_line())
 
-            # results already computed => stats only => no execution of sbl-spectrus.exe
+            # run -- true if mode == run or all
             if self.options["run_mode"] != "stats":
                 p = subprocess.Popen(command,stderr = error_f)
                 p_status = p.wait()
 
-            # stats
+            # stats -- true if mode == stats or all
             if self.options["run_mode"] != "run":
                 print("\n")
                 print("#i################################################################################")
@@ -130,6 +133,11 @@ class Project:
                     cmd += " --diameter-constraint 2 --num-iterations 100" #  -d results-2"
                     print(cmd)
 
+                # edo: you can call Postprocessing here
+                # if self.options.postproces:
+                #    Postprocesing(odirp)
+
+
 
 
 #i################################################################################
@@ -167,6 +175,8 @@ parser.add_argument("--output-dir", dest="output_dir", help="Output directory --
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
 parser.add_argument("-v,view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
+
+parser.add_argument("--post", action="store_true", default=False, dest="postprocess",   help="Apply postprocessing to reduce fragmentation")
 
 options = parser.parse_args()
 options_map = vars(options)
