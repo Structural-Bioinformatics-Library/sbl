@@ -223,7 +223,7 @@ class Spectrus_run :
     def get_quality_score_plot_path(self):
         return self.quality_score_box_plot_path
 
-    def save_quality_score_plot(self):
+    def save_quality_score_plot(self, k_shading=None):
         df = self.get_quality_scores_all()
         df_best = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()].sort_values("k")
         df["k"] = df["k"].astype(str)
@@ -233,17 +233,20 @@ class Spectrus_run :
             data = df,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            whis = 0,
-            palette = "Blues"
+            whis = 0#,
+#            hue = "norm_ave_ratio_distances_NN1_NN2",
+#            palette = "Blues"
         )
         sns.lineplot(
             data = df_best,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            ax = ax,
-            palette = "Blues"
+            ax = ax#,
+#            hue = "norm_ave_ratio_distances_NN1_NN2",
+#            palette = "Blues"
         )
-        #ax.fill_between(range(2,k_max+1), 1, where=s > 0, facecolor='grey', alpha=.5)
+        if k_shading is not None:
+            ax.axvspan(k_shading-self.options["kmin"], self.options["kmax"]-self.options["kmin"], color='grey', alpha=0.5, lw=0)
 
         tmp = re.sub(".fasta_", "--", self.odir_path)
         self.quality_score_box_plot_path = path.join(self.odir_path, ("%s-quality-score-plot.pdf" % tmp))
@@ -262,7 +265,8 @@ class Spectrus_run :
             pdb_path = path.join(self.options["dataset"].get_pdb_fpath_prefix(),pdb_path)
         return pdb_path
 
-    def generate_vmd_script_best_k(self) :
+
+    def get_resids(self):
         resids = []
         if self.options["mode"] == "MSA":
             pdb_path = self.get_first_pdb_fpath()
@@ -276,6 +280,11 @@ class Spectrus_run :
                         print("WARNING: double CA", resid, file=sys.stderr)
                         continue
                     resids.append(resid)
+        return resids
+
+
+    def generate_vmd_script_best_k(self):
+        resids = self.get_resids()
 
         if self.options["mode"] == "MSA":
             clusters = self.get_best_clustering_first_pdb_file()

@@ -72,13 +72,13 @@ class Project:
 
 
     def run(self):
-        # edo: set kmax_shading
-        self.kmax_shading = min(10, self.options.kmax)
-
         run = Spectrus_run(self.options)
         # odirn = run.get_odir_name() # filename
         odirp = run.get_odir_path()   # directory
+        resids = run.get_resids()
 
+        # Do not consider partitions that are on average smaller than a SS element
+        kmax_shading = min(self.options["kmax"], int(len(resids)/35))
 
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
@@ -105,7 +105,7 @@ class Project:
                 print("\nBest clusterings are:", best_clusterings)
 
                 # QUALITY PLOT
-                qp = run.save_quality_score_plot()
+                qp = run.save_quality_score_plot(k_shading=kmax_shading)
                 print("\n=== Quality plot dumped:\n\t okular " + qp)
                 if self.options["view_qp"]:
                     cmd = "okular " + qp
