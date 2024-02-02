@@ -3,6 +3,8 @@ import os
 import sys
 import subprocess
 from SBL import Spectrus_stats_utils
+from SBL import DFamily_metaclusters
+from DFamily_metaclusters import DFamily_metaclusters
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -77,15 +79,8 @@ def extract_domains_ecod(pdbid, ch, ecod_fn):
     return domains_list
 
 
-def perform_d_family_matching(clust1, clust2, out_dir):
-    with open("clust1.tmp.txt", "w") as f:
-        for i in clust1:
-            f.write(str(i)+"\n")
-    with open("clust2.tmp.txt", "w") as f:
-        for i in clust2:
-            f.write(str(i)+"\n")
-
-    subprocess.run(f"sbl-cmp-clust-dfam.exe -f clust1.tmp.txt -f clust2.tmp.txt -d {out_dir} --diameter-constraint 1 --log", shell=True)
+def perform_d_family_matching(clust_fn1, clust_fn2, out_dir):
+    subprocess.run(f"sbl-cmp-clust-dfam.exe -f {clust_fn1} -f {clust_fn2} -d {out_dir} --diameter-constraint 1 --log", shell=True)
 
 
 def compare_domains(results_fn, pdb_fn, ch, out_dir):
@@ -130,7 +125,19 @@ def compare_domains(results_fn, pdb_fn, ch, out_dir):
     print(clusters_ids_ecod_list)
     print(Spectrus_stats_utils.VoI(clusters_ids_spectrus_list, clusters_ids_ecod_list))
 
-    perform_d_family_matching(clusters_ids_spectrus_list, clusters_ids_ecod_list, out_dir)
+    spectrus_clust_fn = "spectrus_clust.txt"
+    with open(spectrus_clust_fn, "w") as f:
+        for i in clusters_ids_spectrus_list:
+            f.write(str(i)+"\n")
+    ecod_clust_fn = "ecod_clust.txt"
+    with open(ecod_clust_fn, "w") as f:
+        for i in clusters_ids_ecod_list:
+            f.write(str(i)+"\n")
+
+    perform_d_family_matching(spectrus_clust_fn, ecod_clust_fn, out_dir)
+    DFM = DFamily_metaclusters(spectrus_clust_fn, ecod_clust_fn)
+    resid, metaclust1, metaclust2 = DFM.find_metaclusters()
+    print("Metaclusters_VoI", VoI(metaclust1, metaclust2))
 
 
 if __name__ == "__main__":

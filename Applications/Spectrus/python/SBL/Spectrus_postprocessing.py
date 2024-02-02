@@ -5,6 +5,7 @@ import argparse
 import subprocess
 
 from SBL.Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
+from SBL.Spectrus_stats_utils import VoI
 
 class Postprocessing:
     # nb: keys not set have value None
@@ -35,7 +36,12 @@ class Postprocessing:
         k_peaks = self.retrieve_peaks_from_results_dir()
         print("Peaks: ", k_peaks)
         if len(k_peaks) > 1:
-            resid, clust1, clust2 = self.find_metaclusters(k_peaks[0], k_peaks[1])
+            clust_fn1 = [fn for fn in cl_fn if fn.endswith("-k"+str(k_peaks[0])+".txt")][0]
+            clust_fn2 = [fn for fn in cl_fn if fn.endswith("-k"+str(k_peaks[1])+".txt")][0]
+            DFM = DFamily_metaclusters(clust_fn1, clust_fn2)
+            resid, clust1, clust2 = DFM.find_metaclusters(k_peaks[0], k_peaks[1])
+            print("Metaclusters_VoI", VoI(clust1, clust2))
+
             stretches = self.find_stretches(clust1)
             clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
             print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
@@ -78,64 +84,6 @@ class Postprocessing:
             second_best_k = sorted(k_score, key= lambda x:x[1])[-2]
             k_peaks.append(second_best_k[0])
         return k_peaks
-
-
-    def launch_dfamily(self, k1, k2):
-        lines =  os.popen('which sbl-cmp-clust-dfam.exe').readlines()
-
-        if len(lines)!=1:
-            sys.exit("Problem in retrieving the executable sbl-cmp-clust-dfam.exe. Make sure it is in your PATH")
-
-        pdb_id = self.pdb_id
-        chain = self.chain
-        dfam1 = self.options["results_dir"] + f"/dfam-{pdb_id}-{chain}-k{k1}.txt"
-        dfam2 = self.options["results_dir"] + f"/dfam-{pdb_id}-{chain}-k{k2}.txt"
-        print(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100")
-        subprocess.run(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100", shell=True) 
-
-
-    def find_metaclusters(self, k1, k2):
-        self.launch_dfamily(k1, k2)
-
-        meta_conv1 = {}
-        with open("sbl-d-family-matching__clust1_meta_clusters.txt") as f:
-            for line in f:
-                fields = line.split()
-                meta_conv1[fields[0]] = fields[1]
-
-        meta_conv2 = {}
-        with open("sbl-d-family-matching__clust2_meta_clusters.txt") as f:
-            for line in f:
-                fields = line.split()
-                meta_conv2[fields[0]] = fields[1]
-
-        resid = []
-        clust1 = []
-        clust1_query = self.options["results_dir"] + f"spectrus-clustering-*?-k{k1}.txt" # SHOULD BE f"spectrus-clustering-*-?-k{k1}.txt"
-        print("GLOB", clust1_query)
-        clust1_fn = glob.glob(clust1_query)[0]
-        with open(clust1_fn) as f:
-            for line in f.readlines()[1:]:
-                fields = line.split()
-                resid.append(fields[0])
-                clust1.append(fields[1])
- 
-        clust2 = []
-        clust2_query = self.options["results_dir"] + f"spectrus-clustering-*?-k{k2}.txt" # SHOULD BE f"spectrus-clustering-*-?-k{k2}.txt"
-        print("GLOB", clust2_query)
-        clust2_fn = glob.glob(clust2_query)[0]
-        with open(clust2_fn) as f:
-            for line in f.readlines()[1:]:
-                fields = line.split()
-                clust2.append(fields[1])
-
-        print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
-        for i in range(len(clust1)):
-            clust1[i] = meta_conv1[clust1[i]]
-            clust2[i] = meta_conv2[clust2[i]]
- 
-        return resid, clust1, clust2
-
 
     def find_stretches(self, clust):
         stretches = []
