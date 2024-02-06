@@ -5,6 +5,7 @@ import subprocess
 from SBL import Spectrus_stats_utils
 from SBL import DFamily_metaclusters
 from DFamily_metaclusters import DFamily_metaclusters
+from SBL.Spectrus_stats_utils import VoI
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -69,7 +70,8 @@ def extract_domains_spectrus(results_fn, resids_list):
 def extract_domains_ecod(pdbid, ch, ecod_fn):
     pdbid = os.path.basename(pdb_fn)[:4]
     ecod_fn = "${SBL_DIR}/Applications/Spectrus/prod/ecod.latest.domains.txt"
-    p = subprocess.run(f"bash sblprod-get-domains-ecod.sh {pdbid} {ch} {ecod_fn}", shell=True, stdout=subprocess.PIPE)
+    current_dir = os.path.dirname(__file__)
+    p = subprocess.run(f"bash {current_dir}/sblprod-get-domains-ecod.sh {pdbid} {ch} {ecod_fn}", shell=True, stdout=subprocess.PIPE)
     domains_ecod_txt_list = p.stdout.decode('utf-8').split()
 
     domains_list = []
@@ -136,8 +138,8 @@ def compare_domains(results_fn, pdb_fn, ch, out_dir):
 
     perform_d_family_matching(spectrus_clust_fn, ecod_clust_fn, out_dir)
     DFM = DFamily_metaclusters(spectrus_clust_fn, ecod_clust_fn)
-    resid, metaclust1, metaclust2 = DFM.find_metaclusters()
-    print("Metaclusters_VoI", VoI(metaclust1, metaclust2))
+    metaclust1, metaclust2 = DFM.find_metaclusters()
+    print("Metaclusters_VoI", VoI([int(x) for x in metaclust1], [int(x) for x in metaclust2]))
 
 
 if __name__ == "__main__":

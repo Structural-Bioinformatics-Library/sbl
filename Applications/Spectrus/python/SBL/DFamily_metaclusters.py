@@ -39,30 +39,28 @@ class DFamily_metaclusters():
                 fields = line.split()
                 meta_conv2[fields[0]] = fields[1]
 
-        resid = []
         clust1 = []
         with open(self.dfam1) as f:
             for line in f.readlines()[1:]:
                 fields = line.split()
-                resid.append(fields[0])
-                clust1.append(fields[1])
+                clust1.append(fields[0])
  
         clust2 = []
         with open(self.dfam2) as f:
             for line in f.readlines()[1:]:
                 fields = line.split()
-                clust2.append(fields[1])
+                clust2.append(fields[0])
 
         print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
         for i in range(len(clust1)):
             clust1[i] = meta_conv1[clust1[i]]
             clust2[i] = meta_conv2[clust2[i]]
  
-        return resid, clust1, clust2
+        return clust1, clust2
 
 
     def metaclusters_VoI():
-        resid, clust1, clust2 = find_metaclusters()
+        clust1, clust2 = find_metaclusters()
         print("Metaclusters_VoI", VoI(clust1, clust2))
 
 
