@@ -25,7 +25,8 @@ do
 			fi
 			FILECS=`python3 ${SBL_DIR}/Applications/Spectrus/prod/chainsaw-txt.py tmp-results-${ii}-${PDB}${CH}/ pdb_tmp/${PDB}${CH}.pdb ${CH} tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv | grep DUMPED | awk '{print $3}'`
 			VOI=`python3 ${SBL_DIR}/Applications/Spectrus/prod/sblprod-extract-domains.py ${FILECS} pdb_tmp/${PDB}.pdb ${CH} tmp-dfamily 2>/dev/null | grep Metaclusters_VoI | awk '{print $2}'`
-                        echo VoI ${ii} ${ECOD_CLUSTERS} ${k} ${VOI} $BK
+                        #python3 ${SBL_DIR}/Applications/Spectrus/prod/sblprod-extract-domains.py ${FILECS} pdb_tmp/${PDB}.pdb ${CH} tmp-dfamily 
+			echo VoI ${ii} ${ECOD_CLUSTERS} ${k} ${VOI} $BK
                         rm -rf tmp-dfamily
 		fi
 	fi

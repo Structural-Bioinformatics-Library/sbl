@@ -6,6 +6,7 @@ import subprocess
 
 from SBL.Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
 from SBL.Spectrus_stats_utils import VoI
+from SBL.DFamily_metaclusters import DFamily_metaclusters
 
 class Postprocessing:
     # nb: keys not set have value None
@@ -31,20 +32,34 @@ class Postprocessing:
             cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
         except:
             cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
-        self.n_resid = int(subprocess.run(f"wc -l {cl_fn}", shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').split()[0])
+        #print("CLFN", cl_fn)
+        resid = []
+        with open(cl_fn) as f:
+            for line in f:
+                if not line.startswith("#"):
+                    resid.append(int(line.split()[0]))
+        self.n_resid = len(resid)
         self.nclust_thr = int(self.n_resid / 35)
+
+        dfam_fns = glob.glob(self.options["results_dir"] + "/dfam-*-?-k*.txt")
         k_peaks = self.retrieve_peaks_from_results_dir()
-        print("Peaks: ", k_peaks)
+        #print("Peaks: ", k_peaks)
         if len(k_peaks) > 1:
-            clust_fn1 = [fn for fn in cl_fn if fn.endswith("-k"+str(k_peaks[0])+".txt")][0]
-            clust_fn2 = [fn for fn in cl_fn if fn.endswith("-k"+str(k_peaks[1])+".txt")][0]
+            clust_fn1 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[0])+".txt")][0]
+            clust_fn2 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[1])+".txt")][0]
             DFM = DFamily_metaclusters(clust_fn1, clust_fn2)
-            resid, clust1, clust2 = DFM.find_metaclusters(k_peaks[0], k_peaks[1])
-            print("Metaclusters_VoI", VoI(clust1, clust2))
+            clust1, clust2 = DFM.find_metaclusters()
+            print("CHECK", len(resid), len(clust1), len(clust2), cl_fn, clust_fn1, clust_fn2)
+            print("CLUSTERS")
+            print(clust1)
+            print(clust2)
+            print("Postprocessing_Metaclusters_VoI", VoI([int(x) for x in clust1], [int(x) for x in clust2]))
 
             stretches = self.find_stretches(clust1)
+            print("STRETCHES")
+            print(stretches)
             clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
-            print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
+            #print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
             visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
     
@@ -100,6 +115,8 @@ class Postprocessing:
 
 
     def reassign_stretches(self, stretches, clust, resid):
+        assert len(clust) == len(resid), "ERROR: clust and resid not the same length\n{0}\n{1}".format(clust, resid)
+
         new_clust = []
         for stretch in stretches:
             clust_s = set(clust[stretch[0][0]:stretch[0][1]+1])
@@ -109,10 +126,11 @@ class Postprocessing:
             new_clust += [c_max]*(stretch[0][1]+1-stretch[0][0])
 
         newk = 0
-        new_clust_fn = self.options["results_dir"] + f"postprocessing-clustering-k{newk}.txt"
+        new_clust_fn = self.options["results_dir"] + f"/postprocessing-clustering-k{newk}.txt"
         with open(new_clust_fn, "w") as f:
             f.write("#resid cluster_index\n")
             for i in range(len(resid)):
-                f.write("{0} {1}\n".format(resid[i], new_clust[i]))        
+                print("{0} {1}".format(resid[i], new_clust[i]))
+                f.write("{0} {1}\n".format(resid[i], new_clust[i])) 
 
         return new_clust, new_clust_fn

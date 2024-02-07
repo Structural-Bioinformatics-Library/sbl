@@ -18,10 +18,10 @@ do
 		nmdl=`grep ATOM pdb_tmp/${PDB}.pdb | grep MODEL | wc | awk '{print $1}'`
 		if [[ "$nmdl" == "0" ]]
 		then 
-			if [[ ! -d tmp-results-${ii}-${PDB}${CH} ]]
-			then	
-				$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f pdb_tmp/${PDB}.pdb --load-chains ${CH} -r tmp-results-${ii}-${PDB}${CH} --stiffness-cov 10
-			fi
+			#if [[ ! -d tmp-results-${ii}-${PDB}${CH} ]]
+			#then	
+			#	$SBL_DIR_INSTALL/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --mode DM -f pdb_tmp/${PDB}.pdb --load-chains ${CH} -r tmp-results-${ii}-${PDB}${CH} --stiffness-cov 10 
+			#fi
 			BESTK=`awk 'BEGIN{FS=",";M=0} NR>1{if ($4>M){M=$4; K=$1; sc=$4}} END {print K}' tmp-results-${ii}-${PDB}${CH}/scores-best.csv`
 			FILESPP=tmp-results-${ii}-${PDB}${CH}/spectrus-clustering-${PDB}-?-k${BESTK}.txt
 			for k in `seq 2 10`

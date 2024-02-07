@@ -82,7 +82,7 @@ def extract_domains_ecod(pdbid, ch, ecod_fn):
 
 
 def perform_d_family_matching(clust_fn1, clust_fn2, out_dir):
-    subprocess.run(f"sbl-cmp-clust-dfam.exe -f {clust_fn1} -f {clust_fn2} -d {out_dir} --diameter-constraint 1 --log", shell=True)
+    subprocess.run(f"sbl-cmp-clust-dfam.exe -f {clust_fn1} -f {clust_fn2} -d {out_dir} --diameter-constraint 2 --log", shell=True)
 
 
 def compare_domains(results_fn, pdb_fn, ch, out_dir):
@@ -116,7 +116,7 @@ def compare_domains(results_fn, pdb_fn, ch, out_dir):
     for i in range(len(clusters_ids_ecod_list)):
         if clusters_ids_ecod_list[i] == -1:
             clusters_ids_ecod_list[i] = sup
-    #clusters_ids_ecod_list = [x+1 for x in clusters_ids_ecod_list]
+    clusters_ids_ecod_list = [x+1 for x in clusters_ids_ecod_list]
 
 
     for i in range(len(resids_list)):

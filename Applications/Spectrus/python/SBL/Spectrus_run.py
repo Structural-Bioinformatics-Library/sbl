@@ -233,7 +233,8 @@ class Spectrus_run :
             data = df,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            whis = 0#,
+            whis = 0,
+            hue = "k"
 #            hue = "norm_ave_ratio_distances_NN1_NN2",
 #            palette = "Blues"
         )
@@ -241,7 +242,7 @@ class Spectrus_run :
             data = df_best,
             x = "k",
             y = "norm_ave_ratio_distances_NN1_NN2",
-            ax = ax#,
+            ax = ax
 #            hue = "norm_ave_ratio_distances_NN1_NN2",
 #            palette = "Blues"
         )

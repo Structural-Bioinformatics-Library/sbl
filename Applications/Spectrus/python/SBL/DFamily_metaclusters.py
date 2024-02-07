@@ -11,6 +11,14 @@ class DFamily_metaclusters():
             sys.exit(f"Error: file {self.dfam1} does not exist")
         if not os.path.exists(self.dfam2):
             sys.exit(f"Error: file {self.dfam2} does not exist")
+        with open(self.dfam1) as f:
+            for line in f:
+                if line.startswith("#") or len(line.split()) != 1:
+                    sys.exit(f"Error: file {self.dfam1} not in the good format (only one column, no header)")
+        with open(self.dfam2) as f:
+            for line in f:
+                if line.startswith("#") or len(line.split()) != 1:
+                    sys.exit(f"Error: file {self.dfam2} not in the good format (only one column, no header)")
 
 
     def launch_dfamily(self):
@@ -41,17 +49,17 @@ class DFamily_metaclusters():
 
         clust1 = []
         with open(self.dfam1) as f:
-            for line in f.readlines()[1:]:
+            for line in f.readlines():
                 fields = line.split()
                 clust1.append(fields[0])
  
         clust2 = []
         with open(self.dfam2) as f:
-            for line in f.readlines()[1:]:
+            for line in f.readlines():
                 fields = line.split()
                 clust2.append(fields[0])
 
-        print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
+        #print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
         for i in range(len(clust1)):
             clust1[i] = meta_conv1[clust1[i]]
             clust2[i] = meta_conv2[clust2[i]]
