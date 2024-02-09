@@ -18,15 +18,18 @@ do
 		nmdl=`grep ATOM pdb_tmp/${PDB}.pdb | grep MODEL | wc | awk '{print $1}'`
 		if [[ "$nmdl" == "0" ]]
 		then 
-			if [[ -d tmp-results-${ii}-${PDB}${CH} && ! -f tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv ]]
-			then
-				awk -v ch=${CH} 'substr($0,1,4)=="ATOM"&&substr($0, 22,1)==ch' pdb_tmp/${PDB}.pdb > pdb_tmp/${PDB}${CH}.pdb
-				python3 ${CHAINSAW_DIR}/get_predictions.py --structure_file pdb_tmp/${PDB}${CH}.pdb --output tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv --use_first_chain
-			fi
+			#if [[ -d tmp-results-${ii}-${PDB}${CH} && ! -f tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv ]]
+			#then
+			#	awk -v ch=${CH} 'substr($0,1,4)=="ATOM"&&substr($0, 22,1)==ch' pdb_tmp/${PDB}.pdb > pdb_tmp/${PDB}${CH}.pdb
+			#	python3 ${CHAINSAW_DIR}/get_predictions.py --structure_file pdb_tmp/${PDB}${CH}.pdb --output tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv --use_first_chain
+			#fi
 			FILECS=`python3 ${SBL_DIR}/Applications/Spectrus/prod/chainsaw-txt.py tmp-results-${ii}-${PDB}${CH}/ pdb_tmp/${PDB}${CH}.pdb ${CH} tmp-results-${ii}-${PDB}${CH}/${PDB}${CH}.tsv | grep DUMPED | awk '{print $3}'`
 			VOI=`python3 ${SBL_DIR}/Applications/Spectrus/prod/sblprod-extract-domains.py ${FILECS} pdb_tmp/${PDB}.pdb ${CH} tmp-dfamily 2>/dev/null | grep Metaclusters_VoI | awk '{print $2}'`
-                        #python3 ${SBL_DIR}/Applications/Spectrus/prod/sblprod-extract-domains.py ${FILECS} pdb_tmp/${PDB}.pdb ${CH} tmp-dfamily 
-			echo VoI ${ii} ${ECOD_CLUSTERS} ${k} ${VOI} $BK
+			#python3 ${SBL_DIR}/Applications/Spectrus/prod/sblprod-extract-domains.py ${FILECS} pdb_tmp/${PDB}.pdb ${CH} tmp-dfamily 
+			ECOD_CLUSTERS=`wc -l sbl-d-family-matching__clust2_meta_clusters.txt | awk '{print $1}'`
+		        CS_CLUSTERS=`wc -l sbl-d-family-matching__clust1_meta_clusters.txt | awk '{print $1}'`
+                        METACLUSTERS=`awk '{a[$2]=1}END{n=0; for (i in a) n++; print n}' sbl-d-family-matching__clust1_meta_clusters.txt`	
+			echo VoI ${ii} ${ECOD_CLUSTERS} ${CS_CLUSTERS} ${METACLUSTERS} ${VOI} 
                         rm -rf tmp-dfamily
 		fi
 	fi
