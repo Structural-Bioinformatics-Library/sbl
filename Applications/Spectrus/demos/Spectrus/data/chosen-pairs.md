@@ -137,8 +137,8 @@ ATOMS chainid also changed
 HET    GLN  B 227       9
 
 (DM)
-./sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A --output-dir 1ggg-1wdn-dm
-./sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A --output-dir 1ggg-1wdn-dm
+sbl-spectrus-run.py --pdb-fpath 1ggg.pdb --load-chains A --output-dir 1ggg-dm
+sbl-spectrus-run.py --pdb-fpath 1wdn.pdb --load-chains A --output-dir 1wdn-dm
 
 (MSA)
 sbl-pdb-align.py -f 1ggg.pdb 1wdn.pdb --chains A A
@@ -187,8 +187,10 @@ model idx:0 chain_id:C aa_in_primary_seq:842 aa_in_struct:825 resid_min:2 resid_
 model idx:0 chain_id:D aa_in_primary_seq:842 aa_in_struct:825 resid_min:2 resid_max:842 resid_span:841
 
 
-sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A --output-dir 1n0u-1n0v
+sbl-spectrus-run.py --pdb-fpath 1n0u.pdb --load-chains A --output-dir 1n0u-dm
+sbl-spectrus-run.py --pdb-fpath 1n0v.pdb --load-chains C --output-dir 1n0v-dm
 
+(MSA)
 sbl-pdb-align.py -f 1n0u.pdb  1n0v.pdb --chains A C
 sbl-spectrus-run.py --msa-fpath 1n0u-1n0v.fasta --structures-fpath 1n0u-1n0v.txt --output-dir 1n0u-1n0v-msa
 
