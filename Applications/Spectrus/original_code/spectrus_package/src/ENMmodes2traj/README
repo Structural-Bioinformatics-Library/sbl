@@ -1,9 +1,0 @@
-Compile with: 	make all
-
-Run with: 	./modes2traj eigenspace/<pdb filename> <number of modes>
-for example:	./modes2traj eigenspace/4ake.pdb 10
-
-Input: a directory named "eigenspace", containing 
-the eigenvectors' file produced by betagm,
-the eigenvalues' file and the pdb file.
-
