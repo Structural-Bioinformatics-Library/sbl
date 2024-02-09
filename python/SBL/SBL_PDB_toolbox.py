@@ -65,7 +65,8 @@ class SBL_PDB_toolbox:
 
     # returns a set <pdb_id
     @staticmethod
-    def list_chains(pdb_id, dump=True):
+    def list_chains(pdb_id, list_of_chains, dump=True):
+        chains = set(list_of_chains)
 
         if os.path.splitext(pdb_id)[1] == "":
             pdb_id = pdb_id + ".pdb"
@@ -92,6 +93,9 @@ class SBL_PDB_toolbox:
             resids_set = set()
 
             for chain in model:
+                if len(chains)>0 and not chain.get_id() in chains:
+                    continue
+
                 chain_id = chain.get_id()
                 num_aa_in_chain = 0
                 for res in chain:
