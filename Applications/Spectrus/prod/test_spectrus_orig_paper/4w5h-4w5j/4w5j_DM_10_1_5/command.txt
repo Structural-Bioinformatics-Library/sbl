@@ -1,1 +1,0 @@
-/user/esarti/home/projects/sbl-install/Applications/Spectrus/src/Spectrus/sbl-spectrus.exe --kmin 2 --kmax 10 --ncov-max-dist 8 --sim-max-dist 10 --mode DM --filename 4w5j.pdb --load-chains A --stiffness-cov 10 --stiffness-ncov 1 --stiffness-hbond 5 --output-dir 4w5j_DM_10_1_5
