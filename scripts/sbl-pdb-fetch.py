@@ -44,6 +44,8 @@ class Project:
         # file contains the list to be donwloaded
         if self.options.fname != None and os.path.isfile(self.options.fname):
             pdb_ids = open(self.options.fname,"r").read().split()
+            print("Num files to be downloaded is ", len(list(set(pdb_ids))))
+            sys.exit()
             self.download_pdb2(pdb_ids)
         else:
             self.download_pdb2(self.options.fnames)
