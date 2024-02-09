@@ -16,17 +16,8 @@
 
 # Todolist
 
-* package_main classes for the packages used/modified
-* arguments of spectrus.exe
 * notebook
 * website
-
-queyras23-fcazals> sbl-spectrus.exe --msa-fpath 1ggg-1wdn.fasta --structures-fpath 1ggg-1wdn.txt
-
-
-* Spectrus_Experiment_T :
-
-Parameters:
 
 
 
