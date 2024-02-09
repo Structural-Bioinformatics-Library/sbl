@@ -17,7 +17,8 @@ class Spectrus_VMD_DFAM:
         self.dfam_files = []
 
         # self.collect_resids_in_PDB(pdb_fpath)
-        cs = SBL_PDB_toolbox.list_chains(pdb_fpath)
+        list_of_chains = []
+        cs = SBL_PDB_toolbox.list_chains(pdb_fpath, list_of_chains)
         resids = cs[chain].get_resids_set()
 
         re_cid = re.compile("-k(\d+).txt")

@@ -76,7 +76,6 @@ class Project:
         # odirn = run.get_odir_name() # filename
         odirp = run.get_odir_path()   # directory
         resids = run.get_resids()
-
         # Do not consider partitions that are on average smaller than a SS element
         kmax_shading = min(self.options["kmax"], int(len(resids)/35))
 
