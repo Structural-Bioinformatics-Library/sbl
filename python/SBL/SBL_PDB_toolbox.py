@@ -22,7 +22,8 @@ import pdb
 
 
 class PDB_chain_info_in_model:
-    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
+    def __init__(self, pdb_id, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
+        self.pdb_id = pdb_id
         self.model_index = model_index
         self.chain_id = chain_id
         self.num_aa_in_seq = num_aa_in_seq
@@ -36,8 +37,8 @@ class PDB_chain_info_in_model:
         return set([t[1] for t in self.residues_as_triples])
 
     def dump(self, with_aa=False):
-        msg = "model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
-            (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+        msg = "pdbid:%s model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
+            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
         if with_aa:
             print(sorted(self.resids_set))
@@ -113,7 +114,7 @@ class SBL_PDB_toolbox:
                 # record iff the chain is from a protein
                 # nb: second check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
                 if num_aa_in_chain>0 and chain_id in num_aa_in_seq:
-                    chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_chain, rid_min, rid_max, resids_set)
+                    chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_chain, rid_min, rid_max, resids_set)
                     cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
             # chains
