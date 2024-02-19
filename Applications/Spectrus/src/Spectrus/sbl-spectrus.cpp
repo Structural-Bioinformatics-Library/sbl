@@ -77,18 +77,16 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
       
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
-
-    ("stiffness-cov", boost::program_options::value<double>()->default_value(2.), "Stiffness of covalent bonds") // 10
-    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds") // 1
-    ("stiffness-hbond", boost::program_options::value<double>()->default_value(1.), "Stiffness of hydrogen bonds -- only used with SSE")
-    ("dssp-fpath,d", boost::program_options::value<std::string>(), "Path to a dssp file")
-
-        
-    ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum, max")    
-    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "ENM d0")
-    ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(0.5), "ENM sigma for softening")
     
     ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax distance for contacts")
+    ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds") // 10
+    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds") // 1
+    ("stiffness-hbond", boost::program_options::value<double>()->default_value(0.5), "Stiffness of hydrogen bonds -- only used with SSE")
+    ("dssp-fpath", boost::program_options::value<std::string>(), "Path to a dssp file")
+    ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum, max")    
+
+    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "Disance d0 used to soften the stiffnesses")
+    ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(0.5), "Stdev used to soften the stiffnesses")
     
     ("kmin", boost::program_options::value<unsigned>(&Spectrus::s_min_k)->default_value(2), "Min num of clusters")
     ("kmax", boost::program_options::value<unsigned>(&Spectrus::s_max_k)->default_value(10), "Max num of clusters")

@@ -99,15 +99,17 @@ obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
 
 The main options of \latex{\spectruspp} are:
 \sbl_begin{options}
-\sbl_program_option_string{--mode arg (=DM),  Mode: MSA, DM, ENM}
+\sbl_program_option_string{--mode arg (=DM),  Mode: MSA DM ENM}
 \sbl_program_option_string{--msa-fpath arg, Multiple sequence alignment in a fasta file}
-\sbl_program_option_string{--structures-fpath arg  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
+\sbl_program_option_string{--structures-fpath arg,  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
 \sbl_program_option_string{-r [ --result-dir ] arg, Output directory}
+\sbl_program_option_string{--dmax-contacts arg (=9), Distance threshold for similarities}
 \sbl_program_option_string{--stiffness-cov arg (=10), Stiffness of covalent bonds}
 \sbl_program_option_string{--stiffness-ncov arg (=1), Stiffness of non covalent bonds}
-\sbl_program_option_string{--stiffness-hbond arg (=5), Stiffness of hydrogen bonds (only used if --dssp-file is set)}
-\sbl_program_option_string{--sim-max-dist arg (=9), Distance threshold for similarities}
-\sbl_program_option_string{--ncov-max-dist arg (=9), Distance threshold for non covalent contacts}
+\sbl_program_option_string{--stiffness-hbond arg (=0.5), Stiffness of hydrogen bonds (only used if --dssp-file is set)}
+\sbl_program_option_string{--stiffness-mode arg (=max),   Stiffness mode ie sum or max}
+\sbl_program_option_string{--dzero arg (=4.5), Disance d0 used to soften the stiffnesses}
+\sbl_program_option_string{--sigma arg (=0.5), Stdev used to soften the stiffnesses}
 \sbl_program_option_string{--kmin arg (=2), Min num of clusters}
 \sbl_program_option_string{--kmax arg (=10), Max num of clusters}
 \sbl_end{options}
