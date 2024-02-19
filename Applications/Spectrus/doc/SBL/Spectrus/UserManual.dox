@@ -99,7 +99,7 @@ obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
 
 The main options of \latex{\spectruspp} are:
 \sbl_begin{options}
-\sbl_program_option_string{--mode arg (=DM),  Mode: MSA DM ENM}
+\sbl_program_option_string{--mode arg (=DM),  Mode: MSA\, DM\, ENM}
 \sbl_program_option_string{--msa-fpath arg, Multiple sequence alignment in a fasta file}
 \sbl_program_option_string{--structures-fpath arg,  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
 \sbl_program_option_string{-r [ --result-dir ] arg, Output directory}
