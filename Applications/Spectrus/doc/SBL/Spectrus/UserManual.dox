@@ -35,8 +35,6 @@ corresponding matrix \eql{W=(\wij)_{ij}} is passed to  spectral clustering to
 infer a predefined number of domains/clusters \eql{k} -- a number which is subsequently 
 optimized.
 
-
-
 This package implements \latex{\spectruspp} \cite cazals2024simpler,
 which simplifies and extends the original \latex{\spectrus} algorithm:
 
@@ -68,7 +66,20 @@ is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the
 \latex{\spectruspp} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
 to two major modes: single structure (ENM, DM), and multiple structures (MSA).
 
-\li Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain.
+\li Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain. These two modes use 
+ stiffness constants to encode pairwise contacts between residues. The default values are as follows:
+Covalent contacts: \eql{\stiffc{ij} =10};
+Non-covalent contacts: \eql{\stiffnc{ij}=1};
+Hydrogen bonding: \eql{\stiffhbond{ij}=1/2}.
+
+Note that two amino acids may interact in different ways. For example,
+two a.a. on the same generatrix of a \eql{\alpha}-helix interact
+non-covalently, but also via hydrogen bonding.  We therefore define
+two modes to define the weight \eql{\wij} of two residues with multiple
+interaction types, the \latex{\spectrusWmax} (resp. \latex{\spectrusWsum}) mode in which we take the
+max (resp. the sum) of individual stiffnesses.  In our helix example,
+one gets \eql{\gamma_{ij} = \max(\stiffnc, \stiffhbond)}, and 
+\eql{\gamma_{ij} = \stiffnc+\stiffhbond} respectively.
 
 \li Mode MSA requires a multiple sequence alignment in FASTA format, as well as a file
 giving access to the structures processed. A position in the MSA is termed valid
@@ -198,9 +209,10 @@ identify neighboring residues, each stiffness constant is
 softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
 \anchor eq-gamma-soft
-\f{equation}
-\wij = \gamma_{ij}*exp( - (\dij-d_0)^2 / 2)  .
+\wij = \gamma_{ij}*exp( -\frac{\fabs{\dij-d_0}}{\sigma} ).
 \f}
+We take \eql{d_0 =4.5\ang}  as typical distance between consecutive
+\eql{\Calpha}s along the backbone, and \eql{\sigma=1/2}.
 
 The corresponding matrix \eql{W}  is directly used by
 the spectral clustering algorithm.
@@ -418,7 +430,7 @@ In practice, a table is stored in a cpp file at compile time, see below.
 
 
 <br><p><b> Spectrus.</b> We finally arrive
-at the class T_Spectrus  which implements the aforementioned three modes.
+at the class SBL::T_Spectrus  which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
 the following design pattern to handle the three modes coherently
 and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
@@ -436,6 +448,15 @@ is passed to  the derived class SBL::CSB::T_Multiple_sequence_alignment_DS_filte
 An instance of type SBL::CSB::T_Chains_residues_contiguous_indexer
 is also used to  record missing residues of all structures.
 
+
+The Spectrus traits class requires two types:
+
+\li Polypeptide_chain_representation : default class used is 
+SBL::CSB::T_Polypeptide_chain_representation,
+
+\li Multiple_sequence_alignment : default class used is 
+SBL::CSB::T_Multiple_sequence_alignment_DS_filtered.
+
 <br><p><b> Back to structures from clusters.</b>  Let \eql{N_v} be the
 number of valid indices -- Def. \ref def-valid-msa-struct-bis.
 Spectral clustering returns clusters containing indices in the range
@@ -447,16 +468,18 @@ SBL::CSB::T_Multiple_sequence_alignment_DS .
 \subsection sec-spectrus-main-programs Programs and scripts provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> \latex{\spectruspp}.</b>
-\li \latex{\sblspectrus}: the main program implementing \latex{\spectruspp}, as described above.
+<br><p><b> Main executable: \latex{\sblspectrus}:</b> 
+the main program implementing \latex{\spectruspp}, as described above.
 
-\li sbl-spectrus-run.py: a script calling \latex{\sblspectrus}, and also providing a number
+<br><p><b> Main script: sbl-spectrus-run.py</b>: 
+a script calling \latex{\sblspectrus}, and also providing a number
 of post-processing steps, including
 (i) the generation of visualization files for VMD, and (ii) the generation of spec files
 to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distances_flexible} .
 
-<br><p><b> Handling prefactors.</b>
-To compute and manipulate prefactors involved in scores, the package provides
+<br><p><b> Handling prefactors.</b>  To compute and manipulate
+prefactors involved in the scores \eql{\spectrusscore{k}{n}}, the
+package provides
 
 \li sbl-generate-prefactor.cpp/exe : runs \latex{\kmeanspp}
 for random points on a sphere of various dimension, and generates a csv file containing the prefactors;

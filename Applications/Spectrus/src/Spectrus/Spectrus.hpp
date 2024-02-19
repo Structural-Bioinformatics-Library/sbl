@@ -62,19 +62,24 @@ class T_Spectrus_scores : public K_means_score
     T_Spectrus_scores(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
     T_Spectrus_scores(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
 
-    //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double norm_dist_ratio){
-	//  K_means_score::set_scores(ak, stdev, distance_ratio, BIC); m_norm_dist_ratio = norm_dist_ratio;}
-
-    double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
-
-    void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
+  double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
+  //void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
 };
 
 
-// Algo uses contiguous indices corresponding to the Calphas found in the structure, which means:
-// * single structure: indices contiguous even if gaps in the structure
-// * multiple structures (MSA_mode): contiguous corresponding to valid positions in the MSA
-// NB: num of such residues / Calphas is m_dim_nvi
+/**
+\sbl_add_package_main_class{Spectrus, T_Spectrus, Algorithm to decompose a structure into quasi-rigid domains,
+
+    \details See the publications for the dtails. It should be noticed that
+    the algorithm uses contiguous indices corresponding to the Calphas found in the structure\, which means:
+    for a single structure: indices contiguous even if gaps in the structure;
+    for multiple structures in MSA_mode: contiguous corresponding to valid positions in the MSA
+    NB: the number of such residues/Calphas is m_dim_nvi.
+
+    \tparam SpectrusTraitsClass : the traits class defining the required types
+}
+*/
+
 template <class SpectrusTraitsClass>
 class T_Spectrus
 {
