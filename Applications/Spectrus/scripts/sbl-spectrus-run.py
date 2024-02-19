@@ -144,10 +144,6 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser')
 
 
-# parser.add_argument("--ncov-mode",       dest="ncov_mode",      default="soft", help="Stiffness mode: hard soft")
-# parser.add_argument("--sim-max-dist", dest="sim_max_dist",    type=float, default=9, help="Max  distance for similarity threshold")
-
-
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 parser.add_argument("--sse", dest="sse", action="store_true", default=False, help="Use SSE info from PDB file for h-bonds")
 

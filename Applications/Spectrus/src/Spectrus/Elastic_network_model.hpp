@@ -150,7 +150,6 @@ public:
     m_stiffnesses(stiffnesses)
   {
     // default is max
-    std::cerr << "haha " << Self::s_stiffness_mode_str << "\n";
     if (Self::s_stiffness_mode_str == "sum") Self::s_stiffness_mode = Stiffness_mode_sum;
 }
 
