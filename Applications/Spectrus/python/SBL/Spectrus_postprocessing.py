@@ -18,20 +18,27 @@ class Postprocessing:
         if not os.path.exists(self.options["results_dir"]):
             sys.exit("Path to SPECTRUS results directory does not exist: {0}".format(self.options["results_dir"]))
 
-        with open(self.options["results_dir"] + "/command.txt") as f:
-            words = f.readlines()[0].split()
-            if self.options["pdb_structure"] and self.options["pdb_chain"]:
-                self.pdb_fn = self.options["pdb_structure"]
-                self.chain = self.options["pdb_chain"]
-            elif "--filename" in words:
-                self.pdb_fn = words[words.index("--filename")+1]
-                self.chain = words[words.index("--load-chains")+1]
-            self.pdb_id = os.path.basename(self.pdb_fn).replace(".pdb", "")
+        if options["pdb_structure"] and options["pdb_chain"]:
+            self.pdb_fn = options["pdb_structure"]
+            self.chain = options["pdb_chain"]
+        else:
+            with open(self.options["results_dir"] + "/command.txt") as f:
+                words = f.readlines()[0].split()
+                if self.options["pdb_structure"] and self.options["pdb_chain"]:
+                    self.pdb_fn = self.options["pdb_structure"]
+                    self.chain = self.options["pdb_chain"]
+                elif "--filename" in words:
+                    self.pdb_fn = words[words.index("--filename")+1]
+                    self.chain = words[words.index("--load-chains")+1]
+        self.pdb_id = os.path.basename(self.pdb_fn).replace(".pdb", "")
 
-        try:
-            cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
-        except:
-            cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
+        if options["clust_fn1"]:
+            cl_fn = options["clust_fn1"]
+        else:
+            try:
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
+            except:
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
         #print("CLFN", cl_fn)
         resid = []
         with open(cl_fn) as f:
@@ -41,26 +48,36 @@ class Postprocessing:
         self.n_resid = len(resid)
         self.nclust_thr = int(self.n_resid / 35)
 
-        dfam_fns = glob.glob(self.options["results_dir"] + "/dfam-*-?-k*.txt")
-        k_peaks = self.retrieve_peaks_from_results_dir()
-        #print("Peaks: ", k_peaks)
-        if len(k_peaks) > 1:
-            clust_fn1 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[0])+".txt")][0]
-            clust_fn2 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[1])+".txt")][0]
-            DFM = DFamily_metaclusters(clust_fn1, clust_fn2)
-            clust1, clust2 = DFM.find_metaclusters()
-            print("CHECK", len(resid), len(clust1), len(clust2), cl_fn, clust_fn1, clust_fn2)
-            print("CLUSTERS")
-            print(clust1)
-            print(clust2)
-            print("Postprocessing_Metaclusters_VoI", VoI([int(x) for x in clust1], [int(x) for x in clust2]))
+        if options["clust_fn1"] and options["clust_fn2"]:
+            clust_fn1 = options["clust_fn1"]
+            clust_fn2 = options["clust_fn2"]
+            dfam_fn1 = os.path.dirname(options["clust_fn1"]) + f"/dfam-{self.pdb_id}-{self.chain}-k1000.txt"
+            dfam_fn2 = os.path.dirname(options["clust_fn2"]) + f"/dfam-{self.pdb_id}-{self.chain}-k2000.txt"
+            print(f"awk 'NR>1{{print $2}}' {clust_fn1} > {dfam_fn1}")
+            subprocess.run(f"awk 'NR>1{{print $2}}' {clust_fn1} > {dfam_fn1}", shell=True)
+            subprocess.run(f"awk 'NR>1{{print $2}}' {clust_fn2} > {dfam_fn2}", shell=True)
+        else:
+            k_peaks = self.retrieve_peaks_from_results_dir()
+            print("Peaks: ", k_peaks)
+            dfam_fns = glob.glob(self.options["results_dir"] + "/dfam-*-?-k*.txt")
+            if len(k_peaks) > 1:
+                dfam_fn1 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[0])+".txt")][0]
+                dfam_fn2 = [fn for fn in dfam_fns if fn.endswith("-k"+str(k_peaks[1])+".txt")][0]
+            else:
+                sys.exit("Only 1 peak - Nothing can be done. You can force this and use -kf1 and -kf2")
 
-            stretches = self.find_stretches(clust1)
-            print("STRETCHES")
-            print(stretches)
-            clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
-            #print(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
-            visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
+        DFM = DFamily_metaclusters(dfam_fn1, dfam_fn2)
+        clust1, clust2 = DFM.find_metaclusters()
+        print("CLUSTERS")
+        print(clust1)
+        print(clust2)
+        print("Postprocessing_Metaclusters_VoI", VoI([int(x) for x in clust1], [int(x) for x in clust2]))
+
+        stretches = self.find_stretches(clust1)
+        print("STRETCHES")
+        print(stretches)
+        clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
+        visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
     
     def _find_peaks_in_list(self, l):
@@ -112,6 +129,30 @@ class Postprocessing:
                 i_old = i
         stretches.append(((i_old, i), c_old))
         return stretches
+
+
+    def find_stretches_d(self, clust):
+        stretches = {}
+        c_old = ""
+        i_old = -1
+        for i, c in enumerate(clust):
+            if c != c_old:
+                if i_old >= 0:
+                    if c_old not in stretches:
+                        stretches[c_old] = []
+                    stretches[c_old].append((i_old, i-1))
+                c_old = c
+                i_old = i
+        stretches.append(((i_old, i), c_old))
+        return stretches
+
+    def reassign_stretches_2(clust1, clust2, mclust1, mclust2):
+        stretches1 = self.find_stretches(clust1)
+        stretches2 = self.find_stretches(clust2)
+
+        
+
+
 
 
     def reassign_stretches(self, stretches, clust, resid):
