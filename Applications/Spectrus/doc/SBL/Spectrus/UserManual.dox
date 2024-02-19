@@ -185,7 +185,7 @@ are computed, from which distance fluctuations for pairs of residues
 are obtained \cite atilgan2001anisotropy.
 Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 \eql{f_{ij}} is turned into the similarity \eql{w_{ij}} as follows:
-\f{equation}
+\f{equation}{
 \wij =  \expL{ -\frac{f_{ij}^2} { 2 \sigma^2}}.
 \f}
 
@@ -193,13 +193,16 @@ Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting residues is assigned one or several stiffness
 values. In case of duplicate values for two residues, the max value is
-used. To alleviate the incidence of the distance threshold used to
+used -- mode \latex{\spectrusWmax}. To alleviate the incidence of the distance threshold used to
 identify neighboring residues, each stiffness constant is
 softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
 \anchor eq-gamma-soft
+\f{equation}{
 \wij = \gamma_{ij}*exp( -\frac{\fabs{\dij-d_0}}{\sigma} ).
 \f}
+
+
 We take \eql{d_0 =4.5\ang}  as typical distance between consecutive
 \eql{\Calpha}s along the backbone, and \eql{\sigma=1/2}.
 
@@ -282,6 +285,13 @@ value of \eql{k}.
 <b>Quality plot.</b>
 The <em>quality plot</em> is the box plot of the score Eq. \ref eq-spectrusscore.
 
+\sbl_begin{remark}
+On the quality plots, the values of \eql{k} such
+that primary sequence size divided by the number of domains is less
+than 35 amino acids (default size for a helix) are shaded, as decomposing a structure
+into SSE is not the goal pursued.
+\sbl_end{remark}
+
 \section sec-Spectrus-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -355,7 +365,7 @@ following classes of contacts, defined as interacting residues
 
 The class SBL::CSB::T_Polypeptide_chain_contacts_finder finds all such
 contacts, and provides them as pairs of residue sequence numbers --in
-(min, max) order.  In particular, the search of non covalent contacts
+(min, max) order.  The search of non covalent contacts
 uses the
 <a HREF="https://doc.cgal.org/latest/Spatial_searching"> spatial
 search engine</a> from
