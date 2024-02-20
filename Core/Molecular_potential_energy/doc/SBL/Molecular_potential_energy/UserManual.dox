@@ -750,7 +750,7 @@ defined from terms which are themselves defined from visitors:
   are templated by the type \sbl_tparam{CovalentStructure} representing
   the type of the covalent structure, the type
   \sbl_tparam{ConformationType} representing the geometric model (see
-  package \sbl_ref_package{ConformationTraits}), and the type
+  package \sbl_ref_package{Molecular_conformation}), and the type
   \sbl_tparam{PotentialEnergyParameters} defining all the force fields
   parameters that are used by the term.
 

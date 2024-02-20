@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file FilePathFileToPaths.h
+/** \file PathFileToPaths.h
     \brief Reads a file containing paths and store them into a vector
     \details
     <b>Namespace</b>: IO\n

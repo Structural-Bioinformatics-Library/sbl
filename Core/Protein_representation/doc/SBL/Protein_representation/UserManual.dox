@@ -32,7 +32,7 @@ particular are complex objects. Their description indeed involves
 \li biophysical annotations inherently associated to the PCs:
 the hierarchical organization of PCs (atoms, amino-acids, whole chain),
 and also selected annotations (e.g. secondary structures).
-(See also \Molecular_system for data structures giving access to such pieces of information.)
+(See also \sbl_ref_package{Molecular_system} for data structures giving access to such pieces of information.)
 
 It should be stressed that these three categories of information exist independently
 and may be used independently. For example:
@@ -274,7 +274,7 @@ Distance between new and old center of mass: 2
 
 \sbl_begin{remark}(Advanced) Following the remark above, upon changing
 the coordinates, Cartesian coordinates *must* be accessed via the
-conformation and not the \Molecular_system data structures.  This is naturally
+conformation and not the \sbl_ref_package{Molecular_system} data structures.  This is naturally
 taken care of by the get_x() get_y() get_z() functions.  (NB: to put
 it sharply, the user should not mine the data structures to access the
 hidden Molecular_system data structures!)  \sbl_end{remark}
@@ -377,12 +377,12 @@ topological information: SBL::CSB::T_Molecular_covalent_structure, from package 
 </li>
 
 <li>
-geometric information: \sbl_ref_package{ConformationTraits}, namely any data structure accommodating a conformation i.e.
+geometric information: \sbl_ref_package{Molecular_conformation}, namely any data structure accommodating a conformation i.e.
 a d-dimensional point. The simplest such data structure  is a vector of doubles, but more involved options
-are made available  in package \sbl_ref_package{ConformationTraits} .
+are made available  in package \sbl_ref_package{Molecular_conformation} .
 </li>
 
-<li> biophysical annotations: in \Molecular_system, recall that a molecular system
+<li> biophysical annotations: in \sbl_ref_package{Molecular_system}, recall that a molecular system
 refers to a collection of molecular models -- as found in a typical
 PDB file. Biophysical annotations, including the hierarchy associated
 with a PC (chain, a.a., atoms), are stored within
@@ -566,7 +566,7 @@ SBL::CSB::T_Polypeptide_chain_representation involves the following steps:
 and delivers Covalent_structures
 
 \li SBL::Models::T_PDB_file_loader loads  a PDB \ mmCIF file (its models to be precise), and
-store the atomic information into an \Molecular_system data structure.
+store the atomic information into an \sbl_ref_package{Molecular_system} data structure.
 
 \li SBL::IO::T_Protein_representation_loader : assembles the topology + geometry to 
 deliver instances of SBL::CSB::T_Polypeptide_chain_representation.
@@ -589,7 +589,7 @@ Molecular_covalent_structure&               m_covalent_structure;
 //! The conformation of the protein
 Conformation_type                           m_conformation;
 
-// mapping a \Molecular_system atom via its atom id to the corresponding Particle_rep ie Particle_vertex_descriptor
+// mapping a \sbl_ref_package{Molecular_system} atom via its atom id to the corresponding Particle_rep ie Particle_vertex_descriptor
 typedef typename std::map<unsigned, Particle_rep>  AtomId_to_particleRep_map_type;
 AtomId_to_particleRep_map_type                     m_atomId_to_particleRep;
 \endverbatim

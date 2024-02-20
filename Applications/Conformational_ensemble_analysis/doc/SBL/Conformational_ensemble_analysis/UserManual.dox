@@ -111,7 +111,7 @@ Intuitively, the density about a sample is inversely proportional to
 the distances to the nearest neighbors. Formally, denoting \eql{k} the
 number of nearest neighbors and \eql{V_d} the volume of the unit ball
 in \eql{\mathbb{R}^d}, the local density at sample \eql{c_i} can be
-estimated as \cite density-estimate-k-nn-11 :
+estimated as \cite biau2011weighted :
 
 \anchor eq-estimated-density
 \sbl_eqlc{\hat{f_n}(c) = 
@@ -122,8 +122,8 @@ estimated as \cite density-estimate-k-nn-11 :
 To define clusters, consider the lifted NNG obtained by endowing each
 sample with the previous estimated density.  We define a cluster as
 the catchment basin (watershed) associated with a local maximum of the
-estimated density \cite chazal2011persistence .  Along the way, spurious
-local maxima are filtered out using topological persistence \cite chazal2011persistence .  
+estimated density \cite chazal2013persistence .  Along the way, spurious
+local maxima are filtered out using topological persistence \cite chazal2013persistence .  
 Prosaically, this process is analogous to that used
 in topography to define a peak on a mountain range: a peak \eql{p} is
 persistent if the elevation drop to the saddle leading to a higher

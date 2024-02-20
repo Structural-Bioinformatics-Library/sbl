@@ -61,7 +61,7 @@ namespace SBL {
       //! \copydoc SBL::CSB::T_Molecular_covalent_structure
       typedef MolecularCovalentStructure                                            Molecular_covalent_structure;
 
-      //! Representation of a conformation, see package \sbl_ref_package{ConformationTraits}
+      //! Representation of a conformation, see package \sbl_ref_package{Molecular_conformation}
       typedef ConformationType                                                      Conformation_type;
 
       //! The class itself

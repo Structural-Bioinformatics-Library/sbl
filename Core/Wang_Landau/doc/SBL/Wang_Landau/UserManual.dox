@@ -398,14 +398,12 @@ We create the Physical system with:
 \li \eql{x \in \mathbb{R}^n}
 \li \eql{E(x) = \|x\|^2}
 
-example/isotrop_energy_well_physical_system.hpp:
 \include "Wang_Landau/isotrop_energy_well_physical_system.hpp"
 
 Then use the WL_Simulation helper class. First we specialize the Simulation class for our Physical System.
 This specialisation main role is to create initial bins of size 0.1 for energies in [0,1], and to give the dimension
 to the physical system.
 
-example/isotrop_energy_well_figures.cpp:
 \include "Wang_Landau/isotrop_energy_well_figures.cpp"
 
 
@@ -430,7 +428,7 @@ be simplified in the Metrpolis criterion anyway). There is no adaptivity here so
 \snippet "Wang_Landau/Ising_figures.cpp" Ising-Move-Set
 
 Finally, here is the overall file defining the Physical System and Move Set in a simulation class/ launching the simulation
-File: example/Wang_Landau/Ising_figures.cpp
+
 \include "Wang_Landau/Ising_figures.cpp"
 
 

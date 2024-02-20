@@ -168,7 +168,7 @@ SBL::CSB::T_Conformation_as_vector
 \li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_height.hpp</em>:
 provides the struct   SBL::CSB::T_Conformation_with_height  which enhances a conformation with coordinates by adding  a height; this class then used to specialize SBL::CSB::T_Conformation_traits.
 
-\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_implicit_height.hpp<em>:
+\li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_implicit_height.hpp</em>:
 provides the struct SBL::CSB::T_Conformation_with_implicit_height which enhances a conformation with coordinates by adding a height and also takes a functor to apply a function to the height.
 
 \li <em> Core/Molecular_conformation/include/SBL/CSB/Conformation_traits_with_covalent_structure.hpp</em>:
@@ -181,9 +181,9 @@ which enhances a conformation with a covalent structure e.g.  from the package
 \subsection sec-Molecular_conformation-loaders Loaders
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li SBL::IO::T_Conformation_loader is the loader for molecular conformations, either acquired experimentally or by simulation. It processes files either in PDB and mmCIF format, or point files (SBL data format), or GROMACS conformation format (if found upon compilation). After successful loading, it gives access to a container of conformations.
+SBL::IO::T_Conformation_loader is the loader for molecular conformations, either acquired experimentally or by simulation. It processes files either in PDB and mmCIF format, or point files (SBL data format), or GROMACS conformation format (if found upon compilation). After successful loading, it gives access to a container of conformations.
 
-Conformations can be encoded in several ways, which are described by traits, provided within the \sec-ConformationTraits-introduction Models package.
+Conformations can be encoded in several ways, which are described by traits, see the package \sbl_ref_package{Molecular_conformation} .
 
 \sbl_end_package_user_manual{Molecular_conformation}
 */

@@ -141,7 +141,7 @@ Annotating the domain II of a class II fusion protein--structure and graph, TQ_s
 
 The specification file used for representing the domain is :
 
-\include data/EFF1.spec
+\include Tertiary_quaternary_structure_annotator/data/EFF1.spec
 
 The \Graphviz command used for generating the graph is :
 
@@ -178,7 +178,7 @@ or domains (SBL::Models::T_Domain_label_traits). See
 \sbl_ref_package{MolecularSystemLabelsTraits} for more details.
 
 The class SBL::CSB::T_Tertiary_quaternary_structure_annotator is a
-functor taking as input a molecular model (see \Molecular_system) and returns a
+functor taking as input a molecular model (see \sbl_ref_package{Molecular_system}) and returns a
 graph of type
 SBL::CSB::T_Tertiary_quaternary_structure_annotator::Interfaces_graph
 . It takes also an optional tag specifying if salt bridges and
@@ -224,7 +224,7 @@ file representing the interfaces graph between the polypeptidic
 chains. A \Graphviz file can be processed using the dot software to
 produce an image of the graph.
 
-\include example_tertiary_quaternary_structure_annotator_chains.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_chains.cpp
 
 \subsection sec-TQann-examples-domains Interfaces between domains
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -234,7 +234,7 @@ file representing the interfaces graph between the domains defined in
 an input specification file. A \Graphviz file can be processed using
 the dot software to produce an image of the graph.
 
-\include example_tertiary_quaternary_structure_annotator_domains.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_domains.cpp
 
 \subsection sec-TQann-examples-module Using the module
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -245,7 +245,7 @@ loading an input PDB file and printing a \Graphviz file representing
 the interfaces graph between the polypeptidic
 chain .
 
-\include example_tertiary_quaternary_structure_annotator_module.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_module.cpp
 
 \section sec-TQann-apps Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

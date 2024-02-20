@@ -183,7 +183,7 @@ namespace SBL {
       
     public:
 
-      //! \fn unsigned chain_representations()const
+      //! \fn unsigned get_polypeptide_chain_representations()const
       //! \brief Returns the polypeptide chain representations
       //! \return Returns the polypeptide chain representations
       const Polypeptide_chains_map& get_polypeptide_chain_representations() const;
