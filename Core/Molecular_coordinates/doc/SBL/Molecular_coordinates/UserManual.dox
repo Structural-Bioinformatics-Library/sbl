@@ -299,7 +299,7 @@ SBL::CSB::T_Molecular_primitive_internal_coordinates
 \<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
 where \sbl_tparam{ConformationType} represents a conformation with
 Cartesian coordinates as defined in the package
-\sbl_ref_package{ConformationTraits}, and
+\sbl_ref_package{Molecular_conformation}, and
 \sbl_tparam{CovalentStructure} represents a covalent structure as
 defined in the package
 \sbl_ref_package{Molecular_covalent_structure}.

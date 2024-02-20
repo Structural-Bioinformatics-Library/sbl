@@ -12,11 +12,10 @@
 \section sec-intervor-goals Goal: Dissecting Macro-molecular Interfaces
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the sequel, we consider a
-\sbl_ref{def-molecular-structure, molecular structure} 
-associated with a <em>molecular system</em>
- \sbl_ref_package{Molecular_system} and possibly
-the associated labels  \sbl_ref_package{MolecularSystemLabelsTraits}.
+In the sequel, we consider a molecular structure associated with
+ a <em>molecular system</em> \sbl_ref_package{Molecular_system} and
+ possibly the associated labels
+ \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 In the simplest case, each system corresponds to one partner in a
 complex.  In a more general setting, as we shall see, a system

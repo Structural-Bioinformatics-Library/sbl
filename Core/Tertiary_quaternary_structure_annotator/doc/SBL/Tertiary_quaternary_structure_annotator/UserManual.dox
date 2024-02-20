@@ -178,7 +178,7 @@ or domains (SBL::Models::T_Domain_label_traits). See
 \sbl_ref_package{MolecularSystemLabelsTraits} for more details.
 
 The class SBL::CSB::T_Tertiary_quaternary_structure_annotator is a
-functor taking as input a molecular model (see \Molecular_system) and returns a
+functor taking as input a molecular model (see \sbl_ref_package{Molecular_system}) and returns a
 graph of type
 SBL::CSB::T_Tertiary_quaternary_structure_annotator::Interfaces_graph
 . It takes also an optional tag specifying if salt bridges and
