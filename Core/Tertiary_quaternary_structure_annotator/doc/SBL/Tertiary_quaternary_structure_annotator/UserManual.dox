@@ -224,7 +224,7 @@ file representing the interfaces graph between the polypeptidic
 chains. A \Graphviz file can be processed using the dot software to
 produce an image of the graph.
 
-\include example_tertiary_quaternary_structure_annotator_chains.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_chains.cpp
 
 \subsection sec-TQann-examples-domains Interfaces between domains
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -234,7 +234,7 @@ file representing the interfaces graph between the domains defined in
 an input specification file. A \Graphviz file can be processed using
 the dot software to produce an image of the graph.
 
-\include example_tertiary_quaternary_structure_annotator_domains.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_domains.cpp
 
 \subsection sec-TQann-examples-module Using the module
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -245,7 +245,7 @@ loading an input PDB file and printing a \Graphviz file representing
 the interfaces graph between the polypeptidic
 chain .
 
-\include example_tertiary_quaternary_structure_annotator_module.cpp
+\include Tertiary_quaternary_structure_annotator/example_tertiary_quaternary_structure_annotator_module.cpp
 
 \section sec-TQann-apps Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
