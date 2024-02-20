@@ -177,6 +177,8 @@ class SBL_package_doc_manager:
                 continue
             if re.search("DEBUG: FC_WEIGHT", line):
                 continue
+            if re.search("warning: Detected potential recursive class relation", line):
+                continue
 
             lines_filtered += line
         fp_filtered.write(lines_filtered)
