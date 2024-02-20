@@ -147,7 +147,7 @@ partners or subunits, and denote \sbl_eql{W} the water molecules that are squeez
 in-between them. Let the \em restriction of a ball \sbl_eql{B_i} be
 the 3D region defined by the intersection between \sbl_eql{B_i} and its
 Voronoi region (to be precise, the Voronoi region refers to the
-region of the ball in the power diagram  \cite by-ag-98 of the balls of the 
+region of the ball in the power diagram  \cite boissonnat1998algorithmic of the balls of the 
 \sbl_ref{def-SAS-model, Solvent Accessible Model}).
 Two atoms are called \em neighbors provided that their
 restrictions intersect. A water molecule is called \em interfacial
@@ -173,7 +173,7 @@ three spheres; the 1 cells are circle arcs found on the intersection
 circle of two spheres; the 2 cells or \em faces are spherical polygons
 contributed by the atoms. This cell complex is encoded in a so-called
 <em>Half-edge Data Structure (HDS)</em>, that gives access to the
-incidences between all cells.  See \cite bkos-cgaa-97 and the <a
+incidences between all cells.  See the <a
 HREF="http://doc.cgal.org/latest/HalfedgeDS/index.html"> CGAL
 documentation</a>.
 

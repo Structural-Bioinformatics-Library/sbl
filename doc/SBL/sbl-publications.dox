@@ -21,7 +21,7 @@ of publications describing or using software components from the SBL:
 \cite roth2016hybridizing,
   landscapes \cite cazals2015conformational,
   compute densities of states \cite chevallier2020wang-landau, 
-study tripeptides \cite odonnell2022tripeptide,
+study tripeptides \cite odonnell2022tripeptide ,
 design   move sets for protein backbones  \cite odonnell2023geometric, \cite odonnell2023enhanced .
 
 \li Large assemblies: packages dealing with low resolution models of  systems

@@ -18,7 +18,7 @@ This package offers a set of topological analysis inspired by Morse
 theory, namely the study of real valued function defined on a topological space.
 
 While Morse theory is classically defined in the differential setting
-(\cite m-mt-63 , \cite bott1988morse or \cite morse-homology-04), we
+(\cite milnor1963morse , \cite bott1988morse or \cite morse-homology-04), we
 are instead concerned with discrete structures (coded as graphs, see
 details below).
 
@@ -71,7 +71,7 @@ constructions which involve local minima and index one saddles only --
 more precisely substitutes defined in the discrete setting.</b> In
 focusing on index 0 and 1 local minima, it turns out that the
 aforementioned pieces of information can be easily computed using a
-Union-find data structure \cite eh-comptop-2010. In this package, we
+Union-find data structure \cite edelsbrunner2010computational. In this package, we
 take a different route in this package, working with the Morse Smale
 Witten (MSW) chain complex, namely the bipartite graph connecting
 local minima and index one saddles \cite morse-homology-04.
@@ -261,7 +261,7 @@ disconnectivity forest.
 
 \sbl_begin{remark}
 <b>Advanced.</b> The algorithm used for computing the disconnectivity
-forest is the one described in \cite eh-comptop-2010, but applied to
+forest is the one described in \cite edelsbrunner2010computational, but applied to
 vertices of the MSW chain complex. This can be done since all events
 that occur are associated to the saddles, i.e the vertices of the MSW
 chain complex.
