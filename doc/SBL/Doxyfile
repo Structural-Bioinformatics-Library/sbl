@@ -1085,6 +1085,7 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 #                         "../../cmake/Modules" \ # xfc
 EXAMPLE_PATH           = "examples" \
 		       "examples/Molecular_distances"\
+		       "examples/Cluster_engines"\
 		       "examples/Point_cloud_rigid_registration_3"\
 		       "examples/Protein_representation"\
 		       "examples/Real_value_function_minimizer"\
