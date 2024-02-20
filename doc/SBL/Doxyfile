@@ -1084,15 +1084,6 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 # sbl-doc/share/doc/SBL/Doxyfile and sbl-doc/share/SBL/cmake/Modules
 #                         "../../cmake/Modules" \ # xfc
 EXAMPLE_PATH           = "examples" \
-		       "examples/Alignment_engines"\
-		       "examples/Cluster_engines"\
-		       "examples/Molecular_distances"\
-		       "examples/Point_cloud_rigid_registration_3"\
-		       "examples/Protein_representation"\
-		       "examples/Real_value_function_minimizer"\
-		       "examples/Spatial_search"\
-		       "examples/Triangulations_extensions_3"\
-		       "examples/Wang_Landau"\
                          "demos" \
                          "src" \
                          ".." \

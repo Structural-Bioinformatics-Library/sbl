@@ -141,7 +141,7 @@ Annotating the domain II of a class II fusion protein--structure and graph, TQ_s
 
 The specification file used for representing the domain is :
 
-\include data/EFF1.spec
+\include Tertiary_quaternary_structure_annotator/data/EFF1.spec
 
 The \Graphviz command used for generating the graph is :
 
