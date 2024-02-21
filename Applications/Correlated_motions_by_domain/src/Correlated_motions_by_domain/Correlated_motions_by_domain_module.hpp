@@ -213,6 +213,7 @@ private:
     }
     std::string get_residue_name() const {return particle->residue_name();}
     int residue_sequence_number(void)const{return particle->residue_sequence_number();}
+    char chain_identifier(void)const{return particle->chain_identifier();}
     
     double x(void)const {return particle->x();}
     double y(void)const {return particle->y();}
