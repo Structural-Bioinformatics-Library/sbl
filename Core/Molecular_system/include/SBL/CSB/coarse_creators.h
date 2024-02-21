@@ -35,6 +35,7 @@
 #include <limits>
 
 namespace SBL{
+namespace CSB{
 /**
  * Check if an atom belong to the backbone of a protein. The check is done
  * on the atom name. An atom is considered to belong to the backbone if its atom name
@@ -262,4 +263,5 @@ template<class Residue,class FT_>
 const std::string
 Coarse_creator_closest_to_barycenter<Residue,FT_>::info_ = "Coarse model using one pseudo-atom centered at the atom closest to the barycenter of the side-chain and the C-alpha of each residue";
 
+} //namespace CSB
 } //namespace SBL
