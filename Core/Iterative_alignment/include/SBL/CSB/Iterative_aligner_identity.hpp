@@ -143,6 +143,8 @@ namespace SBL
 
       inline double get_seeder_score(void)const {return this->m_seeder_score; };
 
+      inline void write_statistics(std::ostream& out_stats, std::ostream& out_scores) const;
+
     private:
 
       inline void work(const Structure_type& structure_one, const Structure_type& structure_two, const Seed_type& seed, unsigned verbose, std::ostream& out);
@@ -474,6 +476,13 @@ namespace SBL
       return CGAL::sqrt(RMSD/alignment.size());
     }
 
+    template <class StructureType, class Seeder, class ScoreComputer>
+    void     T_Iterative_aligner_identity<StructureType, Seeder, ScoreComputer>::
+    write_statistics(std::ostream& out_stats, std::ostream& out_scores) const
+    {
+      // Yet to implement
+      return;
+    }
   }//end namespace CSB
 }//end namespace SBL
 
