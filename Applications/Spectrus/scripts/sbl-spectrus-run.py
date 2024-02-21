@@ -148,23 +148,23 @@ parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
 parser.add_argument("--sse", dest="sse", action="store_true", default=False, help="Use SSE info from PDB file for h-bonds")
 
 
-parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="Input PDB file")
-parser.add_argument("-c", "--load-chains", dest="chain",     help="Chain of interest")
-
-parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Input MSA file")
-parser.add_argument("--structures-fpath", dest="structures_fpath", help="File containing a list of PDB/mmCIF plus chains--subset of the MSA")
+parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="PDB/mmCIF filepath")
+parser.add_argument("-c", "--load-chains", dest="chain",     help="Chain of the PDB or mmCIF file to be processed")
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
-parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dist max for non covalent contacts")
-parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=2, help="Stiffness for COV contcts")
-parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for  NCOV contcts")
-parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=1, help="Stiffness for HBonds")
+parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Filepath for the multiple sequence alignment in fasta format")
+parser.add_argument("--structures-fpath", dest="structures_fpath", help="Filepath of the file containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
 
-parser.add_argument("--dzero",     type=float, default=4.5, dest="dzero",     help="DM mode, value of d0")
+parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=9, help="Dmax distance for non covalent contacts")
+parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for covalent contacts")
+parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for non-covalent covalent contacts")
+parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=0.5, help="Stiffness for hydrogen bonds")
 parser.add_argument("--stiffness-mode",  dest="stiffness_mode",  default="max", help="Stiffness mode: sum max")
 
-parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min value of k for kmeans++")
-parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max value of k for kmeans++")
+parser.add_argument("--dzero",     type=float, default=4.5, dest="dzero",     help="Distance d0 used to soften the stiffnesses")
+
+parser.add_argument("--kmin",  dest="kmin", type=int, default=2, help="Min num of clusters")
+parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max num of clusters")
 
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 

@@ -70,29 +70,30 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
-    
-    ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
-    
-    ("msa-fpath", boost::program_options::value<std::string>(), "Multiple sequence alignment in a fasta file")
-    ("structures-fpath", boost::program_options::value<std::string>(), "File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
-      
-    ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
-    
-    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax distance for contacts")
-    ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness of covalent bonds") // 10
-    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness of non covalent bonds") // 1
-    ("stiffness-hbond", boost::program_options::value<double>()->default_value(0.5), "Stiffness of hydrogen bonds -- only used with SSE")
-    ("dssp-fpath", boost::program_options::value<std::string>(), "Path to a dssp file")
-    ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum, max")    
 
-    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "Disance d0 used to soften the stiffnesses")
+    ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
+
+    ("msa-fpath", boost::program_options::value<std::string>(), "Filepath for the multiple sequence alignment in fasta format")
+    ("structures-fpath", boost::program_options::value<std::string>(), "Filepath of the file containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
+
+    ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
+
+    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax distance for non covalent contacts")
+    ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness for covalent contacts") // 10
+    ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness for non-covalent covalent contacts") // 1
+    ("stiffness-hbond", boost::program_options::value<double>()->default_value(0.5), "Stiffness for hydrogen bonds")
+    ("sse", boost::program_options::bool_switch(&Spectrus::s_use_SSE)->implicit_value(true)->default_value(false), "Use SSE info from PDB or mmCIF header to define h-bonds")
+    ("dssp-fpath", boost::program_options::value<std::string>(), "Filepath to a dssp file")
+    ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum or max")
+
+    ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "Distance d0 used to soften the stiffnesses")
     ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(0.5), "Stdev used to soften the stiffnesses")
-    
+
     ("kmin", boost::program_options::value<unsigned>(&Spectrus::s_min_k)->default_value(2), "Min num of clusters")
     ("kmax", boost::program_options::value<unsigned>(&Spectrus::s_max_k)->default_value(10), "Max num of clusters")
-    ("sse", boost::program_options::bool_switch(&Spectrus::s_use_SSE)->implicit_value(true)->default_value(false), "Use SSE info from PDB file for h-bonds")
+
     ("verbose,v", boost::program_options::bool_switch(&Spectrus::s_verbose)->implicit_value(true)->default_value(false), "print log messages")
-    
+
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
 
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
@@ -182,7 +183,7 @@ int main(int argv, char** argc) {
 	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
   }
   if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
-  
+
   // structures_fpath for MSA has priority over a single pdb file
   if (vm.count("structures-fpath")) {
 	std::string structures_fpath = vm["structures-fpath"].as<std::string>();
@@ -196,10 +197,10 @@ int main(int argv, char** argc) {
 
 	std::size_t nb_chains = chains.size();
 	if(nb_files != nb_chains) { std::cerr << "As many chains as files must be provided" << std::endl; return -1; }
-	
+
 	for(std::size_t i = 0; i < nb_files; ++i) {
 	  if(chains[i].size() == 0) { std::cerr << "Chains must be set." << std::endl; return -1; }
-	  
+
 	  std::filesystem::path fn = std::filesystem::path(files[i]).filename();
 	  std::string pdb_id = change_suffix(fn, std::string(""));
 	  pdb_fpath_id_chain__vec.push_back( std::make_tuple( files[i], pdb_id, chains[i][0]));
@@ -228,14 +229,14 @@ int main(int argv, char** argc) {
   for (auto& pdb_fpath_id_chain_triple : pdb_fpath_id_chain__vec ){
     std::cout << "Collected " << std::get<0>(pdb_fpath_id_chain_triple) << " " \
 	      << std::get<1>(pdb_fpath_id_chain_triple) << " " << std::get<2>(pdb_fpath_id_chain_triple) << "\n";
-    
+
     // {"/path/toto1.pdb", ""}
     //mcsl.set_loaded_file_paths( {pdb_fpath_id_chain_triple.first} );
     // {{'A', 'B', } }  if 2 chains for the 1st file
     //mcsl.set_loaded_chains( {{pdb_fpath_id_chain_triple.second}} );
     my_files.push_back(std::get<0>(pdb_fpath_id_chain_triple));
     my_pdb_ids.push_back(std::get<1>(pdb_fpath_id_chain_triple));
-    
+
     std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back(std::get<2>(pdb_fpath_id_chain_triple));
     my_chains.push_back( pdb_file_chains );
     i++;
@@ -252,7 +253,7 @@ int main(int argv, char** argc) {
   mcsl.set_allow_incomplete_chains(true);
   // mcsl.set_occupancy_factor(1);
 
-   
+
   // 1. Load the chains and prepare the struct filters
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   bool b = loader.load(vm["verbose"].as<bool>(), std::cout);
@@ -268,21 +269,21 @@ int main(int argv, char** argc) {
   }
   // Prepare the struct filters -- one per chain
   Resids_presence_mapper chains_filter(pcrep_chains);
-  
-  // 2. MSA and valid indices 
+
+  // 2. MSA and valid indices
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   MSA_one_letter_code msa;
   msa.set_unit_filter(&chains_filter); // positions valid in MSA but with missing res in structures: discarded
-  
+
   // unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>(); // 0 imposed
   unsigned max_num_dashes = 0;
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
     if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
     std::string msa_file_path = vm["msa-fpath"].as<std::string>();
     if (!msa.load(msa_file_path)) { return -1; }
-    
-    msa.setup_valid_alignment(max_num_dashes); 
-    
+
+    msa.setup_valid_alignment(max_num_dashes);
+
     if (vm["verbose"].as<bool>()){
     msa.set_verbose(true);
     std::cout << "MSA\n";
@@ -311,7 +312,7 @@ int main(int argv, char** argc) {
   spectrus.set_max_k( vm["kmax"].as<unsigned>() );
   spectrus.set_verbose(vm["verbose"].as<bool>());
   */
-  
+
   // Specific options
   if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
   }
@@ -322,10 +323,10 @@ int main(int argv, char** argc) {
     spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
     spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
-    
+
     if (vm.count("dssp-fpath"))
       spectrus.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
   }// DM or ENM
-  
+
   spectrus.doit_all();
 }
