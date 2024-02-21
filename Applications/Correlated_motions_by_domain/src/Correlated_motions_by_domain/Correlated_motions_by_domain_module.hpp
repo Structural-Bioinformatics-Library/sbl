@@ -806,16 +806,16 @@ report(const std::string& prefix)
   std::ofstream txt_out((prefix + "_alignment.txt").c_str());
 
   if(this->m_aligner_identity != NULL) {
-    this->m_aligner_identity->print_alignment(dot_out);
-    this->m_aligner_identity->print_txt_alignment(txt_out);
+    this->m_aligner_identity->print_alignment_dot(dot_out);
+    this->m_aligner_identity->print_alignment_txt(txt_out);
   }  
   else if(this->m_aligner_seqan != NULL){
-    this->m_aligner_seqan->print_alignment(dot_out);
-    this->m_aligner_seqan->print_txt_alignment(txt_out);
+    this->m_aligner_seqan->print_alignment_dot(dot_out);
+    this->m_aligner_seqan->print_alignment_txt(txt_out);
   }
   else if(this->m_aligner_apurva != NULL) {
-    this->m_aligner_apurva->print_alignment(dot_out);
-    this->m_aligner_apurva->print_txt_alignment(txt_out);
+    this->m_aligner_apurva->print_alignment_dot(dot_out);
+    this->m_aligner_apurva->print_alignment_txt(txt_out);
   }
   else
     {
