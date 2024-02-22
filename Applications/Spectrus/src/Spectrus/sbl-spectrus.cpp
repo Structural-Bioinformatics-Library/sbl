@@ -78,7 +78,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
 
-    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(9.), "Dmax distance for non covalent contacts")
+    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(10.), "Dmax distance for non covalent contacts")
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness for covalent contacts") // 10
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness for non-covalent covalent contacts") // 1
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(0.5), "Stiffness for hydrogen bonds")

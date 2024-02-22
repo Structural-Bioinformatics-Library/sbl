@@ -21,11 +21,15 @@ inter-domain interactions. This problem is closely related to
 graph partitioning techniques, and in particular spectral clustering
 \cite von2007tutorial.
 
-The \latex{\spectrus} algorithm from \cite ponzoni2015spectrus proposes a
-solution to this problem using spectral partitioning applied
-to a coarse-grain model involving \eql{\Calpha} carbons.
-In a nutshell, assume one is able to compute a pairwise fluctuation
-for two residues, akin to the standard deviation of their mutual distance:
+The \latex{\spectrus} algorithm from \cite ponzoni2015spectrus
+proposes a solution to this problem using spectral partitioning
+applied to a coarse-grain model involving \eql{\Calpha} carbons.
+Consider pairs of residues whose distance \eql{\dij} (the distance between
+the \eql{\Calpha} carbons) is less than some
+threshold \eql{\dmax}.  For these residues, assume one is able to
+compute a pairwise fluctuation
+
+akin to the standard deviation of their mutual distance:
 \anchor eq-fluct
 \f{equation}
 f_{i,j} = \sqrt{ \brave{d_{i,j}^2} - \brave{d_{i,j}}^2 }.
@@ -105,7 +109,7 @@ The main options of \latex{\spectruspp} are:
 \sbl_program_option_string{--msa-fpath arg, Filepath for the MSA in fasta format}
 \sbl_program_option_string{--structures-fpath arg,  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
 \sbl_program_option_string{-r [ --result-dir ] arg, Output directory}
-\sbl_program_option_string{--dmax-contacts arg (=9), Dmax distance threshold for non covalent contacts}
+\sbl_program_option_string{--dmax-contacts arg (=10), Dmax distance threshold for non covalent contacts}
 \sbl_program_option_string{--stiffness-cov arg (=10), Stiffness for covalent contacts}
 \sbl_program_option_string{--stiffness-ncov arg (=1), Stiffness for non-covalent contacts}
 \sbl_program_option_string{--stiffness-hbond arg (=0.5), Stiffness for hydrogen bonds}
@@ -196,7 +200,7 @@ Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 <br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
 neighboring / interacting residues is assigned one or several stiffness
 values. In case of duplicate values for two residues, the max value is
-used -- mode \latex{\spectrusWmax}. To alleviate the incidence of the distance threshold used to
+used -- mode \latex{\spectrusWmax}. To alleviate the incidence of the distance threshold \eql{\dmax} used to
 identify neighboring residues, each stiffness constant is
 softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
@@ -294,6 +298,21 @@ that primary sequence size divided by the number of domains is less
 than 35 amino acids (default size for a helix) are shaded, as decomposing a structure
 into SSE is not the goal pursued.
 \sbl_end{remark}
+
+\subsection sec-spectrus-opt-params Hyper-parameters: comments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following comments are in order regarding all parameters used:
+
+\li Due to Eq. \ref  eq-gamma-soft, the segmentation obtained is robust
+with respect to the values of \eql{\stiffc{ij}, \stiffnc{ij}, \stiffhbond{ij}},
+and also to those of \eql{d_0} and \eql{\sigma}.
+
+\li On the other hand, the value of \eql{\dmax} used to identify
+neighboring residues matters, and a default value \eql{\dmax = 10} is
+used.  Smaller values yield sparse graphs which favor an
+over-segmentation.
+
 
 \section sec-Spectrus-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
