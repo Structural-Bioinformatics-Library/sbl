@@ -479,7 +479,7 @@ namespace SBL
 	template <class OutputIterator>
 	inline OutputIterator operator()(typename Molecular_system::Model& model, OutputIterator out)const
 	{
-	  SBL::Coarse_creator_closest_to_barycenter<typename Molecular_system::Residue,
+	  SBL::CSB::Coarse_creator_closest_to_barycenter<typename Molecular_system::Residue,
 						      typename Geometric_kernel::FT> creator;
   
 	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
@@ -498,7 +498,7 @@ namespace SBL
 	template <class OutputIterator>
 	inline OutputIterator operator()(typename Molecular_system::Model& model, OutputIterator out)const	
 	{
-	  SBL::Coarse_creator_two_barycenters<typename Molecular_system::Residue> creator;
+	  SBL::CSB::Coarse_creator_two_barycenters<typename Molecular_system::Residue> creator;
   
 	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	    it->create_coarse_atoms(creator);
