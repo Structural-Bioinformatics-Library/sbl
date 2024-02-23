@@ -61,23 +61,33 @@ class PDB_chain_info_in_model:
 
 class SBL_PDB_toolbox:
 
+    @staticmethod
+    def get_pdbid(pdb_fpath):
+        return re.sub(".pdb", "", os.path.split(pdb_fpath)[1])
+
     # Bio.pairwise2 doest not produce a Seqres and we cannot use
     # AlignIO.write(alignments,  ofname, "fasta")
     # Solution from: https://github.com/biopython/biopython/issues/1729
     @staticmethod
-    def save_pairwise2_alignment(odir, ali, pdbid1, chainid1, pdbid2, chainid2):
+    def save_pairwise2_alignment(odir, ali, pdbfpath1, chainid1, pdbfpath2, chainid2):
+        pdbid1 = SBL_PDB_toolbox.get_pdbid(pdbfpath1)
+        pdbid2 = SBL_PDB_toolbox.get_pdbid(pdbfpath2)
+
         ofname2 = "%s/%s-%s.txt" % (odir, pdbid1, pdbid2)
         fp = open(ofname2, "w")
-        line = "%s.pdb %s\n%s.pdb %s\n" % (pdbid1, chainid1, pdbid2, chainid2)
+        line = "%s %s\n%s %s\n" % (pdbfpath1, chainid1, pdbfpath2, chainid2)
         fp.write(line)
         fp.close()
+        print("Dumped txt file " + ofname2)
 
         for index, (align1, align2, score, begin, end) in enumerate([ali]):
             ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
+                line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbfpath1, chainid1, align1, pdbfpath2, chainid2, align2)
+
                 handle.write(line)
-                print("Saved alignment in file ", ofname)
+                print("Dumped fasta file ", ofname)
 
 
     # returns a set <pdb_id

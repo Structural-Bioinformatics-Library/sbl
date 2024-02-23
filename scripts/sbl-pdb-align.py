@@ -43,7 +43,6 @@ class Aligner:
             cmd = "mkdir %s" % self.odir
             os.system(cmd)
 
-        self.m_pdbids = []
         self.m_structures = []
         self.m_models = []
         self.m_chains = []
@@ -54,7 +53,6 @@ class Aligner:
         pdb_parser = Bio.PDB.PDBParser(QUIET = True)
         for i in range(0, len(self.options.fnames)):
             f = self.options.fnames[i]
-            self.m_pdbids.append( os.path.splitext(os.path.split(f)[1])[0] )
             self.m_structures.append( pdb_parser.get_structure( "structure_1", f) )
             self.m_models.append( self.m_structures[i][0] ) # todo: spec model numder
 
@@ -69,7 +67,7 @@ class Aligner:
             chain_record = self.select_chain_record(self.m_seq_record_iter[i], self.m_chains[i].get_id())
             self.m_seqs.append( chain_record.seq )
 
-            print("Sequences has length:", len(self.m_seqs[i]), "\n")
+            print("Sequence has length:", len(self.m_seqs[i]), "\n")
 
         if len(self.m_chains) > 2:
             self.dump_sequence_chains()
@@ -80,11 +78,11 @@ class Aligner:
         print("+++Unaligned sequences dump:", "unaligned.fasta")
         with open("unaligned.fasta", "w") as f, open("unaligned.txt", "w") as g:
             for i in range(len(self.m_chains)):
-                f.write(">"+self.m_pdbids[i]  +"_"+self.m_chains[i].get_id()+"\n")
+                pdbid_i = SBL_PDB_toolbox.get_pdbid(self.options.fnames[i])
+                f.write(">" + pdbid_i  +"_"+self.m_chains[i].get_id()+"\n")
                 f.write(str(self.m_seqs[i])+"\n")
                 g.write(self.options.fnames[i]+" "+self.options.chains[i]+"\n")
-                print(self.m_pdbids[i], self.m_chains[i].get_id())
-
+                print(pdbid_i, self.m_chains[i].get_id())
 
 
     def align_seqs(self):
@@ -93,10 +91,12 @@ class Aligner:
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
+        # SBL_PDB_toolbox.save_pairwise2_alignment(self.odir, best_ali,
+        #                                          self.m_pdbids[0], self.m_chains[0].get_id(),
+        #                                          self.m_pdbids[1], self.m_chains[1].get_id())
         SBL_PDB_toolbox.save_pairwise2_alignment(self.odir, best_ali,
-                                                 self.m_pdbids[0], self.m_chains[0].get_id(),
-                                                 self.m_pdbids[1], self.m_chains[1].get_id())
-
+                                                 self.options.fnames[0], self.m_chains[0].get_id(),
+                                                 self.options.fnames[1], self.m_chains[1].get_id())
 
     def select_chain_in_model(self, model, chain_id):
         for chain in model:
@@ -158,8 +158,8 @@ class Aligner:
         io = Bio.PDB.PDBIO()
         io.set_structure(self.m_structures[j_index])
         io.save(ofname)
-
-        print("Files: ", self.options.fnames[i_index], ofname)
+        print("Dumped file " + ofname)
+        print("PDB files: ", self.options.fnames[i_index], ofname)
         SBL_VMD_toolbox.save_vmd_state(self.options.fnames[i_index], self.m_chains[i_index].get_id(), \
                                        ofname, self.m_chains[j_index].get_id(), self.odir)
 

@@ -69,37 +69,36 @@ namespace SBL
     \tparam UnitRep the type used to represent a unit eg a character
     \tparam Score the number type used to represent a score
     }
-    */    
+    */
     template <class SeqName, class UnitRep, class Score>
     class T_Multiple_sequence_alignment_DS
     {
     protected:
       typedef SeqName SeqName_type;
       typedef std::map<SeqName, unsigned> Sequence_to_index_map;
-      typedef std::vector<SeqName> Index_to_sequence_vec;
       typedef typename UnitRep::Unit Unit_type;
       typedef std::vector<Unit_type> Row_type;
       typedef std::vector<Row_type> MSA_type;
-      
+
       // types for the the alignment index to chain index table
       typedef std::vector<unsigned> Alignment_index_to_sequence_index;
       typedef std::vector<unsigned> Chain_index_to_alignment_index;
       typedef std::vector<Alignment_index_to_sequence_index> Alignment_index_to_sequence_index_table;
       typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
 
-protected:      
+protected:
       // The Unit that code for a missing unit in the alignment, typically a "-"
       Unit_type m_alignment_blank_unit;
-      
+
       // map a sequence name to the index  of its row in the MSA; indices from 0..n-1
       Sequence_to_index_map m_seq_to_index;
-      Index_to_sequence_vec m_index_to_map;
-      
+      std::vector<SeqName> m_seq_descriptions;
+
       // Sequences and valid positions in the alignment
       std::vector<unsigned> m_sequence_length;//length of each sequence
       unsigned m_nb_sequence = 0;
       unsigned m_alignment_length = 0;
-      
+
       // The sequel is set by toto void setup_valid_alignment(unsigned valid_threshold = 0)
       std::vector<unsigned> m_nb_missing_residue_per_position;
       unsigned m_valid_threshold = 0; // max num of missing residues tolerated at that position
@@ -111,7 +110,7 @@ protected:
       Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
       Alignment_index_to_sequence_index_table m_valid_alignment_idx_to_seq_idx;
       Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
-      
+
       // 2D array representing the MSA: indices from 0..n-1 and 0..m-1
       MSA_type m_MSA;
 
@@ -119,7 +118,7 @@ protected:
       // https://en.cppreference.com/w/cpp/regex
       // Dico of regex to split an input string
       std::regex m_rgx;
-      
+
       bool m_verbose = false;
 
     private:
@@ -158,9 +157,9 @@ protected:
       {
         m_nb_sequence = n;
         m_alignment_length = m;
-	
+
         // prepare DS to accommodate
-        m_index_to_map.resize(n);
+        m_seq_descriptions.resize(n);
         m_MSA.resize(n);
         for (auto &row : m_MSA){
           row.resize(m);
@@ -181,15 +180,15 @@ protected:
       // Returns true if no error was observed
       // Possible errors: one seq. too short; too many sequences
       bool load(std::string fname);
-      
+
       bool store_unique_seq(std::string seq_name, std::string seq);
-      
+
       // Print the MSA
       void set_verbose(bool v){m_verbose = v;}
       unsigned get_nb_sequences(){ return m_nb_sequence;}
       unsigned get_alignment_length(){ return m_alignment_length;}
       unsigned get_valid_alignment_length(){ return m_valid_length;}
-      
+
       unsigned alignment_index_to_sequence_index(unsigned chain_index,unsigned alignment_index){
         return m_alignment_idx_to_seq_idx[chain_index][alignment_index];
       }
@@ -203,15 +202,16 @@ protected:
 
       // Second arg: valid align index ie index in the rang 0..num_alids-1
       bool unit_exists_from_vai(unsigned chain_index, unsigned vai){
-	return unit_exist(chain_index, 
+	return unit_exist(chain_index,
 			  sequence_index_to_alignment_index(chain_index, valid_alignment_index_to_sequence_index(chain_index,vai)) );
       }
 
       unsigned get_sequence_length(unsigned chain_index){
         return m_sequence_length[chain_index]; }
 
-      SeqName get_sequence_name(unsigned chain_index){
-        return m_index_to_map[chain_index];}
+      // SeqName get_sequence_name(unsigned chain_index){
+      SeqName get_sequence_description(unsigned chain_index){
+        return m_seq_descriptions[chain_index];}
 
       bool is_position_valid(unsigned alignment_index){
         return m_nb_missing_residue_per_position[alignment_index] <= m_valid_threshold;  }
@@ -222,7 +222,7 @@ protected:
       unsigned sequence_index_to_valid_alignment_index(unsigned chain_index,unsigned sequence_index){
         return m_chain_idx_to_valid_alignment_idx[chain_index][sequence_index];  }
 
-    
+
       void setup_valid_alignment(unsigned valid_threshold = 0){
         m_valid_threshold = valid_threshold;
         compute_nb_missing_residue_per_position();
@@ -240,14 +240,14 @@ protected:
 //i===============================================================================
 // Implementation
 //i===============================================================================
-    
+
 
     // NB: used by Spectrus in single seq/struct mode
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::store_unique_seq(std::string seq_name, std::string seq){
-      m_index_to_map.push_back( seq_name); // update vector
+      m_seq_descriptions.push_back( seq_name); // update vector
       m_seq_to_index[seq_name] = 0;
-      
+
       m_nb_sequence = 1;
       m_alignment_length = seq.size();
       m_sequence_length.push_back( seq.size() - std::count_if( seq.begin(), seq.end(), []( char c ){ return c == '_'; }) );
@@ -258,7 +258,7 @@ protected:
       // transfer the symbols
       for(unsigned i=1; i <= m_alignment_length; i++)
 	m_MSA[0][i-1] = UnitRep::to_unit( seq.substr(i-1, 1) );
-      
+
       compute_alignment_index_to_sequence_index();
       compute_chain_index_to_alignment_index();
 
@@ -266,7 +266,7 @@ protected:
     }
 
 
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     bool T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::load(std::string fname)
     {
       std::ifstream ifs(fname);
@@ -279,9 +279,9 @@ protected:
 
       for (std::string line ; std::getline(ifs,line);){
         if (line[0] == '#') {continue;}
-	
+
 	// name line
-        if (line[0] == '>'){ 
+        if (line[0] == '>'){
           SeqName name = line.substr(1);
 
 	  // after the first sequence, a  sequence length >0  is expected
@@ -303,11 +303,11 @@ protected:
               std::cerr << "Too many sequences were found in MSA file\n" << std::endl;
               return false;
             }
-            m_index_to_map[sequence_index] = name;
+            m_seq_descriptions[sequence_index] = name;
           }
 	  // n and m unknown: learned on the fly
           else {
-            m_index_to_map.push_back(name);
+            m_seq_descriptions.push_back(name);
             m_MSA.push_back(Row_type());
             if (sequence_length_known){
               m_MSA[sequence_index].resize(m_alignment_length);
@@ -323,7 +323,7 @@ protected:
           unit_index = 0;
         }
 	// sequence line
-        else { 
+        else {
           std::sregex_token_iterator itb(line.begin(), line.end(), m_rgx);
           std::sregex_token_iterator ite;
           for (; itb != ite; ++itb){
@@ -337,7 +337,7 @@ protected:
             else {
               m_MSA[sequence_index-1].push_back(UnitRep::to_unit((*itb).str()));
             }
-            
+
             ++unit_index;
           }
         }
@@ -371,7 +371,7 @@ protected:
 
 // Alignment index and chain index
 //i===============================================================================
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_alignment_index_to_sequence_index()
     {
       m_alignment_idx_to_seq_idx.resize(m_nb_sequence);
@@ -379,7 +379,7 @@ protected:
       for (unsigned i = 0; i <m_nb_sequence; ++i){
 	//  resize the vector storing indices for each sequence
         m_alignment_idx_to_seq_idx[i].resize(m_alignment_length);
-	
+
         unsigned chain_i = 0;
         for (unsigned j = 0;j<m_alignment_length;++j){
 
@@ -402,7 +402,7 @@ protected:
     }
 
 //
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::
     invert_vec(const Alignment_index_to_sequence_index& ali_seqi, Chain_index_to_alignment_index& seqi_ali){
       for (unsigned alignment_i = ali_seqi.size()-1; alignment_i != static_cast<unsigned>(-1); alignment_i--){
@@ -414,14 +414,14 @@ protected:
     // inverts m_alignment_idx_to_seq_idx :
     // for each pair m_alignment_idx_to_seq_idx[i] = j
     // creates a par m_chain_idx_to_alignment_idx[j] = i
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_chain_index_to_alignment_index()
     {
       m_chain_idx_to_alignment_idx.resize(m_nb_sequence);
       for (unsigned j=0; j<m_nb_sequence; j++){
         m_chain_idx_to_alignment_idx[j].resize(get_sequence_length(j));
         invert_vec(m_alignment_idx_to_seq_idx[j],m_chain_idx_to_alignment_idx[j]);
-        
+
       }
     }
 
@@ -430,7 +430,7 @@ protected:
 //i===============================================================================
 
     // valid indices
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::
     compute_nb_missing_residue_per_position()
     {
@@ -446,7 +446,7 @@ protected:
     }
 
     // a position is considered valid if less than n sequences have a blank unit at this position
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_length()
     {
       unsigned nb_valid_residues_count = 0;
@@ -461,7 +461,7 @@ protected:
     }
 
     // a position is considered valid if less than n sequences have a blank unit at this position
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_alignment_index_to_sequence_index()
     {
       // allocate the table of valid_alignment index for each chain -- this number of the same for all
@@ -469,7 +469,7 @@ protected:
       for (auto& valid_alignment : m_valid_alignment_idx_to_seq_idx ){
         valid_alignment.resize(get_valid_alignment_length());
       }
-      
+
       // copies the values of m_alignment_idx_to_seq_idx into m_valid_alignment_idx_to_seq_idx
       // skipping the positions in the alignment that are not valid
       unsigned valid_index = 0;
@@ -485,7 +485,7 @@ protected:
 
 
 
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_chain_index_to_valid_alignment_index()
     {
       m_chain_idx_to_valid_alignment_idx.resize(m_nb_sequence);
@@ -498,11 +498,11 @@ protected:
 
 
     // todo replace a some operator << with an output stream; const
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print() const{
 
       for(unsigned i = 0; i< m_MSA.size() ; ++i){
-        std::cout << "Chain and size:" << m_index_to_map[i] << " " << m_sequence_length[i] << "\n";
+        std::cout << "Chain and size:" << m_seq_descriptions[i] << " " << m_sequence_length[i] << "\n";
         for (Unit_type unit : m_MSA[i]){
           std::cout << unit;
         }
@@ -510,14 +510,14 @@ protected:
       }
     }
 
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_alignment_index_to_sequence_index()
     {
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_alignment_index_to_sequence_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-	std::cout << boost::format("File chain is %s; %d indices in the table m_alignment_index_to_sequence_index\n") 
-         % m_index_to_map[i] % m_alignment_idx_to_seq_idx[i].size();
+	std::cout << boost::format("File chain is %s; %d indices in the table m_alignment_index_to_sequence_index\n")
+         % m_seq_descriptions[i] % m_alignment_idx_to_seq_idx[i].size();
         for (unsigned chain_i : m_alignment_idx_to_seq_idx[i]){
           std::cout << chain_i<<" ";
         }
@@ -525,15 +525,15 @@ protected:
       }
     }
 
-    template<class SeqName, class UnitRep, class Score> 
+    template<class SeqName, class UnitRep, class Score>
     void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::print_valid_alignment_index_to_sequence_index()
     {
       if (m_verbose)
 	std::cout << "T_Multiple_sequence_alignment_DS::print_valid_alignment_index_to_sequence_index\n";
       for(unsigned i = 0; i< get_nb_sequences() ; ++i){
-	std::cout << boost::format("File chain is %s; %d indices in the table m_valid_alignment_idx_to_seq_idx\n") 
-         % m_index_to_map[i] % m_valid_alignment_idx_to_seq_idx[i].size();
-	
+	std::cout << boost::format("File chain is %s; %d indices in the table m_valid_alignment_idx_to_seq_idx\n")
+         % m_seq_descriptions[i] % m_valid_alignment_idx_to_seq_idx[i].size();
+
         for (unsigned chain_i : m_valid_alignment_idx_to_seq_idx[i]){
           std::cout << chain_i<<" ";
         }
@@ -543,7 +543,7 @@ protected:
 
 
 
-    // template<class SeqName, class UnitRep, class Score> 
+    // template<class SeqName, class UnitRep, class Score>
     // void T_Multiple_sequence_alignment_DS<SeqName, UnitRep, Score>::compute_valid_chain_index_to_alignment_index()
     // {
 
@@ -591,7 +591,7 @@ protected:
         typedef char Unit;
         inline static const std::regex m_rgx = std::regex("([\\w\\-])");
         inline static const Unit m_alignment_blank_unit = '-';
-      
+
         static Unit to_unit(std::string s){
           return s[0];
         }
@@ -609,7 +609,7 @@ protected:
           if (s[0] == '-') return '-';
           return three_letter_code_to_one_letter_code.at(boost::to_upper_copy<std::string>(s));
         }
-      
+
       private :
         inline static const std::map<std::string, char> three_letter_code_to_one_letter_code {{"CYS",'C'},{"ASP",'D'},{"SER",'S'},{"GLN",'Q'},{"LYS",'K'},{"ILE",'I'},{"PRO",'P'},{"THR",'T'},{"PHE",'F'},{"ASN",'N'},{"GLY",'G'},{"HIS",'H'},{"LEU",'L'},{"ARG",'R'},{"TRP",'W'},{"ALA",'A'},{"VAL",'V'},{"GLU",'E'},{"TYR",'Y'},{"MET",'M'}};
     };

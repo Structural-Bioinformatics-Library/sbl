@@ -109,7 +109,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
 }
 
-std::vector<std::tuple<std::string, std::string, std::string>> pdb_fpath_id_chain__vec;
+std::vector<std::tuple<std::string, std::string>> pdbfpath_chainid_vec;
 
 std::string change_suffix(std::string fname, std::string nsuffix){
   std::regex regex("\\.pdb$");
@@ -117,28 +117,29 @@ std::string change_suffix(std::string fname, std::string nsuffix){
 }
 
 bool load_structures_list_file(std::string& structures_fpath){
+  // Exple structures_fpath
+  // queyras23-fcazals> cat 1ggg-1wdn/1ggg-1wdn.txt
+  // data/DB-molecular-motions/1ggg.pdb A
+  // data/DB-molecular-motions/1wdn.pdb A
   std::ifstream ifs(structures_fpath);
 
   unsigned file_count = 0;
   for (std::string line ; std::getline(ifs,line);) {
     if (line[0] != '#') {
-      unsigned sep = line.find(" ");
-      std::string path = line.substr(0,sep); // eg "1URZ.pdb"
-      std::string pdb_id = change_suffix(path, std::string(""));
-      std::string pdb_chain = line.substr(sep+1);// eg 'A'
 
-	  /* Exple: pdb_parent_path
-		 $3 = filesystem::path "/user/fcazals/home/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb" = {[root-directory] = "/", [1] = "user", [2] = "fcazals", [3] = "home", [4] = "projects",
-		 [5] = "proj-soft", [6]k = "sbl", [7] = "Applications", [8] = "Spectrus", [9] = "data", [10] = "datasets",
-		 [11] = "class_II_fusion", [12] = "1URZ.pdb"}
-	  */
-	  // directory containing the alignment files and the individual PDB files
-	  // NB: recompute parent_path each time to avoid the accumulation of file suffixes at the end
-	  std::filesystem::path pdb_parent_path = std::filesystem::path(structures_fpath).parent_path();
-      pdb_parent_path /= std::filesystem::path(path); // operator /=  appends the filename 1URZ.pdb to the prefix
-      std::filesystem::directory_entry pdb_file_entry(pdb_parent_path);
+	  std::regex regex("\\s+");
+	  std::sregex_token_iterator it(line.cbegin(), line.cend(), regex, -1);
+	  std::vector<std::string> output;
+	  std::copy(it, std::sregex_token_iterator(), std::back_inserter(output));
+	  assert(output.size() == 2); // fpath and chainid
 
-      if (!pdb_file_entry.exists() || !pdb_file_entry.is_regular_file()){
+      std::string pdb_fpath = output[0];
+      std::string pdb_chain = output[1];
+	  //std::string parent_path = std::filesystem::path(pdb_fpath).parent_path().string();
+	  //std::string pdb_filename = std::filesystem::path(pdb_fpath).filename().string();
+
+	  std::filesystem::directory_entry pdb_fpath_system(pdb_fpath);
+      if (!pdb_fpath_system.exists() || !pdb_fpath_system.is_regular_file()){
         std::cerr << "Pdb file "<< line <<" is invalid" << std::endl;
         return false;
       }
@@ -147,10 +148,8 @@ bool load_structures_list_file(std::string& structures_fpath){
         std::cerr << "One chain id must be provided : " << line << std::endl;
         return false;
       }
-      // Exple pair in the vector
-      // first = "/home/fcazals/projects/proj-soft/sbl/Applications/Spectrus/data/datasets/class_II_fusion/1URZ.pdb",
-      // second = "A"}}
-      pdb_fpath_id_chain__vec.push_back(std::make_tuple(std::filesystem::canonical(pdb_parent_path).string(), pdb_id, pdb_chain));
+	  pdbfpath_chainid_vec.push_back(std::make_tuple(pdb_fpath, pdb_chain));
+
       ++file_count;
     }
   }
@@ -203,7 +202,7 @@ int main(int argv, char** argc) {
 
 	  std::filesystem::path fn = std::filesystem::path(files[i]).filename();
 	  std::string pdb_id = change_suffix(fn, std::string(""));
-	  pdb_fpath_id_chain__vec.push_back( std::make_tuple( files[i], pdb_id, chains[i][0]));
+	  pdbfpath_chainid_vec.push_back( std::make_tuple( files[i], chains[i][0]));
 	}
   }//end else
 
@@ -226,18 +225,17 @@ int main(int argv, char** argc) {
   std::vector<std::string> my_files;
   std::vector<std::string> my_pdb_ids;
   std::vector< std::vector<std::string> > my_chains;
-  for (auto& pdb_fpath_id_chain_triple : pdb_fpath_id_chain__vec ){
-    std::cout << "Collected " << std::get<0>(pdb_fpath_id_chain_triple) << " " \
-	      << std::get<1>(pdb_fpath_id_chain_triple) << " " << std::get<2>(pdb_fpath_id_chain_triple) << "\n";
 
-    // {"/path/toto1.pdb", ""}
-    //mcsl.set_loaded_file_paths( {pdb_fpath_id_chain_triple.first} );
-    // {{'A', 'B', } }  if 2 chains for the 1st file
-    //mcsl.set_loaded_chains( {{pdb_fpath_id_chain_triple.second}} );
-    my_files.push_back(std::get<0>(pdb_fpath_id_chain_triple));
-    my_pdb_ids.push_back(std::get<1>(pdb_fpath_id_chain_triple));
+  for (auto& fpath_chain : pdbfpath_chainid_vec ){
+    std::cout << "Collected " << std::get<0>(fpath_chain) << " " << std::get<1>(fpath_chain) << "\n";
 
-    std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back(std::get<2>(pdb_fpath_id_chain_triple));
+    my_files.push_back(std::get<0>(fpath_chain));
+
+	std::regex re_dot_pdb(".pdb");
+	std::string pdbid = std::regex_replace( std::filesystem::path(std::get<0>(fpath_chain)).filename().string(), re_dot_pdb, "");
+	my_pdb_ids.push_back(pdbid);
+
+    std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back( std::get<1>(fpath_chain) );
     my_chains.push_back( pdb_file_chains );
     i++;
   }

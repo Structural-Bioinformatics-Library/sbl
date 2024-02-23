@@ -1,3 +1,4 @@
+import re
 import pdb
 from os import path
 
@@ -30,10 +31,13 @@ class Spectrus_dataset :
 
         pdb_fpath = ""
         with open(self.structures_fpath, "r") as fp :
-            (pdbpath, chain) = fp.readline().rstrip().split()
-            #pdb.set_trace()
+            line = fp.readline().rstrip()
+            aux = re.split("\s+", line)
+            assert(len(aux)==2) # expected: filepath chainid
+            (pdbfpath, chain) = re.split("\s+", line)
+
             #pdb_path = path.join(self.options["dataset"].get_pdb_fpath_prefix(),pdb_path)
-        return (pdbpath, chain)
+        return (pdbfpath, chain)
 
 
     def get_chain(self):
