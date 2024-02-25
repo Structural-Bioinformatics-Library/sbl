@@ -74,7 +74,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
 
     ("msa-fpath", boost::program_options::value<std::string>(), "Filepath for the multiple sequence alignment in fasta format")
-    ("structures-fpath", boost::program_options::value<std::string>(), "Filepath of the file containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
+    ("structures-fpath", boost::program_options::value<std::string>(), "Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain")
 
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
 

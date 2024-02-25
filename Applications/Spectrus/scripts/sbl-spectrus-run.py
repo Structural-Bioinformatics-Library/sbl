@@ -153,7 +153,7 @@ parser.add_argument("-c", "--load-chains", dest="chain",     help="Chain of the 
 
 parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM DM MSA")
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Filepath for the multiple sequence alignment in fasta format")
-parser.add_argument("--structures-fpath", dest="structures_fpath", help="Filepath of the file containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument")
+parser.add_argument("--structures-fpath", dest="structures_fpath", help="Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain")
 
 parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dmax distance for non covalent contacts")
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for covalent contacts")

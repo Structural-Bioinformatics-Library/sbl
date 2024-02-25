@@ -107,7 +107,7 @@ The main options of \latex{\spectruspp} are:
 \sbl_program_option_string{--load-chains, Chain of the PDB or mmCIF file to be processed}
 \sbl_program_option_string{--mode arg (=DM),  Mode: MSA\, DM\, ENM}
 \sbl_program_option_string{--msa-fpath arg, Filepath for the MSA in fasta format}
-\sbl_program_option_string{--structures-fpath arg,  File containing a list of PDB/mmCIF filenames plus chains in the directory of the file passed as argument}
+\sbl_program_option_string{--structures-fpath arg,  Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain}
 \sbl_program_option_string{-r [ --result-dir ] arg, Output directory}
 \sbl_program_option_string{--dmax-contacts arg (=10), Dmax distance threshold for non covalent contacts}
 \sbl_program_option_string{--stiffness-cov arg (=10), Stiffness for covalent contacts}
@@ -121,6 +121,18 @@ The main options of \latex{\spectruspp} are:
 \sbl_program_option_string{--kmax arg (=10), Max num of clusters}
 \sbl_end{options}
 NB: run \latex{\sblspectrus} to get all options.
+
+\sbl_begin{remark}
+Option structures-fpath takes as arg the filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain.
+Here is an example of such a file
+\sbl_begin{verbatim}
+>a/b/c/1ggg.pdb_A
+ADKKLVVATDTAFVPFEFKQGDLYVGFDVDLWAAIAKELKLDYELKPMDFSGIIPALQTKNVDLALAGITITDERKKAIDFSDGYYKSGLLVMVKANNNDVKSVKDLDGKVVAVKSGTGSVDYAKANIKTKDLRQFPNIDNAYMELGTNRADAVLHDTPNILYFIKTAGNGQFKAVGDSLEAQQYGIAFPKGSDELRDKVNGALKTLRENGTYNEIYKKWFGTEPK
+>a/b/c/1wdn.pdb_A
+ADKKLVVATDTAFVPFEFKQGDLYVGFDVDLWAAIAKELKLDYELKPMDFSGIIPALQTKNVDLALAGITITDERKKAIDFSDGYYKSGLLVMVKANNNDVKSVKDLDGKVVAVKSGTGSVDYAKANIKTKDLRQFPNIDNAYMELGTNRADAVLHDTPNILYFIKTAGNGQFKAVGDSLEAQQYGIAFPKGSDELRDKVNGALKTLRENGTYNEIYKKWFGTEPK
+\sbl_end{verbatim}
+\sbl_end{remark}
+
 
 <br><p><b> Output.</b>
 We noted above that \latex{\spectruspp} internally resorts to
@@ -499,6 +511,10 @@ of post-processing steps, including
 (ii) the generation of visualization files for VMD, and
 (iii) the generation of spec files
 to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distances_flexible} .
+
+<br><p><b> Reducing fragmentation:  sbl-spectrus-defrag.py</b>:
+a script used to remove fragmentation of the domains identified. See
+paper \cite cazals2024simpler for details.
 
 <br><p><b> Handling prefactors.</b>  To compute and manipulate
 prefactors involved in the scores \eql{\spectrusscore{k}{n}}, the
