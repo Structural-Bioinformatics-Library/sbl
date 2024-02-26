@@ -50,21 +50,21 @@ class MCI_string_tools:
     @staticmethod
     def clean_string(st):
 
-    # We remove the final '\n' character if any
-    ch = st.replace('\n','')
-    # Replace tab with space
-    while ch.find('\t')!=-1:
-        ch = ch.replace('\t',' ')
-    # Remove double spaces
-    while ch.find('  ')!=-1:
-        ch = ch.replace('  ',' ')
-    # Remove possible space at the end of the line
-    if len(ch)>0 and ch[-1]==' ':
-        ch = ch[:-1]
-    # Remove possible space at the begining of the line
-    if len(ch)>0 and ch[0]==' ':
-        ch = ch[1:]
-    return ch
+        # We remove the final '\n' character if any
+        ch = st.replace('\n','')
+        # Replace tab with space
+        while ch.find('\t')!=-1:
+            ch = ch.replace('\t',' ')
+        # Remove double spaces
+        while ch.find('  ')!=-1:
+            ch = ch.replace('  ',' ')
+        # Remove possible space at the end of the line
+        if len(ch)>0 and ch[-1]==' ':
+            ch = ch[:-1]
+        # Remove possible space at the begining of the line
+        if len(ch)>0 and ch[0]==' ':
+            ch = ch[1:]
+        return ch
 
 
 ##\sbl_add_package_internal_class{Connectivity_inference, SBL::Connectivity_inference_data_structures::MCI_regex,

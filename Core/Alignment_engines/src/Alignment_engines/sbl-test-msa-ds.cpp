@@ -49,23 +49,23 @@ int main (int argc, char **argv)
   std::cout << "\n\n=== MSA\n";
   if (! msa.load(std::string(argv[1]))) return 0;
   msa.print();
-  msa.print_alignment_index_to_chain_index();
+  msa.print_alignment_index_to_sequence_index();
   
   msa.setup_valid_alignment(valid_threshold);
-  msa.print_valid_alignment_index_to_chain_index();
+  msa.print_valid_alignment_index_to_sequence_index();
   
   // Tests with a plain MSA DS enriched with an additional filter on seq indices
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   std::cout << "\n\n=== MSA-filtered\n";
   if (! msa_filtered.load(std::string(argv[1]))) return 0;
   msa_filtered.print();
-  msa_filtered.print_alignment_index_to_chain_index();
+  msa_filtered.print_alignment_index_to_sequence_index();
 
   AA_even_index_filter aa_filter = AA_even_index_filter();
   msa_filtered.set_unit_filter(& aa_filter);
   msa_filtered.setup_valid_alignment(valid_threshold);
   
-  msa_filtered.print_valid_alignment_index_to_chain_index();
+  msa_filtered.print_valid_alignment_index_to_sequence_index();
   
   return 1;
 }

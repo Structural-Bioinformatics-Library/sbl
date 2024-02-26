@@ -316,7 +316,7 @@ However, in case of noisy estimates, many small cluster may be
 reported. To ease the interpretation of results, we therefore smooth
 the landscape, and focus on c.c. of the smoothed landscape.
 Smoothing is carried out using topological persistence
-\cite eh-comptop-2010 , which consists of <em> canceling</em> local minima
+\cite edelsbrunner2010computational , which consists of <em> canceling</em> local minima
 associated with non significant basins.  More precisely, recall that
 the persistence of a local minimum is the height difference to the
 lowest saddle connecting this local minimum to a deeper local
@@ -649,7 +649,7 @@ regressor uses points on the flat torus and the associated distance:
 \subsection sec-Density_difference_based_clustering-algos-persistence Persistence analysis
 
 Precisely defining persistence is beyond the scope of this user
-manual, and the reader is referred to \cite eh-comptop-2010 , as well
+manual, and the reader is referred to \cite edelsbrunner2010computational , as well
 as to \cite cazals2015beyond for all details.
 
 We comment on three issues, though:
@@ -658,12 +658,12 @@ We comment on three issues, though:
 <li> Practically, our algorithm operates in a discrete setting wince the input
 consists of samples. The samples are used to build a nearest neighbor graph (NNG),
 by connecting each sample to a number of nearest neighbors (for a suitable distance
-metric), from which local minima and saddles can be identified \cite chazal2011persistence .</li>
+metric), from which local minima and saddles can be identified \cite chazal2013persistence .</li>
 
 <li> Equipped with a NNG, reporting the connected components (c.c.)
   of a sublevel set is a mere application of the so-called union-find
   algorithm, whose complexity is essentially linear in the number of
-  samples processed.  See \cite chazal2011persistence for details.</li>
+  samples processed.  See \cite chazal2013persistence for details.</li>
 
 <li> For large datasets though, in exploratory data analysis, the
   previous union-find algorithm may be called for varying values

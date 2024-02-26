@@ -1,6 +1,0 @@
-*.o
-results*
-src/betagm_lowmem_slepc/betaGM_lowmem_slepc
-src/merge_pdb_and_domain_index_files/merge_PDB_and_domain_index_files
-src/spectrus/src/spectrus
-src/ENMmodes2traj/ENMmodes2traj

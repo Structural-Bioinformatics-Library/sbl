@@ -19,13 +19,29 @@ from Bio import PDB
 from Bio.PDB import PDBIO
 from Bio import SeqIO
 import pdb
-
+from Bio.SeqUtils import seq1
 
 class PDB_chain_info_in_model:
-    def __init__(self, model_index, chain_id, num_aa_in_seq, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
+    def __init__(self, pdb_id, model_index, chain_id):
+
+        self.pdb_id = pdb_id
         self.model_index = model_index
         self.chain_id = chain_id
+
+        self.seq = None
+        self.num_aa_in_seq = None
+
+        self.num_aa_in_struct = None
+        self.resid_min = None
+        self.resid_max = None
+        self.resid_span = None
+        self.residues_as_triples = None
+
+    def set_seq_info(self, seq, num_aa_in_seq):
+        self.seq = seq
         self.num_aa_in_seq = num_aa_in_seq
+
+    def set_struct_info(self, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
         self.num_aa_in_struct = num_aa_in_struct
         self.resid_min = resid_min
         self.resid_max = resid_max
@@ -36,36 +52,48 @@ class PDB_chain_info_in_model:
         return set([t[1] for t in self.residues_as_triples])
 
     def dump(self, with_aa=False):
-        msg = "model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
-            (self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+        msg = "pdbid:%s model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
+            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
+        print(len(self.seq), ";", self.seq)
         if with_aa:
             print(sorted(self.resids_set))
 
 class SBL_PDB_toolbox:
 
+    @staticmethod
+    def get_pdbid(pdb_fpath):
+        return re.sub(".pdb", "", os.path.split(pdb_fpath)[1])
+
     # Bio.pairwise2 doest not produce a Seqres and we cannot use
     # AlignIO.write(alignments,  ofname, "fasta")
     # Solution from: https://github.com/biopython/biopython/issues/1729
     @staticmethod
-    def save_pairwise2_alignment(odir, ali, pdbid1, chainid1, pdbid2, chainid2):
+    def save_pairwise2_alignment(odir, ali, pdbfpath1, chainid1, pdbfpath2, chainid2):
+        pdbid1 = SBL_PDB_toolbox.get_pdbid(pdbfpath1)
+        pdbid2 = SBL_PDB_toolbox.get_pdbid(pdbfpath2)
+
         ofname2 = "%s/%s-%s.txt" % (odir, pdbid1, pdbid2)
         fp = open(ofname2, "w")
-        line = "%s.pdb %s\n%s.pdb %s\n" % (pdbid1, chainid1, pdbid2, chainid2)
+        line = "%s %s\n%s %s\n" % (pdbfpath1, chainid1, pdbfpath2, chainid2)
         fp.write(line)
         fp.close()
+        print("Dumped txt file " + ofname2)
 
         for index, (align1, align2, score, begin, end) in enumerate([ali]):
             ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
+                line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbfpath1, chainid1, align1, pdbfpath2, chainid2, align2)
+
                 handle.write(line)
-                print("Saved alignment in file ", ofname)
+                print("Dumped fasta file ", ofname)
 
 
     # returns a set <pdb_id
     @staticmethod
-    def list_chains(pdb_id, dump=True):
+    def list_chains(pdb_id, list_of_chains, dump=True):
+        chains = set(list_of_chains)
 
         if os.path.splitext(pdb_id)[1] == "":
             pdb_id = pdb_id + ".pdb"
@@ -78,9 +106,14 @@ class SBL_PDB_toolbox:
         # real size of the chain from sequences
         # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
         # NB: parse() returns  a SetIO iterator
+        # NB: record : Bio.SeqRecord.SeqRecord; record.seq : Bio.Seq.Seq
         num_aa_in_seq = dict()
+        seq_of_chain = dict()
         for record in SeqIO.parse(pdb_id, "pdb-seqres"):
-            num_aa_in_seq[record.annotations["chain"]] = len(record.seq)
+            #print("seq:", record.seq)
+            chain_id = record.annotations["chain"]
+            num_aa_in_seq[chain_id] = len(record.seq)
+            seq_of_chain[chain_id] = record.seq
 
         # counting residues present in the chain
         # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
@@ -92,7 +125,12 @@ class SBL_PDB_toolbox:
             resids_set = set()
 
             for chain in model:
+                if len(chains)>0 and not chain.get_id() in chains:
+                    continue
+
                 chain_id = chain.get_id()
+                chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id)
+
                 num_aa_in_chain = 0
                 for res in chain:
                     if PDB.is_aa(res):
@@ -109,7 +147,8 @@ class SBL_PDB_toolbox:
                 # record iff the chain is from a protein
                 # nb: second check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
                 if num_aa_in_chain>0 and chain_id in num_aa_in_seq:
-                    chain_in_model = PDB_chain_info_in_model(model_index, chain_id, num_aa_in_seq[chain_id], num_aa_in_chain, rid_min, rid_max, resids_set)
+                    chain_in_model.set_seq_info(seq_of_chain[chain_id], num_aa_in_seq[chain_id])
+                    chain_in_model.set_struct_info(num_aa_in_chain, rid_min, rid_max, resids_set)
                     cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
             # chains

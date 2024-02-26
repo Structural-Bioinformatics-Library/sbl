@@ -260,27 +260,25 @@ class Spectrus_run :
             fp.write(cmd)
         return cmd
 
-    def get_first_pdb_fpath(self):
-        with open(self.options["dataset"].get_pdb_path_file_path(),"r") as fp :
-            pdb_path = fp.readline().split()[0].strip()
-            pdb_path = path.join(self.options["dataset"].get_pdb_fpath_prefix(),pdb_path)
-        return pdb_path
 
 
     def get_resids(self):
         resids = []
         if self.options["mode"] == "MSA":
-            pdb_path = self.get_first_pdb_fpath()
+            (pdb_path, chain) = self.options["dataset"].get_first_pair_pdbfpath_chain()
         else :
             pdb_path = self.options["dataset"].get_pdb_fpath()
+            chain = self.options["dataset"].get_chain()
+
         with open(pdb_path ,"r") as pf:
             for line in pf:
-                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == self.options["dataset"].get_chain():
+                if line.startswith("ATOM") and line[13:15]=="CA" and line[21] == chain:
                     resid = line[22:26].strip()
                     if resid in resids:
                         print("WARNING: double CA", resid, file=sys.stderr)
                         continue
                     resids.append(resid)
+
         return resids
 
 

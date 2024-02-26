@@ -38,12 +38,15 @@ class Project:
             os.system(cmd)
 
             if self.options.chains:
-                SBL_PDB_toolbox.list_chains(fpath)
+                list_of_chains = []
+                SBL_PDB_toolbox.list_chains(fpath, list_of_chains)
 
     def run(self):
         # file contains the list to be donwloaded
         if self.options.fname != None and os.path.isfile(self.options.fname):
             pdb_ids = open(self.options.fname,"r").read().split()
+            # list(set(list)) to remove duplicates
+            print("Num files to be downloaded is ", len(list(set(pdb_ids))))
             self.download_pdb2(pdb_ids)
         else:
             self.download_pdb2(self.options.fnames)

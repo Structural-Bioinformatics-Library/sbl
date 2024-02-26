@@ -68,7 +68,7 @@ information characterizing such graphs.
 
 <p><b>Topological information.</b> For a given graph, the number of
 connected components and the number of cycles in this graph are known
-as the first and second Betti numbers \cite eh-comptop-2010 , and are
+as the first and second Betti numbers \cite edelsbrunner2010computational , and are
 respectively denoted \eql{\beta_0} and \eql{\beta_1}. We report them
 for the transition graph, and we also compute statistics on a per
 connected component basis.
@@ -359,7 +359,7 @@ serialized using Boost into an XML archive.
 
 Computing the first and second Betti number of a graph respectively
 require running a traversal of the graph and a union-find algorithm
-\cite eh-comptop-2010, \cite cormen2009introduction .
+\cite edelsbrunner2010computational, \cite cormen2009introduction .
 
 \sbl_begin{comment}
 The classical construction of a transition

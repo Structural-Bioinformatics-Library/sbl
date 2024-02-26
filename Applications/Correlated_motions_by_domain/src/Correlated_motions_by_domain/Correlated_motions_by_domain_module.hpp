@@ -213,6 +213,7 @@ private:
     }
     std::string get_residue_name() const {return particle->residue_name();}
     int residue_sequence_number(void)const{return particle->residue_sequence_number();}
+    char chain_identifier(void)const{return particle->chain_identifier();}
     
     double x(void)const {return particle->x();}
     double y(void)const {return particle->y();}
@@ -806,16 +807,16 @@ report(const std::string& prefix)
   std::ofstream txt_out((prefix + "_alignment.txt").c_str());
 
   if(this->m_aligner_identity != NULL) {
-    this->m_aligner_identity->print_alignment(dot_out);
-    this->m_aligner_identity->print_txt_alignment(txt_out);
+    this->m_aligner_identity->print_alignment_dot(dot_out);
+    this->m_aligner_identity->print_alignment_txt(txt_out);
   }  
   else if(this->m_aligner_seqan != NULL){
-    this->m_aligner_seqan->print_alignment(dot_out);
-    this->m_aligner_seqan->print_txt_alignment(txt_out);
+    this->m_aligner_seqan->print_alignment_dot(dot_out);
+    this->m_aligner_seqan->print_alignment_txt(txt_out);
   }
   else if(this->m_aligner_apurva != NULL) {
-    this->m_aligner_apurva->print_alignment(dot_out);
-    this->m_aligner_apurva->print_txt_alignment(txt_out);
+    this->m_aligner_apurva->print_alignment_dot(dot_out);
+    this->m_aligner_apurva->print_alignment_txt(txt_out);
   }
   else
     {

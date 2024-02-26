@@ -62,19 +62,24 @@ class T_Spectrus_scores : public K_means_score
     T_Spectrus_scores(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
     T_Spectrus_scores(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
 
-    //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, double norm_dist_ratio){
-	//  K_means_score::set_scores(ak, stdev, distance_ratio, BIC); m_norm_dist_ratio = norm_dist_ratio;}
-
-    double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
-
-    void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
+  double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
+  //void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
 };
 
 
-// Algo uses contiguous indices corresponding to the Calphas found in the structure, which means:
-// * single structure: indices contiguous even if gaps in the structure
-// * multiple structures (MSA_mode): contiguous corresponding to valid positions in the MSA
-// NB: num of such residues / Calphas is m_dim_nvi
+/**
+\sbl_add_package_main_class{Spectrus, T_Spectrus, Algorithm to decompose a structure into quasi-rigid domains,
+
+    \details See the publications for the dtails. It should be noticed that
+    the algorithm uses contiguous indices corresponding to the Calphas found in the structure\, which means:
+    for a single structure: indices contiguous even if gaps in the structure;
+    for multiple structures in MSA_mode: contiguous corresponding to valid positions in the MSA
+    NB: the number of such residues/Calphas is m_dim_nvi.
+
+    \tparam SpectrusTraitsClass : the traits class defining the required types
+}
+*/
+
 template <class SpectrusTraitsClass>
 class T_Spectrus
 {
@@ -85,12 +90,12 @@ class T_Spectrus
   typedef typename Polypeptide_chain_representation::Residues_iterator Residues_iterator;
   typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
   typedef typename Multiple_sequence_alignment::Seq_unit_presence_filter Seq_unit_presence_filter;
-  
+
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
   typedef typename Polypeptide_chain_representation::Atom Atom;
   typedef typename Polypeptide_chain_representation::Residue Residue;
   typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
-  
+
   // For contact map construction
   typedef SBL::CSB::T_Polypeptide_chain_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
 
@@ -110,17 +115,17 @@ class T_Spectrus
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
   typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> Matrix_generic;
-  typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector; 
+  typedef Eigen::Matrix<double, Eigen::Dynamic, 1> Vector;
   typedef Eigen::Matrix<unsigned, Eigen::Dynamic, Eigen::Dynamic> Matrix_int;
 
   // Sparce matrix
   typedef Eigen::SparseMatrix<double> Matrix_sparse;
   typedef Eigen::Triplet<double> Triplet_matrix_elem;
-  
+
   // To access C alphas by their indices
   typedef std::vector<Point_xyz_with_atom> Calphas_vector;
   typedef std::vector<Calphas_vector>    Calpha_vectors;
-  
+
   private:
 
   // number of time to run k_means for each k to find the best clustering
@@ -138,14 +143,14 @@ class T_Spectrus
 
   // chain id: used for HBonds in DSSP files
   // char m_chain_id = 'A';
-  
+
   // Eigensolver
   bool m_use_BDCSVD = true;
 
- 
+
   //Data structures
   unsigned m_dim_nvi = 0; // dim  : num valid indices in MSA
-  
+
   Calpha_vectors m_Calphas_vectors;
   std::vector<int> m_resseqnum_min; // resid of the first Calpha found in a chain
 
@@ -154,7 +159,7 @@ class T_Spectrus
 
   std::vector<std::string>& m_pdb_ids;
   std::vector<const Polypeptide_chain_representation*>& m_pcr_vec;
-  
+
   // This vector is filled with the pair of residues that never coexist or coexist only once
   // it's currently useless, but could be used to implement a strategy to deal with such pairs of residues
   std::vector<std::pair<unsigned,unsigned>> m_residues_never_coexist;
@@ -162,7 +167,7 @@ class T_Spectrus
   // These object are only valid if mode = ENM
   Atoms_contact_finder* m_contacts_finder = nullptr;
   Elastic_network_model* m_elastic_network_model = nullptr;
-  
+
   double m_stiffness_COV = 2.; // 10.;
   double m_stiffness_NCOV = 1.;
   double m_stiffness_HBOND = 0.5;
@@ -174,16 +179,16 @@ class T_Spectrus
   Matrix_sparse m_sim_DM_weight_matrix;
   Matrix_generic m_Calpha_max_dist_matrix;//ENM: only one dist; MSA: largest dist on all pairs of structures
   SBL::GT::SC_graph_type m_g;
-  
+
   // where to put the output files
   std::string m_result_dir = "";
 
 public:
-  
+
   // Distance threshold used to build the contact map
-  static double s_dmax_contacts; // m_cm_dist_threshold = 9;
+  static double s_dmax_contacts; // m_cm_dist_threshold = 10;
   static bool s_use_SSE;
-  
+
   // max k to perform k-means
   static unsigned s_min_k; //  = 2;
   static unsigned s_max_k; //  = 10;
@@ -194,7 +199,7 @@ public:
 public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec, 
+  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec,
 	     std::string result_dir) :
     m_pdb_ids(pdb_ids),
     m_pcr_vec(pcr_vec),
@@ -216,8 +221,14 @@ public :
     }
   }
 
+  std::string get_sequence_name(unsigned chain_i){
+	assert(chain_i>=0 && chain_i < m_pcr_vec.size());
+	return
+	  (boost::format("%s-%s") % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id()).str();
+  }
+
   void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
-  
+
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
 
@@ -229,13 +240,13 @@ public :
   // void set_chain_id(char chain_id){m_chain_id = chain_id;} // used for HBonds in DSSP files
   // matrices of distances between pairs of Calpha
   // void set_contact_map_dist_threshold(double cm_dist_threshold ){m_cm_dist_threshold = cm_dist_threshold;}
-  
+
   void set_use_BDCSVD(bool use_BDCSVD){m_use_BDCSVD = use_BDCSVD;}
   // void set_verbose (bool verbose ){m_verbose = verbose ;}
 
   // Building the models
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  void collect_Calphas__valid();  
+  void collect_Calphas__valid();
 
   // ENM model
   void build_ENM(const Polypeptide_chain_representation*);
@@ -246,11 +257,11 @@ public :
   void compute_Calpha_distance_matrix_MSA(); // max over the set of structures passed
   void compute_fluctuation_matrix_MSA();
   void compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights);
- 
+
 
   // Generic functions
   //depends on the num of pairs found; (i,j) \gets 1 ... value changed to fluctuation later
-  void initialize_sparse_fluctuation_matrix__valid_indices(); 
+  void initialize_sparse_fluctuation_matrix__valid_indices();
 
   // void set_similarity_distance_threshold(double distance_threshold){m_similarity_dist_threshold = distance_threshold;}
   void build_weighted_graph_from_similarities();
@@ -264,8 +275,8 @@ public :
   Spectrus_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
     return Spectrus_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
 
-  void save_scores(std::vector<Spectrus_scores>&,std::string);
-  void save_clustering(unsigned, std::vector<std::size_t>&);
+  void dump_scores(std::vector<Spectrus_scores>&,std::string);
+  void dump_clustering(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
 
   // Main
@@ -293,15 +304,15 @@ template <class SpectrusTraitsClass> bool   T_Spectrus<SpectrusTraitsClass>::s_v
 
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
-  
+
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
     m_dim_nvi = m_msa->get_valid_alignment_length();
-    std::cout << "Spectrus mode DM/ENM: valid length and num residues are " 
+    std::cout << "Spectrus mode DM/ENM: valid length and num residues are "
 	      << m_dim_nvi << " " << m_pcr_vec[0]->get_number_of_residues() << " residues\n";
   }
   else{
     m_dim_nvi = m_msa->get_valid_alignment_length();
-    std::cout << "Spectrus mode MSA: valid length and alignment length are  " 
+    std::cout << "Spectrus mode MSA: valid length and alignment length are  "
 	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
   }
   m_Calphas_vectors.resize(m_pcr_vec.size());
@@ -314,17 +325,17 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
     Calphas.reserve( m_dim_nvi );
     m_resseqnum_min[chain_i] = pcr->get_first_residue().residue_sequence_number();
-    
+
     typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
       int resseqnum_j = ca_itb->residue_sequence_number();
-      
+
       // seq_index: resid-1
       // todo: handle insertion codes
       // nb: m_resseqnum_min[chain_i] handles he case resid_min < 1
       unsigned ali_index = m_msa->sequence_index_to_alignment_index(chain_i, resseqnum_j-m_resseqnum_min[chain_i]);
       bool is_valid = m_msa->is_position_valid(ali_index);
-      
+
       if (is_valid){
 	Point_xyz_with_atom p(pcr->get_x(*ca_itb), pcr->get_y(*ca_itb), pcr->get_z(*ca_itb), &(*ca_itb));
 	Calphas.push_back(p);
@@ -354,10 +365,10 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
   // remember that we work with contiguous indices in 0..m_dim_nvi-1
   for (unsigned i = 0; i < m_dim_nvi; ++i)
     for (unsigned j = i; j < m_dim_nvi; ++j){
-      
+
       const Atom *atom_i = Calphas[i].get_atom();
       const Atom *atom_j = Calphas[j].get_atom();
-      
+
       double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
       assert( ! std::isnan(distance) );
 
@@ -373,7 +384,7 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
     m_contacts_finder->collect_hbond_contacts_from_DSSP_file(m_dssp_fname, chain->get_chain_id());
   else if (Self::s_use_SSE)
     m_contacts_finder->collect_SSE_contacts_from_PDB_file(m_pdb_ids[0], chain->get_chain_id());
-  
+
   // Step 2: build ENM
   // Spring constants
   Spring_constants_order_vec stiffnesses;
@@ -401,7 +412,7 @@ template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 {
   initialize_sparse_fluctuation_matrix__valid_indices();
-  
+
   // Route as in Spectrus:
   // 1. Find contact maps: external
   // 2. Build ENM, from which we get the fluctuation matrix
@@ -449,25 +460,25 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
         const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
-	
+
 	// no need to check: recorded Calphas are valid
 	// if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
 
 	const Atom *atom_i = Calphas[i].get_atom();
 	const Atom *atom_j = Calphas[j].get_atom();
-	  
+
 	double distance = sqrt(CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j)));
 	assert( ! std::isnan(distance) );
-	  
+
 	if (!ij_set) {num_pairs++; ij_set = true;}
-	  
+
 	if (distance > m_Calpha_max_dist_matrix(i,j)){
 	  m_Calpha_max_dist_matrix(i,j) = distance;
 	}
         //}//if valid
       }//loop on chains
     }// loo on j
-  std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim_nvi % num_pairs;
+  // std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim_nvi % num_pairs;
 }
 
 
@@ -479,8 +490,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 {
-  initialize_sparse_fluctuation_matrix__valid_indices(); 
-  
+  initialize_sparse_fluctuation_matrix__valid_indices();
+
   // Iterating over all non null entries
   unsigned num_pairs=0;
   for (int k=0; k<m_fluctuations_vai.outerSize(); ++k)
@@ -494,15 +505,15 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
         const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
-	
+
 	// NB: validity_size>0: a position can be valid and still harbour - for some sequences
 	//if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
 	const Atom *atom_i = Calphas[i].get_atom();
 	const Atom *atom_j = Calphas[j].get_atom();
-	  
+
 	double square_distance = CGAL::squared_distance(pcr->get_coordinates(*atom_i), pcr->get_coordinates(*atom_j));
 	assert( ! std::isnan(square_distance) );
-	  
+
 	num_pairs_ij++;
 	sum += sqrt(square_distance);
 	sum2 += square_distance;
@@ -514,14 +525,14 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
         m_residues_never_coexist.push_back(std::make_pair(i,j));
         std::cerr << "residues "<<i<<" and "<<j<<" are never in the same chains. Unable to compute their distance fluctuations\n";
         std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
-        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << this->get_sequence_name(0) << "\n" << std::endl;
       }
       assert(num_pairs_ij != 0);
       if (num_pairs_ij == 1){
         m_residues_never_coexist.push_back(std::make_pair(i,j));
         std::cerr << "residues "<<i<<" and "<<j<<" only once in the same chains. Unable to compute their distance fluctuations\n";
         std::cerr << "they correspond to residues " << m_msa->valid_alignment_index_to_sequence_index(0,i) << " and "
-        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << m_msa->get_sequence_name(0) << "\n" << std::endl;
+        << m_msa->valid_alignment_index_to_sequence_index(0,j) << " in chain " << this->get_sequence_name(0) << "\n" << std::endl;
       }
       assert(num_pairs_ij != 1);
 
@@ -530,6 +541,7 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
       it.valueRef() = fluctuation;
     }
   unsigned s = m_fluctuations_vai.outerSize();
+  std::cout << boost::format("Distance threshold used for contacts dmax=%.2f\n") % Self::s_dmax_contacts;
   std::cout << boost::format("MSA Calpha_dist upper triangular matrix of dim %d and with  with binom(n,2) = %d entries\n") % m_dim_nvi % num_pairs;
   std::cout << boost::format("MSA fluctuations computed: %d pairs out of %dx%s=%d possible ones\n")   % num_pairs % s % s % (s*s);
 }
@@ -612,7 +624,7 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
 }
 
 
-// NB: weights have been built irrespective of the MSA and valid indices. 
+// NB: weights have been built irrespective of the MSA and valid indices.
 // Thus, we now need to retain selected weights only
 template <class SpectrusTraitsClass>
 void T_Spectrus<SpectrusTraitsClass>::build_weighted_graph_from_similarities()
@@ -676,10 +688,10 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
 // Clustering: for each valid index, index of the cluster it belongs to
 // NB: there is no point in dumping resid not valid
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<std::size_t>& clustering)
+void T_Spectrus<SpectrusTraitsClass>::dump_clustering(unsigned k, std::vector<std::size_t>& clustering)
 {
   assert( clustering.size() == m_dim_nvi ); // each valid index must be in a cluster
-  
+
   // ENM or DM mode: single pdb file processed
   // if (m_msa == nullptr){
   if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
@@ -690,31 +702,36 @@ void T_Spectrus<SpectrusTraitsClass>::save_clustering(unsigned k, std::vector<st
     assert(m_pdb_ids.size() == 1);
     file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_pcr_vec[0]->get_chain_id() <<  "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
-    
+
     // NB: maps are sequences indices: add smallest resid  for that sequence
     out_clusters << "#resid cluster_index\n";
     for(unsigned i=0; i<m_dim_nvi; i++)
-      out_clusters << 
+      out_clusters <<
 	m_resseqnum_min[0] + m_msa->valid_alignment_index_to_sequence_index(0, i) << " " << clustering[i] << "\n";
     out_clusters.close();
   }  // ENM or DM
-  // MSA 
+  // MSA
   else {
     for (unsigned chain_i = 0; chain_i < m_msa->get_nb_sequences(); chain_i++){
       std::ostringstream file_name_stream;
-      if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
-      file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_i] << "-" << m_msa->get_sequence_name(chain_i) << "-k" << k << ".txt";
-      std::ofstream out_clusters(file_name_stream.str());
-      
+      //if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
+      //file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_i] << "-" << m_msa->get_sequence_name(chain_i) << "-k" << k << ".txt";
+
+	  // std::string pdbid_chainid = "%s_%s" % m_pdb_ids[chain_i] % m_pcr_vec[chain_i]->get_chain_id();
+	  boost::format fm = boost::format("%s/spectrus-clustering-%s-%s-k%d.txt") % \
+		// m_result_dir % m_pdb_ids[chain_i] %  m_msa->get_sequence_description(chain_i) % k;
+		m_result_dir % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id() % k;
+      std::ofstream out_clusters( fm.str() );
+
       for(unsigned i=0; i<m_dim_nvi; i++)
-	out_clusters << 
+	out_clusters <<
 	  m_resseqnum_min[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
     }// chain i
   } // MSA
 }
 
 template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::save_scores(std::vector<Spectrus_scores>& scores_vec, std::string fname)
+void T_Spectrus<SpectrusTraitsClass>::dump_scores(std::vector<Spectrus_scores>& scores_vec, std::string fname)
 {
   // saves a csv file
   std::ostringstream file_name_stream;
@@ -778,7 +795,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
   {
     std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode] << "\n";
-    
+
     collect_Calphas__valid();
 
     // Find the dimension of the matrices to compute and
@@ -857,7 +874,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 	}
 	// possibly update if better clustering just obtained
 	else{
-	  // NB: in Spectrus_run.py/save_quality_score_plot():
+	  // NB: in Spectrus_run.py/dump_quality_score_plot():
 	  // Better clustering: d2/d1 increases
 	  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
 	  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old-score-old
@@ -874,16 +891,16 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 	// are likely to correspond to the same residues
 	permute_cluster_id(k, best_clustering);
 	assert(best_clustering.size() == m_dim_nvi);
-	save_clustering(k, best_clustering);
+	dump_clustering(k, best_clustering);
 	best_clustering.clear(); // size reset to 0
       }// best_set
     } // iteration for k
     std::cout << "\n";
-    
-    save_scores(spectrus_scores_best,"scores-best.csv");                        
-    save_scores(spectrus_scores_all,"scores-repeats.csv");                      
-    std::cout << "---Spectrus++ done\n";         
-    
+
+    dump_scores(spectrus_scores_best,"scores-best.csv");
+    dump_scores(spectrus_scores_all,"scores-repeats.csv");
+    std::cout << "---Spectrus++ done\n";
+
     std::cout << "---Spectrus++ done\n";
   }
 

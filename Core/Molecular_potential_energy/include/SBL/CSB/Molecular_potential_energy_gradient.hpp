@@ -126,7 +126,7 @@ namespace SBL
 
        \details Defines the gradient associated to the bond length.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
        }
@@ -163,7 +163,7 @@ namespace SBL
 
        \details Defines the gradient associated to the bond angle.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
        }
@@ -200,7 +200,7 @@ namespace SBL
 
        \details Defines the gradient associated to the torsion angle.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
        }
@@ -238,7 +238,7 @@ namespace SBL
 
        \details Defines the standard gradient associated to the bond length contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -285,7 +285,7 @@ namespace SBL
 
        \details Defines the standard gradient associated to the bond angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -333,7 +333,7 @@ namespace SBL
        stretching and angle bending\, this harmonic gradient account for
        the distance between the first and last particles of an angle.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -378,7 +378,7 @@ namespace SBL
 
        \details Defines the harmonic gradient associated to the proper dihedral angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -423,7 +423,7 @@ namespace SBL
 
        \details Note that if this gradient is used\, 1-4 LJ special interactions have to be included (i.e interactions between first and fourth particles of a proper dihedral angle).
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -470,7 +470,7 @@ namespace SBL
 
        \details Defines the Fourier gradient associated to the proper dihedral angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -515,7 +515,7 @@ namespace SBL
 
        \details Values for the five coefficients are taken from Gromacs. Note that if this gradient is used\, 1-4 LJ special interactions are excluded (i.e interactions between first and fourth particles of a proper dihedral angle).
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -561,7 +561,7 @@ namespace SBL
 
        \details It uses knowledge on the secondary structure to infer this term.
 
-       \tparam ConformationType Type of the input geometric conformation as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType Type of the input geometric conformation as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure Type of the input covalent structure as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -610,7 +610,7 @@ namespace SBL
 
        \details Defines the standard gradient associated to the Lennard Jones contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -655,7 +655,7 @@ namespace SBL
 
        \details Defines a standard gradient associated to the electrostatic contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 

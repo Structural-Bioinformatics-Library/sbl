@@ -250,7 +250,7 @@ std::pair<bool, Particle_rep> operator()(const Covalent_structure& S, char chain
 
 <li> \sbl_tparam{Builder} : builds an info from the relevant
 biochemical data (chain identifier, residue sequence number, insertion code, atom
-name, or a \Molecular_system atom having all this data) and a terminal tag
+name, or a \sbl_ref_package{Molecular_system} atom having all this data) and a terminal tag
 (positive if N-terminal, negative if C-terminal, null otherwise);
 </li>
 
@@ -290,7 +290,7 @@ the information of a particle; this can be done by including the file
 wraps a Particle_type defined from the concept
 \sbl_ref_package{ParticleTraits}. Usually, one can use the model
 SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
-\Molecular_system atom type as Particle_type. This can be done by including the
+\sbl_ref_package{Molecular_system} atom type as Particle_type. This can be done by including the
 file "SBL/CSB/Particle_info_for_proteins.hpp".
 
 \sbl_begin{remark} Note that some atoms in the covalent structure may
@@ -299,7 +299,7 @@ is no representation of this atom in the loaded file representing the
 protein. This happens typically for missing hydrogen atoms, or
 portions of long side chains unresolved in a crystal
 structure. To be able to identify an atom from the particle
-info data structure even without the \Molecular_system data structure, the chain
+info data structure even without the \sbl_ref_package{Molecular_system} data structure, the chain
 identifier, residue sequence number, insertion code and atom name are also directly
 stored within the SBL::CSB::T_Particle_info_for_proteins .
 structure.
