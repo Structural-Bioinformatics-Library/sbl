@@ -39,7 +39,6 @@ class Postprocessing:
                 cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
             except:
                 cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
-        #print("CLFN", cl_fn)
         resid = []
         with open(cl_fn) as f:
             for line in f:
@@ -53,7 +52,6 @@ class Postprocessing:
             clust_fn2 = options["clust_fn2"]
             dfam_fn1 = os.path.dirname(options["clust_fn1"]) + f"/dfam-{self.pdb_id}-{self.chain}-k1000.txt"
             dfam_fn2 = os.path.dirname(options["clust_fn2"]) + f"/dfam-{self.pdb_id}-{self.chain}-k2000.txt"
-            print(f"awk 'NR>1{{print $2}}' {clust_fn1} > {dfam_fn1}")
             subprocess.run(f"awk 'NR>1{{print $2}}' {clust_fn1} > {dfam_fn1}", shell=True)
             subprocess.run(f"awk 'NR>1{{print $2}}' {clust_fn2} > {dfam_fn2}", shell=True)
         else:
@@ -68,14 +66,9 @@ class Postprocessing:
 
         DFM = DFamily_metaclusters(dfam_fn1, dfam_fn2)
         clust1, clust2 = DFM.find_metaclusters()
-        print("CLUSTERS")
-        print(clust1)
-        print(clust2)
         print("Postprocessing_Metaclusters_VoI", VoI([int(x) for x in clust1], [int(x) for x in clust2]))
 
         stretches = self.find_stretches(clust1)
-        print("STRETCHES")
-        print(stretches)
         clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
         visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
@@ -117,6 +110,7 @@ class Postprocessing:
             k_peaks.append(second_best_k[0])
         return k_peaks
 
+
     def find_stretches(self, clust):
         stretches = []
         c_old = ""
@@ -146,14 +140,6 @@ class Postprocessing:
         stretches.append(((i_old, i), c_old))
         return stretches
 
-    def reassign_stretches_2(clust1, clust2, mclust1, mclust2):
-        stretches1 = self.find_stretches(clust1)
-        stretches2 = self.find_stretches(clust2)
-
-        
-
-
-
 
     def reassign_stretches(self, stretches, clust, resid):
         assert len(clust) == len(resid), "ERROR: clust and resid not the same length\n{0}\n{1}".format(clust, resid)
@@ -162,8 +148,6 @@ class Postprocessing:
         for stretch in stretches:
             clust_s = set(clust[stretch[0][0]:stretch[0][1]+1])
             c_max = sorted([(clust[stretch[0][0]:stretch[0][1]+1].count(c), c) for c in clust_s], key= lambda x: x[0])[-1][1]
-            if stretch[1] != c_max:
-                print("REASSIGNMENT", stretch, "BECOMES", c_max)
             new_clust += [c_max]*(stretch[0][1]+1-stretch[0][0])
 
         newk = 0
@@ -171,7 +155,6 @@ class Postprocessing:
         with open(new_clust_fn, "w") as f:
             f.write("#resid cluster_index\n")
             for i in range(len(resid)):
-                print("{0} {1}".format(resid[i], new_clust[i]))
                 f.write("{0} {1}\n".format(resid[i], new_clust[i])) 
 
         return new_clust, new_clust_fn
