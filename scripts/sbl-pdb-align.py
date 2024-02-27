@@ -13,6 +13,8 @@ from Bio import SeqIO
 #from Bio import pairwise2
 from Bio import Align
 from Bio import AlignIO
+from Bio.Align import PairwiseAligner
+from Bio.Align import substitution_matrices
 
 from SBL import SBL_PDB_toolbox
 from SBL import SBL_VMD_toolbox
@@ -89,11 +91,8 @@ class Aligner:
 
     def align_seqs(self):
         # (deprecated)
-        #alignments_old = Bio.pairwise2.align.globalxx(self.m_seqs[0], self.m_seqs[1])
-        aligner = Align.PairwiseAligner()
-        pdb.set_trace()
+        aligner = PairwiseAligner(scoring="blastp") # Same set of parameters as BLASTP. Mode: global!
         alignments = aligner.align(self.m_seqs[0], self.m_seqs[1])
-
 
         scores = [ali.score for ali in alignments]
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
