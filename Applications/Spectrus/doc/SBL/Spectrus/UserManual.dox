@@ -526,6 +526,14 @@ for random points on a sphere of various dimension, and generates a csv file con
 \li sbl-spectrus-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
 which is used to compile \latex{\sblspectrus}.
 
+\section sec-spectrus-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Spectrus/Spectrus.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Spectrus/jupyter.html
+
 
 \sbl_end_package_user_manual{Spectrus}
 */
