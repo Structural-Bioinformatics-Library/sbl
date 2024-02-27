@@ -1,4 +1,5 @@
-#! /usr/bin/python -W ignore
+#! /usr/bin/python
+# -W ignore
 # adapted from https://gist.github.com/andersx/6354971#file-align-py
 
 import sys
@@ -9,7 +10,8 @@ import re
 
 import Bio.PDB
 from Bio import SeqIO
-from Bio import pairwise2
+#from Bio import pairwise2
+from Bio import Align
 from Bio import AlignIO
 
 from SBL import SBL_PDB_toolbox
@@ -86,14 +88,20 @@ class Aligner:
 
 
     def align_seqs(self):
-        alignments = Bio.pairwise2.align.globalxx(self.m_seqs[0], self.m_seqs[1])
+        # (deprecated)
+        #alignments_old = Bio.pairwise2.align.globalxx(self.m_seqs[0], self.m_seqs[1])
+        aligner = Align.PairwiseAligner()
+        pdb.set_trace()
+        alignments = aligner.align(self.m_seqs[0], self.m_seqs[1])
+
+
         scores = [ali.score for ali in alignments]
         print("+++Seq align with Bio.pairwise2 num alignments with scores:", len(alignments), scores)
         # Alignment(seqA='MES...QAA', seqB='MES...QAA', score=425.0, start=0, end=429) #end:past the end
         best_ali = alignments[ scores.index(max(scores)) ]
-        # SBL_PDB_toolbox.save_pairwise2_alignment(self.odir, best_ali,
-        #                                          self.m_pdbids[0], self.m_chains[0].get_id(),
-        #                                          self.m_pdbids[1], self.m_chains[1].get_id())
+        # parwise aligment incompatible with the MSA expected by AlignIO. bravo :(
+        #with open("test.fasta", "w") as handle:
+        #    count = AlignIO.write(alignments, handle, "fasta")
         SBL_PDB_toolbox.save_pairwise2_alignment(self.odir, best_ali,
                                                  self.options.fnames[0], self.m_chains[0].get_id(),
                                                  self.options.fnames[1], self.m_chains[1].get_id())

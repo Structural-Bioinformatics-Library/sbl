@@ -80,12 +80,12 @@ class SBL_PDB_toolbox:
         fp.close()
         print("Dumped txt file " + ofname2)
 
-        for index, (align1, align2, score, begin, end) in enumerate([ali]):
+        # olf format for: from Bio import pairwise2
+        #for index, (align1, align2, score, begin, end) in enumerate([ali]):
+        for index, (align1, align2) in enumerate([ali]):
             ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
             with open(ofname, "w") as handle:
-                line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbid1, chainid1, align1, pdbid2, chainid2, align2)
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbfpath1, chainid1, align1, pdbfpath2, chainid2, align2)
-
                 handle.write(line)
                 print("Dumped fasta file ", ofname)
 
