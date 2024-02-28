@@ -64,13 +64,12 @@ build-osx-64-develop:
   only:
       -  develop
   script:
-      - conda build purge
       - export SBL_VERSION=`cat VERSION`.dev
       - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
       - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
       - mkdir osx-64
-      - cp `ls -t /Users/ci/miniforge3/conda-bld/osx-64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-64/
-      - cp `ls -t /Users/ci/miniforge3/conda-bld/osx-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-64/
+      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-64/
+      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-64/
   artifacts:
     paths:
       - osx-64/
