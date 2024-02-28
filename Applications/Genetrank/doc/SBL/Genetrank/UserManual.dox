@@ -58,7 +58,7 @@ theory of random walk in graphs, and Markov chains.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the following, we provide an intuitive presentation of \latex{\genetrank},
-and refer the reader/user to \cite sales2021gene for the details.
+and refer the reader/user to \cite sales2022gene for the details.
 
 \subsection subsec-genetrank-directions Model and directions X to P and P to X
 
@@ -337,16 +337,16 @@ matrix.
 
 \sbl_begin{remark}
 In the previous file, each line also contains a weight, here set to one.
-The framework proposed in \cite sales2021gene indeed accommodates such weights.
+The framework proposed in \cite sales2022gene indeed accommodates such weights.
 \sbl_end{remark}
 
 <p><b> Gene set \eql{X} and target set \eql{P}.</b>
 The Sources and Targets files are lists of protein identifiers, one per line. 
 
-Example: 5 sources used \cite sales2021gene
+Example: 5 sources used \cite sales2022gene
 \include data/proteins-sources-5-entries.in
 
-Example: 51 sources used \cite sales2021gene
+Example: 51 sources used \cite sales2022gene
 \include data/proteins-targets-apoptosis-51-entries.in
 
 <p><b> Markov models and hit scores..</b>
@@ -357,7 +357,7 @@ We compute hit  scores (Def. \ref def-hit-score) using the C++ \latex{\marmote} 
 For a given restart rate, we output a csv file containing the scores
 \eql{\scoredir{x}{p}} and \eql{\scoredir{p}{x}} for all pairs in \eql{X \times P}.
 
-Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2021gene
+Example: results file for the whole MINT PPIN, obtained for \eql{r=0.3} -- see \cite sales2022gene
 \include results/pairwise_scores_MINT-human-august2020-r0dot3_first10lines.csv
 
 <p><b> Reranked gene lists.</b>
@@ -399,7 +399,7 @@ refer the user to the Jupyter notebook for example calls.
 
 \li \latex{\sblgenetrankmatrix} :
 program  computing the transition matrices for the Markov chains 
-representing the random walks (see \cite sales2021gene ).
+representing the random walks (see \cite sales2022gene ).
 
 \li \latex{\sblgenetrankproba}: program computing the hit probability
   vectors (Def. \ref def-hit-proba-vector) computed from the

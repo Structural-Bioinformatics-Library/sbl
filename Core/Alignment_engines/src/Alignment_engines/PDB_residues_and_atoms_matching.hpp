@@ -15,39 +15,7 @@
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/CSB/Alignment_engine_sequences_seqan.hpp>
-
-class Three_letters_to_one_letter_aa_code
-{
-private:
-  // amino-acid three letters code to one letter code
-  const static std::map<std::string, char> _t_to_o;
-
-public:
-  static char convert(const std::string &tlc);
-
-};
-  
-const std::map<std::string, char>
-Three_letters_to_one_letter_aa_code::_t_to_o = 
-  boost::assign::map_list_of("ALA",'A') ("CYS",'C') ("ASP",'D') 
-  ("GLU",'E') ("PHE",'F') ("GLY",'G') ("HIS",'H') ("ILE",'I') 
-  ("LYS",'K') ("LEU",'L') ("MET",'M') ("ASN",'N') ("PRO",'P') 
-  ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
-  ("TRP",'W') ("TYR",'Y');
-
-char
-Three_letters_to_one_letter_aa_code::convert(const std::string &tlc)
-{
-  std::map<std::string, char>::const_iterator it = Three_letters_to_one_letter_aa_code::_t_to_o.find(tlc);
-  if (it == Three_letters_to_one_letter_aa_code::_t_to_o.end())
-    {
-      // std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
-      // 	  << tlc << std::endl;
-      // std::exit(EXIT_FAILURE);
-      return 'X';
-    }
-  return it->second;
-}
+#include <SBL/CSB/Residues_coding_converters.hpp>
 
 
 // Classes needed by the aligner
@@ -82,7 +50,7 @@ public:
   inline Residue_name get_name(void)const
   {
     assert(this->m_res != NULL);
-    return Three_letters_to_one_letter_aa_code::convert(this->m_res->residue_name());
+    return SBL::CSB::Three_letters_to_one_letter_aa_code::convert(this->m_res->residue_name());
   }
   inline const Residue_type* get_residue(void)const{return m_res;}
 };
@@ -442,8 +410,8 @@ PDB_residues_and_atoms_matching::_match_atoms_serial_numbers(const Alignment_ite
 	  std::cerr << "WARNING: Number of atoms mismatch between residues " 
 		    << r1->residue_sequence_number() << " and " 
 		    << r2->residue_sequence_number() << " (" 
-		    << Three_letters_to_one_letter_aa_code::convert(r1->residue_name()) << " and " 
-		    << Three_letters_to_one_letter_aa_code::convert(r2->residue_name())
+		    << SBL::CSB::Three_letters_to_one_letter_aa_code::convert(r1->residue_name()) << " and " 
+		    << SBL::CSB::Three_letters_to_one_letter_aa_code::convert(r2->residue_name())
 		    << "): " <<  r1->number_of_atoms() << " != "
 		    << r2->number_of_atoms() << std::endl;
 	}

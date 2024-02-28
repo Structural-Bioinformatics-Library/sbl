@@ -17,7 +17,7 @@
 
 #include <list>
 #include <map>
-
+#include <boost/format.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 namespace SBL {
@@ -1084,7 +1084,9 @@ namespace SBL {
       else if (residue_name == "LYS" || residue_name == "K") { this->make_lysine(residue_info, S, c_alpha, ter); }
       else if (residue_name == "ARG" || residue_name == "R") { this->make_arginine(residue_info, S, c_alpha, ter); }
       else {
-        std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+       std::cerr << boost::format("Error : residue [%s] with seq_id %d in chain %s is not a conventional residue. Aborting the current covalent structure building.\n")
+	 % residue_name % residue_info.seqid % residue_info.chain_name;
+       // std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
         return false;
       }
       // //Case of coarse graining level 2 only

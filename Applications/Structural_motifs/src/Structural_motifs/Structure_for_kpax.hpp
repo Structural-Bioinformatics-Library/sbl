@@ -195,6 +195,7 @@ public:
   inline double y(void)const{return this->m_y;}
   inline double z(void)const{return this->m_z;}
   inline unsigned residue_sequence_number(void)const{return this->m_res->residue_sequence_number(); }
+  inline char chain_identifier(void)const{return this->m_res->chain_identifier(); }
   inline std::string residue_name(void)const{return this->m_res->residue_name(); }
   inline int get_calpha_rank() const { return m_calpha_rank; }
   inline double get_score() const {return m_score; }

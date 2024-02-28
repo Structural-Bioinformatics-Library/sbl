@@ -1,3 +1,9 @@
+# 1.7.0
+ - Adds Spectrus application and associated notebook
+ - Fix Conformational ensemble analysis python script
+ - Fix some documentation (references)
+ - Fix usage of paths listed in a file to read several pdb files at once
+ 
 # 1.6.2
 - Fixes to demos hosted on sbl.inria.fr.
 - Use default objects (SBL::IO::Default_*) *where possible.

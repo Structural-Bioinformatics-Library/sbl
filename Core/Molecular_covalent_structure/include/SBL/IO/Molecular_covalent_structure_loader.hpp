@@ -1,6 +1,6 @@
 #pragma once
 
-/** \file Molecular_covalent_structure_loader.hpppp
+/** \file Molecular_covalent_structure_loader.hpp
     \brief Loader for covalent structures from PDB files.
     \author Frederic Cazals and Tom Dreyfus
     \details
@@ -13,6 +13,8 @@
 #include <boost/filesystem.hpp>
 
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
+// NB: the following defines SBL::CSB::Default_molecular_covalent_structure_builder
+// which is the builder for proteins
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 
@@ -652,6 +654,8 @@ namespace SBL {
       return m_file_is_valid;
     }
 
+    // Finally: instantiate the loader with the builder from 
+    // #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
     typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Default_molecular_covalent_structure_loader;
   } // namespace IO
 } // namespace SBL

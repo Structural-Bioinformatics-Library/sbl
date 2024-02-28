@@ -117,7 +117,13 @@ namespace SBL
       //     }
       //   return score;
       // }
-      
+      //
+      inline void write_statistics(std::ostream& out_stats, std::ostream& out_scores) const
+      {
+        // Yet to implement.
+        return;
+      }
+
     };//end class T_Identity_alignment
 
   }//end namespace CSB

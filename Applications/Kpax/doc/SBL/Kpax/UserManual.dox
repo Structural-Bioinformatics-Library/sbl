@@ -1,0 +1,308 @@
+/**
+\sbl_new_Conformational_package{Kpax, F. Cazals and R. Tetley, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Kpax}
+
+\sbl_add_logo_legend{Kpax}
+
+\sbl_add_authors{F. Cazals and R. Tetley}
+
+\tableofcontents
+
+
+
+\section sec-Kpax-goals  Goals and algorithm overview
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Kpax-using-goals Goals
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \latex{\kpax} algorithm is a reference structural aligner
+developed by the late Dave Ritchie \cite ritchie2012fast . This
+package provides a generic implementation of this algorithm. This
+generic implementation is instantiated for the case of proteins, but
+other biomolecules could easily be handled.
+
+\subsection sec-Kpax-using-prereqs Algorithm overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In short, having computed  an initial 3D superposition of the two structures based on so-called seeds,
+Kpax performs a number of iterations involving two steps \cite ritchie2012fast :
+
+\li run a dynamic programming step to compute an alignment, based on a score \eql{\ktotij}
+measuring the similarity between two residues.
+
+\li using the alignment obtained, computes a novel rigid motion to superimpose the two structures.
+
+To get insights on the similarity measure used, we only recall the definition
+of the score \eql{\ktotij}, based on the following three terms:
+
+\li \eql{\klocij} : a local similarity for a pair of residues, calculated in a
+common coordinate frame.  More precisely, this term is calculated as a
+Gaussian of the weighted sum of the squared distances between pairs of
+up-stream and down-stream \eql{\Calpha} atoms.
+
+\li \eql{\kcomij}: a term measuring the spatial similarity with respect to the relative
+position of the center of mass (COM) of a protein (also calculated in the same frame).
+
+\li \eql{\kbloij}:  the Blosum62 amino acid similarity score
+
+With these, the  total Kpax score for two residues of the two structures to be aligned reads as
+\f{equation}{
+\ktotij = w_l \klocij + w_s \kcomij + w_b \kbloij, w_l + w_s + w_b =1.
+\f}
+
+
+\sbl_begin{remark}
+Because Kpax uses the previous score and not the lRMSD, for a given alignment length,
+the optimal alignment obtained may not be that minimizing the lRMSD.
+\sbl_end{remark}
+
+\sbl_begin{remark} An important implementation detail for Kpax is the
+following.  The aforementioned iterative process starts from an
+initial alignment computed from scores encoding so-called canonized
+fragments.  If this alignment is too small (current threshold: 4
+a.a.), seeds to start the iterative process cannot be found. In that
+case, a predefined number of random seeds is computed. A random seed
+is a crossing free random alignment between the two sequences, whose
+length is set to the size of the smallest protein.  
+\sbl_end{remark}
+
+
+\section sec-Kpax-using  Using Kpax
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\subsection sec-Kpax-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input consists of two PDB/mmCIF files.
+
+\subsection sec-Kpax-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Example call:
+\verbatim
+sbl-kpax-iterative-alignment.exe -f data/1anx.pdb -f data/2ran.pdb --load-chains A --load-chains A -d output-directory --log
+\endverbatim
+
+The output consists of the following files:
+
+\li sbl-kpax__alignment.txt : the file listing the residues aligned (chain id, resid). Example from the alignment of an helix and a strand
+\verbatim
+A 1 A 1
+A 2 A 2
+A 4 A 3
+A 5 A 4
+\endverbatim
+
+\li sbl-kpax__alignment.dot : a dot file to visualize the alignment with graphviz. 
+
+\li sbl-kpax__statistics.txt : 
+
+\li sbl-kpax__log.txt : with option --log, the log file of the execution.
+
+\li sbl-kpax__scores.txt : file containing two scores for each alignment encountered when running Kpax.
+The alignments represented as 2D points (lRMSD, GScore) to compute the Pareto envelope
+
+\li sbl-kpax__statistics.txt : various statistics on the execution.
+
+\sbl_begin{remark} For the file sbl-kpax__alignment.dot : the function
+SBL::CSB::T_Alignment_engine<SequenceOrStructure, AlignerAlgorithm,
+FT>::print_alignment_dot() uses the get_name() function of the aligned
+residue, which is (currently) the one letter code of the amino acid.
+\sbl_end{remark}
+
+
+\section sec-Kpax-plugins  Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Use the option --alignment-viewer to obtain visualization files for VMD or pymol.
+
+\section sec-Kpax-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\section sec-Kpax-code  Implementation and workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_comment{Main files:  Iterative_aligner.hpp Alignment_engine.hpp Iterative_alignment_workflow.hpp Alignment_structure_module.hpp}
+
+
+The Kpax implementation is non trivial, as it requires manipulating
+sequences, structures, and alignments.  Part of the complexity comes
+from the fact that the classes used for Kpax are also used to compute
+molecular distances (package
+\sbl_ref_package{Molecular_distances_flexible}) and search structural
+motifs (package \sbl_ref_package{Structural_motifs}).
+
+The overall architecture is as follows:
+
+\li the input structures are encoded into structures for Kpax providing
+the requires pieces of information,
+\li the Kpax algorithm (aligner level) is encapsulated within an alignment engine (the engine level),
+\li the main steps of the algorithm are handle by a workflow of modules.
+
+More specifically:
+
+\li The structure level, implemented in the package \sbl_ref_package{Kpax} itself.
+
+\li The aligner level, package \sbl_ref_package{Iterative_alignment}: a
+generic framework for iterative aligners, providing in particular the
+generic implementation of Kpax. Provides in 
+particular the classes SBL::CSB::T_Iterative_aligner,   SBL::CSB::T_Kpax , 
+and SBL::CSB::T_Canonize_conformation (to place a given amino acid into a canonical conformation).
+
+\li The engine level, package \sbl_ref_package{Alignment_engines} :
+combines alignment algorithms and the associated statistics.
+Provides in particular the generic classes
+SBL::CSB::T_Alignment_engine (which contains the main method align()), 
+SBL::CSB::T_Alignment_engine_structures,
+and  SBL::CSB::T_Alignment_engine_structures_kpax.
+
+\li The Module/workflow level, which assemble all pieces. The main classes are
+SBL::CSB::T_Alignment_structures_module and SBL::CSB::T_Iterative_alignment_workflow .
+
+Let us now detail these components.
+
+\subsection sec-Kpax-struct The structure level: structure for Kpax
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider the problem of aligning two structures structure_1 and
+structure_2, respectively containing \eql{n_1} and \eql{n_2} units (amino acids for
+proteins).
+
+<br><p><b> Structures.</b>
+\li Class T_Alignment_residue: contains the original residue; plus
+the canonized residue, the coordinates of the CA carbon, and the so-called 
+<em> virtual atoms</em> used to compute the score \eql{\kcomij}.
+
+\li Class T_Structure_from_alignment_residue:  inherits from a vector<T_Alignment_residue>
+and stores in its vector all residues which have a CA carbon.
+Provides in particular push_back(Alignment_residue(r)) which 
+creates an Alignment_residue for a given residue
+NB: r.residue_sequence_number() to get the residue id
+
+\li Class T_Structure_for_kpax : inherits from T_Structure_from_alignment_residue
+
+\li Class T_Structure_for_kpax_builder :  builds a Structure_for_kpax by collecting residues with a CA, see above.
+
+As explained below, T_Structure_for_kpax  is used to instantiate 
+SBL::CSB::T_Iterative_aligner<class StructureType, class SeederType, class ScoreComputer>
+
+<br><p><b> Constructing structures from PDB/mmCIF files.</b>
+To load a PDB/mmCIF files, 
+one iterates on all chains of a protein, collects the \eql{\Calpha} carbons (from all chains),
+builds the canonized representations, and collect distances
+from each \eql{\Calpha} carbon to neighbors.
+
+The resulting data structure is an instance of T_Structure_for_kpax,
+which, as explained above, is a vector of T_Alignment_residue.
+
+Two comments are in order:
+\li  Because the loading step processes all chains, use option --load-chains to specify 
+the subsets of chains to be loaded, one subset for each file.
+
+\li The the alignment will record pairs of indices (in \eql{R_1=[0, n_1-1]} 
+for structure_1, and in \eql{R_2=[0, n_2-1]} for structure_2).
+
+<br><p><b> Dumping alignments.</b>  As just explained, an alignment is
+recorded as a list of aligned residues \eql{(i_1 \in R_1, i_2 \in R_2)}.
+
+On the other hand, the alignment structure is a vector of alignment
+residues, such that each contains its original residue.
+
+Therefore, the refs of each aligned residue are easily retrieved from
+the original residue. e.g., the resid (protein sequence ids) are
+directly as structure_1.unit_id() or
+structure_1.residue_sequence_number() .
+
+
+ref modules below
+
+\subsection sec-Kpax-aligner-level The aligner level
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_ref_package{Iterative_alignment}: a
+generic framework for iterative aligners, providing in particular the
+generic implementation of Kpax. Provides in 
+particular the classes SBL::CSB::T_Iterative_aligner and   SBL::CSB::T_Kpax .
+
+
+\subsection sec-Kpax-engine-level The alignment engine level
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The engine level combines the algorithm (aligner) and all the calculation of all statistics of interest.
+Note in particular the following inheritances hierarchy:
+
+SBL::CSB::T_Alignment_engine_structures_kpax 
+inherits from  SBL::CSB::T_Alignment_engine_structures 
+inherits from  SBL::CSB::T_Alignment_engine
+
+Importantly, the class SBL::CSB::T_Alignment_engine has two data members 
+of type StructureType, named m_sos_1  and m_sos_2 (for my sequence_or_structure).
+
+\subsection sec-Kpax-traits Traits for Kpax
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The traits class used to instantiate Kpax  is provided by the package \sbl_ref_package{Kpax} itself.
+It defines types that may be ascribed to two groups:
+
+\li Types used to represent proteins, polypeptide chains, etc.
+
+\li The alignment engine itself, namely:
+\verbatim
+typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>          Alignment_engine;
+\endverbatim
+
+\subsection sec-Kpax-workflow The module and workflow level
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An application in the SBL is graph connecting modules, which inherit 
+from the base class \sbl_ref_package{Module_base} .
+
+Since Kpax addresses an alignment problem, the  generic workflow used is
+SBL::CSB::T_Iterative_alignment_workflow .
+
+
+The module for Kpax is SBL::CSB::T_Alignment_structures_module, which implements the functions
+
+\li initialize() : 
+the main step consists of loading the input 
+files and constructing the instances of T_Structure_for_kpax_builder .
+
+\li run() :  the main step consists of calling  the
+T_Alignment_engine::align() function, which itself calls the operator() of the algorithm (the Kpax algorithm here).
+
+\li report() : dumps the files mentioned in section 
+\ref sec-Kpax-using-output.
+
+
+
+
+
+\sbl_begin{remark}
+Other important packags used are
+\sbl_ref_package{Protein_representation} to represent polypeptide proteins and chains,
+\sbl_ref_package{Molecular_covalent_structure} to handle the covalent structures,
+and \sbl_ref_package{Point_cloud_rigid_registration_3} to compute of lRMSD and associated rigid motions.
+\sbl_end{remark}
+
+
+
+
+\section sec-Kpax-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demo:
+
+\li <a href="../demos/Kpax/Kpax.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Kpax/jupyter.html
+
+
+\sbl_end_package_user_manual{Kpax}
+*/

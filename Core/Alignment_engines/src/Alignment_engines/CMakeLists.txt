@@ -9,5 +9,6 @@ if(SBL_FOUND)
 
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-match-PDB-residues-and-atoms)
+    create_sbl_application(sbl-test-msa-ds)
   endif()
 endif()

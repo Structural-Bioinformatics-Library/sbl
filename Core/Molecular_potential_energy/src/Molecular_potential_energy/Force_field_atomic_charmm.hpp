@@ -46,11 +46,11 @@ typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, Unit_sys
 typedef Unit_system_traits::Molar_energy_quantity                                                                      Molar_energy;
 
 //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
-typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default<Covalent_structure_base, Potential_energy_parameters_loader> Structure_parameters_traits;
+typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default<Covalent_structure_base, Potential_energy_parameters_loader> PE_structure_parameters_traits;
 
-typedef Structure_parameters_traits::Covalent_structure          Covalent_structure;
-typedef Structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
-typedef Structure_parameters_traits::Build_structure_parameters  Build_structure_parameters;
+typedef PE_structure_parameters_traits::Covalent_structure          Covalent_structure;
+typedef PE_structure_parameters_traits::Potential_energy_parameters Potential_energy_parameters;
+typedef PE_structure_parameters_traits::Build_structure_parameters  PE_build_structure_parameters;
 
 typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation, Covalent_structure, Potential_energy_parameters_loader>                                        Bonded_contributions;
 

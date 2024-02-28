@@ -715,7 +715,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines the standard term associated to the bond length contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -759,7 +759,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines the standard term associated to the bond angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -803,7 +803,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
        stretching and angle bending\, this harmonic term account for
        the distance between the first and last particles of an angle.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -845,7 +845,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines the harmonic term associated to the proper dihedral angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -887,7 +887,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Note that if this term is used\, 1-4 LJ special interactions have to be included (i.e interactions between first and fourth particles of a proper dihedral angle).
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -929,7 +929,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines the Fourier term associated to the proper dihedral angle contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -971,7 +971,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Values for the five coefficients are taken from Gromacs. Note that if this term is used\, 1-4 LJ special interactions are excluded (i.e interactions between first and fourth particles of a proper dihedral angle).
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -1016,7 +1016,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
        dihedral angles\, even if in practice\, it is offenly computed
        only for backbones dihedrals.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -1057,7 +1057,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines the standard term associated to the Lennard Jones contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -1098,7 +1098,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
 
        \details Defines a standard term associated to the electrostatic contribution.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 
@@ -1210,7 +1210,7 @@ template <class TermType> std::ofstream T_Molecular_potential_energy_term_static
        \details It combines the three contributions to the energy
        function related to bonded lengths\, bonded angles and dihedral angles.
 
-       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{ConformationTraits}
+       \tparam ConformationType The type of the input geometric conformation\, as defined in the package \sbl_ref_package{Molecular_conformation}
 
        \tparam CovalentStructure The type of the input covalent structure\, as defined in the package \sbl_ref_package{Molecular_covalent_structure}
 

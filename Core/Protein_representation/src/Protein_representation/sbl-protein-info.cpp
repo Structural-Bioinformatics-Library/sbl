@@ -31,10 +31,10 @@ typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_
 
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Loader;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_rep_loader;
 
 
-void parse_command_line(int argc, char *argv[], Loader& loader)
+void parse_command_line(int argc, char *argv[], Protein_rep_loader& loader)
 {
   boost::program_options::options_description description("Options");
 
@@ -61,12 +61,12 @@ void stats_chain(Polypeptide_chain_representation& P){
 
   std::cout << std::endl << "Statistics over chain " << P.get_chain_id() << std::endl;
   
-  std::cout << "Found " << P.get_number_of_components() << " components in the chain" << std::endl;
+  std::cout << "Found " << P.get_number_of_components() << " connected component(s) in the chain" << std::endl;
       
   //Count the number of elements of each type :
   //Compute min / max / average of temperature factors :
   double min_B = 0, max_B = 0, ave_B = 0;
-  std::cout << std::endl << "-- Number of elements of each type : " << std::endl;
+  std::cout << std::endl << "-- Number of atoms of each type : " << std::endl;
   std::map<std::string, std::size_t> elements;
   for(Polypeptide_chain_representation::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
     {
@@ -105,7 +105,7 @@ void stats_chain(Polypeptide_chain_representation& P){
       else if(atom_name.compare("C") == 0) cs.push_back(*it); 
       else if(atom_name.compare("N") == 0) ns.push_back(*it);
     }
-  std::cout << "-- -- Found in the backbone between residues " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+  std::cout << "-- -- Found in the backbone between resids " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
   if(P.get_number_of_components() > 1)
     for(std::size_t i = 0; i < P.get_number_of_components(); i++)
       {
@@ -119,7 +119,7 @@ void stats_chain(Polypeptide_chain_representation& P){
 	    else if(atom_name.compare("C") == 0) cs.push_back(*it); 
 	    else if(atom_name.compare("N") == 0) ns.push_back(*it);
 	  }
-	std::cout << "-- -- Found in the component between residues " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+	std::cout << "-- -- Found in the component between resids " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
       }
 
   //Count the residues of each type
@@ -129,14 +129,15 @@ void stats_chain(Polypeptide_chain_representation& P){
   for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
       std::string res_name = it->residue_name();
+      unsigned resid = it->residue_sequence_number();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
       if(find == res_names.end())
         find = res_names.insert(std::make_pair(res_name, 0)).first;
       find->second++;	
     }
-
   for(std::map<std::string, std::size_t>::const_iterator it = res_names.begin(); it != res_names.end(); it++)
     std::cout << "-- -- " << it->first << " : " << it->second << std::endl;
+  std::cout << "Num residues: " << P.get_number_of_residues() << "\n";
 
   //Compute the center of mass of the CA
   std::cout << std::endl << "-- Geometric statistics :" << std::endl;
@@ -217,7 +218,7 @@ void stats_chain(Polypeptide_chain_representation& P){
   
 int main(int argv, char** argc){
   
-  Loader loader;
+  Protein_rep_loader loader;
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
   

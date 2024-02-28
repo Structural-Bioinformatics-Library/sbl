@@ -13,6 +13,7 @@
 \tableofcontents
 
 \section sec-alignment-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Define an alignment engine as an alignment algorithms producing
 suitable statistics. This package unifies the two main ways alignments
@@ -39,6 +40,7 @@ this package does not provide any algorithm, per se, as sequence and
 structural alignments are borrowed from external libraries.
 
 \section sec-alignment-implementation Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Alignment engines are designed so that it is easy to wrap an existing
 sequence or structural alignment algorithm into the engines. In order
@@ -217,16 +219,148 @@ with the atomic serial numbers of the matched atoms;</li>
 n and m polypetide chains respectively, for each pair out of (n,m),
 the result of the previous calculation is reported (the number of
 matched residues and of matched atoms).</li>
-
 </ul>
 
+\section sec-alignment-msa Multiple Sequence Alignments
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We consider a set of  sequences and possibly associated
+structures;  \eql{n_i} stands for the number of residues in the
+structure, and \eql{s_i} the length of the associated primary
+sequence.
+
+\subsection sec-alignment-msa-ds Data structures for MSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The class SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
+<a HREF="https://en.wikipedia.org/wiki/FASTA_format"> FASTA </a> files.
+
+In working with MSA, one must handle - symbols which account for unaligned units.
+This is done using two mechanisms:
+
+\anchor def-valid-msa-bis
+\sbl_begin{definition}
+A MSA position is valid provided there are at most \eql{t} dashes in 
+the corresponding MSA column. 
+The number of valid positions is denoted \eql{N_v\leq N}, with \eql{N} the length 
+(number of columns) of the MSA.
+\sbl_end{definition}
+If \eql{t=0}, a column in the MSA is valid iff
+no sequence contains - at this position.
+
+In using MSA, three types of indices are of interest:
+
+\li the alignment index in \eql{0..N-1},
+\li the sequence/chain index for each sequence, in \eql{0.. s_i-1}
+\li the valid alignment index, in \eql{0..N_v-1}.
+
+Consider the following types:
+
+\code
+typedef std::vector<unsigned> Alignment_index_to_chain_index;
+typedef std::vector<unsigned> Chain_index_to_alignment_index;
+typedef std::vector<Alignment_index_to_chain_index> Alignment_index_to_chain_index_table;
+typedef std::vector<Chain_index_to_alignment_index> Chain_index_to_alignment_index_table;
+\endcode
+
+Using them,  the following data structures are provided to
+navigate between alignment indices, sequence indices, and valid
+alignment indices:
+
+\code
+Alignment_index_to_chain_index_table m_alignment_idx_to_chain_idx;
+Chain_index_to_alignment_index_table m_chain_idx_to_alignment_idx;
+
+Alignment_index_to_chain_index_table m_valid_alignment_idx_to_chain_idx;
+Chain_index_to_alignment_index_table m_chain_idx_to_valid_alignment_idx;
+\endcode
+
+Practically,  one calls the function  m_msa->get_valid_length()
+to get the number \eql{N_v} of valid  positions. Then, 
+with \eql{i\in 0..N_v-1}, the sequence index
+is obtained via  
+\code
+m_msa->valid_alignment_index_to_sequence_index(chain_index,i)
+\endcode
+
+\sbl_comment{In practice, one proceeds in 2 steps: (i) Setup tables (1,2); then process columns of the MSA and setup tables (3,4).}
+
+
+\subsection sec-alignment-contig-index Contiguous indexers
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An important case is that where the sequences of the MSA are
+accompanied by structures. 
+
+The class SBL::CSB::T_Chains_residues_contiguous_indexer 
+ is instantiated from a set of structures -- e.g. polypeptide chains
+of the package \sbl_ref_package{Protein_representation}.
+For each sequence/structure, it  contains two pieces of information.
+
+
+<br><p><b> Structural information.</b>
+Assume the i-th chain has gaps--some residues have not been reported.
+In that case, \eql{n_i<s_i}.
+The <em>contiguous index </em> of a residue is an integer in the range \eql{0..n_i-1}.
+
+For each sequence/structure, the class SBL::CSB::T_Chains_residues_contiguous_indexer 
+records a map from \eql{0..s_i-1} to \eql{0..n_i-1} : it maps
+a resid (minus one to be precise) to a contiguous index in \eql{0..n_i-1 \cup \{\infty \}}.
+This map can be queried to know whether a particular residue is present in the structure.
+
+<br><p><b> Sequence information.</b>  A sequence can be retrieved from
+the seqres field of the structure file.  Or it can be built while
+parsing the atoms of the structure.  In this latter case, if \eql{m_i}
+is the largest residue sequence number in the i-th structure, the
+corresponding sequence has length \eql{m_i}.  Absent residues are
+denoted with the letter X in the sequence.
+
+\subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Def. \ref def-valid-msa focuses solely on sequences in the MSA.
+We enrich it to account for the presence of residues in structures:
+
+\anchor def-valid-msa-struct
+\sbl_begin{definition}
+Consider a MSA and the associated structures.  A position of the MSA
+is valid if it is valid if the sense of Def. \ref
+def-valid-msa-bis--with no gap tolerated, and if the residue
+associated to a MSA position is present in every structure.
+\sbl_end{definition}
+
+The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
+specializes SBL::CSB::T_Multiple_sequence_alignment_DS.  In
+particular, the function compute_nb_missing_residue_per_position()
+which is used to identify the valid position, incorporates the call to
+a functor providing the is_missing() function:
+
+\code{.cpp}
+    // parse all sequences and count missing residues at position j of the MSA
+	for(i=0; i<Base::m_MSA.size(); i++){
+	  bool missing_in_seq = Base::m_MSA[i][j] == Base::m_alignment_blank_unit;
+	  bool missing_in_struct = (m_unit_filter != NULL && m_unit_filter->is_missing(i, Base::m_alignment_idx_to_chain_idx[i][j]));
+	  missing_at_j += missing_in_seq || missing_in_struct;
+	}
+\endcode
+
+See the section below for a toy  example using such a functor.
+
+A non trivial example is provided in the package
+\sbl_ref_package{Spectrus}, where valid positions in the MSA are
+invalidated if one (or several) structures miss a particular residue,
+using an instance of the class
+SBL::CSB::T_Chains_residues_contiguous_indexer .
+
 \section sec-alignment-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The following examples show how to use the two specializations of the
 alignment engines with \seqan and \Apurva, and how to
 use the two provided modules.
 
 \subsection sec-alignment-examples-seqan Sequence alignments with Seqan
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example loads an input set of polypeptidic chains from two PDB
 files and align their sequences. Then it dumps the aligner score from
@@ -246,6 +380,7 @@ letters code of a residue to its 1 letter version.
 
 
 \subsection sec-alignment-examples-apurva Structural alignments with Apurva
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example loads an input set of polypeptidic chains from two PDB
 files and align their structures. The coordinates of the residues are
@@ -268,6 +403,7 @@ Sequence data structure is designed so that \Apurva
 uses the SSE information in the PDB file to filter the alignment.
 
 \subsection sec-alignment-examples-module-sequences Module for sequence alignments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example is similar to the example in section \ref sec-alignment-examples-seqan, except that it uses a module to perform
 the work. In particular, the alignment and the analysis are done
@@ -277,6 +413,7 @@ alignment into a \Graphviz file.
 \include "Alignment_engines/example_alignment_sequences_module.cpp"
 
 \subsection sec-alignment-examples-module-structures Module for structural alignments
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example is similar to the example in section \ref sec-alignment-examples-apurva, except that it uses a module to perform
 the work. In particular, the alignment and the analysis are done within the module. It
@@ -284,6 +421,80 @@ also offers the possibility to report the alignment into a \Graphviz
 file.
 
 \include "Alignment_engines/example_alignment_structures_module.cpp"
+
+\subsection sec-alignment-msa-filtered-vs-non-filtered MSA: filtered versus non filtered
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We provide a toy example to compare the data structures
+SBL::CSB::T_Multiple_sequence_alignment_DS and SBL::CSB::T_Multiple_sequence_alignment_DS_filtered .
+
+<br><p><b> Toy example.</b> To  describe the processing done in sbl-test-msa-ds.cpp (see snippet below), consider the following alignment between two chains of length 7:
+\verbatim
+> cat  ../../../data/fictitious-2prots.fasta
+>A
+AAA-AAA
+>B
+A-AAAAA
+\endverbatim
+
+Also consider the following example filter, which retains even columns of the MSA
+\code{.cpp}
+// Test: even residues missing
+ class AA_even_index_filter{
+ public:
+  bool is_missing(unsigned seq_index, unsigned chain_index){return chain_index <= 2;}
+ };
+
+// No filter
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
+
+// Previous filter
+typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, AA_even_index_filter> MSA_one_letter_code_filtered;
+\endcode
+
+Upon building instances of the classes  MSA_one_letter_code and 
+MSA_one_letter_code_filtered on our toy alignment with two sequences, we get:
+
+\verbatim
+=== MSA
+Chain and size:A 6
+AAA-AAA
+Chain and size:B 6
+A-AAAAA
+File chain is A; 7 indices in the table m_alignment_index_to_chain_index
+0 1 2 4294967295 3 4 5 
+File chain is B; 7 indices in the table m_alignment_index_to_chain_index
+0 4294967295 1 2 3 4 5 
+File chain is A; 5 indices in the table m_valid_alignment_idx_to_chain_idx
+0 2 3 4 5 
+File chain is B; 5 indices in the table m_valid_alignment_idx_to_chain_idx
+0 1 3 4 5 
+
+
+=== MSA-filtered
+Chain and size:A 6
+AAA-AAA
+Chain and size:B 6
+A-AAAAA
+File chain is A; 7 indices in the table m_alignment_index_to_chain_index
+0 1 2 4294967295 3 4 5 
+File chain is B; 7 indices in the table m_alignment_index_to_chain_index
+0 4294967295 1 2 3 4 5 
+File chain is A; 3 indices in the table m_valid_alignment_idx_to_chain_idx
+3 4 5 
+File chain is B; 3 indices in the table m_valid_alignment_idx_to_chain_idx
+3 4 5 
+\endverbatim
+
+Note in particular that if one filters out - and position for which
+sequences indices are less than 2, sequences indices 3, 4 and 5 only
+remain valid. (NB: sequence indices are sequence specific and run from
+0 to 5 for each of our two toy sequences.)
+
+See the snippet 
+\include "Alignment_engines/sbl-test-msa-ds.cpp"
+
+
 
 \sbl_end_package_user_manual{Alignment_engines}
 */

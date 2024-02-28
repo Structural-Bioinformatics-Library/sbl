@@ -21,6 +21,10 @@ class SBL_package_doc_manager:
     def __init__(self, options):
         self.options = options
 
+        if self.options.doxygen is None:
+            self.doxygen = "doxygen"
+        else:
+            self.doxygen = self.options.doxygen
 
         # source files of the SBL
         self.sbl = options.sbl
@@ -118,7 +122,8 @@ class SBL_package_doc_manager:
             doxy_internal.close()
             doxyfile.close()
 
-        os.system("doxygen Doxyfile > doxy.log")
+        cmd = "%s Doxyfile > doxy.log" % self.doxygen
+        os.system(cmd)
 
         self.add_packages_logo()
         self.add_css()
@@ -164,7 +169,8 @@ class SBL_package_doc_manager:
             doxyfile.write("EXTERNAL_SEARCH         = NO\n")
         doxyfile.close()
 
-        os.system("doxygen Doxyfile > doxy.log 2> doxy.err")
+        cmd = "%s Doxyfile > doxy.log 2> doxy.err" % self.doxygen
+        os.system(cmd)
         fp = open("doxy.err", 'r')
 
         fp_filtered = open("doxy-filtered.err", 'w')
@@ -177,6 +183,8 @@ class SBL_package_doc_manager:
                 continue
             if re.search("DEBUG: FC_WEIGHT", line):
                 continue
+            if re.search("warning: Detected potential recursive class relation", line):
+                continue
 
             lines_filtered += line
         fp_filtered.write(lines_filtered)
@@ -186,7 +194,7 @@ class SBL_package_doc_manager:
         print("Check the error files:")
         print( ("Native: %s/doxy.err" % self.sbl_dir_doc) )
         print( ("Filtered: %s/doxy-filtered.err" % self.sbl_dir_doc) )
-        print( "Nb: for problems in formulae, check share/doc/SBL/html/_formulas.{log,tex}" )
+        print( ("Nb: for problems in formulae, check %s/share/doc/SBL/html/_formulas.{log,tex}" % self.sbl_dir_doc) )
 
         # This file is removed if no error?
         log_formulae = "%s/html/_formulas.log" % self.sbl_dir_doc
@@ -259,6 +267,7 @@ parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("-w", "--sbl", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
 parser.add_argument("-d", "--directory_output", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
+parser.add_argument("--doxygen", dest="doxygen", help="Binary of doxygen to use")
 parser.add_argument("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_argument("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
 parser.add_argument("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")

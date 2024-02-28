@@ -31,7 +31,8 @@ class SBL_pytools:
     @staticmethod
     def convert_eps_to_png(ifname, osize):
         ofname = re.sub(".eps", ".png", ifname)
-        os.system( ("convert %s %s" % (ifname, ofname)))
+        cmd = "convert %s %s" % (ifname, ofname)
+        os.system(cmd)
         #cmd = "gs -sDEVICE=png16m -r%s -dFirstPage=1 -dLastPage=1 -dNOPAUSE -dBATCH -sOutputFile=%s %s" % (osize, ofname,ifname)
         #os.system( cmd )
         return ofname
@@ -49,8 +50,8 @@ class SBL_pytools:
         plt.imshow( mplimg.imread( SBL_pytools.convert_eps_to_png(eps_file, osize) ) )
 
     @staticmethod
-    def show_pdf_file(pdf_file):
-        plt.imshow( mplimg.imread( SBL_pytools.convert_eps_to_png(pdf_file, osize) ) )
+    def show_pdf_file(pdf_file, osize):
+        plt.imshow( mplimg.imread( SBL_pytools.convert_pdf_to_png(pdf_file, osize) ) )
 
     @staticmethod
     def show_image(img):

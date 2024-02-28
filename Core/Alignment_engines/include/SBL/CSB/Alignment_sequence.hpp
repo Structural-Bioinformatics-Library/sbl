@@ -49,10 +49,8 @@
 
 namespace SBL
 {
-
   namespace CSB
   {
-
     //List of classes
     template <class ResidueBase>  class T_Alignment_residue;
     template <class ResidueBase>  class T_Alignment_sequence;
@@ -112,10 +110,16 @@ namespace SBL
   
     public:
       
-      //! Sequence number of the underlyingresidue.
+      //! Sequence number of the underlying residue.
       inline int residue_sequence_number(void)const
       {
 	return this->m_res->residue_sequence_number();
+      }
+
+      //! Chain identifier of the underlying residue.
+      inline char chain_identifier(void)const
+      {
+	return this->m_res->chain_identifier();
       }
       
       //! Base residue wrapped by this DS.

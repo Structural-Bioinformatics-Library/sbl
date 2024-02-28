@@ -144,9 +144,7 @@ namespace SBL
       Structure* m_struct_2;
 
       // Engine
-
-      Aligner_algorithm      m_algorithm;
-
+      // Aligner_algorithm      m_algorithm; // xfc: set in Alignment_engine !
       Alignment_engine*      m_engine;
 
       // Optional outputs
@@ -292,7 +290,7 @@ namespace SBL
       : Base(),
         m_struct_1(NULL),
         m_struct_2(NULL),
-        m_algorithm(),
+        // m_algorithm(),
         m_engine(NULL)
     {
     }
@@ -303,7 +301,7 @@ namespace SBL
       : Base(),
         m_struct_1(NULL),
         m_struct_2(NULL),
-        m_algorithm(),
+        // m_algorithm(),
         m_engine(NULL)
     {
     }
@@ -339,7 +337,8 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)
     {
-      return this->m_algorithm;
+      // return this->m_algorithm;
+      return this->m_engine->get_aligner();
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
@@ -347,7 +346,8 @@ namespace SBL
     T_Alignment_structures_module<ModuleTraits, AlignmentEngineStructures>::
     get_aligner_algorithm(void)const
     {
-      return this->m_algorithm;
+      // return this->m_algorithm;
+      return this->m_engine->get_aligner();
     }
 
     template <class ModuleTraits, class AlignmentEngineStructures>
@@ -373,7 +373,10 @@ namespace SBL
     {
       if(this->m_engine != NULL)
         delete this->m_engine;
-      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      Aligner_algorithm      useless_algo;
+      // this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, this->m_algorithm);
+      this->m_engine = new Alignment_engine(*this->m_struct_1, *this->m_struct_2, useless_algo);
+
       this->m_engine->set_standard_substitution_matrix(Self::s_matrix_type);
     }
 
@@ -455,9 +458,23 @@ namespace SBL
     {
       //Dot graph
       std::ofstream dot_out((prefix + "_alignment.dot").c_str());
-      this->m_engine->print_alignment(dot_out);
+      this->m_engine->print_alignment_dot(dot_out);
       dot_out.close();
       
+      // TXT alignment
+      // xfc, nov 2023: added when polishing Kpax
+      std::ofstream txt_out((prefix + "_alignment.txt").c_str());
+      this->m_engine->print_alignment_txt(txt_out);
+      txt_out.close();
+      
+      // stats
+      // xfc, nov 2023: added when polishing Kpax
+      std::ofstream out_stats((prefix + "_statistics.txt").c_str());
+      std::ofstream out_scores((prefix + "_scores.txt").c_str());
+      //m_algorithm.write_statistics(out_stats, out_scores);
+      m_engine->get_aligner().write_statistics(out_stats, out_scores);
+      
+      out_stats.close(); out_scores.close();
       
       //Molecular viewers
       std::string f_name_vmd_1 = prefix + "_alignment_1.vmd";

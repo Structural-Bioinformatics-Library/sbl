@@ -107,7 +107,13 @@ namespace SBL
       {
         Apurva::add_options(options);
       }
-      
+
+    inline void write_statistics(std::ostream& out_stats, std::ostream& out_scores) const
+      {
+        // Scores are not stored for statistic purposes in Apurva.
+        // the variable disp_level controls what is displayed to the user
+        return;
+      }
       //! @}
 
       

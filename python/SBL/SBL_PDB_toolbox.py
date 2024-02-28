@@ -1,0 +1,249 @@
+# import warnings
+# from Bio import BiopythonExperimentalWarning
+# with warnings.catch_warnings():
+#     warnings.simplefilter('ignore', BiopythonExperimentalWarning)
+#     from Bio import SearchIO
+#     from Bio.PDB.PDBParser import PDBParser
+
+#     from Bio import PDB
+#     from Bio.PDB import PDBIO
+#     from Bio import SeqIO
+# import warnings
+
+import re
+
+import os.path
+from Bio import SearchIO
+from Bio.PDB.PDBParser import PDBParser
+from Bio import PDB
+from Bio.PDB import PDBIO
+from Bio import SeqIO
+import pdb
+from Bio.SeqUtils import seq1
+
+class PDB_chain_info_in_model:
+    def __init__(self, pdb_id, model_index, chain_id):
+
+        self.pdb_id = pdb_id
+        self.model_index = model_index
+        self.chain_id = chain_id
+
+        self.seq = None
+        self.num_aa_in_seq = None
+
+        self.num_aa_in_struct = None
+        self.resid_min = None
+        self.resid_max = None
+        self.resid_span = None
+        self.residues_as_triples = None
+
+    def set_seq_info(self, seq, num_aa_in_seq):
+        self.seq = seq
+        self.num_aa_in_seq = num_aa_in_seq
+
+    def set_struct_info(self, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
+        self.num_aa_in_struct = num_aa_in_struct
+        self.resid_min = resid_min
+        self.resid_max = resid_max
+        self.resid_span = resid_max-resid_min+1
+        self.residues_as_triples = residues_as_triples
+
+    def get_resids_set(self):
+        return set([t[1] for t in self.residues_as_triples])
+
+    def dump(self, with_aa=False):
+        msg = "pdbid:%s model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
+            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+        print(msg)
+        print(len(self.seq), ";", self.seq)
+        if with_aa:
+            print(sorted(self.resids_set))
+
+class SBL_PDB_toolbox:
+
+    @staticmethod
+    def get_pdbid(pdb_fpath):
+        return re.sub(".pdb", "", os.path.split(pdb_fpath)[1])
+
+    # Bio.pairwise2 doest not produce a Seqres and we cannot use
+    # AlignIO.write(alignments,  ofname, "fasta")
+    # Solution from: https://github.com/biopython/biopython/issues/1729
+    @staticmethod
+    def save_pairwise2_alignment(odir, ali, pdbfpath1, chainid1, pdbfpath2, chainid2):
+        pdbid1 = SBL_PDB_toolbox.get_pdbid(pdbfpath1)
+        pdbid2 = SBL_PDB_toolbox.get_pdbid(pdbfpath2)
+
+        ofname2 = "%s/%s-%s.txt" % (odir, pdbid1, pdbid2)
+        fp = open(ofname2, "w")
+        line = "%s %s\n%s %s\n" % (pdbfpath1, chainid1, pdbfpath2, chainid2)
+        fp.write(line)
+        fp.close()
+        print("Dumped txt file " + ofname2)
+
+        # olf format for: from Bio import pairwise2
+        #for index, (align1, align2, score, begin, end) in enumerate([ali]):
+        for index, (align1, align2) in enumerate([ali]):
+            ofname = "%s/%s-%s.fasta" % (odir, pdbid1, pdbid2)
+            with open(ofname, "w") as handle:
+                line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbfpath1, chainid1, align1, pdbfpath2, chainid2, align2)
+                handle.write(line)
+                print("Dumped fasta file ", ofname)
+
+
+    # returns a set <pdb_id
+    @staticmethod
+    def list_chains(pdb_id, list_of_chains, dump=True):
+        chains = set(list_of_chains)
+
+        if os.path.splitext(pdb_id)[1] == "":
+            pdb_id = pdb_id + ".pdb"
+
+        file_to_chains = dict()
+        p=PDBParser()
+        structure=p.get_structure('my-name', pdb_id)
+        cs = {} # chain set
+
+        # real size of the chain from sequences
+        # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
+        # NB: parse() returns  a SetIO iterator
+        # NB: record : Bio.SeqRecord.SeqRecord; record.seq : Bio.Seq.Seq
+        num_aa_in_seq = dict()
+        seq_of_chain = dict()
+        for record in SeqIO.parse(pdb_id, "pdb-seqres"):
+            #print("seq:", record.seq)
+            chain_id = record.annotations["chain"]
+            num_aa_in_seq[chain_id] = len(record.seq)
+            seq_of_chain[chain_id] = record.seq
+
+        # counting residues present in the chain
+        # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
+        model_index = -1
+        for model in structure:
+            model_index += 1
+            rid_min = 0
+            rid_max = 0
+            resids_set = set()
+
+            for chain in model:
+                if len(chains)>0 and not chain.get_id() in chains:
+                    continue
+
+                chain_id = chain.get_id()
+                chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id)
+
+                num_aa_in_chain = 0
+                for res in chain:
+                    if PDB.is_aa(res):
+                        # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
+                        fid = res.get_full_id()
+                        rid = fid[3][1]
+                        if num_aa_in_chain == 0:
+                            rid_min = rid; rid_max = rid
+                        else:
+                            rid_min = min(rid_min, rid)
+                            rid_max = max(rid_max, rid)
+                        num_aa_in_chain += 1
+                        resids_set.add( fid[3] )
+                # record iff the chain is from a protein
+                # nb: second check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
+                if num_aa_in_chain>0 and chain_id in num_aa_in_seq:
+                    chain_in_model.set_seq_info(seq_of_chain[chain_id], num_aa_in_seq[chain_id])
+                    chain_in_model.set_struct_info(num_aa_in_chain, rid_min, rid_max, resids_set)
+                    cs[chain_id] = chain_in_model # cs.append(chain_in_model)
+
+            # chains
+            if dump:
+                print("\n" + pdb_id)
+                for (k,v) in iter(cs.items()):
+                    v.dump() # True)
+            return cs
+
+    #https://www.wwpdb.org/documentation/file-format-content/format33/sect5.html
+    # HELIX    1   1 LYS P   24  GLU P   38  1                                  15
+    # 22 - 25        Integer        initSeqNum    Sequence number of the initial residue.
+    # 32             Character      endChainID    Chain identifier for the chain containing
+    # 34 - 37        Integer        endSeqNum     Sequence number of the terminal residue.
+    # 39 - 40        Integer        helixClass    Helix class (see below).
+
+
+    @staticmethod
+    def list_helices(fname):
+        Helix_class = ["Right-handed alpha", "Right-handed omega", "Right-handed pi", "Right-handed gamma", "Right-handed 3 - 10", "Left-handed alpha", "Left-handed omega", "Left-handed gamma", "2-7 ribbon/helix", "Polyproline"]
+
+        n = 0
+        lines = open(fname).readlines()
+        for line in lines:
+            if not re.search("^HELIX", line):
+                continue
+            # print(line)
+            chain = line[31]
+            b = int(line[21:25])
+            e = int(line[33:37])
+            c = int(line[38:40])
+            hclass = Helix_class[ c ]
+            n += e-b+1
+            msg = "Helix of class %s in chain %s: %d-%d" % (hclass, chain, b, e)
+            print(msg)
+        print("Tot num residues involved in all helices:", n)
+
+
+    # Given a clustering of resids: dump a spec file,
+    # see https://sbl.inria.fr/doc/MolecularSystemLabelsTraits-user-manual.html
+    # -- Example clustering file
+    # #resid cluster_index
+    # 1 1
+    # 2 1
+    # ...
+    # 9 0
+    # 10 0
+    # ...
+    # Example spec file
+    # domains-template-begin Tone
+    # D1 list-of resids
+    # D2 list-of-resids
+    # end
+    # chains-enumeration-begin
+    # A like Tone
+    # end
+    @staticmethod
+    def dump_clustering_into_rmsdcomb_spec_file(odir, pdb_id, chain, clustering_fpath):
+        clusters = []
+        pairs = []
+        with open(clustering_fpath) as cf:
+            for line in cf:
+                if line[0] == "#":
+                    continue
+                p = line.split() # pair (resid, cluster_index or cid)
+                pairs.append( (int(p[0]), int(p[1])) )
+        cid_values =  [p[1]  for p in pairs]
+        cid_set    = set(cid_values)
+
+        # groups all resids of the same cluster
+        cluster_to_resids = {}
+        for cid in list(cid_set): # process cluster whose index is cid
+            resids = [p[0] for p in pairs if p[1]==cid]
+            cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
+
+        # dump selection
+        re_cid = re.compile("-k(\d+).txt")
+        rem = re_cid.search(os.path.basename(clustering_fpath))
+        if not rem:
+            print(os.path.basename(clustering_fpath))
+            sys.exit("Cluster filename dot not end with -k(\d+).txt")
+        clust_k = int(rem.group(1)) #
+        ofp = "%s/domains-%s-%s-k%s.spec" % (odir, pdb_id, chain, clust_k)
+
+        fp = open(ofp, "w")
+        spec_text = "domains-template-begin template-name\n"
+        for i in list(cluster_to_resids.keys()):
+            resids_str = [str(r) for r in cluster_to_resids[i]]
+            spec_text += "\nDom-%s %s" % (i,  format(" ".join(sorted(list( resids_str )))) )
+        spec_text += "\nend\n"
+        spec_text += "\nchains-enumeration-begin\n"
+        spec_text += "%s like template-name\n"  % chain
+        spec_text += "end\n"
+        fp.write(spec_text)
+        fp.close()
+        print( ("Dumped " + ofp) )
+        cmd = " -f %s.pdb --domain-labels %s --load-chains %s" % (pdb_id, ofp, chain)
+        return cmd

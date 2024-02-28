@@ -53,13 +53,24 @@ Latex code:
 \newcommand{\inria}{\codecx{Inria}\xspace}
 \newcommand{\inra}{\codecx{INRA}\xspace}
 \newcommand{\inriacol}{\colorbox{cyan!30}{\textsc{Inria}}}
-\newcommand{\inracol}{\colorbox{green!20}{\textsc{INRA}\xspace}}
+\newcommand{\inriaCol}{\colorbox{cyan!30}{\textsc{Inria}}}
+
+\newcommand{\inraecol}{\colorbox{green!20}{\textsc{INRAe}\xspace}}
+\newcommand{\inraeCol}{\colorbox{green!20}{\textsc{INRAe}\xspace}}
 % info Herve Monod: e en minuscule sur le logo only
 \newcommand{\inrae}{\codecx{INRAE}\xspace}
 \newcommand{\inraefr}{\codecx{INRAE, France}\xspace}
 
+\newcommand{\ibsCol}{\colorbox{orange!30}{\textsc{UGA}\xspace}}%Univ Gre Alpes
+\newcommand{\ucamCol}{\colorbox{blue!50}{\textsc{UCam}\xspace}}
+\newcommand{\uliegeCol}{\colorbox{green!100}{\textsc{ULIEGE}\xspace}}
+\newcommand{\ipasCol}{\colorbox{yellow!90}{\textsc{IP}\xspace}}
+\newcommand{\ncbCol}{\colorbox{orange!30}{\textsc{NCB}\xspace}}
+
 
 \newcommand{\ucainriashort}{Inria - Université  Côte d'Azur\xspace}
+\newcommand{\inriaucashort}{Inria - Université  Côte d'Azur\xspace}
+
 \newcommand{\ucainria}{Centre Inria at Université Côte d'Azur, France\xspace}
 \newcommand{\ucainrialong}{\ucainria}
 %% \codecx{Universit\'e C\^ote d'Azur}, \codecx{Inria}. 2004 route des Lucioles, F-06902 Sophia Antipolis\xspace}
@@ -75,6 +86,9 @@ Latex code:
 \newcommand{\threeaishort}{3IA C\^ote d'Azur\xspace}
 
 \newcommand{\ucajedi}{\ensuremath{\text{UCA}^{JEDI}}\xspace}
+
+
+
 
 %% Groups
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -268,7 +282,7 @@ Latex code:
 \newcommand{\kmeansfunc}{\Phi_K} % kmeans functional
 \newcommand{\kmeansopt}{\Phi_{K,\text{OPT}}} % kmeans opt 
 \newcommand{\kmeansc}[1]{\mu(#1)} % kmeans center of sample
-
+\newcommand{\dbscan}{\codecx{DBSCAN}}
 
 %% Persistent LEvel Set Extraction
 \newcommand{\algoPlese}{\codecx{PLeSE}}
@@ -458,7 +472,9 @@ Latex code:
 
 \newcommand{\marmote}{\codecx{Marmote}}
 
-\newcommand{\sklearn}{\codecx{Sklearn}}
+\newcommand{\sklearn}{\codecx{scikit-learn}}
+\newcommand{\scikitlearn}{\codecx{scikit-learn}}
+
 \newcommand{\algoIsomap}{\codecx{ISOMAP}}
 \newcommand{\isomap}{\codecx{ISOMAP}}
 \newcommand{\algoTomato}{\codecx{Tomato}}
@@ -509,8 +525,18 @@ Latex code:
 
 \newcommand{\martini}{\codecx{MARTINI}}
 \newcommand{\wwwmartini}{\url{http://cgmartini.nl}}
+\newcommand{\swordt}{\codecx{SWORD2}}
+\newcommand{\unidoc}{\codecx{UniDoc}}
 
+\newcommand{\chainsaw}{\codecx{Chainsaw}}
 \newcommand{\spectrus}{\codecx{SPECTRUS}}
+
+
+
+
+
+
+
 \newcommand{\gromacs}{\codecx{gromacs}}
 \newcommand{\opep}{\codecx{OPEP}}
 \newcommand{\rosetta}{\codecx{Rosetta}}
@@ -524,8 +550,9 @@ Latex code:
 \newcommand{\scwrlf}{\codecx{SCWRL4}}
 
 \newcommand{\deepmind}{\codecx{Deepmind}}
-\newcommand{\alphafold}{\codecx{AlphaFold}}
-\newcommand{\alphafoldt}{\codecx{AlphaFold2}}
+\newcommand{\alphafoldo}{\codecx{AlphaFold}}
+\newcommand{\alphafold}{\codecx{AlphaFold2}}
+\newcommand{\omegafold}{\codecx{OmegaFold}}
 \newcommand{\AFT}{\codecx{AF2}}
 \newcommand{\evoformer}{\codecx{EvoFormer}}
 \NewDocumentCommand\aftConfidence{g}{\IfNoValueTF{#1}{lDDT\!-\!\Calpha}{lDDT\!-\!\Calpha{#1}}} % confidence score per residue
