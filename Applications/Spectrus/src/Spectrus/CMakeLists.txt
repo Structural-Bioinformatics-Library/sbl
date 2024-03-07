@@ -8,8 +8,8 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
 	  
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-spectrus) 
-    create_sbl_application(sbl-generate-prefactor)
+    create_sbl_application(sbl-spectraldom) 
+    create_sbl_application(sbl-spectraldom-generate-prefactor)
   endif()
 endif()
 

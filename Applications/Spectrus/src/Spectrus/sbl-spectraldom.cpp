@@ -23,7 +23,7 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 #include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
 
-#include "Spectrus.hpp"
+#include "Spectraldom.hpp"
 
 // Existing
 //i===============================================================================
