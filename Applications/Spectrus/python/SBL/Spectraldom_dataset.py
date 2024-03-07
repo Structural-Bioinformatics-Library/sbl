@@ -2,7 +2,7 @@ import re
 import pdb
 from os import path
 
-class Spectrus_dataset :
+class Spectraldom_dataset :
     def __init__(self, short_name, long_name, pdb_fpath, chain, msa_fpath, structures_fpath, dssp_fpath):
         self.short_name = short_name
         self.long_name  = long_name

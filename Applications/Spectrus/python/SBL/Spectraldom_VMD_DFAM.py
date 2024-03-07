@@ -5,8 +5,8 @@ import pdb
 
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
-# A class dumping (i) one VMD file for each clustering produced by Spectrus (ii) one file for DFAM matching
-class Spectrus_VMD_DFAM:
+# A class dumping (i) one VMD file for each clustering produced by Spectraldom (ii) one file for DFAM matching
+class Spectraldom_VMD_DFAM:
 
     def __init__(self, odir, pdb_fpath, pdb_id, chain, clusterings, k_values, original_spectrus=False):
         self.odir = odir
