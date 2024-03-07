@@ -1,3 +1,6 @@
+# 1.7.1
+ - Reanmes Spectrus application to Spectral_domain_explorer
+ 
 # 1.7.0
  - Adds Spectrus application and associated notebook
  - Fix Conformational ensemble analysis python script
