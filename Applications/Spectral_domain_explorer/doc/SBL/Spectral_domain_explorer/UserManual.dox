@@ -1,18 +1,18 @@
 /**
-\sbl_new_Conformational_package{Spectrus, F. Cazals and J. Herrmann and E. Sarti, Here you should put an abstract of your package}
+\sbl_new_Conformational_package{Spectral_domain_explorer, F. Cazals and J. Herrmann and E. Sarti, Here you should put an abstract of your package}
 */
 
 /**
-\sbl_start_package_user_manual{Spectrus}
+\sbl_start_package_user_manual{Spectral_domain_explorer}
 
-\sbl_add_logo_legend{Spectrus}
+\sbl_add_logo_legend{Spectral_domain_explorer}
 
 \sbl_add_authors{F. Cazals and J. Herrmann and E. Sarti}
 
 \tableofcontents
 
 
-\section sec-Spectrus-intro Introduction: from Spectrus to Spectrus++
+\section sec-Spectraldom-intro Introduction: from Spectrus to Spectraldom
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Defining <em> domains</em> within a polypeptide chain or protein
@@ -39,35 +39,35 @@ corresponding matrix \eql{W=(\wij)_{ij}} is passed to  spectral clustering to
 infer a predefined number of domains/clusters \eql{k} -- a number which is subsequently
 optimized.
 
-This package implements \latex{\spectruspp} \cite cazals2024simpler,
+This package implements \latex{\spectraldom} \cite cazals2024simpler,
 which simplifies and extends the original \latex{\spectrus} algorithm, offering three modes:
 
-\li Spectrus_ENM: the original \latex{\spectrus} mode \cite ponzoni2015spectrus,
+\li Spectraldom_ENM: the original \latex{\spectrus} mode \cite ponzoni2015spectrus,
 which applies to a single molecule.
 The fluctuation of Eq. \ref eq-fluct
 is derived from  an elastic network model (ENM)
 and the associated normal modes \cite atilgan2001anisotropy.
 
-\li Spectrus_DM: this new diffusion maps (DM) mode which simplifies the previous
+\li Spectraldom_DM: this new diffusion maps (DM) mode which simplifies the previous
 mode by plainly defining the similarity matrix from stiffness constants
 associated to pairwise covalent and non-covalent interactions.
 That is, the stiffnesses are directly used as weight/similarity matrix
 for spectral clustering, removing the calculations of normal modes.
 
-\li Spectrus_MSA: this new Multiple Sequence Alignment mode,
+\li Spectraldom_MSA: this new Multiple Sequence Alignment mode,
 to handle a collection of conformations of
 homologous proteins.  In this setting,  the fluctuation of Eq. \ref eq-fluct
 is computed from the atomic coordinates of \eql{\Calpha} carbons provided by the structures.
 
-\section sec-Spectrus-using Using Spectrus++
+\section sec-Spectraldom-using Using Spectraldom
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-spectrus-using-one Single structure: modes ENM and DM
+\subsection sec-spectraldom-using-one Single structure: modes ENM and DM
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> Background.</b> We first provide some key elements.
 
-\latex{\spectruspp} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
+\latex{\spectraldom} proposes the aforementioned three  modes (ENM, DM, MSA), which can be ascribed
 to two major modes: single structure (ENM, DM), and multiple structures (MSA).
 
 <p> Modes ENM and DM  require a PDB/mmCIF file and the specification of a chain. These two modes use
@@ -81,7 +81,7 @@ Note that two amino acids may interact in different ways. For example,
 two a.a. on the same generatrix of a \eql{\alpha}-helix interact
 non-covalently, but also via hydrogen bonding.  We therefore define
 two modes to define the weight \eql{\wij} of two residues with multiple
-interaction types, the \latex{\spectrusWmax} (resp. \latex{\spectrusWsum}) mode in which we take the
+interaction types, the \latex{\spectraldomWmax} (resp. \latex{\spectraldomWsum}) mode in which we take the
 max (resp. the sum) of individual stiffnesses.  In our helix example,
 one gets \eql{\gamma_{ij} = \max(\stiffnc, \stiffhbond)}, and
 \eql{\gamma_{ij} = \stiffnc+\stiffhbond} respectively.
@@ -101,7 +101,7 @@ the \latex{\kmeanspp} with random initialization is internally used
 obtained for a fixed number \eql{N_r(=10)} of runs/repeats of
 \latex{\kmeanspp}.
 
-The main options of \latex{\spectruspp} are:
+The main options of \latex{\spectraldom} are:
 \sbl_begin{options}
 \sbl_program_option_string{-f arg, Filepath to PDB or mmCIF file}
 \sbl_program_option_string{--load-chains, Chain of the PDB or mmCIF file to be processed}
@@ -120,7 +120,7 @@ The main options of \latex{\spectruspp} are:
 \sbl_program_option_string{--kmin arg (=2), Min num of clusters}
 \sbl_program_option_string{--kmax arg (=10), Max num of clusters}
 \sbl_end{options}
-NB: run \latex{\sblspectrus} to get all options.
+NB: run \latex{\sblspectraldom} to get all options.
 
 \sbl_begin{remark}
 Option structures-fpath takes as arg the filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain.
@@ -135,7 +135,7 @@ ADKKLVVATDTAFVPFEFKQGDLYVGFDVDLWAAIAKELKLDYELKPMDFSGIIPALQTKNVDLALAGITITDERKKAID
 
 
 <br><p><b> Output.</b>
-We noted above that \latex{\spectruspp} internally resorts to
+We noted above that \latex{\spectraldom} internally resorts to
 \eql{N_r(=10)} runs of \latex{\kmeanspp}. This said, the output is as follows:
 
 \li Two csv files containing scores: scores_repeats.csv, i.e. the scores obtained for all repeats and all values of \eql{k};
@@ -147,7 +147,7 @@ k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BI
 \endverbatim
 
 \li For each structure and each value of \eql{k}, one text file
-spectrus-clustering-pdbid-chaind-k.txt containing a list of pairs
+spectraldom-clustering-pdbid-chaind-k.txt containing a list of pairs
 \eql{(\text{resid} \in 1..\text{num\_valid\_residues}, \text{cluster\_index} \in 0..k-1)}.  As
 detailed below, valid residues are defined using - in the MSA and
 missing residues in structures.
@@ -158,15 +158,15 @@ We also create a \eql{(k+1)-th} representation, in CPK mode,
 for those resides which are present in a structure, but are invalidated
 by the MSA.
 
-\section sec-Spectrus-algos Algorithm
+\section sec-Spectraldom-algos Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We now review the main steps of the algorithm, see
 \cite ponzoni2015spectrus and \cite cazals2024simpler.
-The user is also referred to Section \ref sec-Spectrus-impl
+The user is also referred to Section \ref sec-Spectraldom-impl
 for more details on the C++ classes involved.
 
-\subsection sec-spectrus-step-one Building contact maps
+\subsection sec-spectraldom-step-one Building contact maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We record contacts between pairs of residues, identified by their sequence numbers.
@@ -191,13 +191,13 @@ CT_SS: contacts for disulfide bonds, CT_SALTB: contacts for salt bridges, etc.
 \sbl_end{remark}
 
 
-\subsection sec-spectrus-step-two Building the similarity matrix
+\subsection sec-spectraldom-step-two Building the similarity matrix
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now explain how the weights \eql{\wij} of the similarity matrix
 used for spectral clustering are computed.
 
-<br><p><b> Mode Spectrus_ENM.</b>
+<br><p><b> Mode Spectraldom_ENM.</b>
 Following \cite atilgan2001anisotropy, an elastic network model (ENM) is built from
 covalent and non covalent contacts.  The corresponding normal modes
 are computed, from which distance fluctuations for pairs of residues
@@ -209,10 +209,10 @@ Denote \eql{\sigma} the fluctuation stdev over all pairs. The fluctuation
 \f}
 
 
-<br><p><b> Mode Spectrus_DM.</b>  As noted above, each pair of
+<br><p><b> Mode Spectraldom_DM.</b>  As noted above, each pair of
 neighboring / interacting residues is assigned one or several stiffness
 values. In case of duplicate values for two residues, the max value is
-used -- mode \latex{\spectrusWmax}. To alleviate the incidence of the distance threshold \eql{\dmax} used to
+used -- mode \latex{\spectraldomWmax}. To alleviate the incidence of the distance threshold \eql{\dmax} used to
 identify neighboring residues, each stiffness constant is
 softened as follows--with \eql{d_0(=4\ANG)} a reference distance:
 
@@ -228,13 +228,13 @@ We take \eql{d_0 =4.5\ang}  as typical distance between consecutive
 The corresponding matrix \eql{W}  is directly used by
 the spectral clustering algorithm.
 
-<br><p><b> Mode Spectrus_MSA.</b>  The multiple sequence alignment
+<br><p><b> Mode Spectraldom_MSA.</b>  The multiple sequence alignment
 (MSA) mode handles the case of molecules with similar structures and
 disimilar sequences.  Given a MSA, the atomic distance fluctuation
 of  Eq. \ref eq-fluct is computed from the distances observed in the structures.
 
 
-\subsection sec-spectrus-step-three Spectral clustering for a fixed number k of clusters/domains
+\subsection sec-spectraldom-step-three Spectral clustering for a fixed number k of clusters/domains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The similarity matrix \eql{W} is used to perform spectral clustering, see
@@ -267,7 +267,7 @@ The generic implementation of \latex{\kmeanspp} summarizes all
 scores of a clustering within the class SBL::GT::K_means_scores.
 \sbl_end{remark}
 
-\subsection sec-spectrus-opt-clust Optimal number of clusters
+\subsection sec-spectraldom-opt-clust Optimal number of clusters
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Fixed value of k.</b> For a fixed value of \eql{k}, we assess the quality
@@ -311,7 +311,7 @@ than 35 amino acids (default size for a helix) are shaded, as decomposing a stru
 into SSE is not the goal pursued.
 \sbl_end{remark}
 
-\subsection sec-spectrus-opt-params Hyper-parameters: comments
+\subsection sec-spectraldom-opt-params Hyper-parameters: comments
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The following comments are in order regarding all parameters used:
@@ -326,12 +326,12 @@ used.  Smaller values yield sparse graphs which favor an
 over-segmentation.
 
 
-\section sec-Spectrus-impl Implementation
+\section sec-Spectraldom-impl Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The implementation requires a diverse set of pieces, which we now briefly present.
 
-\subsection sec-spectrus-main-classes Main classes
+\subsection sec-spectraldom-main-classes Main classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -462,8 +462,8 @@ on the unit sphere \eql{\Sd{k-1}}, for various values of \eql{k}.
 In practice, a table is stored in a cpp file at compile time, see below.
 
 
-<br><p><b> Spectrus.</b> We finally arrive
-at the class SBL::T_Spectrus  which implements the aforementioned three modes.
+<br><p><b> Spectraldom.</b> We finally arrive
+at the class SBL::T_Spectraldom which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
 the following design pattern to handle the three modes coherently
 and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
@@ -482,7 +482,7 @@ An instance of type SBL::CSB::T_Chains_residues_contiguous_indexer
 is also used to  record missing residues of all structures.
 
 
-The Spectrus traits class requires two types:
+The Spectraldom traits class requires two types:
 
 \li Polypeptide_chain_representation : default class used is
 SBL::CSB::T_Polypeptide_chain_representation,
@@ -498,21 +498,21 @@ reverse maps provided by the class
 SBL::CSB::T_Multiple_sequence_alignment_DS .
 
 
-\subsection sec-spectrus-main-programs Programs and scripts provided
+\subsection sec-spectraldom-main-programs Programs and scripts provided
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> Main executable: \latex{\sblspectrus}:</b>
-the main program implementing \latex{\spectruspp}, as described above.
+<br><p><b> Main executable: \latex{\sblspectraldom}:</b>
+the main program implementing \latex{\spectraldom}, as described above.
 
-<br><p><b> Main script: sbl-spectrus-run.py</b>:
-a script calling \latex{\sblspectrus}, and also providing a number
+<br><p><b> Main script: sbl-spectraldom-run.py</b>:
+a script calling \latex{\sblspectraldom}, and also providing a number
 of post-processing steps, including
 (i) the generation of the quality plot
 (ii) the generation of visualization files for VMD, and
 (iii) the generation of spec files
 to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distances_flexible} .
 
-<br><p><b> Reducing fragmentation:  sbl-spectrus-defrag.py</b>:
+<br><p><b> Reducing fragmentation:  sbl-spectraldom-defrag.py</b>:
 a script used to remove fragmentation of the domains identified. See
 paper \cite cazals2024simpler for details.
 
@@ -520,13 +520,13 @@ paper \cite cazals2024simpler for details.
 prefactors involved in the scores \eql{\spectrusscore{k}{n}}, the
 package provides
 
-\li sbl-generate-prefactor.cpp/exe : runs \latex{\kmeanspp}
+\li sbl-spectraldom-generate-prefactor.cpp/exe : runs \latex{\kmeanspp}
 for random points on a sphere of various dimension, and generates a csv file containing the prefactors;
 
-\li sbl-spectrus-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
-which is used to compile \latex{\sblspectrus}.
+\li sbl-spectraldom-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
+which is used to compile \latex{\sblspectraldom}.
 
-\section sec-spectrus-jupyter   Jupyter demo
+\section sec-spectraldom-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 See the following jupyter demos:
