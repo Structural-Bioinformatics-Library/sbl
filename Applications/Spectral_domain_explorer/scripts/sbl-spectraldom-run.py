@@ -95,7 +95,7 @@ class Project:
             if self.options["run_mode"] != "run":
                 print("\n")
                 print("#i################################################################################")
-                print("+++ Spectrus-run.py analysis...")
+                print("+++ Spectraldom-run.py analysis...")
                 print("#i################################################################################")
                 # best clustering
                 k_values = run.get_best_k() # todo: local max
@@ -121,7 +121,7 @@ class Project:
                     my_clusters = os.popen(cmd).readlines()
                     visu = Spectraldom_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
-                print("--- Spectrus-run.py analysis done\n")
+                print("--- Spectraldom-run.py analysis done\n")
                 print("\n=== (rmsdcomb) Command to run the combined RMSD calculation:\n", cmd_align)
 
                 # COMMAND to run sbl-cmp-clust-dfam.exe
