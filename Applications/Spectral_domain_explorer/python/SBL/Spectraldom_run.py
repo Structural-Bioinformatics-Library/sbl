@@ -71,9 +71,9 @@ class Spectraldom_run :
         # to manipulate via options! todo: move as self.m_ds
         self.options["dataset"] = ds
 
-        lines =  os.popen('which sbl-spectrus.exe').readlines()
+        lines =  os.popen('which sbl-spectraldom.exe').readlines()
         if len(lines)!=1:
-            sys.exit("Problem in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
+            sys.exit("Problem in retrieving the executable sbl-spectraldom.exe. Make sure it is in your PATH")
         self.spectrus_exe = lines[0].strip()
 
         # Command and info to create the output directory
@@ -206,7 +206,7 @@ class Spectraldom_run :
     def get_clusterings_for_k_values(self, k_values):
         fnames = []
         for k in k_values:
-            cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
+            cmd = "ls %s/spectraldom-clustering*-k%s.txt" % (self.odir_path, k)
             lines = os.popen(cmd).readlines()
             if len(lines)!=1 and len(lines) != 2:
                 print(lines)

@@ -20,21 +20,18 @@
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Spectrus
+%% Spectrus and spectraldom
+%% NB: we originally named our program spectruspp ... but the Italian colleagues
+%% complained
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\spectrusori}{\codecx{SPECTRUS-ori}}
-\newcommand{\sblspectrus}{\codecx{sbl-spectrus.exe}}
+\newcommand{\sblspectraldom}{\codecx{sbl-spectraldom.exe}}
 
-%%\newcommand{\spectruspp}{\codecx{SPECTRUS++}}
+%%\newcommand{\spectraldom}{\codecx{SPECTRUS++}}
 %% to pass the mode ENM, DM, ETC
-\NewDocumentCommand\spectruspp{g}{%
-\IfNoValueTF{#1}
-{\codecx{SPECTRUS++}}
-{\codecx{SPECTRUS++/#1}}
-}
-
-\newcommand{\spectrusWmax}{{\tt Weight-Max}\xspace}
-\newcommand{\spectrusWsum}{{\tt Weight-Sum}\xspace}
+\NewDocumentCommand\spectraldom{g}{\IfNoValueTF{#1}{\codecx{SPECTRALDOM}}{\codecx{SPECTRALDOM/#1}}}
+\newcommand{\spectraldomWmax}{{\tt Weight-Max}\xspace}
+\newcommand{\spectraldomWsum}{{\tt Weight-Sum}\xspace}
 
 
 % #1: k; #2: n

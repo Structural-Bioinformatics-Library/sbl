@@ -4,8 +4,8 @@ import glob
 import argparse
 import subprocess
 
-from SBL.Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
-from SBL.Spectrus_postprocessing import Postprocessing
+from SBL.Spectraldom_VMD_DFAM import Spectraldom_VMD_DFAM
+from SBL.Spectraldom_postprocessing import Postprocessing
 
 #i################################################################################
 

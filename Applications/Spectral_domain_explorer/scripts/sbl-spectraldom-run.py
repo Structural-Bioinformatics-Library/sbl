@@ -11,18 +11,18 @@ from os import path
 import pdb
 import sys
 
-from SBL import Spectrus_dataset
-from Spectrus_dataset import Spectrus_dataset
-from SBL import Spectrus_run
-from Spectrus_run import Spectrus_run
+from SBL import Spectraldom_dataset
+from Spectraldom_dataset import Spectraldom_dataset
+from SBL import Spectraldom_run
+from Spectraldom_run import Spectraldom_run
 
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
-from SBL import Spectrus_VMD_DFAM
-from Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
+from SBL import Spectraldom_VMD_DFAM
+from Spectraldom_VMD_DFAM import Spectraldom_VMD_DFAM
 
-#  ./sbl-spectrus.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-max-dist 10 --mode ENM
+#  ./sbl-spectraldom.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-max-dist 10 --mode ENM
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"
 # my_pdb_file_path = "AF-Q9UJ70-F1-model_v4.pdb"
 
@@ -72,7 +72,7 @@ class Project:
 
 
     def run(self):
-        run = Spectrus_run(self.options)
+        run = Spectraldom_run(self.options)
         # odirn = run.get_odir_name() # filename
         odirp = run.get_odir_path()   # directory
         resids = run.get_resids()
@@ -119,7 +119,7 @@ class Project:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
                     cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
-                    visu = Spectrus_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
+                    visu = Spectraldom_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectrus-run.py analysis done\n")
                 print("\n=== (rmsdcomb) Command to run the combined RMSD calculation:\n", cmd_align)

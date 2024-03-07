@@ -36,9 +36,9 @@ class Postprocessing:
             cl_fn = options["clust_fn1"]
         else:
             try:
-                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectraldom-clustering-*-?-k?.txt")[0]
             except:
-                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectraldom-clustering-*_?-k?.txt")[0]
         resid = []
         with open(cl_fn) as f:
             for line in f:

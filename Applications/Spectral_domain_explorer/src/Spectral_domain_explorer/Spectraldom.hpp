@@ -699,7 +699,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::dump_clustering(unsigned k, std::vec
       file_name_stream << m_result_dir << "/";
     }
     assert(m_pdb_ids.size() == 1);
-    file_name_stream << "spectrus-clustering-" << m_pdb_ids[0] << "-" << m_pcr_vec[0]->get_chain_id() <<  "-k" << k << ".txt";
+    file_name_stream << "spectraldom-clustering-" << m_pdb_ids[0] << "-" << m_pcr_vec[0]->get_chain_id() <<  "-k" << k << ".txt";
     std::ofstream out_clusters(file_name_stream.str());
 
     // NB: maps are sequences indices: add smallest resid  for that sequence
@@ -713,15 +713,12 @@ void T_Spectraldom<SpectraldomTraitsClass>::dump_clustering(unsigned k, std::vec
   else {
     for (unsigned chain_i = 0; chain_i < m_msa->get_nb_sequences(); chain_i++){
       std::ostringstream file_name_stream;
-      //if (m_result_dir.size() != 0) file_name_stream << m_result_dir << "/";
-      //file_name_stream << "spectrus-clustering-" << m_pdb_ids[chain_i] << "-" << m_msa->get_sequence_name(chain_i) << "-k" << k << ".txt";
-
-	  // std::string pdbid_chainid = "%s_%s" % m_pdb_ids[chain_i] % m_pcr_vec[chain_i]->get_chain_id();
-	  boost::format fm = boost::format("%s/spectrus-clustering-%s-%s-k%d.txt") % \
-		// m_result_dir % m_pdb_ids[chain_i] %  m_msa->get_sequence_description(chain_i) % k;
-		m_result_dir % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id() % k;
+      // std::string pdbid_chainid = "%s_%s" % m_pdb_ids[chain_i] % m_pcr_vec[chain_i]->get_chain_id();
+      boost::format fm = boost::format("%s/spectraldom-clustering-%s-%s-k%d.txt") % \
+	// m_result_dir % m_pdb_ids[chain_i] %  m_msa->get_sequence_description(chain_i) % k;
+	m_result_dir % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id() % k;
       std::ofstream out_clusters( fm.str() );
-
+      
       for(unsigned i=0; i<m_dim_nvi; i++)
 	out_clusters <<
 	  m_resseqnum_min[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
