@@ -117,7 +117,7 @@ class Project:
                 self.get_pdbPath_pdbId_chain_list()
                 for (pdb_fp, pdb_id, chain) in self.pdb_list:
                     pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
-                    cmd = "ls %s/spectrus-clustering-%s-*k*.txt" % (odirp, pdb_id)
+                    cmd = "ls %s/spectraldom-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
                     visu = Spectraldom_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
