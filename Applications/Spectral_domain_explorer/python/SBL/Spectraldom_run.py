@@ -12,14 +12,14 @@ import pdb
 
 from SBL import SBL_pytools
 
-from Spectrus_dataset import Spectrus_dataset
+from Spectraldom_dataset import Spectraldom_dataset
 
 # import constants as c
 
 
-class Spectrus_run :
+class Spectraldom_run :
     # A spectrus run correspond to runnimg the spectrus executable once with a set of parameters
-    # A run object is then used inside a Spectrus_experiment, which isn't much more than a set of runs.
+    # A run object is then used inside a Spectraldom_experiment, which isn't much more than a set of runs.
     #
     # This class gather all input parameters, creates a unique folder name for the output of the run
     # and create the command line needed to start the run
@@ -29,7 +29,7 @@ class Spectrus_run :
     # This class is also responsible for keeping track of the results paths and for parsing the results
 
 # todo: use options map
-# add param which is a Spectrus_dataset
+# add param which is a Spectraldom_dataset
 
 
     def dump(self):
@@ -59,7 +59,7 @@ class Spectrus_run :
         spec_name = re.sub("\.\w{3}$", "", spec_name)
 
         # Dataset DS
-        ds =   Spectrus_dataset(
+        ds =   Spectraldom_dataset(
             short_name = spec_name,
             long_name = spec_name,
             pdb_fpath = self.options["pdb_fpath"],
@@ -71,9 +71,9 @@ class Spectrus_run :
         # to manipulate via options! todo: move as self.m_ds
         self.options["dataset"] = ds
 
-        lines =  os.popen('which sbl-spectrus.exe').readlines()
+        lines =  os.popen('which sbl-spectraldom.exe').readlines()
         if len(lines)!=1:
-            sys.exit("Problem in retrieving the executable sbl-spectrus.exe. Make sure it is in your PATH")
+            sys.exit("Problem in retrieving the executable sbl-spectraldom.exe. Make sure it is in your PATH")
         self.spectrus_exe = lines[0].strip()
 
         # Command and info to create the output directory
@@ -206,7 +206,7 @@ class Spectrus_run :
     def get_clusterings_for_k_values(self, k_values):
         fnames = []
         for k in k_values:
-            cmd = "ls %s/spectrus-clustering*-k%s.txt" % (self.odir_path, k)
+            cmd = "ls %s/spectraldom-clustering*-k%s.txt" % (self.odir_path, k)
             lines = os.popen(cmd).readlines()
             if len(lines)!=1 and len(lines) != 2:
                 print(lines)

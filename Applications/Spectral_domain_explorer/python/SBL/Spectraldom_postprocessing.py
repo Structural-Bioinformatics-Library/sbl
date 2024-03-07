@@ -4,8 +4,8 @@ import glob
 import argparse
 import subprocess
 
-from SBL.Spectrus_VMD_DFAM import Spectrus_VMD_DFAM
-from SBL.Spectrus_stats_utils import VoI
+from SBL.Spectraldom_VMD_DFAM import Spectraldom_VMD_DFAM
+from SBL.Spectraldom_stats_utils import VoI
 from SBL.DFamily_metaclusters import DFamily_metaclusters
 
 class Postprocessing:
@@ -36,9 +36,9 @@ class Postprocessing:
             cl_fn = options["clust_fn1"]
         else:
             try:
-                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*-?-k?.txt")[0]
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectraldom-clustering-*-?-k?.txt")[0]
             except:
-                cl_fn = glob.glob(self.options["results_dir"] + "/spectrus-clustering-*_?-k?.txt")[0]
+                cl_fn = glob.glob(self.options["results_dir"] + "/spectraldom-clustering-*_?-k?.txt")[0]
         resid = []
         with open(cl_fn) as f:
             for line in f:
@@ -70,9 +70,9 @@ class Postprocessing:
 
         stretches = self.find_stretches(clust1)
         clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
-        visu = Spectrus_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
+        visu = Spectraldom_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
-    
+
     def _find_peaks_in_list(self, l):
         if len(l) < 2:
             sys.exit("The list provided contains less than 2 elements: no peak can be found")
@@ -155,6 +155,6 @@ class Postprocessing:
         with open(new_clust_fn, "w") as f:
             f.write("#resid cluster_index\n")
             for i in range(len(resid)):
-                f.write("{0} {1}\n".format(resid[i], new_clust[i])) 
+                f.write("{0} {1}\n".format(resid[i], new_clust[i]))
 
         return new_clust, new_clust_fn

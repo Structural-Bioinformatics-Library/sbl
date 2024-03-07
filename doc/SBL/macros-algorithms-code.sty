@@ -15,9 +15,15 @@
 
 
 
-
 %% sec:General macros for code and algos
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% sec:Verbatim on a line
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\NewDocumentCommand{\verblinett}{v}{{\tt #1}}
+\NewDocumentCommand{\verblineem}{v}{{\em #1}}
+\NewDocumentCommand{\verblinebf}{v}{{\bf #1}}
 
 
 % removed \text{}
@@ -60,6 +66,9 @@ Latex code:
 % info Herve Monod: e en minuscule sur le logo only
 \newcommand{\inrae}{\codecx{INRAE}\xspace}
 \newcommand{\inraefr}{\codecx{INRAE, France}\xspace}
+
+\newcommand{\citcomCol}{\colorbox{green!20}{\textsc{CiTCoM}\xspace}}
+
 
 \newcommand{\ibsCol}{\colorbox{orange!30}{\textsc{UGA}\xspace}}%Univ Gre Alpes
 \newcommand{\ucamCol}{\colorbox{blue!50}{\textsc{UCam}\xspace}}
@@ -174,6 +183,8 @@ Latex code:
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% ongoing
+\newcommand{\gcThesis}{Attention mechanisms for graphical models, with applications to protein structure analysis\xspace}
+
 \newcommand{\todThesis}{A kinematic view of protein loop flexibility, with applications to conformational exploration\xspace}
 
 %% done
@@ -277,6 +288,8 @@ Latex code:
 \newcommand{\algoKmeans}{\codecx{k-means}}
 \newcommand{\kmeans}{\codecx{k-means}}
 \newcommand{\kmeanspp}{\codecx{k-means++}}
+\newcommand{\kmedoids}{\codecx{k-medoids}}
+
 \newcommand{\relu}{\codecx{RELU}}
 
 \newcommand{\kmeansfunc}{\Phi_K} % kmeans functional
@@ -290,7 +303,7 @@ Latex code:
 \newcommand{\tapenade}{\codecx{Tapenade}}
 \newcommand{\unidec}{\codecx{UniDec}}
 
-
+\newcommand{\treeexplainer}{\codecx{TreeExplainer}}
 
 %% sec:Names
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -298,14 +311,14 @@ Latex code:
 \newcommand{\grobner}{Gr\"obner\xspace}
 \newcommand{\mobius}{M\"obius\xspace}
 
+\newcommand{\renyi}{R\'enyi\xspace}
 \newcommand{\come}{C\^ome\xspace}
 \newcommand{\jeremie}{J\'er\'emie\xspace}
 \newcommand{\timothee}{Timoth\'ee\xspace}
 \newcommand{\frederic}{Fr\'ed\'eric\xspace}
 \newcommand{\frederict}{Fr\a'ed\a'eric\xspace}
 \newcommand{\remi}{R\'emi\xspace}
-
-
+\newcommand{\NGo}{G\={o}\xspace}
 \newcommand{\joel}{Jo\"el\xspace}
 \newcommand{\noel}{No\"el\xspace}
 \newcommand{\seb}{S\'ebastien\xspace}
@@ -394,6 +407,14 @@ Latex code:
 % \IfNoValueTF{#1}{\ensuremath{\nu_N}\xspace}{\ensuremath{\nu_{#1}}}\xspace}
 \newcommand{\scoreVINF}{\ensuremath{s_{VI}}}
 \newcommand{\bigweight}{\ensuremath{W}}
+
+
+%\NewDocumentCommand\varinf{g}{\IfNoValueTF{#1}{\text{VI}}{\text{VI}(#1)}}
+%% opt args: passed with []: o O{default}; passed with {}: g G{default}
+\NewDocumentCommand\varinf{O{} g}{
+\text{VI}_{#1}
+\IfNoValueTF{#2}{}{(#2)}
+}
 
 
 %% algorithms
@@ -527,10 +548,7 @@ Latex code:
 \newcommand{\wwwmartini}{\url{http://cgmartini.nl}}
 \newcommand{\swordt}{\codecx{SWORD2}}
 \newcommand{\unidoc}{\codecx{UniDoc}}
-
 \newcommand{\chainsaw}{\codecx{Chainsaw}}
-\newcommand{\spectrus}{\codecx{SPECTRUS}}
-
 
 
 

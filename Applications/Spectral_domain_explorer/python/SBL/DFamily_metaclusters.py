@@ -2,7 +2,7 @@ import os
 import sys
 import subprocess
 
-from SBL.Spectrus_stats_utils import VoI
+from SBL.Spectraldom_stats_utils import VoI
 
 class DFamily_metaclusters():
     def __init__(self, f1, f2):
@@ -29,7 +29,7 @@ class DFamily_metaclusters():
 
         dfam1, dfam2 = self.dfam1, self.dfam2
         print(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100")
-        subprocess.run(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100", shell=True) 
+        subprocess.run(f"sbl-cmp-clust-dfam.exe -f {dfam1} -f {dfam2} --diameter-constraint 2 --num-iterations 100", shell=True)
 
 
     def find_metaclusters(self):
@@ -52,18 +52,18 @@ class DFamily_metaclusters():
             for line in f.readlines():
                 fields = line.split()
                 clust1.append(fields[0])
- 
+
         clust2 = []
         with open(self.dfam2) as f:
             for line in f.readlines():
                 fields = line.split()
                 clust2.append(fields[0])
 
-        #print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2])) 
+        #print("CLUSTS", set(clust1), set(clust2), set([x for x in meta_conv1]), set([x for x in meta_conv2]))
         for i in range(len(clust1)):
             clust1[i] = meta_conv1[clust1[i]]
             clust2[i] = meta_conv2[clust2[i]]
- 
+
         return clust1, clust2
 
 

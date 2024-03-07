@@ -1,3 +1,5 @@
+#pragma once
+
 // Copyright (c) 2008-2018 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
@@ -22,9 +24,6 @@
 //                 Edoardo Sarti  <edoardo.sarti@inria.fr>
 //
 //
-
-#ifndef _SBL_ENM_HPP_
-#define _SBL_ENM_HPP_
 
 // https://doc.cgal.org/latest/Spatial_searching/index.html#title8
 //#include <CGAL/Epick_d.h>
@@ -58,7 +57,7 @@ const char* NCOV_mode_str[] = {"NCOV_undef", "NCOV_soft", "NCOV_hard"};
 
 
 /**
-\sbl_add_package_main_class{Spectrus,T_Elastic_network_model,Elastic network model for a polypeptide chain,
+\sbl_add_package_main_class{Spectral_domain_explorer,T_Elastic_network_model,Elastic network model for a polypeptide chain,
 
     \details Implements the ENM of Bahar et all 2001. Importantly\, all indices manipulated
 are contiguous indices as provided by the class T_Chains_residues_contiguous_indexer. This
@@ -488,4 +487,4 @@ fill_matrix_DM_weights_from_residue_contacts(Matrix_sparse& DM_weights)
   }//end namespace GT
 }//end namespace CSB
 
-#endif
+

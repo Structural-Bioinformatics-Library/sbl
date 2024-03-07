@@ -23,7 +23,7 @@
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 #include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
 
-#include "Spectrus.hpp"
+#include "Spectraldom.hpp"
 
 // Existing
 //i===============================================================================
@@ -49,15 +49,15 @@ typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_represe
 // With filter
 typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CSB::Residue_one_letter_code, float, Resids_presence_mapper> MSA_one_letter_code;
 
-class Spectrus_traits_class_sbl{
+class Spectraldom_traits_class_sbl{
   public:
   typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
   typedef MSA_one_letter_code Multiple_sequence_alignment;
 
 };
-typedef T_Spectrus<Spectrus_traits_class_sbl> Spectrus;
+typedef T_Spectraldom<Spectraldom_traits_class_sbl> Spectraldom;
 
-typedef Spectrus::Elastic_network_model Elastic_network_model;
+typedef Spectraldom::Elastic_network_model Elastic_network_model;
 
 
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_rep_loader& loader)
@@ -78,21 +78,21 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 
     ("output-dir,r", boost::program_options::value<std::string>(), "Output directory")
 
-    ("dmax-contacts",     boost::program_options::value<double>(&Spectrus::s_dmax_contacts)->default_value(10.), "Dmax distance for non covalent contacts")
+    ("dmax-contacts",     boost::program_options::value<double>(&Spectraldom::s_dmax_contacts)->default_value(10.), "Dmax distance for non covalent contacts")
     ("stiffness-cov", boost::program_options::value<double>()->default_value(10.), "Stiffness for covalent contacts") // 10
     ("stiffness-ncov", boost::program_options::value<double>()->default_value(1.), "Stiffness for non-covalent covalent contacts") // 1
     ("stiffness-hbond", boost::program_options::value<double>()->default_value(0.5), "Stiffness for hydrogen bonds")
-    ("sse", boost::program_options::bool_switch(&Spectrus::s_use_SSE)->implicit_value(true)->default_value(false), "Use SSE info from PDB or mmCIF header to define h-bonds")
+    ("sse", boost::program_options::bool_switch(&Spectraldom::s_use_SSE)->implicit_value(true)->default_value(false), "Use SSE info from PDB or mmCIF header to define h-bonds")
     ("dssp-fpath", boost::program_options::value<std::string>(), "Filepath to a dssp file")
     ("stiffness-mode", boost::program_options::value<std::string>(&Elastic_network_model::s_stiffness_mode_str)->default_value("max"), "Stiffness mode: sum or max")
 
     ("dzero", boost::program_options::value<double>(&Elastic_network_model::s_d0)->default_value(4.5), "Distance d0 used to soften the stiffnesses")
     ("sigma", boost::program_options::value<double>(&Elastic_network_model::s_sigma)->default_value(0.5), "Stdev used to soften the stiffnesses")
 
-    ("kmin", boost::program_options::value<unsigned>(&Spectrus::s_min_k)->default_value(2), "Min num of clusters")
-    ("kmax", boost::program_options::value<unsigned>(&Spectrus::s_max_k)->default_value(10), "Max num of clusters")
+    ("kmin", boost::program_options::value<unsigned>(&Spectraldom::s_min_k)->default_value(2), "Min num of clusters")
+    ("kmax", boost::program_options::value<unsigned>(&Spectraldom::s_max_k)->default_value(10), "Max num of clusters")
 
-    ("verbose,v", boost::program_options::bool_switch(&Spectrus::s_verbose)->implicit_value(true)->default_value(false), "print log messages")
+    ("verbose,v", boost::program_options::bool_switch(&Spectraldom::s_verbose)->implicit_value(true)->default_value(false), "print log messages")
 
     ("use-jacobi-svd,J", boost::program_options::bool_switch()->implicit_value(true)->default_value(false), "use Jacobi EigenSolver instead of BDCSVD")
 
@@ -167,21 +167,21 @@ int main(int argv, char** argc) {
   Protein_rep_loader loader;
   Protein_rep_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
-  // add spectrus options and parse command line
+  // add spectraldom options and parse command line
   // bool help  = false;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm, loader);
 
-  // Spectrus mode
-  Spectrus_mode spectrus_mode = Spectrus_mode::Spectrus_DM;//default
+  // Spectraldom mode
+  Spectraldom_mode spectraldom_mode = Spectraldom_mode::Spectraldom_DM;//default
   if (vm.count("mode")){
 	  std::string tmp =   vm["mode"].as<std::string>();
-	  if (tmp == "MSA") spectrus_mode = Spectrus_mode::Spectrus_MSA;
-	  else if (tmp == "DM")  spectrus_mode = Spectrus_mode::Spectrus_DM;
-	  else if (tmp == "ENM") spectrus_mode = Spectrus_mode::Spectrus_ENM;
-	  else {std::cerr << "Spectrus mode unknown.  exiting.\n"; exit(0); }
+	  if (tmp == "MSA") spectraldom_mode = Spectraldom_mode::Spectraldom_MSA;
+	  else if (tmp == "DM")  spectraldom_mode = Spectraldom_mode::Spectraldom_DM;
+	  else if (tmp == "ENM") spectraldom_mode = Spectraldom_mode::Spectraldom_ENM;
+	  else {std::cerr << "Spectraldom mode unknown.  exiting.\n"; exit(0); }
   }
-  if (vm.count("msa-fpath")>0) spectrus_mode = Spectrus_mode::Spectrus_MSA;
+  if (vm.count("msa-fpath")>0) spectraldom_mode = Spectraldom_mode::Spectraldom_MSA;
 
   // structures_fpath for MSA has priority over a single pdb file
   if (vm.count("structures-fpath")) {
@@ -219,7 +219,7 @@ int main(int argv, char** argc) {
   }
   std::string result_dir = std::filesystem::canonical(result_dir_path).string();
 
-  // Prepare the pieces of info to be passed to Spectrus
+  // Prepare the pieces of info to be passed to Spectraldom
   std::cout << "Pdb files found : \n";
   unsigned i = 0;
   std::vector<std::string> my_files;
@@ -275,8 +275,8 @@ int main(int argv, char** argc) {
 
   // unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>(); // 0 imposed
   unsigned max_num_dashes = 0;
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
-    if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
+  if (spectraldom_mode == Spectraldom_mode::Spectraldom_MSA){
+    if (vm.count("msa-fpath") == 0) std::cerr << "For spectraldom MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
     std::string msa_file_path = vm["msa-fpath"].as<std::string>();
     if (!msa.load(msa_file_path)) { return -1; }
 
@@ -299,32 +299,32 @@ int main(int argv, char** argc) {
   }
 
   // Common options
-  Spectrus spectrus(my_pdb_ids, pcrep_chains, result_dir);
-  spectrus.set_spectrus_mode(spectrus_mode);
-  spectrus.set_msa(&msa);
+  Spectraldom spectraldom(my_pdb_ids, pcrep_chains, result_dir);
+  spectraldom.set_spectraldom_mode(spectraldom_mode);
+  spectraldom.set_msa(&msa);
 
   /*
-  spectrus.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
-  spectrus.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
-  spectrus.set_min_k( vm["kmin"].as<unsigned>() );
-  spectrus.set_max_k( vm["kmax"].as<unsigned>() );
-  spectrus.set_verbose(vm["verbose"].as<bool>());
+  spectraldom.set_contact_map_dist_threshold (vm["ncov-max-dist"].as<double>());
+  spectraldom.set_similarity_distance_threshold(vm["sim-max-dist"].as<double>());
+  spectraldom.set_min_k( vm["kmin"].as<unsigned>() );
+  spectraldom.set_max_k( vm["kmax"].as<unsigned>() );
+  spectraldom.set_verbose(vm["verbose"].as<bool>());
   */
 
   // Specific options
-  if (spectrus_mode == Spectrus_mode::Spectrus_MSA){
+  if (spectraldom_mode == Spectraldom_mode::Spectraldom_MSA){
   }
   // modes DM or ENM: single structure used
   else	{
-    spectrus.set_spectrus_mode(spectrus_mode);
-    spectrus.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
-    spectrus.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
-    spectrus.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
-    spectrus.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
+    spectraldom.set_spectraldom_mode(spectraldom_mode);
+    spectraldom.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
+    spectraldom.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
+    spectraldom.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
+    spectraldom.set_use_BDCSVD(not vm["use-jacobi-svd"].as<bool>());
 
     if (vm.count("dssp-fpath"))
-      spectrus.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
+      spectraldom.set_dssp_fname(vm["dssp-fpath"].as<std::string>());
   }// DM or ENM
 
-  spectrus.doit_all();
+  spectraldom.doit_all();
 }
