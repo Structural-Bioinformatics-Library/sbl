@@ -271,7 +271,7 @@ public :
   //void set_max_k(unsigned max_k){m_max_k = max_k;}
 
  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
-  Spectraldom_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
+  Spectraldom_scores get_normalized_spectraldom_score(K_means_scores s, unsigned k, unsigned n){
     return Spectraldom_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
 
   void dump_scores(std::vector<Spectraldom_scores>&,std::string);
@@ -683,7 +683,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::permute_cluster_id(unsigned k, std::
 
 }
 
-// cluster name: spectrus-cluster-{pdbid-chainid|msa}-k.txt
+// cluster name: spectraldom-cluster-{pdbid-chainid|msa}-k.txt
 // Clustering: for each valid index, index of the cluster it belongs to
 // NB: there is no point in dumping resid not valid
 template <class SpectraldomTraitsClass>
@@ -841,8 +841,8 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
     Spectral_clust sc(m_g); // preprocess already called in constructor
 
     // Step 4b: k_means iterations
-    std::vector<Spectraldom_scores> spectrus_scores_best;
-    std::vector<Spectraldom_scores> spectrus_scores_all;
+    std::vector<Spectraldom_scores> spectraldom_scores_best;
+    std::vector<Spectraldom_scores> spectraldom_scores_all;
     std::cout << "...Spectraldom: running  k_means for k = ";
     for (unsigned k = Self::s_min_k; k <= Self::s_max_k; k++){
       std::cout << k << " ";
@@ -861,7 +861,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 	  continue;
 
 	repeats_ok++;
-	spectrus_scores_all.push_back(get_normalized_spectrus_score(km_scores, k, clustering.size()));
+	spectraldom_scores_all.push_back(get_normalized_spectraldom_score(km_scores, k, clustering.size()));
 	if (!best_set){
 	  best_set = true;
 	  km_scores_best = km_scores;
@@ -882,7 +882,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 	}// end update
       }// end repeats
       if (best_set){
-	spectrus_scores_best.push_back(get_normalized_spectrus_score(km_scores_best, k, best_clustering.size()));
+	spectraldom_scores_best.push_back(get_normalized_spectraldom_score(km_scores_best, k, best_clustering.size()));
 	// to ease data analysis, we permute the cluster id in such a way that homologous domains
 	// are likely to correspond to the same residues
 	permute_cluster_id(k, best_clustering);
@@ -893,8 +893,8 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
     } // iteration for k
     std::cout << "\n";
 
-    dump_scores(spectrus_scores_best,"scores-best.csv");
-    dump_scores(spectrus_scores_all,"scores-repeats.csv");
+    dump_scores(spectraldom_scores_best,"scores-best.csv");
+    dump_scores(spectraldom_scores_all,"scores-repeats.csv");
     std::cout << "---Spectraldom done\n";
     std::cout << "---Spectraldom done\n";
   }

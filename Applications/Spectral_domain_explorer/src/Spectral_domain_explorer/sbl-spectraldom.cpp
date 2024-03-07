@@ -167,21 +167,21 @@ int main(int argv, char** argc) {
   Protein_rep_loader loader;
   Protein_rep_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
-  // add spectrus options and parse command line
+  // add spectraldom options and parse command line
   // bool help  = false;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm, loader);
 
   // Spectraldom mode
-  Spectraldom_mode spectrus_mode = Spectraldom_mode::Spectraldom_DM;//default
+  Spectraldom_mode spectraldom_mode = Spectraldom_mode::Spectraldom_DM;//default
   if (vm.count("mode")){
 	  std::string tmp =   vm["mode"].as<std::string>();
-	  if (tmp == "MSA") spectrus_mode = Spectraldom_mode::Spectraldom_MSA;
-	  else if (tmp == "DM")  spectrus_mode = Spectraldom_mode::Spectraldom_DM;
-	  else if (tmp == "ENM") spectrus_mode = Spectraldom_mode::Spectraldom_ENM;
+	  if (tmp == "MSA") spectraldom_mode = Spectraldom_mode::Spectraldom_MSA;
+	  else if (tmp == "DM")  spectraldom_mode = Spectraldom_mode::Spectraldom_DM;
+	  else if (tmp == "ENM") spectraldom_mode = Spectraldom_mode::Spectraldom_ENM;
 	  else {std::cerr << "Spectraldom mode unknown.  exiting.\n"; exit(0); }
   }
-  if (vm.count("msa-fpath")>0) spectrus_mode = Spectraldom_mode::Spectraldom_MSA;
+  if (vm.count("msa-fpath")>0) spectraldom_mode = Spectraldom_mode::Spectraldom_MSA;
 
   // structures_fpath for MSA has priority over a single pdb file
   if (vm.count("structures-fpath")) {
@@ -275,8 +275,8 @@ int main(int argv, char** argc) {
 
   // unsigned max_num_dashes = vm["msa-dashes"].as<unsigned>(); // 0 imposed
   unsigned max_num_dashes = 0;
-  if (spectrus_mode == Spectraldom_mode::Spectraldom_MSA){
-    if (vm.count("msa-fpath") == 0) std::cerr << "For spectrus MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
+  if (spectraldom_mode == Spectraldom_mode::Spectraldom_MSA){
+    if (vm.count("msa-fpath") == 0) std::cerr << "For spectraldom MSA/FLUCT, provide a msa file with --msa_file." << std::endl;
     std::string msa_file_path = vm["msa-fpath"].as<std::string>();
     if (!msa.load(msa_file_path)) { return -1; }
 
@@ -300,7 +300,7 @@ int main(int argv, char** argc) {
 
   // Common options
   Spectraldom spectraldom(my_pdb_ids, pcrep_chains, result_dir);
-  spectraldom.set_spectraldom_mode(spectrus_mode);
+  spectraldom.set_spectraldom_mode(spectraldom_mode);
   spectraldom.set_msa(&msa);
 
   /*
@@ -312,11 +312,11 @@ int main(int argv, char** argc) {
   */
 
   // Specific options
-  if (spectrus_mode == Spectraldom_mode::Spectraldom_MSA){
+  if (spectraldom_mode == Spectraldom_mode::Spectraldom_MSA){
   }
   // modes DM or ENM: single structure used
   else	{
-    spectraldom.set_spectraldom_mode(spectrus_mode);
+    spectraldom.set_spectraldom_mode(spectraldom_mode);
     spectraldom.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectraldom.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectraldom.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());
