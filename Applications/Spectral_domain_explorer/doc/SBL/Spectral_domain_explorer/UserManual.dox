@@ -531,9 +531,8 @@ which is used to compile \latex{\sblspectraldom}.
 
 See the following jupyter demos:
 
-\li <a href="../demos/Spectrus/Spectrus.ipynb">Jupyter notebook file</a>
-\li  \htmlinclude SBL/Spectrus/jupyter.html
+\li <a href="../demos/Spectral_domain_explorer/Spectral_domain_explorer.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Spectral_domain_explorer/jupyter.html
 
-
-\sbl_end_package_user_manual{Spectrus}
+\sbl_end_package_user_manual{Spectral_domain_explorer}
 */

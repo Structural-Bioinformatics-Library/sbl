@@ -1,3 +1,5 @@
+#pragma once
+
 // Copyright (c) 2008-2018 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
@@ -23,9 +25,6 @@
 //
 //
 
-#ifndef _SBL_SPECTRUS_HPP_
-#define _SBL_SPECTRUS_HPP_
-
 #include <iostream>
 #include <sstream>
 #include <cmath>
@@ -46,21 +45,21 @@
 #include "kmeans-prefactors.hpp"
 
 
-// Spectrus modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
-enum Spectrus_mode {Spectrus_DM, Spectrus_ENM, Spectrus_MSA};
-const char* Spectrus_mode_str[] = {"Spectrus_DM", "Spectrus_ENM", "Spectrus_MSA"};
+// Spectraldom modes are: Multiple_Seq_Alignment; Diffusion_maps; Elastic_network_mode
+enum Spectraldom_mode {Spectraldom_DM, Spectraldom_ENM, Spectraldom_MSA};
+const char* Spectraldom_mode_str[] = {"Spectraldom_DM", "Spectraldom_ENM", "Spectraldom_MSA"};
 
 // data class to hold the result of a k-mean run
 template<class K_means_score>
-class T_Spectrus_scores : public K_means_score
+class T_Spectraldom_scores : public K_means_score
 {
   protected:
     double m_norm_dist_ratio;
 
   public:
-    T_Spectrus_scores() : K_means_score(), m_norm_dist_ratio(0.){}
-    T_Spectrus_scores(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
-    T_Spectrus_scores(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
+    T_Spectraldom_scores() : K_means_score(), m_norm_dist_ratio(0.){}
+    T_Spectraldom_scores(K_means_score k_means_score, double norm_dist_ratio) : K_means_score(k_means_score), m_norm_dist_ratio(norm_dist_ratio){}
+    T_Spectraldom_scores(unsigned k, double stdev, double dist_ratio, double BIC, double norm_dist_ratio) : K_means_score(k,stdev,dist_ratio,BIC), m_norm_dist_ratio(norm_dist_ratio) {}
 
   double get_norm_dist_ratio(){ return m_norm_dist_ratio;}
   //void set_norm_dist_ratio(double norm_dist_ratio){ m_norm_dist_ratio = norm_dist_ratio;}
@@ -68,7 +67,7 @@ class T_Spectrus_scores : public K_means_score
 
 
 /**
-\sbl_add_package_main_class{Spectrus, T_Spectrus, Algorithm to decompose a structure into quasi-rigid domains,
+\sbl_add_package_main_class{Spectral_domain_explorer, T_Spectraldom, Algorithm to decompose a structure into quasi-rigid domains,
 
     \details See the publications for the dtails. It should be noticed that
     the algorithm uses contiguous indices corresponding to the Calphas found in the structure\, which means:
@@ -76,19 +75,19 @@ class T_Spectrus_scores : public K_means_score
     for multiple structures in MSA_mode: contiguous corresponding to valid positions in the MSA
     NB: the number of such residues/Calphas is m_dim_nvi.
 
-    \tparam SpectrusTraitsClass : the traits class defining the required types
+    \tparam SpectraldomTraitsClass : the traits class defining the required types
 }
 */
 
-template <class SpectrusTraitsClass>
-class T_Spectrus
+template <class SpectraldomTraitsClass>
+class T_Spectraldom
 {
   // Types
   public:
-  typedef T_Spectrus<SpectrusTraitsClass> Self;
-  typedef typename SpectrusTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
+  typedef T_Spectraldom<SpectraldomTraitsClass> Self;
+  typedef typename SpectraldomTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
   typedef typename Polypeptide_chain_representation::Residues_iterator Residues_iterator;
-  typedef typename SpectrusTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
+  typedef typename SpectraldomTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
   typedef typename Multiple_sequence_alignment::Seq_unit_presence_filter Seq_unit_presence_filter;
 
   typedef typename Polypeptide_chain_representation::Point_3 Point_3;
@@ -110,7 +109,7 @@ class T_Spectrus
   // For k-means used in spectal clustering: all score including stdev of distances,
   // ave ratio of distances to first 2 cluster centers
   typedef Spectral_clust::K_means_scores K_means_scores; // Used to be Scores
-  typedef T_Spectrus_scores<K_means_scores> Spectrus_scores;
+  typedef T_Spectraldom_scores<K_means_scores> Spectraldom_scores;
 
   // Eigen types are locally defined
   // from Point_cloud_rigid_registration_3.hpp
@@ -132,7 +131,7 @@ class T_Spectrus
   unsigned m_number_k_means_repeats = 10;
 
 
-  Spectrus_mode  m_spectrus_mode = Spectrus_mode::Spectrus_DM;
+  Spectraldom_mode  m_spectrus_mode = Spectraldom_mode::Spectraldom_DM;
 
   // Whether the elastic network model must use a dssp file to get info about h-bonds
   bool m_use_SSE = false;
@@ -199,18 +198,18 @@ public:
 public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectrus(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec,
+  T_Spectraldom(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec,
 	     std::string result_dir) :
     m_pdb_ids(pdb_ids),
     m_pcr_vec(pcr_vec),
     m_result_dir(result_dir)
   {}
 
-  T_Spectrus(const Polypeptide_chain_representation* pcr, std::string result_dir) :
+  T_Spectraldom(const Polypeptide_chain_representation* pcr, std::string result_dir) :
     m_result_dir(result_dir)
   { m_pcr_vec.push_back(pcr);  }
 
-  ~T_Spectrus(){
+  ~T_Spectraldom(){
     if (m_contacts_finder != nullptr){
       delete m_contacts_finder;
       m_contacts_finder = nullptr;
@@ -227,7 +226,7 @@ public :
 	  (boost::format("%s-%s") % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id()).str();
   }
 
-  void set_spectrus_mode(Spectrus_mode s_mode) {m_spectrus_mode = s_mode;}
+  void set_spectrus_mode(Spectraldom_mode s_mode) {m_spectrus_mode = s_mode;}
 
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
@@ -272,10 +271,10 @@ public :
   //void set_max_k(unsigned max_k){m_max_k = max_k;}
 
  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
-  Spectrus_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
-    return Spectrus_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
+  Spectraldom_scores get_normalized_spectrus_score(K_means_scores s, unsigned k, unsigned n){
+    return Spectraldom_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
 
-  void dump_scores(std::vector<Spectrus_scores>&,std::string);
+  void dump_scores(std::vector<Spectraldom_scores>&,std::string);
   void dump_clustering(unsigned, std::vector<std::size_t>&);
   void permute_cluster_id(unsigned, std::vector<std::size_t>&);
 
@@ -294,25 +293,25 @@ public :
 //i===============================================================================
 
 // Static params for the command line
-template <class SpectrusTraitsClass> double T_Spectrus<SpectrusTraitsClass>::s_dmax_contacts = 10;
-template <class SpectrusTraitsClass> bool   T_Spectrus<SpectrusTraitsClass>::s_use_SSE = false;
+template <class SpectraldomTraitsClass> double T_Spectraldom<SpectraldomTraitsClass>::s_dmax_contacts = 10;
+template <class SpectraldomTraitsClass> bool   T_Spectraldom<SpectraldomTraitsClass>::s_use_SSE = false;
 
-template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_min_k = 2;
-template <class SpectrusTraitsClass> unsigned T_Spectrus<SpectrusTraitsClass>::s_max_k = 10;
+template <class SpectraldomTraitsClass> unsigned T_Spectraldom<SpectraldomTraitsClass>::s_min_k = 2;
+template <class SpectraldomTraitsClass> unsigned T_Spectraldom<SpectraldomTraitsClass>::s_max_k = 10;
 
-template <class SpectrusTraitsClass> bool   T_Spectrus<SpectrusTraitsClass>::s_verbose = false;
+template <class SpectraldomTraitsClass> bool   T_Spectraldom<SpectraldomTraitsClass>::s_verbose = false;
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::collect_Calphas__valid(){
 
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
+  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM || m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
     m_dim_nvi = m_msa->get_valid_alignment_length();
-    std::cout << "Spectrus mode DM/ENM: valid length and num residues are "
+    std::cout << "Spectraldom mode DM/ENM: valid length and num residues are "
 	      << m_dim_nvi << " " << m_pcr_vec[0]->get_number_of_residues() << " residues\n";
   }
   else{
     m_dim_nvi = m_msa->get_valid_alignment_length();
-    std::cout << "Spectrus mode MSA: valid length and alignment length are  "
+    std::cout << "Spectraldom mode MSA: valid length and alignment length are  "
 	      << m_dim_nvi << " " << m_msa->get_alignment_length() << " residues\n";
   }
   m_Calphas_vectors.resize(m_pcr_vec.size());
@@ -353,8 +352,8 @@ void T_Spectrus<SpectrusTraitsClass>::collect_Calphas__valid(){
 //i===============================================================================
 
 // ENM mode: for 2 Calphas: only one distance available
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::compute_Calpha_distance_matrix_ENM()
 {
 
   // a single structure: therefore, the max distance matrix is just a distance matrix
@@ -376,8 +375,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_ENM()
     }
 }
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
   if (m_dssp_fname  != "")
@@ -408,12 +407,12 @@ void T_Spectrus<SpectrusTraitsClass>::build_ENM(const Polypeptide_chain_represen
 
 
 // 1 chain
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::compute_fluctuation_matrix_ENM()
 {
   initialize_sparse_fluctuation_matrix__valid_indices();
 
-  // Route as in Spectrus:
+  // Route as in the original Spectrus:
   // 1. Find contact maps: external
   // 2. Build ENM, from which we get the fluctuation matrix
   // 3. Build similarity matrix passed to spectral clustering
@@ -436,10 +435,10 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_ENM()
 // MSA
 //i===============================================================================
 
-template <class SpectrusTraitsClass>
-void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
+template <class SpectraldomTraitsClass>
+void  T_Spectraldom<SpectraldomTraitsClass>::msa_input_is_valid() const
 {
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
+  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
     std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
 	std::cerr << "Exiting"; exit(0);
   }
@@ -448,8 +447,8 @@ void  T_Spectrus<SpectrusTraitsClass>::msa_input_is_valid() const
 // MSA mode
 // For 2 Calphas: only one distance available
 // the maximum distance beween those residues over all structures
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::compute_Calpha_distance_matrix_MSA()
 {
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim_nvi,m_dim_nvi);
   unsigned num_pairs=0;
@@ -487,8 +486,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_Calpha_distance_matrix_MSA()
 // NB: in MSA mode, the num of entries in m_fluctuations_vai is the number of pairs
 // of  Calpha for which the max distance is less than the threshold
 // Also: m_dim_nvi is the alignment length
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::compute_fluctuation_matrix_MSA()
 {
   initialize_sparse_fluctuation_matrix__valid_indices();
 
@@ -552,8 +551,8 @@ void T_Spectrus<SpectrusTraitsClass>::compute_fluctuation_matrix_MSA()
 
 
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__valid_indices()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::initialize_sparse_fluctuation_matrix__valid_indices()
 {
   //To efficiently construct an Eigen Sparse Matrix, we need
   //to put triplets (i,j,value) in a vector. cf http://www.eigen.tuxfamily.org/dox/group__TutorialSparse.html#TutorialSparseFilling
@@ -566,7 +565,7 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__vali
         sparse_matrix_triplets.push_back(Triplet_matrix_elem(i,j,1.)); num++;
       } else nope++;
     }
-  std::cout << boost::format("Spectrus::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: %d/%d/%d/%d\n") %
+  std::cout << boost::format("Spectraldom::initialize_sparse_fluctuation_matrix upper triangular used/unused/total/n*n: %d/%d/%d/%d\n") %
     num % nope % (num+nope) % (m_dim_nvi*m_dim_nvi);
 
   // matrix = Matrix_sparse(m_dim_nvi,m_dim_nvi);
@@ -579,8 +578,8 @@ void T_Spectrus<SpectrusTraitsClass>::initialize_sparse_fluctuation_matrix__vali
 
 // Compute a matrix of similarity from a matrix of dissimilarity
 // by passing each value into a decreasing function
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::
 compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
 {
   // calculate median and mean over all pairs of residues that are closer than m_similarity_dist_threshold
@@ -620,14 +619,14 @@ compute_similarity_matrix_from_fluctuations(Matrix_sparse& DM_weights)
       DM_weights.coeffRef(it.row(),it.col()) = similarity; // to delete if above works
     }
 
-  std::cout << boost::format("T_Spectrus::compute_similarity_matrix_from_fluctuations_vai:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
+  std::cout << boost::format("T_Spectraldom::compute_similarity_matrix_from_fluctuations_vai:: fluctuation mean/median are %.2f/%.2f\n") % mean % mf_median;
 }
 
 
 // NB: weights have been built irrespective of the MSA and valid indices.
 // Thus, we now need to retain selected weights only
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::build_weighted_graph_from_similarities()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::build_weighted_graph_from_similarities()
 {
   // add vertices: indices are valid_indices only
   std::vector<SBL::GT::SCG_vertex> vces(m_dim_nvi);
@@ -653,8 +652,8 @@ void T_Spectrus<SpectrusTraitsClass>::build_weighted_graph_from_similarities()
 // Clustering
 //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector<std::size_t>& clusters)
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::permute_cluster_id(unsigned k, std::vector<std::size_t>& clusters)
 {
   // to ease data analysis, we permute the cluster id in such a way that homologous domains
   // are more likely to have the same cluster id. This is achieved by sorting the clusters
@@ -687,14 +686,14 @@ void T_Spectrus<SpectrusTraitsClass>::permute_cluster_id(unsigned k, std::vector
 // cluster name: spectrus-cluster-{pdbid-chainid|msa}-k.txt
 // Clustering: for each valid index, index of the cluster it belongs to
 // NB: there is no point in dumping resid not valid
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::dump_clustering(unsigned k, std::vector<std::size_t>& clustering)
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::dump_clustering(unsigned k, std::vector<std::size_t>& clustering)
 {
   assert( clustering.size() == m_dim_nvi ); // each valid index must be in a cluster
 
   // ENM or DM mode: single pdb file processed
   // if (m_msa == nullptr){
-  if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM || m_spectrus_mode == Spectrus_mode::Spectrus_DM){
+  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM || m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
     std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
@@ -730,8 +729,8 @@ void T_Spectrus<SpectrusTraitsClass>::dump_clustering(unsigned k, std::vector<st
   } // MSA
 }
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::dump_scores(std::vector<Spectrus_scores>& scores_vec, std::string fname)
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::dump_scores(std::vector<Spectraldom_scores>& scores_vec, std::string fname)
 {
   // saves a csv file
   std::ostringstream file_name_stream;
@@ -740,7 +739,7 @@ void T_Spectrus<SpectrusTraitsClass>::dump_scores(std::vector<Spectrus_scores>& 
   }
   file_name_stream << fname;
 
-  std::cout << "...Spectrus: dumping scores " << file_name_stream.str() << "\n";
+  std::cout << "...Spectraldom: dumping scores " << file_name_stream.str() << "\n";
   std::ofstream out_scores(file_name_stream.str());
   out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC";
   for (auto& scores : scores_vec){
@@ -752,8 +751,8 @@ void T_Spectrus<SpectrusTraitsClass>::dump_scores(std::vector<Spectrus_scores>& 
 // Main
 //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m, std::string fname){
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::dump_matrix(Matrix_generic& m, std::string fname){
   // dumps a matrix in a file, the format can be read in python using np.loadtxt
   std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
@@ -770,8 +769,8 @@ void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_generic& m, std::string
 }
 
 
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_sparse& m,std::string fname ){
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::dump_matrix(Matrix_sparse& m,std::string fname ){
   // dumps a sparse matrix in a file, the format can be read in python using np.loadtxt
   std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
@@ -790,11 +789,11 @@ void T_Spectrus<SpectrusTraitsClass>::dump_matrix(Matrix_sparse& m,std::string f
 
   // todo change into workflow
   // call the previous functions
-template <class SpectrusTraitsClass>
-void T_Spectrus<SpectrusTraitsClass>::doit_all()
+template <class SpectraldomTraitsClass>
+void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 
   {
-    std::cout << "+++ Running spectrus++ in mode " << Spectrus_mode_str[m_spectrus_mode] << "\n";
+    std::cout << "+++ Running spectraldom in mode " << Spectraldom_mode_str[m_spectrus_mode] << "\n";
 
     collect_Calphas__valid();
 
@@ -802,11 +801,11 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     // compute the max distance between each residues to optimize out the
     // pairs that we will never consider
     switch (m_spectrus_mode){
-    case Spectrus_mode::Spectrus_DM:
-    case Spectrus_mode::Spectrus_ENM:
+    case Spectraldom_mode::Spectraldom_DM:
+    case Spectraldom_mode::Spectraldom_ENM:
       compute_Calpha_distance_matrix_ENM();
       break;
-    case Spectrus_mode::Spectrus_MSA:
+    case Spectraldom_mode::Spectraldom_MSA:
       compute_Calpha_distance_matrix_MSA();
       break;
     }
@@ -816,14 +815,14 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
     // Step 1 : Compute a similarity matrix
     // DM mode: sim. matrix is the contact matrix of the ENM
-    if (m_spectrus_mode == Spectrus_mode::Spectrus_DM){
+    if (m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
       build_ENM(m_pcr_vec[0]);
       m_elastic_network_model->fill_matrix_DM_weights_from_residue_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix
     else {
       // ENM case : Fluctuations are derived from the ENM
-      if (m_spectrus_mode == Spectrus_mode::Spectrus_ENM)
+      if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM)
         compute_fluctuation_matrix_ENM();
       // Multiple polypeptide case : Fluctuation are derived from multiple structures
       else
@@ -845,9 +844,9 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
     Spectral_clust sc(m_g); // preprocess already called in constructor
 
     // Step 4b: k_means iterations
-    std::vector<Spectrus_scores> spectrus_scores_best;
-    std::vector<Spectrus_scores> spectrus_scores_all;
-    std::cout << "...Spectrus: running  k_means for k = ";
+    std::vector<Spectraldom_scores> spectrus_scores_best;
+    std::vector<Spectraldom_scores> spectrus_scores_all;
+    std::cout << "...Spectraldom: running  k_means for k = ";
     for (unsigned k = Self::s_min_k; k <= Self::s_max_k; k++){
       std::cout << k << " ";
       std::vector<std::size_t> best_clustering;
@@ -874,7 +873,7 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 	}
 	// possibly update if better clustering just obtained
 	else{
-	  // NB: in Spectrus_run.py/dump_quality_score_plot():
+	  // NB: in Spectraldom_run.py/dump_quality_score_plot():
 	  // Better clustering: d2/d1 increases
 	  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
 	  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old-score-old
@@ -899,10 +898,9 @@ void T_Spectrus<SpectrusTraitsClass>::doit_all()
 
     dump_scores(spectrus_scores_best,"scores-best.csv");
     dump_scores(spectrus_scores_all,"scores-repeats.csv");
-    std::cout << "---Spectrus++ done\n";
-
-    std::cout << "---Spectrus++ done\n";
+    std::cout << "---Spectraldom done\n";
+    std::cout << "---Spectraldom done\n";
   }
 
 
-#endif
+

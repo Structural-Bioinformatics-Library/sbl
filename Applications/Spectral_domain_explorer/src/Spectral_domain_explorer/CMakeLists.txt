@@ -1,4 +1,4 @@
-project(Spectrus)
+project(Spectral_domain_explorer)
 
 set(SBL_USE_LIBS RapidXML cifpp CGAL MPFR GMP Boost)
 
