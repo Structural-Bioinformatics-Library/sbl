@@ -463,7 +463,7 @@ In practice, a table is stored in a cpp file at compile time, see below.
 
 
 <br><p><b> Spectraldom.</b> We finally arrive
-at the class SBL::T_Spectraldom which implements the aforementioned three modes.
+at the class T_Spectraldom which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
 the following design pattern to handle the three modes coherently
 and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
