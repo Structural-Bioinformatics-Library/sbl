@@ -300,7 +300,7 @@ int main(int argv, char** argc) {
 
   // Common options
   Spectraldom spectraldom(my_pdb_ids, pcrep_chains, result_dir);
-  spectraldom.set_spectrus_mode(spectrus_mode);
+  spectraldom.set_spectraldom_mode(spectrus_mode);
   spectraldom.set_msa(&msa);
 
   /*
@@ -316,7 +316,7 @@ int main(int argv, char** argc) {
   }
   // modes DM or ENM: single structure used
   else	{
-    spectraldom.set_spectrus_mode(spectrus_mode);
+    spectraldom.set_spectraldom_mode(spectrus_mode);
     spectraldom.set_covalent_stiffness(vm["stiffness-cov"].as<double>());
     spectraldom.set_non_covalent_stiffness(vm["stiffness-ncov"].as<double>());
     spectraldom.set_hbond_stiffness(vm["stiffness-hbond"].as<double>());

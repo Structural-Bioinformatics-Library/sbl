@@ -131,7 +131,7 @@ class T_Spectraldom
   unsigned m_number_k_means_repeats = 10;
 
 
-  Spectraldom_mode  m_spectrus_mode = Spectraldom_mode::Spectraldom_DM;
+  Spectraldom_mode  m_spectraldom_mode = Spectraldom_mode::Spectraldom_DM;
 
   // Whether the elastic network model must use a dssp file to get info about h-bonds
   bool m_use_SSE = false;
@@ -226,7 +226,7 @@ public :
 	  (boost::format("%s-%s") % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id()).str();
   }
 
-  void set_spectrus_mode(Spectraldom_mode s_mode) {m_spectrus_mode = s_mode;}
+  void set_spectraldom_mode(Spectraldom_mode s_mode) {m_spectraldom_mode = s_mode;}
 
   void msa_input_is_valid() const;
   void set_msa(Multiple_sequence_alignment* msa) {m_msa = msa; this->msa_input_is_valid(); }
@@ -304,7 +304,7 @@ template <class SpectraldomTraitsClass> bool   T_Spectraldom<SpectraldomTraitsCl
 template <class SpectraldomTraitsClass>
 void T_Spectraldom<SpectraldomTraitsClass>::collect_Calphas__valid(){
 
-  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM || m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
+  if (m_spectraldom_mode == Spectraldom_mode::Spectraldom_ENM || m_spectraldom_mode == Spectraldom_mode::Spectraldom_DM){
     m_dim_nvi = m_msa->get_valid_alignment_length();
     std::cout << "Spectraldom mode DM/ENM: valid length and num residues are "
 	      << m_dim_nvi << " " << m_pcr_vec[0]->get_number_of_residues() << " residues\n";
@@ -438,7 +438,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::compute_fluctuation_matrix_ENM()
 template <class SpectraldomTraitsClass>
 void  T_Spectraldom<SpectraldomTraitsClass>::msa_input_is_valid() const
 {
-  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
+  if (m_spectraldom_mode == Spectraldom_mode::Spectraldom_MSA &&  m_pcr_vec.size() != m_msa->get_nb_sequences()){
     std::cerr << "number of polypeptide structure is not equal to number of sequence in multiple sequence alignment.\n#structures: " << m_pcr_vec.size() << "\n#sequences: " << m_msa->get_nb_sequences() << std::endl;
 	std::cerr << "Exiting"; exit(0);
   }
@@ -693,7 +693,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::dump_clustering(unsigned k, std::vec
 
   // ENM or DM mode: single pdb file processed
   // if (m_msa == nullptr){
-  if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM || m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
+  if (m_spectraldom_mode == Spectraldom_mode::Spectraldom_ENM || m_spectraldom_mode == Spectraldom_mode::Spectraldom_DM){
     std::ostringstream file_name_stream;
     if (m_result_dir.size() != 0){
       file_name_stream << m_result_dir << "/";
@@ -790,14 +790,14 @@ template <class SpectraldomTraitsClass>
 void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 
   {
-    std::cout << "+++ Running spectraldom in mode " << Spectraldom_mode_str[m_spectrus_mode] << "\n";
+    std::cout << "+++ Running spectraldom in mode " << Spectraldom_mode_str[m_spectraldom_mode] << "\n";
 
     collect_Calphas__valid();
 
     // Find the dimension of the matrices to compute and
     // compute the max distance between each residues to optimize out the
     // pairs that we will never consider
-    switch (m_spectrus_mode){
+    switch (m_spectraldom_mode){
     case Spectraldom_mode::Spectraldom_DM:
     case Spectraldom_mode::Spectraldom_ENM:
       compute_Calpha_distance_matrix_ENM();
@@ -812,14 +812,14 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 
     // Step 1 : Compute a similarity matrix
     // DM mode: sim. matrix is the contact matrix of the ENM
-    if (m_spectrus_mode == Spectraldom_mode::Spectraldom_DM){
+    if (m_spectraldom_mode == Spectraldom_mode::Spectraldom_DM){
       build_ENM(m_pcr_vec[0]);
       m_elastic_network_model->fill_matrix_DM_weights_from_residue_contacts(m_sim_DM_weight_matrix);
     }
     // ENM or MSA mode: fluctuation matrix computed to obain the similarity matrix
     else {
       // ENM case : Fluctuations are derived from the ENM
-      if (m_spectrus_mode == Spectraldom_mode::Spectraldom_ENM)
+      if (m_spectraldom_mode == Spectraldom_mode::Spectraldom_ENM)
         compute_fluctuation_matrix_ENM();
       // Multiple polypeptide case : Fluctuation are derived from multiple structures
       else
