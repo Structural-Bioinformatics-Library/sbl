@@ -32,7 +32,7 @@ class Project:
 
     # todo: count the 2 classes
     def find_exes(self):
-        cpp_re = re.compile("(?:create_sbl_application|add_executable|create_sbl_program)\((.*)\)")
+        cpp_re = re.compile(r"(?:create_sbl_application|add_executable|create_sbl_program)\((.*)\)")
 
         cmd = "find %s/*/*/src -name CMakeLists.txt" % self.sbl
         cmakes = os.popen(cmd).readlines()
@@ -42,7 +42,7 @@ class Project:
             lines = f.readlines()
 
             for line in lines:
-                if re.search("\s*\#", line):
+                if re.search(r"\s*\#", line):
                     continue
                 # if not (re.search("add_executable", line) or re.search("create_sbl_application", line)): continue
 
@@ -56,8 +56,8 @@ class Project:
                     elif re.search("create_sbl_program", line): self.num_create_sbl_program.append(line)
 
                     # print("found", line, cpp_rem.group(2))
-                    exes = re.split('\s+', cpp_rem.group(1))
-                    exes_nosuffix = [ re.sub("\.\w+", "", exe) for exe in exes]
+                    exes = re.split(r'\s+', cpp_rem.group(1))
+                    exes_nosuffix = [ re.sub(r"\.\w+", "", exe) for exe in exes]
                     if len(exes_nosuffix)>1:
                         print("WARNING more than one", exes_nosuffix)
                     #self.exes_cmake.extend(exes_nosuffix) # concatenation at the end of the list
@@ -86,8 +86,7 @@ class Project:
         # cpp_models = [ os.path.split(cm.rstrip())[1] for cm in tmp]
 
         self.cpp_all = cpp_applis+cpp_core
-        self.cpp_all = [re.sub("\.cpp", "", cpp) for cpp in self.cpp_all]
-
+        self.cpp_all = [re.sub(r"\.cpp", "", cpp) for cpp in self.cpp_all]
 
         diff = set(self.exes_cmake)-set(self.cpp_all)
         if len(diff)>0:
@@ -98,7 +97,7 @@ class Project:
     def check_install_manifest(self, manifest):
         f = open(manifest, "r")
         lines = f.readlines()
-        self.exes_manifest = [ re.sub("\.exe", "", os.path.split(line.rstrip())[1]) for line in lines]
+        self.exes_manifest = [ re.sub(r"\.exe", "", os.path.split(line.rstrip())[1]) for line in lines]
 
         print(manifest, len(self.exes_manifest), len(set(self.exes_manifest)))
         print(set(self.exes_manifest)-set(self.exes_cmake))

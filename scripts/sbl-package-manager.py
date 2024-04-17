@@ -191,7 +191,7 @@ class SBL_package_creator:
 #i################################################################################
 
     def check_subdir_naming_conventions(self, path, pack_name):
-        component_pack_re =  re.compile("sbl/([\w\d_-]+)/([\w\d_-]+)")
+        component_pack_re =  re.compile(r"sbl/([\w\d_-]+)/([\w\d_-]+)")
         rem = component_pack_re.search(path)
         if rem:
             sbl_component = rem.group(1); sbl_pack = rem.group(2)

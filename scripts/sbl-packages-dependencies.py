@@ -58,7 +58,7 @@ class SBL_package:
     # \sbl_new_IO_package{Multiple_archives_serialization, F. Cazals and T. Dreyfus, Boost based framework for serializing a data structure over multiple files.}
     def __init__(self, dox_fname):
 
-        self.newpack_re = re.compile(r'sbl_new_([\w_-]+)_package{(.+)}')
+        self.newpack_re = re.compile(r"sbl_new_([\w_-]+)_package{(.+)}")
         self.set_from_dox_fname(dox_fname)
 
     def set_from_dox_fname(self, dox_fname):
@@ -85,7 +85,7 @@ class SBL_package:
 
     @staticmethod
     def infer_package_from_processed_fname(fname):
-        tmp_re = re.compile(r'(Core|Models|Applications)/([\d\w_]+)')
+        tmp_re = re.compile(r"(Core|Models|Applications)/([\d\w_]+)")
         rem = tmp_re.search( fname )
 
         if not rem:
@@ -181,7 +181,7 @@ class PY_file_processor:
 
         lines = open(ifile.rstrip(), "r").readlines()
 
-        self.sbl_import_re = re.compile(r'from SBL\s+import\s+([\d\w_-]+)')
+        self.sbl_import_re = re.compile(r"from SBL\s+import\s+([\d\w_-]+)")
         for line in lines:
             rem = self.sbl_import_re.search(line)
             if rem:
@@ -250,7 +250,7 @@ class CPP_file_processor:
 
         # rem.group(1): group rem.group(2): fname
         #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
-        self.include_nloc_re = re.compile(r'#include <SBL/([\d\w_]+)/([\d\w_-]+.[\w]+)')
+        self.include_nloc_re = re.compile(r"#include <SBL/([\d\w_]+)/([\d\w_-]+.[\w]+)")
 
         #include "Structural_motifs_conformations_traits.hpp"
         self.include_loc_re = re.compile(r'#include "([\d\w_-]+.[\w]+)"')

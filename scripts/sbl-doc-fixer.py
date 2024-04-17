@@ -103,7 +103,7 @@ class Project:
 
 
         # 1:pdir 2:line (3)warning tag (4) warning
-        warning_re = re.compile("([\w\d\._-]+):(\d+):\s+(warning:)\ +(.*)")
+        warning_re = re.compile(r"([\w\d\._-]+):(\d+):\s+(warning:)\ +(.*)")
         lines = open(self.options.ifname, "r")
 
         nfound = 0

@@ -24,8 +24,8 @@ class SBL_labels_doc_manager:
             self.root_dir = options.root_dir
 
         self.__create_ackrc_sbl_file__()
-        self.re_label_group = re.compile("\\\\defgroup\s+(\S+)\s+(.+)")
-        self.re_label_page = re.compile("\\\\page\s+(\S+)\s+(.+)")
+        self.re_label_group = re.compile(r"\defgroup\s+(\S+)\s+(.+)")
+        self.re_label_page = re.compile(r"\page\s+(\S+)\s+(.+)")
         self.re_label_package = re.compile("/sbl/([^/]+)/.*sbl_start_package_user_manual{(.*)}")
 
 #i################################################################################
