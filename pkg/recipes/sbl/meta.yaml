@@ -14,14 +14,14 @@ requirements:
     - {{ compiler('cxx') }}
 
   host:
-    - libcifpp >=5.1
+    - libcifpp=5.1
     - python=3.8
-    - boost >=1.78,<1.79
+    - boost>=1.82,<1.83
     - gmp
     - mpfr
     - mpfi
     - eigen
-    - cgal >=5.5,<5.6
+    - cgal>=5.6.1,<5.7
     - rapidxml
     - doxygen
     - graphviz
@@ -32,11 +32,11 @@ requirements:
     - lbfgspp
 
   run:
-    - libcifpp>=5.1
+    - libcifpp=5.1
     - python
-    - boost >=1.78,<1.79
+    - boost>=1.82,<1.83
     - hmmer
-    - clustalomega 
+    - clustalomega
     - muscle
     - gromacs
     - gnuplot
@@ -50,7 +50,6 @@ requirements:
     - seaborn
     - weasyprint
     - scikit-learn
-
 
 about:
   home: http://sbl.inria.fr/

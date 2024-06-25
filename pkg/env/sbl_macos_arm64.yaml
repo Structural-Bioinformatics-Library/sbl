@@ -5,14 +5,14 @@ channels:
 
 dependencies:
     - cmake >=3.16.0
-    - libcifpp>=5.1
+    - libcifpp=5.1.0
     - python=3.8
-    - boost>=1.78,<1.79
+    - boost>=1.82,<1.83
     - gmp
     - mpfr
     - mpfi
     - eigen
-    - cgal >=5.5,<5.6
+    - cgal>=5.6.1,<5.7
     - rapidxml
     - doxygen
     - graphviz
@@ -28,4 +28,3 @@ dependencies:
     - r
     - jupyter
     - gnuplot
-    - libcifpp>=5.1.0
