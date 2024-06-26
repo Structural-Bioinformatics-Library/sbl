@@ -1,4 +1,4 @@
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 
 find_package(SBL)
 
