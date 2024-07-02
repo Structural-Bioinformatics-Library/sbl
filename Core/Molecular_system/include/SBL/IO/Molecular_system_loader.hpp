@@ -429,7 +429,7 @@ namespace SBL {
             if (!m_loaded_models[s_i].empty()) {
               cif::condition model_condition;
               for (std::size_t m_i : m_loaded_models[s_i]) {
-                cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+                cif::condition temp = operator not(cif::key("pdbx_PDB_model_num") == m_i);
                 model_condition = operator and(std::move(model_condition), std::move(temp));
               }
               m_model_discarded[s_i] = db["atom_site"].count(std::move(model_condition));
@@ -527,7 +527,7 @@ namespace SBL {
             if (!m_loaded_models[s_i].empty()) {
               cif::condition condition;
               for (std::size_t m_i : m_loaded_models[s_i]) {
-                cif::condition temp = cif::key("pdbx_PDB_model_num") != m_i;
+                cif::condition temp = operator not(cif::key("pdbx_PDB_model_num") == m_i);
                 condition = operator and(std::move(condition), std::move(temp));
               }
               m_atm_discarded[s_i] += db["atom_site"].erase(std::move(condition));

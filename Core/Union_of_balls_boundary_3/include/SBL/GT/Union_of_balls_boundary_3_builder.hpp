@@ -1056,7 +1056,7 @@ namespace SBL
 				       const AC_edge& edge)const
     {
       typename GeomTraits::Compare_weighted_squared_radius_3 compare;
-      CGAL::Uncertain<CGAL::Sign> sign = compare(CGAL::Cartesian_converter<Geom_traits, GeomTraits>()
+      typename GeomTraits::Comparison_result sign = compare(CGAL::Cartesian_converter<Geom_traits, GeomTraits>()
 				(edge.first->vertex(edge.second)->point()),
 				CGAL::Cartesian_converter<Geom_traits, GeomTraits>()
 				(edge.first->vertex(edge.third)->point()),
