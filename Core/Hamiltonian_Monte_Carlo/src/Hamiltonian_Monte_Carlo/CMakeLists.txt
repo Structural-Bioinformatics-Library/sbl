@@ -1,5 +1,7 @@
 project (HMC)
 
+cmake_minimum_required(VERSION 3.12)
+
 # NOTE: This is not consistent. Should use the macro sbl_create_something ///
 # and also call the SBL_UseBoost etc
 
@@ -7,7 +9,8 @@ if(DEFINED ENV{IRRAM_DIR})
   message(STATUS "iRRAM found")
   if(EXISTS ${IRRAM_DIR}/lib)
 
-
+#    set(SBL_USE_LIBS CGAL)
+    find_package(CGAL)
     find_package(Boost COMPONENTS program_options REQUIRED)
 
     include_directories($ENV{IRRAM_DIR}/include)
