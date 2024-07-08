@@ -9,7 +9,7 @@ dependencies:
     - cmake>=3.16.0
     - libcifpp=5.1.0
     - python=3.8
-    - boost>=1.82,<1.83
+    - boost>=1.84,<1.85
     - gmp
     - mpfr
     - mpfi
