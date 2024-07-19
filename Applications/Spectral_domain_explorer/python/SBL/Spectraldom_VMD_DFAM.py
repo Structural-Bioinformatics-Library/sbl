@@ -3,7 +3,7 @@ import re
 import sys
 import pdb
 
-from SBL_PDB_toolbox  import SBL_PDB_toolbox
+from SBL.SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 # A class dumping (i) one VMD file for each clustering produced by Spectraldom (ii) one file for DFAM matching
 class Spectraldom_VMD_DFAM:

@@ -1,5 +1,5 @@
 from SBL import Spectraldom_dataset as SPD
-from Spectraldom_dataset import Spectraldom_dataset
+from SBL.Spectraldom_dataset import Spectraldom_dataset
 from SBL import Spectraldom_run
 
 #from Spectraldom_dataset import Spectraldom_dataset

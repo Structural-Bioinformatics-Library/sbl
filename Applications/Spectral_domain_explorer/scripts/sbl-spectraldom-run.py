@@ -12,15 +12,15 @@ import pdb
 import sys
 
 from SBL import Spectraldom_dataset
-from Spectraldom_dataset import Spectraldom_dataset
+from SBL.Spectraldom_dataset import Spectraldom_dataset
 from SBL import Spectraldom_run
-from Spectraldom_run import Spectraldom_run
+from SBL.Spectraldom_run import Spectraldom_run
 
 from SBL import SBL_PDB_toolbox
-from SBL_PDB_toolbox  import SBL_PDB_toolbox
+from SBL.SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 from SBL import Spectraldom_VMD_DFAM
-from Spectraldom_VMD_DFAM import Spectraldom_VMD_DFAM
+from SBL.Spectraldom_VMD_DFAM import Spectraldom_VMD_DFAM
 
 #  ./sbl-spectraldom.exe --result_dir res-AF-Q9UJ70-F1-model -f AF-Q9UJ70-F1-model_v4.pdb --load-chains A --ncov-max-dist 10 --mode ENM
 #datasets_path = os.environ.get("SBL_DIR")  +"/Applications/Spectrus/data/datasets"

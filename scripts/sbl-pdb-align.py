@@ -18,9 +18,9 @@ from Bio.Align import substitution_matrices
 
 from SBL import SBL_PDB_toolbox
 from SBL import SBL_VMD_toolbox
-from SBL_VMD_toolbox import SBL_VMD_toolbox
+from SBL.SBL_VMD_toolbox import SBL_VMD_toolbox
 
-from SBL_PDB_toolbox  import SBL_PDB_toolbox
+from SBL.SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None

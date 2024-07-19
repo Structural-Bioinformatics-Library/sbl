@@ -12,7 +12,7 @@ import pdb
 
 from SBL import SBL_pytools
 
-from Spectraldom_dataset import Spectraldom_dataset
+from SBL.Spectraldom_dataset import Spectraldom_dataset
 
 # import constants as c
 
