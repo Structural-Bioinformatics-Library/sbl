@@ -1,0 +1,367 @@
+/**
+\sbl_new_DataA_package{Cluster_analysis, F. Cazals, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Cluster_analysis}
+
+\sbl_add_logo_legend{Cluster_analysis}
+
+\sbl_add_authors{F. Cazals}
+
+\tableofcontents
+
+
+\section sec-Cluster_analysis-goals  Goals: Analyzing clusters
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Consider a set of clusters, each given in the form on a \eql{n\times d} matrix, say  \eql{X}.
+Each cluster may be seen as a point set \eql{P \subset \Rd}.
+
+This package provides  a number of geometric analysis on clusters:
+
+\li Distance to the measure
+\li PCA scree plots
+\li Clustering clusters based on distances between vector subspaces
+\li Subpace Embedded Spherical Clusters
+\li Separability assessment based on the SVM split ratio
+
+\subsection sec-Cluster_analysis-dtm Distance to the measure
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The <em>distance to measure </em> of a point \eql{x} with respect to
+a point set \eql{P} is the average distance to the k-nearest
+ neighbors of \eql{x} \cite biau2011weighted :
+
+\anchor eq-dtm
+\f{equation}{
+\dtm{x} = \sqrt{ \frac{1}{k} \sum_{i=1,k} \vvnorm{x-x_{(i)}}^2 }.
+\f}
+
+The <em> DTM transform</em>  of the point set \eql{P},
+denoted  \eql{\dtmtrsf{P}}, is the set of all values
+
+\f{equation}{
+\{ \dtm{x_i} \}_{i=1,\dots,n} \}.
+\f}
+
+The DTM is very useful to detect outliers and denoise the dataset.
+Indeed, in the presence of outliers, a first mode is observed for
+typical distances between an inlier and its neighbors, while larger
+(and less pronounced) modes are observed for outliers.
+
+<br><p><b> Parameter(s).</b>
+The number of neighbors. Practically, one uses  \eql{k = \sqrt{n}}, or \eql{k = \log n},
+see \cite devroye1996probabilistic and \cite biau2015lectures .
+
+\subsection sec-Cluster_analysis-pca PCA scree plot
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> PCA scree plots.</b>
+Upon centering the data matrix \eql{X}, principal components analysis (PCA) provides
+an indication on directions which carry variance.
+
+The <em> scree plot </em> is the line plot of the eigenvalues of PCA, by
+decreasing contribution.
+
+The <em>covariance dimension </em> is the minimum number of directions required to explain
+a predefined fraction of the variance \cite verma2009spatial .
+
+<br><p><b> Parameter(s).</b> The fraction of explained variance which determines
+the covariance dimension.
+
+\subsection sec-Cluster_analysis-pca-clustering Clustering clusters : the principal angles distance
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Once  the covariance dimension of each cluster has been determined,
+a proxy for the cluster is given by its center of mass and the vector space spanned
+by the principal vectors selected.
+
+<br><p><b> Principal angles: definition.</b>
+Consider two affine spaces \eql{F\subset \Rd}  and \eql{G\subset \Rd}
+such that
+\f{equation}{
+p = \dim F \geq dim G = q \geq 1.
+\f}
+The \eql{p} <em>principal angles</em>  are  recursively defined by
+\f{equation}{
+0 \leq \theta_1 \leq \dots \leq \theta_q \leq \pi/2,
+\f}
+with
+\f{equation}{
+\cos \theta_k = \max_{u\in F} \max_{v\in G} \transpose{u} v =  \transpose{u_k} v_k,
+\f}
+under the constraints
+\f{equation}{
+\begin{cases}
+\vvnorm{u}=\vvnorm{v} =1,\\
+\transpose{u} u_i = 0, \forall i:1,dots,k-1\\
+\transpose{v} v_j = 0, \forall j:1,\dots,k-1\\
+\end{cases}
+\f}
+
+Assume the affine spaces are given by two matrices \eql{Q_F\in \Rd{d\times p}} and
+\eql{Q_G\in \Rd{d\times q}} defining orthonormal basis of \eql{F} and \eql{G},
+respectively. The previous definition translates as
+\f{equation}{
+\max_{\substack{y\in \Rd{p},\\ \vvnorm{y}=1}} \max_{\substack{z\in \Rd{q},\\ \vvnorm{z}=1}}    \transpose{Q_Fy} (Q_Gz)
+= \max_{\substack{y\in \Rd{p},\\ \vvnorm{y}=1}} \max_{\substack{z\in \Rd{q},\\ \vvnorm{z}=1}}  \transpose{y}(\transpose{Q_F}Q_G)z.
+\f}
+
+Consider the SVD of matrix \eql{\transpose{Q_F}Q_G = U \Sigma \transpose{V}}.
+The following holds  \cite golub2012matrix:
+\f{equation}{
+\begin{cases}
+[u_1,\dots, u_p ] = Q_F U,\\
+[v_1,\dots, v_q ] = Q_G V,\\
+\cos \theta_k = \sigma_k, k:1,\dots,q.
+\end{cases}
+\f}
+
+If the two affine spaces are given by matrices of rank \eql{p} and
+\eql{q} respectively, one first applies a QR decomposition \eql{M=QR}
+to obtain the required orthonormal matrices \eql{Q_F} and \eql{Q_G}.
+
+<br><p><b> Principal angles: distances.</b>
+One can therefore compare two clusters using the following distances  between subspaces
+\cite ye2016schubert :
+
+\li Distance between the two vector spaces spanned by the principal vectors selected -- assumed
+to be of dimension \eql{k} and \eql{l} respectively in the sequel.
+
+\li  Distance between the two affine spaces defined by the centers of masses and the principal vectors.
+
+Following  ye2016schubert , it  is convenient  to distinguish:
+
+\li Grassmann distance -- a true distance:
+\f{equation}{
+\delta(A,B) = \big( \sum_{i=1}^{min(k,l)=l} \theta_i^2 \bigr)^{1/2}
+\f}
+
+\li Grassman premetric -- only satisfies the symmetry:
+\f{equation}{
+d_{\infty}(A,B) = \big( \sum_{i=1}^{max(k,l)=l} \theta_i^2 \bigr)^{1/2}
+\f}
+
+
+
+
+\subsection sec-Cluster_analysis-pca-clustering-HA Clustering clusters : Hausdorff affine distances
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<br><p><b> The Hausdorff affine distance.</b>  For a point \eql{x}
+and an affine space \eql{A}, let \eql{\distproj{A}{x}} be the distance
+between \eql{x} and its orthogonal projection onto the affine space
+\eql{A}.  Consider two point sets \eql{P_A} and \eql{P_B}, and denote
+\eql{A} and \eql{B} the corresponding affine spaces.
+
+We define the <em>   one-sided Hausdorff affine distance</em>
+between the point set \eql{P_A} and the affine space \eql{B} as
+\f{equation}{
+\distHAOS{B}{P_a} = \max_{x\in P_A}  \distproj{B}{x}.
+\f}
+Mimicking the Hausdorff distance, we define the
+<em>  Hausdorff affine distance</em>  between \eql{P_A} and \eql{P_B}
+as
+\f{equation}{
+\distHA{P_A}{P_B} = \max( \distHAOS{B}{P_A}, \distHAOS{A}{P_B} ).
+\f}
+
+To compute  the distance from \eql{x} to an affine space of dimension
+\eql{k} is represented by an orthonormal matrix \eql{M_A} -- of shape
+\eql{d\times k} and a reference point \eql{a}:
+
+\li Form the vector \eql{v=x-a}, and project it onto the affine space, that is
+compute \eql{proj(v)=M_A \transpose{M_A} v}. (The latter product compute projects \eql{v}
+onto the basis vectors; the former perform a base change to move back to the
+reference frame.)
+
+\li Compute the norm of the orthogonal component
+\eql{\vvnorm{v - proj(v)}}.
+
+\sbl_begin{remark}
+To compute a distance using vector spaces rather than affine spaces,
+use \eql{v=x} instead of \eql{v=x-a}.
+\sbl_end{remark}
+
+<br><p><b> The Average/mean Hausdorff affine distance.</b>
+In case of outliers, the previous distance put emphasis on the maximum distances.
+
+To tame down this difficulty,
+define  the <em>   average one-sided Hausdorff affine distance</em>
+between the point set \eql{P_A} and the affine space \eql{B} as
+\f{equation}{
+\distMHAOS{B}{P_a} = \bigl( \frac{1}{\size{P_a}} \sum_{x\in P_A}  \distproj[p]{B}{x} \bigr)^{1/p}.
+\f}
+Mimicking the Hausdorff distance, we define the
+<em>  average/mean Hausdorff affine distance</em>  between \eql{P_A} and \eql{P_B}
+as
+\f{equation}{
+\distMHA{P_A}{P_B} = \max( \distMHAOS{B}{P_A}, \distMHAOS{A}{P_B} ).
+\f}
+
+\anchor fig-dist-to-affine-space
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/distance-affine-space-projection.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> Distance from a point \eql{x} to an affine  space defined by a point \eq{a} and an orthonormal basis \eql{B}. </b>
+</td></tr>
+</table>
+</center>
+
+<br><p><b> Parameter(s).</b> The dimension of the vector spaces compared
+is determined by the fraction of explained variance used to determine
+the covariance dimension.
+
+\subsection sec-Cluster_analysis-sesc Subspace Embedded Spherical Clusters
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> SESC.</b>
+The following is developed in \cite goldenberg2024subspace .
+
+Given a point set in \eql{\Rd}, we define a
+<em> subspace-embedded  spherical cluster (SESC)</em>
+ as a spherical cluster of center \eql{c} embedded into
+an affine subspace \eql{V} of \eql{\Rd}.
+The corresponding distance  reads as
+\anchor eqn-distance-sesc
+\f{equation}{
+\dSESC^2 =
+\vvnorm{\compperp{x-c}}^2 + \mu \max \left(0, \vvnorm{\comppara{x-c}}^2 - \eta \frac{1}{n-1}\sum_{x_i\in D_\ell} \vvnorm{ \comppara{x_i-c}}^2 \right)
+\f}
+
+<br><p><b> Parameter(s).</b>
+Two hyperparameters:
+\li \eql{\mu}:  control the balance between the orthogonal and within-subspace distances.
+\li \eql{\eta}: controls the radius of the sphere in the affine subspace \eql{V}, and
+therefore those points outside the sphere representing the cluster -- say outliers.
+
+\sbl_begin{remark}
+On expects some correlation between  between the median DTM and the radius of the SESC sphere.
+\sbl_end{remark}
+
+<br><p><b> Associated Bayesian Information Criterion -- BIC.</b>
+Consider a cluster of dimension \eql{k}. Defining its orthonormal
+basis and its center requires respectively \eql{k(d-1)} angles, and
+\eql{d} Cartesian coordinates.  The associated BIC value is derived in
+\cite goldenberg2024subspace .
+
+\subsection sec-Cluster_analysis-svm Separability assessment based on the SVM split ratio
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Support vector machines (SVM) is a classical tool to perform classification
+\cite scholkopf2002learning . Of particular interest is the
+<em>maximum margin separation </em>, that is the width of the slab
+separating two point sets. Computing this margin boils down to a
+quadratic problem.  Misclassified items can be tolerated, using a
+so-called regularization of the optimization problem.
+
+Given a point set, a natural question is to ask whether this point set
+is <em>naturally separable </em>.  We provide this insight in two
+steps:
+
+\li solve kmeans for \eql{k=2};
+\li compute the maximum margin separation for the labels provided by kmeans.
+
+We summarize with the <em>gap/span ratio </em>, namely the ratio between the
+maximum margin width, and the extent of the projection of all samples onto the line
+perpendicular to the separating hyperplanes.
+
+<br><p><b> Parameter(s).</b> The regularization coefficient \eql{C} to enlarge the
+separation margin while tolerating misclassified points.
+
+\section sec-Cluster_analysis-using  Using Cluster_analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides the script sbl-cluster-analysis.py, whose input(s) and output(s)
+are as follows.
+
+\subsection sec-Cluster_analysis-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Input:
+\li A directory containing individual cluster files, or one cluster file.
+The format taken as input is a txt format directly loaded into a 2D numpy array.
+
+
+\subsection sec-Cluster_analysis-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Output:
+\li A table summarizing the statististics for all analysis
+\li A correlation plot for the SESC radius and the DTM
+\li A histogram for the DTM transform
+\li A scree plot -- with a number of directions is the covariance dimension
+\li Two dendograms providing a clustering of all clusters (if more than one), using
+the Grassmann premetric and the Grassmann distance. NB: both computed with a number
+of directions equal to the covariance dimension.
+
+\section sec-Cluster_analysis-impl Selected implementation notes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Cluster_analysis-using-imple-pca PCA related analysis
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We use the  <a HREF="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"> PCA</a>  class from  SciKitLearn. The following points are worth noticing:
+
+<br><p><b> Covariance dimension.</b>
+Selection of the covariance dimension as a function of the explained variance:
+\verbatim
+pca = PCA(n_components = explained_var_target_value, svd_solver='full')
+\endverbatim
+Note that the principal directions are accessed via pca.components_
+
+<br><p><b> Projection onto affine space.</b>
+Projection of a point \eql{x} onto the affine space defined by a reference
+point \eql{a} and an orthonormal basis \eql{B}:
+
+\verbatim
+point = X[i,:] # flat array (d,)
+if Y_com is None: # vector mode
+    vec = point
+else:             # affine mode
+    vec = point - Y_com
+
+# Project the vector onto the affine space. with d1 the dim of the vector space
+# (d,d1)x(d1,d)x(d,1) yields a (d,) flat array: pt in the ambient space
+v_proj = Y_obasis @ (Y_obasis.T @ vec.T) # flat array (d,)
+v_ortho = vec-v_proj
+# Compute the distance
+d = np.linalg.norm(v_ortho)
+\endverbatim
+
+\section sec-Cluster_analysis-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The previous analysis are implemented in the following modules
+of the package Clustering_analysis:
+ Point_cloud_DTM_filtering,  Principal_angles,  SVM_cluster_challenger.
+
+The dependencies are as follows:
+
+\li Numerical calculations are carried out with <a HREF="https://numpy.org"> numpy</a>.
+
+\li Distance to the measure:
+uses the  <a HREF="https://gudhi.inria.fr/"> Gudhi</a> library, and in
+particular the <a HREF="https://gudhi.inria.fr/python/latest/point_cloud.html"> DTMDensity</a> class
+
+\li PCA scree plots: uses the <a HREF="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"> PCA</a>  class from  SciKitLearn
+
+\li Clustering clusters based on distances between vector subspaces:
+uses the <a HREF="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"> PCA</a>  class from  SciKitLearn
+
+\li SVM split ratio: uses
+the  <a HREF="https://scikit-learn.org/stable/api/sklearn.svm.html#module-sklearn.svm"> Sklearn SVM module</a>,
+and in particular the  <a HREF=" https://scikit-learn.org/stable/auto_examples/svm/plot_separating_hyperplane.html"> separating hyperplane</a> module.
+
+
+\li Subpace Embedded Spherical Clusters: the implementation associated with
+ \cite goldenberg2024subspace ; to be released in the SBL.
+
+
+\sbl_end_package_user_manual{Cluster_analysis}
+*/
