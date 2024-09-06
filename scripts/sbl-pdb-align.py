@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#!/usr/bin/env python3
 # -W ignore
 # adapted from https://gist.github.com/andersx/6354971#file-align-py
 
@@ -7,6 +7,7 @@ import argparse
 import os.path
 import pdb
 import re
+import warnings
 
 import Bio.PDB
 from Bio import SeqIO
@@ -25,6 +26,7 @@ from SBL.SBL_PDB_toolbox  import SBL_PDB_toolbox
 class Aligner:
     # NB: om obtained from vars(options): keys not set have value None
     def __init__(self, options):
+        warnings.simplefilter("ignore")
         self.options = options
 
         if not ( (len(self.options.fnames) == 1 and len(self.options.chains) > 1) or\

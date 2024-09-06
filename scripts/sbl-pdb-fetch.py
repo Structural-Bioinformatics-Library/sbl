@@ -1,4 +1,5 @@
-#!/usr/bin/python -W ignore
+#!/usr/bin/env python3
+# -W ignore
 
 import pdb as debug
 import re  #regular expressions
@@ -8,6 +9,7 @@ import subprocess
 import argparse
 from Bio import SeqIO
 import pdb
+import warnings
 
 # import urllib
 # url = "http://www.rcsb.org/pdb/download/downloadFile.do?fileFormat=pdb&compression=NO&structureId="
@@ -25,6 +27,7 @@ class Project:
     def __init__(self, options):
         self.options = options
         self.file_to_chains = dict()
+        warnings.simplefilter("ignore")
 
     def download_pdb2(self, alist):
         for pdb_id in alist:

@@ -1,4 +1,4 @@
-#! /usr/bin/python -W ignore
+#!/usr/bin/env python3
 
 import pdb
 import re  #regular expressions
@@ -8,6 +8,7 @@ import argparse
 import subprocess
 import random
 import numpy as np
+import warnings
 
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
@@ -16,6 +17,7 @@ from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 class Project:
     def __init__(self, options):
+        warnings.simplefilter("ignore")
         self.options = options
         self.file_to_chains = dict()
 
