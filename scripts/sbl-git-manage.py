@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 import pdb
 import re  #regular expressions
@@ -10,8 +10,16 @@ import random
 import numpy as np
 import warnings
 
+"""
+Script to each the comparison of two branches with git diff --name-only,
+1. list the files which changes
+2.  generate the commands  to inspect the individual changes, and to the cherry picking to move files into another branch
 
-
+Main options:
+-s -t : the 2 branches
+--action : diff to diff the content of the 2 files; checkout: to checkout the file from another branch
+-- mode zig: sourt .. target ; zag: target to source; zz: both
+"""
 class Project:
     def __init__(self, options):
         warnings.simplefilter("ignore")
