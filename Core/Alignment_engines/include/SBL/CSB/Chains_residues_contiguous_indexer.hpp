@@ -88,16 +88,16 @@ public:
       sequence.resize(resseqn_max-resseqn_min+1);
       
       // Calpha_const_iterator::value_type : atoms which are CA
-      int resseqn, resseqn_prev=m_resseqnum_min[i], 
-	contig_index=0;
+      int resseqn, resseqn_prev=m_resseqnum_min[i], contig_index=0;
       typename PCRep::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+      unsigned num_ca = 0;
       for ( ; ca_itb != ca_ite; ca_itb++){
 	resseqn = ca_itb->residue_sequence_number();
 	// https://proteopedia.org/wiki/index.php/Unusual_sequence_numbering
 	sequence[resseqn_index(i, resseqn)] = SBL::CSB::Three_letters_to_one_letter_aa_code::convert( ca_itb->residue_name() );
 	residmm[resseqn_index(i, resseqn)] = contig_index++;
 
-	// gap: update seq and resid2resinde
+	// gap: update seq with X and resid2resinde
 	if (resseqn-resseqn_prev > 1){
 	  // resseqn_prev and resseqn taken care of
 	  for(int j=resseqn_prev+1; j<resseqn; j++){
@@ -106,7 +106,9 @@ public:
 	  }
 	}//gap
 	resseqn_prev = resseqn;
+	num_ca++;
       }//CA of chain i
+      std::cerr << "Processed chain with " << num_ca << " CAs\n";
     }//chain i
     
     // for fun

@@ -20,8 +20,6 @@ class Project:
 
         if self.options.dir_s is None or self.options.dir_t is None:
             sys.exit("Missing source or target branch")
-        if self.options.pack is None:
-            sys.exit("Missing package")
 
         self.file_changes = []
         self.cmds = []
@@ -44,7 +42,7 @@ class Project:
         lines = os.popen(cmd).readlines()
         for fpath in lines:
             fpath = fpath.rstrip()
-            if not re.search(self.options.pack, fpath):
+            if self.options.pack is not None and not re.search(self.options.pack, fpath):
                 continue
             if self.options.ext is not None and not re.search( (r"\.%s" % self.options.ext), fpath):
                 continue
@@ -62,8 +60,8 @@ class Project:
                     cmd = "git checkout %s -- %s" % (branch_t, fpath)
                     self.cmds.append(cmd)
 
-        print("\nCommand :")
         if len(self.cmds)>0:
+            print("\nCommand :")
             print("\n".join(self.cmds))
 
 

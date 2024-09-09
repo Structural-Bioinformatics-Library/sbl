@@ -20,6 +20,28 @@ from Bio.PDB import PDBIO
 from Bio import SeqIO
 import pdb
 from Bio.SeqUtils import seq1
+from Bio.PDB.Polypeptide import PPBuilder
+
+def get_stretches_and_gaps_sizes(resids):
+    stretches = []
+    gaps_sizes = []
+    start = resids[0]
+    end = start
+    for i in range(1, len(resids)):
+        if resids[i] == end + 1:
+            end = resids[i]
+        else:
+            stretches.append((start, end))
+            start = resids[i]
+            end = start
+    stretches.append((start, end))
+
+    # now count the number of missing resids
+    for i in range(0, len(stretches)-1):
+        sti = stretches[i]; stip1 = stretches[i+1]
+        gaps_sizes.append( stip1[0]-1-(sti[1]+1)+1 )
+
+    return (stretches, gaps_sizes)
 
 class PDB_chain_info_in_model:
     def __init__(self, pdb_id, model_index, chain_id):
@@ -31,35 +53,77 @@ class PDB_chain_info_in_model:
         self.seq = None
         self.num_aa_in_seq = None
 
-        self.num_aa_in_struct = None
         self.resid_min = None
         self.resid_max = None
         self.resid_span = None
-        self.residues_as_triples = None
+        self.residues_full_desc = None
 
-    def set_seq_info(self, seq, num_aa_in_seq):
+    def set_seq_info(self, seq):
         self.seq = seq
-        self.num_aa_in_seq = num_aa_in_seq
+        self.num_aa_in_seq = len(seq)
 
-    def set_struct_info(self, num_aa_in_struct, resid_min, resid_max, residues_as_triples):
-        self.num_aa_in_struct = num_aa_in_struct
+    def set_struct_info(self, resid_min, resid_max, residues_full_desc, res_with_incomplete_backbone):
         self.resid_min = resid_min
         self.resid_max = resid_max
         self.resid_span = resid_max-resid_min+1
-        self.residues_as_triples = residues_as_triples
+        self.residues_full_desc = residues_full_desc
+        self.residues_with_incomplete_backbone = res_with_incomplete_backbone
 
     def get_resids_set(self):
-        return set([t[1] for t in self.residues_as_triples])
+        return set([t[1] for t in self.residues_full_desc])
+
+    def get_resids_with_ic(self):
+        pairs  = [(t[1],t[2]) for t in self.residues_full_desc if t[2]!=' ']
+        return sorted(pairs, key=lambda x: (x[0], x[1]))
 
     def dump(self, with_aa=False):
+        num_aa_in_struct = len(self.residues_full_desc)
         msg = "pdbid:%s model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
-            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, self.num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
         print(msg)
         print(len(self.seq), ";", self.seq)
         if with_aa:
             print(sorted(self.resids_set))
 
+
+        if len(self.residues_with_incomplete_backbone)>0:
+            print("\nWARNING: residues with incomplete backbone N CA or C:")
+            print(self.residues_with_incomplete_backbone)
+
+        ic = self.get_resids_with_ic()
+        if len(ic)>0:
+            print("\nWARNING: residues with insertion codes:")
+            print(ic)
+
+        resids_alone = sorted(self.get_resids_set())
+        (stretches, gaps_sizes) = get_stretches_and_gaps_sizes(resids_alone)
+        if len(stretches)>1:
+            msg = "\nWARNING: %d stretches in resids:" % len(stretches)
+            print(msg)
+            print(stretches)
+            print("Size of gaps:", gaps_sizes)
+            print("Missing residues in gaps:", sum(gaps_sizes))
+            print("Num aa_in_struct should be resids_span - gaps + num insertion codes:")
+            tot = self.resid_span-sum(gaps_sizes) + len(ic)
+            msg = "%d - %d + %d = %d" %  (self.resid_span, sum(gaps_sizes), len(ic), tot)
+            print(msg)
+
+
+
 class SBL_PDB_toolbox:
+
+    @staticmethod
+    def residue_backbone_complete(res):
+        N=False; CA=False; C=False
+        for atom in res:
+            if atom.name == "N":
+                N=True
+            elif atom.name == "CA":
+                CA=True
+            elif atom.name == "C":
+                C=True
+        return N and CA and C
+
 
     @staticmethod
     def get_pdbid(pdb_fpath):
@@ -88,6 +152,40 @@ class SBL_PDB_toolbox:
                 line = ">%s_%s\n%s\n>%s_%s\n%s\n" % (pdbfpath1, chainid1, align1, pdbfpath2, chainid2, align2)
                 handle.write(line)
                 print("Dumped fasta file ", ofname)
+
+    @staticmethod
+    def process_chain(pdb_id, model_index, seq_of_chain, chain):
+        chain_id = chain.get_id()
+        chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id)
+
+        resids_full_desc_set = set()    # full description
+
+        num_aa_in_chain = 0
+        res_with_incomplete_backbone = []
+        for res in chain:
+            if PDB.is_aa(res):
+                # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
+                fid = res.get_full_id()
+                rid = fid[3][1] # resid
+                ic = fid[3][2]  # insertion code
+
+                if num_aa_in_chain == 0:
+                    rid_min = rid; rid_max = rid
+                else:
+                    rid_min = min(rid_min, rid)
+                    rid_max = max(rid_max, rid)
+                num_aa_in_chain += 1
+                resids_full_desc_set.add( fid[3] )
+                res_bb_ok = SBL_PDB_toolbox.residue_backbone_complete(res)
+                if not res_bb_ok:
+                    res_with_incomplete_backbone.append( fid )
+
+
+        # record iff the chain is from a protein
+        if num_aa_in_chain>0:
+            chain_in_model.set_seq_info(seq_of_chain)
+            chain_in_model.set_struct_info(rid_min, rid_max, resids_full_desc_set, res_with_incomplete_backbone)
+            return chain_in_model
 
 
     # returns a set <pdb_id
@@ -118,43 +216,39 @@ class SBL_PDB_toolbox:
         # counting residues present in the chain
         # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
         model_index = -1
+        ppb=PPBuilder()
         for model in structure:
             model_index += 1
             rid_min = 0
             rid_max = 0
-            resids_set = set()
+
 
             for chain in model:
+
+                # Check: disregards chains containing only HETATM or DNA bases
+                pp = ppb.build_peptides(chain, aa_only=True) # WARNING ! WILL NOT PROCESS DNA!
+                if not pp:
+                    print(f"Skipping chain {chain.get_id()} as it does not contain any valid AA residue.")
+                    continue
+
                 if len(chains)>0 and not chain.get_id() in chains:
                     continue
 
                 chain_id = chain.get_id()
-                chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id)
+                chain_in_model = SBL_PDB_toolbox.process_chain(pdb_id, model_index, seq_of_chain[chain_id], chain)
 
-                num_aa_in_chain = 0
-                for res in chain:
-                    if PDB.is_aa(res):
-                        # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
-                        fid = res.get_full_id()
-                        rid = fid[3][1]
-                        if num_aa_in_chain == 0:
-                            rid_min = rid; rid_max = rid
-                        else:
-                            rid_min = min(rid_min, rid)
-                            rid_max = max(rid_max, rid)
-                        num_aa_in_chain += 1
-                        resids_set.add( fid[3] )
-                # record iff the chain is from a protein
-                # nb: second check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
-                if num_aa_in_chain>0 and chain_id in num_aa_in_seq:
-                    chain_in_model.set_seq_info(seq_of_chain[chain_id], num_aa_in_seq[chain_id])
-                    chain_in_model.set_struct_info(num_aa_in_chain, rid_min, rid_max, resids_set)
+                # check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
+                if chain_id in num_aa_in_seq:
                     cs[chain_id] = chain_in_model # cs.append(chain_in_model)
 
             # chains
             if dump:
                 print("\n" + pdb_id)
                 for (k,v) in iter(cs.items()):
+                    # Check : disregards empty objects -> something went wrong in the lines above!
+                    if v is None:
+                        print(f"Warning: object {k} is None, skipping")
+                        continue
                     v.dump() # True)
             return cs
 
@@ -225,11 +319,11 @@ class SBL_PDB_toolbox:
             cluster_to_resids[cid] = sorted(resids) # int type to sort by ascending value
 
         # dump selection
-        re_cid = re.compile("-k(\d+).txt")
+        re_cid = re.compile(r"-k(\d+).txt")
         rem = re_cid.search(os.path.basename(clustering_fpath))
         if not rem:
             print(os.path.basename(clustering_fpath))
-            sys.exit("Cluster filename dot not end with -k(\d+).txt")
+            sys.exit("Cluster filename dot not end with -k(\\d+).txt")
         clust_k = int(rem.group(1)) #
         ofp = "%s/domains-%s-%s-k%s.spec" % (odir, pdb_id, chain, clust_k)
 
