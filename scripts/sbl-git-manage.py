@@ -24,6 +24,7 @@ class Project:
             sys.exit("Missing package")
 
         self.file_changes = []
+        self.cmds = []
 
     def changes_in_file(self, branch_s, branch_t, fpath):
         cmd = "git diff %s..%s -- %s" % (branch_s, branch_t, fpath.rstrip())
@@ -49,22 +50,37 @@ class Project:
                 continue
 
             changes = self.changes_in_file(branch_s, branch_t, fpath)
-            if True: #len(changes)>0:
+            if len(changes)>0:
                 self.file_changes.append( fpath )
-                msg = "File change [%d]: %s" % (len(changes), fpath)
+                msg = "\nFile change [%d]: %s" % (len(changes), fpath)
                 print(msg)
+
+                if self.options.action == "diff":
+                    cmd = "git diff %s%s%s -- %s" % (branch_s, dotm, branch_t, fpath)
+                    self.cmds.append(cmd)
+                elif self.options.action == "checkout":
+                    cmd = "git checkout %s -- %s" % (branch_t, fpath)
+                    self.cmds.append(cmd)
+
+        print("\nCommand :")
+        if len(self.cmds)>0:
+            print("\n".join(self.cmds))
+
 
 
     # mode : git config core.fileMode false
     # git add --renormalize .
     # https://stackoverflow.com/questions/14564946/git-status-shows-changed-files-but-git-diff-doesnt
     def run(self):
-        self.diff_check(self.options.dir_t, "..",  self.options.dir_s)
 
-        self.diff_check(self.options.dir_s, "...", self.options.dir_t)
-        self.diff_check(self.options.dir_t, "...", self.options.dir_s)
+        if self.options.mode_zz == "zig" or self.options.mode_zz == "zz":
+            self.diff_check(self.options.dir_s, "...", self.options.dir_t)
 
+        if self.options.mode_zz == "zag" or self.options.mode_zz == "zz":
+            self.diff_check(self.options.dir_t, "...", self.options.dir_s)
 
+        if self.options.mode_zz == "zz":
+            self.diff_check(self.options.dir_t, "..",  self.options.dir_s)
 
 
 
@@ -75,10 +91,10 @@ parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-s", "--sb", dest="dir_s", help="Source branch")
 parser.add_argument("-t", "--tb", dest="dir_t", help="Target branch")
 parser.add_argument("-p", "--gp", dest="pack", help="Group/package -- eg Core/Molecular_distances")
+parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="zig zag zz")
 
-parser.add_argument("--dot", dest="dot_mode", default="...", help="Dot mode  .. or ...")
-parser.add_argument("--ext", dest="ext", help="File extension suffix")
-parser.add_argument('--fdiff', action="store_true", dest="fdiff", default=False, help="File diff")
+parser.add_argument("--ext", dest="ext", help="File extension suffix to filter files")
+parser.add_argument('--action', dest="action", help="Action: diff checkout")
 
 parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices")
 

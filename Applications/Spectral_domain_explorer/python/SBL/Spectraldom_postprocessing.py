@@ -68,8 +68,25 @@ class Postprocessing:
         clust1, clust2 = DFM.find_metaclusters()
         print("Postprocessing_Metaclusters_VoI", VoI([int(x) for x in clust1], [int(x) for x in clust2]))
 
+        """
         stretches = self.find_stretches(clust1)
+        print("STRETCHES TOP", stretches)
+        print("CLUSTERS CORR", clust2)
         clust, clust_fn = self.reassign_stretches(stretches, clust2, resid)
+        print("REASSIGNED CLUST", clust)
+        """
+
+        print("CLUSTERS 1", clust1)
+        print("CLUSTERS 2", clust2)
+        stretches2 = self.find_stretches(clust2)
+        print("STRETCHES 2", stretches2)
+        clust2_pass1, clust_fn = self.reassign_stretches(stretches2, clust1, resid, noprint=True)
+        print("CLUSTERS 2 PASS 1", clust2_pass1)
+        stretches1 = self.find_stretches(clust1)
+        print("STRETCHES 2", stretches1)
+        clust, clust_fn = self.reassign_stretches(stretches1, clust2_pass1, resid)
+        print("CLUSTERS 1 PASS 2", clust)
+
         visu = Spectraldom_VMD_DFAM(self.options["results_dir"], self.pdb_fn, self.pdb_id, self.chain, [clust_fn], [])
 
 
@@ -88,7 +105,7 @@ class Postprocessing:
 
 
     def retrieve_peaks_from_results_dir(self):
-        best_scores_fn = self.options["results_dir"] + "/scores-best.csv"
+        best_scores_fn = f"{self.options['results_dir']}/{[x for x in self.options['results_dir'].split('/') if x][-1]}-quality-score-plot.txt"
 
         if not os.path.exists(best_scores_fn):
             sys.exit("Best scores CSV file not found: {0}".format(best_scores_fn))
@@ -96,7 +113,7 @@ class Postprocessing:
         with open(best_scores_fn) as f:
             k_list, score_list = [], []
             for line in f.readlines()[1:]:
-                fields = line.split(",")
+                fields = line.split() #line.split(",")
                 k = int(fields[0])
                 if k < self.nclust_thr:
                     score = float(fields[3])
@@ -141,14 +158,21 @@ class Postprocessing:
         return stretches
 
 
-    def reassign_stretches(self, stretches, clust, resid):
+    def reassign_stretches(self, stretches, clust, resid, noprint=False):
         assert len(clust) == len(resid), "ERROR: clust and resid not the same length\n{0}\n{1}".format(clust, resid)
 
         new_clust = []
         for stretch in stretches:
+            print(stretch)
             clust_s = set(clust[stretch[0][0]:stretch[0][1]+1])
+            print(clust_s)
             c_max = sorted([(clust[stretch[0][0]:stretch[0][1]+1].count(c), c) for c in clust_s], key= lambda x: x[0])[-1][1]
+            print(c_max)
             new_clust += [c_max]*(stretch[0][1]+1-stretch[0][0])
+            print(new_clust)
+
+        if noprint:
+            return new_clust, ""
 
         newk = 0
         new_clust_fn = self.options["results_dir"] + f"/postprocessing-clustering-k{newk}.txt"

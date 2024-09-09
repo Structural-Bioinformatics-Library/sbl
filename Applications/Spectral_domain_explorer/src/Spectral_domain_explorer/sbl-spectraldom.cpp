@@ -293,7 +293,7 @@ int main(int argv, char** argc) {
   // Mode: ENM or DM
   else{
     assert( pcrep_chains.size() == 1);
-    std::string seq = chains_filter.get_seq_of_chain(0);
+    std::string seq = chains_filter.get_seq_of_chain(0); unsigned nn = seq.length();
     msa.store_unique_seq("dummy_seq", seq);
     msa.setup_valid_alignment(0); // max_num_dashes);
   }

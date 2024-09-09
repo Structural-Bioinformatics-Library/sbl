@@ -21,14 +21,14 @@ class Spectraldom_VMD_DFAM:
         cs = SBL_PDB_toolbox.list_chains(pdb_fpath, list_of_chains)
         resids = cs[chain].get_resids_set()
 
-        re_cid = re.compile("-k(\d+).txt")
+        re_cid = re.compile(r"-k(\d+).txt")
         vmd_commands = []
         for f in clusterings:
             f = f.rstrip()
             rem = re_cid.search(os.path.basename(f))
             if not rem:
                 print(os.path.basename(f))
-                sys.exit("Cluster filename dot not end with -k(\d+).txt")
+                sys.exit(r"Cluster filename dot not end with -k(\d+).txt")
             clust_k = int(rem.group(1)) #
             ofp_vmd = "%s/vmd-%s-%s-k%s.vmd" % (self.odir, pdb_id, chain, clust_k)
             self.dump_clustering_vmd(pdb_fpath, resids, f.rstrip(), ofp_vmd) # for VMD

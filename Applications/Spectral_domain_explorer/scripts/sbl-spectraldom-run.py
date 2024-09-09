@@ -145,7 +145,7 @@ parser = argparse.ArgumentParser(description='My parser')
 
 
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")
-parser.add_argument("--sse", dest="sse", action="store_true", default=False, help="Use SSE info from PDB file for h-bonds")
+parser.add_argument("--sse", dest="sse", action="store_true", default=True, help="Use SSE info from PDB file for h-bonds")
 
 
 parser.add_argument("-f", "--pdb-fpath",   dest="pdb_fpath", help="PDB/mmCIF filepath")
@@ -155,7 +155,7 @@ parser.add_argument("--mode",  default="DM",    dest="mode",     help="Mode: ENM
 parser.add_argument("--msa-fpath",   dest="msa_fpath", help="Filepath for the multiple sequence alignment in fasta format")
 parser.add_argument("--structures-fpath", dest="structures_fpath", help="Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain")
 
-parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=10, help="Dmax distance for non covalent contacts")
+parser.add_argument("--dmax-contacts", dest="dmax_contacts",    type=float, default=8, help="Dmax distance for non covalent contacts")
 parser.add_argument("--stiffness-cov",  dest="stiffness_cov",    type=float, default=10, help="Stiffness for covalent contacts")
 parser.add_argument("--stiffness-ncov", dest="stiffness_ncov",    type=float, default=1, help="Stiffness for non-covalent covalent contacts")
 parser.add_argument("--stiffness-hbond",  dest="stiffness_hbond", type=float, default=0.5, help="Stiffness for hydrogen bonds")

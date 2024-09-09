@@ -226,8 +226,10 @@ class Spectraldom_run :
     def save_quality_score_plot(self, k_shading=None):
         df = self.get_quality_scores_all()
         df_best = df.loc[df.groupby("k")["norm_ave_ratio_distances_NN1_NN2"].idxmax()].sort_values("k")
+        df_best_allowed = df_best[df_best["k"]<=k_shading] 
         df["k"] = df["k"].astype(str)
         df_best["k"] = df_best["k"].astype(str)
+        df_best_allowed["k"] = df_best_allowed["k"].astype(str)
         plt.clf()
         ax = sns.boxplot(
             data = df,
@@ -249,9 +251,15 @@ class Spectraldom_run :
         if k_shading is not None:
             ax.axvspan(k_shading-self.options["kmin"], self.options["kmax"]-self.options["kmin"], color='grey', alpha=0.5, lw=0)
 
-        tmp = re.sub(".fasta_", "--", self.odir_path)
-        self.quality_score_box_plot_path = path.join(self.odir_path, ("%s-quality-score-plot.pdf" % tmp))
+        tmp = [x for x in self.odir_path.split('/') if x][-1]
+        print("ODIR", self.odir_path)
+        self.quality_score_box_plot_path = path.join(self.odir_path, f"{tmp}-quality-score-plot.pdf")
         ax.figure.savefig(self.quality_score_box_plot_path)
+       
+        quality_score_box_plot_text_path = path.join(self.odir_path, f"{tmp}-quality-score-plot.txt")
+        with open(quality_score_box_plot_text_path, "w") as f:
+            f.write(df_best_allowed.to_string(index=False))
+
         return self.quality_score_box_plot_path
 
     def dump_command_line(self):
