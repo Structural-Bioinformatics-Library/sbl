@@ -230,7 +230,7 @@ class SBL_package_doc_manager:
     def check_doc(self):
 
         self.__create_ackrc_sbl_file__()
-        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo\s+%s/share/doc > %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo\\s+%s/share/doc > %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox 'sbl_begin.blue.' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
         os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc >> %s/sbl_doc_check.txt" % (self.sbl_dir_doc,self.sbl_dir_doc, self.sbl_dir_doc))
