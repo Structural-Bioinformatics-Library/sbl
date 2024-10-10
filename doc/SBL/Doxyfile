@@ -1944,6 +1944,7 @@ EXTRA_PACKAGES         = comment \
                          xparse \
                          nicefrac \
                          xcolor \
+			 xstring \
                          "../macros-symbols" \
                          "../macros-math-letters-fontified" \
                          "../macros-algorithms-code" \
@@ -1957,7 +1958,8 @@ EXTRA_PACKAGES         = comment \
                          "../macros-pap-wang-landau" \
                          "../macros-pap-HMC" \
                          "../macros-pap-MISA" \
-                         "../macros-pap-genetrank"
+                         "../macros-pap-genetrank"\
+			 "../macros-pap-sesc"\
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 # generated LaTeX document. The header should contain everything until the first

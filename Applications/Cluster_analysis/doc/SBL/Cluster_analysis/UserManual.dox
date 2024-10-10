@@ -25,6 +25,7 @@ This package provides  a number of geometric analysis on clusters:
 \li Clustering clusters based on distances between vector subspaces
 \li Subpace Embedded Spherical Clusters
 \li Separability assessment based on the SVM split ratio
+\li Projection median
 
 \subsection sec-Cluster_analysis-dtm Distance to the measure
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -109,7 +110,7 @@ respectively. The previous definition translates as
 \f}
 
 Consider the SVD of matrix \eql{\transpose{Q_F}Q_G = U \Sigma \transpose{V}}.
-The following holds  \cite golub2012matrix:
+The following holds  \cite golub2012matrix :
 \f{equation}{
 \begin{cases}
 [u_1,\dots, u_p ] = Q_F U,\\
@@ -208,7 +209,7 @@ as
 <IMG align="MIDDLE" src="../fig/distance-affine-space-projection.png" height="300"/>
 </td></tr>
 <tr><td class="caption">
-<b> Distance from a point \eql{x} to an affine  space defined by a point \eq{a} and an orthonormal basis \eql{B}. </b>
+<b> Distance from a point \eql{x} to an affine  space defined by a point \eql{a} and an orthonormal basis \eql{B}. </b>
 </td></tr>
 </table>
 </center>
@@ -241,7 +242,15 @@ Two hyperparameters:
 therefore those points outside the sphere representing the cluster -- say outliers.
 
 \sbl_begin{remark}
-On expects some correlation between  between the median DTM and the radius of the SESC sphere.
+One expects some correlation between  between the median DTM and the radius of the SESC sphere.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+A SESC defined in the full ambient space of the data is a spherical cluster.
+Its point can be used as the centerpoint of the dataset, serving as a multidimensional median.
+In doing so, increasing  \eql{\eta} to include more inliers yields an increase of the SESC radius.
+Thus, the SESC center can be seen as a parameterized multidimensional median.
+See \cite goldenberg2024subspace  for a comparison with the projection median defined below.
 \sbl_end{remark}
 
 <br><p><b> Associated Bayesian Information Criterion -- BIC.</b>
@@ -273,6 +282,29 @@ perpendicular to the separating hyperplanes.
 
 <br><p><b> Parameter(s).</b> The regularization coefficient \eql{C} to enlarge the
 separation margin while tolerating misclassified points.
+
+\subsection sec-Cluster_analysis-pm Projection median
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Notions of high dimensional medians generalizing the univariate median 
+are useful concepts to obtain a notion of center point of a point set,
+see \cite kupitz1997geometric, \cite weiszfeld1937point and references therein.
+
+Various such generalizations have been proposed, in including the
+Fermat-Weber point which minimizes the sum of Euclidean distances to
+data points, the Tukey median defined as any point whose Tukey depth
+is at least \eql{\geq n/(d+1)}, and the projection median.
+
+The projection median is defined by projecting the dataset onto random
+lines, computing the univariate median for each projection, and
+computing a weighted average of the data points responsible for these
+univariate medians, see \cite durocher2009projection and 
+\cite basu2012projection .  It is an elegant, stable and remarkably
+effective generalization of the univariate median.  This package
+provides an implementation of the projection median as a weighted sum
+of the input points \cite durocher2017projection .
+
+
 
 \section sec-Cluster_analysis-using  Using Cluster_analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

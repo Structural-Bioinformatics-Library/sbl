@@ -99,7 +99,7 @@ namespace SBL
     //Instantiation of the iterative aligner with the Kpax seeder and G score computer yields the
     //Kpax algorithm
     /**
-       \sbl_add_package_main_class{Iterative_alignment, T_Kpax,
+       \sbl_add_package_main_class{Iterative_alignment, T_Kpax,The generic Kpax algorithm,
        \details The generic implementation of the Kpax algorithm.
        }
     */

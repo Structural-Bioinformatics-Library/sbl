@@ -666,7 +666,7 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 molecule from the input PDB / mmCIF file,</li>
 </ul>
 
-\section covalent-impl-optimized Implementation: advanced features
+\section covalent-impl-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection covalent-impl-canonical Canonical representations

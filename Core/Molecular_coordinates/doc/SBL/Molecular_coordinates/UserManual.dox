@@ -601,7 +601,7 @@ half-angle is denoted \eql{\theta' = \theta/2}.
 \li The bond length \eql{d=\vvnorm{\Calpha\Cbeta}}.
 We also denote \eql{d_N = \vvnorm{\Calpha N}, d_C=\vvnorm{\Calpha C}}.
 
-Analytically,  define the following --see \cite odonnell2022modeling :
+Analytically,  define the following :
 \f{align}{
 t^2 = &+4*\cos\theta'^2*\cos\theta_N*\cos\theta_C - 4*\sin\theta'^4 - 4*\cos\theta'^2 - \\
                  &\cos\theta_N^2 - 2*\cos\theta_N*\cos\theta_C - \cos\theta_C^2 + 4

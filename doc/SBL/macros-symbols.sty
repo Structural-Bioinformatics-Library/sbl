@@ -1,3 +1,4 @@
+%% sec:TDA
 %% sec:Misc symbols
 %% sec:Number types and sets
 %% sec:Algorithms
@@ -16,10 +17,25 @@
 %% sec:Chemistry and biochemistry
 %% sec:Indexed letters
 
+%% sec:TDA
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% distance to measure, and DTM transform
+\NewDocumentCommand\dtms{O{k} g}{d^2_{#1}\IfNoValueTF{#2}{}{(#2)}}
+\NewDocumentCommand\dtm{O{k} g}{d_{#1}\IfNoValueTF{#2}{}{(#2)}}
+\newcommand{\dtmtrsf}[1]{DTM(#1)} % DTM transform
+
+\NewDocumentCommand\dtmmed{g}{d_{DTMm}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\dtmemd{g}{d_{EMD}\IfNoValueTF{#1}{}{(#1)}}
+
+\NewDocumentCommand\dwassk{O{k} G{}}{d_{\calW_{#1}}\IfNoValueTF{#2}{}{(#2)}}
+\NewDocumentCommand\dpdzero{g}{d_{PD0}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\dpdone{g}{d_{PD1}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\dpdtwo{g}{d_{PD2}\IfNoValueTF{#1}{}{(#1)}}
 
 %% sec:Misc symbols
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %\newcommand{\eurox}{\euro\xspace}
+\newcommand{\intrange}[2]{ [\![#1,#2]\!] } % integer range
 
 \newcommand{\defeq}{\stackrel{Def}{=}}
 \newcommand{\eqdef}{\stackrel{Def}{=}}
@@ -158,9 +174,33 @@
 \newcommand{\expo}[1]{e^{#1}}
 \newcommand{\expE}[1]{e^{#1}}
 \newcommand{\expe}[1]{e^{#1}}    % exponential with exponent
-\newcommand{\expl}[1]{\exp(#1)} % exponential on line
-\newcommand{\expL}[1]{\exp(#1)} % exponential on line
 
+%\newcommand{\expl}[1]{\exp(#1)} % exponential on line
+%\newcommand{\expL}[1]{\exp(#1)} % exponential on line
+% https://tex.stackexchange.com/questions/61598/new-command-with-cases-conditionals-if-thens
+%% The following macros offers () \bigl( \big) {} \big{ \big} options for the args of exp
+%% p: parenthesis P:large parenthesis b: braces B:  large braces
+\NewDocumentCommand\expL{O{p} m}{
+\exp
+\IfEqCase{#1}{
+{p}{(}      % p for parenthesis
+{P}{\big(}
+{b}{[}      % b/B for brackets
+{B}{\big[}
+{c}{\{}     % c/C for braces/curly brackets
+{C}{\big\{}
+}[\PackageError{expL}{Undefined option to expL: #1}{}]
+#2
+\IfEqCase{#1}{
+{p}{)}
+{P}{\big)}
+{b}{]}
+{B}{\big]}
+{c}{\{}
+{C}{\big\{}
+}[\PackageError{expL}{Undefined option to expL: #1}{}]
+}
+\NewDocumentCommand\expl{O{p} m}{\expL[#1]{#2}}
 
 %%\newcommand{\expE}[1]{\mathrm{e}^{#1}}
 
@@ -168,11 +208,6 @@
 \DeclareMathOperator{\atantwo}{atan2}
 
 
-\NewDocumentCommand\command{m+g}{
-\IfNoValueTF{#2}
-{command-1}
-{command-2 }%
-}
 
 % #1: ensemble over which one averages #2: value softmax'ed
 \NewDocumentCommand\softmax{O{} g}{
@@ -221,20 +256,32 @@
 \newcommand{\diverg}[1]{\text{div}\ #1}
 
 %% Differential calculus
+%\newcommand{\partialDiffEi}[2]{{#1}_{#2}}
 \newcommand{\deriv}[2]{\frac{d{#1}}{d{#2}}}
-\newcommand{\partialDiffEi}[2]{{#1}_{#2}}
-\newcommand{\partialD}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\partialDk}[3]{\frac{\partial^{#3} {#1}}{\partial {#2}^{#3}}}
-\newcommand{\partialDuv}[3]{\frac{\partial^{2} #1}{\partial #2 \partial #3}}
+
+%% partial derivatives; at: evaluated at some point
+\newcommand{\partiald}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\partialdl}[2]{\frac{\partial }{\partial #2}#1}
+\newcommand{\partialdat}[3]{  \frac{\partial #1}{\partial #2} _{|#3}}
+\newcommand{\partialdlat}[3]{ \frac{\partial }{\partial #2}#1 _{|#3}}
+
+%% opt args: passed with []: o O{default}; passed with {}: g G{default}
+\NewDocumentCommand\partialdk{g g G{2}}{ \frac{\partial^{#3} {#1}}{\partial {#2}^{#3}} }
+\NewDocumentCommand\partialdkl{g g G{2}}{ \frac{\partial^{#3} }{\partial {#2}^{#3}} #1}
+\NewDocumentCommand\partialdkat{g g G{2} g} { \frac{\partial^{#3} {#1}}{\partial {#2}^{#3}} _{|#4}}
+\NewDocumentCommand\partialdklat{g g G{2} g}{ \frac{\partial^{#3} }{\partial {#2}^{#3}} #1 _{|#4}}
+
+\newcommand{\partialduv}[3]{\frac{\partial^{2} #1}{\partial #2 \partial #3}}
+
 \newcommand{\prdik}[2]{{#1}_{#2}}%index orderk
 
 %%exotica
-\newcommand{\partialDAt}[3]{{\frac{\partial #1}{\partial #2}}#3}
-\newcommand{\partialDL}[2]{\partial #1 / \partial #2}
-\newcommand{\partialDLAt}[3]{{\partial #1 / \partial #2}{#3}}
-\newcommand{\partialDLk}[3]{\partial^{#3} #1 / {\partial #2}^{#3}}
-\newcommand{\DirD}[2]{D_{#2} #1}            %directional derivative
-\newcommand{\partialDiff}[2]{\frac{\partial{#1}}{\partial{#2}}}
+%% \newcommand{\partialDAt}[3]{{\frac{\partial #1}{\partial #2}}#3}
+%% \newcommand{\partialDL}[2]{\partial #1 / \partial #2}
+%% \newcommand{\partialDLAt}[3]{{\partial #1 / \partial #2}{#3}}
+%% \newcommand{\partialDLk}[3]{\partial^{#3} #1 / {\partial #2}^{#3}}
+%% \newcommand{\DirD}[2]{D_{#2} #1}            %directional derivative
+%% \newcommand{\partialDiff}[2]{\frac{\partial{#1}}{\partial{#2}}}
 
 \newcommand{\TaylorOne}[3]{\partialD{#1}{#2}#2 + \partialD{#1}{#3}#3}
 \newcommand{\TaylorTwo}[3]
@@ -250,37 +297,35 @@
 %% Norms and distances
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+%% distance Haussdorff affine
+\NewDocumentCommand\distproj{O{} g g}{d_{#2}^{#1}\IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\distHAOS{g g}{\overrightarrow{d}_{#1}\IfNoValueTF{#2}{}{(#2)}} % Hausdorff one-sided
+\NewDocumentCommand\distHA{g g}{d_{HA}\IfNoValueTF{#1}{}{(#1, #2)}}                 % Hausdorff one-sided
+
+\NewDocumentCommand\distMHAOS{g g}{\overrightarrow{\overline{d}}_{#1}\IfNoValueTF{#2}{}{(#2)}} % Hausdorff one-sided
+\NewDocumentCommand\distMHA{g g}{\overline{d}_{HA}\IfNoValueTF{#1}{}{(#1, #2)}}                 % Hausdorff one-sided
+
+
+\NewDocumentCommand\command{m+g}{
+\IfNoValueTF{#2}
+{command-1}
+{command-2 }%
+}
+
+
 %% default is no norm: opt-mandatory as []{}
-\NewDocumentCommand\vvnorm{o m}{%
+\NewDocumentCommand\vvnorm{o m g}{%
 \left\lVert
 {#2}
 \right\rVert
-\IfNoValueTF{#1}
-{}
-{_{#1}}
+\IfNoValueTF{#1}{}{_{#1}}
+\IfNoValueTF{#3}{}{^{#3}}
 }
 
-% default is 2-norm: opt as {}
-\NewDocumentCommand\vvnormt{g}{
-\IfNoValueTF{#1}
-{\vvnorm[2]{\cdot}}
-{\vvnorm[2]{#1}}
-}
-
-% default is 2-norm: opt as {}
-\NewDocumentCommand\vvnormi{g}{
-\IfNoValueTF{#1}
-{\vvnorm[\infty]{\cdot}}
-{\vvnorm[\infty]{#1}}
-}
-
-
-\NewDocumentCommand\vvnormtv{g}{%
-\IfNoValueTF{#1}
-{\| \tored \cdot \|_{TV}}
-{\| \tored #1 \|_{TV}}
-}
-
+% special cases: norm-2/L2, norm-infty, TV
+\NewDocumentCommand\vvnormt{G{\cdot}}{{\vvnorm[2]{#1}}}
+\NewDocumentCommand\vvnormi{G{\cdot}} {{\vvnorm[\infty]{#1}}}
+\NewDocumentCommand\vvnormtv{G{\cdot}}{{\| \tored #1 \|_{TV}}}
 
 
 \newcommand{\distTwo}[2]{ d_2(#1,#2) }
@@ -312,33 +357,15 @@
 
 %% sec:Linear algebra - matrices
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% \mathbb{1}
-\NewDocumentCommand\idmatrix{g}{%
-\IfNoValueTF{#1}
-{{\bf I}}
-{{\bf I}_{#1}}
-}
-%\newcommand{\idmatrix}[1]{{\bf I}_{#1}} %%#1: dimension
-%\newcommand{\Idmatrix}[1]{{\bf I}_{#1}}
+% Positive Semidefinite Matrices
+\NewDocumentCommand\PSD{G{d}}{S^+_{#1}}
 
 %\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
-\NewDocumentCommand\onevector{g}{%was: onematrix
-\IfNoValueTF{#1}
-{{\bf 1}}
-{{\bf 1_{#1}}}
-}
+\NewDocumentCommand\onevector{G{}}{ {{\bf 1_{#1}}} }
 
 %\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
-\NewDocumentCommand\identitymatrix{g}{%
-\IfNoValueTF{#1}
-{{\bf I}}
-{{\bf I}_{#1}}
-}
-\NewDocumentCommand\Imatrix{g}{%
-\IfNoValueTF{#1}
-{{\bf I}}
-{{\bf I}_{#1}}
-}
+\NewDocumentCommand\identitymatrix{G{}}{ {{\bf I}_{#1}} }
+\NewDocumentCommand\idmatrix{G{}}{ {{\bf I}_{#1}} }
 
 % a diagonal matrix
 \newcommand{\diagmatrix}[1]{\text{Diag}(#1)}
@@ -347,13 +374,18 @@
 %%^\intercal A^\mathsf{T}
 %\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
 \newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\orthocomp}[1]{{#1}^{\perp}} % orthogonal complement
-%\newcommand{\transp}   [1]{{#1}^{\mathsf{T}}}
-\newcommand{\determinant}[1]{ \mathsf{|} #1  \mathsf{|} }
 
-\newcommand{\latrace}[1]{\text{Trace}(#1)} % linear algebra, trace
-\newcommand{\latras}[1]{\text{Tr}(#1)} % linear algebra, trace
+\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\latrans}[1]{{#1}^{\mathsf{T}}}
+
+\newcommand{\orthocomp}[1]{{#1}^{\perp}} % orthogonal complement
+
+\newcommand{\determinant}[1]{ \mathsf{|} #1  \mathsf{|} }
+\newcommand{\ladet}[1]{ \mathsf{|} #1  \mathsf{|} }
+\newcommand{\ladetverb}[1]{ \text{det}( #1  )}
+
+%\newcommand{\latrace}[1]{\text{Trace}(#1)} % linear algebra, trace
+\newcommand{\latrace}[1]{\text{Tr}(#1)} % linear algebra, trace
 
  % used in class on PCA,
 \newcommand{\Gstar}{G^{\star}} % for the Gramm matrix
@@ -428,6 +460,8 @@
 \newcommand{\psibar}{\overline{\psi}}
 \newcommand{\thetabar}{\overline{\theta}}
 \newcommand{\thetaprime}{\theta'}
+\newcommand{\thetahat}{\hat{\theta}}
+
 
 \newcommand{\nubar}{\overline{\nu}}
 
@@ -446,9 +480,9 @@
  {2\dotp{{#3}-{#1}}{#5}   -{#3}^2+{#1}^2   +{#4}^2-{#2}^2}
 
 %% flat torus  of dimension d
-\NewDocumentCommand\Tn{g}{\IfNoValueTF{#1}{\mathbb{T}^n}{\mathbb{T}^{#1}}}
-\NewDocumentCommand\Td{g}{\IfNoValueTF{#1}{\mathbb{T}^n}{\mathbb{T}^{#1}}}
-\NewDocumentCommand\torusd{g}{\IfNoValueTF{#1}{\mathbb{T}^n}{\mathbb{T}^{#1}}}
+\NewDocumentCommand\Tn{G{n}}{ \mathbb{T}^{#1} }
+\NewDocumentCommand\Td{G{d}}{ \mathbb{T}^{#1} }
+\NewDocumentCommand\torusd{G{d}}{ \mathbb{T}^{#1} }
 
 
 
@@ -594,15 +628,20 @@
 
 
 
-%\newcommand{\nng}[1]{\text{NNG(#1)}}
-\newcommand{\NNG}[1]{\text{NNG(#1)}}
 
-%Minimum spanning tree
-\NewDocumentCommand\MST{g}{%
-\IfNoValueTF{#1}
-{\text{MST}}
-{\text{MST}(#1)}
+
+%% NNG : #1: radius to build it #2: point cloud
+\NewDocumentCommand\NNG{O{} g}{
+\text{NNG}_{#1}
+\IfNoValueTF{#2}{}{(#2)}
 }
+
+%% MST : #1: radius to build it #2: point cloud
+\NewDocumentCommand\MST{O{} g}{
+\text{MST}_{#1}
+\IfNoValueTF{#2}{}{(#2)}
+}
+
 
 
 % equal sign with Def above it
@@ -622,13 +661,17 @@
 \newcommand{\UniformD}[2]{\calU(#1, #2)}
 \newcommand{\uniformD}[2]{\calU(#1, #2)}
 
-\newcommand{\NormalD}[2]{\calN(#1, #2)}
-\newcommand{\normalD}[2]{\calN(#1, #2)}
+%%\newcommand{\NormalD}[2]{\calN(#1, #2)}
+%\newcommand{\normalD}[2]{\calN(#1, #2)}
+\NewDocumentCommand\normalD{m g}{\calN(#1 \IfNoValueTF{#2}{)}{\mid #2)}}
 
+% Dirichletprocesses
+\newcommand{\dirpro}[1]{DP(#1)}
 
 %% probas and expectations
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
+\NewDocumentCommand\dopearl{G{X=x}}{\text{do}(#1)} %% Pearl's do operator
+ 
 %% obsolete???
 \newcommand{\probaL}[1]{\text{Pr}(#1)} % L for local
 
@@ -709,6 +752,21 @@
 %% sec:Information theory
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\newcommand{\mml}[1]{\text{MML}(#1)}
+
+
+
+% Fisher empirical information
+\NewDocumentCommand\fisheremp{g}{F \IfNoValueTF{#1}{}{(#1)}}
+
+
+% Fisher information
+\NewDocumentCommand\fishermat{g}{\calF \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\fisherinf{g}{\calF \IfNoValueTF{#1}{}{(#1)}}
+
+
+\newcommand{\sequence}[2]{{#1}^{(#2)}}
+
 \newcommand{\JSDe}{Jensen-Shannon\xspace}
 \newcommand{\KLDe}{Kullbak-Leibler\xspace}
 
@@ -722,8 +780,36 @@
 %% sec:Statistics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% Algorithm Expectation-Maximization EM
+\NewDocumentCommand\emcres{O{t} G{ij}}{r_{#2}^{(#1)}}  % EM component rEsponsibility
+\NewDocumentCommand\emcsum{O{t} G{j}}{n_{#2}^{(#1)}}  % EM component: sum for compo j at iter t
+\NewDocumentCommand\emcmu{O{t} G{j}}{\mu_{#2}^{(#1)}} % EM component: mu_j at iter t
+\NewDocumentCommand\emcw{O{t} G{j}}{w_{#2}^{(#1)}}    % EM component: weight w_j at iter t
+\NewDocumentCommand\emisum{O{t}}{N^{(#1)}}           % EM  sum of emcsum at iter t
+
+
+
+%% Correlation coefficients
+%% used to be \pear
+\NewDocumentCommand\pearson{g}{\IfNoValueTF{#1}{\text{Pear.}}{\text{Pear.}(#1)}}
+
+%\newcommand{\spear}{\text{C}_\text{Spe}}
+%\newcommand{\spearf}[1]{\text{C}_\text{Spe}(#1)}
+\NewDocumentCommand\spear{g}{\IfNoValueTF{#1}{\text{Spear.}}{\text{Spear.}(#1)}}
+%% \newcommand{\mic}{\text{C}_\text{MIC}}
+%% \newcommand{\micf}[1]{\text{C}_\text{MIC}(#1)}
+\NewDocumentCommand\mic{g}{\IfNoValueTF{#1}{\text{MIC}}{\text{MIC}(#1)}}
+\NewDocumentCommand\micd{O{d} g}{
+\text{MIC}_{#1}
+\IfNoValueTF{#2}{}{ (#2)}}
+
+
+\newcommand{\Rhat}{\hat{R}}
+\newcommand{\pvalue}{\text{p}-\text{value}}
 %% Estimators
 \NewDocumentCommand\fTheta{g}{\IfNoValueTF{#1}{f_{\Theta}}{f_{\Theta}(#1)}}
+\newcommand{\thetamap}{\hat{\theta}_{\text{MAP}}}
+\newcommand{\thetaml}{\hat{\theta}_{\text{ML}}}
 \newcommand{\Thetamap}{\hat{\Theta}_{\text{MAP}}}
 \newcommand{\Thetaml}{\hat{\Theta}_{\text{ML}}}
 \newcommand{\Thetabayes}{\hat{\Theta}_{\text{Bayes}}}
@@ -768,9 +854,11 @@
 \newcommand{\Xmu}{\mu_X} % measure of X
 \newcommand{\Ymu}{\mu_Y} % measure of Y
 
+% likelihood and neg log likelihood
+%\NewDocumentCommand\likeh{G{X} G{\Theta}}{L(#1\mid #2)}
+\NewDocumentCommand\likeli{G{X} G{\Theta}}{L(#1\mid #2)}
+\NewDocumentCommand\loglik{G{X} G{\Theta}}{\calL\calL(#1\mid #2)}
 
-
-\newcommand{\likeh}[2]{L(#1 |mid #2)}  % likelihood
 \newcommand{\lrt}[1]{\lambda(#1)}      % likelihood ratio test
 
 \newcommand{\Hnot}{\ensuremath{H_0}\xspace}
@@ -1092,36 +1180,90 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\alphaij{G{ij}}{\alpha_{#1}}
 \NewDocumentCommand\betaij{G{ij}} {\beta_{#1}}
 \NewDocumentCommand\sigmaij{G{ij}}{\sigma_{#1}}
+\newcommand{\Sigmainv}{ \Sigma^{-1} } 
+
 \NewDocumentCommand\tauij{G{ij}}{\tauij_{#1}}
 \NewDocumentCommand\deltaij{G{ij}}{\delta_{#1}}
+
+\NewDocumentCommand\gammaij{G{ij}}{\gamma_{#1}}
+
+\NewDocumentCommand\thetai{G{i}}{\theta_{#1}}
+\NewDocumentCommand\Thetai{G{i}}{\Theta_{#1}}
+
+
 \NewDocumentCommand\lambdarg{g}{\IfNoValueTF{#1}{\lambda}{\lambda_{#1}}}
 
 \NewDocumentCommand\aij{G{ij}} {a_{#1}}
+\NewDocumentCommand\Aij{G{ij}} {A_{#1}}
+\NewDocumentCommand\aijt{G{i}G{j}} {a_{#1,#2}}
+\NewDocumentCommand\Aijt{G{i}G{j}} {A_{#1,#2}}
+
 \NewDocumentCommand\bij{G{ij}} {b_{#1}}
 \NewDocumentCommand\Bij{G{ij}} {B_{#1}}
+\NewDocumentCommand\bijt{G{i}G{j}} {b_{#1,#2}}
+\NewDocumentCommand\Bijt{G{i}G{j}} {B_{#1,#2}}
+
 \NewDocumentCommand\cij{G{ij}} {c_{#1}}
 \NewDocumentCommand\Cij{G{ij}} {C_{#1}}
+\NewDocumentCommand\cijt{G{i}G{j}} {c_{#1,#2}}
+\NewDocumentCommand\Cijt{G{i}G{j}} {C_{#1,#2}}
+\NewDocumentCommand\calCijt{G{i}G{j}} {\calC_{#1,#2}}
+
 
 %\NewDocumentCommand\dij{G{ij}} {d_{#1}}
 \NewDocumentCommand\dij{G{ij}} {d_{#1}}
-\NewDocumentCommand\dijs{G{ij}}{d_{#1}^2}
 \NewDocumentCommand\Dij{G{ij}} {D_{#1}}
+\NewDocumentCommand\dijt{G{i}G{j}} {d_{#1,#2}}
+\NewDocumentCommand\Dijt{G{i}G{j}} {D_{#1,#2}}
+
+\NewDocumentCommand\dijts{G{i}G{j}}{d_{#1,#2}^2}
+\NewDocumentCommand\dijs{G{ij}}{d_{#1}^2}
+
 
 \NewDocumentCommand\eij{G{ij}} {e_{#1}}
-\NewDocumentCommand\eijs{G{ij}}{e_{#1}^2}
+\NewDocumentCommand\eijt{G{i}G{j}} {e_{#1,#2}}
 \NewDocumentCommand\Eij{G{ij}} {E_{#1}}
+\NewDocumentCommand\Eijt{G{i}G{j}} {E_{#1,#2}}
+
+\NewDocumentCommand\eijs{G{ij}}{e_{#1}^2}
+\NewDocumentCommand\eijts{G{i}G{j}}{e_{#1,#2}^2}
+
 
 \NewDocumentCommand\fij{G{ij}}{f_{#1}}
+\NewDocumentCommand\Fij{G{ij}}{f_{#1}}
+\NewDocumentCommand\fijt{G{i}G{j}}{f_{#1,#2}}
+\NewDocumentCommand\Fijt{G{i}G{j}}{F_{#1,#2}}
+
 \NewDocumentCommand\gij{G{ij}}{g_{#1}}
+\NewDocumentCommand\Gij{G{ij}}{G_{#1}}
+\NewDocumentCommand\gijt{G{i}G{j}}{g_{#1,#2}}
+\NewDocumentCommand\Gijt{G{i}G{j}}{G_{#1,#2}}
+
 \NewDocumentCommand\hij{G{ij}}{h_{#1}}
+\NewDocumentCommand\Hij{G{ij}}{h_{#1}}
+\NewDocumentCommand\hijt{G{i}G{j}}{h_{#1,#2}}
+\NewDocumentCommand\Hijt{G{i}G{j}}{h_{#1,#2}}
+
 \NewDocumentCommand\iij{G{ij}}{i_{#1}}
+\NewDocumentCommand\iijt{G{i}G{j}}{i_{#1,#2}}
+\NewDocumentCommand\Iij{G{ij}}{I_{#1}}
+\NewDocumentCommand\Iijt{G{i}G{j}}{I_{#1,#2}}
+
+\NewDocumentCommand\jij{G{ij}}{j_{#1}}
+\NewDocumentCommand\jijt{G{i}G{j}}{j_{#1,#2}}
+\NewDocumentCommand\Jij{G{ij}}{J_{#1}}
+\NewDocumentCommand\Jijt{G{i}G{j}}{J_{#1,#2}}
+
+\NewDocumentCommand\kij{G{ij}}{k_{#1}}
+\NewDocumentCommand\Kij{G{ij}}{K_{#1}}
 
 \NewDocumentCommand\mij{G{ij}}{m_{#1}}
 \NewDocumentCommand\Mij{G{ij}}{M_{#1}}
+\NewDocumentCommand\mijt{G{i}G{j}}{m_{#1,#2}}
+\NewDocumentCommand\Mijt{G{i}G{j}}{M_{#1,#2}}
 
-\NewDocumentCommand\Iij{G{ij}}{I_{#1}}
-\NewDocumentCommand\kij{G{ij}}{k_{#1}}
-\NewDocumentCommand\Kij{G{ij}}{K_{#1}}
+
+
 \NewDocumentCommand\oij{G{ij}}{o_{#1}}
 \NewDocumentCommand\pij{G{ij}}{p_{#1}}
 \NewDocumentCommand\qij{G{ij}}{q_{#1}}
@@ -1129,10 +1271,29 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\Rij{G{ij}}{R_{#1}}
 \NewDocumentCommand\sij{G{ij}}{s_{#1}}
 \NewDocumentCommand\Sij{G{ij}}{S_{#1}}
+
 \NewDocumentCommand\uij{G{ij}}{u_{#1}}
+\NewDocumentCommand\Uij{G{ij}}{U_{#1}}
+\NewDocumentCommand\uijt{G{i}G{j}}{u_{#1,#2}}
+\NewDocumentCommand\Uijt{G{i}G{j}}{U_{#1,#2}}
+
+
 \NewDocumentCommand\vij{G{ij}}{v_{#1}}
+\NewDocumentCommand\Vij{G{ij}}{V_{#1}}
+\NewDocumentCommand\vijt{G{i}G{j}}{v_{#1,#2}}
+\NewDocumentCommand\Vijt{G{i}G{j}}{V_{#1,#2}}
+
 \NewDocumentCommand\wij{G{ij}}{w_{#1}}
 \NewDocumentCommand\xij{G{ij}}{x_{#1}}
+\NewDocumentCommand\Xij{G{ij}}{X_{#1}}
+
+
+
+\NewDocumentCommand\piij{G{ij}}{\pi_{#1}}
+\NewDocumentCommand\thetaij{G{ij}}{\theta_{#1}}
+\NewDocumentCommand\Thetaij{G{ij}}{\Theta_{#1}}
+
+
 
 \newcommand{\gijdim}[2]{ {g_{#1}^{(#2)}} }
 

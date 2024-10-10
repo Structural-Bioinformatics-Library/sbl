@@ -138,12 +138,6 @@
 
 \newcommand{\carc}[1]{A_{#1}}
 
-% now in macros-symbols
-%\newcommand{\hij}[0]{h_{ij}}
-%\newcommand{\oij}[0]{o_{ij}}
-%\newcommand{\piij}[0]{\pi_{ij}}
-
-
 % now in macros-delaunay-voronoi
 %\newcommand{\uballs}[0]{\bigcup B_i}
 %\newcommand{\buballs}[0]{\partial \bigcup B_i}
@@ -212,8 +206,10 @@
 
 % Hausdorff distance, and the signed version of it
 \newcommand{\HDsig}[2]{S_{H}(#1, #2)} % the signature: 4 tupes
+\newcommand{\HDistns}[2]{\overrightarrow{d_H}(#1, #2)} % not symmetric
+%\newcommand{\HDistS}[2]{H(#1, #2)} % symmetric
 \newcommand{\HDist}[2]{d_H(#1, #2)}
-\newcommand{\HDistS}[2]{H(#1, #2)}
+
 
 \newcommand{\sHDist}[2]{s_H(#1, #2)}
 \newcommand{\sHDistS}[2]{S(#1, #2)}
@@ -290,17 +286,7 @@
 \newcommand{\tedga}{\text{TED}_g}% algorithm: no arg
 
 \newcommand{\gdelta}{G_{\delta}}
-
 \newcommand{\ipl}{\text{IPL}}
-
-\newcommand{\pear}{\text{C}_\text{Pea}}
-\newcommand{\pearf}[1]{\text{C}_\text{Pea}(#1)}
-
-\newcommand{\spear}{\text{C}_\text{Spe}}
-\newcommand{\spearf}[1]{\text{C}_\text{Spe}(#1)}
-
-\newcommand{\mic}{\text{C}_\text{MIC}}
-\newcommand{\micf}[1]{\text{C}_\text{MIC}(#1)}
 
 %% affinity
 \newcommand{\Dasa}{\ensuremath{\Delta}\! \text{ASA}}     % delta ASA

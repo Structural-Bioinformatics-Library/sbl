@@ -50,15 +50,16 @@ NB: the biobuilds and bioconda channels add some required dependencies, includin
 \sbl_end{remark}
 
 \sbl_begin{remark}
-All \SBL binaries will be installed in the environment binary folder (<conda_path>/envs/<my_sbl_env>/bin/).
+All \SBL binaries will be installed in the environment binary folder 
+\verbatim <conda_path>/envs/<my_sbl_env>/bin/\endverbatim.
 \sbl_end{remark}
 
 \sbl_begin{remark}
-To ensure the installation is complete, check that you can run the sbl-vorlume-pdb.exe from anywhere when the <my_sbl_env> is activated.
+To ensure the installation is complete, check that you can run the sbl-vorlume-pdb.exe from anywhere when the \verbatim <my_sbl_env> \endverbatim is activated.
 \sbl_end{remark}
 
 \sbl_begin{remark}
-Example location of some files : <conda_path>/envs/<my_sbl_env>/lib/python3.X/site-packages/SBL/PALSE.py, <conda_path>/envs/<my_sbl_env>/bin/sbl-vorlume-pdb.exe, <conda_path>/envs/<my_sbl_env>/include/SBL/CSB/Protein_representation.hpp.
+Example location of some files : \verbatim <conda_path>/envs/<my_sbl_env>/lib/python3.X/site-packages/SBL/PALSE.py, <conda_path>/envs/<my_sbl_env>/bin/sbl-vorlume-pdb.exe, <conda_path>/envs/<my_sbl_env>/include/SBL/CSB/Protein_representation.hpp.\endverbatim
 \sbl_end{remark}
 
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)
@@ -86,9 +87,9 @@ in explaining how other locations on the host machine can be mapped into the con
 In order to browse the content of a Singularity image file, a shell can be instantiated 
 with the command
 
-    singularity shell <container>.simg
+\verbatim    singularity shell <container>.simg\endverbatim
 
-where <container>.simg is the name of the image file.
+where \verbatim <container>.simg \endverbatim is the name of the image file.
 
 Nonetheless, is not needed to access the container's shell for using the container's 
 executables: any resource included in a container can be used via the command
@@ -98,7 +99,7 @@ executables: any resource included in a container can be used via the command
 where <command> is any command the container shell can parse.
 
 
-\subsection install-simg-intro SBL Singularity image file
+\subsection install-simg-img SBL Singularity image file
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A Singularity image file containing the whole installation of SBL is maintained by ABS.

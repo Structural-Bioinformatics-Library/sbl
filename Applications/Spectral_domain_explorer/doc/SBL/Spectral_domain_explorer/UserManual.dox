@@ -271,8 +271,7 @@ scores of a clustering within the class SBL::GT::K_means_scores.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Fixed value of k.</b> For a fixed value of \eql{k}, we assess the quality
-of the clustering using the <em>fitness </em> score used in \cite
-ponzoni2015spectrus .
+of the clustering using the <em>fitness </em> score used in \cite ponzoni2015spectrus .
 
 Assume there are \eql{n} residues. Spectral clustering requires
 clustering \eql{n} unit vectors on the sphere \eql{\Sd{k-1}}.  Recall
@@ -348,7 +347,7 @@ from the package \sbl_ref_package{Alignment_engines}.
 In order for atomic fluctuations to be computed using the same number of pairs
 (i.e. the binomial coefficient \eql{\binom{\text{num. sequences}}{2}}), we define:
 
-\anchor def-valid-msa-bis
+\anchor def-valid-msa-bis-none
 \sbl_begin{definition}
 A MSA position is valid provided there are no dashes in a MSA column.
 The number of valid positions is denoted \eql{N_v\leq N}.
@@ -373,7 +372,7 @@ MSA position:
 \sbl_begin{definition}
 Consider a MSA and the associated structures.  A position of the MSA
 is valid if it is valid if the sense of Def.
-\ref def-valid-msa-bis with no gap tolerated, and if the residue
+\ref def-valid-msa-bis-none with no gap tolerated, and if the residue
 associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
@@ -466,7 +465,7 @@ In practice, a table is stored in a cpp file at compile time, see below.
 at the class T_Spectraldom which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
 the following design pattern to handle the three modes coherently
-and comply with Defs. \ref def-valid-msa-bis and \ref  def-valid-msa-struct-bis :
+and comply with Defs. \ref def-valid-msa-bis-none and \ref  def-valid-msa-struct-bis :
 
 
 \li Single structure for modes ENM and DM. When loading the structure and its \eql{\Calpha} carbons,

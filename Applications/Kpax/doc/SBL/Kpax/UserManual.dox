@@ -221,13 +221,10 @@ the original residue. e.g., the resid (protein sequence ids) are
 directly as structure_1.unit_id() or
 structure_1.residue_sequence_number() .
 
-
-ref modules below
-
 \subsection sec-Kpax-aligner-level The aligner level
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_ref_package{Iterative_alignment}: a
+\sbl_ref_package{Iterative_alignment} : a
 generic framework for iterative aligners, providing in particular the
 generic implementation of Kpax. Provides in 
 particular the classes SBL::CSB::T_Iterative_aligner and   SBL::CSB::T_Kpax .

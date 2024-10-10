@@ -347,7 +347,7 @@ a functor providing the is_missing() function:
 See the section below for a toy  example using such a functor.
 
 A non trivial example is provided in the package
-\sbl_ref_package{Spectrus}, where valid positions in the MSA are
+\sbl_ref_package{Spectral_domain_explorer}, where valid positions in the MSA are
 invalidated if one (or several) structures miss a particular residue,
 using an instance of the class
 SBL::CSB::T_Chains_residues_contiguous_indexer .
