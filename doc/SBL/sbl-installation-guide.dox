@@ -50,7 +50,7 @@ NB: the biobuilds and bioconda channels add some required dependencies, includin
 \sbl_end{remark}
 
 \sbl_begin{remark}
-All \SBL binaries will be installed in the environment binary folder 
+All \SBL binaries will be installed in the environment binary folder
 \verbatim <conda_path>/envs/<my_sbl_env>/bin/\endverbatim.
 \sbl_end{remark}
 
@@ -77,21 +77,21 @@ Singularity image files are read-only files containing one or more applications 
 the whole environment (libraries, environment, etc.) needed for those applications to run.
 A priori, the container's filesystem is completely isolated from the one of the machine
 hosting it. Nonetheless, there are specific locations that are bound by default to the
-host filesystem: \$HOME, /proc, /dev, /tmp, /sys, and \$PWD paths and all their 
-subdirectories will be mapped to the corresponding ones on the host machine, in order to 
-allow for communication between the container and the machine. 
-The 
+host filesystem: \$HOME, /proc, /dev, /tmp, /sys, and \$PWD paths and all their
+subdirectories will be mapped to the corresponding ones on the host machine, in order to
+allow for communication between the container and the machine.
+The
 <a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity User Guide</a> is helpful
 in explaining how other locations on the host machine can be mapped into the container.
 
-In order to browse the content of a Singularity image file, a shell can be instantiated 
+In order to browse the content of a Singularity image file, a shell can be instantiated
 with the command
 
 \verbatim    singularity shell <container>.simg\endverbatim
 
 where \verbatim <container>.simg \endverbatim is the name of the image file.
 
-Nonetheless, is not needed to access the container's shell for using the container's 
+Nonetheless, is not needed to access the container's shell for using the container's
 executables: any resource included in a container can be used via the command
 
     singularity exec <container>.simg <command>
@@ -105,7 +105,7 @@ where <command> is any command the container shell can parse.
 A Singularity image file containing the whole installation of SBL is maintained by ABS.
 In order to use it:
 
-\li <a HREF="https://sylabs.io/guides/3.0/user-guide/installation.html">Install Singularity</a> 
+\li <a HREF="https://sylabs.io/guides/3.0/user-guide/installation.html">Install Singularity</a>
 on your Linux OS
 
 \li Download the SBL.simg file
@@ -128,7 +128,7 @@ The following are two important remarks:
 \li Selected libraries termed mandatory in the sequel
 are used in almost all applications, while others are specific to one or two packages.
 Install those required, in particular if you plan to compile selected packages only.
-In this latter case, one may inspect the CMakeLists.txt of the pacakge, since 
+In this latter case, one may inspect the CMakeLists.txt of the pacakge, since
 it indicates the libs used. For example:
 \verbatim
 set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen cifpp)
@@ -284,8 +284,8 @@ The package \sbl_ref_package{Alignment_engines} relies on \seqan for sequence al
 
 \subsubsection install-dependencies-prerequisites-specific-clustal-omega Clustal Omega
 
-\li \clustalomega:   a  multiple sequence alignment program; 
-used in \sbl_ref_package{FunChaT} 
+\li \clustalomega:   a  multiple sequence alignment program;
+used in \sbl_ref_package{FunChaT}
 
 \subsubsection install-dependencies-prerequisites-specific-hmmer HMMER
 
@@ -422,7 +422,7 @@ compilation of the programs may take up to about twenty minutes) :
 
 This last step will compile the programs (if SBL_APPLICATIONS is
 set to ON). It will also copy files around, into the standard  locations
-indicated below (or into the directory pointed at by 
+indicated below (or into the directory pointed at by
 the  CMAKE_INSTALL_PREFIX, see below):
 
 \li the include directory of each package is copied in the
@@ -495,7 +495,7 @@ sub-folder.
 \sbl_begin{remark}
 Note that executables and Python modules installed in
 a non standard location will not be directly usable except if the
-corresponding environment variables have been set : 
+corresponding environment variables have been set :
 <ul>
 <li> PATH for executables,</li>
 <li> PYTHONPATH for Python modules.</li>
@@ -538,7 +538,7 @@ It is possible to compile the programs in Debug or in Release mode using the cma
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DCMAKE_BUILD_TYPE=Debug
-> make 
+> make
 \endverbatim
 
 Note that by default, the Release mode is used. Note also that to debug symbols from other libraries, if these are not header-only, compiling them in Debug mode is mandatory.
@@ -549,7 +549,7 @@ It is possible to create static versions of the programs by setting to ON the cm
 
 \verbatim
 > cmake \</path/to/sbl/directory\> -DBUILD_STATIC_SBL=ON
-> make 
+> make
 \endverbatim
 
 \sbl_begin{remark}
@@ -561,7 +561,7 @@ be available in static mode :
 <li> \Eigen  are header-only libraries; so is  \CGAL from the version 4.10 onward.</li>
 <li> \GMP and \BOOST are generally provided by Unix systems with static versions. </li>
 <li> \MPFR (and \CGAL before the version 4.10) require a local static compilation if not provided by the OS.</li>
-<li> \libcifpp reauire a manual static build as it is provided as shared in the sbl conda channel
+<li> \libcifpp requires a manual static build as it is provided as shared in the sbl conda channel
 </ul>
 </li>
 <li><b>specific dependencies</b> :
@@ -589,7 +589,7 @@ In the sequel, we assume that these have been installed in a directory
 referenced in one's PATH, as explained above.
 
 \li A folder containing the tcl code for the plugins. For the \SBL,
-this folder is called sblvmdplugins, and we create/update it in 
+this folder is called sblvmdplugins, and we create/update it in
 one's home directory.
 
 \li The so-called .vmdrc file, located in one's home directory, which
@@ -638,10 +638,10 @@ This script produces the documentation and prints out the path to the index.html
 Note that the option -w can be omitted if the environment variable $SBL_DIR is set.
 
 \sbl_begin{remark} The documentation being written in Doxygen, it can
-be directly compiled as follows: 
+be directly compiled as follows:
 \verbatim > cd
 \</path/to/installed/sbl/directory\>/share/doc/SBL; doxygen;
-\endverbatim 
+\endverbatim
 In doing so, the files are generated in the current
 directory. The benefits of using the aforementioned script is that it
 also performs a number of house-keeping tasks (moving pictures,

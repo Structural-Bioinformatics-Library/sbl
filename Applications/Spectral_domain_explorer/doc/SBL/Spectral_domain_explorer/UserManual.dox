@@ -347,7 +347,7 @@ from the package \sbl_ref_package{Alignment_engines}.
 In order for atomic fluctuations to be computed using the same number of pairs
 (i.e. the binomial coefficient \eql{\binom{\text{num. sequences}}{2}}), we define:
 
-\anchor def-valid-msa-bis-none
+\anchor def-valid-msa-none
 \sbl_begin{definition}
 A MSA position is valid provided there are no dashes in a MSA column.
 The number of valid positions is denoted \eql{N_v\leq N}.
@@ -368,11 +368,11 @@ same interface as SBL::CSB::T_Multiple_sequence_alignment_DS, except
 that it implements an extra check based on residues associated with a
 MSA position:
 
-\anchor def-valid-msa-struct-bis
+\anchor def-valid-msa-struct-none
 \sbl_begin{definition}
 Consider a MSA and the associated structures.  A position of the MSA
-is valid if it is valid if the sense of Def.
-\ref def-valid-msa-bis-none with no gap tolerated, and if the residue
+is valid if it is valid if the sense of Def. \ref def-valid-msa-none 
+with no gap tolerated, and if the residue
 associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
@@ -465,7 +465,7 @@ In practice, a table is stored in a cpp file at compile time, see below.
 at the class T_Spectraldom which implements the aforementioned three modes.
 Given that the DM and ENM modes use a single structure but not MSA, we use
 the following design pattern to handle the three modes coherently
-and comply with Defs. \ref def-valid-msa-bis-none and \ref  def-valid-msa-struct-bis :
+and comply with Defs. \ref def-valid-msa-none and \ref  def-valid-msa-struct-none :
 
 
 \li Single structure for modes ENM and DM. When loading the structure and its \eql{\Calpha} carbons,
@@ -490,7 +490,7 @@ SBL::CSB::T_Polypeptide_chain_representation,
 SBL::CSB::T_Multiple_sequence_alignment_DS_filtered.
 
 <br><p><b> Back to structures from clusters.</b>  Let \eql{N_v} be the
-number of valid indices -- Def. \ref def-valid-msa-struct-bis.
+number of valid indices -- Def. \ref def-valid-msa-struct-none.
 Spectral clustering returns clusters containing indices in the range
 \eql{0..N_v-1}.  One obtains the residue_sequence_numbers using the
 reverse maps provided by the class

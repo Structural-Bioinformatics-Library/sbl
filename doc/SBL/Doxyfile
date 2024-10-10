@@ -344,6 +344,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "MPFR=\MPFR{MPFR}" \
                          "MPFI{1}=<a href= http://perso.ens-lyon.fr/nathalie.revol/software.html>\1</a>" \
                          "MPFI=\MPFI{MPFI}" \
+			 "libcifpp{1}=<a href= https://github.com/PDB-REDO/libcifpp>\1</a>" \
+                         "libcifpp=\libcifpp{libcifpp}" \
                          "Eigen{1}=<a href= http://eigen.tuxfamily.org/index.php?title=Main_Page>\1</a>" \
                          "Eigen=\Eigen{Eigen}" \
                          "git{1}=<a href= https://git-scm.com/>\1</a>" \

@@ -185,6 +185,8 @@ class SBL_package_doc_manager:
                 continue
             if re.search("warning: Detected potential recursive class relation", line):
                 continue
+            if re.search(r'\\iline', line):
+                continue
 
             lines_filtered += line
         fp_filtered.write(lines_filtered)
@@ -267,7 +269,7 @@ parser = argparse.ArgumentParser(description='My parser')
 
 parser.add_argument("-w", "--sbl", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
 parser.add_argument("-d", "--directory_output", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
-parser.add_argument("--doxygen", dest="doxygen", help="Binary of doxygen to use")
+parser.add_argument("--dox", dest="doxygen", help="Binary of doxygen to use")
 parser.add_argument("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_argument("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
 parser.add_argument("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")

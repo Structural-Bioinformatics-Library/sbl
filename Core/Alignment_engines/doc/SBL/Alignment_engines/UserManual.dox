@@ -238,7 +238,7 @@ The class SBL::CSB::T_Multiple_sequence_alignment_DS to store MSA provided
 In working with MSA, one must handle - symbols which account for unaligned units.
 This is done using two mechanisms:
 
-\anchor def-valid-msa-bis
+\anchor def-valid-msa-t
 \sbl_begin{definition}
 A MSA position is valid provided there are at most \eql{t} dashes in 
 the corresponding MSA column. 
@@ -318,15 +318,14 @@ denoted with the letter X in the sequence.
 \subsection sec-alignment-msa-ds-filtered Data structures for filtered MSA
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Def. \ref def-valid-msa focuses solely on sequences in the MSA.
+Def. \ref def-valid-msa-t focuses solely on sequences in the MSA.
 We enrich it to account for the presence of residues in structures:
 
 \anchor def-valid-msa-struct
 \sbl_begin{definition}
 Consider a MSA and the associated structures.  A position of the MSA
-is valid if it is valid if the sense of Def. \ref
-def-valid-msa-bis--with no gap tolerated, and if the residue
-associated to a MSA position is present in every structure.
+is valid if it is valid if the sense of Def. \ref def-valid-msa-t with no gap tolerated, 
+and if the residue associated to a MSA position is present in every structure.
 \sbl_end{definition}
 
 The class SBL::CSB::T_Multiple_sequence_alignment_DS_filtered
