@@ -13,20 +13,11 @@ import  pandas as  pd
 import sklearn.datasets
 import math
 
-import scipy
-import scipy.stats
-from scipy.spatial.distance import pdist, squareform
 
 import multiprocessing
 
 from SBL import Cluster_analysis
 from Cluster_analysis  import *
-
-from SBL import Principal_angles
-from Principal_angles import *
-
-from SBL import Hausdorff_affine
-from Hausdorff_affine import *
 
 def dec_str(a):
     return re.sub(r"\.", "dot", str(a))
@@ -37,14 +28,20 @@ class Cluster_analyzer:
     def __init__(self, options):
         self.options = options
         self.clusters_stats = []
-        self.principal_angles_plots = []
+        self.principal_angles_plots = None
 
-        self.ofpath_grassmann = None
-        self.ofpath_premetric = None
-        self.ofpath_haus_infty = None
-        self.ofpath_haus_Lp = None
+        self.dico_ofpaths = None
 
         self.odname = None
+
+    def plot_scatter(self, xx, yy, labels, xlabel, ylabel, title, ofname):
+        plt.xlabel(xlabel); plt.ylabel(ylabel)
+        plt.scatter(xx, yy)
+        plt.title(title)
+        for i, label in enumerate(labels):
+            plt.text(xx[i], yy[i], label, fontsize=12, ha='right')
+        plt.savefig(ofname)
+        plt.clf()
 
     def tex_report(self):
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -71,25 +68,34 @@ class Cluster_analyzer:
 
         # Correlation plot: dtm_med vs sesc-r
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
-            (self.odname, dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
 
-        xx = []; yy = []; labels = []
+        xx = []; yy = []; zz = [];  # xx: DTM yy: SESC radius; zz: dist to projection median
+        labels = []
         for c in cs_sorted:
-            xx.append(c.dtm_med); yy.append(math.sqrt(c.sesc_r2)); labels.append(c.cid)
+            xx.append(c.dtm_med); yy.append(math.sqrt(c.sesc_r2)); zz.append(c.projection_median_sum_dists)
+            labels.append(c.cid)
+
+        # plot DTM vs SESC
         (pea, pea_p) = scipy.stats.spearmanr(xx, yy)
         (spe, spe_p) = scipy.stats.spearmanr(xx, yy)
         title = "Pearson %.2f Spearman %.2f" % (pea,spe)
         if self.options.verbose_level:
             print(title)
 
-        plt.xlabel("median DTM"); plt.ylabel("SESC radius")
-        plt.scatter(xx, yy)
-        plt.title(title)
-        for i, label in enumerate(labels):
-            plt.text(xx[i], yy[i], label, fontsize=12, ha='right')
-        plt.savefig(ofname)
+        ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
+            (self.odname, dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
+
+        self.plot_scatter(xx, yy, labels, "median DTM", "SESC radius", title, ofname)
         caption = "DTM-med x SESC-radius, eta=%.2f" % self.options.sesc_eta
+        fp.write( SBL_pytools_latex.tex_fig_incl(ofname, caption, with_dir=False) )
+
+        # plot SESC vs dist to projected median
+        (pea, pea_p) = scipy.stats.spearmanr(yy,zz)
+        (spe, spe_p) = scipy.stats.spearmanr(yy,zz)
+        title = "Pearson %.2f Spearman %.2f" % (pea,spe)
+        ofname = "%s/dtm-vs-projection-median.png" % (self.odname)
+        self.plot_scatter(yy, zz, labels, "SESC radius", "Dist. to proj. median", title, ofname)
+        caption = "SESC-radius vs , eta=%.2f" % self.options.sesc_eta
         fp.write( SBL_pytools_latex.tex_fig_incl(ofname, caption, with_dir=False) )
 
         # 1 Fig per cluster
@@ -105,75 +111,16 @@ class Cluster_analyzer:
         #     tex = SBL_pytools_latex.tex_fig_incl(fpath=pa_plot, caption=os.path.split(pa_plot)[1])
         #     fp.write(tex)
 
-        tex = SBL_pytools_latex.tex_figs_two_incl(self.ofpath_premetric, self.ofpath_grassmann, "Clustering for the Grassmann premetric/distance",with_dir=False)
+        tex = SBL_pytools_latex.tex_figs_two_incl(self.dico_ofpaths["ofpath_premetric"], self.dico_ofpaths["ofpath_grassmann"], "Clustering for the Grassmann premetric/distance",with_dir=False)
         fp.write(tex)
 
-        tex = SBL_pytools_latex.tex_figs_two_incl(self.ofpath_haus_infty, self.ofpath_haus_Lp, "Clustering for the Haussdorff affine infty/Lp distances",with_dir=False)
+        tex = SBL_pytools_latex.tex_figs_two_incl(self.dico_ofpaths["ofpath_haus_infty"], self.dico_ofpaths["ofpath_haus_Lp"], "Clustering for the Haussdorff affine infty/Lp distances",with_dir=False)
         fp.write(tex)
 
         # close tex file
         fp.write(ofname)
         fp.close()
 
-    # Pairwise cmp of clusters and dendogram based on the grassmann distance
-    def cluster_cmp(self):
-        print("=== Comparing clusters with Grassmann distances on PCA subspaces")
-        # collect cluster ids and PCA
-        cids =  [c.cid  for c in self.clusters_stats]
-        cpcas  = [c.pca for c in self.clusters_stats]
-        cdatas =  [c.data for c in self.clusters_stats]
-
-        n = len(cids)
-        grassmann_premetric = np.zeros( (n,n) )
-        grassmann_distances = np.zeros( (n,n) )
-        haus_infty = np.zeros( (n,n) )
-        haus_Lp = np.zeros( (n,n) )
-
-        aliases = [("C-%s" % i) for i in cids]
-        for i in range(0, n-1):
-            for j in range(i+1, n):
-                # for each cluster: pass the cluster id and the PCA of that cluster
-                pa = Principal_angles(cids[i], cpcas[i], cids[j], cpcas[j], self.odname)
-                grassmann_distances[i,j] = pa.get_grassmann_distance()
-                grassmann_distances[j,i] = grassmann_distances[i,j]
-                grassmann_premetric[i,j] = pa.get_grassmann_premetric()
-                grassmann_premetric[j,i] = grassmann_premetric[i,j]
-                self.principal_angles_plots.append( pa.get_plot() )
-
-                # as above: cluster id and the PCA of that cluster
-                ha_aff = Hausdorff_affine(cids[i], cdatas[i], cpcas[i], cids[j], cdatas[j], cpcas[j], p=self.options.p_Lp, mode="affine")
-                haus_infty[i,j] = ha_aff.get_distance_Hausdorff_affine()
-                haus_infty[j,i] = haus_infty[i,j]
-
-                haus_Lp[i,j] = ha_aff.get_distance_mean_Hausdorff_affine()
-                haus_Lp[j,i] = haus_Lp[i,j]
-
-
-
-        clust_method = "ward"
-        ofprefix = "grassmann-clustering"
-        mat_grassmann = scipy.spatial.distance.squareform(grassmann_distances)
-        mat_premetric = scipy.spatial.distance.squareform(grassmann_premetric)
-        mat_haus_infty = scipy.spatial.distance.squareform(haus_infty)
-        mat_haus_Lp = scipy.spatial.distance.squareform(haus_Lp)
-
-        self.ofpath_grassmann = Dendograms.plot_dendogram(aliases, "Clusters", "Grassmann dist.", "Grassmann-distance", mat_grassmann, clust_method, self.odname, ofprefix, None, False)
-        self.ofpath_premetric = Dendograms.plot_dendogram(aliases, "Clusters", "Grassmann premetric", "Grassmann-premetric", mat_premetric, clust_method, self.odname, ofprefix, None, False)
-
-        self.ofpath_haus_infty = Dendograms.plot_dendogram(aliases, "Clusters", "Hausdorff affine infty", "Hausdorff-affine-infty", mat_haus_infty, clust_method, self.odname, ofprefix, None, False)
-        self.ofpath_haus_Lp    = Dendograms.plot_dendogram(aliases, "Clusters", ("Hausdorff affine L%d"%self.options.p_Lp),    ("Hausdorff-affine-L%d" % self.options.p_Lp),    mat_haus_Lp,    clust_method, self.odname, ofprefix, None, False)
-
-        ofpath = "%s/grassmann-distances.csv" % self.odname
-        np.savetxt(ofpath, grassmann_distances, delimiter=' ', fmt='%.3f')
-
-        ofpath = "%s/grassmann-premetrics.csv" % self.odname
-        np.savetxt(ofpath, grassmann_premetric, delimiter=' ', fmt='%.3f')
-
-        ofpath = "%s/hausdorff-infty.csv" % self.odname
-        np.savetxt(ofpath, haus_infty, delimiter=' ', fmt='%.3f')
-
-        ofpath = "%s/hausdorff-L%d.csv" % (self.odname, self.options.p_Lp)
-        np.savetxt(ofpath, haus_Lp, delimiter=' ', fmt='%.3f')
 
 
     def prep_input(self, dname, fname):
@@ -193,8 +140,19 @@ class Cluster_analyzer:
         return cs
 
 
+    def prepare_odname(self, clusters_tmp):
+        # prepare output directory: absolute, or relative to the dir containing the input clusters
+        self.options.odname += "--var%s-mu%s-eta%s" % (dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
+        if self.options.odname.startswith(r"/"):
+            self.odname = self.options.odname
+        else:
+            self.odname = clusters_tmp[0].dname + "/" + self.options.odname
+        print(self.odname)
+        if not os.path.exists(self.odname):
+            os.system(("mkdir %s" % self.odname))
+
     def run(self):
-        clusters_tmp = [] # prepare the info on clusters
+        clusters_tmp = [] # prepare the info on clusters: to be passed to the // execution
 
         # process one file
         if self.options.fpath:
@@ -203,9 +161,8 @@ class Cluster_analyzer:
                 if mydir == "":
                     mydir = "./"
                 clusters_tmp.append(self.prep_input(mydir, tmp[1]))
-
         # process several files in a directory
-        if self.options.idname:
+        elif self.options.idname:
             files = os.listdir(self.options.idname)
             files_txt = [f for f in files if f.endswith(".txt")]
             print(files_txt)
@@ -216,24 +173,14 @@ class Cluster_analyzer:
                 # still here : process cluster file
                 clusters_tmp.append( self.prep_input(self.options.idname, f) )
 
-        # prepare output directory: absolute, or relative to the dir containing the input clusters
-        self.options.odname += "--var%s-mu%s-eta%s" % (dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
-        #self.options.odname = re.sub(r"\.", "dot", self.options.odname)
-
-        if self.options.odname.startswith(r"/"):
-            self.odname = self.options.odname
-        else:
-            self.odname = clusters_tmp[0].dname + "/" + self.options.odname
-        print(self.odname)
-        if not os.path.exists(self.odname):
-            os.system(("mkdir %s" % self.odname))
+        self.prepare_odname(clusters_tmp)
 
         # todo: update with options
-        params = Cluster_analysis_params(self.odname, self.options.explained_var, self.options.sesc_mu, self.options.sesc_eta, self.options.sesc_bic, self.options.verbose_level)
+        params = Cluster_analysis_params(self.odname, self.options.explained_var, self.options.pm_eps, self.options.sesc_mu, self.options.sesc_eta, self.options.sesc_bic, self.options.verbose_level)
         # process clusters: prepare arguments for the multiprocessing pool
-        pairs = []
+        cluster_params_pairs = []
         for c in clusters_tmp:
-            pairs.append( (c,params) )
+            cluster_params_pairs.append( (c,params) )
             # old: process one cluster at a time
             if self.options.no_parallelism:
                 self.clusters_stats.append( Cluster_analysis.stats_on_cluster(c, params) )
@@ -241,13 +188,14 @@ class Cluster_analyzer:
         if self.options.no_parallelism is False:
             pool = multiprocessing.Pool()  # Create a multiprocessing Pool
             # Use starmap for functions with multiple arguments
-            self.clusters_stats = pool.starmap(Cluster_analysis.stats_on_cluster, pairs)
+            self.clusters_stats = pool.starmap(Cluster_analysis.stats_on_cluster, cluster_params_pairs)
             pool.close()  # Close the pool
             pool.join()  # Wait for all processes to finish
 
         # compile tex report
         if len(self.clusters_stats)>1:
-            self.cluster_cmp()
+            (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.options.p_Lp, self.odname)
+
         self.tex_report()
 
 
@@ -276,6 +224,7 @@ parser.add_argument("--sesc-mu",  dest="sesc_mu", type=float, default=0.3, help=
 parser.add_argument("--sesc-eta", dest="sesc_eta", type=float, default=0.9, help="SESC eta--fraction of variance")
 parser.add_argument("--sesc-bic", dest="sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")
 
+parser.add_argument("--pm-eps",  dest="pm_eps", type=float, default=0.01, help="Projection median: epsilon")
 
 options = parser.parse_args()
 proj   = Cluster_analyzer(options)

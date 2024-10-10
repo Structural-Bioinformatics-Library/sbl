@@ -18,7 +18,7 @@ Script to each the comparison of two branches with git diff --name-only,
 Main options:
 -s -t : the 2 branches
 --action : diff to diff the content of the 2 files; checkout: to checkout the file from another branch
--- mode zig: sourt .. target ; zag: target to source; zz: both
+-- mode zig: source .. target ; zag: target to source; zz: both
 """
 class Project:
     def __init__(self, options):
@@ -97,12 +97,11 @@ parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-s", "--sb", dest="dir_s", help="Source branch")
 parser.add_argument("-t", "--tb", dest="dir_t", help="Target branch")
 parser.add_argument("-p", "--gp", dest="pack", help="Group/package -- eg Core/Molecular_distances")
-parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="zig zag zz")
+parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
 
 parser.add_argument("--ext", dest="ext", help="File extension suffix to filter files")
 parser.add_argument('--action', dest="action", help="Action: diff checkout")
 
-parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices")
 
 options = parser.parse_args()
 proj   = Project(options)
