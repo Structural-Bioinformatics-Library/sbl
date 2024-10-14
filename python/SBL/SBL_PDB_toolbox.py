@@ -21,6 +21,7 @@ from Bio import SeqIO
 import pdb
 from Bio.SeqUtils import seq1
 from Bio.PDB.Polypeptide import PPBuilder
+import matplotlib.pyplot as plt
 
 def get_stretches_and_gaps_sizes(resids):
     stretches = []
@@ -280,6 +281,50 @@ class SBL_PDB_toolbox:
             print(msg)
         print("Tot num residues involved in all helices:", n)
 
+
+    # returns a set <pdb_id
+    @staticmethod
+    def AF_pLDDT(pdb_id, dump=True):
+        # chains = set(list_of_chains)
+
+        if os.path.splitext(pdb_id)[1] == "":
+            pdb_id = pdb_id + ".pdb"
+
+        file_to_chains = dict()
+        p=PDBParser()
+        structure=p.get_structure('my-name', pdb_id)
+        cs = {} # chain set
+
+        # real size of the chain from sequences
+        # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
+        # NB: parse() returns  a SetIO iterator
+        # NB: record : Bio.SeqRecord.SeqRecord; record.seq : Bio.Seq.Seq
+        num_aa_in_seq = dict()
+        seq_of_chain = dict()
+        for record in SeqIO.parse(pdb_id, "pdb-seqres"):
+            #print("seq:", record.seq)
+            chain_id = record.annotations["chain"]
+            num_aa_in_seq[chain_id] = len(record.seq)
+            seq_of_chain[chain_id] = record.seq
+
+        # counting residues present in the chain
+        # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
+        model_index = -1
+        ppb=PPBuilder()
+        models = [model for model in structure]
+        assert(len(models)==1)
+        model = models[0]
+
+        pLDDT_values=[]  # of this chain
+
+        for chain in model:
+            for res in chain:
+                for atom in res:
+                    if atom.name == "CA":
+                        pLDDT_values.append(atom.bfactor)
+        return pLDDT_values
+            #plt.hist(pLDDT_values)
+            #plt.show()
 
     # Given a clustering of resids: dump a spec file,
     # see https://sbl.inria.fr/doc/MolecularSystemLabelsTraits-user-manual.html

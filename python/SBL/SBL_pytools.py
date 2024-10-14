@@ -21,6 +21,7 @@ class SBL_pytools:
     def find_file_in_output_directory(suffix, odir):
 
         cmd = "find %s -name \"*%s\"" % (odir,suffix)
+        print(cmd)
         files = os.popen(cmd).readlines()
         if len(files)!=1:
             print("Seeking file in directory ",odir)
