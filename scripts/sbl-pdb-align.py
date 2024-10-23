@@ -9,13 +9,19 @@ import pdb
 import re
 import warnings
 
-import Bio.PDB
+#import Bio.PDB
+from Bio import PDB
 from Bio import SeqIO
 #from Bio import pairwise2
 from Bio import Align
 from Bio import AlignIO
 from Bio.Align import PairwiseAligner
 from Bio.Align import substitution_matrices
+from Bio.Data import IUPACData
+
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+#from Bio.Alphabet import IUPAC
 
 from SBL import SBL_PDB_toolbox
 from SBL import SBL_VMD_toolbox
@@ -56,7 +62,7 @@ class Aligner:
         self.m_seq_record_iter = []
         self.m_seqs = []
 
-        pdb_parser = Bio.PDB.PDBParser(QUIET = True)
+        pdb_parser = PDB.PDBParser(QUIET = True)
         for i in range(0, len(self.options.fnames)):
             f = self.options.fnames[i]
             self.m_structures.append( pdb_parser.get_structure( "structure_1", f) )
@@ -69,8 +75,11 @@ class Aligner:
 
             # sequences and seq records
             # NB: parse() returns a SeqRecord iterator
+            # Try to get the SEQ from the PDB file
             self.m_seq_record_iter.append( SeqIO.parse(f, "pdb-seqres") )
             chain_record = self.select_chain_record(self.m_seq_record_iter[i], self.m_chains[i].get_id())
+            if  chain_record is None:
+                chain_record = self.build_seq_record(self.m_chains[i])
             self.m_seqs.append( chain_record.seq )
 
             print("Sequence has length:", len(self.m_seqs[i]), "\n")
@@ -79,6 +88,25 @@ class Aligner:
             self.dump_sequence_chains()
             exit(1)
 
+    # https://biopython.org/docs/1.75/api/Bio.SeqRecord.html
+    def build_seq_record(self, chain):
+
+        # work with upper cases only
+        protein_letters_3to1 = {value.upper(): key for key, value in IUPACData.protein_letters_1to3.items()}
+
+        residues = []
+        for res in chain:
+            if PDB.is_aa(res):
+                three = res.get_resname();
+                one = protein_letters_3to1.get(three.upper(), "X")
+                assert( one != 'X')
+                residues.append(one)
+        seq = ''.join(residues)
+
+        # https://biopython.org/docs/1.75/api/Bio.SeqRecord.html#
+        # IUPACData.protein
+        record = SeqRecord(Seq(seq,  None), id="pipo", name="NA", description="AF prediction")
+        return record
 
     def dump_sequence_chains(self):
         print("+++Unaligned sequences dump:", "unaligned.fasta")
@@ -130,6 +158,7 @@ class Aligner:
 
     def get_resids_in_range(self, chain):
         resids = set()
+        pdb.set_trace()
         for res in chain:
             if res.get_id()[1] in self.atoms_to_be_aligned:
                 resids.add(res.get_id()[1])
@@ -153,7 +182,7 @@ class Aligner:
 
         # Now we initiate the superimposer: NB: rigid motion applied to whole model -- not just chain
         assert(len(atoms_i) == len(atoms_j))
-        super_imposer = Bio.PDB.Superimposer()
+        super_imposer = PDB.Superimposer()
         super_imposer.set_atoms(atoms_i, atoms_j)
         super_imposer.apply(model_j.get_atoms())
 
@@ -164,7 +193,7 @@ class Aligner:
         # Save the aligned version of 1UBQ.pdb
         fname, fname_ext = os.path.splitext(self.options.fnames[j_index])
         ofname = "%s-aligned%s" % (fname, fname_ext)
-        io = Bio.PDB.PDBIO()
+        io = PDB.PDBIO()
         io.set_structure(self.m_structures[j_index])
         io.save(ofname)
         print("Dumped file " + ofname)
@@ -177,7 +206,11 @@ class Aligner:
         self.align_seqs()
 
         # resid range selection
-        self.atoms_to_be_aligned = set(range(1, max(len(self.m_seqs[0]), len(self.m_seqs[1]))))
+        if self.options.resid_range is None:
+            self.atoms_to_be_aligned = set(range(1, max(len(self.m_seqs[0]), len(self.m_seqs[1]))))
+        else:
+            assert(len(self.options.resid_range)==2)
+            self.atoms_to_be_aligned = set(range(self.options.resid_range[0], self.options.resid_range[1]+1))
 
         self.align_two_structures(0, 1)
 
@@ -187,6 +220,8 @@ class Aligner:
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
 parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
+parser.add_argument("--range", nargs='+', type=int, dest="resid_range", help="Range of resids to be used")
+
 parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 

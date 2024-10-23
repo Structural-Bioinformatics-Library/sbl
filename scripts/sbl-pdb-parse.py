@@ -14,6 +14,7 @@ import multiprocessing
 import matplotlib.pyplot as plt
 import itertools
 from Bio.PDB import MMCIFParser, PDBIO
+from Bio import PDB
 
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
