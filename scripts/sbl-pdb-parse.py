@@ -13,6 +13,7 @@ from multiprocess import Pool
 import multiprocessing
 import matplotlib.pyplot as plt
 import itertools
+from Bio.PDB import MMCIFParser, PDBIO
 
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
@@ -44,15 +45,15 @@ class Project:
             pdbs = [l.rstrip() for l in lines]
 
         # batch of files
-        if "af" in self.options.actions:
-            pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-            results = pool.map(SBL_PDB_toolbox.AF_pLDDT, pdbs)
-            pool.close()  # Close the pool
-            pool.join()  # Wait for all processes to finish
-            merged = list(itertools.chain(*results))
-            print(len(results), len(merged))
-            plt.hist(merged)
-            plt.show()
+        if "convert" in self.options.actions:
+            for (fpath,c) in pairs_pdb_listchains:
+                ofpath = re.sub(r"\.cif", r".pdb", fpath)
+                parser = MMCIFParser()
+                structure = parser.get_structure('structure_id', f)
+                io = PDBIO()
+                io.set_structure(structure)
+                io.save(ofpath)
+                print("Saved ",ofpath)
 
         # a few files
         else:
@@ -77,7 +78,7 @@ parser.add_argument('-l', action="store_true", dest="to_lower", default=False, h
 
 parser.add_argument("-c", "--chains", nargs='*', dest="chains", default=[], help="Chains selector")
 
-parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold pLDDT")
+parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold convert:cif-to-pdb")
 
 options = parser.parse_args()
 proj   = Project(options)
