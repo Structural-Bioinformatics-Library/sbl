@@ -55,6 +55,7 @@ class Aligner:
             cmd = "mkdir %s" % self.odir
             os.system(cmd)
 
+        self.m_atoms_selection = self.options.atoms_selection
         self.m_structures = []
         self.m_models = []
         self.m_chains = []
@@ -149,16 +150,21 @@ class Aligner:
                 return record
         return None
 
-    def get_CA_in_set(self, chain, aset):
+    def get_atoms_selection(self, chain, aset):
         atoms = []
         for res in chain:
             if res.get_id()[1] in aset:
-                atoms.append(res['CA'])
+
+                if "CA" in self.m_atoms_selection:
+                    atoms.append(res['CA'])
+                if "N" in self.m_atoms_selection:
+                    atoms.append(res['N'])
+                if "C" in self.m_atoms_selection:
+                    atoms.append(res['C'])
         return atoms
 
     def get_resids_in_range(self, chain):
         resids = set()
-        pdb.set_trace()
         for res in chain:
             if res.get_id()[1] in self.atoms_to_be_aligned:
                 resids.add(res.get_id()[1])
@@ -170,15 +176,15 @@ class Aligner:
         model_i = self.m_models[i_index]; model_j = self.m_models[j_index]
         chain_i = self.m_chains[i_index]; chain_j = self.m_chains[j_index]
 
-        set_i = self.get_resids_in_range(chain_i)
-        set_j = self.get_resids_in_range(chain_j)
-        set_ij = set_i.intersection(set_j)
-        msg = "\n+++Struct align, num residues chain_1:%d chain_2:%d intersection:%d" % (len(set_i), len(set_j), len(set_ij))
+        resid_i = self.get_resids_in_range(chain_i)
+        resid_j = self.get_resids_in_range(chain_j)
+        resid_ij = resid_i.intersection(resid_j)
+        msg = "\n+++Struct align, num residues chain_1:%d chain_2:%d intersection:%d" % (len(resid_i), len(resid_j), len(resid_ij))
         print(msg)
 
         # List of atoms to be aligned: CA here
-        atoms_i = self.get_CA_in_set(chain_i, set_ij)
-        atoms_j = self.get_CA_in_set(chain_j, set_ij)
+        atoms_i = self.get_atoms_selection(chain_i, resid_ij)
+        atoms_j = self.get_atoms_selection(chain_j, resid_ij)
 
         # Now we initiate the superimposer: NB: rigid motion applied to whole model -- not just chain
         assert(len(atoms_i) == len(atoms_j))
@@ -187,7 +193,7 @@ class Aligner:
         super_imposer.apply(model_j.get_atoms())
 
         # Print RMSD:
-        msg = "lRMSD for the id alignment using %d residues: %.2f" % (len(set_ij), super_imposer.rms)
+        msg = "lRMSD for the id alignment using %d residues: %.2f" % (len(resid_ij), super_imposer.rms)
         print(msg)
 
         # Save the aligned version of 1UBQ.pdb
@@ -220,7 +226,8 @@ class Aligner:
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
 parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="fname")
-parser.add_argument("--range", nargs='+', type=int, dest="resid_range", help="Range of resids to be used")
+parser.add_argument("--range", nargs='+', type=int, dest="resid_range", help="Range of CA to be used")
+parser.add_argument("--asel", nargs='+', dest="atoms_selection", default=["N", "CA", "C"], help="Names of atoms used in the selection")
 
 parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
