@@ -33,8 +33,12 @@ class Project:
         self.cmds = []
 
     def changes_in_file(self, branch_s, branch_t, fpath):
+        # nb: we move at the root, since the fpaths are given from the root dir of the repo
+        sbl_dir = os.environ.get("SBL_DIR")
+        assert(sbl_dir is not None)
+        os.chdir(sbl_dir)
+
         cmd = "git diff %s..%s -- %s" % (branch_s, branch_t, fpath.rstrip())
-        #print(cmd)
         lines = os.popen(cmd).readlines()
         return lines
 
@@ -50,15 +54,19 @@ class Project:
         lines = os.popen(cmd).readlines()
         for fpath in lines:
             fpath = fpath.rstrip()
-            if self.options.pack is not None and not re.search(self.options.pack, fpath):
-                continue
-            if self.options.ext is not None and not re.search( (r"\.%s" % self.options.ext), fpath):
-                continue
+            if self.options.pack is not None:
+                s = re.search(self.options.pack, fpath)
+                if re.search(self.options.pack, fpath) is None:
+                    continue
+            if self.options.ext is not None:
+                if re.search( (r"\.%s" % self.options.ext), fpath) is None:
+                    continue
 
+            print("-- Checking ", fpath)
             changes = self.changes_in_file(branch_s, branch_t, fpath)
             if len(changes)>0:
                 self.file_changes.append( fpath )
-                msg = "\nFile change [%d]: %s" % (len(changes), fpath)
+                msg = "\nFile change [%d lines]: %s" % (len(changes), fpath)
                 print(msg)
 
                 if self.options.action == "diff":
@@ -69,7 +77,7 @@ class Project:
                     self.cmds.append(cmd)
 
         if len(self.cmds)>0:
-            print("\nCommand :")
+            print("\n\n=== Recap of commands to inspect the details:")
             print("\n".join(self.cmds))
 
 
@@ -96,11 +104,11 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-s", "--sb", dest="dir_s", help="Source branch")
 parser.add_argument("-t", "--tb", dest="dir_t", help="Target branch")
-parser.add_argument("-p", "--gp", dest="pack", help="Group/package -- eg Core/Molecular_distances")
+parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package -- eg Core/Molecular_distances")
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
 
-parser.add_argument("--ext", dest="ext", help="File extension suffix to filter files")
-parser.add_argument('--action', dest="action", help="Action: diff checkout")
+parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
+parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout")
 
 
 options = parser.parse_args()
