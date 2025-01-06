@@ -21,8 +21,13 @@
 
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+
+//#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+
+//#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_proteins.hpp>
+
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
@@ -43,7 +48,7 @@ namespace SBL {
         SBL::CSB::T_Polypeptide_chain_representation<
             SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
             SBL::CSB::T_Molecular_covalent_structure<
-                SBL::CSB::T_Particle_info_for_proteins<
+                SBL::CSB::T_Particle_info_for_biomolecules<
                     SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
         std::vector<double>>>
     Default_protein_representation;
@@ -52,7 +57,14 @@ namespace SBL {
     {
     public:
       typedef Protein_representation_ Protein_representation;
-      typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
+      // Proteins-biomolecules move.  we used to define the builder specifically for proteins. we now invoke the default MCS builder,
+      // and recover that for proteins, since this package focuses on proteins !
+      //typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
+      typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+
+      // typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+      typedef typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder Molecular_covalent_structure_builder_biomolecules; 
+      typedef typename Molecular_covalent_structure_builder_biomolecules::MCS_builder_for_proteins Molecular_covalent_structure_builder;
 
     private:
       typedef T_Protein_representation_loader<Protein_representation> Self;
@@ -62,7 +74,7 @@ namespace SBL {
       typedef SBL::CSB::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+
 
 
     public:

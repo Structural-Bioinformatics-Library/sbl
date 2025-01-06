@@ -1,0 +1,55 @@
+/**
+\sbl_new_CSB_package{Linear_polymer_representation, F. Cazals and C. Robert, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Linear_polymer_representation}
+
+\sbl_add_logo_legend{Linear_polymer_representation}
+
+\sbl_add_authors{F. Cazals and C. Robert}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+    // ====>
+    // CHR other approaches, which failed for now but could be feasible options as well
+    //
+    // So in code .cpp (each identifier needs qualifiers)
+    //   class Is_Chosen_angle choose_angle = Is_Chosen_angle(P_phi);
+    // Example of creating a functor `choose_phi_angle` with member variable `chosen_angle` set to P_phi in cpp code:
+    //   Polypeptide_chain_representation::Is_Chosen_angle choose_phi_angle = Polypeptide_chain_representation::Is_Chosen_angle(P_phi);
+    //
+    //// CHR Approach 2 -- Add a template parameter to compile as needed for each possible chosen angle
+    ////     ==> But need same template declaratoipn for all members... to heavy
+    ////
+    //template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, Protein_dihedral_angle angle_name>
+    //class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Chosen_angle
+    //{
+    //public:
+    //  bool operator()(const Dihedral_angle& t)const{ return t.has_type(angle_name);}
+    //};
+    //
+    ////  Approach 3 -- Add an argument to Is_Chosen_angle.
+    ////
+    //template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    //class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Chosen_angle
+    //{
+    //  Protein_dihedral_angle angle_name;
+    //
+    //public:
+    //
+    //  Is_Chosen_angle(Protein_dihedral_angle name) : angle_name(name) {}
+    //
+    //  bool operator()(const Dihedral_angle& t)const{ return t.has_type(angle_name);}
+    //};
+    //
+    //// Approach 4 -- Define a Protein_dihedral_angle object P_angle and set  P_angle = P_phi (e.g.) in the cpp code ?
+    ////
+    //// CHR <===
+
+
+
+\sbl_end_package_user_manual{Linear_polymer_representation}
+*/

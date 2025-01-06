@@ -1,27 +1,29 @@
+// The biomols builder, which handles both proteins and NA
+#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+// The loader parameterized by the builder
 #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
-int main(int argc, char *argv[]) {
+#include <boost/graph/graphviz.hpp>
+#include <fstream>
 
-  if(argc != 2) {
-    return -1;
-  }
+typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+//typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+unsigned verbose = 3;
 
-  std::string data_dir = argv[1];
-
-  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
-
-  unsigned verbose = 3;
-  {
+int test_ala5(std::string data_dir)  {
     // Test opening a simple and repetitive pdb file with very small header
+
+    std::string sysname = "ala5";
+
     Molecular_covalent_structure_loader mcsl;
-    mcsl.set_loaded_file_paths({data_dir + "ala5.pdb"});
+    mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(true);
     mcsl.set_coarse_level(0);
 
     bool b = mcsl.load(verbose, std::cout);
 
-    if(!b) { std::cerr << __LINE__ << std::endl; return -1; }
+    if(!b) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
     if (mcsl.get_molecular_covalent_structures().size() != 1) { return -1;}
 
@@ -31,16 +33,42 @@ int main(int argc, char *argv[]) {
     mcs.get_molecules(std::back_inserter(ps));
     std::size_t nb_connected_components = ps.size();
 
-    if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+    std::ofstream fout;
+    fout.open(sysname + ".dot");
+    mcs.print(fout);
+    fout.close();
 
+    if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
+    return 1;
+    /*
+    typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_X;
+    mcs.get_chain('X', mcs_X);
+    std::size_t exp_nb_embedded_particles_X = 53;
+    std::size_t nb_embedded_particles_X = mcs_X.get_number_of_embedded_particles();
+
+    //We do not check embedded particles since terminal H not handled, see
+    //   "Atom name/serail number not handled " in Molecular_covalent_structure_loader.hpp
+    if (nb_embedded_particles_X != exp_nb_embedded_particles_X) { 
+      std::cerr << nb_embedded_particles_X << " " << exp_nb_embedded_particles_X << "\n";
+      std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; 
+    }
+    */
   }
+
+int test_1vfb(std::string data_dir)
   {
+
+	std::cout << "\nHO HO HO start! test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "1vfb.cif.gz"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
     mcsl.set_coarse_level(0);
     {
+ 
+      std::cerr << "opening " + data_dir + "1vfb.cif.gz" << std::endl;
+
       bool b = mcsl.load(verbose, std::cout);
 
       if (!b) { return -1; }
@@ -52,33 +80,39 @@ int main(int argc, char *argv[]) {
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
-      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
       mcs.get_chain('A', mcs_A);
       std::size_t exp_nb_embedded_particles_A = 1020;
       std::size_t nb_embedded_particles_A = mcs_A.get_number_of_embedded_particles();
-      if (nb_embedded_particles_A != exp_nb_embedded_particles_A) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles_A != exp_nb_embedded_particles_A) { 
+      std::cerr << "Mismatch num particles embedded and expected in chain A " << nb_embedded_particles_A << " " << exp_nb_embedded_particles_A << "\n";
+      std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
       mcs.get_chain('B', mcs_B);
       std::size_t exp_nb_embedded_particles_B = 1123;
       std::size_t nb_embedded_particles_B = mcs_B.get_number_of_embedded_particles();
-      if (nb_embedded_particles_B != exp_nb_embedded_particles_B) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles_B != exp_nb_embedded_particles_B) { 
+      std::cerr << "Mismatch num particles embedded and expected in chain B " << nb_embedded_particles_B << " " << exp_nb_embedded_particles_B << "\n";
+      std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_C;
       mcs.get_chain('C', mcs_C);
       std::size_t exp_nb_embedded_particles_C = 1265;
       std::size_t nb_embedded_particles_C = mcs_C.get_number_of_embedded_particles();
-      if (nb_embedded_particles_C != exp_nb_embedded_particles_C) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles_C != exp_nb_embedded_particles_C) { 
+      std::cerr <<  "Mismatch num particles embedded and expected in chain C " << nb_embedded_particles_C << " " << exp_nb_embedded_particles_C << "\n";
+      std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       std::size_t nb_embedded_particles = mcs.get_number_of_embedded_particles();
       std::size_t exp_nb_embedded_particles = nb_embedded_particles_A + nb_embedded_particles_B + nb_embedded_particles_C;
-      if (nb_embedded_particles != exp_nb_embedded_particles) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles != exp_nb_embedded_particles) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       auto n = typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info_traits::Finder()(mcs, 'B', 99, "N");
 
-      if (n.first == false) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (n.first == false) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
 
     {
@@ -98,10 +132,13 @@ int main(int argc, char *argv[]) {
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
-      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
-
+    return 1;
   }
+
+
+int test_data2(std::string data_dir)
   {
     // In this toy example, 4 particles are redudants under the default occupancy policy, leading to 32 particle to embeded
     // Also, the proline is the last residue but does not have the attributes of a last residue, namely no OXT, and nitrogen has no hydrogen attached
@@ -124,7 +161,7 @@ int main(int argc, char *argv[]) {
 
       std::size_t exp_nb_molecular_covalent_structures = 0;
       std::size_t nb_molecular_covalent_structures = mcsl.get_molecular_covalent_structures().size();
-      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
 
     {
@@ -139,7 +176,7 @@ int main(int argc, char *argv[]) {
       std::size_t exp_nb_molecular_covalent_structures = 1;
       std::size_t nb_molecular_covalent_structures = mcsl.get_molecular_covalent_structures().size();
 
-      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_molecular_covalent_structures != exp_nb_molecular_covalent_structures) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
@@ -148,7 +185,7 @@ int main(int argc, char *argv[]) {
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
-      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       // The PRO presents 17 bonds
       // The GLN presents 19 bonds
@@ -162,9 +199,12 @@ int main(int argc, char *argv[]) {
       std::size_t exp_nb_bonds = 47;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
-      if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_bonds != exp_nb_bonds) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
+    return 1;
   }
+
+int  test_1bbi(std::string data_dir)
   {
     // 1bbi (altered: see below) contains residues with cycles and disulfide bridges
     // 1 HIS (x1), 5 PRO (x1), 2 PHE (x1), 2 TYR (x1) and 0 TRP (x2), leading to 10 cycles
@@ -190,12 +230,12 @@ int main(int argc, char *argv[]) {
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
-      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       std::size_t exp_nb_bonds = 1040;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
-      if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_bonds != exp_nb_bonds) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
     {
       // In this second case, a geometrical search is achieved to retrieve the seventh SS bond.
@@ -212,17 +252,21 @@ int main(int argc, char *argv[]) {
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
-      if (nb_connected_components != exp_nb_connected_components) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       std::size_t exp_nb_bonds = 1039;
       std::size_t nb_bonds = mcs.get_number_of_bonds();
 
-      if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_bonds != exp_nb_bonds) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
+    return 1;
   }
 
+ 
+int test_2wfu(std::string data_dir)
   {
     // 2wfu has two chains (A and B), and 3 disulfide bridges (2 between A and B, and 1 in A)
+
     Molecular_covalent_structure_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "2wfu.cif.gz"});
     mcsl.set_loaded_hydrogens(true);
@@ -233,36 +277,197 @@ int main(int argc, char *argv[]) {
 
       if (!b) { return -1; }
 
+
+	  std::cout << "\nHO HO HO test_xx.cpp mscl -> mcsl.get_molecular_covalent_structures \n" << std::endl;
+
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
       typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
       mcs.get_chain('A', mcs_A);
-      int nb_particles_A = mcs_A.get_number_of_particles();
-      int nb_bonds_A = mcs_A.get_number_of_bonds();
+      unsigned nb_particles_A = mcs_A.get_number_of_particles();
+      unsigned nb_bonds_A = mcs_A.get_number_of_bonds();
 
       typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
       mcs.get_chain('B', mcs_B);
-      int nb_particles_B = mcs_B.get_number_of_particles();
-      int nb_bonds_B = mcs_B.get_number_of_bonds();
+      unsigned nb_particles_B = mcs_B.get_number_of_particles();
+      unsigned nb_bonds_B = mcs_B.get_number_of_bonds();
 
       std::size_t exp_nb_particles = mcs.get_number_of_particles();
       std::size_t nb_particles = nb_particles_A + nb_particles_B;
-      if (nb_particles != exp_nb_particles) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_particles != exp_nb_particles) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
       // The sum of number of bonds is supposed to be lower than the total number of bonds by the number of disulfide bonds connecting the chains A and B (2 for 2fwu)
       std::size_t exp_nb_bonds = mcs.get_number_of_bonds() - 2;
       std::size_t nb_bonds = nb_bonds_A + nb_bonds_B;
-      if (nb_bonds != exp_nb_bonds) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_bonds != exp_nb_bonds) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      int nb_embedded_particles_mcs_A = mcs_A.get_number_of_embedded_particles();
+      unsigned nb_embedded_particles_mcs_A = mcs_A.get_number_of_embedded_particles();
       std::size_t exp_nb_embedded_particles_mcs_A = 161;
-      if (nb_embedded_particles_mcs_A != exp_nb_embedded_particles_mcs_A) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles_mcs_A != exp_nb_embedded_particles_mcs_A) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      int nb_embedded_particles_mcs_B = mcs_B.get_number_of_embedded_particles();
+      unsigned nb_embedded_particles_mcs_B = mcs_B.get_number_of_embedded_particles();
       std::size_t exp_nb_embedded_particles_mcs_B = 173;
-      if (nb_embedded_particles_mcs_B != exp_nb_embedded_particles_mcs_B) { std::cerr << __LINE__ << std::endl; return -1; }
+      if (nb_embedded_particles_mcs_B != exp_nb_embedded_particles_mcs_B) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
+    return 1;
   }
+
+
+int test_bmrb_rna(std::string data_dir)
+  {
+    // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
+
+    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+
+    std::string sysname = "bmrb_rna";
+
+    Molecular_covalent_structure_loader mcsl;
+    std::cout << data_dir << sysname << ".pdb" << std::endl;
+    mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
+    mcsl.set_loaded_hydrogens(true);
+    mcsl.set_loaded_water(false);
+    mcsl.set_coarse_level(0);
+    {
+ 
+      std::cerr << "opening " << data_dir << sysname << ".pdb" << std::endl;
+
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
+      mcs.get_chain('N', mcsc);
+      int nb_particles_F = mcsc.get_number_of_particles();
+      int nb_bonds_F = mcsc.get_number_of_bonds();
+
+      // CHR
+      std::cerr << "nb particles " << nb_particles_F << std::endl;
+
+      auto g0 = &mcsc.get_graph();
+      std::cout << &g0 << std::endl;
+
+      //mcsc.print(std::cout);
+      std::ofstream fout;
+      fout.open(sysname + ".dot");
+      mcsc.print(fout);
+      fout.close();
+
+    }
+    return 1;
+  }
+
+
+int test_bmrb_dna(std::string data_dir)
+  {
+    // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
+
+    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+
+    std::string sysname = "bmrb_dna";
+
+    Molecular_covalent_structure_loader mcsl;
+    std::cout << data_dir << sysname << ".pdb" << std::endl;
+    mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
+    mcsl.set_loaded_hydrogens(true);
+    mcsl.set_loaded_water(false);
+    mcsl.set_coarse_level(0);
+    {
+
+      std::cerr << "opening " << data_dir << sysname << ".pdb" << std::endl;
+
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
+      mcs.get_chain('N', mcsc);
+      int nb_particles_F = mcsc.get_number_of_particles();
+      int nb_bonds_F = mcsc.get_number_of_bonds();
+
+      // CHR
+      std::cerr << "nb particles " << nb_particles_F << std::endl;
+
+      auto g0 = &mcsc.get_graph();
+      std::cout << &g0 << std::endl;
+
+      //mcsc.print(std::cout);
+      std::ofstream fout;
+      fout.open(sysname + ".dot");
+      mcsc.print(fout);
+      fout.close();
+
+    }
+    return 1;
+  }
+
+
+int test_5i9f_rna(std::string data_dir)
+  {
+    // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
+
+    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+
+    std::string sysname = "5i9f_rna";
+
+    Molecular_covalent_structure_loader mcsl;
+    mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
+    mcsl.set_loaded_hydrogens(true);
+    mcsl.set_loaded_water(false);
+    mcsl.set_coarse_level(0);
+    {
+ 
+      std::cerr << "opening " + data_dir + sysname + ".pdb" << std::endl;
+
+      bool b = mcsl.load(verbose, std::cout);
+
+      if (!b) { return -1; }
+
+      auto& mcs = mcsl.get_molecular_covalent_structures()[0];
+
+      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_F;
+      mcs.get_chain('F', mcs_F);
+      int nb_particles_F = mcs_F.get_number_of_particles();
+      int nb_bonds_F = mcs_F.get_number_of_bonds();
+
+      std::cerr << "nb particles " << nb_particles_F << std::endl;
+
+      auto g0 = &mcs_F.get_graph();
+      std::cout << &g0 << std::endl;
+
+      // print to stdout
+      //mcs_F.print(std::cout);
+      std::ofstream fout;
+      fout.open(sysname + ".dot");
+      mcs_F.print(fout);
+      fout.close();
+
+    }
+    return 1;
+  }
+
+
+// next
+int main(int argc, char *argv[]) {
+
+  if(argc != 2) {
+    return -1;
+  }
+
+  std::string data_dir = argv[1];
+  if (data_dir.back() != '/') 
+        data_dir += '/';
+  
+  //test_ala5(data_dir);
+  //test_1vfb(data_dir);
+  //test_data2(data_dir);
+  //test_1bbi(data_dir);
+  //test_bmrb_rna(data_dir);
+  //test_bmrb_dna(data_dir);
+  test_5i9f_rna(data_dir);
 
   return 0;
 }

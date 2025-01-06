@@ -1,3 +1,6 @@
+cmake_minimum_required(VERSION 3.12)
+
+project(Molecular_covalent_structure)
 set(SBL_USE_LIBS CGAL MPFR GMP Boost Eigen cifpp)
 
 find_package(SBL)

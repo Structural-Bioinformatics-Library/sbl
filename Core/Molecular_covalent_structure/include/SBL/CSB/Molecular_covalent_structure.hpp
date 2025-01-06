@@ -34,7 +34,7 @@
 #include <boost/graph/graphviz.hpp>
 
 #include <SBL/CSB/Conformation_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
 #include <SBL/CSB/Particle_info_traits.hpp>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
@@ -1297,7 +1297,10 @@ namespace SBL {
       
       // Particle_info to Particle_rep
       this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
-
+      
+      //boost::format msg = boost::format("info %d %s %s/ %d\n") % 
+      // info.res_id % info.res_name % info.atom_name % m_particleInfo_to_particleRep.size();
+      // std::cerr << "xfc debug just added " << info.res_id << " " << m_particleInfo_to_particleRep.size() << "\n";
       // ParticleRep to linearPosition
       // By default the particles are not embedded
       this->m_particleRep_to_linearPosition.push_back(-1);
@@ -1559,7 +1562,7 @@ namespace SBL {
     }
 
     typedef SBL::CSB::T_Molecular_covalent_structure<
-        SBL::CSB::T_Particle_info_for_proteins<
+        SBL::CSB::T_Particle_info_for_biomolecules<
             SBL::Models::T_Atom_with_hierarchical_info_traits<
                 CGAL::Exact_predicates_inexact_constructions_kernel,
                 SBL::CSB::Default_system_items>>> Default_molecular_covalent_structure;

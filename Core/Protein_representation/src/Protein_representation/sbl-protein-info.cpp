@@ -5,9 +5,18 @@
 #include <iterator>
 #include <algorithm>
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+
+/*
+#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+**/
+
+// The biomols builder, which handles both proteins and NA
+#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+// The loader parameterized by the builder
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
@@ -16,7 +25,7 @@
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
+typedef SBL::CSB::T_Particle_info_for_biomolecules<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
@@ -24,8 +33,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_s
 
 typedef std::vector<double>                                                               Conformation;
 
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
-<Conformation, Covalent_structure>                                                        Internal_coordinates;
+typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>  Internal_coordinates;
 
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 
@@ -100,6 +108,7 @@ void stats_chain(Polypeptide_chain_representation& P){
   std::vector<Polypeptide_chain_representation::Atom> cas, cs, ns;
   for(Polypeptide_chain_representation::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
     {
+      //std::cerr << "debug " << P.get_chain_id() << " " << (*it).residue_sequence_number() << " " << (*it).atom_name() << "\n";
       std::string atom_name = (*it).atom_name();
       if(atom_name.compare("CA") == 0)    cas.push_back(*it);
       else if(atom_name.compare("C") == 0) cs.push_back(*it); 
@@ -129,7 +138,7 @@ void stats_chain(Polypeptide_chain_representation& P){
   for(Polypeptide_chain_representation::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
       std::string res_name = it->residue_name();
-      unsigned resid = it->residue_sequence_number();
+      // unsigned resid = it->residue_sequence_number();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
       if(find == res_names.end())
         find = res_names.insert(std::make_pair(res_name, 0)).first;
@@ -190,30 +199,59 @@ void stats_chain(Polypeptide_chain_representation& P){
   num_angles = 0;
   for(Polypeptide_chain_representation::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
     {
+      // angle = (*it).get_dihedral_angle();
+      // std::cout << angle << std::endl;
+      // mean_phi_angle +=  angle;
       mean_phi_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
 
+  // Define predicate 'chosen_angle' for the desired dihedral angle
+  // class Polypeptide_chain_representation::Is_Chosen_angle chosen_angle = Polypeptide_chain_representation::Is_Chosen_angle(SBL::CSB::P_phi);
+  Polypeptide_chain_representation::Is_Chosen_angle choose_phi(SBL::CSB::P_phi);
+  mean_phi_angle = 0; num_angles = 0;
+  for(Polypeptide_chain_representation::Chosen_angle_iterator it = P.chosen_angles_begin(choose_phi); it != P.chosen_angles_end(choose_phi); it++){
+      mean_phi_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Test: Should match mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
+  
   double mean_psi_angle = 0;
   num_angles = 0;
-  for(Polypeptide_chain_representation::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++)
-    {
+  for(Polypeptide_chain_representation::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++){
       mean_psi_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
 
+  Polypeptide_chain_representation::Is_Chosen_angle choose_psi(SBL::CSB::P_psi);
+  mean_psi_angle = 0; num_angles = 0;
+  for(Polypeptide_chain_representation::Chosen_angle_iterator it = P.chosen_angles_begin(choose_psi); it != P.chosen_angles_end(choose_psi); it++){
+      mean_psi_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Test: Should match mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
+  
   double mean_omega_angle = 0;
   num_angles = 0;
   for(Polypeptide_chain_representation::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
     {
+      //angle = (*it).get_dihedral_angle();
+      //std::cout << angle << std::endl;
+      //mean_omega_angle +=  angle;
       mean_omega_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-
   std::cout << "-- -- Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
-
+  
+  Polypeptide_chain_representation::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
+  mean_omega_angle = 0; num_angles = 0;
+  for(Polypeptide_chain_representation::Chosen_angle_iterator it = P.chosen_angles_begin(choose_omega); it != P.chosen_angles_end(choose_omega); it++){
+      mean_omega_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Test: Should match mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
 }
   
 int main(int argv, char** argc){

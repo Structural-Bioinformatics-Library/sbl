@@ -11,6 +11,8 @@ int main(int argc, char *argv[]) {
   }
 
   std::string data_dir = argv[1];
+  if (data_dir.back() != '/') 
+        data_dir += '/';
 
   typedef SBL::CSB::T_Molecular_covalent_structure<std::string> Default_molecular_covalent_structure;
 

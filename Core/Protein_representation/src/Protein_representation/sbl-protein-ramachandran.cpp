@@ -6,9 +6,17 @@
 #include <algorithm>
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+
+/*
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+*/
+
+// The biomols builder, which handles both proteins and NA
+#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+// The loader parameterized by the builder
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
@@ -27,7 +35,7 @@ typedef SBL::IO::T_Conformation_loader<Conformation_builder>                    
 
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
+typedef SBL::CSB::T_Particle_info_for_biomolecules<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;

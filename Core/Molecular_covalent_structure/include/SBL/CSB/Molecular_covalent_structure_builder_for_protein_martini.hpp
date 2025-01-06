@@ -135,7 +135,7 @@ namespace SBL {
 
       template <class Residue_info>
       std::pair<Particle_rep, Particle_rep>
-      make_backbone(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep& c_alpha, int ter = 0) const;
+      make_backbone_unit(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep& c_alpha, int ter = 0) const;
 
       template <class Residue_info>
       bool
@@ -458,6 +458,7 @@ namespace SBL {
       else if (residue_name == "ARG" || residue_name == "R") { this->make_arginine(residue_info, S, c_alpha, ter); }
       else {
         std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+	b = false; // xfc: fixed this serious omission !!!
         return false;
       }
       return true;
@@ -487,7 +488,7 @@ namespace SBL {
     template <class Residue_info>
     std::pair<typename T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::Particle_rep, typename T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::Particle_rep>
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
-    make_backbone(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep& c_alpha, int ter) const {
+    make_backbone_unit(const Residue_info& residue_info, Molecular_covalent_structure& S, Particle_rep& c_alpha, int ter) const {
       c_alpha = this->make_atom(residue_info, S, "CA");
       return std::make_pair(c_alpha, c_alpha);
     }

@@ -63,7 +63,7 @@ private:
   }
 
   template <class InputIterator, class OutputIterator>
-  OutputIterator make_backbone(InputIterator begin, InputIterator end, OutputIterator out)
+  OutputIterator make_backbone_unit(InputIterator begin, InputIterator end, OutputIterator out)
   {
     std::vector<std::string> atom_names(4, "N");
     atom_names[1] = "CA";
@@ -220,7 +220,7 @@ public:
           r_atoms.push_back(std::make_pair(full_graph[p].atom_name, coords));
         }
       }
-      this->make_backbone(r_atoms.begin(), r_atoms.end(), std::back_inserter(out));
+      this->make_backbone_unit(r_atoms.begin(), r_atoms.end(), std::back_inserter(out));
       this->make_sidechain(r.second, r_atoms.begin(), r_atoms.end(), std::back_inserter(out));
     }
 
