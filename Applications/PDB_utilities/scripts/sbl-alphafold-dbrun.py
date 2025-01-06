@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+
+import pdb
+import re  #regular expressions
+import sys #misc system
+import os
+import argparse
+import subprocess
+import random
+import numpy as np
+import warnings
+
+from multiprocess import Pool
+import multiprocessing
+import matplotlib.pyplot as plt
+import itertools
+
+import pandas as pd
+
+from SBL import AF_pLDDT
+from AF_pLDDT import *
+
+from SBL import AF_arity
+from AF_arity import *
+
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+class Project:
+    def __init__(self, options):
+        warnings.simplefilter("ignore")
+        self.m_options = options
+        self.m_file_to_chains = dict()
+
+    def run(self):
+        odir = None
+
+        # Preparation: collect directories
+        idirs = []
+        if len(self.m_options.idirs)>0:
+            idirs = self.m_options.idirs
+            odir = os.path.split(idirs[0])[0]
+        elif self.m_options.Idir is not None:
+            odir = self.m_options.Idir
+            for fd in os.listdir(self.m_options.Idir):
+                dpath = self.m_options.Idir + "/" + fd
+                if not os.path.isdir(dpath):
+                    continue
+                idirs.append( dpath )
+
+        # Work on a list of PDB files
+        if self.m_options.fnames:
+            af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
+
+            for fname in self.m_options.fnames:
+                if self.m_options.action.lower() == "plddt":
+                    AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
+
+                elif self.m_options.action.lower() == "arity":
+                    rf = AF_arity_finder(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
+                    rf.run()
+
+                elif self.m_options.action.lower() == "null":
+                    fpath = "%s/N%s-range%d-%s.pdb" % (os.path.split(fname)[0], self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+
+                    cmd = "touch %s" % fpath
+                    os.system(cmd)
+
+                    rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
+                    rf.set_persistence_values([]) # do not plot persistent points for the null model simulation
+                    rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+
+                    cmd = "rm %s" % fpath
+                    os.system(cmd)
+
+        # Work on a list of directories
+        elif len(idirs)>0:
+            af_imode = AF_imode(self.m_options.verbose, self.m_options.dump_per_model, self.m_options.view_per_model)
+
+            tex = ""
+            for dpath in idirs:
+                dpath = re.sub("/$", "", dpath) #remove last /, if any
+                if self.m_options.action.lower() == "plddt":
+                    AF_pLDDT_parallel.AF_pLDDT_directory_parallel(dpath)
+                elif self.m_options.action == "arity":
+                    AF_arity_parallel.AF_arity_directory_parallel(dpath, af_imode)
+                elif self.m_options.action == "aacount":
+                    AA_count.protein_size_per_genome(dpath)
+
+
+
+
+##================================================================================
+#options
+parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+
+parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Parallel mode: map, imap, map_async")
+
+parser.add_argument("-d", "--idirs", nargs='+', default=[], dest="idirs", help="input directory with input PDB/mmcif files")
+parser.add_argument("-D", "--Idir", default=None, dest="Idir", help="Directory of directories")
+parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help="List of PDB fnames")
+
+parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to highlith in the structure")
+
+parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
+parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity/packing null/UF null model")
+
+parser.add_argument("--nm-N", type=int, default=100, dest="N", help="N for null model")
+parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model: flat twins stairs")
+parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values")
+
+
+parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")
+
+parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
+parser.add_argument("--view", action="store_true", dest="view_per_model", default=False, help="View per model")
+parser.add_argument("--dpm", action="store_true", dest="dump_per_model", default=False, help="Dump per model")
+
+
+options = parser.parse_args()
+proj   = Project(options)
+proj.run()

@@ -1,0 +1,275 @@
+/**
+\sbl_new_Integrated_package{PDB_utilities, F. Cazals, Various utils providing simple manipulations on PDB files}
+*/
+
+/**
+\sbl_start_package_user_manual{PDB_utilities}
+
+\sbl_add_logo_legend{Alphafold_analysis}
+
+\sbl_add_authors{F. Cazals}
+
+\tableofcontents
+
+
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-fetch Fetching PDB files
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-pdbu-fetch-script Script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> sbl-pdb-fetch.py.</b> A script to connect to the PDB and
+fetch one / a list of PDB files. The spec consists of the PDB id; the
+format namely pdb or mmCif is specified with the option --format.
+The option --chains lists the chains present in each file.
+
+\subsection sec-pdbu-fetch-impl Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A direct use of PDBList from  Bio.PDB.
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-parse Parsing PDB files
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-pdbu-parse-script Script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> sbl-pdb-parse.py.</b>  A script to investigate the chains
+present in (a) PDB file(s), listing in particular the number of
+a.a. in the primary sequence (retrieved from the PDB header, or
+reconstructed from the a.a. sequence if there is no PDB header), and
+the number of a.a. in the structure (with the min and max resids).
+
+Example: querying the three chains present in 1vfb.pdb:
+\sbl_begin{verbatim}
+/sbl-pdb-parse.py -f 1vfb.pdb
+PDB_utils processing file 1vfb.pdb with num chains 3
+
+pdbid:1vfb.pdb model idx:0 chain_id:A aa_in_primary_seq:107 aa_in_struct:107 resid_min:1 resid_max:107 resid_span:107
+107 ; DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK
+\sbl_end{verbatim}
+
+\subsection sec-pdbu-parse-impl Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A direct use of the modules and PDB from Bio, and MMCIFParser + PDBIO
+from Bio.PDB.
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-render Rendering PDB files
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-pdbu-fetch-render Script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> sbl-pdb-render.py.</b>  A script calling pymol to render a
+set of structures.  The options --idir ensures that all files in the
+directory are rendered.
+
+One can also pass individual files using the options -f/--fnames, and
+-F/--fname.  Finally, the option -A/--afname assumes that a text file
+is passed: all strings matching AlphaFold names are sought and
+rendered.
+
+In any case, one must provide the directory containing the png files generated
+with the option --odir.
+
+
+Example: the following dumps a picture for each structure in the
+input directory, with AlphaFold's pLDDT coloring scheme:
+
+\sbl_begin{verbatim}
+sbl-pdb-render.py -i ~/render-structures -o ~/render-structures --AFc
+\sbl_end{verbatim}
+
+\subsection sec-pdbu-fetch-render Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A direct use of pymol via the python module  pymol_cmd.
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-align Aligning models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-pdbu-align-script Script
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> sbl-pdb-align.py.</b> A simple script providing pairwise
+sequence and structure alignments:
+
+\li Two sequences: uses  PairwiseAligner from Bio.Align to align two sequences.
+
+\li Two structures that is subsets of residues of two chains:
+rotates/translates one set of atoms on top of another to minimize
+RMSD. Also rewrite the second structure in a PDB file to ease
+visualization. NB: the atoms used are N, CA, and C atoms (no
+side-chain atom).
+
+\subsection sec-pdbu-align-impl Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The sequence alignment relies on the
+<a HREF="https://biopython.org/docs/1.76/api/Bio.Align.html"> PairwiseAligner</a> module.
+
+The structural alignment relies on the
+<a HREF="https://biopython.org/docs/1.75/api/Bio.PDB.Superimposer.html">
+Bio.PDB.Superimposer</a> module.
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-AF Alphafold analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section presents the analysis  \cite cazals2025alphafold.
+
+The following is assumed:
+
+\li a directory containing
+
+<a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short)
+
+
+\subsection sec-pdbu-AF-plddt Analysis: pLDDT
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Calculation on a directory.</b>  Invoke the script
+sbl-alphafold-dbrun.py on the directory to be processed.  The call
+generates a summary and scatter plots for the main statistics, and
+stores them into the subdirectory DIRNAME-gen-pLDDT.
+
+\sbl_begin{verbatim}
+ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
+=== Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
+PDB files found
+No gz file found
+Starting // calculation
+...
+Calculation done
+All pLDDT values for  MJannaschii 1773 497291
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-all-histogram.png
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-median-histogram.png
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-mean-histogram.png
+Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-analysis.tex
+\sbl_end{verbatim}
+
+
+\subsection sec-pdbu-AF-arity Analysis: arity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Calculation on a single file.</b>
+Invoke the script sbl-alphafold-dbrun.py on the file to be processed. The call generates a variety of
+analysis, dumped into the subdirectory perfile-gen-arity of the directory containing the model processed.
+
+Example:
+\sbl_begin{verbatim}
+ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -f $afdb/tests/zebrafish-AF-A0A0G2L439-F1-model_v4.pdb -a arity
+ Ray: render time: 0.17 sec. = 21533.3 frames/hour (0.17 sec. accum.).
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-struct.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-arity-r10-x-pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--arity.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-afstats-histo.png
+\sbl_end{verbatim}
+
+<br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
+
+\sbl_begin{verbatim}
+sbl-alphafold-dbrun.py -N 1000 -a null --dpm -f $afdb/tests/NA.pdb
+\sbl_end{verbatim}
+
+<br><p><b> Calculation on a directory.</b>  Invoke the script
+sbl-alphafold-dbrun.py on the directory to be processed.  The call
+generates a summary and scatter plots for the main statistics, and
+stores them into the subdirectory DIRNAME-gen-arity.
+
+The call also generates the database DIRNAME-afstats.csv, see below.
+
+It is also possible to generate all the analysis seen above for a
+single file using the option --dpm.
+
+Example:
+\sbl_begin{verbatim}
+ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
+Starting // calculation for  /user/fcazals/home/mols-archives/AFDB/MJannaschii
+PDB files found
+No gz file found
+...
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity.csv
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-r10-scatter.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-hmul-r10.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-analysis-r10.tex
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats.csv
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-fcp-x-H-hmap.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-cpf-x-mp-hmap.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-mp-x-ent-hmap.png
+\sbl_end{verbatim}
+
+
+<br><p><b> Database.</b> The previous calculation on a whole directory also generates
+ DIRNAME-afstats.csv,, which contains 19 columns as
+follows:
+
+
+\li Columns 0:name,1:num_aa : model name and number of amino acids.
+
+\li Columns 2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75 : a sequence of
+q triples, with q the number of quantiles used in the arity signature.
+Each triple consists of (i) the quantiale value, (ii) the arity value,
+and (iii) the value of the CDF at the arity value.
+
+\li Colums 8:FPCP,9:meanP,10:persH : a triple consisting of the fraction of positive critical points,
+the mean persistence, and the normalized persistence entropy.
+
+\li Columns : 11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15 : a sequence of pairs
+consisting of the persistence threshold used and the corresponding number of persistent local maxima
+for the number of connected components of the pLDDT curve. In the example, three thresholds are used,
+namely \eql{t_p=0.025, t_p=0.05, t_p=0.15}.
+
+\li Columns: 17:NCC_max_arity,18:NCC_max_pLDDT : the maxima of number of connected components observed
+in the filtrations using the arity and the pLDDT.
+
+Here are the first few lines of MJannaschii-afstats.csv:
+\sbl_begin{verbatim}
+#0:name,1:num_aa,2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75,8:FPCP,9:meanP,10:persH,11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15,17:NCC_max_arity,18:NCC_max_pLDDT
+name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
+AF-P0CL56-F1-model_v4,53,0.25,8,0.26,0.75,13,0.98,0.1698,0.3654,0.1399,0.025,5,0.05,2,0.15,1,-1,6
+AF-P0CW38-F1-model_v4,57,0.25,11,0.32,0.75,16,0.75,0.1404,0.9643,0.1267,0.025,5,0.05,2,0.15,1,-1,6
+AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
+\sbl_end{verbatim}
+
+<br><p><b> Database queries using filters.</b>  A filter is a test
+file such that each line contains three pieces of information: the
+variable name, and the min and max values (vmin and vmax
+respectively). Lines staring with a pound are ignored.
+
+Each line is used to define a filter, which is then invoked to decide
+whether a given entry (protein) of the genome processed is selected or
+not.
+
+\sbl_begin{verbatim}
+#num_aa vmin:1125 vmax:1150
+#NCC_max_pLDDT vmin:230 vmax:250
+#persH vmin:0.05 vmax:0.1
+#PLM0dot025 vmin:10
+#fpcp
+#persE
+
+num_aa vmin:1560 vmax:1700
+NCC_max_pLDDT vmin:335 vmax:360
+\sbl_end{verbatim}
+
+
+\subsection sec-pdbu-AF-impl Implementation notes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+\section sec-Alphafold_analysis-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{Alphafold_analysis}
+*/

@@ -152,6 +152,104 @@ class SBL_pytools_latex:
     def latex_end():
         return "\\end{document}\n\n"
 
+    # figs_infos: list of pairs [("a/b/c.png", "some-comment")]
+    # ith-letter of the alphabet, i>=0: chr(65 + i)
+    @staticmethod
+    def figs_in_tabular(caption, tex_label, figs_infos, incl_prefix, num_c, with_ABCD=False):
+
+        width = 1/num_c
+
+        str = r"\begin{figure}[htb]" + "\n"
+        str += r"\begin{center}"  + "\n"
+        str += r"\begin{tabular}{%s}" % ('c'*num_c); str += "\n"
+
+        n_figs = 0
+        while True:
+
+            # process one line
+            str_incl = ""
+            str_labels = ""
+
+            n_figs_line = 0
+            for i in range(0, num_c):
+
+                prefix = ''
+                if with_ABCD:
+                    prefix = "(%c) " % chr(65 + n_figs)
+
+               # last pict: finish line
+                if i == num_c-1 or n_figs==len(figs_infos)-1:
+                    str_incl   += r"\includegraphics[width=%.2f\textwidth]{%s/%s}\\" % \
+                        (width,incl_prefix,figs_infos[n_figs][0]); str_incl += "\n"
+                    label = re.sub("_", r"\_", figs_infos[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
+                    if n_figs==len(figs_infos)-1:
+                        str_labels += prefix + r"%s" % label; str_labels += "\n"
+                    else:
+                        str_labels += prefix + r"%s\\" % label; str_labels += "\n"
+                    # il faut benner dans le tex final !
+                    str += str_incl
+                    str += str_labels
+                # expand line
+                else:
+                    str_incl += r"\includegraphics[width=%.2f\textwidth]{%s/%s} & " % (width,incl_prefix,figs_infos[n_figs][0])
+                    label = re.sub("_", r"\_", figs_infos[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
+                    str_labels += prefix + "%s & " % label
+
+               # exit inner loop
+                n_figs += 1
+                if n_figs == len(figs_infos):
+                    break
+           # exit outer loop
+            if n_figs == len(figs_infos):
+                    break
+
+        # close latex tabular
+        str += r"\end{tabular}" + "\n"
+        str += r"\end{center}"  + "\n"
+        str += r"\caption{{\bf %s}}" % caption; str += "\n"
+        str += r"\label{%s}" % tex_label + "\n"
+        str += r"\end{figure}"
+
+        return str
+
+    @staticmethod
+    def tabular(cols_names, rows_names, values):
+        (n,d) = values.shape
+        assert(len(rows_names) == n)
+        assert(len(cols_names) == d)
+
+        # template
+        clr = ["|l|"] + ["r"] * d + ["|"]
+        mixed = ''.join(clr)
+        tex = "\n" + r"\begin{tabular}{%s}" % mixed + "\n"
+        tex += r"\hline" + "\n"
+
+        # name of variables
+        seps = [" & "] * d
+        mixed = [item for pair in zip(seps, cols_names) for item in pair]
+        tex += ' '.join(mixed) + r"\\" + "\n"
+        tex += r"\hline" + "\n"
+
+        # table itself
+        for i in range(0,n):
+            row_values = [("%.3f" % r)  for r in values[i,:]]
+            mixed = [item for pair in zip(seps, row_values) for item in pair]
+            tex += rows_names[i]  + ' '.join(mixed) + r"\\" + "\n"
+        tex += r"\hline" + "\n"
+        tex += r"\end{tabular}" + "\n"
+        return tex
+
+    @staticmethod
+    def tabular_in_table(cols_names, rows_names, values, caption, label):
+        tex = r"\begin{table}[htb]" + "\n"
+        tex += r"\begin{center}"  + "\n"
+        tex += SBL_pytools_latex.tabular(cols_names, rows_names, values)
+        tex += r"\end{center}"  + "\n"
+        tex += r"\caption{{\bf %s}}" % caption; tex += "\n"
+        tex += r"\label{%s}" % label + "\n"
+        tex += r"\end{table}"  + "\n"
+        return tex
+
     @staticmethod
     def process_directory_for_pictures(odir, picts_tabular_pattern):
 
