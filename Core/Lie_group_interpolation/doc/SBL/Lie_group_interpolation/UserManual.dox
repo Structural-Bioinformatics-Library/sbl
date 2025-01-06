@@ -1,0 +1,164 @@
+/**
+\sbl_new_GT_package{Lie_group_interpolation, F. Cazals and A. Jha, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Lie_group_interpolation}
+
+\sbl_add_logo_legend{Lie_group_interpolation}
+
+\sbl_add_authors{F. Cazals and A. Jha}
+
+\tableofcontents
+
+\section sec-Lie_group_interpolation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-Lie_group_interpolation-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Lie_group_interpolation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Classes.</b>
+
+SBL::GT::T_SE3_representation
+ 
+Internally represented by a \eql{3x3} rotation matrix, and the translation vector.
+
+SBL::GT::T_SO3_representation  : inherits from SBL::GT::T_SE3_representation; add 
+in particular distances for rotations, see \cite huynh2009metrics
+
+
+
+SBL::GT::T_SE3_motion : between 2 given frames
+
+Consider an initial frame \eql{(c_1, F_1)} -- with \eql{c_1} the frame
+location/origin and \eql{F_1} the orthonormal basis in matrix form;
+likewise, let \eql{(c_2, F_2)} be a target frame.
+
+The rotation matrix \eql{R} bringing  \eql{F_1} onto  \eql{F_2} reads as \eql{R = F_2 \transpose{F_1}}.  Therefore,
+the transformation mapping a point \eql{x} from the first frame into the second one satisfies
+\f{equation}{
+x' = R(x-c_1) + c_2
+\f}
+or equivalently 
+\f{equation}{
+x' = F_2 \transpose{F_1} (x-c_1) + c_2.
+\f}
+The previous formulae is easily understood:
+\li the product \eql{\transpose{F_1} (x-c_1) } expresses the vector \eql{x-c_1} in the base \eql{F_1},
+\li the product with \eql{F_2} rewrites the previous vector in the base \eql{F_2},
+\li the addition of \eql{c_2} make the origin of \eql{F_1} coincide with that of \eql{F_2}.
+
+SBL::GT::T_Trajectory : position of a point in a frame moved by a SE3 motion
+
+
+<br><p><b> Critical operations /numerics.</b>
+The major mathematical operations involved in interpolation are the
+matrix exponential and logarithms,
+for which closed form expressions are known \cite eberly2017interpolation \cite eadeNAlie .
+These closed form expressions involve  the usage of trigonometric functions,
+which are evaluated using  the number type  CGAL::Gmpfr number type.
+
+Furthermore, 
+
+\li The get_theta function, which operates on a skew-symmetric matrix, is supposed
+to deliver a number \eql{}. This property is asserted.
+
+\li The case \eql{\theta=\pi}, as discussed in  \cite eberly2017interpolation is problematic -- see
+paragraph after Eq. (11). To be polished.
+
+
+\sbl_begin{remark}
+Trigonometric internal calculations deliver numbers of type
+CGAL::Gmpfr. Internally, interval arithmetic calculations are carried
+out -- with MPFI or Boost, see SBL::GT::Trigonometric_interval_kernel.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+A useful resource to navigate between the various representations available for rotations
+is the <a HREF="https://www.andre-gaschler.com/rotationconverter/"> rotations converter</a> .
+\sbl_end{remark}
+
+
+\section sec-Lie_group_interpolation-advanced Using
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The program \latex{\codecx{sbl-lie-interpolator.exe}} offers functionalities to interpolate 
+between two rigid motions.
+
+
+<br><p><b> Input.</b>
+A spec file with 2 points on SE3, using the following syntax:
+
+screw motion via one translation + one rotation
+screw motion via the specification of two frames
+
+
+\verbatim
+// Syntax for translation only: 
+letter t + 3 numbers denoting the translation vector (x,y,z)
+t tx tx tz
+
+
+// Syntax for quaternion representation: 
+letter q + 3 numbers denoting the translation component + 4 numbers denoting the quaternion 
+component
+q tx ty tz qu qv qw qz
+
+// Syntax for angle axis representation: 
+letter a + 3 numbers denoting the translation component + 3 numbers denoting the unit vector 
++ 1 number denoting the angle
+a tx ty tz ux uy uz alpha
+
+// Syntax for angle axis (polar): 
+letter a + 3 numbers denoting the translation component + 2 numbers denoting the angles 
+(theta,phi) for the unit vector + 1 number denoting the angle
+a tx ty tz theta phi alpha
+
+// Syntax for frame presentation: 2 frames; each represented by its center + 2 vectors
+(it is assumed that the third vector is the cross product of the first two vectors)
+f px1 py1 pz1 ux1 uy1 uz1 vx1 vy1 vz1  qx2 qy2 qz2  ux2 uy2 uz2 vx2 vy2 vz2
+
+// Syntax for 2-vector specification of rotation: letter f + 3  numbers denoting the center of frame 1 
++ 3 numbers denoting the center of frame 2 + 2 numbers denoting the angles for the first vector of frame 1 
++ 2 numbers denoting the angles for the second vector of frame 2 + 2 numbers denoting the angles for 
+the first vector of frame 2 + 2 numbers denoting the angles for the second vector of frame 2
+(it is assumed that the third vector is the cross product of the first two vectors)
+f px1 py1 pz1 qx2 qy2 qz2 u_theta1 u_phi1 v_theta1 v_phi1 u_theta2 u_phi2 v_theta2 v_phi2
+
+// Comments can be added by starting the line with a #
+# Comment-Line
+\endverbatim
+
+<br><p><b> Output.</b>
+File for meshlab
+
+pi/2 rotation 
+\include Lie_group_interpolation/data/moving-from-std-frame.txt
+
+\include Lie_group_interpolation/data/moving-between-two-frames.txt  
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Lie_group_interpolation_logo.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Interpolating between two rigid motions, each defined by a frame in this case. </b>
+Ply file generated with the command
+\verbabim
+./sbl-lie-interpolator.exe --input data/moving-between-two-frames.txt --n 100
+\endverbatim
+</td></tr>
+</table>
+</center>
+
+
+
+
+\sbl_end_package_user_manual{Lie_group_interpolation}
+*/
