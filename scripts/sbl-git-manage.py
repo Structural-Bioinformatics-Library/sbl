@@ -52,6 +52,7 @@ class Project:
 
         # Core/Cycle_basis_finder/demos/Cycle_basis_finder/data/acrb-chainA.spec
         lines = os.popen(cmd).readlines()
+        packs = set()
         for fpath in lines:
             fpath = fpath.rstrip()
             if self.options.pack is not None:
@@ -65,6 +66,10 @@ class Project:
             print("-- Checking ", fpath)
             changes = self.changes_in_file(branch_s, branch_t, fpath)
             if len(changes)>0:
+                tmp = re.split(r"/", fpath)
+                if tmp[0] == "Core" or tmp[0]=="Models" or tmp[0]=="Applications":
+                    packs.add(tmp[1])
+
                 self.file_changes.append( fpath )
                 msg = "\nFile change [%d lines]: %s" % (len(changes), fpath)
                 print(msg)
@@ -81,6 +86,7 @@ class Project:
             print("\n".join(self.cmds))
 
 
+        print("\nUnique packages with changes", packs)
 
     # mode : git config core.fileMode false
     # git add --renormalize .
