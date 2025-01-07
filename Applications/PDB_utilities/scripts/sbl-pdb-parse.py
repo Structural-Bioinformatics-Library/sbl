@@ -30,6 +30,7 @@ class Project:
 
 
     def run(self):
+
         pairs_pdb_chain = []
         # file listing the pdb files and the chains
         if self.options.fname:
