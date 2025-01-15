@@ -50,8 +50,8 @@ namespace SBL {
             SBL::CSB::T_Molecular_covalent_structure<
                 SBL::CSB::T_Particle_info_for_biomolecules<
                     SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
-        std::vector<double>>>
-    Default_protein_representation;
+        std::vector<double>>>     Default_protein_representation;
+    
     template <class Protein_representation_ = Default_protein_representation>
     class T_Protein_representation_loader : public Loader_base
     {
@@ -285,9 +285,11 @@ namespace SBL {
             m_molecular_covalent_structures.back().back().push_back(new Molecular_covalent_structure());
             m_molecular_conformations.back().back().push_back(new Molecular_conformation());
             // _c is to remind that these objects model the chain (_c) level and not the model level
-            auto* mc_c = m_molecular_conformations.back().back().back();
-            auto* mcs_c = m_molecular_covalent_structures.back().back().back();
-            mcs.get_chain(chain_i.second.chain_identifier(), (*mcs_c));
+            // auto* mc_c = m_molecular_conformations.back().back().back();
+	    Molecular_conformation* mc_c = m_molecular_conformations.back().back().back();
+            // auto* mcs_c = m_molecular_covalent_structures.back().back().back();
+	    Molecular_covalent_structure* mcs_c = m_molecular_covalent_structures.back().back().back();
+            mcs.get_chain(chain_i.second.chain_identifier(), *mcs_c);
 
             std::vector<typename Conformation_traits::FT> coords;
             for(auto it = chain_i.second.atoms_begin(); it != chain_i.second.atoms_end(); ++it) {

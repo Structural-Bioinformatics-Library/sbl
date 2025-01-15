@@ -42,25 +42,17 @@ namespace SBL {
 
       //! The class itself.
       typedef T_Protein_representation<PolypeptideChain>           Self;
-
       //! \copydoc SBL::CSB::T_Polypeptide_chain_representation
       typedef PolypeptideChain                                     Polypeptide_chain;
-
       //! Map from chain identifiers to their representation.
       typedef std::unordered_map<char, Polypeptide_chain>          Polypeptide_chains_map;
-
       //! Iterator over the map from chain identifiers to their representation.
       typedef typename Polypeptide_chains_map::iterator             Polypeptide_chains_iterator;
-
       //! Iterator over the map from chain identifiers to their representation (const)x.
       typedef typename Polypeptide_chains_map::const_iterator       Polypeptide_chains_const_iterator;
-
-    private:
-
+    // private:
       typedef typename Polypeptide_chain::Molecular_model::Chain           Chain;
-      
       typedef typename Polypeptide_chain::Molecular_covalent_structure           Molecular_covalent_structure;
-      
       typedef typename Polypeptide_chain::Conformation_type                      Conformation_type;
 
       //! \name Attributes

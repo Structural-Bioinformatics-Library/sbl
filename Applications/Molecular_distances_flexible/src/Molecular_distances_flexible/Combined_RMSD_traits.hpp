@@ -64,8 +64,17 @@
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
+
+/*
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+*/
+// The biomols builder, which handles both proteins and NA
+// The loader parameterized by the builder
+#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+
+
 #include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
