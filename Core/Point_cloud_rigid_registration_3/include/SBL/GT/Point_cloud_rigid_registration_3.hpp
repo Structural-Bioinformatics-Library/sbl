@@ -406,8 +406,9 @@ namespace SBL
       
       Point_3 centroid_y = this->compute_centroid(y);
       Matrix Y = this->compute_centered_matrix(y, centroid_y);
-      
+
       this->m_translation = this->m_centroid - centroid_y;
+
       this->compute_transformation(X, Y, dimension);
     }
     
@@ -705,10 +706,9 @@ namespace SBL
       unsigned dimension = y.front().dimension();
       Point_3 centroid_y = this->compute_centroid(y);
       Matrix Y = this->compute_centered_matrix(y, centroid_y);
-      
-      this->m_translation = this->m_centroid - centroid_y;
+
       this->compute_transformation(X, Y, dimension);
-      
+
       std::vector<FT> T;
       this->make_transformation(Y, y.size(), dimension, std::back_inserter(T));
       for(std::size_t i = 0; i < T.size()/3; i++)

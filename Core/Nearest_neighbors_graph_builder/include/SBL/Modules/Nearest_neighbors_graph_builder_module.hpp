@@ -69,7 +69,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -491,7 +491,7 @@ namespace SBL
 	      if(verbose)
 		{
 		  out << "Connecting with number of neighbors = " << i << " ..." << std::endl; 
-		  boost::progress_display show_progress(boost::num_vertices(this->m_graph), out);
+		  boost::timer::progress_display show_progress(boost::num_vertices(this->m_graph), out);
 		  for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
 			it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 		    {
@@ -647,7 +647,7 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Constructing the NN Query engine..."<< std::endl;
-	  boost::progress_display show_progress(boost::num_vertices(this->m_graph), out);
+	  boost::timer::progress_display show_progress(boost::num_vertices(this->m_graph), out);
 	  for(InputIterator it = begin; it != end; it++)
 	    {
 	      this->m_nn_query.insert(*it);
@@ -684,7 +684,7 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Constructing the edges..."<< std::endl; 
-	  boost::progress_display show_progress(boost::num_vertices(this->m_graph), out);
+	  boost::timer::progress_display show_progress(boost::num_vertices(this->m_graph), out);
 	  for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
 		it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	    {

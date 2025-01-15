@@ -27,7 +27,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
@@ -252,7 +252,7 @@ OutputIterator run_all_against_all(InputIterator begin, InputIterator end,
 {
   Molecular_distance bc;
   std::cout << "Computing all Binet Cauchy kernel scores..." << std::endl;
-  boost::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
+  boost::timer::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
   for(InputIterator it = begin; it != end; it++)
     {
       std::vector<double> bcs;

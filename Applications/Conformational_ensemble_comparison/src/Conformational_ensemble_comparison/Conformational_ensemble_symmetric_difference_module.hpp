@@ -43,7 +43,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 namespace SBL

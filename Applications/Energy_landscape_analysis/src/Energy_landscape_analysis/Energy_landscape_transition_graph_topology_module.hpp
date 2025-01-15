@@ -57,7 +57,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 namespace SBL
@@ -266,7 +266,7 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Computing the distances..." << std::endl;
-	  boost::progress_display show_progress_distances(boost::num_edges(*this->m_G), out); 
+	  boost::timer::progress_display show_progress_distances(boost::num_edges(*this->m_G), out); 
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
 	    {
 	      distances.push_back(Distance()((*this->m_G)[boost::source(*it, *this->m_G)],
@@ -327,7 +327,7 @@ namespace SBL
 	
       if(verbose){
 	  out << "Computing cycles per connected component" << std::endl;
-	  boost::progress_display show_progress_cycles(subgraphs.size(), out); 
+	  boost::timer::progress_display show_progress_cycles(subgraphs.size(), out); 
 
 	  for(unsigned i = 0; i < subgraphs.size(); i++){
 	      Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);

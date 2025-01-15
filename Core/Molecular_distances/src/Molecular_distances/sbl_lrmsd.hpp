@@ -27,7 +27,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
@@ -423,9 +423,9 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
   LRMSD lrmsd;
   if(begin == end) return;
 
-  boost::progress_display* show_progress = NULL;
+  boost::timer::progress_display* show_progress = NULL;
   if(!list_values)
-    show_progress = new boost::progress_display(std::distance(begin, end));
+    show_progress = new boost::timer::progress_display(std::distance(begin, end));
     
   
   // first structure is the reference one
@@ -478,7 +478,7 @@ OutputIterator run_all_against_all(InputIterator begin, InputIterator end,
 {
   LRMSD lrmsd;
   std::cout << "Computing all lrmsd..." << std::endl;
-  boost::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
+  boost::timer::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
   for(InputIterator it = begin; it != end; it++)
     {
       std::vector<double> lrmsds;
@@ -500,7 +500,7 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
   LRMSD lrmsd;
   std::vector<std::vector<FT> > lrmsd_map;
   std::cout << "Computing all lrmsd..." << std::endl;
-  boost::progress_display show_progress_1(std::distance(begin1, end1)*std::distance(begin2, end2));
+  boost::timer::progress_display show_progress_1(std::distance(begin1, end1)*std::distance(begin2, end2));
   for(InputIterator it = begin1; it != end1; it++)
     {
       lrmsd_map.push_back(std::vector<FT>());
@@ -512,7 +512,7 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
     }
 
   std::cout << "Collecting similar conformations..." << std::endl;
-  boost::progress_display show_progress_2(lrmsd_map.size()*lrmsd_map[0].size()*2);
+  boost::timer::progress_display show_progress_2(lrmsd_map.size()*lrmsd_map[0].size()*2);
   for(unsigned i = 0; i < lrmsd_map.size(); i++)
     {
       int min = -1;

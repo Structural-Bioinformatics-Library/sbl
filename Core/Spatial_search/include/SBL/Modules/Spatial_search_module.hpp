@@ -67,7 +67,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 namespace SBL
@@ -401,7 +401,7 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Creating database of size " << this->m_points->size() << " ..." << std::endl;
-	  boost::progress_display show_progress(this->m_points->size(), out);
+	  boost::timer::progress_display show_progress(this->m_points->size(), out);
 	  for(typename Points_container::iterator it = this->m_points->begin(); it != this->m_points->end(); it++)
 	    {
 	      ++show_progress;

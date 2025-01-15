@@ -54,7 +54,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 namespace SBL
@@ -269,11 +269,11 @@ namespace SBL
       for(unsigned i = 0; i < this->m_target->get_number_of_points(); i++)
 	boost::add_vertex(i, this->m_bipartite);
       
-      boost::progress_display* show_progress_1 = NULL;
+      boost::timer::progress_display* show_progress_1 = NULL;
       if(verbose)
 	{
 	  out << "Computing nearest neighbors of sources..." << std::endl;
-	  show_progress_1 = new boost::progress_display(this->m_source->get_number_of_points(), out);
+	  show_progress_1 = new boost::timer::progress_display(this->m_source->get_number_of_points(), out);
 	}
       
       for(unsigned i = 0; i < this->m_source->get_number_of_points(); i++)
@@ -291,11 +291,11 @@ namespace SBL
       if(show_progress_1 != NULL)
 	delete show_progress_1;
       
-      boost::progress_display* show_progress_2 = NULL;
+      boost::timer::progress_display* show_progress_2 = NULL;
       if(verbose)
 	{
 	  out << "Computing nearest neighbors of targets..." << std::endl;
-	  show_progress_2 = new boost::progress_display(this->m_target->get_number_of_points(), out);
+	  show_progress_2 = new boost::timer::progress_display(this->m_target->get_number_of_points(), out);
 	}
       
       for(unsigned j = 0; j < this->m_target->get_number_of_points(); j++)

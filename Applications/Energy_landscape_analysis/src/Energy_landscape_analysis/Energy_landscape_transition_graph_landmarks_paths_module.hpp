@@ -482,7 +482,7 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Computing the edge weights..." << std::endl;
-	  boost::progress_display show_progress_weights(boost::num_edges(*this->m_G), out);
+	  boost::timer::progress_display show_progress_weights(boost::num_edges(*this->m_G), out);
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
 	      it != boost::edges(*this->m_G).second; it++)
 	    {

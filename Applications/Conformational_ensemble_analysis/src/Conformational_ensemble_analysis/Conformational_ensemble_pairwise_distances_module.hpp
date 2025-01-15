@@ -42,7 +42,7 @@
 
 #ifndef _BOOST_PROGRESS_HPP_
 #define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
+#include <boost/timer/progress_display.hpp>
 #endif
 
 namespace SBL
@@ -194,9 +194,9 @@ namespace SBL
     run(unsigned verbose, std::ostream& out)
     {
       assert(this->m_ensemble != NULL);
-      boost::progress_display* show_progress = NULL;
+      boost::timer::progress_display* show_progress = NULL;
       if(verbose)
-	show_progress = new boost::progress_display(this->m_ensemble->size()*(this->m_ensemble->size()+1)/2, out);
+	show_progress = new boost::timer::progress_display(this->m_ensemble->size()*(this->m_ensemble->size()+1)/2, out);
 
       this->m_distances.clear();
       this->m_distances.resize(this->m_ensemble->size(), std::vector<FT>());
