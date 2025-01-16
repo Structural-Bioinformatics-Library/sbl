@@ -32,7 +32,6 @@ namespace SBL {
       > Default_molecular_covalent_structure;
 
     // NEW
-
     typedef SBL::Models::T_Atom_with_flat_info_traits<>                                                                Atom_FIT;
     typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                                                Atom_FIAT;
     typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                                                        Atom_HIT;
