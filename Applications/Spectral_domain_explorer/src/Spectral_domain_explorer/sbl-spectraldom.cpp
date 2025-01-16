@@ -8,17 +8,21 @@
 #include <algorithm>
 #include <regex>
 
+/*
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
-
 #include <SBL/IO/Protein_representation_loader.hpp>
+*/
 
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
+
+// From Atom to Protein
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 
 #include <SBL/CSB/Multiple_sequence_alignment_DS_filtered.hpp>
 #include <SBL/CSB/Chains_residues_contiguous_indexer.hpp>
@@ -27,23 +31,28 @@
 
 // Existing
 //i===============================================================================
-
+/*
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
 typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
 typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-
 typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
-
 typedef std::vector<double>                                                               Conformation;
-
 typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
 typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation> Protein_rep_loader;
+*/
+
+typedef SBL::CSB::Protein_representation_HIT                              Protein_representation;
+typedef SBL::CSB::Protein_loader_HIT                                      Protein_loader;
+
+typedef typename Protein_representation::Conformation_type Conformation;
+typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
+
 
 // Filter for MSA_DS and MDA_DS
-typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain_representation> Resids_presence_mapper;
+typedef SBL::CSB::T_Chains_residues_contiguous_indexer<Polypeptide_chain> Resids_presence_mapper;
 // No filter
 // typedef SBL::CSB::T_Multiple_sequence_alignment_DS<std::string, SBL::CSB::Residue_one_letter_code, float> MSA_one_letter_code;
 // With filter
@@ -51,7 +60,7 @@ typedef SBL::CSB::T_Multiple_sequence_alignment_DS_filtered<std::string, SBL::CS
 
 class Spectraldom_traits_class_sbl{
   public:
-  typedef Polypeptide_chain_representation AA_Polypeptide_chain_representation;
+  typedef Polypeptide_chain AA_Polypeptide_chain;
   typedef MSA_one_letter_code Multiple_sequence_alignment;
 
 };
@@ -60,7 +69,7 @@ typedef T_Spectraldom<Spectraldom_traits_class_sbl> Spectraldom;
 typedef Spectraldom::Elastic_network_model Elastic_network_model;
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_rep_loader& loader)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader)
 {
   boost::program_options::options_description description("General Options");
 
@@ -164,8 +173,8 @@ bool load_structures_list_file(std::string& structures_fpath){
 
 int main(int argv, char** argc) {
 
-  Protein_rep_loader loader;
-  Protein_rep_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
+  Protein_loader loader;
+  Protein_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // add spectraldom options and parse command line
   // bool help  = false;
@@ -261,7 +270,7 @@ int main(int argv, char** argc) {
   }
 
   // Load the chains
-  std::vector<const Polypeptide_chain_representation*> pcrep_chains;
+  std::vector<const Polypeptide_chain*> pcrep_chains;
   for(auto& protein : loader.get_protein_representations()) {
     pcrep_chains.push_back( &(protein->chains_begin()->second) );
   }

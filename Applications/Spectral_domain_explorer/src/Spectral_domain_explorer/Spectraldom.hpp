@@ -85,20 +85,20 @@ class T_Spectraldom
   // Types
   public:
   typedef T_Spectraldom<SpectraldomTraitsClass> Self;
-  typedef typename SpectraldomTraitsClass::AA_Polypeptide_chain_representation Polypeptide_chain_representation;
-  typedef typename Polypeptide_chain_representation::Residues_iterator Residues_iterator;
+  typedef typename SpectraldomTraitsClass::AA_Polypeptide_chain Polypeptide_chain;
+  typedef typename Polypeptide_chain::Residues_iterator Residues_iterator;
   typedef typename SpectraldomTraitsClass::Multiple_sequence_alignment Multiple_sequence_alignment;
   typedef typename Multiple_sequence_alignment::Seq_unit_presence_filter Seq_unit_presence_filter;
 
-  typedef typename Polypeptide_chain_representation::Point_3 Point_3;
-  typedef typename Polypeptide_chain_representation::Atom Atom;
-  typedef typename Polypeptide_chain_representation::Residue Residue;
+  typedef typename Polypeptide_chain::Point_3 Point_3;
+  typedef typename Polypeptide_chain::Atom Atom;
+  typedef typename Polypeptide_chain::Residue Residue;
   typedef SBL::CSB::T_Point_xyz_with_atom<Atom> Point_xyz_with_atom;
 
   // For contact map construction
-  typedef SBL::CSB::T_Polypeptide_chain_contacts_finder<Polypeptide_chain_representation> Atoms_contact_finder;
+  typedef SBL::CSB::T_Polypeptide_chain_contacts_finder<Polypeptide_chain> Atoms_contact_finder;
 
-  typedef SBL::CSB::T_Elastic_network_model<Polypeptide_chain_representation> Elastic_network_model;
+  typedef SBL::CSB::T_Elastic_network_model<Polypeptide_chain> Elastic_network_model;
   typedef typename Elastic_network_model::Matrix_fluctuations Matrix_fluctuations;
   typedef typename Elastic_network_model::Vector Vector_ENM;
   typedef typename Elastic_network_model::Spring_constants_order_vec Spring_constants_order_vec;
@@ -157,7 +157,7 @@ class T_Spectraldom
   Multiple_sequence_alignment* m_msa = nullptr;
 
   std::vector<std::string>& m_pdb_ids;
-  std::vector<const Polypeptide_chain_representation*>& m_pcr_vec;
+  std::vector<const Polypeptide_chain*>& m_pcr_vec;
 
   // This vector is filled with the pair of residues that never coexist or coexist only once
   // it's currently useless, but could be used to implement a strategy to deal with such pairs of residues
@@ -198,14 +198,14 @@ public:
 public :
 
   // Public interface: if no mode is provided, default to MSA
-  T_Spectraldom(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain_representation*>& pcr_vec,
+  T_Spectraldom(std::vector<std::string>& pdb_ids, std::vector<const Polypeptide_chain*>& pcr_vec,
 	     std::string result_dir) :
     m_pdb_ids(pdb_ids),
     m_pcr_vec(pcr_vec),
     m_result_dir(result_dir)
   {}
 
-  T_Spectraldom(const Polypeptide_chain_representation* pcr, std::string result_dir) :
+  T_Spectraldom(const Polypeptide_chain* pcr, std::string result_dir) :
     m_result_dir(result_dir)
   { m_pcr_vec.push_back(pcr);  }
 
@@ -248,7 +248,7 @@ public :
   void collect_Calphas__valid();
 
   // ENM model
-  void build_ENM(const Polypeptide_chain_representation*);
+  void build_ENM(const Polypeptide_chain*);
   void compute_Calpha_distance_matrix_ENM(); // max over 1 pair since only 1 structure !
   void compute_fluctuation_matrix_ENM();
 
@@ -320,12 +320,12 @@ void T_Spectraldom<SpectraldomTraitsClass>::collect_Calphas__valid(){
 
   // process all chains
   unsigned chain_i = 0;
-  for (const Polypeptide_chain_representation *pcr : m_pcr_vec){
+  for (const Polypeptide_chain *pcr : m_pcr_vec){
     Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
     Calphas.reserve( m_dim_nvi );
     m_resseqnum_min[chain_i] = pcr->get_first_residue().residue_sequence_number();
 
-    typename Polypeptide_chain_representation::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
+    typename Polypeptide_chain::Calpha_const_iterator ca_itb = pcr->calphas_begin(), ca_ite = pcr->calphas_end();
     for ( ; ca_itb != ca_ite; ca_itb++){
       int resseqnum_j = ca_itb->residue_sequence_number();
 
@@ -359,7 +359,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::compute_Calpha_distance_matrix_ENM()
   // a single structure: therefore, the max distance matrix is just a distance matrix
   m_Calpha_max_dist_matrix = Matrix_generic::Zero(m_dim_nvi,m_dim_nvi);
   Calphas_vector& Calphas = m_Calphas_vectors[0];
-  const Polypeptide_chain_representation* pcr = m_pcr_vec[0];
+  const Polypeptide_chain* pcr = m_pcr_vec[0];
 
   // remember that we work with contiguous indices in 0..m_dim_nvi-1
   for (unsigned i = 0; i < m_dim_nvi; ++i)
@@ -376,7 +376,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::compute_Calpha_distance_matrix_ENM()
 }
 
 template <class SpectraldomTraitsClass>
-void T_Spectraldom<SpectraldomTraitsClass>::build_ENM(const Polypeptide_chain_representation* chain){
+void T_Spectraldom<SpectraldomTraitsClass>::build_ENM(const Polypeptide_chain* chain){
   // Step 1 : Atom contact map
   m_contacts_finder = new Atoms_contact_finder(*chain, Self::s_dmax_contacts);
   if (m_dssp_fname  != "")
@@ -458,7 +458,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::compute_Calpha_distance_matrix_MSA()
       bool ij_set = false;
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
-        const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
+        const Polypeptide_chain* pcr = m_pcr_vec[chain_i];
 
 	// no need to check: recorded Calphas are valid
 	// if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
@@ -503,7 +503,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::compute_fluctuation_matrix_MSA()
       double sum = 0., sum2 = 0.;
       for (unsigned chain_i = 0; chain_i<m_msa->get_nb_sequences();++chain_i){
         Calphas_vector& Calphas = m_Calphas_vectors[chain_i];
-        const Polypeptide_chain_representation* pcr = m_pcr_vec[chain_i];
+        const Polypeptide_chain* pcr = m_pcr_vec[chain_i];
 
 	// NB: validity_size>0: a position can be valid and still harbour - for some sequences
 	//if (m_msa->unit_exists_from_vai(chain_i, i) && m_msa->unit_exists_from_vai(chain_i, j)){
