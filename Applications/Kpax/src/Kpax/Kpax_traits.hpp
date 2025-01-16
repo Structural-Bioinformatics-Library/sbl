@@ -83,7 +83,7 @@
 // #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp> // HIAT
 // #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
-#include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 
 #include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #include "Structure_for_kpax.hpp"

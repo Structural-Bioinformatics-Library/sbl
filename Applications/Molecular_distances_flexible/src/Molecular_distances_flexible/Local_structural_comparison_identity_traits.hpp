@@ -97,7 +97,7 @@
 
 //Use Apurva structure for the identity comparison, since it is the
 //simplest one and we do not want to duplicate the code.
-#include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 #include <SBL/CSB/Alignment_engine_structures_identity.hpp>
 #include "Structure_for_apurva.hpp"
 

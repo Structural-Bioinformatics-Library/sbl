@@ -95,7 +95,7 @@
 //#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 
-#include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 #include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 #include "Structure_for_apurva.hpp"
 
