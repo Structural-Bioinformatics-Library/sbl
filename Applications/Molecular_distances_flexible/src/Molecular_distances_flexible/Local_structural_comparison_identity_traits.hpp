@@ -98,6 +98,7 @@
 //Use Apurva structure for the identity comparison, since it is the
 //simplest one and we do not want to duplicate the code.
 #include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Alignment_engine_structures_identity.hpp>
 #include "Structure_for_apurva.hpp"
 
 //List of classes
@@ -117,12 +118,15 @@ template <class ParticleTraits=void> struct T_Local_structural_comparison_identi
   // typedef SBL::IO::T_Protein_representation_loader  <Protein_representation>                                 Protein_loader;
   
   // Protein and loader
-  typedef SBL::CSB::Default_protein_representation_HIT                                                       Protein_representation;
+  typedef SBL::CSB::Protein_representation_HIT                                                               Protein_representation;
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                Protein_loader;
+   typedef SBL::CSB::Protein_loader_HIT                                                                      Protein_loader;
+  
   typedef typename Protein_representation::Conformation_type                                                 Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
   typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
   
-  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+
   
   // Misc
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;

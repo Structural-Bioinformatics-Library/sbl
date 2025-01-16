@@ -71,12 +71,12 @@
 #include <SBL/IO/Primitive_labels_loader.hpp>
 #endif
 
-#ifndef SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
-#define SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
-#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
-#endif
+//#ifndef SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+//#define SBL_CSB_ALIGNMENT_ENGINE_STRUCTURES_KPAX_HPP_
+//#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
+//#endif
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+//#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 // #include <SBL/CSB/Particle_info_for_proteins.hpp>
 
 // /*
@@ -94,6 +94,7 @@
 // #include <SBL/CSB/Conformation_traits_vector.hpp>
 
 #include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #include "Structure_for_kpax.hpp"
 
 //List of classes
@@ -114,18 +115,23 @@ template <class ParticleTraits=void> struct T_Local_structural_comparison_kpax_t
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
 */
   // Protein and loader
-  typedef SBL::CSB::Default_protein_representation_HIT                                                       Protein_representation;
+  typedef SBL::CSB::Protein_representation_HIT                                                       Protein_representation;
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+  typedef SBL::CSB::Protein_loader_HIT                                                               Protein_loader;
+  
   typedef typename Protein_representation::Conformation_type                                                 Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
-  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
   
-  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
+  typedef typename Molecular_system::Residue                                                                 Residue;
+  typedef typename Molecular_system::Model                                                                   Molecular_model;
+  
+
   
   // Misc
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;
   typedef SBL::Models::Domain_label_traits                                                                   Label_traits;
-  typedef typename Molecular_system::Residue                                                                 Residue;
-  typedef typename Molecular_system::Model                                                                   Molecular_model;
+
   typedef T_Structure_builder<Polypeptide_chain>                                                             Structure_builder;
   typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                Structure;
 

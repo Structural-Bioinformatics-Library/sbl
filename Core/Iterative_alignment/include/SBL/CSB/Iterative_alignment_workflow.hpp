@@ -55,11 +55,9 @@ namespace SBL
   {
 
 //List of classes
-template <class Traits>
-class T_Iterative_alignment_workflow;
+template <class Traits> class T_Iterative_alignment_workflow;
 
-template <class Traits>
-class T_Iterative_alignment_workflow
+template <class Traits> class T_Iterative_alignment_workflow
 {
 
   //Types

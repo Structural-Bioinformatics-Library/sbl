@@ -1,5 +1,7 @@
 //! \sbl_add_program_to_Applications{sbl-rmsd-flexible-proteins-kpax.exe, Given a set of homologous proteins and a sub-domain specification computes the combined RMSD between structures aligned with Kpax , Molecular_distances_flexible}
-#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+
+// xfc: include bug to be fixed: if not inlcuded, Molecular_view is missing. Molecular_view defined in the Atom_*_traits class...
+//#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 #include "Local_structural_comparison_kpax_traits.hpp"
 #include "Local_structural_comparison_workflow.hpp"

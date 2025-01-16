@@ -96,6 +96,7 @@
 
 
 #include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Alignment_engine_structures_apurva.hpp>
 #include "Structure_for_apurva.hpp"
 
 //List of classes
@@ -120,18 +121,23 @@ struct T_Local_structural_comparison_apurva_traits
 */
   
   // Protein and loader
-  typedef SBL::CSB::Default_protein_representation_HIT                                                       Protein_representation;
+  typedef SBL::CSB::Protein_representation_HIT                                                               Protein_representation;
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                Protein_loader;
+  typedef SBL::CSB::Protein_loader_HIT                                                                       Protein_loader;
+
   typedef typename Protein_representation::Conformation_type                                                 Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
-  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
   
-  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
+  typedef typename Molecular_system::Residue                                                                 Residue;
+  typedef typename Molecular_system::Model                                                                   Molecular_model;
+  
+
   
   // Misc
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;
   typedef SBL::Models::Domain_label_traits                                                                   Label_traits;
-  typedef typename Molecular_system::Residue                                                                 Residue;
-  typedef typename Molecular_system::Model                                                                   Molecular_model;
+
   typedef T_Structure_builder<Polypeptide_chain>                                                             Structure_builder;
   typedef T_Structure<Residue>                                                                               Structure;
   

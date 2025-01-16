@@ -29,20 +29,19 @@
 
 /**
 \file Kpax_traits.hpp
-
 \brief  Traits class for instantiating the workflow.
 
 */
 
 //Requirements for modules
 
-#ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#endif
+// #ifndef _SBL_CSB_MOLECULAR_COVALENT_STRUCTURE_HPP_
+// #include <SBL/CSB/Molecular_covalent_structure.hpp>
+// #endif
+
+/*
 
 #include <SBL/IO/Conformation_loader.h>
-
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
@@ -63,54 +62,45 @@
 #ifndef SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
+*/
 
-#ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
-#include <SBL/CSB/Protein_representation.hpp>
-#endif
+// #ifndef _SBL_CSB_PROTEIN_REPRESENTATION_HPP_
+// #include <SBL/CSB/Protein_representation.hpp>
+// #endif
 
-#ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
-#include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#endif
+// #ifndef _SBL_CSB_POLYPEPTIDE_CHAIN_REPRESENTATION_HPP_
+// #include <SBL/CSB/Polypeptide_chain_representation.hpp>
+// #endif
 
-#ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
-#include <SBL/IO/Protein_representation_loader.hpp>
-#endif
+// #ifndef _SBL_IO_PROTEIN_REPRESENTATION_LOADER_HPP_
+// #include <SBL/IO/Protein_representation_loader.hpp>
+// #endif
 
 // #ifndef _SBL_CSB_KPAX_HPP_
 // #include <SBL/CSB/Kpax.hpp>
 // #endif
 
+// #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp> // HIAT
+// #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+
+#include <SBL/CSB/Protein_representations_instantiations.hpp>
+
+#include <SBL/CSB/Alignment_engine_structures_kpax.hpp>
 #include "Structure_for_kpax.hpp"
 
 //List of classes
-template <class ParticleTraits> struct T_Kpax_traits;
+//template <class ParticleTraits> struct T_Kpax_traits;
 
-template <class ParticleTraits> 
-struct T_Kpax_traits
+template <class ParticleTraits=void> struct T_Kpax_traits
 {
-
+/*
   typedef ParticleTraits                                                                                             Particle_traits;
-
-  //------------------ System definition -----------------------------------------------------//
-
-  //XRT: ADD DOC
   typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
-
-  //! Secondary structure element type.
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
-
-  //!XRT: ADD DOC
   typedef typename Molecular_system::Model                                                                           Molecular_model;
-
-
-  //------------------------- Particle definitions -------------------------------------------//
-  //! Representation of a residue
+  
   typedef typename Molecular_system::Residue                                                                         Residue;
-
-  //! Representation of an atom
   typedef typename Particle_traits::Particle_type                                                                    Atom;
-
-  //------------------------- Protein representation -------------------------------------//
 
   //Conformation to compute distances (lRMSD, etc...)
   typedef std::vector<double>                                                                                        Conformation;
@@ -122,6 +112,21 @@ struct T_Kpax_traits
   typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           Protein_loader;
+*/
+
+  // Protein and loader
+  typedef SBL::CSB::Protein_representation_HIT                                                      Protein_representation;
+  typedef SBL::CSB::Protein_loader_HIT                                                              Protein_loader;
+
+
+  typedef typename Protein_representation::Conformation_type                                                 Conformation;
+  typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
+  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
+  typedef typename Molecular_system::Residue                                                                 Residue;
+
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+
+
   typedef T_Structure_for_kpax_builder<Polypeptide_chain>                                                            Structure_builder;
   typedef T_Structure_for_kpax<Residue, typename Structure_builder::Canonized_segment>                               Structure;
 

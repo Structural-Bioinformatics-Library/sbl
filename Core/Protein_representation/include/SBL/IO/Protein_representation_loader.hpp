@@ -30,7 +30,7 @@
 
 #include <SBL/CSB/Protein_representation.hpp>
 
-#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
+//#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
@@ -44,6 +44,7 @@ namespace SBL {
        }
     */
     // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits, it's actually because the input Molecular_structure and the components one are different... (i.e. one is not supposed to be embedded, the other is)
+/*
     typedef SBL::CSB::T_Protein_representation<
         SBL::CSB::T_Polypeptide_chain_representation<
             SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
@@ -51,8 +52,12 @@ namespace SBL {
                 SBL::CSB::T_Particle_info_for_biomolecules<
                     SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
         std::vector<double>>>     Default_protein_representation;
-    
-    template <class Protein_representation_ = Default_protein_representation>
+  */
+
+// xfc critical  
+    // template <class Protein_representation_ = Default_protein_representation>
+    template <class Protein_representation_ > // = Default_protein_representation>
+
     class T_Protein_representation_loader : public Loader_base
     {
     public:
