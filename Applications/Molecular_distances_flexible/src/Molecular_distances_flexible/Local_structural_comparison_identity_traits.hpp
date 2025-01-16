@@ -76,71 +76,64 @@
 #include <SBL/CSB/Alignment_engine_structures_identity.hpp>
 #endif
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+// #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+// #include <SBL/CSB/Particle_info_for_proteins.hpp>
 
-/*
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-*/
-// The biomols builder, which handles both proteins and NA
-// The loader parameterized by the builder
-#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+// /*
+// #include <SBL/CSB/Molecular_covalent_structure.hpp>
+// #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+// */
+// // The biomols builder, which handles both proteins and NA
+// // The loader parameterized by the builder
+// #include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+// #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 
 
-#include <SBL/IO/Protein_representation_loader.hpp>
-#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/CSB/Conformation_traits_vector.hpp>
+// #include <SBL/IO/Protein_representation_loader.hpp>
+// #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+// #include <SBL/CSB/Polypeptide_chain_representation.hpp>
+// #include <SBL/CSB/Protein_representation.hpp>
+// #include <SBL/CSB/Conformation_traits_vector.hpp>
 
 //Use Apurva structure for the identity comparison, since it is the
 //simplest one and we do not want to duplicate the code.
+#include <SBL/CSB/Protein_representations_instantiations.hpp>
 #include "Structure_for_apurva.hpp"
 
 //List of classes
-template <class ParticleTraits> struct T_Local_structural_comparison_identity_traits;
+//template <class ParticleTraits> struct T_Local_structural_comparison_identity_traits;
 
-template <class ParticleTraits>
-struct T_Local_structural_comparison_identity_traits
+template <class ParticleTraits=void> struct T_Local_structural_comparison_identity_traits
 {
-  typedef ParticleTraits                                                                                     Particle_traits;
-
-  typedef typename Particle_traits::Molecular_system                                                         Molecular_system;
-
-  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                            Particle_info;
-
-  typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                                    Particle_info_traits;
-
-  typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                            Covalent_structure;
-
-  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                  Covalent_structure_builder;
-
-  typedef std::vector<double>                                                                                Conformation;
-
-  typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-
-  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
-
-  typedef SBL::IO::T_Protein_representation_loader
-  <Protein_representation>                                                       Protein_loader;
-
+  // typedef ParticleTraits                                                                                     Particle_traits;
+  // typedef typename Particle_traits::Molecular_system                                                         Molecular_system;
+  // typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                            Particle_info;
+  // typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                                    Particle_info_traits;
+  // typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                            Covalent_structure;
+  // typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                  Covalent_structure_builder;
+  // typedef std::vector<double>                                                                                Conformation;
+  // typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+  // typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
+  // typedef SBL::IO::T_Protein_representation_loader  <Protein_representation>                                 Protein_loader;
+  
+  // Protein and loader
+  typedef SBL::CSB::Default_protein_representation_HIT                                                       Protein_representation;
+  typedef typename Protein_representation::Conformation_type                                                 Conformation;
+  typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
+  typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
+  
+  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+  
+  // Misc
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;
-
   typedef SBL::Models::Domain_label_traits                                                                   Label_traits;
-
   typedef typename Molecular_system::Residue                                                                 Residue;
-
   typedef typename Molecular_system::Model                                                                   Molecular_model;
-
-  typedef T_Structure_builder<Polypeptide_chain_representation>                                              Structure_builder;
-
+  typedef T_Structure_builder<Polypeptide_chain>                                                             Structure_builder;
   typedef T_Structure<Residue>                                                                               Structure;
 
   //The alignment engine! Builds structural alignments using identity alignment (by default)
   typedef SBL::CSB::T_Alignment_engine_structures_identity<Structure>                                        Alignment_engine;
-
   typedef SBL::IO::T_Primitive_labels_loader<Label_traits>                                                   Labels_loader;
 
 };//end struct T_Local_structural_comparison_identity_traits;

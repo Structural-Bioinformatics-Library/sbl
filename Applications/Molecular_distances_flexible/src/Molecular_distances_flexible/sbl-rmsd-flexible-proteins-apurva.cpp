@@ -4,10 +4,9 @@
 #include "Local_structural_comparison_apurva_traits.hpp"
 #include "Local_structural_comparison_workflow.hpp"
 
-typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
-
-typedef T_Local_structural_comparison_apurva_traits<Particle_traits>           Traits;
-
+//typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
+//typedef T_Local_structural_comparison_apurva_traits<Particle_traits>           Traits;
+typedef T_Local_structural_comparison_apurva_traits<>           Traits;
 typedef T_Local_structural_comparison_workflow<Traits>                         Workflow;
 
 int main(int argc, char *argv[])

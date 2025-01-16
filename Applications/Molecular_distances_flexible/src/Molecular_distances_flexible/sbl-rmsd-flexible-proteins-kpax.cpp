@@ -4,9 +4,9 @@
 #include "Local_structural_comparison_kpax_traits.hpp"
 #include "Local_structural_comparison_workflow.hpp"
 
-typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
-
-typedef T_Local_structural_comparison_kpax_traits<Particle_traits>           Kpax_Traits;
+//typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>    Particle_traits;
+//typedef T_Local_structural_comparison_kpax_traits<Particle_traits>           Kpax_Traits;
+typedef T_Local_structural_comparison_kpax_traits<>                            Kpax_Traits;
 
 typedef T_Local_structural_comparison_workflow<Kpax_Traits>                         Workflow;
 

@@ -51,9 +51,11 @@ namespace SBL {
       //! Iterator over the map from chain identifiers to their representation (const)x.
       typedef typename Polypeptide_chains_map::const_iterator       Polypeptide_chains_const_iterator;
     // private:
-      typedef typename Polypeptide_chain::Molecular_model::Chain           Chain;
-      typedef typename Polypeptide_chain::Molecular_covalent_structure           Molecular_covalent_structure;
-      typedef typename Polypeptide_chain::Conformation_type                      Conformation_type;
+      typedef typename Polypeptide_chain::Particle_traits                Particle_traits;
+      typedef typename  Particle_traits::Molecular_system                Molecular_system;
+      typedef typename Polypeptide_chain::Molecular_model::Chain         Chain;
+      typedef typename Polypeptide_chain::Molecular_covalent_structure   Molecular_covalent_structure;
+      typedef typename Polypeptide_chain::Conformation_type              Conformation_type;
 
       //! \name Attributes
       //! @{
