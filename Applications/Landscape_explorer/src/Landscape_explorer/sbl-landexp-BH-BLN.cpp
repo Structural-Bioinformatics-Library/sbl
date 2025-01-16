@@ -5,6 +5,7 @@
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
+#include <rapidxml.h>
 #include "BLN69_traits.hpp"
 
 //Geometry
