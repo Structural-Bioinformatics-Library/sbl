@@ -56,15 +56,19 @@ namespace SBL {
 
 // xfc critical  
     // template <class Protein_representation_ = Default_protein_representation>
-    template <class Protein_representation_ > // = Default_protein_representation>
+    template <class ProteinRepresentation, class MCSLoader > // = Default_protein_representation>
     class T_Protein_representation_loader : public Loader_base
     {
     public:
-      typedef Protein_representation_ Protein_representation;
+      typedef ProteinRepresentation Protein_representation;
+
       // Proteins-biomolecules move.  we used to define the builder specifically for proteins. we now invoke the default MCS builder,
       // and recover that for proteins, since this package focuses on proteins !
       //typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
-      typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+      //now a template
+      //  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader
+      typedef MCSLoader Molecular_covalent_structure_loader;
+;
 
       // typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Molecular_covalent_structure> Molecular_covalent_structure_builder;
       typedef typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder Molecular_covalent_structure_builder_biomolecules; 
