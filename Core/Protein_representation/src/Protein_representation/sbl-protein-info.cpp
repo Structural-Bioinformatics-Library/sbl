@@ -24,7 +24,7 @@
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 
 // From Atom to Protein
-#include <SBL/CSB/Protein_representations_instantiations.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 /*
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
 typedef typename Particle_traits::Molecular_system                                        Molecular_system;
@@ -39,7 +39,6 @@ typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Coval
 */
 
 typedef SBL::CSB::Protein_representation_HIT                              Protein_representation;
-//typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_rep_loader;
 typedef SBL::CSB::Protein_loader_HIT                                      Protein_loader;
 
 typedef typename Protein_representation::Conformation_type Conformation;

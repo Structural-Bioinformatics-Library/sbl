@@ -26,7 +26,7 @@
 #include <SBL/CSB/Particle_info_for_biomolecules.hpp>
 
 //#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_proteins.hpp>
+//#include <SBL/CSB/Molecular_covalent_structure_builder_proteins.hpp>
 
 #include <SBL/CSB/Protein_representation.hpp>
 
@@ -56,7 +56,7 @@ namespace SBL {
 
 // xfc critical  
     // template <class Protein_representation_ = Default_protein_representation>
-    template <class ProteinRepresentation, class MCSLoader > // = Default_protein_representation>
+    template <class ProteinRepresentation, class MCSLoader> // = Default_protein_representation>
     class T_Protein_representation_loader : public Loader_base
     {
     public:
@@ -65,19 +65,16 @@ namespace SBL {
       // Proteins-biomolecules move.  we used to define the builder specifically for proteins. we now invoke the default MCS builder,
       // and recover that for proteins, since this package focuses on proteins !
       //typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
-      //now a template
-      //  typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader
       typedef MCSLoader Molecular_covalent_structure_loader;
-;
-
+      
       // typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Molecular_covalent_structure> Molecular_covalent_structure_builder;
       typedef typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder Molecular_covalent_structure_builder_biomolecules; 
       typedef typename Molecular_covalent_structure_builder_biomolecules::MCS_builder_for_proteins Molecular_covalent_structure_builder;
 
     private:
-      typedef T_Protein_representation_loader<Protein_representation> Self;
+      typedef T_Protein_representation_loader<Protein_representation, Molecular_covalent_structure_loader> Self;
 
-      typedef typename Protein_representation_::Polypeptide_chain Polypeptide_chain;
+      typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
       typedef typename Polypeptide_chain::Conformation_type Molecular_conformation;
       typedef SBL::CSB::T_Conformation_traits<Molecular_conformation> Conformation_traits;
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
@@ -149,8 +146,12 @@ namespace SBL {
       std::vector<Protein_representation*> m_protein_representations;  // Systems
     }; // class T_Protein_representation_loader
 
-    template <class Protein_representation_>
-    T_Protein_representation_loader<Protein_representation_>::~T_Protein_representation_loader(void)
+
+// Implementation
+//i===============================================================================
+
+    template <class ProteinRepresentation, class MCSLoader>
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>::~T_Protein_representation_loader(void)
     {
       for (auto& vv_mcs : m_molecular_covalent_structures) {
         for (auto& v_mcs : vv_mcs) {
@@ -183,67 +184,65 @@ namespace SBL {
       }
     }
 
-    template <class Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
     std::string
-    T_Protein_representation_loader <Protein_representation_>::
+    T_Protein_representation_loader <ProteinRepresentation,MCSLoader>::
     get_output_prefix(void) const {
       std::ostringstream prefix_oss;
       //TODO: to implement
       return prefix_oss.str();
     }
 
-    template <class Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
     std::string
-    T_Protein_representation_loader<Protein_representation_>::
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>::
     get_name(void)const {
       return "SBL::IO::T_Protein_representation_loader";
     }
 
-    template <class Protein_representation_>
-    const std::vector<Protein_representation_*>&
-    T_Protein_representation_loader<Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
+    const std::vector<ProteinRepresentation*>&
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>
     ::get_protein_representations(void) const
     {
       return m_protein_representations;
     }
 
-    template <class Protein_representation_>
-    std::vector<Protein_representation_*>&
-    T_Protein_representation_loader<Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
+    std::vector<ProteinRepresentation*>&
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>
     ::get_protein_representations(void)
     {
       return m_protein_representations;
     }
 
-    template <class Protein_representation_>
-    typename T_Protein_representation_loader<Protein_representation_>::Molecular_covalent_structure_loader&
-    T_Protein_representation_loader<Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
+    typename T_Protein_representation_loader<ProteinRepresentation,MCSLoader>::Molecular_covalent_structure_loader&
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>
     ::get_molecular_covalent_structure_loader(void) {
       return m_molecular_covalent_structure_loader;
     }
 
-    template <class Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
     boost::program_options::options_description
-    T_Protein_representation_loader<Protein_representation_>
+    T_Protein_representation_loader<ProteinRepresentation,MCSLoader>
     ::add_options(void) {
       auto molecular_covalent_structure_loader_options = m_molecular_covalent_structure_loader.add_options();
 
       return molecular_covalent_structure_loader_options;
     }
 
-
-    template <class Protein_representation_>
+    template <class ProteinRepresentation, class MCSLoader>
     bool
-    T_Protein_representation_loader <Protein_representation_>::
+    T_Protein_representation_loader <ProteinRepresentation,MCSLoader>::
     check_options(std::string& message) const {
       std::ostringstream oss;
       oss << "Error: ";
       return true;
     }
 
-    template <class Protein_representation_>
-    bool
-    T_Protein_representation_loader <Protein_representation_>::
+    template <class ProteinRepresentation, class MCSLoader>
+    bool    T_Protein_representation_loader <ProteinRepresentation,MCSLoader>::
     load_protein_representations(unsigned verbose, std::ostream& out) {
       // For "classical" molecular systems with a single model:
       //   - one set of conformations is built upon the model's chains and stored
@@ -320,9 +319,8 @@ namespace SBL {
       return true;
     }
 
-    template <class Protein_representation_>
-    bool
-    T_Protein_representation_loader <Protein_representation_>::
+    template <class ProteinRepresentation, class MCSLoader>
+    bool    T_Protein_representation_loader <ProteinRepresentation,MCSLoader>::
     load(unsigned verbose, std::ostream& out) {
 
       std::string message;
@@ -342,9 +340,8 @@ namespace SBL {
       return true;
     }
 
-    template <class Protein_representation_>
-    void
-    T_Protein_representation_loader <Protein_representation_>::
+    template <class ProteinRepresentation, class MCSLoader>
+    void    T_Protein_representation_loader <ProteinRepresentation,MCSLoader>::
     statistics(std::ostream& out){
 
       out << "Number of loaded proteins: " << m_protein_representations.size() << std::endl;

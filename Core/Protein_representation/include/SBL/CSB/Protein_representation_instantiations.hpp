@@ -48,6 +48,7 @@ namespace SBL {
 
     // NEW
     // Particle traits: SBL::Models::T_Atom_with_flat_info_traits<>
+    /*
     typedef SBL::CSB::T_Protein_representation<
       SBL::CSB::T_Polypeptide_chain_representation<
 	SBL::Models::T_Atom_with_flat_info_traits<>,
@@ -73,18 +74,21 @@ namespace SBL {
 	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>,
 	std::vector<double>>
       >     Protein_representation_HIT_old;
+    */
+    typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_FIT, MCS_FIT, std::vector<double>>>     Protein_representation_FIT;
+    typedef SBL::IO::T_Protein_representation_loader<Protein_representation_FIT, MCS_loader_biomols_FIT>                                 Protein_loader_FIT;
 
-    typedef SBL::CSB::T_Protein_representation<
-      SBL::CSB::T_Polypeptide_chain_representation<
-	//SBL::Models::T_Atom_with_hierarchical_info_traits<>,
-	Atom_HIT,
-	//SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>
-	MCS_HIT,
-	std::vector<double>>
-      >     Protein_representation_HIT;
+    typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_FIAT, MCS_FIAT, std::vector<double>>>   Protein_representation_FIAT;
+    typedef SBL::IO::T_Protein_representation_loader<Protein_representation_FIAT, MCS_loader_biomols_FIAT>                               Protein_loader_FIAT;
+    
+    typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_HIT, MCS_HIT, std::vector<double>>>     Protein_representation_HIT;
+    typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIT, MCS_loader_biomols_HIT>                                 Protein_loader_HIT;
+   
+    typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_HIAT, MCS_HIAT, std::vector<double>>>     Protein_representation_HIAT;
+    typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT, MCS_loader_biomols_HIAT>                                 Protein_loader_HIAT;
 
-    typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIT>                                 Protein_loader_HIT;
 
+/*
     // Particle traits: SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>
     typedef SBL::CSB::T_Protein_representation<
       SBL::CSB::T_Polypeptide_chain_representation<
@@ -93,7 +97,7 @@ namespace SBL {
 	std::vector<double>>
       >     Protein_representation_HIAT;
     typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT>                                 Protein_loader_HIAT;
-
+*/
 
   } // namespace SBL
 } // namespace CSB
