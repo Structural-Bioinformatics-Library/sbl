@@ -667,7 +667,7 @@ namespace SBL {
       return m_file_is_valid;
     }
 
-    typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Default_molecular_covalent_structure_loader;
+    // typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Default_molecular_covalent_structure_loader;
   } // namespace IO
 } // namespace SBL
 
