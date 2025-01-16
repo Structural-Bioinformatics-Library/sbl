@@ -1561,11 +1561,13 @@ namespace SBL {
       return out;
     }
 
+    /* xfc See Molecular_covalent_structure_instantiations.hpp
     typedef SBL::CSB::T_Molecular_covalent_structure<
         SBL::CSB::T_Particle_info_for_biomolecules<
             SBL::Models::T_Atom_with_hierarchical_info_traits<
                 CGAL::Exact_predicates_inexact_constructions_kernel,
                 SBL::CSB::Default_system_items>>> Default_molecular_covalent_structure;
+    */
 
   } //end namespace CSB
 } //end namespace SBL

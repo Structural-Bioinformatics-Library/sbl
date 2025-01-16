@@ -57,7 +57,6 @@ namespace SBL {
 // xfc critical  
     // template <class Protein_representation_ = Default_protein_representation>
     template <class Protein_representation_ > // = Default_protein_representation>
-
     class T_Protein_representation_loader : public Loader_base
     {
     public:

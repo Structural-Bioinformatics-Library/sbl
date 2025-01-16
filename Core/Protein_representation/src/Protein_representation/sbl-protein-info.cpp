@@ -38,15 +38,18 @@ typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Pro
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>  Internal_coordinates;
 */
 
-typedef SBL::CSB::Default_protein_representation_HIT Protein_representation;
+typedef SBL::CSB::Protein_representation_HIT                              Protein_representation;
+//typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_rep_loader;
+typedef SBL::CSB::Protein_loader_HIT                                      Protein_loader;
+
 typedef typename Protein_representation::Conformation_type Conformation;
 typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_rep_loader;
 
 
 
-void parse_command_line(int argc, char *argv[], Protein_rep_loader& loader)
+
+void parse_command_line(int argc, char *argv[], Protein_loader& loader)
 {
   boost::program_options::options_description description("Options");
 
@@ -260,7 +263,7 @@ void stats_chain(Polypeptide_chain& P){
   
 int main(int argv, char** argc){
   
-  Protein_rep_loader loader;
+  Protein_loader loader;
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
   

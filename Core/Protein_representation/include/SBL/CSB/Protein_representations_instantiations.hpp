@@ -22,6 +22,8 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
+#include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
+
 //#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 //#include <SBL/CSB/Conformation_traits_vector.hpp>
 
@@ -40,6 +42,9 @@ namespace SBL {
     // 	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
     // 	std::vector<double>>
     //   >     Default_protein_representation_old;
+
+    // Recall the following
+    // template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>        class T_Polypeptide_chain_representation;
 
     // NEW
     // Particle traits: SBL::Models::T_Atom_with_flat_info_traits<>
@@ -67,7 +72,17 @@ namespace SBL {
 	SBL::Models::T_Atom_with_hierarchical_info_traits<>,
 	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>,
 	std::vector<double>>
+      >     Protein_representation_HIT_old;
+
+    typedef SBL::CSB::T_Protein_representation<
+      SBL::CSB::T_Polypeptide_chain_representation<
+	//SBL::Models::T_Atom_with_hierarchical_info_traits<>,
+	Atom_HIT,
+	//SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_traits<>>>
+	MCS_HIT,
+	std::vector<double>>
       >     Protein_representation_HIT;
+
     typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIT>                                 Protein_loader_HIT;
 
     // Particle traits: SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>
