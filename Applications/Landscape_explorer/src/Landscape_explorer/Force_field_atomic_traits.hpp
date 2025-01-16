@@ -19,11 +19,13 @@
 #include <boost/random.hpp>
 #include <boost/generator_iterator.hpp>
 
+/*
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
-
 #include <SBL/CSB/Particle_info_for_proteins.hpp>
+*/
+#include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_default.hpp>
 #include <SBL/CSB/Molecular_potential_energy_structure_parameters_traits_optimal.hpp>
@@ -40,12 +42,16 @@ public:
   typedef CGAL::Cartesian_d<FT>                                         K;
 
   //Covalent Structure definition
+/*
   typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>           Particle_traits;
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>       Particle_info;
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>       Covalent_structure_base;
-  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
-  <Covalent_structure_base>                                             Covalent_structure_builder;
-  typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder> Covalent_structure_loader;
+  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure_base>     Covalent_structure_builder;
+  typedef SBL::IO::T_Molecular_covalent_structure_loader<Covalent_structure_builder>                 Covalent_structure_loader;
+*/
+  typedef SBL::CSB::MCS_HIT                      Covalent_structure_base;
+  typedef SBL::CSB::MCS_builder_proteins_HIT     Covalent_structure_builder;
+  typedef SBL::CSB::MCS_loader_biomols_HIT       Covalent_structure_loader;
 
   //Potential Energy Parameters definition
   typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;

@@ -171,7 +171,7 @@ struct T_Structural_motifs_traits;
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 
-template <class AnnotationsLoader, class ParticleTraitsBase>
+template <class AnnotationsLoader>
 struct T_Structural_motifs_traits
 {
 
@@ -182,18 +182,16 @@ struct T_Structural_motifs_traits
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                                                          Annotations_loader;
 
-  typedef ParticleTraitsBase                                                                                         Particle_traits;
-
+  //typedef ParticleTraitsBase                                                                                         Particle_traits;
   //------------------ System definition -----------------------------------------------------//
-
   //XRT: ADD DOC
-  typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
+  //typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
 
   //! Secondary structure element type.
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
 
   //!XRT: ADD DOC
-  typedef typename Molecular_system::Model                                                                           Molecular_model;
+  //typedef typename Molecular_system::Model                                                                           Molecular_model;
 
   //--------------------------Particle definitions -------------------------------------------//
 
@@ -212,16 +210,10 @@ struct T_Structural_motifs_traits
 
   //Particle info with (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
-
-  //Covalent structure with pointers to atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
-
   typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
-
   typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
-
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
-
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
 
   //! We use the lRMSD as our Molecular distance
@@ -231,18 +223,11 @@ struct T_Structural_motifs_traits
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                                                        Disulfide_bonds_finder;
 
   typedef T_Structure_builder<Polypeptide_chain>                                                                     Structure_builder;
-
   typedef T_Alignment_residue<Residue>                                                                               Alignment_residue;
-
   typedef T_Structure<Residue>                                                                                       Structure;
-
-  //The alignment engine for Apurva
   typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                                                  Alignment_engine;
-
   typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                         RMSD_comb_edge_weighted;
-
   typedef SBL::CSB::T_Seeder_basic<Structure>                                                                        Seeder_basic;
-
   typedef SBL::CSB::T_Iterative_aligner<Structure,
                                         Seeder_basic,
                                         SBL::CSB::G_Score_computer>                                                  Iterative_aligner;

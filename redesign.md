@@ -1,4 +1,17 @@
- 
+
+# resuming...
+
+* NB important: 
+  Particle_info_for_proteins : replaced by _Particle_info_for_biomolecules
+  should only be used in Molecular_covalent_structure_instantiations
+  
+  ack --no-color Particle_info_for_biomolecules --type=hpp > ~/titi.hpp; emacs ~/titi.hpp
+
+
+* Structural_motifs : process as Molecular_distances_flexible
+
+* continue compilation
+
 # Molecular_covalent_structure_instantiations.hpp
  
 we instantiate in // the four main types of atoms Atom_with_flat_info_traits T_Atom_with_flat_info_and_annotations_traits T_Atom_with_hierarchical_info_traits T_Atom_with_hierarchical_info_and_annotations_traits
@@ -24,3 +37,9 @@ We therefore obtain
   bravo !
 
 # Applications working on proteins choose their representations !!!
+
+Using instantiations:
+
+## Protein_representation_instantiations.hpp : Protein_representation Molecular_distance_flexible Kpax Spectral_domain_explorer
+
+## Molecular_covalent_structure_instantiations.hpp : Landscape_explorer

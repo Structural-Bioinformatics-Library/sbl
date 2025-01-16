@@ -116,7 +116,6 @@ template <class ParticleTraits=void> struct T_Local_structural_comparison_kpax_t
 */
   // Protein and loader
   typedef SBL::CSB::Protein_representation_HIT                                                       Protein_representation;
-  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
   typedef SBL::CSB::Protein_loader_HIT                                                               Protein_loader;
   
   typedef typename Protein_representation::Conformation_type                                                 Conformation;
