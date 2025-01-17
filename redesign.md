@@ -1,4 +1,12 @@
 
+iters and const iters
+
+
+* T_Particle_info_for_biomolecules : contains const Atom*  .. because they come from the Molecular_system..which is the immuable PDB file
+* Linear_polymer uses only const Atom&
+
+NB: what may change: the conformation stored in the PCRep
+
 # resuming...
 
 * NB important: 
@@ -11,6 +19,8 @@
 * Structural_motifs : process as Molecular_distances_flexible
 
 * continue compilation
+
+* cif filters and load-chains: cf emails with come
 
 # Molecular_covalent_structure_instantiations.hpp
  
