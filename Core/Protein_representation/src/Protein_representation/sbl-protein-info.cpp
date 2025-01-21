@@ -43,6 +43,7 @@ typedef SBL::CSB::Protein_loader_HIT                                      Protei
 
 typedef typename Protein_representation::Conformation_type Conformation;
 typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
+typedef typename Polypeptide_chain::Residue Residue;
 
 
 
@@ -69,7 +70,13 @@ void parse_command_line(int argc, char *argv[], Protein_loader& loader)
       exit(EXIT_SUCCESS);
     }
 }
-
+/*
+void stats_residue(const Polypeptide_chain& chain, const Residue& res){
+ for (Polypeptide_chain::Residue_atoms_iterator it = chain.atoms_begin(res); it != chain.atoms_end(res); it++){
+        std::cout << "EJOWI" << std::endl;
+        std::cout << (*it).atom_name() << std::endl;
+}
+*/
 
 void stats_chain(Polypeptide_chain& P){
 
@@ -143,6 +150,8 @@ void stats_chain(Polypeptide_chain& P){
 
   for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
+      //stats_residue(P, *it);
+
       std::string res_name = it->residue_name();
       // unsigned resid = it->residue_sequence_number();
       std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
