@@ -70,13 +70,15 @@ void parse_command_line(int argc, char *argv[], Protein_loader& loader)
       exit(EXIT_SUCCESS);
     }
 }
-/*
-void stats_residue(const Polypeptide_chain& chain, const Residue& res){
- for (Polypeptide_chain::Residue_atoms_iterator it = chain.atoms_begin(res); it != chain.atoms_end(res); it++){
-        std::cout << "EJOWI" << std::endl;
-        std::cout << (*it).atom_name() << std::endl;
+
+void stats_residue(Polypeptide_chain& chain, Residue& res){
+  int i = 0;
+  for (Polypeptide_chain::Residue_atoms_iterator it = chain.atoms_begin(res); it != chain.atoms_end(res); it++){
+   auto at = *it;
+        std::cerr << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
+ }
+ std::cerr << "\n";
 }
-*/
 
 void stats_chain(Polypeptide_chain& P){
 
@@ -150,7 +152,7 @@ void stats_chain(Polypeptide_chain& P){
 
   for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
-      //stats_residue(P, *it);
+      stats_residue(P, *it);
 
       std::string res_name = it->residue_name();
       // unsigned resid = it->residue_sequence_number();

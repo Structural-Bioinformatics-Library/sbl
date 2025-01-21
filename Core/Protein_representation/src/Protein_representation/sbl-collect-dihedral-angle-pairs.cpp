@@ -26,18 +26,7 @@
 
 // From Atom to Protein
 #include <SBL/CSB/Protein_representation_instantiations.hpp>
-/*
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
-typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-typedef SBL::CSB::T_Particle_info_for_biomolecules<Particle_traits>                       Particle_info;
-typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
-typedef std::vector<double>                                                               Conformation;
-typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>  Internal_coordinates;
-*/
+
 
 typedef SBL::CSB::Protein_representation_HIT                              Protein_representation;
 typedef SBL::CSB::Protein_loader_HIT                                      Protein_loader;
@@ -86,10 +75,10 @@ int main(int argv, char** argc){
   Protein_representation& prot = *(loader.get_protein_representations()[0]); 
  
   for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++){
-    Polypeptide_chain_representation& chain = it->second;    
+    Polypeptide_chain& chain = it->second;    
 
-    Polypeptide_chain_representation::Residues_iterator prevres = chain.residues_begin();
-    Polypeptide_chain_representation::Residues_iterator res = chain.residues_begin();
+    Polypeptide_chain::Residues_iterator prevres = chain.residues_begin();
+    Polypeptide_chain::Residues_iterator res = chain.residues_begin();
     res++;
     res++;
     prevres++;
@@ -98,28 +87,22 @@ int main(int argv, char** argc){
       if ((*res).residue_sequence_number() != (*prevres).residue_sequence_number() + 1)
         continue;
 
-/*      for (Polypeptide_chain_representation::Residue_atoms_iterator it = chain.atoms_begin(*res); it != chain.atoms_end(*res); it++){
-        std::cout << "EJOWI" << std::endl;
-        std::cout << (*it).atom_name() << std::endl;
-      }
-  */    std::string name = "CA";
-      std::cout << chain.get_atom(name, *res).atom_name() << std::endl;
+  //    std::string name = "CA";
+  //    std::cout << chain.get_atom(name, *res).atom_name() << std::endl;
 
 
       std::string resname1 = (*prevres).residue_name();
       std::string resname2 = (*res).residue_name();
-      int resn1 = (*prevres).residue_sequence_number();
-      int resn2 = (*res).residue_sequence_number();
 
       double phi1 = chain.get_phi_angle(*prevres);
       double psi1 = chain.get_psi_angle(*prevres);
       double omega1 = chain.get_omega_angle(*prevres);
-      Polypeptide_chain_representation::Chi_iterator chi_angles_1 = chain.chi_angles_begin(*prevres);
+      Polypeptide_chain::Chi_iterator chi_angles_1 = chain.chi_angles_begin(*prevres);
 
       double phi2 = chain.get_phi_angle(*res);
       double psi2 = chain.get_psi_angle(*res);
       double omega2 = chain.get_omega_angle(*res);
-      Polypeptide_chain_representation::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
+      Polypeptide_chain::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
 
 /*
       std::cout << "resname1 " << resname1 << " resn " << resn1 << std::endl;
@@ -133,7 +116,7 @@ int main(int argv, char** argc){
 
 
       int i = 1;
-      for (Polypeptide_chain_representation::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++, i++){
+      for (Polypeptide_chain::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++, i++){
         std::cout << "chi1_" << i << " " << (*it).get_dihedral_angle() << std::endl;
       }
 
@@ -142,7 +125,7 @@ int main(int argv, char** argc){
       std::cout << "omega2 " << omega2 << std::endl;
 
       i = 1;
-      for (Polypeptide_chain_representation::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++, i++){
+      for (Polypeptide_chain::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++, i++){
         std::cout << "chi2_" << i << " " << (*it).get_dihedral_angle() << std::endl;
       }
 
@@ -157,12 +140,12 @@ int main(int argv, char** argc){
       outfile.open(dirpath + "/" + protein_name, std::ios_base::app); // append instead of overwrite
 
       outfile << phi1 << ',' << psi1 << ',' << omega1;
-      for (Polypeptide_chain_representation::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++){
+      for (Polypeptide_chain::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++){
         outfile << ',' << (*it).get_dihedral_angle();
       }
 
       outfile << ',' << phi2 << ',' << psi2 << ',' << omega2;
-      for (Polypeptide_chain_representation::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++){
+      for (Polypeptide_chain::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++){
         outfile << ',' << (*it).get_dihedral_angle();
       }
 
