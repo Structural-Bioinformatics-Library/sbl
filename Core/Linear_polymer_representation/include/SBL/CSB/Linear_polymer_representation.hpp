@@ -137,7 +137,7 @@ namespace SBL {
 
       //Internal types
 
-    private:
+    protected:
       typedef SBL::CSB::T_Conformation_traits<ConformationType>                  Conformation_traits;
       typedef typename Molecular_covalent_structure::Particle_info_traits           Particle_info_traits;
       typedef typename Molecular_covalent_structure::Particle_rep                   Particle_rep;
@@ -265,7 +265,7 @@ namespace SBL {
           return *this;
         }
 
-    private:
+    public:
      /** \fn const Atom* operator[](const Particle_rep& p) const
 	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
 	  \param p Reference to the representation of the particle (or index) in the covalent structure.
@@ -279,13 +279,6 @@ namespace SBL {
       //! \return Return a pair of particle representations (which are ment to be handled internally)
       inline Bond_pair get_particles(const Bond_rep& b) const;
 
-      //! \fn Atom& get_atom(const std::string& atom_name, Residue& res)
-      //! \brief Function to get the specified atom from the specified residue
-      //! \param atom_name The name of the atom one wishes to get
-      //! \param res The residue from which one wishes to get the atom
-      //! \return Return a const reference toward the specified atom
-      inline Atom& get_atom(const std::string& atom_name, Residue& res);
-
       //! \fn const Atom& get_atom(const std::string& atom_name, const Residue& res) const
       //! \brief Function to get the specified atom from the specified residue
       //! \param atom_name The name of the atom one wishes to get
@@ -293,6 +286,13 @@ namespace SBL {
       //! \return Return a const reference toward the specified atom
       inline const Atom& get_atom(const std::string& atom_name, const Residue& res) const;
 
+      //! \fn Atom get_incident_atom(std::string incident_atom_name, Residue& res)
+      //! \brief Function to get the specified atom from the incident atoms of another atom
+      //! \param atom_name The name of the atom one wishes to get
+      //! \param atom The atom incident to the atom one wishes to get
+      //! \return Return an atom object of the specified atom 
+      inline const Atom& get_incident_atom(std::string incident_atom_name, const Atom& atom);
+ 
       //! @}
       //! \name Accessors
       //! @{
@@ -420,9 +420,9 @@ public:
       //! \fn const Conformation_type& get_conformation()const
       //! \brief Return the underlying geometrical conformation
       //! \return Underlying conformation
-      inline const Conformation_type& get_conformation()const;
-
-      //! @}
+      inline const Conformation_type& get_conformation()const;     
+      
+     //! @}
       //! \name Modifiers
       //! @{
     private:
@@ -921,8 +921,8 @@ public:
 
       typedef std::ptrdiff_t                   difference_type; //almost always ptrdif_t
       typedef Atom                             value_type; //almost always T
-      typedef Atom                             reference; //almost always T& or const T&
-      typedef Atom*                            pointer; //almost always T* or const T*
+      typedef const Atom&                            reference; //almost always T& or const T&
+      typedef const Atom*                            pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag        iterator_category;  //usually std::forward_iterator_tag or similar
 
       typedef typename Residue::Atoms_iterator Base_iterator;
@@ -934,6 +934,8 @@ public:
       Base_iterator m_a_it;
       Base_iterator m_end_it;
 
+    public:
+
       Residue_atoms_iterator(Self* P, Residue& r)
         : Residue_atoms_iterator(P, r.atoms_begin(), r.atoms_end())
       {}
@@ -943,8 +945,6 @@ public:
           m_a_it(a_it),
           m_end_it(end_it)
       {}
-
-    public:
 
       Residue_atoms_iterator(const Residue_atoms_iterator& it)
         : m_P(it.m_P),
@@ -999,8 +999,8 @@ public:
 
       typedef std::ptrdiff_t                difference_type; //almost always ptrdif_t
       typedef Atom                          value_type; //almost always T
-      typedef Atom                          reference; //almost always T& or const T&
-      typedef Atom*                         pointer; //almost always T* or const T*
+      typedef const Atom&                         reference; //almost always T& or const T&
+      typedef const Atom*                         pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag     iterator_category;  //usually std::forward_iterator_tag or similar
 
       typedef typename Residue::Atoms_const_iterator Base_iterator;
@@ -1011,6 +1011,8 @@ public:
       const Self* m_P; // the chain giving the context
       Base_iterator m_a_it;
       Base_iterator m_end_it;
+    
+    public:
 
       Residue_atoms_const_iterator(const Self* P, const Residue& r)
         : Residue_atoms_const_iterator(P, r.atoms_begin(), r.atoms_end())
@@ -1021,8 +1023,6 @@ public:
           m_a_it(a_it),
           m_end_it(end_it)
       {}
-
-    public:
 
       Residue_atoms_const_iterator(const Residue_atoms_const_iterator& it)
         : m_P(it.m_P),
@@ -1077,8 +1077,8 @@ public:
 
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
       typedef Atom                      value_type; //almost always T
-      typedef Atom                      reference; //almost always T& or const T&
-      typedef Atom*                     pointer; //almost always T* or const T*
+      typedef const Atom&                     reference; //almost always T& or const T&
+      typedef const Atom*                     pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
 
     private:
@@ -1165,8 +1165,8 @@ public:
 
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
       typedef Atom                      value_type; //almost always T
-      typedef Atom                      reference; //almost always T& or const T&
-      typedef Atom*                     pointer; //almost always T* or const T*
+      typedef const Atom&                     reference; //almost always T& or const T&
+      typedef const Atom*                     pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
 
     private:
@@ -1178,6 +1178,8 @@ public:
       Incident_bonds_iterator m_b_it;
       Incident_bonds_iterator m_end_it;
 
+    public:
+
       Incident_atoms_const_iterator(const Self* P, const Particle_rep& particle)
         : Incident_atoms_const_iterator(P, particle, P->m_covalent_structure.incident_bonds_begin(particle), P->m_covalent_structure.incident_bonds_end(particle))
       {}
@@ -1188,8 +1190,6 @@ public:
           m_b_it(b_it),
           m_end_it(end_it)
       {}
-
-    public:
 
       Incident_atoms_const_iterator(const Incident_atoms_const_iterator& it)
         : m_P(it.m_P),
@@ -1254,8 +1254,8 @@ public:
 
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
       typedef Atom                      value_type; //almost always T
-      typedef Atom                      reference; //almost always T& or const T&
-      typedef Atom*                     pointer; //almost always T* or const T*
+      typedef const Atom&                     reference; //almost always T& or const T&
+      typedef const Atom*                     pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
 
     private:
@@ -1426,8 +1426,8 @@ public:
 
       typedef std::ptrdiff_t            difference_type; //almost always ptrdif_t
       typedef Atom                      value_type; //almost always T
-      typedef Atom                      reference; //almost always T& or const T&
-      typedef Atom*                     pointer; //almost always T* or const T*
+      typedef const Atom&                     reference; //almost always T& or const T&
+      typedef const Atom*                     pointer; //almost always T* or const T*
       typedef std::forward_iterator_tag iterator_category;  //usually std::forward_iterator_tag or similar
 
     private:
@@ -2691,28 +2691,27 @@ public:
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
-    typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    Atom&
-    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    get_atom(const std::string& atom_name, Residue& res)
-    {
-      for(Residue_atoms_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++)
-        if((*it).atom_name().compare(atom_name) == 0)
-          return *it;
-    }
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     Atom&
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     get_atom(const std::string& atom_name, const Residue& res) const
     {
-      for(Residue_atoms_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++)
+      for(Residue_atoms_const_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++)
         if((*it).atom_name().compare(atom_name) == 0)
           return *it;
     }
 
-
+    // Attention : this function does not handle the case of 2 incident atoms with the same name
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    Atom&
+    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    get_incident_atom(std::string incident_atom_name, const Atom& atom)
+    {
+      for(Incident_atoms_iterator it = this->incident_atoms_begin(atom); it != this->incident_atoms_end(atom); it++)
+        if((*it).atom_name().compare(incident_atom_name) == 0)
+          return *it;
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
@@ -2879,6 +2878,7 @@ public:
       return this->m_conformation;
     };
 
+ 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     void
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::

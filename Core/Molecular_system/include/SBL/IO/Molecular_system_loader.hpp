@@ -169,6 +169,10 @@ namespace SBL {
     protected:
       std::vector<std::shared_ptr<Molecular_system>> m_molecular_systems;
 
+    private:
+      std::vector<std::string> m_loaded_chains_option = {};
+      std::vector<std::string> m_loaded_models_option = {};
+    
     protected:
       std::vector<std::string> m_loaded_file_paths = {};
       std::vector<std::vector<std::string>> m_loaded_chains = {};
@@ -274,11 +278,11 @@ namespace SBL {
           ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit),
               "Threshold for temperature factors (default max value is 80).")
           ("load-chains",
-              boost::program_options::value<std::vector<std::vector<std::string>> >(&this->m_loaded_chains),
-              "Subsets of chains to be loaded, one subset for each file.")
+              boost::program_options::value<std::vector<std::string>>(&this->m_loaded_chains_option),
+              "Subsets of chains to be loaded, one subset for each file. (format: A,B,C,...)")
           ("load-models",
-              boost::program_options::value<std::vector<std::vector<std::size_t>> >(&this->m_loaded_models),
-              "Subset of models to be loaded.")
+              boost::program_options::value<std::vector<std::string>>(&this->m_loaded_models_option),
+              "Subset of models to be loaded, one subset for each file. (format: 1,2,3,...)")
           ("pdb-checker",                            boost::program_options::value<unsigned>(&this->m_pdb_checker),
               "Checks if the PDB is coherent. Allowed values are:\n 0 (no check, default) \n 1 (warning)\n 2 (error)");
 
@@ -302,15 +306,15 @@ namespace SBL {
       }
 
       // Ensures that the chains to load, if provided, are provided for all files
-      if (!m_loaded_chains.empty()) {
-        if (m_loaded_chains.size() != m_loaded_file_paths.size()) {
+      if (!m_loaded_chains_option.empty()) {
+        if (m_loaded_chains_option.size() != m_loaded_file_paths.size()) {
           message += " If chains are provided, the number of sets of chains must match the number of files.";
           are_options_valid = false;
         }
       }
         // Ensures that the models to load, if provided, are provided for all files
-      if (!m_loaded_models.empty()) {
-        if (m_loaded_models.size() != m_loaded_file_paths.size()) {
+      if (!m_loaded_models_option.empty()) {
+        if (m_loaded_models_option.size() != m_loaded_file_paths.size()) {
           message += " If model ids are provided, the number of sets of model ids must match the number of files.";
           are_options_valid = false;
         }
@@ -365,6 +369,43 @@ namespace SBL {
       this->m_hoh_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_alt_discarded = std::vector<std::size_t>(nb_fp, 0);
       this->m_h_discarded = std::vector<std::size_t>(nb_fp, 0);
+
+      //Finish constructing loaded chains/models attribute from options
+
+      std::vector<std::string>::iterator it;
+
+      for (it = this->m_loaded_chains_option.begin(); it != this->m_loaded_chains_option.end(); it++){
+        std::vector<std::string> chain_list = {};
+        std::stringstream ss(*it);
+
+        while (!ss.eof()){
+          std::string chain;
+          std::getline(ss, chain, ',');
+          chain_list.push_back(chain);
+        }
+
+        this->m_loaded_chains.push_back(chain_list);
+      }
+
+      for (it = this->m_loaded_models_option.begin(); it != this->m_loaded_models_option.end(); it++){
+        std::vector<std::size_t> model_list = {};
+        std::stringstream ss(*it);
+
+        while (!ss.eof()){
+          std::string model;
+          std::getline(ss, model, ',');
+
+          std::size_t model_id;
+          std::sscanf(model.c_str(), "%zu", &model_id);
+          
+          model_list.push_back(model_id);
+        }
+        
+        this->m_loaded_models.push_back(model_list);
+      }
+
+
+
 
       std::size_t s_i = 0;
       for(auto& fp : this->m_loaded_file_paths) {

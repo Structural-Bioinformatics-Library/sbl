@@ -78,6 +78,22 @@ namespace SBL {
       class Is_Psi_angle;
       class Is_Omega_angle;
 
+
+      // Inherited internal types
+      typedef typename Base::Conformation_traits                  Conformation_traits;
+      typedef typename Base::Particle_info_traits                 Particle_info_traits;
+      typedef typename Base::Particle_rep                         Particle_rep;
+      typedef typename Base::Bond_rep                             Bond_rep;
+      typedef typename Base::Bond_angle_rep                       Bond_angle_rep;
+      typedef typename Base::Torsion_angle_rep                    Torsion_angle_rep;
+      typedef typename Base::Particles_iterator                   Particles_iterator;
+      typedef typename Base::Incident_bonds_iterator              Incident_bonds_iterator;
+      typedef typename Base::Bond_pair                            Bond_pair;
+      typedef typename Base::AtomId_to_particleRep_map_type       AtomId_to_particleRep_map_type;
+
+      typedef typename Base::Internal_coordinates                 Internal_coordinates;
+
+
     public:
       //! Representation of the number type
       typedef typename Base::FT                                          FT;
@@ -99,6 +115,9 @@ namespace SBL {
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                     Calpha_iterator;
       //! Iterator through all the c-alpha atoms within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Calpha, Atoms_const_iterator>               Calpha_const_iterator;
+
+      typedef typename Base::Incident_atoms_iterator                     Incident_atoms_iterator;
+      typedef typename Base::Incident_atoms_const_iterator               Incident_atoms_const_iterator;
 
      //! Dihedral angle
       typedef typename Base::Dihedral_angle                              Dihedral_angle;
@@ -129,12 +148,20 @@ namespace SBL {
 
       //! Iterator through all the omega dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_const_iterator> Omega_const_iterator;
-      
+
+      //! To iterate on the chi dihedral angles of a residue
+      class Chi_iterator;
+
+      //! To iterate on the chi dihedral angles of a residue (const)
+      class Chi_const_iterator;
+
 
       //! \name Attributes
       //! @{
 
-
+      // Ordred list of atoms in each side chains, Calpha and Cbeta omitted
+      // http://www.mlb.co.jp/linux/science/garlic/doc/commands/dihedrals.html
+      static const std::map<std::string, std::vector<std::string>> SIDE_CHAIN_ATOMS_REFERENCE_TABLE;
       //! @}
       //! \name Constructors
       //! @{
@@ -333,16 +360,80 @@ namespace SBL {
       //! \return Return the end iterator for the omega angles.
       inline Omega_const_iterator omega_angles_end() const;
 
+      //! \fn Chi_iterator chi_angles_begin() 
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the begin iterator for the chi angles.
+      Chi_iterator chi_angles_begin(unsigned resn);
+
+      //! \fn Chi_iterator chi_angles_end() 
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the end iterator for the chi angles.
+      Chi_iterator chi_angles_end(unsigned resn);
+
+      //! \fn Chi_iterator chi_angles_begin() 
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the begin iterator for the chi angles.
+      Chi_iterator chi_angles_begin(Residue& res);
+
+      //! \fn Chi_iterator chi_angles_end() 
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the end iterator for the chi angles.
+      Chi_iterator chi_angles_end(Residue& res);
+
+      //! \fn Chi_const_iterator chi_angles_begin() const
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the begin iterator for the chi angles.
+      Chi_const_iterator chi_angles_begin(unsigned resn) const;
+
+      //! \fn Chi_const_iterator chi_angles_end() const
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the end iterator for the chi angles.
+      Chi_const_iterator chi_angles_end(unsigned resn) const;
+
+      //! \fn Chi_const_iterator chi_angles_begin() const
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the begin iterator for the chi angles.
+      Chi_const_iterator chi_angles_begin(Residue& res) const;
+
+      //! \fn Chi_const_iterator chi_angles_end() const
+      //! \brief For iterating on the chi angles of a residue.
+      //! \return Return the end iterator for the chi angles.
+      Chi_const_iterator chi_angles_end(Residue& res) const;
+
     };//end class T_Polypeptide_chain_representation
  
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const std::map<std::string, std::vector<std::string>> 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
+      {"ALA", {}},
+      {"ARG", {"CG", "CD", "NE", "CZ", "NH1"}},
+      {"ASN", {"CG", "OD1"}},
+      {"ASP", {"CG", "OD1"}},
+      {"CYS", {"SG"}},
+      {"GLN", {"CG", "CD", "OE1"}},
+      {"GLU", {"CG", "CD", "OE1"}},
+      {"GLY", {}},
+      {"HIS", {"CG", "ND1"}},
+      {"ILE", {"CG1", "CD1"}},
+      {"LEU", {"CG", "CD1"}},
+      {"LYS", {"CG", "CD", "CE", "NZ"}},
+      {"MET", {"CG", "SD", "CE"}},
+      {"PHE", {"CG", "CD1"}},
+      {"PRO", {"CG", "CD"}},
+      {"SER", {"OG"}},
+      {"THR", {"OG1"}},
+      {"TRP", {"CG", "CD1"}},
+      {"TYR", {"CG", "CD1"}},
+      {"VAL", {"CG1"}}
+    };
+
+
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Calpha
     {
     public:
       bool operator()(const Atom& a)const{return a.atom_name().compare("CA") == 0;}
     };//end class Is_Calpha
-
-
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -546,6 +637,446 @@ namespace SBL {
       return this->get_omega_angle(this->m_chain.get_residue(resn));
     }
 
+    // Chi
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_begin(unsigned resn)
+    {
+      return Chi_iterator::make_begin(this, this->m_chain.get_residue(resn));
+    }
 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_end(unsigned resn)
+    {
+      return Chi_iterator::make_end(this, this->m_chain.get_residue(resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_begin(Residue& res)
+    {
+      return Chi_iterator::make_begin(this, res);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_end(Residue& res)
+    {
+      return Chi_iterator::make_end(this, res);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_begin(unsigned resn) const
+    {
+      return Chi_const_iterator::make_begin(this, this->m_chain.get_residue(resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_const_iterator
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_end(unsigned resn) const
+    {
+      return Chi_const_iterator::make_end(this, this->m_chain.get_residue(resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_const_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_begin(Residue& res) const
+    {
+      return Chi_const_iterator::make_begin(this, res);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Chi_const_iterator 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    chi_angles_end(Residue& res) const
+    {
+      return Chi_const_iterator::make_end(this, res);
+    }
+
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_phi_angle(const Residue& res) const
+    {
+      if(res.residue_sequence_number() == this->m_last_residue->residue_sequence_number())
+	std::cerr << "Warning : trying to compute phi angle on the N terminal residue" << std::endl;
+      assert(res.residue_sequence_number() != this->m_last_residue->residue_sequence_number());
+      Internal_coordinates ic;
+      Particle_rep c1, n, ca, c2;
+
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+          if((*it).atom_name().compare("CA") == 0)
+            ca = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c2 = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+        }
+
+      //The first Carbon is contained in the previous residue, hence the incident atoms iterator
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[n]); it != this->incident_atoms_end(*(*this)[n]); it++)
+        {
+          if((*it).atom_name().compare("C") == 0)
+            c1 = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
+        }
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_covalent_structure.get_bond_rep(c1, n);
+      std::pair<bool, Bond_rep> bond2 = this->m_covalent_structure.get_bond_rep(n, ca);
+      std::pair<bool, Bond_rep> bond3 = this->m_covalent_structure.get_bond_rep(ca, c2);
+      assert(bond1.first && bond2.first && bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_covalent_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_covalent_structure, dihedral_angle.second);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_psi_angle(const Residue& res) const
+    {
+      Internal_coordinates ic;
+      Particle_rep n1, ca, c, n2;
+
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n1 = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+          if((*it).atom_name().compare("CA") == 0)
+            ca = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+        }
+
+      //The second N is contained in the next residue, hence the incident atoms iterator
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n2 = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
+        }
+
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_covalent_structure.get_bond_rep(n1, ca);
+      std::pair<bool, Bond_rep> bond2 = this->m_covalent_structure.get_bond_rep(ca, c);
+      std::pair<bool, Bond_rep> bond3 = this->m_covalent_structure.get_bond_rep(c, n2);
+      assert(bond1.first && bond2.first && bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_covalent_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_covalent_structure, dihedral_angle.second);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle(const Residue& res) const
+    {
+      Internal_coordinates ic;
+      Particle_rep ca1, c, n, ca2;
+
+      for(typename Residue::Atoms_const_iterator it = res.atoms_begin(); it != res.atoms_end(); it++)
+        {
+          if((*it).atom_name().compare("CA") == 0)
+            ca1 = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+          if((*it).atom_name().compare("C") == 0)
+            c = this->m_atomId_to_particleRep.at(it->atom_serial_number());
+        }
+
+      //The N and second CA are contained in the next residue, hence the incident atoms iterator
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
+        }
+
+      //The first Carbon is contained in the previous residue, hence the incident atoms iterator
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
+        {
+          if((*it).atom_name().compare("N") == 0)
+            n = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
+        }
+
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[n]); it != this->incident_atoms_end(*(*this)[n]); it++)
+        {
+          if((*it).atom_name().compare("CA") == 0)
+            ca2 = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
+        }
+
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_covalent_structure.get_bond_rep(ca1, c);
+      std::pair<bool, Bond_rep> bond2 = this->m_covalent_structure.get_bond_rep(c, n);
+      std::pair<bool, Bond_rep> bond3 = this->m_covalent_structure.get_bond_rep(n, ca2);
+      assert(bond1.first && bond2.first && bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_covalent_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return ic.get_dihedral_angle(this->m_conformation, this->m_covalent_structure, dihedral_angle.second);
+    }
+
+    
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_iterator
+    {
+    private:
+      // friend class T_Linear_polymer_representation;
+
+      Self* m_P; // the chain giving the context
+      const Residue& m_residue;
+      unsigned m_current_chi_index; // 0..num_num_chi_angles
+      unsigned m_end_chi_index;     //
+      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+
+    public:
+
+      Chi_iterator(const Residue& residue, int chi_index, Self* P)
+        : m_P(P),
+          m_residue(residue),
+          m_current_chi_index(chi_index)
+      {
+        typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("CA") != 0; it++){}// locate Calpha
+
+        assert(it != residue.atoms_end());
+
+
+        this->m_end_chi_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();//past the end condition
+
+      	//ALA nor GLY
+        if (this->m_end_chi_index == 0) return;
+
+        const Atom& Calpha = *it;
+        const Atom& N = P->get_incident_atom("N", Calpha); // incident N
+        const Atom& Cbeta = P->get_incident_atom("CB", Calpha);
+        
+        std::string right_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name())[0];// last in the 4-tuple
+        const Atom& right_atom = P->get_incident_atom(right_atom_name, Cbeta);
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(&N, &Calpha, &Cbeta, &right_atom);
+      }
+
+
+    public:
+      static Chi_iterator make_begin(Self* P, const Residue& residue){
+        return Chi_iterator(residue, 0, P);
+      }
+
+      static Chi_iterator make_end(Self* P, const Residue& residue){
+        const int end_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();
+        Chi_iterator iter = Chi_iterator(residue, end_index, P);
+        return iter;
+      }
+
+      Chi_iterator(const Chi_iterator& it)
+        : m_P(it.m_P),
+          m_residue(it.m_residue),
+          m_current_chi_index(it.m_current_chi_index),
+          m_end_chi_index(it.m_end_chi_index),
+          m_current_angle(it.m_current_angle)
+      {}
+
+      Chi_iterator& operator=(const Chi_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_residue = it.m_residue;
+        this->m_current_chi_index = it.m_current_chi_index;
+        this->m_end_chi_index = it.m_end_chi_index;
+        this->m_current_angle = it.m_current_angle;
+        return *this;
+      }
+
+      // same chain + same resid + same dihedral angle 
+      bool operator==(const Chi_iterator& it) const{
+        return ((this->m_P == it.m_P) && (this->m_residue.residue_sequence_number() == it.m_residue.residue_sequence_number()) && (this->m_current_chi_index == it.m_current_chi_index));
+      }
+
+      bool operator!=(const Chi_iterator& it) const {return !(*this == it);}
+      
+      Chi_iterator& operator++(){
+        if(this->m_current_chi_index == this->m_end_chi_index)
+          return *this;
+        
+        this->m_current_chi_index++;
+
+        if(this->m_current_chi_index == this->m_end_chi_index)
+          return *this;
+	
+	      // next atoms name + find in in the graph
+        std::string next_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(this->m_residue.residue_name())[this->m_current_chi_index];
+        const Atom* next_atom = &this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+        
+      	// permutation in the 4-tuple
+        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
+        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
+        const Atom* right_atom = boost::get<3>(this->m_current_angle);
+
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+        return *this;
+      }
+
+      friend Chi_iterator& operator++(Chi_iterator& it, int){
+        return ++it;
+      }
+
+      Dihedral_angle operator*() const{
+        assert(this->m_current_chi_index != this->m_end_chi_index);
+
+	      // build a dihedal angle from the atoms
+        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
+        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
+        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
+        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
+
+        //The dihedral angle is always left atom - center left atom - center right - right atom
+        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+      }
+    };//end class Chi_iterator
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_const_iterator
+    {
+    private:
+      // friend class T_Linear_polymer_representation;
+
+      const Self* m_P; // the chain giving the context
+      const Residue& m_residue;
+      unsigned m_current_chi_index; // 0..num_num_chi_angles
+      unsigned m_end_chi_index;     //
+      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+
+    public:
+
+      Chi_const_iterator(const Residue& residue, int chi_index, const Self* P)
+        : m_P(P),
+          m_residue(residue),
+          m_current_chi_index(chi_index)
+      {
+        typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("CA") != 0; it++){}// locate Calpha
+
+        assert(it != residue.atoms_end());
+
+
+        this->m_end_chi_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();//past the end condition
+
+      	//ALA nor GLY
+        if (this->m_end_chi_index == 0) return;
+
+        const Atom& Calpha = *it;
+        const Atom& N = P->get_incident_atom("N", Calpha); // incident N
+        const Atom& Cbeta = P->get_incident_atom("CB", Calpha);
+        
+        std::string right_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name())[0];// last in the 4-tuple
+        const Atom& right_atom = P->get_incident_atom(right_atom_name, Cbeta);
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(&N, &Calpha, &Cbeta, &right_atom);
+      }
+
+
+    public:
+      static Chi_const_iterator make_begin(const Self* P, const Residue& residue){
+        return Chi_const_iterator(residue, 0, P);
+      }
+
+      static Chi_const_iterator make_end(const Self* P, const Residue& residue){
+        const int end_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();
+        Chi_const_iterator iter = Chi_const_iterator(residue, end_index, P);
+        return iter;
+      }
+
+      Chi_const_iterator(const Chi_const_iterator& it)
+        : m_P(it.m_P),
+          m_residue(it.m_residue),
+          m_current_chi_index(it.m_current_chi_index),
+          m_end_chi_index(it.m_end_chi_index),
+          m_current_angle(it.m_current_angle)
+      {}
+
+      Chi_const_iterator& operator=(const Chi_const_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_residue = it.m_residue;
+        this->m_current_chi_index = it.m_current_chi_index;
+        this->m_end_chi_index = it.m_end_chi_index;
+        this->m_current_angle = it.m_current_angle;
+        return *this;
+      }
+
+      // same chain + same resid + same dihedral angle 
+      bool operator==(const Chi_const_iterator& it) const{
+        return ((this->m_P == it.m_P) && (this->m_residue.residue_sequence_number() == it.m_residue.residue_sequence_number()) && (this->m_current_chi_index == it.m_current_chi_index));
+      }
+
+      bool operator!=(const Chi_const_iterator& it) const {return !(*this == it);}
+      
+      Chi_const_iterator& operator++(){
+        if(this->m_current_chi_index == this->m_end_chi_index)
+          return *this;
+        
+        this->m_current_chi_index++;
+
+        if(this->m_current_chi_index == this->m_end_chi_index)
+          return *this;
+	
+	      // next atoms name + find in in the graph
+        std::string next_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(this->m_residue.residue_name())[this->m_current_chi_index];
+        const Atom* next_atom = &this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+        
+      	// permutation in the 4-tuple
+        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
+        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
+        const Atom* right_atom = boost::get<3>(this->m_current_angle);
+
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+        return *this;
+      }
+
+      friend Chi_const_iterator& operator++(Chi_const_iterator& it, int){
+        return ++it;
+      }
+
+      Dihedral_angle operator*() const{
+        assert(this->m_current_chi_index != this->m_end_chi_index);
+
+	      // build a dihedal angle from the atoms
+        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
+        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
+        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
+        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
+
+        //The dihedral angle is always left atom - center left atom - center right - right atom
+        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+      }
+    };//end class Chi_const_iterator
+    
   }//end namespace CSB
 }//end namespace SBL
