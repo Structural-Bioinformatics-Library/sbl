@@ -102,14 +102,28 @@
 //List of classes
 // template <class ParticleTraits> struct T_Local_structural_comparison_apurva_traits;
 
-template <class ProteinRep, class ProteinLoader>
+template <class ParticleTrait=void>
 struct T_Local_structural_comparison_apurva_traits
 {
+/*
+  typedef ParticleTraits                                                                                     Particle_traits;
+  typedef typename Particle_traits::Molecular_system                                                         Molecular_system;
+  // xfc old typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                 Particle_info;
+  typedef SBL::CSB::T_Particle_info_for_biomolecules<Particle_traits>                                        Particle_info;
+  typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                                    Particle_info_traits;
+  typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                            Covalent_structure;
+  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                  Covalent_structure_builder;
+  typedef std::vector<double>                                                                                Conformation;
+  
+  typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
+  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                   Protein_loader;
+*/
+  
   // Protein and loader
-  //typedef SBL::CSB::Protein_representation_HIT                                                               Protein_representation;
-  //typedef SBL::CSB::Protein_loader_HIT                                                                       Protein_loader;
-  typedef ProteinRep Protein_representation;
-  typedef ProteinLoader Protein_loader;
+  typedef SBL::CSB::Protein_representation_HIT                                                               Protein_representation;
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                Protein_loader;
+  typedef SBL::CSB::Protein_loader_HIT                                                                       Protein_loader;
 
   typedef typename Protein_representation::Conformation_type                                                 Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                                 Polypeptide_chain;
@@ -117,6 +131,8 @@ struct T_Local_structural_comparison_apurva_traits
   typedef typename Protein_representation::Molecular_system                                                  Molecular_system;
   typedef typename Molecular_system::Residue                                                                 Residue;
   typedef typename Molecular_system::Model                                                                   Molecular_model;
+  
+
   
   // Misc
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Molecular_distance;

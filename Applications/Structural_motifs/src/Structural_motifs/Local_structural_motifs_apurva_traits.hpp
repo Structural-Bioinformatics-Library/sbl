@@ -148,8 +148,6 @@
 
 #include "Structure.hpp"
 
-//List of classes
-// template <class AnnotationsLoader, class ParticleTraitsBase> struct T_Structural_motifs_traits;
 
 /**
    \class T_Structural_motifs_traits
@@ -168,10 +166,6 @@
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 
-template <class AnnotationsLoader> struct T_Structural_motifs_traits
-{
-  typedef double                                                                                                     FT;
-  typedef AnnotationsLoader                                                                                          Annotations_loader;
 /*
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
   typedef typename Molecular_system::Residue                                                                         Residue;
@@ -193,9 +187,18 @@ template <class AnnotationsLoader> struct T_Structural_motifs_traits
 */
   // Protein and loader
 
-  typedef SBL::CSB::Protein_representation_HIAT                                              Protein_representation;
-  typedef SBL::CSB::Protein_loader_HIAT                                                      Protein_loader;
-  typedef SBL::CSB::Protein_loader_HIAT                                                      File_loader;
+
+template <class AnnotationsLoader, class ProteinRep, class ProteinLoader> struct T_Structural_motifs_traits
+{
+  typedef double                                                                            FT;
+
+  typedef AnnotationsLoader                                                                 Annotations_loader;
+  typedef ProteinRep                                                                        Protein_representation;
+  typedef ProteinLoader                                                                     Protein_loader;
+
+  // typedef SBL::CSB::Protein_representation_HIAT                                              Protein_representation;
+  // typedef SBL::CSB::Protein_loader_HIAT                                                      Protein_loader;
+  // typedef SBL::CSB::Protein_loader_HIAT                                                      File_loader;
 
   typedef typename Protein_representation::Conformation_type                                Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                Polypeptide_chain;
