@@ -77,6 +77,9 @@
 #include "boost/tuple/tuple.hpp"
 #endif
 
+#include <iostream>
+#include <fstream> // Include this header for ifstream
+
 namespace SBL
 {
 

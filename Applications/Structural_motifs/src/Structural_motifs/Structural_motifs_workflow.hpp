@@ -127,53 +127,36 @@ class T_Structural_motifs_workflow;
 template <class Traits>
 class T_Structural_motifs_workflow
 {
-
   //Types
 
 public:
-
   typedef T_Structural_motifs_workflow<Traits>                                                                                      Self;
-
   //--------------------- Traits requirements -----------------//
-
   //! Follows the concept \sbl_ref_package{ParticleAnnotator}
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
-
   //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
   typedef typename Traits::File_loader                                                                                         File_loader;
-
   //! A builder for the structures used in the alignment
   typedef typename Traits::Structure_builder                                                                                   Structure_builder;
-
   //! Residue type
   typedef typename Traits::Residue                                                                                             Residue;
-
   //! A container for residues (usually a vector)
   typedef typename Traits::Structure                                                                                           Structure;
-
   //! An iterator over the structure (to build a filter iterator)
   typedef typename Traits::Structure                                                                                           Structure_iterator;
-
   //! An Molecular model
   typedef typename Traits::Molecular_model                                                                                     Molecular_model;
-
   typedef typename Molecular_model::Chain::Residues_iterator                                                                   Residues_iterator;
-
   //! The so called alpha complex
   typedef typename Traits::Alpha_complex                                                                                       Alpha_complex;
-
   //! A set containing PDB residue sequence numbers, used to build the so called Hasse diagram
   typedef typename Traits::Residue_set                                                                                         Residue_set;
-
   //! A directed acyclic graph (for the representation of the so called Hasse diagram)
   typedef typename Traits::DAG                                                                                                 DAG;
-
   //! A small functor to find disulfide bonds in the structures
   typedef typename Traits::Disulfide_bonds_finder                                                                              Disulfide_bonds_finder;
-
   //! A structure to store information which can be accessed by any module
   typedef typename Traits::Shelf                                                                                               Shelf;
-
   typedef typename Traits::Alignment_engine                                                                                    Alignment_engine;
 
   //--------------------- Modules -----------------------------//

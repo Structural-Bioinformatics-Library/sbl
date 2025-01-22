@@ -34,6 +34,8 @@
 
 */
 
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
+
 //Requirements for modules
 
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
@@ -141,13 +143,13 @@
 #include "Filtration_graph_CD.hpp"
 #endif
 
+
 #include <SBL/CSB/residue_to_one_letter_code.hpp>
 
 #include "Structure.hpp"
 
 //List of classes
-template <class AnnotationsLoader, class ParticleTraitsBase>
-struct T_Structural_motifs_traits;
+// template <class AnnotationsLoader, class ParticleTraitsBase> struct T_Structural_motifs_traits;
 
 /**
    \class T_Structural_motifs_traits
@@ -159,49 +161,21 @@ struct T_Structural_motifs_traits;
    we need to define:
 
    \li how to load the input data (\sbl_tparam{FileLoader})
-
    \li how to represent the input data (\sbl_tparam{ParticleTraitsBase})
-
    \li how to load annotations (atom radius and so forth) (\sbl_tparam{AnnotationsLoader})
-
    \li how to represent annotations (\sbl_tparam{AnnotationsType})
-
    \tparam FileLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
-
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 
-template <class AnnotationsLoader>
-struct T_Structural_motifs_traits
+template <class AnnotationsLoader> struct T_Structural_motifs_traits
 {
-
   typedef double                                                                                                     FT;
-
-  //------------------------ Template parameter definitions ----------------------------------//
-
-  //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                                                          Annotations_loader;
-
-  //typedef ParticleTraitsBase                                                                                         Particle_traits;
-  //------------------ System definition -----------------------------------------------------//
-  //XRT: ADD DOC
-  //typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
-
-  //! Secondary structure element type.
+/*
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
-
-  //!XRT: ADD DOC
-  //typedef typename Molecular_system::Model                                                                           Molecular_model;
-
-  //--------------------------Particle definitions -------------------------------------------//
-
-  //! Representation of a residue
   typedef typename Molecular_system::Residue                                                                         Residue;
-
-  //! Representation of an atom
-  typedef typename Particle_traits::Particle_type                                                                    Atom;
-
-  //------------------------- Protein representation -------------------------------------//
+  //typedef typename Particle_traits::Particle_type                                                                    Atom;
 
   //Conformation to compute distances (lRMSD, etc...)
   typedef CGAL::Cartesian_d<double> K;
@@ -215,24 +189,37 @@ struct T_Structural_motifs_traits
   typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
+  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>               Protein_loader;
+*/
+  // Protein and loader
+
+  typedef SBL::CSB::Protein_representation_HIAT                                              Protein_representation;
+  typedef SBL::CSB::Protein_loader_HIAT                                                      Protein_loader;
+  typedef SBL::CSB::Protein_loader_HIAT                                                      File_loader;
+
+  typedef typename Protein_representation::Conformation_type                                Conformation;
+  typedef typename Protein_representation::Polypeptide_chain                                Polypeptide_chain;
+  typedef typename Polypeptide_chain::Particle_traits                                       Particle_traits;
+  typedef typename Particle_traits::Particle_type                                           Atom;
+  
+  typedef typename Protein_representation::Molecular_system                                 Molecular_system;
+  typedef typename Molecular_system::Residue                                                Residue;
+  typedef typename Molecular_system::Secondary_structure_element                            SSE;
+  typedef typename Molecular_system::Model                                                  Molecular_model;
 
   //! We use the lRMSD as our Molecular distance
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                             Molecular_distance;
+  // old typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                             Molecular_distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                    Molecular_distance;
+  typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                               Disulfide_bonds_finder;
 
-  //! We use this to remove disulfide bonds from the analysis
-  typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                                                        Disulfide_bonds_finder;
-
-  typedef T_Structure_builder<Polypeptide_chain>                                                                     Structure_builder;
-  typedef T_Alignment_residue<Residue>                                                                               Alignment_residue;
-  typedef T_Structure<Residue>                                                                                       Structure;
-  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                                                  Alignment_engine;
-  typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                         RMSD_comb_edge_weighted;
-  typedef SBL::CSB::T_Seeder_basic<Structure>                                                                        Seeder_basic;
-  typedef SBL::CSB::T_Iterative_aligner<Structure,
-                                        Seeder_basic,
-                                        SBL::CSB::G_Score_computer>                                                  Iterative_aligner;
-
-  typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner>                                      Iterative_aligner_engine;
+  typedef T_Structure_builder<Polypeptide_chain>                                            Structure_builder;
+  typedef T_Alignment_residue<Residue>                                                      Alignment_residue;
+  typedef T_Structure<Residue>                                                              Structure;
+  typedef SBL::CSB::T_Alignment_engine_structures_apurva<Structure>                         Alignment_engine;
+  typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                RMSD_comb_edge_weighted;
+  typedef SBL::CSB::T_Seeder_basic<Structure>                                               Seeder_basic;
+  typedef SBL::CSB::T_Iterative_aligner<Structure,Seeder_basic,SBL::CSB::G_Score_computer>  Iterative_aligner;
+  typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner>             Iterative_aligner_engine;
 
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
 
@@ -240,44 +227,27 @@ struct T_Structural_motifs_traits
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                                              Alpha_complex;
   typedef typename Alpha_complex::Geom_traits                                                                        Gt;
   typedef typename Gt::Point_3                                                                                       Point_3;
-
   typedef typename SBL::CSB::T_Filtration_graph_SFD<Structure, Alpha_complex>                                        Filtration_graph_builder_SFD;
-
   typedef typename SBL::CSB::T_Filtration_graph_CD<Structure>                                                        Filtration_graph_builder_CD;
-
   typedef typename Filtration_graph_builder_SFD::Filtration_graph                                                    Filtration_graph_SFD;
-
   typedef typename Filtration_graph_builder_CD::Filtration_graph                                                     Filtration_graph_CD;
 
   //! Get_weight functor used for the Morse theory based analyzer using Calpha ranks (incremental contact map)
   class Get_weight_for_SFD
   {
     //Types
-
     typedef Filtration_graph_SFD                                                                                     Graph;
-
     typedef boost::graph_traits<Graph>                                                                               Graph_traits;
-
     typedef typename Graph_traits::vertex_descriptor                                                                 Vertex;
-
     typedef typename boost::property_map<Graph, boost::vertex_name_t>::const_type                                    Vertex_weight_map;
 
   public:
-
     typedef typename boost::property_traits<Vertex_weight_map>::value_type                                           FT;
-
     typedef Vertex                                                                                                   value_type;
 
-    inline FT get_vertex_weight(Vertex u, const Graph& G)const
-    {
+    inline FT get_vertex_weight(Vertex u, const Graph& G)const{return boost::get(boost::vertex_name, G, u);}
+    inline FT operator()(Vertex u, const Graph& G)const{      return get_vertex_weight(u, G);}
 
-      return boost::get(boost::vertex_name, G, u);
-    }
-
-    inline FT operator()(Vertex u, const Graph& G)const
-    {
-      return get_vertex_weight(u, G);
-    }
   };
 
   //! Get_weight functor used for the Morse theory based analyzer, when using the distance fusions (rigid components graph)
