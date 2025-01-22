@@ -1,5 +1,5 @@
 project(Structural_motifs)
-
+set(CMAKE_CXX_STANDARD 20)
 set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp)
 
 set(GRAPH_BOOST_FLAG "-lboost_iostreams")

@@ -1,4 +1,5 @@
 project(Earth_mover_distance)
+set(CMAKE_CXX_STANDARD 20)
 
 set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan)
 set(SBL_USE_OPT_LIBS LP_SOLVE)
