@@ -145,9 +145,7 @@
 #include "Structure_for_kpax.hpp"
 
 //List of classes
-template <class AnnotationsLoader, class ParticleTraitsBase>
-struct T_Rigid_blocks_traits;
-
+template <class AnnotationsLoader, class ParticleTraitsBase> struct T_Rigid_blocks_traits;
 
 
 /**
@@ -171,89 +169,58 @@ struct T_Rigid_blocks_traits;
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
-template <class AnnotationsLoader, class ParticleTraitsBase>
+//template <class AnnotationsLoader, class ParticleTraitsBase>
+template <class AnnotationsLoader, class ProteinRep, class ProteinLoader>
 struct T_Structural_motifs_traits
 {
-
+/*
   typedef double                                                                                                     FT;
-
-  //------------------------ Template parameter definitions ----------------------------------//
-
-  //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                                                          Annotations_loader;
-
-  //! Same loader used as an annotator 
-  // typedef AnnotationsLoader                                                                                          Annotator;
-
   typedef ParticleTraitsBase                                                                                         Particle_traits;
-
-  
-  //------------------ System definition -----------------------------------------------------//
-
-  //XRT: ADD DOC
   typedef typename Particle_traits::Molecular_system                                                                 Molecular_system;
-
-  //! Secondary structure element type.
   typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
-  
-  //!XRT: ADD DOC
   typedef typename Molecular_system::Model                                                                           Molecular_model;
-
-  //--------------------------Particle definitions -------------------------------------------//
-
-  
-  //! Representation of a residue 
   typedef typename Molecular_system::Residue                                                                         Residue;
-
-  //! Representation of an atom
   typedef typename Particle_traits::Particle_type                                                                    Atom;
-
-  //------------------------- Protein representation -------------------------------------//
-
   typedef std::vector<double>                                                            Conformation;
-
-
-  //Particle info with SBL (builds the hierchical information from the PDB)
   typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
-
-  //Covalent structure with pointers to SBL atoms on each graph vertex
   typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
-
-  typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
-
   typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
-
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
-
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
+*/
+  typedef double                                                                            FT;
 
+  typedef AnnotationsLoader                                                                 Annotations_loader;
+  typedef ProteinRep                                                                        Protein_representation;
+  typedef ProteinLoader                                                                     Protein_loader;
+
+  typedef typename Protein_representation::Conformation_type                                Conformation;
+  typedef typename Protein_representation::Polypeptide_chain                                Polypeptide_chain;
+  typedef typename Polypeptide_chain::Particle_traits                                       Particle_traits;
+  typedef typename Particle_traits::Particle_type                                           Atom;
+  
+  typedef typename Protein_representation::Molecular_system                                 Molecular_system;
+  typedef typename Molecular_system::Residue                                                Residue;
+  typedef typename Molecular_system::Secondary_structure_element                            SSE;
+  typedef typename Molecular_system::Model                                                  Molecular_model;
+
+  typedef typename Polypeptide_chain::Molecular_covalent_structure                          Covalent_structure;
+  typedef typename Covalent_structure::Particles_iterator                                   Particles_iterator;
+  
   //! We use the lRMSD as our Molecular distance
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                             Molecular_distance;
-
-  //! We use this to remove disulfide bonds from the analysis
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                                                        Disulfide_bonds_finder;
-
   typedef T_Structure_builder_for_kpax<Polypeptide_chain>                                                            Structure_builder;
-
   typedef T_Alignment_residue<Residue, typename Structure_builder::Canonized_segment>                                Alignment_residue;
-
   typedef T_Structure<Residue, typename Structure_builder::Canonized_segment>                                        Structure;
-
-  //The alignment engine! Builds structural alignments using Kpax
   typedef SBL::CSB::T_Alignment_engine_structures_kpax<Structure>                                                    Alignment_engine;
-
   typedef SBL::CSB::T_RMSD_comb_edge_weighted<Structure, Molecular_distance>                                         RMSD_comb_edge_weighted;
-
   typedef SBL::CSB::T_Seeder_basic<Structure>                                                                        Seeder_basic;
-
-  typedef SBL::CSB::T_Iterative_aligner<Structure,
-                                        Seeder_basic,
-                                        SBL::CSB::G_Score_computer>                                                  Iterative_aligner;
-
+  typedef SBL::CSB::T_Iterative_aligner<Structure,Seeder_basic,SBL::CSB::G_Score_computer>                           Iterative_aligner;
   typedef SBL::CSB::T_Alignment_engine_structures<Structure, Iterative_aligner>                                      Iterative_aligner_engine;
 
   //--------------------- Alpha complex (for ICM) --------------------------------------------//
-
   //! The so called Alpha complex
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                                              Alpha_complex;
   typedef typename Alpha_complex::Geom_traits                                                                        Gt;

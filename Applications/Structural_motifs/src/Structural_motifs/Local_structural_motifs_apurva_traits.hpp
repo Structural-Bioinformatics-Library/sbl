@@ -145,7 +145,6 @@
 
 
 #include <SBL/CSB/residue_to_one_letter_code.hpp>
-
 #include "Structure.hpp"
 
 
@@ -166,28 +165,6 @@
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 
-/*
-  typedef typename Molecular_system::Secondary_structure_element                                                     SSE;
-  typedef typename Molecular_system::Residue                                                                         Residue;
-  //typedef typename Particle_traits::Particle_type                                                                    Atom;
-
-  //Conformation to compute distances (lRMSD, etc...)
-  typedef CGAL::Cartesian_d<double> K;
-  typedef K::Point_d                              Conformation;
-  //typedef std::vector<double>                                                                                        Conformation;
-
-  //Particle info with (builds the hierchical information from the PDB)
-  typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                                                    Particle_info;
-  typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                    Covalent_structure;
-  typedef typename Covalent_structure::Particles_iterator                                                            Particles_iterator;
-  typedef SBL::CSB::T_Polypeptide_chain_representation<Particle_traits, Covalent_structure, Conformation>            Polypeptide_chain;
-  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
-  typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
-  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>               Protein_loader;
-*/
-  // Protein and loader
-
-
 template <class AnnotationsLoader, class ProteinRep, class ProteinLoader> struct T_Structural_motifs_traits
 {
   typedef double                                                                            FT;
@@ -195,10 +172,6 @@ template <class AnnotationsLoader, class ProteinRep, class ProteinLoader> struct
   typedef AnnotationsLoader                                                                 Annotations_loader;
   typedef ProteinRep                                                                        Protein_representation;
   typedef ProteinLoader                                                                     Protein_loader;
-
-  // typedef SBL::CSB::Protein_representation_HIAT                                              Protein_representation;
-  // typedef SBL::CSB::Protein_loader_HIAT                                                      Protein_loader;
-  // typedef SBL::CSB::Protein_loader_HIAT                                                      File_loader;
 
   typedef typename Protein_representation::Conformation_type                                Conformation;
   typedef typename Protein_representation::Polypeptide_chain                                Polypeptide_chain;
@@ -211,7 +184,6 @@ template <class AnnotationsLoader, class ProteinRep, class ProteinLoader> struct
   typedef typename Molecular_system::Model                                                  Molecular_model;
 
   //! We use the lRMSD as our Molecular distance
-  // old typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                             Molecular_distance;
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                    Molecular_distance;
   typedef SBL::CSB::T_Disulfide_bonds_finder<Particle_traits>                               Disulfide_bonds_finder;
 

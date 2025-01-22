@@ -64,19 +64,12 @@ class T_Alignment_residue
 {
 
 public:
-
   typedef T_Alignment_residue<Residue> Self;
-
   typedef char Residue_name;
-
   typedef typename Residue::Atoms_iterator Atoms_iterator;
-
   typedef typename Residue::Chain::Model::System::Secondary_structure_element SSE;
-
   typedef typename Residue::Chain::Model::System::Secondary_structure_element::SSE_type SSE_Type;
-
   typedef typename CGAL::Cartesian<double>::Point_3 Point_3;
-
 
 private:
     
