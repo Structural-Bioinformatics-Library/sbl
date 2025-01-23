@@ -25,11 +25,7 @@ struct Annotations
 typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<Annotations>                             Particle_traits;
 typedef Particle_traits::Annotator_default                                                                         Annotator_default;
 typedef SBL::Models::T_Domain_annotator_for_particles<Annotations>                                                 Domain_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Annotator_default, Domain_annotator>                                                                              Annotations_loader;
-
-
-
+typedef SBL::Models::T_Particle_annotator_collector<Annotator_default, Domain_annotator>                           Annotations_loader;
 typedef T_Structural_motifs_conformations_traits<Annotations_loader, Particle_traits>                              Traits;
 typedef T_Structural_motifs_conformations_workflow<Traits>                                                         Workflow;
 
