@@ -170,9 +170,6 @@ template <class AnnotationsLoader, class ParticleTraitsBase> struct T_Rigid_bloc
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 */
 //template <class AnnotationsLoader, class ParticleTraitsBase>
-template <class AnnotationsLoader, class ProteinRep, class ProteinLoader>
-struct T_Structural_motifs_traits
-{
 /*
   typedef double                                                                                                     FT;
   typedef AnnotationsLoader                                                                                          Annotations_loader;
@@ -189,6 +186,9 @@ struct T_Structural_motifs_traits
   typedef SBL::CSB::T_Protein_representation<Polypeptide_chain>                                                      Protein_representation;
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation>                                           File_loader;
 */
+template <class AnnotationsLoader, class ProteinRep, class ProteinLoader>
+struct T_Structural_motifs_traits
+{
   typedef double                                                                            FT;
 
   typedef AnnotationsLoader                                                                 Annotations_loader;

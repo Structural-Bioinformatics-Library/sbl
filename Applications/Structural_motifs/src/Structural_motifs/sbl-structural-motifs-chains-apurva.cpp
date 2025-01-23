@@ -13,7 +13,7 @@
 // Domain annotations
 #include <SBL/Models/Domain_annotator_for_particles.hpp>
 
-#include "Local_structural_motifs_apurva_traits.hpp"
+#include "Structural_motifs_apurva_traits.hpp"
 #include "Structural_motifs_workflow.hpp"
 
 // Annotation used for domains

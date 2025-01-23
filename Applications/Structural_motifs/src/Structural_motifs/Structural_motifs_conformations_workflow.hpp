@@ -150,7 +150,7 @@ public:
   typedef typename Traits::Annotations_loader                                                                                  Annotations_loader;
 
   //! Follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::IO::T_Molecular_system_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
-  typedef typename Traits::File_loader                                                                                         File_loader;
+  typedef typename Traits::Protein_loader                                                                                         File_loader;
 
   //XRT: Useless or depreciated?
   typedef typename Traits::Residue                                                                                             Residue;
