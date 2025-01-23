@@ -4,49 +4,31 @@
 #include <sstream>
 #include <iterator>
 #include <algorithm>
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
-/*
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-**/
 
-// The biomols builder, which handles both proteins and NA
-// The loader parameterized by the builder
-#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
-
-#include <SBL/IO/Protein_representation_loader.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/CSB/Conformation_traits_vector.hpp>
 
 // From Atom to Protein
 #include <SBL/CSB/Protein_representation_instantiations.hpp>
-/*
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
-typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-typedef SBL::CSB::T_Particle_info_for_biomolecules<Particle_traits>                       Particle_info;
-typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
-typedef std::vector<double>                                                               Conformation;
-typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>  Internal_coordinates;
-*/
 
-typedef SBL::CSB::Protein_representation_HIT                              Protein_representation;
-typedef SBL::CSB::Protein_loader_HIT                                      Protein_loader;
+typedef SBL::CSB::Protein_representation_HIT                                   Protein_representation;
+typedef SBL::CSB::Protein_loader_HIT                                           Protein_loader;
 
-typedef typename Protein_representation::Conformation_type Conformation;
-typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
+typedef typename Protein_representation::Molecular_system                     Molecular_system;
+typedef typename Protein_representation::Polypeptide_chain                     Polypeptide_chain;
+typedef typename Protein_representation::Conformation_type                     Conformation;
+
+typedef typename Molecular_system::Residue                                                Residue;
+typedef typename Molecular_system::Secondary_structure_element                            SSE;
+typedef typename Molecular_system::Model                                                  Molecular_model;
+
 typedef typename Polypeptide_chain::Residue Residue;
+typedef typename Polypeptide_chain::Particle_traits                            Particle_traits;
+typedef typename Polypeptide_chain::Molecular_covalent_structure               Covalent_structure;
 
+typedef typename Covalent_structure::Particles_iterator                                   Particles_iterator;
 
-
+typedef typename Particle_traits::Particle_type                                           Atom;
 
 
 void parse_command_line(int argc, char *argv[], Protein_loader& loader)

@@ -3,18 +3,20 @@
 #include <iterator>
 #include <algorithm>
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
-#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
+// #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+// #include <SBL/CSB/Particle_info_for_proteins.hpp>
+// #include <SBL/CSB/Molecular_covalent_structure.hpp>
+// #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+// #include <SBL/IO/Protein_representation_loader.hpp>
+// #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+// #include <SBL/CSB/Polypeptide_chain_representation.hpp>
+// #include <SBL/CSB/Protein_representation.hpp>
+
+// #include <SBL/CSB/Conformation_traits_vector.hpp>
+
 #include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 
-
-#include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/IO/Conformation_loader.h>
 #include <SBL/Models/Unit_system_traits_for_potential_energy.hpp>
 #include <SBL/Models/Unit_system_traits_AKMA.hpp>
@@ -40,40 +42,48 @@ namespace SBL
   {
   public:
 
-      typedef Internal_cartesian_file_converter Self;
-      typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
-      typedef typename Particle_traits::Molecular_system                                        Molecular_system;
-      typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
-      typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
+    typedef SBL::CSB::Protein_representation_HIT                                   Protein_representation;
+    typedef SBL::CSB::Protein_loader_HIT                                           Protein_loader;
 
-      typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                           Covalent_structure;
-      typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure> Covalent_structure_builder;
+    /*
+    typedef typename Protein_representation::Conformation_type                     Conformation;
+    typedef typename Protein_representation::Polypeptide_chain                     Polypeptide_chain;
+    typedef typename Polypeptide_chain::Residue Residue;
+    typedef typename Polypeptide_chain::Particle_traits                            Particle_traits;
+    typedef typename Polypeptide_chain::Molecular_covalent_structure               Covalent_structure;
+    typedef typename Particle_traits::Particle_type                                           Atom;
+    typedef typename Protein_representation::Molecular_system                     Molecular_system;
+    typedef typename Molecular_system::Secondary_structure_element                            SSE;
+    typedef typename Molecular_system::Model                                                  Molecular_model;
+    typedef typename Covalent_structure::Particles_iterator                                   Particles_iterator;
+*/
+    typedef typename Protein_representation::Molecular_system                     Molecular_system;
+typedef typename Protein_representation::Polypeptide_chain                     Polypeptide_chain;
+typedef typename Protein_representation::Conformation_type                     Conformation;
 
-      typedef std::vector<double>                                                               Conformation;
+typedef typename Molecular_system::Residue                                                Residue;
+typedef typename Molecular_system::Secondary_structure_element                            SSE;
+typedef typename Molecular_system::Model                                                  Molecular_model;
 
-      typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
-      <Conformation, Covalent_structure>                                                        Internal_coordinates;
-      typedef SBL::CSB::T_Molecular_cartesian_coordinates
-      <Conformation, Covalent_structure>                             Cartesian_coordinates;
+//typedef typename Polypeptide_chain::Residue Residue;
+typedef typename Polypeptide_chain::Particle_traits                            Particle_traits;
+typedef typename Polypeptide_chain::Molecular_covalent_structure               Covalent_structure;
 
-      typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+typedef typename Covalent_structure::Particles_iterator                                   Particles_iterator;
 
-      typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
+typedef typename Particle_traits::Particle_type                                           Atom;
 
-      typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
+    // Coordinates
+    typedef SBL::CSB::T_Molecular_primitive_internal_coordinates<Conformation, Covalent_structure>  Internal_coordinates;
+    typedef SBL::CSB::T_Molecular_cartesian_coordinates<Conformation, Covalent_structure>           Cartesian_coordinates;
 
-      // Potential energy unit system
-      typedef double                                                                                    FT;
+    // Potential energy unit system
+    typedef double                                                                                    FT;
+    typedef SBL::Models::T_Unit_system_traits_AKMA<FT>                                                UST_base;
+    typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>                          Unit_system_traits;
 
-      typedef SBL::Models::T_Unit_system_traits_AKMA<FT>                                                UST_base;
-      typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>                          Unit_system_traits;
-
-
-
-      //Parameters definition
-      typedef SBL::IO::T_Potential_energy_parameters
-      <Covalent_structure,
-       Unit_system_traits, FT>                                    Potential_energy_parameters_loader;
+    //Parameters definition
+    typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure,Unit_system_traits, FT>         Potential_energy_parameters_loader;
 
   private:
     std::string m_o_pdb_file_name = "";
@@ -142,8 +152,8 @@ namespace SBL
   load(unsigned verbose, std::ostream& out)
   {
     //Loads the covalent structure and the conformation from a PDB file.
-    Protein_representation_loader loader;
-    typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
+    Protein_loader loader;
+    typename Protein_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
     prl_mcsl.set_loaded_file_paths({m_o_pdb_file_name});
     prl_mcsl.set_loaded_occupancy_mode(3);
 
@@ -168,7 +178,7 @@ namespace SBL
         for(Protein_representation::Polypeptide_chains_iterator chain_it=prot.chains_begin();chain_it!=prot.chains_end();chain_it++)
         {
             //Identify chain id
-            Polypeptide_chain_representation& P = (*chain_it).second;
+            Polypeptide_chain& P = (*chain_it).second;
             bond_output << "#Chain " <<P.get_chain_id()<< std::endl;
             bond_output << "#Atom ids bond length(Angstrom)" << std::endl;
             bond_angle_output << "#Chain " <<P.get_chain_id()<< std::endl;
@@ -216,7 +226,7 @@ namespace SBL
     }
     if(prot.get_number_of_chains()==1)
     {
-        Polypeptide_chain_representation P=prot.get_the_unique_chain();
+        Polypeptide_chain P=prot.get_the_unique_chain();
         Covalent_structure S=P.get_covalent_structure();
         if(P.get_number_of_components()>1)
         {
