@@ -54,12 +54,9 @@ public:
   typedef SBL::CSB::MCS_loader_biomols_HIT       Covalent_structure_loader;
 
   //Potential Energy Parameters definition
-  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>             UST_base;
-  typedef SBL::Models::T_Unit_system_traits_for_potential_energy
-  <UST_base>                                                          Unit_system_traits;
-  
-  typedef SBL::IO::T_Potential_energy_parameters
-  <Covalent_structure_base, Unit_system_traits, FT> Potential_energy_parameters_loader_base;
+  typedef SBL::Models::T_Unit_system_traits_none_AKMA<FT>                      UST_base;
+  typedef SBL::Models::T_Unit_system_traits_for_potential_energy<UST_base>     Unit_system_traits;
+  typedef SBL::IO::T_Potential_energy_parameters<Covalent_structure_base, Unit_system_traits, FT> Potential_energy_parameters_loader_base;
 
   class Potential_energy_parameters_loader : public Potential_energy_parameters_loader_base
   {
@@ -121,8 +118,7 @@ public:
   };
   
   //typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_default
-  typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal
-  <Covalent_structure_base, Potential_energy_parameters_loader>         Structure_parameters_traits;
+  typedef SBL::CSB::T_Molecular_potential_energy_structure_parameters_traits_optimal<Covalent_structure_base, Potential_energy_parameters_loader>         Structure_parameters_traits;
 
   typedef typename Structure_parameters_traits::Covalent_structure               Covalent_structure;
   typedef typename Structure_parameters_traits::Potential_energy_parameters      Potential_energy_parameters;
@@ -130,10 +126,9 @@ public:
   
   //Conformation definition
   typedef std::vector<K::FT> Conformation_base;
-  typedef SBL::CSB::T_Conformation_with_covalent_structure
-  <Conformation_base, Covalent_structure>                               Conformation; 
-  typedef SBL::CSB::T_Conformation_traits<Conformation>              Conformation_traits;
-  typedef SBL::IO::T_Conformation_loader<Conformation>        Conformations_loader;
+  typedef SBL::CSB::T_Conformation_with_covalent_structure<Conformation_base, Covalent_structure>  Conformation; 
+  typedef SBL::CSB::T_Conformation_traits<Conformation>                                            Conformation_traits;
+  typedef SBL::IO::T_Conformation_loader<Conformation>                                             Conformations_loader;
   
   typedef TForceFieldFunctionTraits
   <Covalent_structure, Conformation, Potential_energy_parameters, Potential_energy_parameters_loader>       Force_field_function_traits;
