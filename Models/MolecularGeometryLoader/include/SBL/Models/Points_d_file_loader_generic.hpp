@@ -331,9 +331,9 @@ namespace SBL
 		  std::getline(in, line);
 		  if(line.size() < 2)
 		    continue;
-		  p = PointD_filler()(line);
-		  if (p.size() == 0)
-		    continue;
+      p = PointD_filler()(line);
+      if (p.size() == 0)
+        continue;
 		  this->m_points.back().push_back(p);
 		}
 	      catch(std::exception e)
