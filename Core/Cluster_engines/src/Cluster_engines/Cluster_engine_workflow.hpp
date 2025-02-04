@@ -27,7 +27,9 @@
 
 #include <SBL/Modules/Cluster_engine_module.hpp>
 
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Points_d_file_loader_generic.hpp>
+
+#include <SBL/GT/Point_implementations.hpp>
 
 template <class Traits>
 class T_Cluster_engine_workflow
@@ -35,7 +37,7 @@ class T_Cluster_engine_workflow
 
 public:
 
-  typedef SBL::Models::T_Points_d_file_loader<typename Traits::Point>             Points_loader;
+  typedef SBL::Models::T_Points_d_file_loader_generic<typename Traits::Point, SBL::GT::Point_filler<typename Traits::Point>>             Points_loader;
 
   typedef SBL::Modules::T_Cluster_engine_module<Traits>                           Cluster_engine_module;
 

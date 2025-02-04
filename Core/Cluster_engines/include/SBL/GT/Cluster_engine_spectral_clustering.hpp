@@ -36,7 +36,7 @@
 
 // To use the usual k-means with points on S^d
 #include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
-#include <SBL/GT/Cluster_engine_k_means_generic.hpp>
+#include <SBL/GT/Cluster_engine_k_means.hpp>
 
 // Implementation of the method by Ng, Jordan et al:
 // On Spectral Clustering: Analysis and an algorithm, NeurIPS 2001

@@ -90,6 +90,7 @@
 #include <boost/program_options.hpp>
 #endif
 
+
 namespace SBL
 {
 
@@ -107,23 +108,24 @@ namespace SBL
        \brief Representation of a center of mass for k-means  in Euclidean spaces.
        \details The representation used for a center of mass in a Euclidean space. must provide a
        += operation since we accumulate points on a center.
+       It makes use of Point and Vector initializers to handle various implementations for points and vectors
        
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
 
        }
     */
-    template <class PointType, class VectorType>
-    class T_Cluster_engine_k_means_com_euclidean
+    template <>
+    class T_Cluster_engine_k_means_com_euclidean<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d>
     {
       //Types
     public:
 
-      typedef T_Cluster_engine_k_means_com_euclidean<PointType, VectorType> Self;
-      typedef PointType         Point;
-      typedef VectorType        Vector;
+      typedef T_Cluster_engine_k_means_com_euclidean<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d> Self;
+      typedef CGAL::Cartesian_d<double>::Point_d         Point;
+      typedef CGAL::Cartesian_d<double>::Vector_d        Vector;
       typedef double            FT;
-
+      
       //! \name Attributes
       //! @{
   
@@ -139,25 +141,27 @@ namespace SBL
 
     public:
       //! Initialize the center of mass at the origin in a D-dimensional space.
-    inline T_Cluster_engine_k_means_com_euclidean(unsigned d)
-      : m_com(Point(d, CGAL::ORIGIN)),
-	m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
-	m_num_points(0)
-    {}
+      inline T_Cluster_engine_k_means_com_euclidean(unsigned d)
+        : m_com(Point(d, CGAL::ORIGIN)),
+      m_next_com(Point(d, CGAL::ORIGIN) - Point(d, CGAL::ORIGIN)),
+      m_num_points(0)
+      {}
 
       //! Initialize the center of mass from a unique point.
-    inline T_Cluster_engine_k_means_com_euclidean(const Point& p)
+      inline T_Cluster_engine_k_means_com_euclidean(const Point& p)
       : m_com(p),
-	m_next_com(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
-	m_num_points(0)	
-    {}
+      m_next_com(Point(p.dimension(), CGAL::ORIGIN) - Point(p.dimension(), CGAL::ORIGIN)),
+      m_num_points(0)	
+      {}
+
       //! Initialize the center of mass from another center of mass.
-    inline T_Cluster_engine_k_means_com_euclidean(const Vector& com_euclidean)
-      : m_com(com_euclidean.dimension(), com_euclidean.cartesian_begin(), com_euclidean.cartesian_end()),
-	m_next_com(Point(com_euclidean.dimension(), CGAL::ORIGIN) - Point(com_euclidean.dimension(), CGAL::ORIGIN)),
-	m_num_points(0)	
-    {}
-            
+      inline T_Cluster_engine_k_means_com_euclidean(const Vector& v)
+      : m_com(Point(v.dimension(), v.cartesian_begin(), v.cartesian_end())),
+      m_next_com(Point(v.dimension(), CGAL::ORIGIN) - Point(v.dimension(), CGAL::ORIGIN)),
+      m_num_points(0)	
+      {} 
+
+
       //! @}
       //! \name Accessors
       //! @{
@@ -168,8 +172,67 @@ namespace SBL
       
       // Increment the sum of centered points
       inline void add_next(const Point& p){  
-	this->m_num_points++;
-	this->m_next_com += (p - CGAL::ORIGIN);
+        this->m_num_points++;
+        this->m_next_com += (p - Point(p.dimension(), CGAL::ORIGIN)); // Substract origin to obtain a vector type
+      }
+     
+      // Divide the sum by the num of points, and return: this is the center of mass
+      inline Self get_next(void)const {return Self(this->m_next_com / FT(this->m_num_points));}
+
+      inline size_t get_num_points() const {return m_num_points;}
+      //! @}
+    };//end class T_Cluster_engine_k_means_com_euclidean
+
+
+
+    template <>
+    class T_Cluster_engine_k_means_com_euclidean<Eigen::VectorXd, Eigen::VectorXd>
+    {
+      //Types
+    public:
+
+      typedef T_Cluster_engine_k_means_com_euclidean<Eigen::VectorXd, Eigen::VectorXd> Self;
+      typedef Eigen::VectorXd Point;
+      typedef double            FT;
+
+      //! \name Attributes
+      //! @{
+  
+    private:
+      
+      Point       m_com;      // Initial points; incremented by addings pts in the cluster
+      Point       m_next_com; // Obtained by adding up points in the cluster
+      std::size_t m_num_points;
+      
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+      inline T_Cluster_engine_k_means_com_euclidean(unsigned d)
+        : m_com(Point::Zero(d)),
+      m_next_com(Point::Zero(d)),
+      m_num_points(0)
+      {}
+     
+      inline T_Cluster_engine_k_means_com_euclidean(const Point& p)
+      : m_com(p),
+      m_next_com(Point::Zero(p.size())),
+      m_num_points(0)	
+      {}
+      
+      //! @}
+      //! \name Accessors
+      //! @{
+
+    public:
+
+      inline const Point& get(void)const     {return this->m_com;}
+      
+      // Increment the sum of centered points
+      inline void add_next(const Point& p){  
+        this->m_num_points++;
+        this->m_next_com += p;
       }
       
       // Divide the sum by the num of points, and return: this is the center of mass

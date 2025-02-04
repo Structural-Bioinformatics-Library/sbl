@@ -1,41 +1,162 @@
 /**
-\sbl_new_DataM_package{Random_generation, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_DataM_package{Random_generation, F. Cazals and L. Goldenberg, Here you should put an abstract of your package}
 */
 
 /**
 \sbl_start_package_user_manual{Random_generation}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and L. Goldenberg}
 
 \sbl_add_logo_legend{Random_generation}
 
 \tableofcontents
 
-Here, you should provide the user manual of your package.
 
-\section sec-Random_generation-goals  Goals: bla bla
+
+\section sec-Random_generation-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Random_generation-using  Using Random_generation
+This package provides elementary functions to generate mixtures of points
+in a fixed dimensional Euclidean space.
+
+It provides  individual generators generating  numpy ndarrays,
+which can be combined (concatenated) to define  mixtures.
+
+
+\section sec-Random_generation-individual Individual generators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Random_generation-using-prereqs Pre-requisites
+\sbl_comment{to be added:  d-boxes into random affine spaces}
+
+<br><p><b> Randgen_mixture_of_gaussian_generic_d.</b>
+Consider a general d-dimensional Gaussian distribution \eql{X\sim \normalD{\mu, \Sigma}},
+with covariance matrix (symmetric positive definite) \eql{\Sigma}.
+Matrix \eql{\Sigma} can be decomposed as \eql{\Sigma = U\Lambda \transpose{U}}.
+
+Let \eql{Z\sim \normalD{0, I_d}} be  an isotropic normal distribution centered at the origin.
+
+One has  \eql{X = B*Z+\mu}, with \eql{B = U * \Lambda^{1/2}}.
+
+The previous equation is used to draw samples from such a distribution \eql{X},
+given \eql{\mu} and \eql{\Sigma}.
+
+This class samples from d-dimensional gaussian distributions in this manner.
+
+<br><p><b> Randgen_mixture_of_gaussian_axis_aligned_d.</b>  This class samples from d-dimensional
+Gaussian distributions, defined from their centers and their vectors of
+variances. (NB: no covariances in this version.)
+
+Based on the
+<a HREF="https://numpy.org/doc/stable/reference/random/generated/numpy.random.multivariate_normal.html"> np.random.multivariate_normal</a> numpy class.
+
+
+<br><p><b> Class Randgen_mixture_of_uniform_in_box_d.</b>
+A d-dimensional box is defined by its center and its width, along each direction.
+For example, the following defines a 3D box reducing to a square centered
+on the origin in 3D, since the width along the third direction is null:
+\verbatim
+center=[0,0,0],  width=[1,1,0]
+\endverbatim
+
+The  class SBL::Randgen_mixture_of_uniform_in_box_d generates points uniformly at random in such boxes, based
+on the <a HREF="https://numpy.org/doc/stable/reference/random/generated/numpy.random.uniform.html">
+numpy random uniform</a> numpy class.
+
+Note that the  interface is via two np.ndarrays (one for centers, one for widths),
+ in the same Euclidean space (that is the dimension of these arrays must be the same).
+
+To generate mixtures when the dimensions vary, see  Randgen_affine_mixture_staircase
+and Randgen_mixture.
+
+The main  parameters of the constructor are the centers and the associated widths.
+
+<br><p><b> Class Randgen_cross_d.</b>
+In the d-dimensional Euclidean space, let \eql{I_i(c, diam)} be the line segment of
+length \eql{2*diam} centered at point \eql{c}, and aligned on the i-th coordinate axis.
+This class generates points at random
+on the union of segments \eql{  \cup_{i=1,\dots,d} I_i(c, diam)}.
+
+It relies on Random_generator_uniform_in_box_d, each segment being represented
+as a box of null thickness except in one direction.
+
+The main parameters of the constructor are the center and the
+span--equal along each axis.
+
+<br><p><b> Class Randgen_affine_mixture_staircase.</b>
+Consider an affine mixture with \eql{k} components, each defined by a
+box of a given dimension--see above. Denote \eql{D=d_1+\dots+d_k} the
+sum of dimensions of all mixtures.
+
+This class samples each component in its proper dimension \eql{d_i}, but embeds all points
+in dimension \eql{D}.
+
+
+\subsection sec-Random_generation-gen General mixtures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Random_generation-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-Random_generation-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<br><p><b> Class Randgen_mixture_component.</b>  A class storing the
+main parameters of a mixture component (type, center, width, noise
+level, etc).
 
-\section sec-Random_generation-algos   Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+<br><p><b> Class Randgen_mixture.</b>
+A class to generate data points using (an unweighted) mixture of components.
+Reads a file to load the parameters of these individual components.
 
-\section sec-Random_generation-code  Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The following keywords are sought to generate points accordingly--see example below:
+\verbatim
+boxd, crossd, gaussiand-aa gaussiand
+\endverbatim
+
+If the dimension of the individual components is not the same, let
+\eql{D = \max_i d_i} be the largest value amongst all components. In
+that case, for a component whose dimension is \eql{d_i}, the samples are
+embedded into \eql{\Rd{D}} by padding zeros for the missing \eql{D-d_i}
+directions.
+
+Example mixture specification in 3D:
+\verbatim
+# segment
+model=boxd center=0,3,0 width=0,0,1  n=100
+# square
+model=boxd center=0,0 width=1,1  n=1000
+# 3D box
+model=boxd center=3,0,0 width=1,1,2  n=100
+# cross
+model=crossd center=-3,-3,-3 diam=10 n=100
+# 2D Gaussian
+model=gaussiand-aa center=-5,-5 variances=1,1 n=500
+# 3D Gaussian
+model=gaussiand-aa center=5,5,5 variances=2,2,20 n=500
+\endverbatim
+
+To generate the point cloud, run
+\verbatim
+sbl-random-generators.py -s mixture-spec-file.txt
+\endverbatim
+
+\anchor fig-mixture-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/mixture-example.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> An example mixture with 6 components </b>
+Nature of components: boxes of dimension 1,2,3; one cross of three segment; one 2D Gaussian, one 3D Gaussian.
+</td></tr>
+</table>
+</center>
 
 \section sec-Random_generation-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package is developed using numpy.
+
+Suggestions to visualize the point clouds generated are:
+
+\li <a HREF="https://www.meshlab.net/"> MeshLab</a>,
+\li CGALLab (the former Polyhedron_3) of CGAL <a HREF="https://www.cgal.org/"> Computational Geometry Algorithms Library</a>
 
 \sbl_end_package_user_manual{Random_generation}
 */

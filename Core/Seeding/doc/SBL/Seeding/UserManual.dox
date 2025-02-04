@@ -1,0 +1,17 @@
+/**
+\sbl_new_GT_package{Seeding, F. Cazals and G. Carriere, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Seeding}
+
+\sbl_add_logo_legend{Seeding}
+
+\sbl_add_authors{F. Cazals and G. Carriere}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{Seeding}
+*/

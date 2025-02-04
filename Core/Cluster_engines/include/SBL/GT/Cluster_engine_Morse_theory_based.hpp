@@ -225,8 +225,8 @@ namespace SBL
       template <class InputIterator>
       inline std::ostream& dump_clusters(InputIterator begin, InputIterator end, std::ostream& out)const;
             
-      template <class PointsIterator, class ClustersIterator>
-      inline void report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const;
+      template <class PointsIterator>
+      inline void report(PointsIterator p_begin, PointsIterator p_end, const std::string& prefix)const;
       
       //! @}
       //! \name Command line options
@@ -419,10 +419,10 @@ namespace SBL
     }
     
     template <class PointType, class DistanceFunction, template <class D> class TNNQuery, template <class G> class TGetDensity>
-    template <class PointsIterator, class ClustersIterator>
+    template <class PointsIterator>
     void
     T_Cluster_engine_Morse_theory_based<PointType, DistanceFunction, TNNQuery, TGetDensity>::
-    report(PointsIterator p_begin, PointsIterator p_end, ClustersIterator c_begin, ClustersIterator c_end, const std::string& prefix)const
+    report(PointsIterator p_begin, PointsIterator p_end, const std::string& prefix)const
     {
       std::string out_filename = prefix + "_persistence_diagram.txt";
       std::ofstream out(out_filename.c_str());

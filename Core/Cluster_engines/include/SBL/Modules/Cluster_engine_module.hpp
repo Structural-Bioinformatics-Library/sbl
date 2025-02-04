@@ -319,7 +319,7 @@ namespace SBL
       clusters_out.close();
 
       this->m_engine.report(this->m_points->begin(), this->m_points->end(), this->m_clusters.begin(), this->m_clusters.end(), prefix);
-       
+      
     }
     
   }//end namespace Modules

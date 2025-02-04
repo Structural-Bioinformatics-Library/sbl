@@ -8,6 +8,7 @@ if ( SBL_FOUND )
   
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-cluster-k-means-euclid)  
+    create_sbl_application(sbl-cluster-k-means-euclid-eigen)  
     create_sbl_application(sbl-cluster-k-means-lrmsd)  
     create_sbl_application(sbl-cluster-MTB-euclid)
   endif()

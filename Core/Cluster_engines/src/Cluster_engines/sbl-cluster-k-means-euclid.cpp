@@ -3,14 +3,25 @@
 #include "Cluster_engine_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/Cluster_engine_k_means.hpp>
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 #include <SBL/CSB/Conformation_traits_point_d.hpp>
+
+struct K_means_traits{
+  typedef CGAL::Cartesian_d<double>             K;
+  typedef K::Point_d                            Point_type;
+  typedef K::Vector_d                           Vector_type;
+  typedef K::Squared_distance_d                 Distance;
+  
+  typedef SBL::GT::T_Cluster_engine_k_means_com_euclidean<Point_type, Vector_type> Center_of_mass;
+};
+
 
 struct Traits
 {  
   typedef CGAL::Cartesian_d<double>             K;
   typedef K::Point_d                            Point;
   typedef K::Squared_distance_d                 Distance;
-  typedef SBL::GT::T_Cluster_engine_k_means<Point, K::Vector_d, Distance>  Cluster_engine;
+  typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits>  Cluster_engine;
 };
 
 typedef T_Cluster_engine_workflow<Traits>       Workflow;
