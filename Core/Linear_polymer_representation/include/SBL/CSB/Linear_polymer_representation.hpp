@@ -64,7 +64,7 @@ namespace SBL {
       
       //! The class itself
       typedef T_Linear_polymer_representation<Particle_traits, Molecular_covalent_structure,Conformation_type,Dihedral_angles_map_type>                 Self;
-    private:
+    protected:
 
       //Internal Classes
       class Is_Heavy;
@@ -284,14 +284,14 @@ namespace SBL {
       //! \param atom_name The name of the atom one wishes to get
       //! \param res The residue from which one wishes to get the atom
       //! \return Return a const reference toward the specified atom
-      inline const Atom& get_atom(const std::string& atom_name, const Residue& res) const;
+      inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
 
       //! \fn Atom get_incident_atom(std::string incident_atom_name, Residue& res)
       //! \brief Function to get the specified atom from the incident atoms of another atom
       //! \param atom_name The name of the atom one wishes to get
       //! \param atom The atom incident to the atom one wishes to get
       //! \return Return an atom object of the specified atom 
-      inline const Atom& get_incident_atom(std::string incident_atom_name, const Atom& atom);
+      inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
  
       //! @}
       //! \name Accessors
@@ -984,10 +984,11 @@ public:
         return ++it;
       }
 
-      reference operator*() const
+      reference operator*()
       {
         assert(this->m_a_it != this->m_end_it);
-        return *(*this->m_P)[this->m_a_it->atom_serial_number()];
+        //Sanity check that the atom is loaded in the covalent structure
+        return *(*this->m_P)[this->m_P->m_covalent_structure.get_atom_serial_number_particle(this->m_a_it->atom_serial_number())];
       }
 
     };//end class Residue_atoms_iterator
@@ -1065,7 +1066,8 @@ public:
       reference operator*() const
       {
         assert(this->m_a_it != this->m_end_it);
-        return *(*this->m_P)[this->m_a_it->atom_serial_number()];
+        //Sanity check that the atom is loaded in the covalent structure
+        return *(*this->m_P)[this->m_P->m_covalent_structure.get_atom_serial_number_particle(this->m_a_it->atom_serial_number())];
       }
 
     };//end class Residue_atoms_const_iterator
@@ -2691,26 +2693,26 @@ public:
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
-    const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    Atom&
+    std::pair<bool, const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Atom*>
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     get_atom(const std::string& atom_name, const Residue& res) const
     {
       for(Residue_atoms_const_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++)
         if((*it).atom_name().compare(atom_name) == 0)
-          return *it;
+          return std::pair<bool, const Atom*>(true, &(*it));
+      return std::pair<bool, const Atom*>(false, nullptr);
     }
 
     // Attention : this function does not handle the case of 2 incident atoms with the same name
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
-    const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    Atom&
+    std::pair<bool, const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Atom*>
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    get_incident_atom(std::string incident_atom_name, const Atom& atom)
+    get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const
     {
-      for(Incident_atoms_iterator it = this->incident_atoms_begin(atom); it != this->incident_atoms_end(atom); it++)
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(atom); it != this->incident_atoms_end(atom); it++)
         if((*it).atom_name().compare(incident_atom_name) == 0)
-          return *it;
+          return std::pair<bool, const Atom*>(true, &(*it));
+      return std::pair<bool, const Atom*>(false, nullptr);
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>

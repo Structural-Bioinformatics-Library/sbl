@@ -111,6 +111,13 @@ namespace SBL {
       typedef typename Base::Atoms_iterator                              Atoms_iterator;
       //! Iterator through all atoms within the chain (const)
       typedef typename Base::Atoms_const_iterator                        Atoms_const_iterator;
+      //! Iterator through all atoms within a residue
+      typedef typename Base::Residue_atoms_iterator                      Residue_atoms_iterator;
+      //! Iterator through all atoms within a residue (const)
+      typedef typename Base::Residue_atoms_const_iterator                Residue_atoms_const_iterator;
+      //! Checks whether an atom is a heavy atom
+      typedef typename Base::Is_Heavy                                    Is_Heavy;
+
      //! Iterator through all the c-alpha atoms within the polypeptide chain
       typedef boost::filter_iterator<Is_Calpha, Atoms_iterator>                     Calpha_iterator;
       //! Iterator through all the c-alpha atoms within the polypeptide chain (const)
@@ -162,6 +169,8 @@ namespace SBL {
       // Ordred list of atoms in each side chains, Calpha and Cbeta omitted
       // http://www.mlb.co.jp/linux/science/garlic/doc/commands/dihedrals.html
       static const std::map<std::string, std::vector<std::string>> SIDE_CHAIN_ATOMS_REFERENCE_TABLE;
+
+      static const std::map<std::string, unsigned> RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE;
       //! @}
       //! \name Constructors
       //! @{
@@ -250,6 +259,12 @@ namespace SBL {
       //! \param resn The residue sequence number of the residue in question
       //! \return Return phi value as float type
       inline FT get_omega_angle(unsigned resn) const;
+
+      //! \fn bool is_residue_heavy_atoms_embedded(const Residue& res) const 
+      //! \brief Returns whether a residue's heavy atoms are all embedded
+      //! \param res A const ref to the residue in question.
+      //! \return Return true if all heavy atoms of the residue are embedded, false otherwise
+      inline bool is_residue_heavy_atoms_embedded(const Residue& res) const;
 
 
       //! @}
@@ -426,6 +441,33 @@ namespace SBL {
       {"TYR", {"CG", "CD1"}},
       {"VAL", {"CG1"}}
     };
+    
+    
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const std::map<std::string, unsigned> 
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE = {
+      {"ALA", 6},
+      {"ARG", 12},
+      {"ASN", 9},
+      {"ASP", 9},
+      {"CYS", 7},
+      {"GLN", 10},
+      {"GLU", 10},
+      {"GLY", 5},
+      {"HIS", 11},
+      {"ILE", 9},
+      {"LEU", 9},
+      {"LYS", 10},
+      {"MET", 9},
+      {"PHE", 12},
+      {"PRO", 8},
+      {"SER", 7},
+      {"THR", 8},
+      {"TRP", 15},
+      {"TYR", 13},
+      {"VAL", 8},
+    };
+
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -874,14 +916,14 @@ namespace SBL {
       	//ALA nor GLY
         if (this->m_end_chi_index == 0) return;
 
-        const Atom& Calpha = *it;
-        const Atom& N = P->get_incident_atom("N", Calpha); // incident N
-        const Atom& Cbeta = P->get_incident_atom("CB", Calpha);
+        const Atom* Calpha = &(*it);
+        const Atom* N = P->get_incident_atom("N", *Calpha).second; // incident N
+        const Atom* Cbeta = P->get_incident_atom("CB", *Calpha).second;
         
         std::string right_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name())[0];// last in the 4-tuple
-        const Atom& right_atom = P->get_incident_atom(right_atom_name, Cbeta);
+        const Atom* right_atom = P->get_incident_atom(right_atom_name, *Cbeta).second;
 
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(&N, &Calpha, &Cbeta, &right_atom);
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(N, Calpha, Cbeta, right_atom);
       }
 
 
@@ -932,7 +974,7 @@ namespace SBL {
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(this->m_residue.residue_name())[this->m_current_chi_index];
-        const Atom* next_atom = &this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
         
       	// permutation in the 4-tuple
         const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
@@ -1077,6 +1119,24 @@ namespace SBL {
         return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
       }
     };//end class Chi_const_iterator
-    
+ 
+ 
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    bool
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    is_residue_heavy_atoms_embedded(const Residue& res) const
+    {
+      unsigned residue_size = 1;
+
+      for(Residue_atoms_const_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++){
+        if (Is_Heavy()(*it))
+          residue_size++;
+      }
+
+      return (residue_size == RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE.at(res.residue_name()));
+    }
+
+   
   }//end namespace CSB
 }//end namespace SBL

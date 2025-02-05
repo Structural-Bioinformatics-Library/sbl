@@ -489,6 +489,7 @@ namespace SBL {
         //Set its index.
         if (p.first) {
           mcs.set_particle_position(p.second, i);
+          mcs.set_atom_serial_number_particle(it->first, p.second);
           mcs.get_graph()[p.second].atom = it->second;
 	  // std::cerr << "xfc debug set position for " << it->second->atom_name() << " " << it->second->atom_serial_number() << "\n";
         } else {
@@ -510,6 +511,7 @@ namespace SBL {
               auto h3 = mcs.add_particle(p);
               mcs.add_bond(h3, n.second);
               mcs.set_particle_position(h3, i);
+              mcs.set_atom_serial_number_particle(it->first, h3);
               mcs.get_graph()[h3].atom = it->second;
             }
           }//H3

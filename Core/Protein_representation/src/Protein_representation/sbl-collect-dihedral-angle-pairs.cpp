@@ -73,8 +73,13 @@ int main(int argv, char** argc){
   std::filesystem::create_directory("angle_values");
 
   Protein_representation& prot = *(loader.get_protein_representations()[0]); 
- 
+  
+  unsigned chain_idx = 1;
+
   for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++){
+    std::cout << "Chain " << chain_idx << "\n";
+    chain_idx++;
+
     Polypeptide_chain& chain = it->second;    
 
     Polypeptide_chain::Residues_iterator prevres = chain.residues_begin();
@@ -83,13 +88,17 @@ int main(int argv, char** argc){
     res++;
     prevres++;
 
+    unsigned valid_pairs = 0;
+    unsigned total_pairs = 0;
+
     for(; std::next(res) != chain.residues_end(); res++, prevres++){
-      if ((*res).residue_sequence_number() != (*prevres).residue_sequence_number() + 1)
+      total_pairs++;
+
+      if (((*res).residue_sequence_number() != (*prevres).residue_sequence_number() + 1) || 
+         !chain.is_residue_heavy_atoms_embedded(*prevres) || !chain.is_residue_heavy_atoms_embedded(*res))
         continue;
-
-  //    std::string name = "CA";
-  //    std::cout << chain.get_atom(name, *res).atom_name() << std::endl;
-
+      
+      valid_pairs++;
 
       std::string resname1 = (*prevres).residue_name();
       std::string resname2 = (*res).residue_name();
@@ -103,35 +112,6 @@ int main(int argv, char** argc){
       double psi2 = chain.get_psi_angle(*res);
       double omega2 = chain.get_omega_angle(*res);
       Polypeptide_chain::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
-
-/*
-      std::cout << "resname1 " << resname1 << " resn " << resn1 << std::endl;
-      std::cout << "resname2 " << resname2 << " resn " << resn2 << std::endl;
-
-
-      std::cout << "phi1 " << phi1 << std::endl;
-      std::cout << "psi1 " << psi1 << std::endl;
-      std::cout << "omega1 " << omega1 << std::endl;
-
-
-
-      int i = 1;
-      for (Polypeptide_chain::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++, i++){
-        std::cout << "chi1_" << i << " " << (*it).get_dihedral_angle() << std::endl;
-      }
-
-      std::cout << "phi2 " << phi2 << std::endl;
-      std::cout << "psi2 " << psi2 << std::endl;
-      std::cout << "omega2 " << omega2 << std::endl;
-
-      i = 1;
-      for (Polypeptide_chain::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++, i++){
-        std::cout << "chi2_" << i << " " << (*it).get_dihedral_angle() << std::endl;
-      }
-
-
-      std::cout << std::endl;
-*/
 
       std::string dirpath = "angle_values/" + resname1 + "_" + resname2;
       std::filesystem::create_directory(dirpath);
@@ -152,6 +132,8 @@ int main(int argv, char** argc){
       outfile << std::endl;
       outfile.close();
     }
+
+    std::cout << "Collected " << valid_pairs << " pairs (out of " << total_pairs << ")\n";
   }
 
   return 0;

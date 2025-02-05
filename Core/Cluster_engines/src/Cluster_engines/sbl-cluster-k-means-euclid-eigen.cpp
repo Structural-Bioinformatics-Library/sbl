@@ -5,6 +5,7 @@
 #include <SBL/GT/Cluster_engine_k_means.hpp>
 #include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 #include <SBL/CSB/Conformation_traits_point_d.hpp>
+#include <SBL/GT/Gaussian_mixture_model.hpp>
 #include <eigen3/Eigen/Dense>
 
 struct K_means_traits{

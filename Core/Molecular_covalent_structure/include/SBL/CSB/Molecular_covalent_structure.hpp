@@ -202,6 +202,8 @@ namespace SBL {
       inline bool is_embedded(Particle_rep p)const;
 
       inline int get_particle_linearPosition(Particle_rep p)const;
+      //! Get the Particle_rep of an atom from the atom's serial number
+      inline Particle_rep get_atom_serial_number_particle(int atom_serial_number)const;
 
       template <class Conformation>
       inline const typename SBL::CSB::T_Conformation_traits<Conformation>::FT& get_x(const Conformation& C, Particle_rep p)const;
@@ -238,6 +240,7 @@ namespace SBL {
       inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
 	
       inline void set_particle_position(Particle_rep p, int position);
+      inline void set_atom_serial_number_particle(int atom_serial_number, Particle_rep p);
 
       //! @}
       //! \name Traversal
@@ -333,6 +336,7 @@ namespace SBL {
 
       // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
       std::vector<int>                     m_particleRep_to_linearPosition;
+      std::map<int, Particle_rep>          m_atomSerialNumber_to_particleRep;
 
       std::vector<Torsion_angle_rep>       m_improper_constraints;
       //! @}
@@ -1212,6 +1216,13 @@ namespace SBL {
       assert(p < this->m_particleRep_to_linearPosition.size());
       return this->m_particleRep_to_linearPosition[p];
     }
+ 
+    template <class ParticleInfo>
+    typename T_Molecular_covalent_structure<ParticleInfo>::Particle_rep 
+    T_Molecular_covalent_structure<ParticleInfo>::get_atom_serial_number_particle(int atom_serial_number)const
+    {
+      return this->m_atomSerialNumber_to_particleRep.at(atom_serial_number);
+    }
     
 
     template <class ParticleInfo>
@@ -1361,6 +1372,13 @@ namespace SBL {
     T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
     {
       this->m_particleRep_to_linearPosition[p] = position;
+    }
+ 
+    template <class ParticleInfo>
+    void
+    T_Molecular_covalent_structure<ParticleInfo>::set_atom_serial_number_particle(int atom_serial_number, Particle_rep p)
+    {
+      this->m_atomSerialNumber_to_particleRep[atom_serial_number] = p;
     }
     
 
@@ -1518,6 +1536,14 @@ namespace SBL {
         if (lp != -1) {
           old_linear_position_to_new_particleRep[lp] = new_vi;
         }
+      }
+
+      // Atom serial number to Particle_rep 
+      for (auto it = this->m_atomSerialNumber_to_particleRep.begin(); it != this->m_atomSerialNumber_to_particleRep.end(); it++)
+      {
+        // For each atom serial number find the corresponding particle rep in the new subgraph
+        auto new_vi = S.m_particleInfo_to_particleRep[this->m_graph[it->second]];
+        S.set_atom_serial_number_particle(it->first, new_vi);
       }
 
       // To obtain the final conformation mapping
