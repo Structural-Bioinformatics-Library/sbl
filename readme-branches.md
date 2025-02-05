@@ -42,6 +42,16 @@ Unique packages with changes {'Cradle_dynamics'}
 * (fc) compilation pbs
 * (fc) redesign *.md + docs
 
+# i ##############################################################################
+# live branch exp/bp
+# i ##############################################################################
+
+* merge from exp/bp: 
+Cluster_engines Seeding 
+Protein_representation 
+Random_generation 
+MolecularGeometry
+
 
 # i ##############################################################################
 # live branch chr-rna
@@ -73,7 +83,6 @@ ptb-04020413-fcazals> find . -name redesign.md
 ## exp/multiloop : akshat
 ## exp/tlc : timothee
 ## exp/cryo : markus schreiber
-
 
 
 # i ##############################################################################
