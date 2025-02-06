@@ -26,7 +26,9 @@
 #ifndef _SBL_GT_SEED_RESELECTORS_HPP_
 #define _SBL_GT_SEED_RESELECTORS_HPP_
 
-#include <SBL/GT/Point_implementations.hpp>
+#include <CGAL/Cartesian_d.h>
+#include <eigen3/Eigen/Dense>
+
 namespace SBL
 {
   namespace GT
@@ -41,16 +43,16 @@ namespace SBL
 
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Functor implementing distance between points
+       \tparam Cost Functor implementing cost between points
        \tparam CandidateMetricCalculator Functor to compute metric from set of seeds
        }
     */
-    template <class PointType, class VectorType, class Distance, class Candidate_metric_calculator>
+    template <class PointType, class VectorType, class Cost, class Candidate_metric_calculator>
     class T_Seed_reselector{
       //Types
       
     public:
-      typedef T_Seed_reselector<PointType, VectorType, Distance, Candidate_metric_calculator> Self;
+      typedef T_Seed_reselector<PointType, VectorType, Cost, Candidate_metric_calculator> Self;
       typedef double                                                                             FT;
 
       //! \name Attributes
@@ -86,8 +88,8 @@ namespace SBL
 
 // Class T_Seed_reselector
 //i===============================================================================
-    template <class PointType, class VectorType, class Distance, class Candidate_metric_calculator>
-    T_Seed_reselector<PointType, VectorType, Distance, Candidate_metric_calculator>::
+    template <class PointType, class VectorType, class Cost, class Candidate_metric_calculator>
+    T_Seed_reselector<PointType, VectorType, Cost, Candidate_metric_calculator>::
     T_Seed_reselector(void)
       : m_rd(),
 	m_rng(this->m_rd()),
@@ -95,8 +97,8 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance, class Candidate_metric_calculator>
-    T_Seed_reselector<PointType, VectorType, Distance, Candidate_metric_calculator>::
+    template <class PointType, class VectorType, class Cost, class Candidate_metric_calculator>
+    T_Seed_reselector<PointType, VectorType, Cost, Candidate_metric_calculator>::
     T_Seed_reselector(int generator)
     : m_rd(),
       m_rng(generator),
@@ -104,8 +106,8 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance, class Candidate_metric_calculator>
-    T_Seed_reselector<PointType, VectorType, Distance, Candidate_metric_calculator>::
+    template <class PointType, class VectorType, class Cost, class Candidate_metric_calculator>
+    T_Seed_reselector<PointType, VectorType, Cost, Candidate_metric_calculator>::
     T_Seed_reselector(const Self& other)
     : m_rd(),
       m_rng(other.m_rng),
@@ -113,17 +115,17 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance, class Candidate_metric_calculator>
+    template <class PointType, class VectorType, class Cost, class Candidate_metric_calculator>
     template <class InputIterator, class ReplaceIterator>
     ReplaceIterator
-    T_Seed_reselector<PointType, VectorType, Distance, Candidate_metric_calculator>::
+    T_Seed_reselector<PointType, VectorType, Cost, Candidate_metric_calculator>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, ReplaceIterator seeds, std::size_t n_local_trials)
     {
-      // NB: distances are actually squared distances, see new_distance below
+      // NB: costs are typically assumed to be squared distances 
       // Two is the exponent with which the k-means++ theorem is obtained in Arthur et al, SODA paper
       std::size_t n = std::distance(begin, end);
-      std::vector<FT> distances(n, (std::numeric_limits<FT>::max)());
-      std::vector<FT> distances_cumulative(n);
+      std::vector<FT> costs(n, (std::numeric_limits<FT>::max)());
+      std::vector<FT> costs_cumulative(n);
       std::vector<int> closest_seed(n, -1);
       std::vector<std::size_t> seed_datapoint_indices;
       Candidate_metric_calculator metric_calculator = Candidate_metric_calculator();
@@ -133,17 +135,17 @@ namespace SBL
         ReplaceIterator seed = seeds;
         std::advance(seed, seed_idx);
  
-        FT best_distance = (std::numeric_limits<FT>::max)();
+        FT best_cost = (std::numeric_limits<FT>::max)();
         std::size_t closest_point = 0;
 
         std::size_t j = 0;      
         for(InputIterator it = begin; it != end; it++, j++)
         {
-          FT distance = Distance()(*seed, *it);
+          FT cost = Cost()(*seed, *it);
 
           // all seeds must be unique
-          if (distance < best_distance && std::find(seed_datapoint_indices.begin(), seed_datapoint_indices.end(), j) == seed_datapoint_indices.end()){
-            best_distance = distance;
+          if (cost < best_cost && std::find(seed_datapoint_indices.begin(), seed_datapoint_indices.end(), j) == seed_datapoint_indices.end()){
+            best_cost = cost;
             closest_point = j;
           }
         }
@@ -153,7 +155,7 @@ namespace SBL
       
       // reselection of the k seeds
       for(int i = k - 1; i >= 0; i--){
-          FT cumulated_distances = 0;
+          FT cumulated_costs = 0;
               
           // Compute d2 weighting and closest seeds 
           // The seed to be replaced is excluded from calculation
@@ -161,7 +163,7 @@ namespace SBL
           for(InputIterator it = begin; it != end; it++, j++)
             {
                               
-              FT best_distance = (std::numeric_limits<FT>::max)();
+              FT best_cost = (std::numeric_limits<FT>::max)();
               int best_seed = -1;
 
               for(std::size_t seed_idx = 0; seed_idx < k; seed_idx++){
@@ -172,20 +174,19 @@ namespace SBL
                 InputIterator seed = begin;
                 std::advance(seed, seed_datapoint_indices[seed_idx]); 
 
-                FT distance = Distance()(*seed, *it);
-                distance = distance * distance;
-                if (distance < best_distance){
-                  best_distance = distance;
+                FT cost = Cost()(*seed, *it);
+                if (cost < best_cost){
+                  best_cost = cost;
                   best_seed = seed_idx;
                 }  
               }
 
-              distances[j] = best_distance;
+              costs[j] = best_cost;
               closest_seed[j] = best_seed;
             
 
-              cumulated_distances += distances[j];
-              distances_cumulative[j] = cumulated_distances;
+              cumulated_costs += costs[j];
+              costs_cumulative[j] = cumulated_costs;
             }
 
           // ensure seeds are assigned to themselves
@@ -196,7 +197,7 @@ namespace SBL
           }
 
           // check whether there is a way to select a new center
-          FT total_probability = distances_cumulative.back(); // last entry in the vector
+          FT total_probability = costs_cumulative.back(); // last entry in the vector
           assert(total_probability != 0);
           
           std::uniform_real_distribution<double> dicef(0, total_probability);
@@ -204,7 +205,7 @@ namespace SBL
           // NB: upper_bound():
           // Returns an iterator pointing to the first element in the range [first, last) such that value < element 
 
-          // this can not select end(), since random_ds < total_probability (i.e. distances_cumulative.back())
+          // this can not select end(), since random_ds < total_probability (i.e. costs_cumulative.back())
           // this can not select an already selected item since either (by considering that upper bounds returns greater)
           //  - aready selected item is at 0, and its value is 0.0
           //  - or its value is equal to value of previous element
@@ -223,10 +224,10 @@ namespace SBL
               }
               else{
               candidate_index =
-                std::upper_bound(distances_cumulative.begin(),
-                    distances_cumulative.end(),
+                std::upper_bound(costs_cumulative.begin(),
+                    costs_cumulative.end(),
                     dic) -
-                distances_cumulative.begin();
+                costs_cumulative.begin();
               }
 
               InputIterator candidate = begin;
@@ -240,13 +241,11 @@ namespace SBL
 
               // replace old seed with new seed
               new_seed_datapoint_indices[i] = candidate_index;
-              // compute d2 distances for new seed
               j = 0; 
               for(InputIterator it = begin; it != end; it++, j++)
               {
-                FT new_distance = Distance()(*candidate, *it);
-                new_distance = new_distance*new_distance; // NB: plus_plus uses squared distances !!!
-                if(new_distance < distances[j])
+                FT new_cost = Cost()(*candidate, *it);
+                if(new_cost < costs[j])
                   new_closest_seed[j] = i;
               }
     
@@ -283,10 +282,10 @@ namespace SBL
 
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Functor implementing distance between points
+       \tparam Cost Functor implementing cost between points
        }
     */
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     struct T_seed_inertia_calculator{
 
         template <class InputIterator>
@@ -300,9 +299,8 @@ namespace SBL
             InputIterator seed = begin;
             std::advance(seed, seeds_indices[closest_seeds[i]]);
 
-            double distance = Distance()(*seed, *it);
-            distance = distance * distance;
-            inertia += distance;
+            double cost = Cost()(*seed, *it);
+            inertia += cost;
           }
           
           return inertia;
@@ -318,14 +316,14 @@ namespace SBL
        
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Functor implementing distance between points
+       \tparam Cost Functor implementing cost between points
        }
     */
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     struct T_com_inertia_calculator;
     
-    template <>
-    struct T_com_inertia_calculator<Eigen::VectorXd, Eigen::VectorXd, Euclidian_distance> {
+    template <class Cost>
+    struct T_com_inertia_calculator<Eigen::VectorXd, Eigen::VectorXd, Cost> {
       typedef Eigen::VectorXd Point;
 
       template <class InputIterator>
@@ -349,20 +347,18 @@ namespace SBL
         
         i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
-          double distance = Euclidian_distance()(centers_of_mass[closest_seeds[i]], *it);
-          distance = distance * distance;
-          COM_inertia += distance;
+          double cost = Cost()(centers_of_mass[closest_seeds[i]], *it);
+          COM_inertia += cost;
         }
         
         return COM_inertia;
       }
     }; 
       
-    template <>
-    struct T_com_inertia_calculator<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d, CGAL::Cartesian_d<double>::Squared_distance_d> {
+    template <class Cost>
+    struct T_com_inertia_calculator<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d, Cost> {
       typedef CGAL::Cartesian_d<double>::Point_d         Point;
       typedef CGAL::Cartesian_d<double>::Vector_d        Vector;     
-      typedef CGAL::Cartesian_d<double>::Squared_distance_d      Distance;
 
       template <class InputIterator>
       double operator()(InputIterator begin, InputIterator end, std::vector<int> closest_seeds, std::vector<size_t> seeds_indices){
@@ -386,9 +382,8 @@ namespace SBL
         i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
           Vector c = centers_of_mass[closest_seeds[i]];
-          double distance = Distance()(Point(c.dimension(), c.cartesian_begin(), c.cartesian_end()), *it);
-          distance = distance * distance;
-          COM_inertia += distance;
+          double cost = Cost()(Point(c.dimension(), c.cartesian_begin(), c.cartesian_end()), *it);
+          COM_inertia += cost;
         }
         
         return COM_inertia;

@@ -95,8 +95,8 @@ namespace SBL
   namespace GT
   {
     template <class PointType, class VectorType>                  class T_Seed_selector_random;
-    template <class PointType, class VectorType, class Distance>  class T_Seed_selector_k_means_plus_plus;
-    template <class PointType, class VectorType, class Distance>  class T_Seed_selector_minimax;
+    template <class PointType, class VectorType, class Cost>  class T_Seed_selector_k_means_plus_plus;
+    template <class PointType, class VectorType, class Cost>  class T_Seed_selector_minimax;
     
     /**
        \sbl_add_package_main_class{Seeding, T_Seed_selector_random,
@@ -153,15 +153,15 @@ namespace SBL
       
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Compute the distance between a point and a center of mass.
+       \tparam Cost Compute the cost for a point and a center of mass.
        }
     */
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     class T_Seed_selector_k_means_plus_plus{
       //Types
       
     public:
-      typedef T_Seed_selector_k_means_plus_plus<PointType, VectorType, Distance> Self;
+      typedef T_Seed_selector_k_means_plus_plus<PointType, VectorType, Cost> Self;
       typedef double                                                                             FT;
 
       //! \name Attributes
@@ -196,20 +196,20 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{Seeding, T_Seed_selector_minimax,
-       Select seeds by maximizing the min distance between seeds at each selection step, 
+       Select seeds by maximizing the min cost for seeds at each selection step, 
        
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Compute the distance between a point and a center of mass.
+       \tparam Cost Compute the cost for a point and a center of mass.
        }
     */
 
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     class T_Seed_selector_minimax{
       //Types
     public:
 
-      typedef T_Seed_selector_minimax<PointType, VectorType, Distance> Self;
+      typedef T_Seed_selector_minimax<PointType, VectorType, Cost> Self;
       typedef PointType                                                                        Point;
       typedef double                                                                           FT;
       
@@ -296,8 +296,8 @@ namespace SBL
 
 // Class T_Seed_selector_k_means_plus_plus
 //i===============================================================================
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Cost>::
     T_Seed_selector_k_means_plus_plus(void)
       : m_rd(),
 	m_rng(this->m_rd()),
@@ -305,8 +305,8 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Cost>::
     T_Seed_selector_k_means_plus_plus(int generator)
     : m_rd(),
       m_rng(generator),
@@ -314,8 +314,8 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Cost>::
     T_Seed_selector_k_means_plus_plus(const Self& other)
     : m_rd(),
       m_rng(other.m_rng),
@@ -323,17 +323,17 @@ namespace SBL
     {
     }
 
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Distance>::
+    T_Seed_selector_k_means_plus_plus<PointType, VectorType, Cost>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out, std::size_t n_local_trials)
     {
-      // NB: distances are actually squared distances, see new_distance below
+      // NB: costs are typically assumed to be squared distances
       // Two is the exponent with which the k-means++ theorem is obtained in Arthur et al, SODA paper
       std::size_t n = std::distance(begin, end);
-      std::vector<FT> distances(n, (std::numeric_limits<FT>::max)());
-      std::vector<FT> distances_cumulative(n);
+      std::vector<FT> costs(n, (std::numeric_limits<FT>::max)());
+      std::vector<FT> costs_cumulative(n);
       std::vector<std::size_t> indices;
       
       // first seed: random input point
@@ -346,26 +346,25 @@ namespace SBL
     
       // choice of the remaining k-1 seeds
       for(std::size_t i = 1; i < k; i++){
-	  FT cumulated_distances = 0;
+	  FT cumulated_costs = 0;
 	  
 	  InputIterator current = begin;
 	  std::advance(current, indices.back());
        
-	  // distances holds closest distance that points have, so just test new coming center (i.e. centers.back())
+	  // costs holds smallest cost that points have, so just test new coming center (i.e. centers.back())
 	  std::size_t j = 0;
 	  for(InputIterator it = begin; it != end; it++, j++)
 	    {
-	      FT new_distance = Distance()(*current, *it);
-	      new_distance = new_distance*new_distance; // NB: plus_plus uses squared distances !!!
-	      if(new_distance < distances[j])
-		distances[j] = new_distance;
+	      FT new_cost = Cost()(*current, *it);
+	      if(new_cost < costs[j])
+		costs[j] = new_cost;
 	      
-	      cumulated_distances += distances[j];
-	      distances_cumulative[j] = cumulated_distances;
+	      cumulated_costs += costs[j];
+	      costs_cumulative[j] = cumulated_costs;
 	    }
       
 	  // check whether there is a way to select a new center
-	  FT total_probability = distances_cumulative.back(); // last entry in the vector
+	  FT total_probability = costs_cumulative.back(); // last entry in the vector
 	  assert(total_probability != 0);
 	  
 	  std::uniform_real_distribution<double> dicef(0, total_probability);
@@ -373,40 +372,39 @@ namespace SBL
 	  // NB: upper_bound():
 	  // Returns an iterator pointing to the first element in the range [first, last) such that value < element 
 
-	  // this can not select end(), since random_ds < total_probability (i.e. distances_cumulative.back())
+	  // this can not select end(), since random_ds < total_probability (i.e. costs_cumulative.back())
 	  // this can not select an already selected item since either (by considering that upper bounds returns greater)
 	  //  - aready selected item is at 0, and its value is 0.0
 	  //  - or its value is equal to value of previous element
     
     std::size_t index;
-    FT best_distance = (std::numeric_limits<FT>::max)();
+    FT best_cost = (std::numeric_limits<FT>::max)();
 
     for (unsigned t = 0; t < n_local_trials; t++){
         FT dic =dicef(this->m_ref);
         std::size_t candidate_index =
-          std::upper_bound(distances_cumulative.begin(),
-              distances_cumulative.end(),
+          std::upper_bound(costs_cumulative.begin(),
+              costs_cumulative.end(),
               dic) -
-          distances_cumulative.begin();
+          costs_cumulative.begin();
         
 
         // Compute SSE of datapoints to closest seeds
-        FT distance_sum = 0;
+        FT cost_sum = 0;
         std::size_t j = 0;
       	for(InputIterator it = begin; it != end; it++, j++)
 	      {
           InputIterator candidate = begin;
           std::advance(candidate, candidate_index);
               
-          FT new_distance = Distance()(*candidate, *it);
-          new_distance = new_distance*new_distance;
+          FT new_cost = Cost()(*candidate, *it);
           
-          distance_sum += new_distance < distances[j] ? new_distance : distances[j];
+          cost_sum += new_cost < costs[j] ? new_cost : costs[j];
         }
 
         // Best seed is the one that provides lowest SSE
-        if (distance_sum < best_distance){
-          best_distance = distance_sum;
+        if (cost_sum < best_cost){
+          best_cost = cost_sum;
           index = candidate_index;
         }
     }
@@ -422,34 +420,34 @@ namespace SBL
 
 // Class T_Seed_selector_min_max
 //i===============================================================================
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_minimax<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_minimax<PointType, VectorType, Cost>::
     T_Seed_selector_minimax(void)
       : m_rd(),
 	m_rng(this->m_rd())
     {
     }
 
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_minimax<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_minimax<PointType, VectorType, Cost>::
     T_Seed_selector_minimax(int generator)
     : m_rd(),
       m_rng(generator)
     {
     }
 
-    template <class PointType, class VectorType, class Distance>
-    T_Seed_selector_minimax<PointType, VectorType, Distance>::
+    template <class PointType, class VectorType, class Cost>
+    T_Seed_selector_minimax<PointType, VectorType, Cost>::
     T_Seed_selector_minimax(const Self& other)
     : m_rd(),
       m_rng(other.m_rng)
     {
     }
     
-    template <class PointType, class VectorType, class Distance>
+    template <class PointType, class VectorType, class Cost>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Seed_selector_minimax<PointType, VectorType, Distance>::
+    T_Seed_selector_minimax<PointType, VectorType, Cost>::
     operator()(std::size_t k, InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::size_t n = std::distance(begin, end);
@@ -464,7 +462,7 @@ namespace SBL
       //select the remaining centers
       for(std::size_t i = 1; i < k; i++)
 	{
-	  //for each point, compute the minimal distance towards the selected centers, and keep the maximal one
+	  //for each point, compute the minimal cost towards the selected centers, and keep the maximal one
 	  InputIterator max;
 	  FT max_d = 0;
 	  for(InputIterator it = begin; it != end; it++)
@@ -472,7 +470,7 @@ namespace SBL
 	      FT min_d = 0;
 	      for(unsigned j = 0; j < centers.size(); j++)
 		{
-		  FT d = Distance()(centers[j], *it);
+		  FT d = Cost()(centers[j], *it);
 		  if(j == 0 || d < min_d)
 		    min_d = d;
 		}

@@ -11,7 +11,7 @@ struct K_means_traits{
   typedef CGAL::Cartesian_d<double>             K;
   typedef K::Point_d                            Point_type;
   typedef K::Vector_d                           Vector_type;
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Point_type>     Distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Point_type>     Cost;
   
   typedef SBL::GT::T_Cluster_engine_k_means_com_euclidean<Point_type, Vector_type> Center_of_mass;
 };
@@ -20,7 +20,7 @@ struct Traits
   typedef CGAL::Cartesian_d<double>             K;
   typedef K::Point_d                            Point;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Point>     Distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Point>     Cost;
 
   typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits>  Cluster_engine;
 };
@@ -29,7 +29,7 @@ typedef T_Cluster_engine_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-cluster-k-means-lrmsd", "This application implements k-means for Point_d data and the lRMSD distance.");
+  Workflow workflow("sbl-cluster-k-means-lrmsd", "This application implements k-means for Point_d data and the lRMSD distance as cost.");
   workflow.start(argc, argv);  
   return 0;
 }

@@ -65,6 +65,8 @@
 #include <iostream>
 #endif
 
+#include <SBL/Models/Point_adaptor.hpp>
+
 namespace SBL
 {
 
@@ -332,7 +334,7 @@ namespace SBL
 		  if(line.size() < 2)
 		    continue;
       p = PointD_filler()(line);
-      if (p.size() == 0)
+      if (get_dimension(p) == 0)
         continue;
 		  this->m_points.back().push_back(p);
 		}

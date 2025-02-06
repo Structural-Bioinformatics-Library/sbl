@@ -90,6 +90,8 @@
 #include <boost/program_options.hpp>
 #endif
 
+#include <CGAL/Cartesian_d.h>
+#include <eigen3/Eigen/Dense>
 
 namespace SBL
 {

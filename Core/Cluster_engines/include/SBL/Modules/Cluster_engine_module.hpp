@@ -318,7 +318,7 @@ namespace SBL
       this->m_engine.dump_clusters(this->m_clusters.begin(), this->m_clusters.end(), clusters_out);
       clusters_out.close();
 
-      this->m_engine.report(this->m_points->begin(), this->m_points->end(), this->m_clusters.begin(), this->m_clusters.end(), prefix);
+      this->m_engine.report(this->m_points->begin(), this->m_points->end(), prefix);
       
     }
     

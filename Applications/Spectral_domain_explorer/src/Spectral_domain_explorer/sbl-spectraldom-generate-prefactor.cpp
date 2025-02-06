@@ -3,13 +3,13 @@
 #include <random>
 
 #include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
-#include <SBL/GT/Cluster_engine_k_means_generic.hpp>
+#include <SBL/GT/Cluster_engine_k_means.hpp>
 
 using namespace boost;
 
 // Types for kmeans
 //i===============================================================================
-class Distance_Sd{
+class Squared_distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
     double tmp = u.dot(v), dot = tmp;
@@ -17,7 +17,7 @@ class Distance_Sd{
       dot = -1;
     else if (tmp>1)
       dot = 1;
-    return std::acos( dot );
+    return std::acos( dot ) * std::acos( dot );
   }
 };
 
@@ -32,7 +32,7 @@ public:
 struct K_means_Sd_traits{
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
-  typedef Distance_Sd Distance;
+  typedef Squared_distance_Sd Cost;
   // Center of mass and its initializer, which depends on the dimension, see above
   typedef Com_initializer                                           Center_of_mass_initializer;
   // Functor to initialize the com

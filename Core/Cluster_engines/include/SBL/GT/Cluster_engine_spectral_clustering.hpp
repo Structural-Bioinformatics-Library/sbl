@@ -118,7 +118,7 @@ typedef graph_traits<SC_graph_type>::out_edge_iterator  SCG_incident_edges;
 // Types for kmeans
 //i===============================================================================
 // 2 static functions since cannot mix 1 operator + one static function
-class Distance_Sd{
+class Squared_distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
     double tmp = u.dot(v), dot = tmp;
@@ -126,7 +126,7 @@ class Distance_Sd{
       dot = -1;
     else if (tmp>1)
       dot = 1;
-    return std::acos( dot );
+    return std::acos( dot ) * std::acos( dot );
   }
 };
 
@@ -141,7 +141,7 @@ public:
 struct K_means_Sd_traits{
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
-  typedef Distance_Sd Distance;
+  typedef Squared_distance_Sd Cost;
   // Center of mass and its initializer, which depends on the dimension, see above
   typedef Com_initializer                                           Center_of_mass_initializer;
   // Functor to initialize the com

@@ -5,13 +5,23 @@
 #include <SBL/GT/Cluster_engine_k_means.hpp>
 #include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 #include <SBL/CSB/Conformation_traits_point_d.hpp>
-#include <SBL/GT/Gaussian_mixture_model.hpp>
 #include <eigen3/Eigen/Dense>
 
+
+
+//! Implements squared euclidian distance for eigen vectors
+struct Squared_distance{
+  double operator()(Eigen::VectorXd d1, Eigen::VectorXd d2){
+    if (d1.size() != d2.size()){
+      throw std::runtime_error("Datapoints do not have the same number of dimensions");
+    }
+    return (d1 - d2).squaredNorm();
+  }
+}; 
 struct K_means_traits{
   typedef Eigen::VectorXd                           Point_type;
   typedef Eigen::VectorXd                           Vector_type;
-  typedef SBL::GT::Euclidian_distance                 Distance;
+  typedef Squared_distance                          Cost;
   
   typedef SBL::GT::T_Cluster_engine_k_means_com_euclidean<Point_type, Vector_type> Center_of_mass;
 };
@@ -20,7 +30,7 @@ struct K_means_traits{
 struct Traits
 {  
   typedef Eigen::VectorXd                           Point;
-  typedef SBL::GT::Euclidian_distance                 Distance;
+  typedef Squared_distance                          Cost;
   
   typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits>  Cluster_engine;
 };

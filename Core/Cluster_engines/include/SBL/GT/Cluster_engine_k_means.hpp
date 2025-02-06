@@ -91,7 +91,7 @@
 
 #include <SBL/GT/Seed_selectors.hpp>
 #include <SBL/GT/Seed_reselectors.hpp>
-#include <SBL/GT/Point_implementations.hpp>
+#include <SBL/Models/Point_adaptor.hpp>
 #include <fstream>
 
 namespace SBL
@@ -105,7 +105,7 @@ namespace SBL
    \sbl_add_package_main_class{Cluster_engines, K_means_scores, Various scores for K_means,
 
     \details 
-    This class stores various scores computed for a K_means clustering including (i) the usual distance stdev\, 
+    This class stores various scores computed for a K_means clustering including (i) the usual cost stdev\, 
     (ii) the averate ratio of distances to the first two nearest neighbors\, and (iii) a BIC score.
     }
 */
@@ -155,11 +155,11 @@ namespace SBL
 
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
-       \tparam Distance Compute the distance between two points.
+       \tparam Cost Compute the cost between two points, typically a distance.
 
        }
     */
-    // template <class PointType, class VectorType, class Distance, class CenterOfMass>
+    // template <class PointType, class VectorType, class Cost, class CenterOfMass>
     template <class KMTraits>
     class T_Cluster_engine_k_means
     {
@@ -167,20 +167,20 @@ namespace SBL
     public:
       typedef typename KMTraits::Point_type                   Point;
       typedef typename KMTraits::Vector_type                  Vector;
-      typedef typename KMTraits::Distance                     Distance;
+      typedef typename KMTraits::Cost             Cost;
       typedef typename KMTraits::Center_of_mass               Center_of_mass;
 
       typedef double                              FT;
 
-      typedef SBL::GT::T_Seed_selector_minimax<Point, Vector, Distance>   Selector_minimax;
-      typedef SBL::GT::T_Seed_selector_k_means_plus_plus<Point, Vector, Distance> Selector_plus_plus;
+      typedef SBL::GT::T_Seed_selector_minimax<Point, Vector, Cost>   Selector_minimax;
+      typedef SBL::GT::T_Seed_selector_k_means_plus_plus<Point, Vector, Cost> Selector_plus_plus;
       typedef SBL::GT::T_Seed_selector_random<Point, Vector>              Selector_random;
 
-      typedef SBL::GT::T_com_inertia_calculator<Point, Vector, Distance> Com_inertia_calculator;
-      typedef SBL::GT::T_seed_inertia_calculator<Point, Vector, Distance> Seed_inertia_calculator;
+      typedef SBL::GT::T_com_inertia_calculator<Point, Vector, Cost> Com_inertia_calculator;
+      typedef SBL::GT::T_seed_inertia_calculator<Point, Vector, Cost> Seed_inertia_calculator;
 
-      typedef SBL::GT::T_Seed_reselector<Point, Vector, Distance, Seed_inertia_calculator>   Reselector;
-      typedef SBL::GT::T_Seed_reselector<Point, Vector, Distance, Com_inertia_calculator>   Reselector_com_inertia;
+      typedef SBL::GT::T_Seed_reselector<Point, Vector, Cost, Seed_inertia_calculator>   Reselector;
+      typedef SBL::GT::T_Seed_reselector<Point, Vector, Cost, Com_inertia_calculator>   Reselector_com_inertia;
        
       typedef T_Cluster_engine_k_means<KMTraits> Self;
 
@@ -203,8 +203,8 @@ namespace SBL
       std::vector<Center_of_mass> m_centers;
       std::vector<std::size_t> m_point_NN1_index;
       std::vector<std::size_t> m_point_NN2_index;
-      std::vector<FT> m_point_dist_to_NN1; // distance or squared distance from function Distance()
-      std::vector<FT> m_point_dist_to_NN2;
+      std::vector<FT> m_point_cost_to_NN1; // distance or squared distance from function Cost()
+      std::vector<FT> m_point_cost_to_NN2;
 
 
       std::vector<std::size_t> m_cluster_size;
@@ -328,7 +328,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
     {
       // dump_input_points(begin, end); // debug
       
-      m_dim = get_dimension(*begin);
+      m_dim = SBL::Models::get_dimension(*begin);
       m_nb_data_points = std::distance(begin, end);
       assert(m_nb_data_points >= Self::s_k);
       
@@ -337,8 +337,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       // prepare the vectors to store the indices of the first and second NN of each data  point
       m_point_NN1_index.resize(m_nb_data_points, 0);
       m_point_NN2_index.resize(m_nb_data_points, 0);
-      m_point_dist_to_NN1.resize(m_nb_data_points, std::numeric_limits<FT>::max());
-      m_point_dist_to_NN2.resize(m_nb_data_points, std::numeric_limits<FT>::max());
+      m_point_cost_to_NN1.resize(m_nb_data_points, std::numeric_limits<FT>::max());
+      m_point_cost_to_NN2.resize(m_nb_data_points, std::numeric_limits<FT>::max());
       const auto start_timestamp = std::chrono::high_resolution_clock::now();
 
       // random selector
@@ -427,21 +427,21 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       
       // linear scan over centers: find the nearest center for the current point
       for(std::size_t ci = 0 ; ci < m_centers.size(); ci++){
-	d = Distance()(p, m_centers[ci].get());
+	d = Cost()(p, m_centers[ci].get());
 	
 	// update NN1 and NN2 if needed
-	if (d < m_point_dist_to_NN1[pt_index]){
+	if (d < m_point_cost_to_NN1[pt_index]){
 	    // update NN2: former NN1 becomes NN2
-	    m_point_dist_to_NN2[pt_index] = m_point_dist_to_NN1[pt_index];
+	    m_point_cost_to_NN2[pt_index] = m_point_cost_to_NN1[pt_index];
 	    m_point_NN2_index[pt_index]     = m_point_NN1_index[pt_index];
 	    // update NN1
-	    m_point_dist_to_NN1[pt_index] = d;
+	    m_point_cost_to_NN1[pt_index] = d;
 	    m_point_NN1_index[pt_index] = ci;
 	    NN1_change = true;
 	  }
 	// NN1 does not change, but NN2 may
-	else if (d < m_point_dist_to_NN2[pt_index]){
-	  m_point_dist_to_NN2[pt_index] = d;
+	else if (d < m_point_cost_to_NN2[pt_index]){
+	  m_point_cost_to_NN2[pt_index] = d;
 	  m_point_NN2_index[pt_index] = pt_index;
 	}
       }
@@ -462,9 +462,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       if (iteration_index == 0)	m_cluster_size.resize(Self::s_k, 0);
       else		        std::fill(m_cluster_size.begin(), m_cluster_size.end(), 0);
       
-      // Reset distances to NN1 and NN2 for each data point
-      std::fill(m_point_dist_to_NN1.begin(), m_point_dist_to_NN1.end(), std::numeric_limits<FT>::max());
-      std::fill(m_point_dist_to_NN2.begin(), m_point_dist_to_NN2.end(), std::numeric_limits<FT>::max());
+      // Reset costs to NN1 and NN2 for each data point
+      std::fill(m_point_cost_to_NN1.begin(), m_point_cost_to_NN1.end(), std::numeric_limits<FT>::max());
+      std::fill(m_point_cost_to_NN2.begin(), m_point_cost_to_NN2.end(), std::numeric_limits<FT>::max());
       
       // To count the num of empty clusters
       m_num_empty_clusters = Self::s_k;
@@ -514,10 +514,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       FT sum = 0;
       std::size_t  pt_index = 0;
       for(InputIterator it = begin; it != end; it++, pt_index++)
-        // sum += pow(Distance()(*it, m_centers[m_point_NN1_index[pt_index]].get()), 2);
-	sum += pow(m_point_dist_to_NN1[pt_index], 2);
+	sum += m_point_cost_to_NN1[pt_index];
       
-      FT distance_stdev =  sqrt(sum/m_nb_data_points);
+      FT cost_stdev =  sqrt(sum/m_nb_data_points);
 
       // Median ratio of distances over data points
       std::vector<FT> ratios_d12(m_nb_data_points);
@@ -526,8 +525,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       pt_index = 0;
       // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
       for(InputIterator it = begin; it != end; it++, pt_index++){
-	FT d_NN1 = m_point_dist_to_NN1[pt_index];
-	FT d_NN2 = m_point_dist_to_NN2[pt_index];
+  // ! We assume cost to be a squared distance for this statistic !
+	FT d_NN1 = std::sqrt(m_point_cost_to_NN1[pt_index]);
+	FT d_NN2 = std::sqrt(m_point_cost_to_NN2[pt_index]);
 	assert(d_NN1 <= d_NN2);
 
 	// old-score-old: d2/d1: can be infinite
@@ -556,9 +556,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
 	if (m_cluster_size[i]>0)
 	  sum_logn += log(m_cluster_size[i]);
 
-      auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(distance_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
-      // return K_means_scores(Self::s_k, distance_stdev, median_d21, BIC, m_num_empty_clusters);
-      return K_means_scores(Self::s_k, distance_stdev, 1/median_d12, BIC, m_num_empty_clusters);
+      auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(cost_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
+      // return K_means_scores(Self::s_k, cost_stdev, median_d21, BIC, m_num_empty_clusters);
+      return K_means_scores(Self::s_k, cost_stdev, 1/median_d12, BIC, m_num_empty_clusters);
     }
 
 
@@ -583,7 +583,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
     {
       for(auto it = m_centers.begin(); it != m_centers.end(); it++){
         auto& point = it->get();
-        for (unsigned i=0; i < get_dimension(point) ; i++){
+        for (unsigned i=0; i < SBL::Models::get_dimension(point) ; i++){
 	        out << point[i] << " ";
         }
         out << "\n";
