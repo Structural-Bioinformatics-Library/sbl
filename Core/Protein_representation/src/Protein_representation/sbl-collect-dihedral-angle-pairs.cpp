@@ -105,12 +105,12 @@ int main(int argv, char** argc){
 
       double phi1 = chain.get_phi_angle(*prevres);
       double psi1 = chain.get_psi_angle(*prevres);
-      double omega1 = chain.get_omega_angle(*prevres);
+      double omega1 = chain.get_omega_angle_Cter(*prevres);
       Polypeptide_chain::Chi_iterator chi_angles_1 = chain.chi_angles_begin(*prevres);
 
       double phi2 = chain.get_phi_angle(*res);
       double psi2 = chain.get_psi_angle(*res);
-      double omega2 = chain.get_omega_angle(*res);
+      double omega2 = chain.get_omega_angle_Cter(*res);
       Polypeptide_chain::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
 
       std::string dirpath = "angle_values/" + resname1 + "_" + resname2;

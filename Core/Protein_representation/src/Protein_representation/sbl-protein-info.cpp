@@ -4,7 +4,7 @@
 #include <sstream>
 #include <iterator>
 #include <algorithm>
-
+#include <math.h>
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 
@@ -53,13 +53,30 @@ void parse_command_line(int argc, char *argv[], Protein_loader& loader)
     }
 }
 
+double to_degrees(double angle){
+  if (angle < M_PI) return angle/M_PI * 180;
+  return -(2*M_PI-angle)/M_PI*180;
+}
+
 void stats_residue(Polypeptide_chain& chain, Residue& res){
   int i = 0;
+  std::cerr << "Residue sequence number is "  << res.residue_sequence_number() << "\n";
   for (Polypeptide_chain::Residue_atoms_iterator it = chain.atoms_begin(res); it != chain.atoms_end(res); it++){
-   auto at = *it;
-        std::cerr << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
- }
- std::cerr << "\n";
+    auto at = *it;
+    std::cerr << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
+  }
+
+  unsigned resid = res.residue_sequence_number();
+  double phi = resid != chain.get_first_residue().residue_sequence_number() ? to_degrees(chain.get_phi_angle(res)) : -1;
+  double psi = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_psi_angle(res)) : -1;
+  double omega = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_omega_angle_Cter(res)) : -1;
+    
+  std::cout << "phi psi omega:" << phi << " " << psi << " " << omega << "\n";
+  Polypeptide_chain::Chi_iterator itb = chain.chi_angles_begin(res), ite = chain.chi_angles_end(res); 
+  for(; itb != ite; itb++)
+    std::cout << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+  std::cout << "\n";
+  std::cerr << "\n";
 }
 
 void stats_chain(Polypeptide_chain& P){
@@ -134,7 +151,9 @@ void stats_chain(Polypeptide_chain& P){
 
   for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
-      stats_residue(P, *it);
+      // example: angles of Arginine 368 of chain A in 3C7B; see PNAS paper Phisical checkup
+      //if (it->residue_sequence_number() == 368)
+	stats_residue(P, *it);
 
       std::string res_name = it->residue_name();
       // unsigned resid = it->residue_sequence_number();
