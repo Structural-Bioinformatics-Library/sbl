@@ -248,17 +248,17 @@ namespace SBL {
       //! \return Return phi value as float type
       inline FT get_psi_angle(unsigned resn) const;
 
-      //! \fn FT get_omega_angle(const Residue& res) const 
-      //! \brief Return the phi angle associated to a residue.
+      //! \fn FT get_omega_angle_Cter(const Residue& res) const 
+      //! \brief Return the omega  angle associated to a residue, Cter side.
       //! \param res A const ref to the residue in question.
-      //! \return Return phi value as float type
-      inline FT get_omega_angle(const Residue& res) const;
+      //! \return Return omega value as float type
+      inline FT get_omega_angle_Cter(const Residue& res) const;
 
       //! \fn FT get_omega_angle(unsigned resn) const 
-      //! \brief Return the phi angle associated to a residue.
+      //! \brief Return the omega angle associated to a residue, Cter side.
       //! \param resn The residue sequence number of the residue in question
-      //! \return Return phi value as float type
-      inline FT get_omega_angle(unsigned resn) const;
+      //! \return Return omega value as float type
+      inline FT get_omega_angle_Cter(unsigned resn) const;
 
       //! \fn bool is_residue_heavy_atoms_embedded(const Residue& res) const 
       //! \brief Returns whether a residue's heavy atoms are all embedded
@@ -673,10 +673,10 @@ namespace SBL {
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     FT
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    get_omega_angle(unsigned resn) const
+    get_omega_angle_Cter(unsigned resn) const
     {
       //There is only one chain
-      return this->get_omega_angle(this->m_chain.get_residue(resn));
+      return this->get_omega_angle_Cter(this->m_chain.get_residue(resn));
     }
 
     // Chi
@@ -760,9 +760,10 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_phi_angle(const Residue& res) const
     {
-      if(res.residue_sequence_number() == this->m_last_residue->residue_sequence_number())
+      if(res.residue_sequence_number() == this->m_first_residue->residue_sequence_number())
 	std::cerr << "Warning : trying to compute phi angle on the N terminal residue" << std::endl;
-      assert(res.residue_sequence_number() != this->m_last_residue->residue_sequence_number());
+      //assert(res.residue_sequence_number() != this->m_first_residue->residue_sequence_number());
+
       Internal_coordinates ic;
       Particle_rep c1, n, ca, c2;
 
@@ -801,6 +802,10 @@ namespace SBL {
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_psi_angle(const Residue& res) const
     {
+     if(res.residue_sequence_number() == this->m_last_residue->residue_sequence_number())
+	std::cerr << "Warning : trying to compute psi angle on the C terminal residue" << std::endl;
+      assert(res.residue_sequence_number() != this->m_last_residue->residue_sequence_number());
+      
       Internal_coordinates ic;
       Particle_rep n1, ca, c, n2;
 
@@ -838,8 +843,12 @@ namespace SBL {
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     FT
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    get_omega_angle(const Residue& res) const
+    get_omega_angle_Cter(const Residue& res) const
     {
+     if(res.residue_sequence_number() == this->m_last_residue->residue_sequence_number())
+	std::cerr << "Warning : trying to compute omega angle on the C terminal residue" << std::endl;
+      assert(res.residue_sequence_number() != this->m_last_residue->residue_sequence_number());
+      
       Internal_coordinates ic;
       Particle_rep ca1, c, n, ca2;
 
@@ -858,13 +867,13 @@ namespace SBL {
             n = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
         }
 
-      //The first Carbon is contained in the previous residue, hence the incident atoms iterator
+      // Find N across the peptide bond -- hence the incident atoms iterator
       for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[c]); it != this->incident_atoms_end(*(*this)[c]); it++)
         {
           if((*it).atom_name().compare("N") == 0)
             n = this->m_atomId_to_particleRep.at((*it).atom_serial_number());
         }
-
+      // Finally, find CA2 incident on N
       for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*(*this)[n]); it != this->incident_atoms_end(*(*this)[n]); it++)
         {
           if((*it).atom_name().compare("CA") == 0)
