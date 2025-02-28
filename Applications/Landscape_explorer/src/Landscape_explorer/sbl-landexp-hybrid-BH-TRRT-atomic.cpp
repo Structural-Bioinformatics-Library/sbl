@@ -65,8 +65,7 @@ typedef SBL::GT::T_ANN_metric_space_proximity_tree<Distance>            ANN_prox
 typedef SBL::GT::T_ANN_meta
 <ANN_proximity_tree, Exploration_parameters_base::Is_lower_sample> Search_engine;
 
-typedef T_Sample_selector_for_BH
-<EL_sample_type, Sample_random_generator>                                Sample_selector_main;
+typedef T_Sample_selector_for_BH<EL_sample_type, Sample_random_generator>  Sample_selector_main;
 typedef T_Sample_selector_for_TRRT<EL_sample_type,
 				   Sample_random_generator,
 				   Search_engine>                         Sample_selector_hybridizer;

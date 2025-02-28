@@ -45,8 +45,9 @@ namespace SBL
 
   namespace IO
   {
-  class Tripeptide_constraints_loader_from_pdb;
-        class Tripeptide_constraints_loader_from_pdb : public SBL::IO::Loader_base//Loads Constraints for tripeptide loop closure from pdb file
+  // class Tripeptide_constraints_loader_from_pdb;
+
+  class Tripeptide_constraints_loader_from_pdb : public SBL::IO::Loader_base//Loads Constraints for tripeptide loop closure from pdb file
         {
         public:
             //! [typedefs]

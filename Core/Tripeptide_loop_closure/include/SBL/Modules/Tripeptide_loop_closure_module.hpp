@@ -82,7 +82,6 @@ namespace SBL
 	  typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
 	  typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loader_biomols>     Protein_representation_loader; // Protein_loader_HIT;
 	  // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
-
 /*
         typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
         typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
