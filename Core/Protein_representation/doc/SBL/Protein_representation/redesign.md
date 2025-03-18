@@ -1,4 +1,31 @@
+######### NEW ##########
 
+# Goal:  make the following functions generic 
+   template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    FT
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_phi_angle(const Residue& res) const
+	
+    get_psi_angle(const Residue& res) const
+	  T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle_Cter(const Residue& res) const
+
+How:
+
+in Linear_polymer_representation:
+
+add function FT get_backbone_torsion_angle(int offset_starting_atom)
+then BB_trace[ (s+o) mod s] is the name of the 1st atom of the 4-tuple
+
+In Proteins:
+get_omega_angle_Nter() : get_backbone_torsion_angle(-2) -> return omega_Nter ie [CA, C, N, CA]
+get_phi_angle() : get_backbone_torsion_angle(-1) -> returns phi ie [C, N, CA, C]
+get_psi_angle() : get_backbone_torsion_angle(0)  -> return psi ie [N, CA, C, N]
+get_omega_angle_Cter(): get_backbone_torsion_angle(1)  -> return omega_Cter ie [CA, C, N, CA]
+
+
+######### OLD ##########
 
 #  class T_Linear_polymer_representation
 
