@@ -135,6 +135,14 @@ namespace SBL {
       //! \brief Iterator through all the proper dihedral angles in the chain (const).
       class Dihedral_angle_const_iterator;
 
+      //! \class Ordered_chain_iterator
+      //! \brief Generic dihedral angle iterator for arbitrary ordred atom chain
+      class Ordered_chain_iterator;
+
+      //! \class Ordered_chain_cosnt_iterator
+      //! \brief Generic dihedral angle iterator for arbitrary ordred atom chain (const)
+      class Ordered_chain_const_iterator;
+
       //Internal types
 
     protected:
@@ -2091,6 +2099,241 @@ public:
     };//end class Dihedral_angle_const_iterator
 
 
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Ordered_chain_iterator
+    {
+    private:
+     
+      Self* m_P; // the chain giving the context
+      const std::vector<std::string>* m_atoms_list;
+      const Atom* m_starting_atom;
+
+      unsigned m_current_angle_index; // 0..num_angles
+      unsigned m_end_angle_index;
+
+      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+
+
+    protected:
+      Ordered_chain_iterator(Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom, int angle_index)
+        : m_P(P),
+          m_atoms_list(atoms_list),
+          m_starting_atom(starting_atom),
+          m_current_angle_index(angle_index)
+      {
+        unsigned num_atoms = m_atoms_list->size();
+
+        if (num_atoms < 4){ // not enough to construct the first dihedral angle
+          this->m_end_angle_index = 0;
+          return;
+        }
+        
+        this->m_end_angle_index = atoms_list->size() - 3;
+        
+        const Atom* atom1 = starting_atom;
+        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
+        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
+        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
+      }
+
+    public:
+      static Ordered_chain_iterator make_begin(Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom){
+        return Ordered_chain_iterator(P, atoms_list, starting_atom, 0);
+      }
+
+      static Ordered_chain_iterator make_end(Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom){
+        return Ordered_chain_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);
+      }
+
+      Ordered_chain_iterator(const Ordered_chain_iterator& it)
+        : m_P(it.m_P),
+          m_atoms_list(it.m_atoms_list),
+          m_starting_atom(it.m_starting_atom),
+          m_current_angle_index(it.m_current_angle_index),
+          m_end_angle_index(it.m_end_angle_index),
+          m_current_angle(it.m_current_angle)
+      {}
+
+      Ordered_chain_iterator& operator=(const Ordered_chain_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_atoms_list = it.m_atoms_list;
+        this->m_starting_atom = it.m_starting_atom;
+        this->m_current_angle_index = it.m_current_angle_index;
+        this->m_end_angle_index = it.m_end_angle_index;
+        this->m_current_angle = it.m_current_angle;
+        return *this;
+      }
+
+      // same chain + same resid + same dihedral angle 
+      bool operator==(const Ordered_chain_iterator& it) const{
+        return ((this->m_P == it.m_P) && (this->m_starting_atom == it.m_starting_atom) && (this->m_current_angle_index == it.m_current_angle_index));
+      }
+
+      bool operator!=(const Ordered_chain_iterator& it) const {return !(*this == it);}
+      
+      Ordered_chain_iterator& operator++(){
+        
+        if(this->m_current_angle_index == this->m_end_angle_index)
+          return *this;
+        
+        this->m_current_angle_index++;
+
+        if(this->m_current_angle_index == this->m_end_angle_index)
+          return *this;
+	
+	      // next atoms name + find in in the graph
+        std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
+        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
+        
+      	// permutation in the 4-tuple
+        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
+        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
+        const Atom* right_atom = boost::get<3>(this->m_current_angle);
+
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+        return *this;
+      }
+
+      friend Ordered_chain_iterator& operator++(Ordered_chain_iterator& it, int){
+        return ++it;
+      }
+
+      Dihedral_angle operator*() const{
+        assert(this->m_current_angle_index != this->m_end_angle_index);
+
+	      // build a dihedal angle from the atoms
+        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
+        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
+        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
+        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
+
+        //The dihedral angle is always left atom - center left atom - center right - right atom
+        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+      }
+    };//end class Ordered_chain_iterator
+ 
+
+ 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Ordered_chain_const_iterator
+    {
+    private:
+     
+      const Self* m_P; // the chain giving the context
+      const std::vector<std::string>* m_atoms_list;
+      const Atom* m_starting_atom;
+
+      unsigned m_current_angle_index; // 0..num_angles
+      unsigned m_end_angle_index;
+
+      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+
+
+    protected:
+      Ordered_chain_const_iterator(const Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom, int angle_index)
+        : m_P(P),
+          m_atoms_list(atoms_list),
+          m_starting_atom(starting_atom),
+          m_current_angle_index(angle_index)
+      {
+        unsigned num_atoms = m_atoms_list->size();
+
+        if (num_atoms < 4){ // not enough to construct the first dihedral angle
+          this->m_end_angle_index = 0;
+          return;
+        }
+        
+        this->m_end_angle_index = atoms_list->size() - 3;
+
+        const Atom* atom1 = starting_atom;
+        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
+        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
+        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
+      }
+
+    public:
+      static Ordered_chain_const_iterator make_begin(const Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom){
+        return Ordered_chain_const_iterator(P, atoms_list, starting_atom, 0);
+      }
+
+      static Ordered_chain_const_iterator make_end(const Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom){
+        return Ordered_chain_const_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);
+      }
+
+      Ordered_chain_const_iterator(const Ordered_chain_const_iterator& it)
+        : m_P(it.m_P),
+          m_atoms_list(it.m_atoms_list),
+          m_starting_atom(it.m_starting_atom),
+          m_current_angle_index(it.m_current_angle_index),
+          m_end_angle_index(it.m_end_angle_index),
+          m_current_angle(it.m_current_angle)
+      {}
+
+      Ordered_chain_const_iterator& operator=(const Ordered_chain_const_iterator& it)
+      {
+        this->m_P = it.m_P;
+        this->m_atoms_list = it.m_atoms_list;
+        this->m_starting_atom = it.m_starting_atom;
+        this->m_current_angle_index = it.m_current_angle_index;
+        this->m_end_angle_index = it.m_end_angle_index;
+        this->m_current_angle = it.m_current_angle;
+        return *this;
+      }
+
+      // same chain + same resid + same dihedral angle 
+      bool operator==(const Ordered_chain_const_iterator& it) const{
+        return ((this->m_P == it.m_P) && (this->m_starting_atom == it.m_starting_atom) && (this->m_current_angle_index == it.m_current_angle_index));
+      }
+
+      bool operator!=(const Ordered_chain_const_iterator& it) const {return !(*this == it);}
+      
+      Ordered_chain_const_iterator& operator++(){
+        
+        if(this->m_current_angle_index == this->m_end_angle_index)
+          return *this;
+        
+        this->m_current_angle_index++;
+
+        if(this->m_current_angle_index == this->m_end_angle_index)
+          return *this;
+	
+	      // next atoms name + find in in the graph
+        std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
+        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
+        
+      	// permutation in the 4-tuple
+        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
+        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
+        const Atom* right_atom = boost::get<3>(this->m_current_angle);
+
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+        return *this;
+      }
+
+      friend Ordered_chain_const_iterator& operator++(Ordered_chain_const_iterator& it, int){
+        return ++it;
+      }
+
+      Dihedral_angle operator*() const{
+        assert(this->m_current_angle_index != this->m_end_angle_index);
+
+	      // build a dihedal angle from the atoms
+        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
+        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
+        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
+        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
+
+        //The dihedral angle is always left atom - center left atom - center right - right atom
+        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+      }
+    };//end class Ordered_chain_const_iterator
+ 
 
 
    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
