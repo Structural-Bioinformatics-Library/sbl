@@ -183,7 +183,8 @@ namespace SBL {
         this->m_backbone_trace.push_back("N"); // xfc: check why this-> is mandatory here?
         this->m_backbone_trace.push_back("CA");
         this->m_backbone_trace.push_back("C");
-
+	this->>m_backbone_trace_size = 3;
+	
         Base::s_da_map =  {
           {P_phi, std::make_tuple("C", "N", "CA", "C")},
           {P_psi, std::make_tuple("N", "CA", "C", "N")},

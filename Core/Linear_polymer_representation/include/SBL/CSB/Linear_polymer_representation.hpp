@@ -220,6 +220,7 @@ namespace SBL {
       const Residue*                              m_last_residue;
       
       std::vector<std::string> m_backbone_trace;
+      unsigned m_backbone_trace_size; // size(m_backbone_trace)
       
       //! Contains the hierarchical info for proteins (Residues, Atoms) but not the SSE
       Chain&                                      m_chain;
