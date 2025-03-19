@@ -288,20 +288,28 @@ namespace SBL {
       //! \return Return a pair of particle representations (which are ment to be handled internally)
       inline Bond_pair get_particles(const Bond_rep& b) const;
 
-      //! \fn const Atom& get_atom(const std::string& atom_name, const Residue& res) const
+      //! \fn std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const
       //! \brief Function to get the specified atom from the specified residue
-      //! \param atom_name The name of the atom one wishes to get
-      //! \param res The residue from which one wishes to get the atom
-      //! \return Return a const reference toward the specified atom
+      //! \param atom_name The name of the atom
+      //! \param res The residue containing wanted atom
+      //! \return Return a pair with (false, nullptr) if the atom is not present or (true, atom) if it is
       inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
 
-      //! \fn Atom get_incident_atom(std::string incident_atom_name, Residue& res)
+      //! \fn std::pair<bool, const Atom*> get_incident_atom(std::string incident_atom_name, Residue& res) const
       //! \brief Function to get the specified atom from the incident atoms of another atom
-      //! \param atom_name The name of the atom one wishes to get
-      //! \param atom The atom incident to the atom one wishes to get
-      //! \return Return an atom object of the specified atom 
+      //! \param incident_atom_name The name of the atom
+      //! \param atom The atom incident to the wanted atom
+      //! \return Return a pair with (false, nullptr) if the atom is not present or (true, atom) if it is
       inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
- 
+
+      //! \fn  std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
+      //! \brief Function to get the backbone torsion angle specificied with an offset from a residue
+      //! \param offset_starting_atom offset describing the torsion angle
+      //! \param res The residue from which the offset is applied to find the torsion angle
+      //! \return Return a pair with (false, -1) if the torsion angle is not present or (true, angle) if it is
+      inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
+
+  
       //! @}
       //! \name Accessors
       //! @{
@@ -2335,6 +2343,62 @@ public:
       }
     };//end class Ordered_chain_const_iterator
  
+
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    std::pair<bool, typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::FT>
+    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const
+    {
+
+      const Atom* dihedral_atoms[4];
+
+      for (int idx = offset_starting_atom; idx < offset_starting_atom + 4; idx++){
+        std::string atom_name = this->m_backbone_trace[(idx + this->m_backbone_trace_size) % this->m_backbone_trace_size];
+
+        const Residue* atom_residue;
+
+        if (idx < 0){
+          if (!this->m_chain.has_residue(res.residue_sequence_number() - 1))
+            return std::pair<bool, FT>(false, -1);
+          atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() - 1);
+
+        }
+        else if (idx >= (int) this->m_backbone_trace_size){
+          if (!this->m_chain.has_residue(res.residue_sequence_number() + 1))
+            return std::pair<bool, FT>(false, -1);
+          atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() + 1);
+        }
+        else{
+          atom_residue = &res;
+        }
+        dihedral_atoms[idx - offset_starting_atom] = get_atom(atom_name, *atom_residue).second;
+      }
+
+      Internal_coordinates ic;
+      Particle_rep atom1, atom2, atom3, atom4;
+      
+      atom1 = this->m_atomId_to_particleRep.at(dihedral_atoms[0]->atom_serial_number());
+      atom2 = this->m_atomId_to_particleRep.at(dihedral_atoms[1]->atom_serial_number());
+      atom3 = this->m_atomId_to_particleRep.at(dihedral_atoms[2]->atom_serial_number());
+      atom4 = this->m_atomId_to_particleRep.at(dihedral_atoms[3]->atom_serial_number());
+
+
+      //get the interal bond reps
+      std::pair<bool, Bond_rep> bond1 = this->m_covalent_structure.get_bond_rep(atom1, atom2);
+      std::pair<bool, Bond_rep> bond2 = this->m_covalent_structure.get_bond_rep(atom2, atom3);
+      std::pair<bool, Bond_rep> bond3 = this->m_covalent_structure.get_bond_rep(atom3, atom4);
+      assert(bond1.first && bond2.first && bond3.first);
+
+      //get the internal bond angle rep
+      std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_covalent_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+      //return the valence angle
+      return std::pair<bool, FT>(true, ic.get_dihedral_angle(this->m_conformation, this->m_covalent_structure, dihedral_angle.second));
+ 
+    }
+
 
 
    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>

@@ -67,9 +67,9 @@ void stats_residue(Polypeptide_chain& chain, Residue& res){
   }
 
   unsigned resid = res.residue_sequence_number();
-  double phi = resid != chain.get_first_residue().residue_sequence_number() ? to_degrees(chain.get_phi_angle(res)) : -1;
-  double psi = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_psi_angle(res)) : -1;
-  double omega = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_omega_angle_Cter(res)) : -1;
+  double phi = resid != chain.get_first_residue().residue_sequence_number() ? to_degrees(chain.get_phi_angle(res).second) : -1;
+  double psi = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_psi_angle(res).second) : -1;
+  double omega = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_omega_angle_Cter(res).second) : -1;
     
   std::cout << "phi psi omega:" << phi << " " << psi << " " << omega << "\n";
   Polypeptide_chain::Chi_iterator itb = chain.chi_angles_begin(res), ite = chain.chi_angles_end(res); 
