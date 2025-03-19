@@ -2351,6 +2351,10 @@ public:
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const
     {
+      // Check if offset is in valid range
+      if (offset_starting_atom < -2 || offset_starting_atom > ((int)this->m_backbone_trace_size) - 2)
+        return std::pair<bool, FT>(false, -1);
+
       const Atom* dihedral_atoms[4];
 
       for (int idx = 0; idx < 4; idx++){

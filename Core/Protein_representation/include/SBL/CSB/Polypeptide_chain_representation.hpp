@@ -250,13 +250,25 @@ namespace SBL {
       //! \return Return phi value as float type
       inline std::pair<bool, FT> get_psi_angle(unsigned resn) const;
 
+      //! \fn std::pair<bool, FT> get_omega_angle_Nter(const Residue& res) const 
+      //! \brief Return the omega  angle associated to a residue, Nter side.
+      //! \param res A const ref to the residue in question.
+      //! \return Return omega value as float type
+      inline std::pair<bool, FT> get_omega_angle_Nter(const Residue& res) const;
+
+      //! \fn std::pair<bool, FT> get_omega_angle_Nter(unsigned resn) const 
+      //! \brief Return the omega angle associated to a residue, Nter side.
+      //! \param resn The residue sequence number of the residue in question
+      //! \return Return omega value as float type
+      inline std::pair<bool, FT> get_omega_angle_Nter(unsigned resn) const;
+
       //! \fn std::pair<bool, FT> get_omega_angle_Cter(const Residue& res) const 
       //! \brief Return the omega  angle associated to a residue, Cter side.
       //! \param res A const ref to the residue in question.
       //! \return Return omega value as float type
       inline std::pair<bool, FT> get_omega_angle_Cter(const Residue& res) const;
 
-      //! \fn std::pair<bool, FT> get_omega_angle(unsigned resn) const 
+      //! \fn std::pair<bool, FT> get_omega_angle_Cter(unsigned resn) const 
       //! \brief Return the omega angle associated to a residue, Cter side.
       //! \param resn The residue sequence number of the residue in question
       //! \return Return omega value as float type
@@ -672,6 +684,15 @@ namespace SBL {
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
     T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle_Nter(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_omega_angle_Nter(this->m_chain.get_residue(resn));
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    std::pair<bool, typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_omega_angle_Cter(unsigned resn) const
     {
       //There is only one chain
@@ -752,6 +773,14 @@ namespace SBL {
     }
 
 
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    std::pair<bool, typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_omega_angle_Nter(const Residue& res) const
+    {
+      return this->get_backbone_torsion_angle(-2, res);
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
