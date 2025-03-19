@@ -2360,17 +2360,21 @@ public:
         const Residue* atom_residue;
 
         if (idx < 0){
+          // Required atom is in the previous residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() - 1))
             return std::pair<bool, FT>(false, -1);
-          atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() - 1);
 
+          atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() - 1);
         }
         else if (idx >= (int) this->m_backbone_trace_size){
+          // Required atom is in the next residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() + 1))
             return std::pair<bool, FT>(false, -1);
+
           atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() + 1);
         }
         else{
+          // Required atom is in the current residue
           atom_residue = &res;
         }
         dihedral_atoms[idx - offset_starting_atom] = get_atom(atom_name, *atom_residue).second;
