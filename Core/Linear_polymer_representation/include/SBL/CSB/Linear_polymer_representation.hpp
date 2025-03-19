@@ -2351,22 +2351,22 @@ public:
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const
     {
-
       const Atom* dihedral_atoms[4];
 
-      for (int idx = offset_starting_atom; idx < offset_starting_atom + 4; idx++){
-        std::string atom_name = this->m_backbone_trace[(idx + this->m_backbone_trace_size) % this->m_backbone_trace_size];
+      for (int idx = 0; idx < 4; idx++){
+        int current_offset = idx + offset_starting_atom;
+
+        std::string atom_name = this->m_backbone_trace[(current_offset + this->m_backbone_trace_size) % this->m_backbone_trace_size];
 
         const Residue* atom_residue;
-
-        if (idx < 0){
+        if (current_offset < 0){
           // Required atom is in the previous residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() - 1))
             return std::pair<bool, FT>(false, -1);
 
           atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() - 1);
         }
-        else if (idx >= (int) this->m_backbone_trace_size){
+        else if (current_offset >= (int) this->m_backbone_trace_size){
           // Required atom is in the next residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() + 1))
             return std::pair<bool, FT>(false, -1);
@@ -2377,7 +2377,8 @@ public:
           // Required atom is in the current residue
           atom_residue = &res;
         }
-        dihedral_atoms[idx - offset_starting_atom] = get_atom(atom_name, *atom_residue).second;
+
+        dihedral_atoms[idx] = get_atom(atom_name, *atom_residue).second;
       }
 
       Internal_coordinates ic;
