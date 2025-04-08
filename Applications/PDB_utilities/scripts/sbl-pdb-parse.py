@@ -40,7 +40,6 @@ class Project:
                 pairs_pdb_chain = [ [aux[0].lower(), aux[1]] for aux in pairs_pdb_chain]
         # list of pdb files
         elif self.options.fnames:
-
             for i in range(0, len(self.options.fnames)):
                 if len(self.options.fnames) == len(self.options.chains):
                     pairs_pdb_chain.append( (self.options.fnames[i], self.options.chains[i]) )
@@ -54,6 +53,7 @@ class Project:
             pairs_pdb_chain = [(l.rstrip(), []) for l in lines]
             pdbs = [l.rstrip() for l in lines]
 
+        ## ACTIONS
         # batch of files
         if "convert" in self.options.actions:
             for (fpath,c) in pairs_pdb_chain:
@@ -75,6 +75,8 @@ class Project:
                         if self.options.arange is not None:
                             arange = range(int(self.options.arange[0]), int(self.options.arange[1]))
                         SBL_PDB_toolbox.list_chains(p[0], p[1], arange) # pdb and list of chains
+                    elif a == 'clashes':
+                        SBL_PDB_toolbox.steric_clashes(p[0], p[1])
                     elif a == 'h':
                         SBL_PDB_toolbox.list_helices(p[0]) # pdb only
 
@@ -96,7 +98,7 @@ parser.add_argument('-l', action="store_true", dest="to_lower", default=False, h
 
 
 
-parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold convert:cif-to-pdb")
+parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold convert:cif-to-pdb clashes:clashes")
 
 options = parser.parse_args()
 proj   = Project(options)

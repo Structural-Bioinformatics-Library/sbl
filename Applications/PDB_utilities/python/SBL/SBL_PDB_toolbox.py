@@ -16,6 +16,10 @@ import pdb
 import os.path
 import matplotlib.pyplot as plt
 
+import numpy as np
+from scipy.spatial.distance import pdist, squareform
+import requests
+
 from Bio import SearchIO
 from Bio.PDB.PDBParser import PDBParser
 from Bio import PDB
@@ -63,7 +67,48 @@ def get_stretches_and_gaps_sizes(resids):
 ## }
 #i################################################################################
 
-
+amino_acid_bonds = {
+    "ALA": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB")],
+    "ARG": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD"), ("CD", "NE"), ("NE", "CZ"), ("CZ", "NH1"), ("CZ", "NH2")],
+    "ASN": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "OD1"), ("CG", "ND2")],
+    "ASP": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "OD1"), ("CG", "OD2")],
+    "CYS": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "SG")],
+    "GLN": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD"), ("CD", "OE1"), ("CD", "NE2")],
+    "GLU": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD"), ("CD", "OE1"), ("CD", "OE2")],
+    "GLY": [("N", "CA"), ("CA", "C"), ("C", "O")],
+    "HIS": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "ND1"), ("ND1", "CE1"), ("CE1", "NE2"), ("NE2", "CD2"), ("CD2", "CG")],
+    "ILE": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG1"),
+            ("CB", "CG2"), ("CG1", "CD1")],
+    "LEU": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD1"), ("CG", "CD2")],
+    "LYS": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD"), ("CD", "CE"), ("CE", "NZ")],
+    "MET": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "SD"), ("SD", "CE")],
+    "PHE": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD1"), ("CD1", "CE1"), ("CE1", "CZ"), ("CZ", "CE2"),
+            ("CE2", "CD2"), ("CD2", "CG")],
+    "PRO": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD"), ("CD", "N")],
+    "SER": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "OG")],
+    "THR": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "OG1"),
+            ("CB", "CG2")],
+    "TRP": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD1"), ("CD1", "NE1"), ("NE1", "CE2"), ("CE2", "CD2"),
+            ("CD2", "CE3"), ("CE3", "CZ3"), ("CZ3", "CH2"), ("CH2", "CZ2"),
+            ("CZ2", "CE2")],
+    "TYR": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG"),
+            ("CG", "CD1"), ("CD1", "CE1"), ("CE1", "CZ"), ("CZ", "OH"),
+            ("CZ", "CE2"), ("CE2", "CD2"), ("CD2", "CG")],
+    "VAL": [("N", "CA"), ("CA", "C"), ("C", "O"), ("CA", "CB"), ("CB", "CG1"),
+            ("CB", "CG2")]
+}
 
 class PDB_chain_info_in_model:
     def __init__(self, pdb_id, model_index, chain_id):
@@ -139,6 +184,26 @@ class PDB_chain_info_in_model:
 class SBL_PDB_toolbox:
 
     @staticmethod
+    def get_structure(fpath_pdb):
+        if not os.path.exists(fpath_pdb):
+            sys.exit( ("File %s not found" % fpath_pdb) )
+        if os.path.splitext(fpath_pdb)[1] == "":
+            fpath_pdb = fpath_pdb + ".pdb"
+        parser = PDBParser()
+        structure=parser.get_structure('my-name', fpath_pdb)
+        return structure
+
+    @staticmethod
+    def get_protein_atoms_in_chain(chain):
+        atoms = []
+        for res in chain:
+            if PDB.is_aa(res):
+                for atom in res:
+                    if atom.element != 'H':
+                        atoms.append(atom)
+        return atoms
+
+    @staticmethod
     def residue_backbone_complete(res):
         N=False; CA=False; C=False
         for atom in res:
@@ -149,6 +214,8 @@ class SBL_PDB_toolbox:
             elif atom.name == "C":
                 C=True
         return N and CA and C
+
+
 
     # https://biopython.org/docs/1.75/api/Bio.SeqRecord.html
     @staticmethod
@@ -237,19 +304,46 @@ class SBL_PDB_toolbox:
             return chain_in_model
 
 
+
+    @staticmethod
+    def steric_clashes(fpath_pdb, list_of_chains, distance_cutoff=2, dump=True):
+
+        structure = SBL_PDB_toolbox.get_structure(fpath_pdb)
+        atoms = []
+        for model in structure:
+            for chain in model:
+                chain_id = chain.get_id()
+                if not( chain_id in list_of_chains):
+                    continue
+                atoms.extend( SBL_PDB_toolbox.get_protein_atoms_in_chain(chain) )
+
+        coords = np.array([atom.coord for atom in atoms])
+        atom_ids = [atom.get_full_id() for atom in atoms]
+        pdb.set_trace()
+        # Compute pairwise distances
+        dist_matrix = squareform(pdist(coords))
+        # Find clashes
+        clashes = []
+        for i in range(len(atoms)):
+            for j in range(i + 1, len(atoms)):
+                dist = dist_matrix[i, j]
+                if dist < distance_cutoff:
+                    clashes.append((atom_ids[i], atom_ids[j], dist))
+
+        # Print results
+        print(f"\nFound {len(clashes)} steric clashes (cutoff: {distance_cutoff} Å):\n")
+        for a1, a2, d in clashes:
+            print(f"{a1[-1]} ({a1[2]}:{a1[3][1]}) -- {a2[-1]} ({a2[2]}:{a2[3][1]}): {d:.2f} Å")
+
+
+
     # returns a set <pdb_id
     @staticmethod
     def list_chains(fpath_pdb, list_of_chains, seq_range=None, dump=True):
-        if not os.path.exists(fpath_pdb):
-            sys.exit( ("File %s not found" % fpath_pdb) )
-        chains = set(list_of_chains)
-
-        if os.path.splitext(fpath_pdb)[1] == "":
-            fpath_pdb = fpath_pdb + ".pdb"
+        structure = SBL_PDB_toolbox.get_structure(fpath_pdb)
 
         file_to_chains = dict()
-        p=PDBParser()
-        structure=p.get_structure('my-name', fpath_pdb)
+        chains = set(list_of_chains)
         cs = {} # chain set
 
         # real size of the chain from sequences
