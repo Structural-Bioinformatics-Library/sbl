@@ -1521,11 +1521,13 @@ namespace SBL
 
       assert(typename SphericalKernel3::Do_intersect_3()(S_1, S_2));
 
+      // optional: potentially empty; variant: possible types
       typename SphericalKernel3::Intersect_3 intersection;
       std::optional<std::variant<typename SphericalKernel3::Point_3,
                                  typename SphericalKernel3::Circle_3,
                                  typename SphericalKernel3::Sphere_3> > inter = intersection(S_1, S_2);
-      assert(inter.has_value());
+      assert(inter.has_value()); // whence not empty
+      // make sure the type stored is a circle
       const typename SphericalKernel3::Circle_3* circ = std::get_if<typename SphericalKernel3::Circle_3>(&inter.value());
       assert(circ!=nullptr);
 

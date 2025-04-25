@@ -503,6 +503,7 @@ namespace SBL {
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
+      /*
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleOut, class Predicate, class UpdateIfTrue>
       inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
@@ -510,7 +511,8 @@ namespace SBL {
       //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.      
       template <class ModuleOutTrue, class ModuleOutFalse, class Predicate, class UpdateIfTrue, class UpdateIfFalse>
       inline void make_start_condition(const Predicate& P, Vertex v, const UpdateIfTrue& update_true, Vertex w, const UpdateIfFalse& update_false, const std::string& predicate_name, const std::string& update_name = "");
-
+*/
+      
       //! Make a condition module with exactly one possible outflow, and a predicate for checking if it is followed.
       template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>
       inline void make_condition(Vertex u, const Predicate& P, Vertex v, const UpdateIfTrue& update_true, const std::string& predicate_name, const std::string& update_name = "");
@@ -1800,6 +1802,7 @@ namespace SBL {
       return w;
     }
     
+    /* xfc april 2025: unused => commented out
     template <class Dummy> 
     template <class ModuleOut, class Predicate, class UpdateIfTrue>
     void
@@ -1825,6 +1828,7 @@ namespace SBL {
           SBL::Modules::T_Join_functor<SBL::Modules::T_Module_condition<void, Predicate>, ModuleOutFalse>(update_false), "false");
       this->set_start_vertex(if_vertex);
     }
+    */
     
     template <class Dummy> 
     template <class ModuleIn, class ModuleOut, class Predicate, class UpdateIfTrue>

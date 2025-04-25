@@ -262,12 +262,16 @@ namespace SBL
 	     (f.first->vertex((f.second + 3) % 4)->point().point()),
 	     CGAL::NT_converter<typename Input_kernel::FT, typename TempSphericalKernel::FT>()
 	     (f.first->vertex((f.second + 3) % 4)->point().weight() + A.get_alpha()));
-
+	  
 	  assert(typename TempSphericalKernel::Do_intersect_3()(S_1, S_2, S_3));
+	  
 	  typename TempSphericalKernel::Intersect_3 intersection;
-    typedef std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> CK_point;
-    std::vector<CK_point> intersections;
+	  typedef std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> CK_point;
+	  std::vector<CK_point> intersections;
+	  
+	  // degeneracies are 0: empty; 1: circle or sphere. we filter to retain points only
 	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<CK_point>(std::back_inserter(intersections)));
+	  
 	  return intersections.size() < 2;
 	}
 
