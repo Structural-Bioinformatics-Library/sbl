@@ -4,38 +4,38 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
-//                
+//
 #ifndef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
 #define _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
 
 /** \file Spherical_kernel_extension_3.hpp
    \brief Traits class extending the 3D Spherical kernel of CGAL.
    \author Tom Dreyfus
-   \details 
+   \details
    <b>Namespace</b>: GT\n
 
    <b>Dependency level</b>: 0\n
 
    <b>Dependency list</b>: None\n
- 
-   <b>External Dependency list</b> : 
+
+   <b>External Dependency list</b> :
 
    \li CGAL
 */
@@ -84,7 +84,7 @@ namespace SBL
 
   namespace GT
   {
-    
+
     //List of classes
     template <class SphericalKernel> class T_Spherical_kernel_extension_3;
 
@@ -101,7 +101,7 @@ namespace SBL
     template<class SphericalKernel>
     class T_Spherical_kernel_extension_3
     {
-      
+
     public:
 
       typedef T_Spherical_kernel_extension_3<SphericalKernel> Self;
@@ -109,7 +109,7 @@ namespace SBL
 
       //! \name Constant Size Objects
       //! @{
-      
+
     public:
 
       //! Representation of a point in the 3D Spherical kernel.
@@ -121,11 +121,11 @@ namespace SBL
       //! @}
       //! \name Constant Size Objects
       //! @{
-      
+
     public:
 
       //! \internal
-      //! \brief Representation of a point, intersection of 3 spheres, with degree 2 algebraic coordinates. 
+      //! \brief Representation of a point, intersection of 3 spheres, with degree 2 algebraic coordinates.
       typedef typename SphericalKernel::
       Circular_arc_point_3                                        Circular_arc_point_3;
 
@@ -203,7 +203,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       //! Output type of the functor, a vector in the 3D Spherical kernel.
@@ -212,7 +212,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! Construct the vector from the center p of a sphere to the center q of a second sphere.
@@ -240,7 +240,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef Circular_arc_vector_3        result_type;
@@ -248,7 +248,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct the mixed product of two vectors with degree two algebraic coordinates.
@@ -276,7 +276,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef Circular_arc_vector_3        result_type;
@@ -284,13 +284,13 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct a tangent vector to the circle intersection of two spheres, at a point on the circle, oriented w.r.t the first sphere on the left.
       //! \pre S_ref and S intersect on a circle.
       //! \pre p belongs to the circle intersection of S_ref and S.
-      result_type operator()(const Sphere_3& S_1, const Sphere_3& S_2, 
+      result_type operator()(const Sphere_3& S_1, const Sphere_3& S_2,
 			     const Circular_arc_point_3& p)const
       {
 	//the vector from the center of C to p.
@@ -315,7 +315,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef Circular_arc_plane_3        result_type;
@@ -323,7 +323,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct the plane orthogonal to a sphere S at a point p.
@@ -342,7 +342,7 @@ namespace SBL
 
       //! @}
 
-    };//end  class T_Spherical_kernel_extension_3::Construct_tangent_plane_3   
+    };//end  class T_Spherical_kernel_extension_3::Construct_tangent_plane_3
 
     //! \internal
     //! \brief Construct the intersection point of three spheres that does not belong to the same side of the plane of the centers than a given a point.
@@ -352,7 +352,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef Circular_arc_point_3        result_type;
@@ -360,14 +360,14 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct the intersection point of S_1, S_2 and S_3 that does not belong to the same side of the plane of the centers than p_ref.
       //! \pre S_1, S_2 and S_3 intersect at one or two points.
       template <class Point>
-      result_type operator()(const Sphere_3& S_1, 
-			     const Sphere_3& S_2, 
+      result_type operator()(const Sphere_3& S_1,
+			     const Sphere_3& S_2,
 			     const Sphere_3& S_3,
 			     const Point& p_ref)const
       {
@@ -380,7 +380,7 @@ namespace SBL
 	  {
 	    Circular_arc_point_3 q = CGAL::object_cast
 	      <std::pair<Circular_arc_point_3, unsigned> >(intersecs[i]).first;
-	    typename SphericalKernel:: Root_of_2 
+	    typename SphericalKernel:: Root_of_2
 	      side_q = q.x()*P.a() + q.y()*P.b() + q.z()*P.c() + P.d();
 	    typename SphericalKernel::FT
 	      side_p_ref = p_ref.x()*P.a() + p_ref.y()*P.b() + p_ref.z()*P.c() + P.d();
@@ -405,7 +405,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef InexactFT  result_type;
@@ -413,7 +413,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct the oriented angle of an oriented circular arc C.
@@ -424,7 +424,7 @@ namespace SBL
 
         if(C.is_full())
 	  return by_pi(2);
-	
+
 	// typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
 	// InexactFT x1 = converter(C.source().x());
 	// InexactFT y1 = converter(C.source().y());
@@ -454,7 +454,7 @@ namespace SBL
 	//   return sign*(by_pi(2) - ap_ang);
         // else
 	//   return sign*ap_ang;
-	
+
 	typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
 	InexactFT xp = converter(C.source().x());
 	InexactFT yp = converter(C.source().y());
@@ -504,7 +504,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef InexactFT  result_type;
@@ -512,7 +512,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Construct the oriented angle of an oriented circular arc C.
@@ -538,7 +538,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef CGAL::Oriented_side        result_type;
@@ -546,7 +546,7 @@ namespace SBL
       //! @}
       //! \name Functor
       //! @{
-      
+
     public:
 
       //! \brief Predicate for a vector.
@@ -564,7 +564,7 @@ namespace SBL
 
       //! @}
 
-    };//end  class T_Spherical_kernel_extension_3::Side_of_plane_3  
+    };//end  class T_Spherical_kernel_extension_3::Side_of_plane_3
 
     //! \brief Check that an oriented edge and a point on the circular arc represented by this edge defines a counter clockwise orientation.
     template<class SphericalKernel>
@@ -573,7 +573,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef bool        result_type;
@@ -581,7 +581,7 @@ namespace SBL
       //! @}
       //! \name Functors
       //! @{
-      
+
     public:
 
       //! \brief Check that a circular arc is counter-clockwise oriented.
@@ -593,7 +593,7 @@ namespace SBL
       //! \pre S_1, S_2 and S_3 intersect on one or two points.
       //! \pre if there are two intersection points, p_ref is not on the plane of the centers of S_1, S_2 and S_3.
       template <class Point>
-      result_type operator()(const Sphere_3& S_1, 
+      result_type operator()(const Sphere_3& S_1,
 			     const Sphere_3& S_2,
 			     const Sphere_3& S_3,
 			     const Point& p_ref)const
@@ -611,15 +611,15 @@ namespace SBL
 
       //! @}
 
-    };//end  class T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented  
-    
+    };//end  class T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented
+
       //! Orientation predicate allowing input numbers as Root_of_2.
     template<class SphericalKernel>
     class T_Spherical_kernel_extension_3<SphericalKernel>::Orientation_with_roots_3
     {
 
     public:
-    
+
       template <class Point3>
       inline CGAL::Sign operator()(const Point3& p, const Point3& q, const Point3& r, const Point3& s)const
       {
@@ -627,7 +627,7 @@ namespace SBL
 		       q.y() - p.y(), r.y() - p.y(), s.y() - p.y(),
 		       q.z() - p.z(), r.z() - p.z(), s.z() - p.z());
       }
-    
+
       template <class Point3, class CircularArcPoint3>
       inline CGAL::Sign operator()(const Point3& p, const CircularArcPoint3& q, const Point3& r, const Point3& s)const
       {
@@ -635,7 +635,7 @@ namespace SBL
 		       q.y() - p.y(), r.y() - p.y(), s.y() - p.y(),
 		       q.z() - p.z(), r.z() - p.z(), s.z() - p.z());
       }
-      
+
       template <class Point3, class CircularArcPoint3>
       inline CGAL::Sign operator()(const Point3& p, const Point3& q, const CircularArcPoint3& r, const Point3& s)const
       {
@@ -644,7 +644,7 @@ namespace SBL
 		       q.z() - p.z(), r.z() - p.z(), s.z() - p.z());
       }
 
-    
+
       template <class Point3, class CircularArcPoint3>
       inline CGAL::Sign operator()(const Point3& p, const CircularArcPoint3& q, const CircularArcPoint3& r, const Point3& s)const
       {
@@ -668,7 +668,7 @@ namespace SBL
       {
 	return CGAL::sign(a00*(a11*a22 - a12*a21) - a10*(a01*a22 - a02*a21) + a20*(a01*a12 - a02*a11));
       }
-      
+
       template <class FT1, class FT2>
       inline CGAL::Sign operator()(const FT2& a00, const FT1& a01, const FT2& a02,
 				   const FT2& a10, const FT1& a11, const FT2& a12,
@@ -686,11 +686,11 @@ namespace SBL
       }
 
       template <class FT1, class FT2>
-      inline CGAL::Sign operator()(const FT1& a00, 
+      inline CGAL::Sign operator()(const FT1& a00,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a01, const FT1& a02,
-				   const FT1& a10, 
+				   const FT1& a10,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a11, const FT1& a12,
-				   const FT1& a20, 
+				   const FT1& a20,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a21, const FT1& a22)const
       {
 	return (*this)(CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >(a00), a01, a02,
@@ -699,11 +699,11 @@ namespace SBL
       }
 
       template <class FT1, class FT2>
-      inline CGAL::Sign operator()(const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a00, 
+      inline CGAL::Sign operator()(const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a00,
 				   const FT1& a01, const FT1& a02,
-				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a10, 
+				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a10,
 				   const FT1& a11, const FT1& a12,
-				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a20, 
+				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a20,
 				   const FT1& a21, const FT1& a22)const
       {
 	return (*this)(a00, CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >(a01), a02,
@@ -712,13 +712,13 @@ namespace SBL
       }
 
       template <class FT1, class FT2>
-      inline CGAL::Sign operator()(const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a00, 
+      inline CGAL::Sign operator()(const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a00,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a01,
 				   const FT1& a02,
-				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a10, 
+				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a10,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a11,
 				   const FT1& a12,
-				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a20, 
+				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a20,
 				   const CGAL::Sqrt_extension<FT2, FT2, CGAL::Boolean_tag<true>, CGAL::Boolean_tag<true> >& a21,
 				   const FT1& a22)const
       {
@@ -729,7 +729,7 @@ namespace SBL
 	assert((a01.root() == a11.root() || !a01.is_extended() || !a11.is_extended()) &&
 	       (a01.root() == a21.root() || !a01.is_extended() || !a21.is_extended()) &&
 	       (a11.root() == a21.root() || !a11.is_extended() || !a21.is_extended()));
-    
+
 	Sqrt_extension m0 = a11*a22 - a21*a12;
 	Sqrt_extension m1 = a01*a22 - a02*a21;
 	Sqrt_extension m2 = a01*a12 - a02*a11;
@@ -737,7 +737,7 @@ namespace SBL
 	boost::tuple<FT2,FT2,FT2,FT2> t0 = this->template multiply_sqrt_extensions<FT2>(a00, m0);
 	boost::tuple<FT2,FT2,FT2,FT2> t1 = this->template multiply_sqrt_extensions<FT2>(a10, m1);
 	boost::tuple<FT2,FT2,FT2,FT2> t2 = this->template multiply_sqrt_extensions<FT2>(a20, m2);
-    
+
 	FT2 a = t0.template get<0>() - t1.template get<0>() + t2.template get<0>();
 	FT2 b = t0.template get<1>() - t1.template get<1>() + t2.template get<1>();
 	FT2 c = t0.template get<2>() - t1.template get<2>() + t2.template get<2>();
@@ -746,24 +746,24 @@ namespace SBL
 	Sqrt_extension pr1(FT2(0), b, a00.root());
 	Sqrt_extension pr2(FT2(0), c, m0.root());
 	Sqrt_extension pr12(FT2(0), d, a00.root()*m0.root());
-  
+
 	CGAL::Sign sign_of_a = CGAL::sign(a);
 	CGAL::Sign sign_of_b = CGAL::sign(b);
 	CGAL::Sign sign_of_c = CGAL::sign(c);
 	CGAL::Sign sign_of_d = CGAL::sign(d);
-  
+
 	unsigned nb_plus=
 	  (sign_of_a == CGAL::POSITIVE ? 1 : 0) +
 	  (sign_of_b == CGAL::POSITIVE ? 1 : 0) +
 	  (sign_of_c == CGAL::POSITIVE ? 1 : 0) +
-	  (sign_of_d == CGAL::POSITIVE ? 1 : 0);  
-    
+	  (sign_of_d == CGAL::POSITIVE ? 1 : 0);
+
 	unsigned nb_zero=
 	  (sign_of_a == CGAL::ZERO ? 1 : 0) +
 	  (sign_of_b == CGAL::ZERO ? 1 : 0) +
 	  (sign_of_c == CGAL::ZERO ? 1 : 0) +
 	  (sign_of_d == CGAL::ZERO ? 1 : 0);
-    
+
 	switch(nb_zero)
 	  {
 	  case 4:
@@ -800,14 +800,14 @@ namespace SBL
 	      if (sign_of_b==CGAL::ZERO) {sign_of_b=CGAL::POSITIVE; break;}
 	      if (sign_of_c==CGAL::ZERO) {sign_of_c=CGAL::POSITIVE; break;}
 	      CGAL_precondition(sign_of_d==CGAL::ZERO);
-	      sign_of_d=CGAL::POSITIVE; 
+	      sign_of_d=CGAL::POSITIVE;
 	      break;
 	    case 2:
 	      if (sign_of_a==CGAL::ZERO) {sign_of_a=CGAL::NEGATIVE; break;}
 	      if (sign_of_b==CGAL::ZERO) {sign_of_b=CGAL::NEGATIVE; break;}
 	      if (sign_of_c==CGAL::ZERO) {sign_of_c=CGAL::NEGATIVE; break;}
 	      CGAL_precondition(sign_of_d==CGAL::ZERO);
-	      sign_of_d=CGAL::NEGATIVE; 
+	      sign_of_d=CGAL::NEGATIVE;
 	      break;
 	    default:
 	      CGAL_precondition(nb_plus==3);
@@ -820,17 +820,17 @@ namespace SBL
 
 	if (nb_plus == 4 || nb_plus == 0)
 	  return nb_plus == 0 ? CGAL::NEGATIVE : CGAL::POSITIVE;
-    
+
 	if (nb_plus == 2)
 	  {
 	    if(sign_of_a == sign_of_b)
 	      return sign_of_a *
-		CGAL::compare(Sqrt_extension(a*a+b*b*a00.root(),2*a*b,a00.root()), 
+		CGAL::compare(Sqrt_extension(a*a+b*b*a00.root(),2*a*b,a00.root()),
 			      Sqrt_extension(c*c*m0.root()+d*d*a00.root()*m0.root(),2*c*d*m0.root(),a00.root())
 			      );
 	    if ( sign_of_a==sign_of_c )
 	      return sign_of_a *
-		CGAL::compare(Sqrt_extension(a*a+c*c*m0.root(),2*a*c-2*b*d*a00.root(),m0.root()), 
+		CGAL::compare(Sqrt_extension(a*a+c*c*m0.root(),2*a*c-2*b*d*a00.root(),m0.root()),
 			      Sqrt_extension(b*b*a00.root(),d*d,a00.root()*m0.root())
 			      );
 	    CGAL_precondition( sign_of_a==sign_of_d );
@@ -839,17 +839,17 @@ namespace SBL
 			    Sqrt_extension(b*b*a00.root()+c*c*m0.root(),2*b*c,a00.root()*m0.root())
 			    );
 	  }
-    
+
 	CGAL_precondition(nb_plus==3 || nb_plus==1);
 	CGAL_precondition(nb_zero==0);
-    
+
 	if (sign_of_a==sign_of_b && sign_of_a==sign_of_c){
 	  Sqrt_extension exp1(d*d*a00.root()*m0.root()-a*a-b*b*a00.root()-c*c*m0.root(),
 			      -2*b*c,
 			      a00.root()*m0.root());
 	  Sqrt_extension exp21(FT2(0),2*a*b,a00.root());
 	  Sqrt_extension exp22(FT2(0),-2*a*c,m0.root());
-      
+
 	  CGAL::Sign sign_of_exp1 = CGAL::sign(exp1);
 	  CGAL::Sign sign_of_exp21_22 = CGAL::compare(exp21,exp22);
 	  if(sign_of_exp1 != sign_of_exp21_22)
@@ -864,8 +864,8 @@ namespace SBL
 			      a00.root()*m0.root());
 	  Sqrt_extension exp21(FT2(0),2*a*b,a00.root());
 	  Sqrt_extension exp22(FT2(0),-2*b*d*a00.root(),m0.root());
-      
-	  return this->determine_sign(exp1, exp21, exp22, sign_of_c);   
+
+	  return this->determine_sign(exp1, exp21, exp22, sign_of_c);
 	}
 	if (sign_of_a==sign_of_c && sign_of_a==sign_of_d){
 	  Sqrt_extension exp1(b*b*a00.root()-a*a-c*c*m0.root()-d*d*a00.root()*m0.root(),
@@ -873,18 +873,18 @@ namespace SBL
 			      a00.root()*m0.root());
 	  Sqrt_extension exp21(FT2(0),2*a*c,m0.root());
 	  Sqrt_extension exp22(FT2(0),-2*c*d*m0.root(),a00.root());
-      
-	  return this->determine_sign(exp1, exp21, exp22, sign_of_b);   
+
+	  return this->determine_sign(exp1, exp21, exp22, sign_of_b);
 	}
 	assert(sign_of_b==sign_of_c && sign_of_b==sign_of_d);
-    
+
 	Sqrt_extension exp1(a*a-b*b*a00.root()-c*c*m0.root()-d*d*a00.root()*m0.root(),
 			    -2*b*c,
 			    a00.root()*m0.root());
 	Sqrt_extension exp21(FT2(0), 2*b*d*a00.root(), m0.root());
 	Sqrt_extension exp22(FT2(0), -2*c*d*m0.root(), a00.root());
-    
-	return this->determine_sign(exp1, exp21, exp22, sign_of_a);   
+
+	return this->determine_sign(exp1, exp21, exp22, sign_of_a);
       }
 
     private:
@@ -902,7 +902,7 @@ namespace SBL
       inline SqrtExtension a_minus_b_squared(const SqrtExtension& x, const SqrtExtension& y)const
       {
 	assert(x.a0()==0 && y.a0()==0);
-	
+
 	return SqrtExtension(x.a1()*x.a1()*x.root()+y.a1()*y.a1()*y.root(),
 			     -2*x.a1()*y.a1(),
 			     x.root()*y.root());
@@ -918,7 +918,7 @@ namespace SBL
 	  return sign*sign_of_x;
 	SqrtExtension sq_yz = a_minus_b_squared(y, z);
 	CGAL::Sign sign_of_syz = CGAL::compare(CGAL::square(x), sq_yz);
-	return sign * sign_of_x * sign_of_syz; 
+	return sign * sign_of_x * sign_of_syz;
       }
 
     };//end  class T_Spherical_kernel_extension_3::Orientation_with_roots_3
@@ -930,7 +930,7 @@ namespace SBL
 
       //! \name Public Types
       //! @{
-      
+
     public:
 
       typedef CGAL::Sign        result_type;
@@ -938,7 +938,7 @@ namespace SBL
       //! @}
       //! \name Functors
       //! @{
-      
+
     public:
 
       //! \brief Check that a circular arc represents the largest part of its supporting circle
@@ -955,7 +955,7 @@ namespace SBL
 	typename SphericalKernel::FT ya = S_2.center().y() - S_1.center().y();
 	typename SphericalKernel::FT za = S_2.center().z() - S_1.center().z();
 
-	return Orientation_with_roots_3()(xs, xt, xa, 
+	return Orientation_with_roots_3()(xs, xt, xa,
 					  ys, yt, ya,
 					  zs, zt, za);
       }

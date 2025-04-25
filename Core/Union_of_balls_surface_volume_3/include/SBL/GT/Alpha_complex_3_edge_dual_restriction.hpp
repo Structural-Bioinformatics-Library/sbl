@@ -4,39 +4,39 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals
 //                 Tom Dreyfus
 //                 Sébastien Loriot
 // Contact       : sbl-contact@inria.fr
-//                
-//                
+//
+//
 #ifndef _SBL_GT_ALPHA_COMPLEX_3_EDGE_DUAL_RESTRICTION_HPP_
 #define _SBL_GT_ALPHA_COMPLEX_3_EDGE_DUAL_RESTRICTION_HPP_
 
 /** \file Alpha_complex_3_edge_dual_restriction.hpp
     \brief Pyramid base area for computation of the volume of the boundary of the union of 3D balls with a half-edge data structure for CGAL.
     \author Tom Dreyfus
-    \details 
+    \details
     <b>Namespace</b>: GT\n
 
     <b>Dependency level</b>: 1\n
- 
+
     <b>Dependency list</b> :
- 
+
     <b>External Dependency list</b> : None\n
 */
 
@@ -80,9 +80,9 @@ namespace SBL
 
   namespace GT
   {
-    
+
     //List of classes
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     class T_Alpha_complex_3_edge_dual_restriction;
 
 
@@ -102,11 +102,11 @@ namespace SBL
 
       typedef typename Extension::Orientation_with_roots_3     Orientation_with_roots_3;
 
-      typedef typename SphericalKernel3::Circular_arc_point_3  Circular_arc_point_3; 
+      typedef typename SphericalKernel3::Circular_arc_point_3  Circular_arc_point_3;
 
-      typedef typename AlphaComplex3::Geom_traits              Geom_traits; 
+      typedef typename AlphaComplex3::Geom_traits              Geom_traits;
 
-      typedef typename Geom_traits::Kernel                     Input_kernel; 
+      typedef typename Geom_traits::Kernel                     Input_kernel;
 
 
       typedef typename CGAL::Simple_cartesian<CGAL::Gmpq>      Exact_input_kernel;
@@ -114,18 +114,18 @@ namespace SBL
 #ifdef CGAL_VERSION_GEQ_4_10
       typedef Exact_input_kernel Exact_geom_traits;
 #else
-      typedef typename 
+      typedef typename
       CGAL::Regular_triangulation_euclidean_traits_3
       <Exact_input_kernel>                                     Exact_geom_traits;
 #endif
-      
+
       typedef typename CGAL::Exact_spherical_kernel_3          Exact_spherical_kernel;
 
-      typedef typename LinearIntervalKernel3::Point_3          Point_3_output; 
+      typedef typename LinearIntervalKernel3::Point_3          Point_3_output;
 
-      typedef typename LinearIntervalKernel3::Vector_3         Vector_3_output; 
+      typedef typename LinearIntervalKernel3::Vector_3         Vector_3_output;
 
-      typedef typename LinearIntervalKernel3::FT               FT_output; 
+      typedef typename LinearIntervalKernel3::FT               FT_output;
 
       typedef T_Converter_geometric_objects_3_to_interval
       <LinearIntervalKernel3>                                  Converter_traits;
@@ -150,7 +150,7 @@ namespace SBL
       template <class TempInputKernel, class TempSphericalKernel>
       class Point_builder
       {
-	
+
       public:
 
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
@@ -174,7 +174,7 @@ namespace SBL
 	  typename TempInputKernel::Point_3 p_4
 	    (CGAL::Cartesian_converter<Geom_traits, TempInputKernel>()(c->vertex(3)->point()));
 #endif
-	
+
 	  return typename TempInputKernel::Construct_weighted_circumcenter_3()(p_1, p_2, p_3, p_4);
 	}
 
@@ -214,7 +214,7 @@ namespace SBL
 
 	  bool on_same_side;
 	  typename TempSphericalKernel::Plane_3 P(S_1.center(), S_2.center(), S_3.center());
-	  typename TempSphericalKernel::Root_of_2 
+	  typename TempSphericalKernel::Root_of_2
 	    side_q = q.x()*P.a() + q.y()*P.b() + q.z()*P.c() + P.d();
 
 	  if(!A.is_infinite(f.first))
@@ -279,7 +279,7 @@ namespace SBL
 	//Attributes
 
       private:
-                       
+
 	Facet           m_circular_arc_point;
 
 	Cell_handle     m_circumcenter_point;
@@ -331,7 +331,7 @@ namespace SBL
 	}
 
 	template <class TempInputKernel, class TempSphericalKernel>
-	inline typename TempInputKernel::Point_3 
+	inline typename TempInputKernel::Point_3
 	get_circumcenter_point(void)const
 	{
 	  assert(this->is_circumcenter_point());
@@ -343,7 +343,7 @@ namespace SBL
 	get_circular_arc_point(const AlphaComplex3& A)const
 	{
 	  assert(this->is_circular_arc_point());
-	
+
 	  try
 	    {
 	      return Point_builder<TempInputKernel, TempSphericalKernel>()
@@ -351,7 +351,7 @@ namespace SBL
 	    }
 	  catch(CGAL::Uncertain_conversion_exception e)
 	    {
-	      typename CGAL::Exact_spherical_kernel_3::Circular_arc_point_3 
+	      typename CGAL::Exact_spherical_kernel_3::Circular_arc_point_3
 		p = Point_builder<TempInputKernel, CGAL::Exact_spherical_kernel_3>()
 		(this->m_circular_arc_point, A);
 	      return typename TempSphericalKernel::Circular_arc_point_3
@@ -413,14 +413,14 @@ namespace SBL
       Get_arc_cosinus      m_get_arc_cosinus;
 
       Multiply_by_pi       m_multiply_by_pi;
-      
+
       // Constructor
 
     public:
 
       inline T_Alpha_complex_3_edge_dual_restriction(const AlphaComplex3& alpha_complex,
 						     const Edge& edge);
-    
+
       // Accessors
 
     private:
@@ -458,11 +458,11 @@ namespace SBL
       inline Boundary_edges_iterator boundary_edges_begin(void)const;
 
       inline Boundary_edges_iterator boundary_edges_end(void)const;
-    
+
       // Access to the area of the restriction
 
     private:
- 
+
       template <class NT>
       inline FT_output multiply_by_pi(const NT& value)const;
 
@@ -470,10 +470,10 @@ namespace SBL
 
       inline FT_output get_area_from_Voronoi_segment(Boundary_edge& edge);
 
-      inline FT_output get_area_from_circular_arc(Boundary_edge& edge, 
+      inline FT_output get_area_from_circular_arc(Boundary_edge& edge,
 						  const typename SphericalKernel3::FT& squared_radius);
 
-      inline FT_output get_area_from_boundary_edge(Boundary_edge& edge, 
+      inline FT_output get_area_from_boundary_edge(Boundary_edge& edge,
 						   const typename SphericalKernel3::FT& squared_radius);
 
     public:
@@ -504,16 +504,16 @@ namespace SBL
 
       inline void build_from_interior_facet(const Facet& facet, bool is_open_arc);
 
-      inline void build_from_regular_facet(const Facet& facet, Facet& facet_starting_arc, 
+      inline void build_from_regular_facet(const Facet& facet, Facet& facet_starting_arc,
 					   Facet& facet_ending_arc, bool& is_open_arc);
 
-      inline void build_from_singular_facet(const Facet& facet, Facet& facet_starting_arc, 
+      inline void build_from_singular_facet(const Facet& facet, Facet& facet_starting_arc,
 					    Facet& facet_ending_arc, bool& is_open_arc);
 
       //If is_open_arc fstart must be singular or fstart must be
       //regular with interior coface(tetrahedron) to the side in the
       //direction of iteration over facets handle the arc
-      inline void close_boundary(const Facet& facet, Facet& facet_starting_arc, 
+      inline void close_boundary(const Facet& facet, Facet& facet_starting_arc,
 				 Facet& facet_ending_arc, bool is_open_arc);
 
       //we turn cw (--) around edge oriented from vertex pointed by
@@ -543,9 +543,9 @@ namespace SBL
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
-    typename 
+    typename
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
-    Point_3_output 
+    Point_3_output
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     get_Voronoi_facet_center(void)const
     {
@@ -672,61 +672,61 @@ namespace SBL
       return this->m_boundary_edges.end();
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     template <class NT>
-    typename T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::FT_output  
-    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
+    typename T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::FT_output
+    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     multiply_by_pi(const NT& value)const
     {
       return this->m_multiply_by_pi(value);
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     typename SphericalKernel3::FT
-    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
+    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     get_circle_squared_radius(void)const
     {
       typename SphericalKernel3::Sphere_3 S_1
 	(CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
 	 (this->m_edge.first->vertex(this->m_edge.second)->point().point()),
 	 CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
-	 (this->m_edge.first->vertex(this->m_edge.second)->point().weight() + 
+	 (this->m_edge.first->vertex(this->m_edge.second)->point().weight() +
 	  (*this->m_alpha_complex).get_alpha()));
       typename SphericalKernel3::Sphere_3 S_2
       (CGAL::Cartesian_converter<Input_kernel, SphericalKernel3>()
        (this->m_edge.first->vertex(this->m_edge.third)->point().point()),
        CGAL::NT_converter<typename Input_kernel::FT, typename SphericalKernel3::FT>()
-       (this->m_edge.first->vertex(this->m_edge.third)->point().weight() + 
+       (this->m_edge.first->vertex(this->m_edge.third)->point().weight() +
 	(*this->m_alpha_complex).get_alpha()));
       assert(typename SphericalKernel3::Do_intersect_3()(S_1, S_2));
       typename SphericalKernel3::Intersect_3 intersection;
       CGAL::Object obj = intersection(S_1, S_2);
-      
+
       if(!obj.is<typename SphericalKernel3::Circle_3>())
 	return 0;
-      
-      typename SphericalKernel3::Circle_3 
+
+      typename SphericalKernel3::Circle_3
       C = CGAL::object_cast<typename SphericalKernel3::Circle_3>(obj);
       return C.squared_radius();
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     typename T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::FT_output
-    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
+    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     get_area_from_Voronoi_segment(Boundary_edge& edge)
     {
       Vector_3_output u = this->get_source(edge).get_output_point(*this->m_alpha_complex) -
 	this->m_Voronoi_facet_center;
-      Vector_3_output v = this->get_target(edge).get_output_point(*this->m_alpha_complex) - 
+      Vector_3_output v = this->get_target(edge).get_output_point(*this->m_alpha_complex) -
 	this->m_Voronoi_facet_center;
-      
+
       return
 	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()) / 2 * (this->is_positively_oriented(edge) ? 1 : -1);
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     typename T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::FT_output
-    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
+    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     get_area_from_circular_arc(Boundary_edge& edge, const typename SphericalKernel3::FT& squared_radius)
     {
       //Previously unhandled case : if degenerated, squared radius of
@@ -735,9 +735,9 @@ namespace SBL
       if(squared_radius == 0)
 	return 0;
       FT_output sr = CGAL::NT_converter<typename SphericalKernel3::FT, FT_output>()(squared_radius);
-      Vector_3_output u = this->get_source(edge).get_output_point(*this->m_alpha_complex) - 
+      Vector_3_output u = this->get_source(edge).get_output_point(*this->m_alpha_complex) -
 	this->m_Voronoi_facet_center;
-      Vector_3_output v = this->get_target(edge).get_output_point(*this->m_alpha_complex) - 
+      Vector_3_output v = this->get_target(edge).get_output_point(*this->m_alpha_complex) -
 	this->m_Voronoi_facet_center;
       FT_output cos_u_v = (u * v)/ sr;
       FT_output angle = this->m_get_arc_cosinus(cos_u_v);
@@ -746,10 +746,10 @@ namespace SBL
       return sr * angle / FT_output(2);
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
+    template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     typename T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::FT_output
-    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::  
-    get_area_from_boundary_edge(Boundary_edge& edge, 
+    T_Alpha_complex_3_edge_dual_restriction<AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
+    get_area_from_boundary_edge(Boundary_edge& edge,
 				const typename SphericalKernel3::FT& squared_radius)
     {
       if(this->is_boundary_Voronoi_segment(edge))
@@ -774,7 +774,7 @@ namespace SBL
       //do the computation iff there is at least one area computation from circular arc boundary.
       if((*this->m_alpha_complex).classify(this->m_edge) != AlphaComplex3::INTERIOR)
 	squared_radius = this->get_circle_squared_radius();
-      
+
       FT_output area = 0;
       if(this->is_full_circle() || this->is_degenerated_full_circle())
 	return this->multiply_by_pi(squared_radius);
@@ -831,7 +831,7 @@ namespace SBL
 	}
       else if(source.is_circular_arc_point() && target.is_circumcenter_point())
 	{
-	  typename TempSphericalKernel::Circular_arc_point_3 s = 
+	  typename TempSphericalKernel::Circular_arc_point_3 s =
 	    source.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
 	  typename TempSphericalKernel::Point_3 t
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
@@ -846,7 +846,7 @@ namespace SBL
 	  typename TempSphericalKernel::Point_3 s
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
 	     (source.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
-	  typename TempSphericalKernel::Circular_arc_point_3 t = 
+	  typename TempSphericalKernel::Circular_arc_point_3 t =
 	    target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
 	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
@@ -855,9 +855,9 @@ namespace SBL
 	}
       else
 	{
-	  typename TempSphericalKernel::Circular_arc_point_3 s = 
+	  typename TempSphericalKernel::Circular_arc_point_3 s =
 	    source.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
-	  typename TempSphericalKernel::Circular_arc_point_3 t = 
+	  typename TempSphericalKernel::Circular_arc_point_3 t =
 	  target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
 	  return Orientation_with_roots_3()
 	  (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
@@ -871,7 +871,7 @@ namespace SBL
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     is_degenerated(const Facet& start, const Facet& end)const
     {
-      if( 
+      if(
 	 (start.first != end.first || start.second != end.second) &&
 	 (start.first != this->m_alpha_complex->mirror_facet(end).first ||
 	  start.second != this->m_alpha_complex->mirror_facet(end).second)
@@ -931,12 +931,12 @@ namespace SBL
 	      boost::get<3>(this->m_boundary_edges.back()) = false;
 	    }
 	}
-    
-      this->m_boundary_edges.push_back(Boundary_edge(point, 
+
+      this->m_boundary_edges.push_back(Boundary_edge(point,
 						     this->get_number_of_boundary_edges() + 1,
 						     false,
 						     true));
-    
+
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -955,7 +955,7 @@ namespace SBL
 	      boost::get<3>(this->m_boundary_edges.back()) = false;
 	    }
 	}
-      this->m_boundary_edges.push_back(Boundary_edge(point, 
+      this->m_boundary_edges.push_back(Boundary_edge(point,
 						     this->get_number_of_boundary_edges() + 1,
 						     true,
 						     true));
@@ -967,13 +967,13 @@ namespace SBL
     build_from_interior_facet(const Facet& facet, bool is_open_arc)
     {
       assert(!is_open_arc);
-      this->add_boundary_Voronoi_segment_source((*this->m_alpha_complex).mirror_facet(facet).first); 
+      this->add_boundary_Voronoi_segment_source((*this->m_alpha_complex).mirror_facet(facet).first);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     void
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
-    build_from_regular_facet(const Facet& facet, Facet& facet_starting_arc, 
+    build_from_regular_facet(const Facet& facet, Facet& facet_starting_arc,
 			     Facet& facet_ending_arc, bool& is_open_arc)
     {
       if(is_open_arc)
@@ -983,7 +983,7 @@ namespace SBL
 	  assert((*this->m_alpha_complex).classify
 		 ((*this->m_alpha_complex).mirror_facet(facet).first) == AlphaComplex3::EXTERIOR);
 
-	  facet_ending_arc = (*this->m_alpha_complex).mirror_facet(facet); 
+	  facet_ending_arc = (*this->m_alpha_complex).mirror_facet(facet);
 	  if(!this->is_degenerated(facet_starting_arc,facet_ending_arc))
 	    this->add_boundary_circular_arc_source(facet_starting_arc);
 	  this->add_boundary_Voronoi_segment_source(facet_ending_arc);
@@ -1003,10 +1003,10 @@ namespace SBL
 	    }
 	  else
 	    {
-	      //add segment dual of the interior tetrahedron and joining intersection of 3 spheres                  
+	      //add segment dual of the interior tetrahedron and joining intersection of 3 spheres
 	      //in this case the interior coface(tetrahedron) of the facet lies to the side in the direction opposite to that of iteration over facets
 	      //update start point of arc to be handled at next facet, set arc_open=1
-	      facet_starting_arc = facet; 
+	      facet_starting_arc = facet;
 	      this->add_boundary_Voronoi_segment_source
 	      ((*this->m_alpha_complex).mirror_facet(facet).first);
 	      is_open_arc = true;
@@ -1017,10 +1017,10 @@ namespace SBL
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     void
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
-    build_from_singular_facet(const Facet& facet, Facet& facet_starting_arc, 
+    build_from_singular_facet(const Facet& facet, Facet& facet_starting_arc,
 			      Facet& facet_ending_arc, bool& is_open_arc)
     {
-      facet_ending_arc = (*this->m_alpha_complex).mirror_facet(facet); 
+      facet_ending_arc = (*this->m_alpha_complex).mirror_facet(facet);
       if(is_open_arc)
 	{
 	  //handle prev arc , add segment joining two intersection points of 3 spheres and update start point of arc to be handled at next facet
@@ -1036,7 +1036,7 @@ namespace SBL
 	  //(actually this case will arise in case fcurrent==fstart)
 	  facet_starting_arc = facet;
 	  this->add_boundary_Voronoi_segment_source(facet_ending_arc);
-		
+
 	  is_open_arc = true;
 	}
     }
@@ -1044,7 +1044,7 @@ namespace SBL
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     void
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
-    close_boundary(const Facet& facet, Facet& facet_starting_arc, 
+    close_boundary(const Facet& facet, Facet& facet_starting_arc,
 		   Facet& facet_ending_arc, bool is_open_arc)
     {
       assert(!this->is_full_circle());
@@ -1052,17 +1052,17 @@ namespace SBL
       if(is_open_arc)
 	{
 	  assert(((*this->m_alpha_complex).classify(facet) == AlphaComplex3::SINGULAR) ||
-		 ((*this->m_alpha_complex).classify(facet.first) == AlphaComplex3::INTERIOR && 
+		 ((*this->m_alpha_complex).classify(facet.first) == AlphaComplex3::INTERIOR &&
 		  (*this->m_alpha_complex).classify
 		  ((*this->m_alpha_complex).mirror_facet(facet).first) == AlphaComplex3::EXTERIOR));
-	
-	  //facet_ending_arc = facet; 
+
+	  //facet_ending_arc = facet;
 	  facet_ending_arc = (*this->m_alpha_complex).mirror_facet(facet);
-	
+
 	  if(!this->is_degenerated(facet_starting_arc,facet_ending_arc))
 	    this->add_boundary_circular_arc_source(facet_starting_arc);
 	}
-    
+
       boost::get<1>(this->m_boundary_edges.back()) = 0;
       CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
 	(this->get_source(this->m_boundary_edges.back()),
@@ -1079,39 +1079,39 @@ namespace SBL
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
     build(void)
     {
-      assert(!(*this->m_alpha_complex).is_infinite(this->m_edge));  
-      assert((*this->m_alpha_complex).classify(this->m_edge) != AlphaComplex3::EXTERIOR);     
-                                                        
+      assert(!(*this->m_alpha_complex).is_infinite(this->m_edge));
+      assert((*this->m_alpha_complex).classify(this->m_edge) != AlphaComplex3::EXTERIOR);
+
       if(this->is_full_circle())
 	return;
-    
+
       Facet_circulator it = (*this->m_alpha_complex).incident_facets(this->m_edge);
       it = this->get_next_facet(it);
       Facet_circulator end = it;
-        
-      bool    is_open_arc = false;        
+
+      bool    is_open_arc = false;
       Facet   facet_starting_arc;
       Facet   facet_ending_arc;
-                
+
       do
-	{            
+	{
 	  Facet facet = this->get_first_cw_facet(*it);
 	  switch((*this->m_alpha_complex).classify(facet))
 	    {
 	    case AlphaComplex3::INTERIOR :
-	      this->build_from_interior_facet(facet, is_open_arc); 
+	      this->build_from_interior_facet(facet, is_open_arc);
 	      break;
-	    case AlphaComplex3::SINGULAR : 
-	      this->build_from_singular_facet(facet, facet_starting_arc, facet_ending_arc, is_open_arc); 
+	    case AlphaComplex3::SINGULAR :
+	      this->build_from_singular_facet(facet, facet_starting_arc, facet_ending_arc, is_open_arc);
 	      break;
-	    case AlphaComplex3::REGULAR : 
-	      this->build_from_regular_facet(facet, facet_starting_arc, facet_ending_arc, is_open_arc); 
+	    case AlphaComplex3::REGULAR :
+	      this->build_from_regular_facet(facet, facet_starting_arc, facet_ending_arc, is_open_arc);
 	      break;
 	    default:
 	      assert(false);
 	      break;
 	    }
-          
+
 	  it = this->get_next_facet(it);
 	}
       while(it != end);

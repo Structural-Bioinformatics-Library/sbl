@@ -4,41 +4,41 @@
 // This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
-// This file remains at your institution and is not published, distributed, 
+// This file remains at your institution and is not published, distributed,
 // or otherwise transferred or made available to other than institution employees
 // and students involved in research under your supervision.
 //
-// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE.
 // PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
 //
-// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
-// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability.
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability
 // and fitness for a particular purpose are disclaimed.
 //
-// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// You should have received a copy of the license along with SBL (see LICENSE.txt).
 // If not, see <http://sbl.inria.fr/license>
 //
 // Author(s)     : Frédéric Cazals
 //                 Tom Dreyfus
 //                 Sébastien Loriot
 // Contact       : sbl-contact@inria.fr
-//                
-//                
+//
+//
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 #define _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 
 /** \file Union_of_balls_boundary_3_data_structure.hpp
    \brief Representation of the boundary of the union of 3D balls with a half-edge data structure for CGAL.
    \author Tom Dreyfus
-   \details 
+   \details
    <b>Namespace</b>: GT\n
 
    <b>Dependency level</b>: 3\n
- 
+
    <b>Dependency list</b> :
 
    \li SBL/GT/Triangulation_extension_3.hpp
- 
+
    <b>External Dependency list</b> :
 
    \li CGAL
@@ -53,7 +53,7 @@
 
 #ifndef _STL_STDLIB_H_
 #define _STL_STDLIB_H_
-#include <stdlib.h> 
+#include <stdlib.h>
 #endif
 
 #ifndef _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
@@ -87,17 +87,17 @@
 #endif
 
 #ifndef _CGAL_SPHERICAL_KERNEL_INTERSECTIONS_H_
-#define _CGAL_SPHERICAL_KERNEL_INTERSECTIONS_H_     
+#define _CGAL_SPHERICAL_KERNEL_INTERSECTIONS_H_
 #include <CGAL/Spherical_kernel_intersections.h>
 #endif
 
 #ifndef _CGAL_BBOX_3_H_
-#define _CGAL_BBOX_3_H_     
+#define _CGAL_BBOX_3_H_
 #include <CGAL/Bbox_3.h>
 #endif
 
 #ifndef _CGAL_CARTESIAN_CONVERTER_H_
-#define _CGAL_CARTESIAN_CONVERTER_H_     
+#define _CGAL_CARTESIAN_CONVERTER_H_
 #include <CGAL/Cartesian_converter.h>
 #endif
 
@@ -110,31 +110,31 @@ namespace SBL
 
   namespace GT
   {
-    
+
     //List of classes
     template <class WeightedAlphaComplex3, class Simplex>    class T_Union_of_balls_boundary_3_item_info;
     template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_vertex;
     template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_half_edge;
     template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_face;
     template <class WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
-    template <class WeightedAlphaComplex3, 
+    template <class WeightedAlphaComplex3,
 	      bool IS_CCW,
-	      class HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
-    
+	      class HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;
 
-    
+
+
     /**
        \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
+
        \class T_Union_of_balls_boundary_3_item_info
-     
+
        \brief Attached a simplex of the \f$\alpha\f$-complex to an item of the half-edge data structure.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
 
        \tparam Simplex A simplex of the \f$\alpha\f$-complex.
        }
-     
+
     */
     template<class WeightedAlphaComplex3, class Simplex>
     class T_Union_of_balls_boundary_3_item_info
@@ -199,7 +199,7 @@ namespace SBL
       //! @}
       //! \name Settings
       //! @{
-      
+
     private:
 
       inline void set_dual_simplex(const Simplex& simplex);
@@ -209,49 +209,49 @@ namespace SBL
       //! @}
       //! \name Modifiers
       //! @{
-      
+
     public:
-      
+
       void add_incident_cell(Cell_handle cell, const WeightedAlphaComplex3& A);
-      
+
       void set_exterior(bool b);
-      
+
       //! @}
       //! \name Traversals
       //! @{
-      
+
     public:
-      
+
       Incident_cell_iterator incident_cells_begin(void)const;
 
       Incident_cell_iterator incident_cells_end(void)const;
-      
+
       //! @}
-      
+
     };//end class T_Union_of_balls_boundary_3_item_info
-    
+
     /**
        \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
+
        \class T_Union_of_balls_boundary_3_vertex
-     
+
        \brief Representation of a vertex in the half-edge data structure.
 
        \tparam Ref Internal class.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
        }
-     
+
     */
     template<class Refs, class WeightedAlphaComplex3>
     class T_Union_of_balls_boundary_3_vertex
       : public CGAL::HalfedgeDS_vertex_base<Refs>,
-	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
+	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3,
 						     typename WeightedAlphaComplex3::Facet>
     {
       template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
-      
+
     public:
 
       typedef T_Union_of_balls_boundary_3_vertex
@@ -294,36 +294,36 @@ namespace SBL
       //! @{
 
     public:
-      
+
       //! A vertex is degenerated iff it is the only one intersection of 3 spheres.
       inline bool is_degenerated(void)const;
 
       //! @}
 
     };//end class T_Union_of_balls_boundary_3_vertex
-    
+
     /**
        \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
+
        \class T_Union_of_balls_boundary_3_half_edge
-     
+
        \brief Representation of a half-edge in the half-edge data structure.
 
        \tparam Ref Internal class.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
        }
-     
+
     */
     template<class Refs, class WeightedAlphaComplex3>
     class T_Union_of_balls_boundary_3_half_edge
       : public CGAL::HalfedgeDS_halfedge_base<Refs>,
-	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
+	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3,
 						     typename WeightedAlphaComplex3::Edge>
     {
       template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
-      
+
     public:
 
       typedef T_Union_of_balls_boundary_3_half_edge
@@ -333,7 +333,7 @@ namespace SBL
 
       typedef typename WeightedAlphaComplex3::Edge                          Edge;
 
-      typedef 
+      typedef
       T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, Edge>      Info;
 
       //! \name Attributes
@@ -370,10 +370,10 @@ namespace SBL
       //! @{
 
     public:
-      
+
       //! A halfedge is a full circle if it incident to no vertex.
       inline bool is_full_circle(void)const;
-      
+
       //! A halfedge is degenerated iff it is the only one intersection point of 2 spheres.
       inline bool is_degenerated(void)const;
 
@@ -389,16 +389,16 @@ namespace SBL
 
     /**
        \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
+
        \class T_Union_of_balls_boundary_3_face
-     
+
        \brief Representation of a face in the half-edge data structure.
 
        \tparam Ref Internal class.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
        }
-     
+
     */
     template<class Refs, class WeightedAlphaComplex3>
     class T_Union_of_balls_boundary_3_face
@@ -407,7 +407,7 @@ namespace SBL
     {
       template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
-      
+
     public:
 
       //! \brief The class itself.
@@ -419,8 +419,8 @@ namespace SBL
       typedef typename WeightedAlphaComplex3::
       Vertex_handle                                                 Vertex_handle;
 
-      typedef 
-      T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
+      typedef
+      T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3,
 					    Vertex_handle>            Info;
 
       //! \name Attributes
@@ -458,10 +458,10 @@ namespace SBL
       //! @{
 
     public:
-      
+
       //! A face is a full sphere if it incident to no halfedge.
       inline bool is_full_sphere(void)const;
-      
+
       //! A face is degenerated if it is reduced to a vertex.
       inline bool is_degenerated(void)const;
 
@@ -471,14 +471,14 @@ namespace SBL
 
     /**
        \sbl_add_package_internal_class{Union_of_balls_boundary_3,
-     
+
        \class T_Union_of_balls_boundary_3_items
-     
+
        \brief Instantiation of face\, half-edge and vertex tpes of the half-edge data structure.
 
        \tparam WeightedAlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.
        }
-     
+
     */
     template<class WeightedAlphaComplex3>
     class T_Union_of_balls_boundary_3_items
@@ -512,7 +512,7 @@ namespace SBL
       public:
 	typedef T_Union_of_balls_boundary_3_face<Refs, WeightedAlphaComplex3>       Face;
       };
-      
+
       //! @}
 
     };//end class T_Union_of_balls_boundary_3_items
@@ -528,18 +528,18 @@ namespace SBL
 
        \tparam HalfedgeDSBase Base data structure for the boundary of union of balls.
        }
-     
+
     */
-    template<class WeightedAlphaComplex3, 
+    template<class WeightedAlphaComplex3,
 	     bool IS_CCW = true,
-	     class HalfedgeDSBase = 
+	     class HalfedgeDSBase =
 	     CGAL::HalfedgeDS_vector<typename WeightedAlphaComplex3::Geom_traits::Kernel,
 				     T_Union_of_balls_boundary_3_items<WeightedAlphaComplex3> >
 	     >
     class T_Union_of_balls_boundary_3_data_structure
       : public HalfedgeDSBase
     {
-      
+
     public:
 
       //! \brief The class itself.
@@ -553,11 +553,11 @@ namespace SBL
       typedef WeightedAlphaComplex3                                   Weighted_alpha_complex_3;
 
       typedef typename WeightedAlphaComplex3::Geom_traits::Kernel     Geometric_kernel;
-      
+
       typedef typename Geometric_kernel::Point_3                      Point_3;
 
       typedef typename WeightedAlphaComplex3::Point                   Weighted_point;
-      
+
       typedef typename Geometric_kernel::FT                           FT;
 
       typedef typename Base::Face_handle                              Face_handle;
@@ -571,7 +571,7 @@ namespace SBL
       typedef typename Hole_leader_list::const_iterator               Hole_leader_iterator;
 
       typedef std::map<Face_handle, Hole_leader_list>                 Face_to_hole_leader_list_map;
-            
+
       typedef std::list<Face_handle>                                  Face_connected_component;
 
       typedef std::vector<Face_connected_component>                   Face_connected_component_vector;
@@ -580,7 +580,7 @@ namespace SBL
       const_iterator                                                  Face_connected_component_vector_iterator;
     private:
 
-      typedef 
+      typedef
       T_Triangulation_extension_3<WeightedAlphaComplex3>              Alpha_complex_extension_3;
 
       class Get_weighted_point_from_sphere;
@@ -603,7 +603,7 @@ namespace SBL
       bool                            m_is_external_ac;
 
       Face_to_hole_leader_list_map    m_holes_map;
-    
+
       Face_connected_component_vector m_cc_of_faces;
 
       Index_vector                    m_exterior_ccs;
@@ -650,7 +650,7 @@ namespace SBL
       inline unsigned get_number_of_connected_components_of_faces(void)const;
 
       inline const Face_connected_component& get_connected_component_of_faces(unsigned i)const;
-      
+
       inline unsigned get_number_of_exterior_connected_components_of_faces(void)const;
 
       inline const Face_connected_component& get_exterior_connected_component_of_faces(unsigned i)const;
@@ -699,7 +699,7 @@ namespace SBL
       inline void push_back_exterior_connected_component(unsigned i);
 
       inline void push_back_interior_connected_component(unsigned i);
-      
+
       inline void add_new_cavity(unsigned i);
 
       inline void add_cell_to_cavity_of_ith_cc_of_faces(typename WeightedAlphaComplex3::Cell_handle c, unsigned i);
@@ -734,7 +734,7 @@ namespace SBL
       inline typename SphericalKernel3::Sphere_3 get_supporting_sphere(Face_handle f)const;
 
       inline bool is_connected_component_of_faces_bounding_cavity(unsigned i, int j)const;
-      
+
       inline bool is_cell_in_cavity(typename WeightedAlphaComplex3::Cell_handle c, unsigned i)const;
 
       //! @}
@@ -754,7 +754,7 @@ namespace SBL
       // Face_connected_component_vector_iterator connected_components_of_cavity_begin(void)const;
 
       // Face_connected_component_vector_iterator connected_components_of_cavity_end(void)const;
-      
+
       //! @}
 
     };//end class T_Union_of_balls_boundary_3_data_structure
@@ -868,7 +868,7 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3>
     T_Union_of_balls_boundary_3_vertex<Refs, WeightedAlphaComplex3>::
     T_Union_of_balls_boundary_3_vertex(const Facet& facet, unsigned index, bool is_degenerated)
-      : Base(), 
+      : Base(),
 	Info(facet, index),
 	m_is_degenerated(is_degenerated)
     {
@@ -893,8 +893,8 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3>
     T_Union_of_balls_boundary_3_half_edge<Refs, WeightedAlphaComplex3>::
     T_Union_of_balls_boundary_3_half_edge(void)
-      : Base(), 
-	m_is_degenerated(false), 
+      : Base(),
+	m_is_degenerated(false),
 	m_is_full_circle(false)
     {
     }
@@ -902,9 +902,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3>
     T_Union_of_balls_boundary_3_half_edge<Refs, WeightedAlphaComplex3>::
     T_Union_of_balls_boundary_3_half_edge(const Edge& edge, unsigned index, bool is_full_circle, bool is_degenerated)
-      : Base(), 
-	Info(edge, index), 
-	m_is_degenerated(is_degenerated), 
+      : Base(),
+	Info(edge, index),
+	m_is_degenerated(is_degenerated),
 	m_is_full_circle(is_full_circle)
     {
     }
@@ -970,7 +970,7 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3>
     T_Union_of_balls_boundary_3_face<Refs, WeightedAlphaComplex3>::
     T_Union_of_balls_boundary_3_face(void)
-      : Base(), 
+      : Base(),
 	m_is_degenerated(false),
 	m_is_full_sphere(false)
     {
@@ -980,8 +980,8 @@ namespace SBL
     T_Union_of_balls_boundary_3_face<Refs, WeightedAlphaComplex3>::
     T_Union_of_balls_boundary_3_face(const Vertex_handle& vertex_handle,
 				     unsigned index, bool is_full_sphere, bool is_degenerated)
-      : Base(), 
-	Info(vertex_handle, index), 
+      : Base(),
+	Info(vertex_handle, index),
 	m_is_degenerated(is_degenerated),
 	m_is_full_sphere(is_full_sphere)
     {
@@ -1040,7 +1040,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     T_Union_of_balls_boundary_3_data_structure(void)
       : m_T(),
-	m_Ac_ptr(NULL), 
+	m_Ac_ptr(NULL),
 	m_is_external_ac(true),
 	m_nb_cavities(0)
     {
@@ -1063,10 +1063,10 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha)
       : m_T(boost::transform_iterator
-	    <Get_weighted_point_from_sphere, 
+	    <Get_weighted_point_from_sphere,
 	    InputIterator>(begin, Get_weighted_point_from_sphere()),
 	    boost::transform_iterator
-	    <Get_weighted_point_from_sphere, 
+	    <Get_weighted_point_from_sphere,
 	    InputIterator>(end, Get_weighted_point_from_sphere())),
         m_Ac_ptr(new WeightedAlphaComplex3(this->m_T, alpha)),
 	m_is_external_ac(false),
@@ -1103,7 +1103,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    unsigned 
+    unsigned
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_connected_components_of_faces(void)const
     {
@@ -1121,7 +1121,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    unsigned 
+    unsigned
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_exterior_connected_components_of_faces(void)const
     {
@@ -1140,7 +1140,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    unsigned 
+    unsigned
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_interior_connected_components_of_faces(void)const
     {
@@ -1159,7 +1159,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    unsigned 
+    unsigned
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_cavities(void)const
     {
@@ -1167,7 +1167,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    unsigned 
+    unsigned
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_connected_components_of_faces_of_cavity(unsigned i)const
     {
@@ -1177,7 +1177,7 @@ namespace SBL
 	  n++;
       return n;
     }
-  
+
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     void
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
@@ -1186,35 +1186,35 @@ namespace SBL
       assert(this->m_Ac_ptr->number_of_vertices() > 0);
       CGAL::Bbox_3 bbox(0, 0, 0, 1, 1, 1);
 
-      for(typename WeightedAlphaComplex3::Finite_vertices_iterator 
+      for(typename WeightedAlphaComplex3::Finite_vertices_iterator
 	    it = this->m_Ac_ptr->finite_vertices_begin();
 	  it != this->m_Ac_ptr->finite_vertices_end(); it++)
-	{ 
-	  CGAL::Bbox_3 bbox_vertex(CGAL::to_double(it->point().point().x()) - 
+	{
+	  CGAL::Bbox_3 bbox_vertex(CGAL::to_double(it->point().point().x()) -
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
-				   CGAL::to_double(it->point().point().y()) - 
+				   CGAL::to_double(it->point().point().y()) -
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
-				   CGAL::to_double(it->point().point().z()) - 
+				   CGAL::to_double(it->point().point().z()) -
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
-				   CGAL::to_double(it->point().point().x()) + 
+				   CGAL::to_double(it->point().point().x()) +
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
-				   CGAL::to_double(it->point().point().y()) + 
+				   CGAL::to_double(it->point().point().y()) +
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
-				   CGAL::to_double(it->point().point().z()) + 
+				   CGAL::to_double(it->point().point().z()) +
 				   CGAL::sqrt(CGAL::to_double(it->point().weight())));
 	  bbox = bbox + bbox_vertex;
 	}
       int x  = (rand() % 2)*2 - 1;
       int y  = (rand() % 2)*2 - 1;
       int z  = (rand() % 2)*2 - 1;
-      typename WeightedAlphaComplex3::Weighted_point 
-	wp(typename WeightedAlphaComplex3::Bare_point((x > 0) ? (bbox.xmax() + x) : (bbox.xmin() + x), 
-						      (y > 0) ? (bbox.ymax() + y) : (bbox.ymin() + y), 
-						      (z > 0) ? (bbox.zmax() + z) : (bbox.zmin() + z)), 
+      typename WeightedAlphaComplex3::Weighted_point
+	wp(typename WeightedAlphaComplex3::Bare_point((x > 0) ? (bbox.xmax() + x) : (bbox.xmin() + x),
+						      (y > 0) ? (bbox.ymax() + y) : (bbox.ymin() + y),
+						      (z > 0) ? (bbox.zmax() + z) : (bbox.zmin() + z)),
 	   this->m_Ac_ptr->get_alpha() - 1);
       this->m_Ac_ptr->insert(wp);
     }
-  
+
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     void
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
@@ -1274,7 +1274,7 @@ namespace SBL
       v->set_degenerated(is_degenerated);
       return v;
     }
-  
+
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
@@ -1302,7 +1302,7 @@ namespace SBL
       f->set_index(this->size_of_faces() - 1);
       f->set_degenerated(is_degenerated);
       f->set_full_sphere(this->m_Ac_ptr->classify(vertex) == WeightedAlphaComplex3::SINGULAR);
-    
+
       this->m_holes_map.insert(std::make_pair(f, Hole_leader_list()));
       return f;
     }
@@ -1363,9 +1363,9 @@ namespace SBL
       assert(this->m_cc_of_faces.size() > i);
       while(this->m_cavities.size() <= i)
 	this->m_cavities.push_back(-1);
-      
+
       this->m_cavities[i] = this->m_nb_cavities;
-      
+
       this->m_cavities_cells.push_back(std::set<typename WeightedAlphaComplex3::Cell_handle>());
       this->m_nb_cavities++;
     }
@@ -1419,11 +1419,11 @@ namespace SBL
       typename WeightedAlphaComplex3::Vertex_handle v_2 = hds_e->opposite()->face()->get_dual_simplex();
       const typename WeightedAlphaComplex3::Facet&
 	f = hds_e->opposite()->vertex()->get_dual_simplex();
-      typename WeightedAlphaComplex3::Vertex_handle 
+      typename WeightedAlphaComplex3::Vertex_handle
 	v_3 = f.first->vertex(6 - (f.second + f.first->index(v_1) + f.first->index(v_2)));
       typename WeightedAlphaComplex3::Vertex_handle v_4 = f.first->vertex(f.second);
       return Is_counter_clockwise_oriented()(v_1, v_2, v_3, v_4, *this->m_Ac_ptr);
-    } 
+    }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     template <class SphericalKernel3>
@@ -1437,10 +1437,10 @@ namespace SBL
       assert(this->m_Ac_ptr != NULL);
       assert(!this->m_Ac_ptr->is_infinite(v->get_dual_simplex().first) ||
 	     !this->m_Ac_ptr->is_infinite(this->m_Ac_ptr->mirror_facet(v->get_dual_simplex()).first));
-    
+
       const typename WeightedAlphaComplex3::Facet& f = v->get_dual_simplex();
       typename WeightedAlphaComplex3::Facet f_mirror = this->m_Ac_ptr->mirror_facet(f);
-    
+
       typename SphericalKernel3::Sphere_3 S_1
 	(CGAL::Cartesian_converter<Geometric_kernel, SphericalKernel3>()
 	 (f.first->vertex((f.second + 1) % 4)->point().point()),
@@ -1477,7 +1477,7 @@ namespace SBL
       bool is_mirror = this->m_Ac_ptr->is_infinite(v->get_dual_simplex().first);
       typename SphericalKernel3::Point_3 p_ref
 	(CGAL::Cartesian_converter<Geometric_kernel, SphericalKernel3>()
-	 (!is_mirror ?  
+	 (!is_mirror ?
 	  f.first->vertex(f.second)->point().point() :
 	  f_mirror.first->vertex(f_mirror.second)->point().point()));
 
@@ -1485,7 +1485,7 @@ namespace SBL
       typename SphericalKernel3::Circular_arc_point_3 q = CGAL::object_cast
 	<std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
 	(intersections[0]).first;
-      typename SphericalKernel3::Root_of_2 
+      typename SphericalKernel3::Root_of_2
 	side_q = q.x()*P.a() + q.y()*P.b() + q.z()*P.c() + P.d();
       typename SphericalKernel3::FT
 	side_p_ref = p_ref.x()*P.a() + p_ref.y()*P.b() + p_ref.z()*P.c() + P.d();
@@ -1498,7 +1498,7 @@ namespace SBL
 	return CGAL::object_cast
 	  <std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
 	  (intersections[1]).first;
-    
+
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
@@ -1522,7 +1522,7 @@ namespace SBL
 	 (e.first->vertex(e.third)->point().weight() + this->m_Ac_ptr->get_alpha()));
 
       assert(typename SphericalKernel3::Do_intersect_3()(S_1, S_2));
-    
+
       typename SphericalKernel3::Intersect_3 intersection;
       CGAL::Object obj = intersection(S_1, S_2);
       assert(obj.is<typename SphericalKernel3::Circle_3>());
@@ -1592,7 +1592,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Hole_leader_iterator 
+    typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Hole_leader_iterator
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     holes_begin(Face_handle face)const
     {
@@ -1600,7 +1600,7 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Hole_leader_iterator 
+    typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Hole_leader_iterator
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     holes_end(Face_handle face)const
     {
