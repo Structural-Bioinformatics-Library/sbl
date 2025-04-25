@@ -201,13 +201,14 @@ namespace SBL
 
 	  assert(typename TempSphericalKernel::Do_intersect_3()(S_1, S_2, S_3));
 	  typename TempSphericalKernel::Intersect_3 intersection;
-	  std::vector<CGAL::Object> intersections;
-	  intersection(S_1, S_2, S_3, std::back_inserter(intersections));
+
+    typedef std::pair<typename TempSphericalKernel::Circular_arc_point_3, unsigned> CK_point;
+    std::vector<CK_point> intersections;
+
+	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
 	  assert(intersections.size() > 0);
 
-	  typename TempSphericalKernel::Circular_arc_point_3 q = CGAL::object_cast
-	    <std::pair<typename TempSphericalKernel::Circular_arc_point_3, unsigned> >
-	    (intersections[0]).first;
+	  typename TempSphericalKernel::Circular_arc_point_3 q = intersections[0].first;
 
 	  if(intersections.size() < 2)
 	    return q;
@@ -240,9 +241,7 @@ namespace SBL
 	  if(on_same_side)
 	    return q;
 	  else
-	    return CGAL::object_cast
-	      <std::pair<typename TempSphericalKernel::Circular_arc_point_3, unsigned> >
-	      (intersections[1]).first;
+	    return intersections[1].first;
 	}
 
 	inline bool is_degenerated(const Facet& f, const AlphaComplex3& A)const
@@ -266,8 +265,9 @@ namespace SBL
 
 	  assert(typename TempSphericalKernel::Do_intersect_3()(S_1, S_2, S_3));
 	  typename TempSphericalKernel::Intersect_3 intersection;
-	  std::vector<CGAL::Object> intersections;
-	  intersection(S_1, S_2, S_3, std::back_inserter(intersections));
+    typedef std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> CK_point;
+    std::vector<CK_point> intersections;
+	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
 	  return intersections.size() < 2;
 	}
 

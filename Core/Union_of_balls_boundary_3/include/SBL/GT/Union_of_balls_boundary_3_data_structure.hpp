@@ -105,6 +105,8 @@
 #include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
+#include <CGAL/iterator.h>
+
 namespace SBL
 {
 
@@ -1457,9 +1459,11 @@ namespace SBL
 	 CGAL::NT_converter<FT, typename SphericalKernel3::FT>()
 	 (f.first->vertex((f.second + 3) % 4)->point().weight() + this->m_Ac_ptr->get_alpha()));
 
-      std::vector<CGAL::Object> intersections;
+      typedef std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> CK_point;
+      std::vector<CK_point> intersections;
+
       typename SphericalKernel3::Intersect_3 intersection;
-      intersection(S_1, S_2, S_3, std::back_inserter(intersections));
+      intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
 
       //Previously, it was supposed that there spheres intersect at 2
       //points iff v is not degenerated. It happens that there are
@@ -1470,9 +1474,7 @@ namespace SBL
 	      (!v->is_degenerated() && intersections.size() <= 2)));
 
       if(intersections.size() == 1)
-	return CGAL::object_cast
-	  <std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
-	  (intersections[0]).first;
+    return intersections[0].first;
 
       bool is_mirror = this->m_Ac_ptr->is_infinite(v->get_dual_simplex().first);
       typename SphericalKernel3::Point_3 p_ref
@@ -1482,9 +1484,7 @@ namespace SBL
 	  f_mirror.first->vertex(f_mirror.second)->point().point()));
 
       typename SphericalKernel3::Plane_3 P(S_1.center(), S_2.center(), S_3.center());
-      typename SphericalKernel3::Circular_arc_point_3 q = CGAL::object_cast
-	<std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
-	(intersections[0]).first;
+      typename SphericalKernel3::Circular_arc_point_3 q = intersections[0].first;
       typename SphericalKernel3::Root_of_2
 	side_q = q.x()*P.a() + q.y()*P.b() + q.z()*P.c() + P.d();
       typename SphericalKernel3::FT
@@ -1495,9 +1495,7 @@ namespace SBL
       if(side_p_ref*side_q > 0)
 	return q;
       else
-	return CGAL::object_cast
-	  <std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> >
-	  (intersections[1]).first;
+	return intersections[1].first;
 
     }
 
@@ -1524,10 +1522,14 @@ namespace SBL
       assert(typename SphericalKernel3::Do_intersect_3()(S_1, S_2));
 
       typename SphericalKernel3::Intersect_3 intersection;
-      CGAL::Object obj = intersection(S_1, S_2);
-      assert(obj.is<typename SphericalKernel3::Circle_3>());
+      std::optional<std::variant<typename SphericalKernel3::Point_3,
+                                 typename SphericalKernel3::Circle_3,
+                                 typename SphericalKernel3::Sphere_3> > inter = intersection(S_1, S_2);
+      assert(inter.has_value());
+      const typename SphericalKernel3::Circle_3* circ = std::get_if<typename SphericalKernel3::Circle_3>(&inter.value());
+      assert(circ!=nullptr);
 
-      return CGAL::object_cast<typename SphericalKernel3::Circle_3>(obj);
+      return *circ;
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>

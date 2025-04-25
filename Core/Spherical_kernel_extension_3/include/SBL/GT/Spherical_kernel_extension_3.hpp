@@ -371,15 +371,17 @@ namespace SBL
 			     const Sphere_3& S_3,
 			     const Point& p_ref)const
       {
-	std::vector<CGAL::Object> intersecs;
-	typename SphericalKernel::Intersect_3()(S_1, S_2, S_3, std::back_inserter(intersecs));
+
+  typedef std::pair<Circular_arc_point_3, unsigned> CK_point;
+  std::vector<CK_point> intersecs;
+
+	typename SphericalKernel::Intersect_3()(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersecs)));
 	assert(!intersecs.empty());
 	assert(intersecs.size() <= 2);
 	typename SphericalKernel::Plane_3 P(S_1.center(), S_2.center(), S_3.center());
 	for(unsigned i = 0; i < intersecs.size(); i++)
 	  {
-	    Circular_arc_point_3 q = CGAL::object_cast
-	      <std::pair<Circular_arc_point_3, unsigned> >(intersecs[i]).first;
+	    Circular_arc_point_3 q = intersecs[i].first;
 	    typename SphericalKernel:: Root_of_2
 	      side_q = q.x()*P.a() + q.y()*P.b() + q.z()*P.c() + P.d();
 	    typename SphericalKernel::FT
