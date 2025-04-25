@@ -375,7 +375,7 @@ namespace SBL
   typedef std::pair<Circular_arc_point_3, unsigned> CK_point;
   std::vector<CK_point> intersecs;
 
-	typename SphericalKernel::Intersect_3()(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersecs)));
+	typename SphericalKernel::Intersect_3()(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<CK_point>(std::back_inserter(intersecs)));
 	assert(!intersecs.empty());
 	assert(intersecs.size() <= 2);
 	typename SphericalKernel::Plane_3 P(S_1.center(), S_2.center(), S_3.center());

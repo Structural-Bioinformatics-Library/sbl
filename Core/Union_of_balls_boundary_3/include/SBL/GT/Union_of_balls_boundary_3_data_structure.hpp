@@ -1463,7 +1463,7 @@ namespace SBL
       std::vector<CK_point> intersections;
 
       typename SphericalKernel3::Intersect_3 intersection;
-      intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
+      intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<CK_point>(std::back_inserter(intersections)));
 
       //Previously, it was supposed that there spheres intersect at 2
       //points iff v is not degenerated. It happens that there are

@@ -205,7 +205,7 @@ namespace SBL
     typedef std::pair<typename TempSphericalKernel::Circular_arc_point_3, unsigned> CK_point;
     std::vector<CK_point> intersections;
 
-	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
+	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<CK_point>(std::back_inserter(intersections)));
 	  assert(intersections.size() > 0);
 
 	  typename TempSphericalKernel::Circular_arc_point_3 q = intersections[0].first;
@@ -267,7 +267,7 @@ namespace SBL
 	  typename TempSphericalKernel::Intersect_3 intersection;
     typedef std::pair<typename SphericalKernel3::Circular_arc_point_3, unsigned> CK_point;
     std::vector<CK_point> intersections;
-	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<std::tuple<CK_point>>(std::back_inserter(intersections)));
+	  intersection(S_1, S_2, S_3, CGAL::dispatch_or_drop_output<CK_point>(std::back_inserter(intersections)));
 	  return intersections.size() < 2;
 	}
 
