@@ -93,13 +93,16 @@ namespace SBL {
       //! Returns the first residue of the bond in the given model :
       Residue& get_first_residue(int model = 1)
       {
-        return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->insertion_code);
+       // xfc april 2025 return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->insertion_code);
+	return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->first_residue_inscode);
+
       }
 
       //! Returns the second residue of the bond in the given model :
       Residue& get_second_residue(int model = 1)
       {
-        return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->insertion_code_);
+        // xfc april 2025 return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->insertion_code_);
+	return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->second_residue_inscode);
       }
 
     };//end class Molecular_SS_bond
