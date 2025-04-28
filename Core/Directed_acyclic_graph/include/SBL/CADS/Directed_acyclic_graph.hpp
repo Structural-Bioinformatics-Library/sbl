@@ -493,9 +493,10 @@ namespace SBL
       inline OutputIterator get_minimal_elements_from(Vertex v, OutputIterator out)const;
 
       //! Access to the set of maximal elements greater or equal to v.
+      /* xfc-april-2025
       template <class OutputIterator>
       inline OutputIterator get_maximal_elements_from(Vertex v, OutputIterator out)const;
-
+      */
       //Queries
 
     public:
@@ -1170,7 +1171,7 @@ namespace SBL
       std::sort(mins.begin(), mins.end());
       return std::unique_copy(mins.begin(), mins.end(), out);
     }
-
+    /*xfc-april-2025
     template <class VertexProperty, class EdgeProperty>
     template<class OutputIterator>
     OutputIterator 
@@ -1182,7 +1183,7 @@ namespace SBL
       std::sort(maxs.begin(), maxs.end());
       return std::unique_copy(maxs.begin(), maxs.end(), out);
     }
-
+    */
     template <class VertexProperty, class EdgeProperty>
     const typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Orientation_type&
     T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::get_orientation(void)const

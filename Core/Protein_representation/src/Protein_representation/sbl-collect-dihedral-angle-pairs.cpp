@@ -102,15 +102,18 @@ int main(int argv, char** argc){
 
       std::string resname1 = (*prevres).residue_name();
       std::string resname2 = (*res).residue_name();
+      
+      // inline std::pair<bool, FT> get_phi_angle(const Residue& res) const;
+      double phi1 = chain.get_phi_angle(*prevres).second;
+      double psi1 = chain.get_psi_angle(*prevres).second;
+      double omega1 = chain.get_omega_angle_Cter(*prevres).second;
 
-      double phi1 = chain.get_phi_angle(*prevres);
-      double psi1 = chain.get_psi_angle(*prevres);
-      double omega1 = chain.get_omega_angle_Cter(*prevres);
       Polypeptide_chain::Chi_iterator chi_angles_1 = chain.chi_angles_begin(*prevres);
 
-      double phi2 = chain.get_phi_angle(*res);
-      double psi2 = chain.get_psi_angle(*res);
-      double omega2 = chain.get_omega_angle_Cter(*res);
+      double phi2 = chain.get_phi_angle(*res).second;
+      double psi2 = chain.get_psi_angle(*res).second;
+      double omega2 = chain.get_omega_angle_Cter(*res).second;
+
       Polypeptide_chain::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
 
       std::string dirpath = "angle_values/" + resname1 + "_" + resname2;
