@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-\section sec-pdb-utilities-all Utilities
+\section sec-pdbu-gen General utilities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-pdbu-fetch-script Fetching PDB files with  sbl-pdb-fetch.py
@@ -101,14 +101,21 @@ Bio.PDB.Superimposer</a> module.
 \section sec-pdbu-AF Alphafold analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the analysis  \cite cazals2025alphafold.
 
-The following is assumed:
+The   <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure
+Database</a> (AFDB for sort) \cite varadi2022alphafold provides
+reconstructions of proteins on
+a <a HREF="https://alphafold.ebi.ac.uk/download"> per organism
+basis</a>, obtained using using  \latex{\alphafold}  \cite jumper2021highly .
 
-\li a directory containing
+In the sequel, we describe the scripts developed for the analysis presented in 
+\cite cazals2025alphafold.
 
-<a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short)
+We assume the environment variable $afdb points to the directory containing selected
+subdirectories/organisms from AFDB.
 
+We will be using the  thermophilic methanogenic archaean
+<em> Methanocaldococcus jannaschii  </em> as an example.
 
 \subsection sec-pdbu-AF-plddt Analysis: pLDDT
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -118,7 +125,7 @@ sbl-alphafold-dbrun.py on the directory to be processed.  The call
 generates a summary and scatter plots for the main statistics, and
 stores them into the subdirectory DIRNAME-gen-pLDDT.
 
-\sbl_begin{verbatim}
+\verbatim
 ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
 === Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
@@ -131,8 +138,7 @@ Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-median-histogram.png
 Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-mean-histogram.png
 Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-analysis.tex
-\sbl_end{verbatim}
-
+\endverbatim
 
 \subsection sec-pdbu-AF-arity Analysis: arity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -245,7 +251,7 @@ NCC_max_pLDDT vmin:335 vmax:360
 
 
 
-\section sec-Alphafold_analysis-depend  External dependencies
+\section sec-pdbu-dependencies External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{PDB_utilities}
