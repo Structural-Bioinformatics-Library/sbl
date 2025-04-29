@@ -1,5 +1,5 @@
 /**
-\sbl_new_Integrated_package{PDB_utilities, F. Cazals, Various utils providing simple manipulations on PDB files}
+\sbl_new_Integrated_package{PDB_utilities, F. Cazals and E. Sarti, Various utils providing simple manipulations on PDB files}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Alphafold_analysis}
 
-\sbl_add_authors{F. Cazals}
+\sbl_add_authors{F. Cazals and E. Sarti}
 
 \tableofcontents
 
