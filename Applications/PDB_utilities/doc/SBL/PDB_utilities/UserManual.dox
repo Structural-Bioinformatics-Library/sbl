@@ -14,6 +14,9 @@
 \section sec-pdbu-gen General utilities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+We provide below several elementary scripts providing useful operations.
+All options can be obtained with --help.
+
 \subsection sec-pdbu-fetch-script Fetching PDB files with  sbl-pdb-fetch.py
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -101,6 +104,7 @@ Bio.PDB.Superimposer</a> module.
 \section sec-pdbu-AF Alphafold analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{name of variables, add pictures, sbl-bla bla query.py}
 
 The   <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure
 Database</a> (AFDB for sort) \cite varadi2022alphafold provides
