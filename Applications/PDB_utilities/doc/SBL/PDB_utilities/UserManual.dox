@@ -5,20 +5,16 @@
 /**
 \sbl_start_package_user_manual{PDB_utilities}
 
-\sbl_add_logo_legend{Alphafold_analysis}
+\sbl_add_logo_legend{PDB_utilities}
 
 \sbl_add_authors{F. Cazals and E. Sarti}
 
 \tableofcontents
 
-
-
-
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-pdbu-fetch Fetching PDB files
+\section sec-pdb-utilities-all Utilities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-pdbu-fetch-script Script
+\subsection sec-pdbu-fetch-script Fetching PDB files with  sbl-pdb-fetch.py
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-fetch.py.</b> A script to connect to the PDB and
@@ -26,16 +22,10 @@ fetch one / a list of PDB files. The spec consists of the PDB id; the
 format namely pdb or mmCif is specified with the option --format.
 The option --chains lists the chains present in each file.
 
-\subsection sec-pdbu-fetch-impl Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<b>Implementation. </b> A direct use of PDBList from  Bio.PDB.
 
-A direct use of PDBList from  Bio.PDB.
 
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-pdbu-parse Parsing PDB files
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-pdbu-parse-script Script
+\subsection sec-pdbu-parse Parsing PDB files with sbl-pdb-parse.py
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-parse.py.</b>  A script to investigate the chains
@@ -53,17 +43,10 @@ pdbid:1vfb.pdb model idx:0 chain_id:A aa_in_primary_seq:107 aa_in_struct:107 res
 107 ; DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK
 \sbl_end{verbatim}
 
-\subsection sec-pdbu-parse-impl Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A direct use of the modules and PDB from Bio, and MMCIFParser + PDBIO
+<b>Implementation.</b> A direct use of the modules and PDB from Bio, and MMCIFParser + PDBIO
 from Bio.PDB.
 
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-pdbu-render Rendering PDB files
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-pdbu-fetch-render Script
+\subsection sec-pdbu-render Rendering PDB files with sbl-pdb-render.py
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-render.py.</b>  A script calling pymol to render a
@@ -86,16 +69,10 @@ input directory, with AlphaFold's pLDDT coloring scheme:
 sbl-pdb-render.py -i ~/render-structures -o ~/render-structures --AFc
 \sbl_end{verbatim}
 
-\subsection sec-pdbu-fetch-render Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<b>Implementation.</b> A direct use of pymol via the python module  pymol_cmd.
 
-A direct use of pymol via the python module  pymol_cmd.
 
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-pdbu-align Aligning models
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-pdbu-align-script Script
+\subsection sec-pdbu-align Aligning models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-align.py.</b> A simple script providing pairwise
@@ -109,13 +86,13 @@ RMSD. Also rewrite the second structure in a PDB file to ease
 visualization. NB: the atoms used are N, CA, and C atoms (no
 side-chain atom).
 
-\subsection sec-pdbu-align-impl Implementation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The sequence alignment relies on the
+<b>Implementation.</b>
+
+\li The sequence alignment relies on the
 <a HREF="https://biopython.org/docs/1.76/api/Bio.Align.html"> PairwiseAligner</a> module.
 
-The structural alignment relies on the
+\li The structural alignment relies on the
 <a HREF="https://biopython.org/docs/1.75/api/Bio.PDB.Superimposer.html">
 Bio.PDB.Superimposer</a> module.
 
@@ -271,5 +248,5 @@ NCC_max_pLDDT vmin:335 vmax:360
 \section sec-Alphafold_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_end_package_user_manual{Alphafold_analysis}
+\sbl_end_package_user_manual{PDB_utilities}
 */
