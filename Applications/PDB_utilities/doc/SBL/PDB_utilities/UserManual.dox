@@ -35,13 +35,13 @@ reconstructed from the a.a. sequence if there is no PDB header), and
 the number of a.a. in the structure (with the min and max resids).
 
 Example: querying the three chains present in 1vfb.pdb:
-\sbl_begin{verbatim}
+\verbatim
 /sbl-pdb-parse.py -f 1vfb.pdb
 PDB_utils processing file 1vfb.pdb with num chains 3
 
 pdbid:1vfb.pdb model idx:0 chain_id:A aa_in_primary_seq:107 aa_in_struct:107 resid_min:1 resid_max:107 resid_span:107
 107 ; DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK
-\sbl_end{verbatim}
+\endverbatim
 
 <b>Implementation.</b> A direct use of the modules and PDB from Bio, and MMCIFParser + PDBIO
 from Bio.PDB.
@@ -65,9 +65,9 @@ with the option --odir.
 Example: the following dumps a picture for each structure in the
 input directory, with AlphaFold's pLDDT coloring scheme:
 
-\sbl_begin{verbatim}
+\verbatim
 sbl-pdb-render.py -i ~/render-structures -o ~/render-structures --AFc
-\sbl_end{verbatim}
+\endverbatim
 
 <b>Implementation.</b> A direct use of pymol via the python module  pymol_cmd.
 
@@ -148,7 +148,7 @@ Invoke the script sbl-alphafold-dbrun.py on the file to be processed. The call g
 analysis, dumped into the subdirectory perfile-gen-arity of the directory containing the model processed.
 
 Example:
-\sbl_begin{verbatim}
+\verbatim
 ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -f $afdb/tests/zebrafish-AF-A0A0G2L439-F1-model_v4.pdb -a arity
  Ray: render time: 0.17 sec. = 21533.3 frames/hour (0.17 sec. accum.).
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-struct.png
@@ -156,13 +156,13 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--arity.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--pLDDT.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-afstats-histo.png
-\sbl_end{verbatim}
+\endverbatim
 
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
-\sbl_begin{verbatim}
+\verbatim
 sbl-alphafold-dbrun.py -N 1000 -a null --dpm -f $afdb/tests/NA.pdb
-\sbl_end{verbatim}
+\endverbatim
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
 sbl-alphafold-dbrun.py on the directory to be processed.  The call
@@ -175,7 +175,7 @@ It is also possible to generate all the analysis seen above for a
 single file using the option --dpm.
 
 Example:
-\sbl_begin{verbatim}
+\verbatim
 ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
 Starting // calculation for  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
@@ -189,7 +189,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-fcp-x-H-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-cpf-x-mp-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-mp-x-ent-hmap.png
-\sbl_end{verbatim}
+\endverbatim
 
 
 <br><p><b> Database.</b> The previous calculation on a whole directory also generates
@@ -216,13 +216,13 @@ namely \eql{t_p=0.025, t_p=0.05, t_p=0.15}.
 in the filtrations using the arity and the pLDDT.
 
 Here are the first few lines of MJannaschii-afstats.csv:
-\sbl_begin{verbatim}
+\verbatim
 #0:name,1:num_aa,2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75,8:FPCP,9:meanP,10:persH,11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15,17:NCC_max_arity,18:NCC_max_pLDDT
 name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
 AF-P0CL56-F1-model_v4,53,0.25,8,0.26,0.75,13,0.98,0.1698,0.3654,0.1399,0.025,5,0.05,2,0.15,1,-1,6
 AF-P0CW38-F1-model_v4,57,0.25,11,0.32,0.75,16,0.75,0.1404,0.9643,0.1267,0.025,5,0.05,2,0.15,1,-1,6
 AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
-\sbl_end{verbatim}
+\endverbatim
 
 <br><p><b> Database queries using filters.</b>  A filter is a test
 file such that each line contains three pieces of information: the
@@ -233,7 +233,7 @@ Each line is used to define a filter, which is then invoked to decide
 whether a given entry (protein) of the genome processed is selected or
 not.
 
-\sbl_begin{verbatim}
+\verbatim
 #num_aa vmin:1125 vmax:1150
 #NCC_max_pLDDT vmin:230 vmax:250
 #persH vmin:0.05 vmax:0.1
@@ -243,7 +243,7 @@ not.
 
 num_aa vmin:1560 vmax:1700
 NCC_max_pLDDT vmin:335 vmax:360
-\sbl_end{verbatim}
+\endverbatim
 
 
 \subsection sec-pdbu-AF-impl Implementation notes
