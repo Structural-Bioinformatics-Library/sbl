@@ -53,16 +53,19 @@ from Bio.PDB.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-render.py.</b>  A script calling pymol to render a
-set of structures.  The options --idir ensures that all files in the
-directory are rendered.
+set of structures.  Three options are offered:
 
-One can also pass individual files using the options -f/--fnames, and
--F/--fname.  Finally, the option -A/--afname assumes that a text file
-is passed: all strings matching AlphaFold names are sought and
-rendered.
+\li -f or --fnames: list of pdb/mmcif filenames  from the command line.
 
-In any case, one must provide the directory containing the png files generated
-with the option --odir.
+\li -F: file containing a list of pdb/mmcif filenames
+
+\li -A: file containing a list of pdb/mmcif AlphaFold filenames. NB: requires the env. variable $afdb to be set,
+since the individual files are sought in that directory.
+
+\li -i or --idir: directory containing pdb/mmcif filenames.
+
+Images are dumped by default in a directory called png, which may be
+passed with the option --odir.
 
 
 Example: the following dumps a picture for each structure in the
@@ -112,7 +115,7 @@ reconstructions of proteins on
 a <a HREF="https://alphafold.ebi.ac.uk/download"> per organism
 basis</a>, obtained using using  \latex{\alphafold}  \cite jumper2021highly .
 
-In the sequel, we describe the scripts developed for the analysis presented in 
+In the sequel, we describe the scripts developed for the analysis presented in
 \cite cazals2025alphafold.
 
 We assume the environment variable $afdb points to the directory containing selected

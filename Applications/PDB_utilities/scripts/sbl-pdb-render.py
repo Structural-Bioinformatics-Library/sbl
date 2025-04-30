@@ -102,6 +102,7 @@ class Project:
         # 3. files in a directory
         self.m_AF_tag = self.m_options.AF_tag
         if self.m_options.idir:
+            self.m_AF_tag = self.m_options.AF_tag
             ifpaths = glob.glob(os.path.join(self.m_options.idir, "*.pdb"))
             ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
 
@@ -111,7 +112,7 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-i", "--idir", default=None, dest="idir", help="Input  directory with input pdb/mmcif files")
 
-parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames",  help="File names")
+parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames",  help="List of file names on the command line")
 parser.add_argument("--AFcol", action="store_true", dest="AF_tag", default=False, help="Use AlphaFold pLDDT coloring")
 
 parser.add_argument("-F", dest="files_PDB", default=None,   help="File listing the pdb filenames")
