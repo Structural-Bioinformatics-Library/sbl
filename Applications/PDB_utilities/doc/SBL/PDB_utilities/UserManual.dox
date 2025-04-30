@@ -68,11 +68,12 @@ Images are dumped by default in a directory called png, which may be
 passed with the option --odir.
 
 
-Example: the following dumps a picture for each structure in the
-input directory, with AlphaFold's pLDDT coloring scheme:
+Example: the following two lines render three files, the second call using the AlphaFold coloring scheme
+based on pLDDT values:
 
 \verbatim
-sbl-pdb-render.py -i ~/render-structures -o ~/render-structures --AFc
+sbl-pdb-render.py -f 1vfb.pdb 3akh.pdb AF-Q8K3A6-F1-model_v4.pdb
+sbl-pdb-render.py -f 1vfb.pdb 3akh.pdb AF-Q8K3A6-F1-model_v4.pdb --AFcol
 \endverbatim
 
 <b>Implementation.</b> A direct use of pymol via the python module  pymol_cmd.
