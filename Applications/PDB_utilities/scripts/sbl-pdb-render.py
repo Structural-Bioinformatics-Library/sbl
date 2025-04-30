@@ -35,16 +35,31 @@ class Project:
         self.m_afdb = getenv_or_die("AFDB") # todo: for AF only
         assert(options.odir is not None)
         self.m_odir = options.odir
+        self.m_AF_tag = False # use AF coloring scheme
+
+   # Exple: AF-P02652-F1-model_v4
+    def get_files_PDB(self, listing):
+        self.m_AF_tag = False
+
+        lines = open(listing).readlines()
+        ifpaths = []
+        for line in lines:
+            if re.search(r"\.pdb", line.rstrip()):
+                ifpaths.append(line.rstrip())
+
+        # render them all after removing duplicates
+        print("Found ", ifpaths)
+        return list(set(ifpaths))
 
     # Exple: AF-P02652-F1-model_v4
-    def render_alphafold(self, afname, odir):
-        if odir is None:
-            sys.exit("I need the output directory for pictures")
+    def get_files_alphafold(self, listing):
+        self.m_AF_tag = True
 
         pattern = r'AF-(.*?)-F1'
         #re_AF = re.compile(r"AF-([\w\d]+-F1)")
-        lines = open(afname).readlines()
-        fpaths_pdb = []
+        lines = open(listing).readlines()
+        ifpaths = []
+
         for line in lines:
             matches = re.findall(pattern, line.rstrip())
             if len(matches)== 0:
@@ -54,39 +69,57 @@ class Project:
                 cmd = "find %s -name \"*%s*.pdb\"" % (self.m_afdb, m)
                 found = os.popen(cmd).readlines()
                 for ifpath in found:
-                    fpaths_pdb.append ( ifpath.rstrip() )
+                    ifpaths.append ( ifpath.rstrip() )
 
         # render them all after removing duplicates
-        print("Found ", fpaths_pdb)
-        unique = list(set(fpaths_pdb))
-
-        odir = "%s"  % self.m_odir
-        self.m_options.AFcoloring = True
-        ofpaths = SBL_pymol_toolbox.pymol_render_many(unique, odir, self.m_options.AFcoloring, True)
-        print("done\n")
+        print("Found ", ifpaths)
+        return list(set(ifpaths))
 
     def run(self):
-        if self.m_options.afname:
-            self.render_alphafold(self.m_options.afname, self.m_options.odir)
-        elif self.m_options.idir:
-             fpaths_pdb = glob.glob(os.path.join(self.m_options.idir, "*.pdb"))
-             print(fpaths_pdb)
-             ofpaths = SBL_pymol_toolbox.pymol_render_many(fpaths_pdb, self.m_odir, self.m_options.AFcoloring, True)
+        #pdb.set_trace()
+        if not os.path.exists(self.m_odir):
+            cmd = "mkdir %s" % self.m_odir
+            os.system(cmd)
+
+        ifpaths = []
+        # 1. files from the command line
+        # list of files from the command line; nb: pass AF tag if needed
+        if len(self.m_options.fnames)>0:
+            ifpaths = self.m_options.fnames
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+
+        # 2. files listed in a file
+        # list of AF files in a given file
+        if self.m_options.files_AF:
+            ifpaths = self.get_files_alphafold(self.m_options.files_AF)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+        # list of PDB files in a given file
+        elif self.m_options.files_PDB:
+            ifpaths = self.get_files_PDB(self.m_options.files_PDB)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+
+
+        # 3. files in a directory
+        self.m_AF_tag = self.m_options.AF_tag
+        if self.m_options.idir:
+            ifpaths = glob.glob(os.path.join(self.m_options.idir, "*.pdb"))
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
 
 
 ##================================================================================
 #options
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-i", "--idir", default=None, dest="idir", help="Input  directory with input pdb/mmcif files")
-parser.add_argument("-o", "--odir", default=None, dest="odir", help="Output directory for the images")
 
-parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help="fname")
+parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames",  help="File names")
+parser.add_argument("--AFcol", action="store_true", dest="AF_tag", default=False, help="Use AlphaFold pLDDT coloring")
 
-parser.add_argument("-F", "--fname", dest="fname", default=None,   help="File listing the pdb filenames")
-parser.add_argument("-A", "--afname", dest="afname", default=None, help="File listing the AF filenames. NB: requires env. variable AFDB to spot the PDB files")
+parser.add_argument("-F", dest="files_PDB", default=None,   help="File listing the pdb filenames")
+parser.add_argument("-A", dest="files_AF", default=None, help="File listing the AF filenames. NB: requires env. variable AFDB to spot the PDB files")
 
-parser.add_argument("--AFc", action="store_true", dest="AFcoloring", default=False, help="Use AlphaFold pLDDT coloring")
 
+
+parser.add_argument("-o", "--odir", default="png", dest="odir", help="Output directory for the images")
 
 options = parser.parse_args()
 proj   = Project(options)
