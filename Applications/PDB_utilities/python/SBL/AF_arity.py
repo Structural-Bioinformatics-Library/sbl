@@ -226,8 +226,8 @@ class AF_arity_finder:
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
 
-    def set_persistence_thresholds(self, values):
-        self.m_persistence_thresholds  = values
+    #def set_persistence_thresholds(self, values):
+    #    self.m_persistence_thresholds  = values
 
     def UF_null_model(self, N, values_range, model):
         if model == 'flat':
@@ -244,6 +244,10 @@ class AF_arity_finder:
         self.m_pLDDT_pairs = [(i, -values[i]) for i in range(0, self.m_N)]
         saved = self.m_imode.m_verbose
         self.m_imode.m_verbose = True
+
+        # xfc: bug:  self.m_arity_result must be declared
+        #self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.m_N, self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+
         self.uf_pLDDT()
         self.m_imode.m_verbose = False
 
@@ -397,6 +401,7 @@ class AF_arity_finder:
 
             # is this  a tall peak wrt n/4 for a random model ?
             pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
+            pdb.set_trace()
             self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])

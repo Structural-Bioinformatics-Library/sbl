@@ -134,7 +134,7 @@ generates a summary and scatter plots for the main statistics, and
 stores them into the subdirectory DIRNAME-gen-pLDDT.
 
 \verbatim
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
+ptb-04020413-fcazals> sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
 === Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
 No gz file found
@@ -157,7 +157,7 @@ analysis, dumped into the subdirectory perfile-gen-arity of the directory contai
 
 Example:
 \verbatim
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -f $afdb/tests/zebrafish-AF-A0A0G2L439-F1-model_v4.pdb -a arity
+ptb-04020413-fcazals> sbl-alphafold-dbrun.py -f $afdb/tests/zebrafish-AF-A0A0G2L439-F1-model_v4.pdb -a arity
  Ray: render time: 0.17 sec. = 21533.3 frames/hour (0.17 sec. accum.).
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-struct.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-arity-r10-x-pLDDT.png
@@ -169,7 +169,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
 \verbatim
-sbl-alphafold-dbrun.py -N 1000 -a null --dpm -f $afdb/tests/NA.pdb
+sbl-alphafold-dbrun.py --nm-N 1000 -a null --dpm -f $afdb/tests/NA.pdb
 \endverbatim
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
@@ -232,6 +232,7 @@ AF-P0CW38-F1-model_v4,57,0.25,11,0.32,0.75,16,0.75,0.1404,0.9643,0.1267,0.025,5,
 AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
 \endverbatim
 
+\tored{todo}
 <br><p><b> Database queries using filters.</b>  A filter is a test
 file such that each line contains three pieces of information: the
 variable name, and the min and max values (vmin and vmax

@@ -70,7 +70,7 @@ class Project:
                     os.system(cmd)
 
                     rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
-                    rf.set_persistence_values([]) # do not plot persistent points for the null model simulation
+                    # rf.set_persistence_values([]) # do not plot persistent points for the null model simulation
                     rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
 
                     cmd = "rm %s" % fpath
