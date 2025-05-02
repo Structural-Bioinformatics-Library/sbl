@@ -248,6 +248,7 @@ class AF_arity_finder:
         # xfc: bug:  self.m_arity_result must be declared
         #self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.m_N, self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
 
+        #assert(self.m_arity_result is not None)
         self.uf_pLDDT()
         self.m_imode.m_verbose = False
 
@@ -400,9 +401,10 @@ class AF_arity_finder:
             x_peaks = x[peaks]; y_peaks = y_num[peaks]
 
             # is this  a tall peak wrt n/4 for a random model ?
-            pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
-            pdb.set_trace()
-            self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
+            # nb: test since this function is also called for the Null model ... for which self.m_arity_result is not set
+            if self.m_arity_result is not None:
+                pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
+                self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])
             if  True: # i == len(self.m_persistence_thresholds)-1:
@@ -419,7 +421,8 @@ class AF_arity_finder:
         ax2.tick_params(axis='y', labelcolor='red')
 
         # arity signature: plot on the graph (quantile, arity, arity_proba)
-        if with_arity_sig_tags:
+        # nb: test since this function is also called for the Null model ... for which self.m_arity_result is not set
+        if with_arity_sig_tags and self.m_arity_result is not None:
             # [(0.25, 7, 0.43), (0.75, 13, 0.93)]
             tmp = self.m_arity_result.m_arity_triple_list
             xx = [p.m_triple[1] for p in tmp] # arities
@@ -584,7 +587,8 @@ class AF_arity_finder:
                 for p in ofpaths:
                     os.system( ("display %s" % p) )
 
-        # loading the model
+        # loading the model: return pLDDT and coords
+        # (pLDDT_pairs, coords_np) or (False, False)
         tmp1, tmp2 = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
         if tmp1 == False:
             return False

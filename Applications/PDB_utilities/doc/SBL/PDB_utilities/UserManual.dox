@@ -39,7 +39,7 @@ the number of a.a. in the structure (with the min and max resids).
 
 Example: querying the three chains present in 1vfb.pdb:
 \verbatim
-/sbl-pdb-parse.py -f 1vfb.pdb
+sbl-pdb-parse.py -f 1vfb.pdb
 PDB_utils processing file 1vfb.pdb with num chains 3
 
 pdbid:1vfb.pdb model idx:0 chain_id:A aa_in_primary_seq:107 aa_in_struct:107 resid_min:1 resid_max:107 resid_span:107

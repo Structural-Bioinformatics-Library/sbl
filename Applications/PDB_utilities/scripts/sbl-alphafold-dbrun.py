@@ -65,7 +65,6 @@ class Project:
 
                 elif self.m_options.action.lower() == "null":
                     fpath = "%s/N%s-range%d-%s.pdb" % (os.path.split(fname)[0], self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
-
                     cmd = "touch %s" % fpath
                     os.system(cmd)
 
