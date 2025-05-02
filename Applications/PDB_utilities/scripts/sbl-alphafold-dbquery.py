@@ -129,36 +129,6 @@ class Project:
 
         afd.run_for_subset(set(ifiles), sel_tag)
 
-    # # for HSapiens-arity.csv
-    # def arity_query(self, fpath):
-    #     assert(len(self.m_options.qrect) == 4)
-    #     xmin = self.m_options.qrect[0]; xmax = self.m_options.qrect[1]
-    #     ymin = self.m_options.qrect[2]; ymax = self.m_options.qrect[3]
-
-    #     print("=== Querying ", fpath)
-    #     df = pd.read_csv(fpath, header=None)
-    #     names        = df.iloc[:, 0].tolist()
-    #     matrix_df = df.iloc[:, 1:]  # This slices the DataFrame to exclude the first column
-    #     matrix_np = matrix_df.to_numpy()
-    #     (n,d) = matrix_np.shape
-    #     assert((d-1) %3 == 0) # num aa + num_quantiles * (q, arity_q, q_real)
-    #     num_triples = (d-1)//3
-
-
-    #     selection = []
-    #     # we build the arity map with the first and last triples
-    #     for i in range(0, n):
-    #         num_aa = int(matrix_np[i,0])
-    #         arity_min = matrix_np[i,2]
-    #         arity_max = matrix_np[i,3*num_triples-1]
-    #         if  arity_min >= xmin and  arity_min <= xmax and\
-    #             arity_max >= ymin and  arity_max <= ymax:
-    #             selection.append( (names[i], num_aa ) )
-    #     # pairs (pdbid, #aa)
-    #     selection_sorted = sorted(selection, key=lambda p : p[1])
-    #     # plain list
-    #     self.m_selection_list = [p[0] for p in selection_sorted]
-
     # PDB_name,cp_fraction,mean_pers, pers_entropy
     #human-AF-Q96MU5-F1-model_v4,0.045,0.781,1.049
     def get_min_max_indices(self, vname):
@@ -219,12 +189,6 @@ class Project:
 
 
     def afstat_plots(self, fpath):
-
-        # values = self.m_df[["num_aa"]].to_numpy()
-        # unique, counts = np.unique(values, return_counts=True)
-        # plt.hist(values, bins=100)
-        # plt.show()
-        # sys.exit()
 
         self.scatter_2D(["num_aa", "NCC_max_pLDDT"], ["#a.a.",  "#CC_MAX for pLDDT"], "aa-x-nn_max_pLDDT")
         self.scatter_2D(["FPCP", "persH"], ['FPCP', 'Pers. entropy'], "FPCP-x-persH")
@@ -296,7 +260,7 @@ class Project:
         odir = None
 
         # $afdb/HSapiens/HSapiens-gen-arity/HSapiens-afstats.csv
-        fpath = self.m_options.fpath
+        fpath = self.m_options.fpath_db
         self.m_dpath = os.path.dirname(fpath) # directory containing the file
         self.m_model = os.path.basename(os.path.dirname(self.m_dpath))
 
@@ -304,23 +268,16 @@ class Project:
         self.m_dpath = os.path.dirname(self.m_dpath)
         fname = os.path.split(fpath)[1]
 
-        # Obsolete: see afstats_query() which is more general
-        # if re.search("arity", fname):
-        #     assert( len(self.m_options.qrect)==4 )
-        #     self.m_options.action = "query"
-        #     self.arity_query(fpath)
-        #     self.arity_cluster_selection()
-
         if re.search("afstats", fname):
-            self.afstats_query(fpath)
-            self.afstats_plots()
+            self.afstat_query(fpath)
+            # self.afstats_plots()
 
 
 ##================================================================================
 #options
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
 
-parser.add_argument("-f", "--fpath", nargs='+', default=[], dest="fpaths", help="File path of the database processed")
+parser.add_argument("-f", "--fpath", dest="fpath_db", help="File path of the database processed")
 parser.add_argument("-o", "--odir", dest="odir", help="Output directory")
 parser.add_argument("-F", "--filters", dest="fpath_filters", default=None, help="File defining filters")
 #parser.add_argument("-m", "--mode", default="list", dest="mode", help="list, query/que")

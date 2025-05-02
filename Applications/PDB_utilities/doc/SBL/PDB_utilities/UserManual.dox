@@ -57,10 +57,11 @@ set of structures.  Three options are offered:
 
 \li -f or --fnames: list of pdb/mmcif filenames  from the command line.
 
-\li -F: file containing a list of pdb/mmcif filenames
+\li -F: file containing a list of pdb/mmcif filepaths. NB: the full file paths must be provided.
 
-\li -A: file containing a list of pdb/mmcif AlphaFold filenames. NB: requires the env. variable $afdb to be set,
-since the individual files are sought in that directory.
+\li -A: file containing a list of pdb/mmcif AlphaFold filenames. NB:
+ requires the env. variable $afdb to be set. The filepaths are retrieved from
+the directory AFDB, using the filenames.
 
 \li -i or --idir: directory containing pdb/mmcif filenames.
 
@@ -108,8 +109,6 @@ Bio.PDB.Superimposer</a> module.
 \section sec-pdbu-AF Alphafold analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{name of variables, add pictures, sbl-bla bla query.py}
-
 The   <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure
 Database</a> (AFDB for sort) \cite varadi2022alphafold provides
 reconstructions of proteins on
@@ -127,6 +126,9 @@ We will be using the  thermophilic methanogenic archaean
 
 \subsection sec-pdbu-AF-plddt Analysis: pLDDT
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+These analysis are simple ones on the pLDDT values found for all amino acids of all
+proteins in a proteome.
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
 sbl-alphafold-dbrun.py on the directory to be processed.  The call
@@ -150,6 +152,9 @@ Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 
 \subsection sec-pdbu-AF-arity Analysis: arity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following analysis are those presented in \cite cazals2025alphafold, to which the reader
+is referred for definitions and details.
 
 <br><p><b> Calculation on a single file.</b>
 Invoke the script sbl-alphafold-dbrun.py on the file to be processed. The call generates a variety of
@@ -184,26 +189,31 @@ single file using the option --dpm.
 
 Example:
 \verbatim
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
+ptb-04020413-fcazals> sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
 Starting // calculation for  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
 No gz file found
-...
-Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity.csv
+100%|████████████████████████████████████████████████████████████████████████| 1773/1773 [00:40<00:00, 44.12it/s]
+Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats.csv
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-r10-scatter.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-hmul-r10.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-arity-analysis-r10.tex
-Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats.csv
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-fcp-x-H-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-cpf-x-mp-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-mp-x-ent-hmap.png
 \endverbatim
 
+The csv file dumped has the following format, with one line per model:
+\verbatim
+#0:name,1:num_aa,2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75,8:FPCP,9:meanP,10:persH,11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15,17:NCC_max_arity,18:NCC_max_pLDDT
+name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
+AF-P54011-F1-model_v4,61,0.25,9,0.28,0.75,17,0.77,0.1311,0.3833,0.1285,0.025,6,0.05,1,0.15,1,-1,6
+AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
+...
+\endverbatim
 
-<br><p><b> Database.</b> The previous calculation on a whole directory also generates
- DIRNAME-afstats.csv,, which contains 19 columns as
-follows:
-
+<br><p><b> CSV database.</b> The 19 columns in the previous CSV file
+are as follows:
 
 \li Columns 0:name,1:num_aa : model name and number of amino acids.
 
@@ -223,16 +233,6 @@ namely \eql{t_p=0.025, t_p=0.05, t_p=0.15}.
 \li Columns: 17:NCC_max_arity,18:NCC_max_pLDDT : the maxima of number of connected components observed
 in the filtrations using the arity and the pLDDT.
 
-Here are the first few lines of MJannaschii-afstats.csv:
-\verbatim
-#0:name,1:num_aa,2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75,8:FPCP,9:meanP,10:persH,11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15,17:NCC_max_arity,18:NCC_max_pLDDT
-name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
-AF-P0CL56-F1-model_v4,53,0.25,8,0.26,0.75,13,0.98,0.1698,0.3654,0.1399,0.025,5,0.05,2,0.15,1,-1,6
-AF-P0CW38-F1-model_v4,57,0.25,11,0.32,0.75,16,0.75,0.1404,0.9643,0.1267,0.025,5,0.05,2,0.15,1,-1,6
-AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
-\endverbatim
-
-\tored{todo}
 <br><p><b> Database queries using filters.</b>  A filter is a test
 file such that each line contains three pieces of information: the
 variable name, and the min and max values (vmin and vmax
@@ -242,26 +242,41 @@ Each line is used to define a filter, which is then invoked to decide
 whether a given entry (protein) of the genome processed is selected or
 not.
 
+As an example, consider the following three filters, on the model size and the arities at 25% and 75% respectively:
 \verbatim
-#num_aa vmin:1125 vmax:1150
+num_aa vmin:50 vmax:100
+ar25 vmin:10 vmax:15
+ar75 vmin:20 vmax:25
+
 #NCC_max_pLDDT vmin:230 vmax:250
 #persH vmin:0.05 vmax:0.1
 #PLM0dot025 vmin:10
 #fpcp
 #persE
-
-num_aa vmin:1560 vmax:1700
-NCC_max_pLDDT vmin:335 vmax:360
 \endverbatim
 
+Then, the models of interest are retrieved by calling the script as follows:
+\verbatim
+sbl-alphafold-dbquery.py -f MJannaschii-afstats.csv -F filter.txt
+\endverbatim
 
 \subsection sec-pdbu-AF-impl Implementation notes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The following non trivial algorithms used are :
 
+\li the  BallTree package for sklearn.neighbors, to find the neighbors in a structure.
+
+\li an in-house implementation of Union-Find.
+
+\li an in-house implementation of the persistence based simplification algorithm
+using the Hasse diagram of critical points, see \cite flow-recons-11.
 
 \section sec-pdbu-dependencies External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The main  python libraries used are: numpy, matplotlib, sklearn.
+
 
 \sbl_end_package_user_manual{PDB_utilities}
 */

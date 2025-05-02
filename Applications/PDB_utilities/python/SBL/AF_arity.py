@@ -9,9 +9,6 @@ import subprocess
 
 import matplotlib.pyplot as plt
 
-import scipy.stats
-from scipy.signal import find_peaks
-
 import numpy as np
 from sklearn.neighbors import BallTree
 
