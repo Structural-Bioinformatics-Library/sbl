@@ -39,7 +39,7 @@ typedef T_Cluster_engine_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-cluster-k-means-euclid", "This application implements k-means for Point_d data and the Euclidean distance.");
+  Workflow workflow("sbl-cluster-k-means-euclid-eigen", "This application implements k-means for VectorXd data and the Euclidean distance.");
   workflow.start(argc, argv);  
   return 0;
 }

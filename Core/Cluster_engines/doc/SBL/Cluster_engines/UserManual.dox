@@ -69,15 +69,17 @@ engines are:
 
 
 <ul> <li>K-means, implemented by
-SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{PointType},
-\sbl_tparam{VectorType}, \sbl_tparam{Distance}\> ; The parameter
+SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{KMTraits}\> ; The traits class implements parameters:
 \sbl_tparam{PointType} is a representation of a geometric point, while
 the parameter \sbl_tparam{VectorType} is a representation of
 a geometric vector supporting operations like addition and division;
-the parameter \sbl_tparam{Distance} is a functor computing the
-distance between two points; the \CGAL library naturally offers  all
-these types, e.g using the class <a
-href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li>
+the parameter \sbl_tparam{Cost} is a functor computing the cost of a given point in a cluster, typically based on
+distance between two points, \sbl_tparam{Center_of_mass} is a representation of a center of mass; 
+the \CGAL library naturally offers most of these types, e.g using the class <a
+href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li> ;
+these classes can also be implemented with Eigen using Eigen::VectorXd
+https://eigen.tuxfamily.org/dox/group__matrixtypedefs.html#ga8554c6170729f01c7572574837ecf618
+SBL::GT::T_Cluster_engine_k_means_com_euclidean provides a default center of mass implementation on euclidian spaces.
 
 <li>Morse theory based algorithm (see package
 \sbl_ref_package{Morse_theory_based_analyzer} for details),
@@ -107,7 +109,7 @@ Point_d concept (a line list the dimension and then the number of
 coordinates).</li>
 
 <li> Generic output: a text file giving for each point, the index of
-its clusters (0..n-1 convention).  </li>
+its clusters (0..n-1 convention) and a text file giving the position of clusters  </li>
 </ol>
 
 
@@ -162,7 +164,7 @@ module for computing an input number of clusters using the default
 This package offers programs for computing a clustering of a set of
 points:
 
-\li k-means : sbl-cluster-k-means-euclid.exe  sbl-cluster-k-means-lrmsd.exe
+\li k-means : sbl-cluster-k-means-euclid.exe sbl-cluster-k-means-euclid-eigen.exe sbl-cluster-k-means-lrmsd.exe
 
 \li  the Morse theory based strategy: sbl-cluster-MTB-euclid.exe
 
@@ -179,17 +181,22 @@ Using the aforementioned workflow mechanism, adding new variations is especially
 <p>  <b>sbl-cluster-k-means-euclid.exe</b> : a program comparing two
 sets of D-dimensional points using the Euclidean metric and k-means
 algorithm. Note that the input is a text file listing the points in
-the Point_d format (dimension followed by coordinates).
+the Point_d format (dimension followed by coordinates). 
 
+<b>sbl-cluster-k-means-euclid.exe</b> : provides an identical implementation 
+to sbl-cluster-k-means-euclid.exe using Eigen.
 
+<b>sbl-cluster-k-means-lrmsd.exe</b> : provides an identical implementation 
+to sbl-cluster-k-means-euclid.exe using the LRMSD metric.
 
 <b>Main options. </b> The main options are:
 
 \sbl_begin{options}
 \sbl_program_option_string{--points-file, Input points with the  d-dimensional point format}
 \sbl_program_option_string{-k-means-k, Number of clusters}
-\sbl_program_option_string{--k-means-selector, k-means strategy i.e. / random (default) /  plusplus / minimax}
+\sbl_program_option_string{--k-means-selector, k-means strategy i.e. / random (default) /  plusplus / minimax / EGD (greedy km++) / EGD-EGC}
 \sbl_program_option_string{--k-means-itermax , Maximum number of iterations}
+\sbl_program_option_string{--k-means-n-local-trials , Number of local trials in greedy seeding variants}
 \sbl_end{options}
 
 <b>Input.</b> The main input consist of the data points and the number of clusters.

@@ -1,14 +1,25 @@
 #include <CGAL/Cartesian_d.h>
 #include <SBL/GT/Cluster_engine_k_means.hpp>
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 #include <SBL/Modules/Cluster_engine_module.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
+
+struct K_means_traits{
+  typedef CGAL::Cartesian_d<double>             K;
+  typedef K::Point_d                            Point_type;
+  typedef K::Vector_d                           Vector_type;
+  typedef K::Squared_distance_d                 Cost;
+  
+  typedef SBL::GT::T_Cluster_engine_k_means_com_euclidean<Point_type, Vector_type> Center_of_mass;
+};
+
 
 struct Traits
 {  
   typedef CGAL::Cartesian_d<double>             K;
   typedef K::Point_d                            Point;
-  typedef K::Squared_distance_d                 Distance;
-  typedef SBL::GT::T_Cluster_engine_k_means<Point, K::Vector_d, Distance>  Cluster_engine;
+  typedef K::Squared_distance_d                 Cost;
+  typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits>  Cluster_engine;
 };
 
 typedef SBL::Modules::T_Cluster_engine_module<Traits>       Cluster_engine_module;

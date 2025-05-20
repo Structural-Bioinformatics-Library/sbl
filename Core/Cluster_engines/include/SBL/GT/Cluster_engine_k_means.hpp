@@ -102,7 +102,7 @@ namespace SBL
     class K_means_scores;
 
 /**
-   \sbl_add_package_main_class{Cluster_engines, K_means_scores, Various scores for K_means,
+   \sbl_add_package_internal_class{Cluster_engines, K_means_scores, Various scores for K_means,
 
     \details 
     This class stores various scores computed for a K_means clustering including (i) the usual cost stdev\, 
@@ -642,7 +642,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
 	 "Seed for random engines (default is time)")
 	("k-means-selector",
 	 boost::program_options::value<std::string>(&Self::s_selector_mode)->default_value("random"),
-	 "Selector for initializing the first centers : random (default), plusplus or minimax")
+	 "Selector for initializing the first centers : random (default), plusplus, minimax, EGD (greedy km++), EGD-EGC")
 	("k-means-itermax",
 	 boost::program_options::value<unsigned>(&Self::s_iter_max)->default_value(10),
 	 "Maximal number of iterations of k-means before stopping")
