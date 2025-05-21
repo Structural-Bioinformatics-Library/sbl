@@ -29,7 +29,7 @@
 /**
    \file Cluster_engine_k_means.hpp
    \brief K means algorithm with different initialization methods.
-   \author Frederic Cazals, Tom Dreyfus
+   \author Frederic Cazals, Tom Dreyfus, Guillaume Carriere
 
    \details
    <b>Namespace</b>: Modules\n
