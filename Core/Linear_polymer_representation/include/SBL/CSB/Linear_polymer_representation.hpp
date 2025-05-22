@@ -2134,6 +2134,7 @@ public:
         unsigned num_atoms = m_atoms_list->size();
 
         if (num_atoms < 4){ // not enough to construct the first dihedral angle
+          this->m_current_angle_index = 0;
           this->m_end_angle_index = 0;
           return;
         }
@@ -2141,11 +2142,17 @@ public:
         this->m_end_angle_index = atoms_list->size() - 3;
         
         const Atom* atom1 = starting_atom;
-        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
-        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
-        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
+        std::pair<bool, const Atom*> atom2 = P->get_incident_atom((*atoms_list)[1], *atom1);
+        std::pair<bool, const Atom*> atom3 = P->get_incident_atom((*atoms_list)[2], *atom2.second);
+        std::pair<bool, const Atom*> atom4 = P->get_incident_atom((*atoms_list)[3], *atom3.second);
 
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
+        if (!atom2.first || !atom3.first || !atom4.first){ // at least one of the first 4 atoms is not embedded
+          this->m_current_angle_index = 0;
+          this->m_end_angle_index = 0;
+          return;
+        }
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2.second, atom3.second, atom4.second);
       }
 
     public:
@@ -2196,14 +2203,20 @@ public:
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
-        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
+        std::pair<bool, const Atom*> next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+
+        // if next atom is not embedded, skip to end
+        if (!next_atom.first){
+          this->m_current_angle_index = this->m_end_angle_index;
+          return *this;
+        }
         
       	// permutation in the 4-tuple
         const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
         const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
         const Atom* right_atom = boost::get<3>(this->m_current_angle);
 
-      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom.second);
         return *this;
       }
 
