@@ -2395,7 +2395,11 @@ public:
           atom_residue = &res;
         }
 
-        dihedral_atoms[idx] = get_atom(atom_name, *atom_residue).second;
+        std::pair<bool, const Atom*> atom = get_atom(atom_name, *atom_residue);
+        if (!atom.first)
+          return std::pair<bool, FT>(false, -1);
+        dihedral_atoms[idx] = atom.second;
+
       }
 
       Internal_coordinates ic;
