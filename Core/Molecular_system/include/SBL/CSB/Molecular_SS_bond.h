@@ -24,9 +24,10 @@ namespace SBL {
     private:
 
       System* system = nullptr;
-
+      
     public:
       //common
+      // NB: macro defined in   Core/Molecular_system/include/SBL/CSB/macros.h -- ack DECLARE_AND_ACCESS|ack define
       DECLARE_AND_ACCESS(index,int)
       DECLARE_AND_ACCESS(first_residue_name,std::string)
       DECLARE_AND_ACCESS(first_residue_chain,char)
@@ -94,7 +95,7 @@ namespace SBL {
       Residue& get_first_residue(int model = 1)
       {
        // xfc april 2025 return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->insertion_code);
-	return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->first_residue_inscode);
+	return this->get_first_chain(model).get_or_create_residue(this->first_residue_name(),this->first_residue_id(), this->first_residue_inscode());
 
       }
 
@@ -102,7 +103,7 @@ namespace SBL {
       Residue& get_second_residue(int model = 1)
       {
         // xfc april 2025 return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->insertion_code_);
-	return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->second_residue_inscode);
+	return this->get_second_chain(model).get_or_create_residue(this->second_residue_name_, this->second_residue_id_, this->second_residue_inscode());
       }
 
     };//end class Molecular_SS_bond
