@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Protein_representation, F. Cazals and T. Dreyfus and C. Robert and R. Tetley, A package providing classes to easily access all pieces of information attached to proteins.}
+\sbl_new_CSB_package{Protein_representation, F. Cazals and G. Carriere and T. Dreyfus and C. Robert and R. Tetley, A package providing classes to easily access all pieces of information attached to proteins.}
 */
 
 /**
@@ -20,36 +20,15 @@ is of paramount importance for the regulation of their functions.
 \section sec-Protein_representation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<p><b> Proteins: a mix of geometry, topology, biophysics, and biology.</b>
-Biomolecules in general and polypeptide chains (PC in this package) in
-particular are complex objects. Their description indeed involves
+<p><b> Biomolecules as linear polymers.</b>
+Polypeptide chains and nucleic acids are polymers of building blocks, namely
+amino acids and bases respectively.
+These two biomolecules are therefore examples of 
+<em> linear polymers</em>, represented using the package
+\sbl_ref_package{Linear_polymer_representation}.
 
-\li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
-
-\li geometric information i.e. the coordinates which may be Cartesian or internal
--- see also \sbl_ref_package{Molecular_coordinates} ,
-
-\li biophysical annotations inherently associated to the PCs:
-the hierarchical organization of PCs (atoms, amino-acids, whole chain),
-and also selected annotations (e.g. secondary structures).
-(See also \sbl_ref_package{Molecular_system} for data structures giving access to such pieces of information.)
-
-It should be stressed that these three categories of information exist independently
-and may be used independently. For example:
-
-\li The study of interfaces within protein complexes using space filling models
-(solvent accessible models) only require lists of atoms and their radii.
-See e.g. the applications
-\sbl_ref_package{Space_filling_model_interface_finder} and
-\sbl_ref_package{Space_filling_model_interface}.
-
-\li The study of conformations, say in the context of the exploration
-of potential (and free) energy landscape requires
-geometric and topological information to compute energies
-See e.g. the packages
-\sbl_ref_package{Molecular_potential_energy}
-and \sbl_ref_package{Landscape_explorer} .
-
+This package focuses on protein specific functionalities, and the reader is referred to
+the package \sbl_ref_package{Linear_polymer_representation} for generic properties.
 
 <p><b> Functionalities offered.</b>
 Because of these varying needs, this package provides
@@ -429,27 +408,13 @@ The following example is the tutorial example presented in section
 \section sec-Protein_representation-adv Advanced: atoms, indices, and coordinates
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{move into linear polymer???}
+
+
 \subsection sec-prep-load-chains-adv-ll Low level operations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> Prerequisites.</b>
-The manipulation of atoms involves three sets of indices:
-\li Atomid: the index provided in the PDB file. May not be contiguous.
 
-\li Linear position: atom position in the structure, once gaps have
-been removed. A plain linear ordering from 0 to n-1, if there are n
-atoms. This index is used to access the position i.e. the Cartesian coordinates of the
-atom in the conformation of the molecule -- see below.
-
-\li Particle representation, aka Vertex id: vertex id of the atom in
-the boost graph used to represent the molecular topology. This type is
-provided by the graph library used, boost graph in our case.
-
-
-Finally, recall that an atom is term <em>embeded </em> if it has
-Cartesian coordinates. In particular, all missing atoms in a PDB files
-are stored in the graph representing the molecule, but are not
-embedded.
 
 
 

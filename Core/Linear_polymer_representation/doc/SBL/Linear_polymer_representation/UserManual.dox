@@ -7,9 +7,171 @@
 
 \sbl_add_logo_legend{Linear_polymer_representation}
 
-\sbl_add_authors{F. Cazals and C. Robert}
+\sbl_add_authors{G. Carriere and F. Cazals and C. Robert}
 
 \tableofcontents
+
+
+\section sec-Linear_polymer_representation-intro Introduction: linear polymers and associated iterators
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The current package is used to represent the two main classes of biomolecules offered in the SBL:
+
+\li Polypeptide chains and proteins: see the package \sbl_ref_package{Protein_representation}
+
+\li Nucleic acids: package under development.
+
+The main goal is to provide a coherent interface in term of iterators, to access easily all pieces of information
+via iterators:
+
+\li residues,
+\li atoms,
+\li atoms in residue,
+\li backbone torsion angles,
+\li side chain torsion angles.
+
+
+
+\section sec-Linear_polymer_representation-concepts Concepts and prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p><b> Biomolecules: a mix of geometry, topology, biophysics, and biology.</b>
+Biomolecules in general and polypeptide chains (PC in this package) in
+particular are complex objects. Their description indeed involves
+
+\li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
+
+\li geometric information i.e. the coordinates which may be Cartesian or internal
+-- see also \sbl_ref_package{Molecular_coordinates} ,
+
+\li biophysical annotations inherently associated to the PCs:
+the hierarchical organization of PCs (atoms, amino-acids, whole chain),
+and also selected annotations (e.g. secondary structures).
+(See also \sbl_ref_package{Molecular_system} for data structures giving access to such pieces of information.)
+
+It should be stressed that these three categories of information exist independently
+and may be used independently. For example:
+
+\li The study of interfaces within protein complexes using space filling models
+(solvent accessible models) only require lists of atoms and their radii.
+See e.g. the applications
+\sbl_ref_package{Space_filling_model_interface_finder} and
+\sbl_ref_package{Space_filling_model_interface}.
+
+\li The study of conformations, say in the context of the exploration
+of potential (and free) energy landscape requires
+geometric and topological information to compute energies
+See e.g. the packages
+\sbl_ref_package{Molecular_potential_energy}
+and \sbl_ref_package{Landscape_explorer} .
+
+
+<br><p><b> Indices.</b>
+The manipulation of atoms involves three sets of indices:
+\li Atomid: the index provided in the PDB file. May not be contiguous.
+
+\li Linear position: atom position in the structure, once gaps have
+been removed. A plain linear ordering from 0 to n-1, if there are n
+atoms. This index is used to access the position i.e. the Cartesian coordinates of the
+atom in the conformation of the molecule -- see below.
+
+\li Particle representation, aka Vertex id: vertex id of the atom in
+the boost graph used to represent the molecular topology. This type is
+provided by the graph library used, boost graph in our case.
+
+
+Finally, recall that an atom is term <em>embeded </em> if it has
+Cartesian coordinates. In particular, all missing atoms in a PDB files
+are stored in the graph representing the molecule, but are not
+embedded.
+
+<br><p><b> Concepts.</b> 
+We briefly review the main concepts used in this package, and refer
+the user to the template parameters of the class
+SBL::CSB::T_Linear_polymer_representation  for precise definition. These concepts are:
+
+\li residue: the basic building block of a linear polymer, that is amino acids (proteins) or bases (nucleic acids).
+
+\li backbone trace: the vector of atom names constituting the pattern, which when repeated, defined the backbone
+of the biopolymer.  For proteins, the trace consists of the triple of atoms "N", "CA", "C".
+
+
+\li molecular covalent structure (MCS): the covalent structure used to store the molecular graph. See the 
+package \sbl_ref_package{Molecular_covalent_structure}.
+
+\li chain:  instance(s) of  (MCS)
+
+\li conformation: the data structure used to access coordinates, see the package 
+\sbl_ref_package{Molecular_conformation}.
+
+
+\li Dihedral_angles_map_type: the map used to name the dihedral angles found on the backbone of the biopolymer.
+For proteins, one has:
+\verbatim
+        Base::s_da_map =  {
+          {P_phi, std::make_tuple("C", "N", "CA", "C")},
+          {P_psi, std::make_tuple("N", "CA", "C", "N")},
+          {P_omega,std::make_tuple("CA", "C", "N", "CA")}
+        };
+\endverbatim
+
+<br><p><b> Iterators.</b> 
+Iterators used to access a <em> named</em> piece of information are implemented using 
+<a HREF="https://www.boost.org/doc/libs/1_88_0/libs/iterator/doc/filter_iterator.html"> boost filtered iterators</a>.
+
+\li backbone atoms of a given types: 
+\li torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): filtering
+
+
+SBL::CSB::Dihedral_angle
+
+which is endowed with a predicate <em>has_type()</em> indicated wither the instance's type matches
+that if the in the aforementioned Dihedral_angles_map_type
+
+\verbatim
+typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator>   Chosen_angle_const_iterator;
+\endverbatim
+
+<br><p><b> (Important) accessors.</b> 
+
+\verbatim
+inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
+inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
+inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
+\endverbatim
+
+
+\section sec-Linear_polymer_representation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Linear_polymer_representation-bb Backbone and associated properties
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+  //! \brief Generic dihedral angle iterator for arbitrary ordred atom chain
+      class Ordered_chain_iterator;
+
+
+\subsection sec-Linear_polymer_representation-sc and associated properties
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Linear_polymer_representation-cons Construction
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+i
+
+\fc{mention builders}
+
+\section sec-Linear_polymer_representation-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Two examples are provided in the SBL:
+
+\li For proteins, see \sbl_ref_package{Protein_representation}    
+
+\li For nucleic acids: package to be released soon -- summer/fall 2025.
+
 
 Here, you should provide the User Manual of your package.
 

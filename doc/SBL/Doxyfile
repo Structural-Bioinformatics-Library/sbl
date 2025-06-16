@@ -651,6 +651,7 @@ NUM_PROC_THREADS       = 1
 # The default value is: NO.
 
 EXTRACT_ALL            = NO
+EXTRACT_NAMESPACES    = YES
 
 # If the EXTRACT_PRIVATE tag is set to YES, all private members of a class will
 # be included in the documentation.
