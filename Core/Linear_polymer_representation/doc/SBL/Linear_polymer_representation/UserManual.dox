@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Linear_polymer_representation, F. Cazals and C. Robert, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Linear_polymer_representation, F. Cazals and C. Robert, Generic implementation for linear polymers}
 */
 
 /**
@@ -17,7 +17,7 @@
 
 The current package is used to represent the two main classes of biomolecules offered in the SBL:
 
-\li Polypeptide chains and proteins: see the package \sbl_ref_package{Protein_representation}
+\li Polypeptide chains and proteins: see the package \sbl_ref_package{Protein_representation}.
 
 \li Nucleic acids: package under development.
 
@@ -119,20 +119,34 @@ For proteins, one has:
 Iterators used to access a <em> named</em> piece of information are implemented using 
 <a HREF="https://www.boost.org/doc/libs/1_88_0/libs/iterator/doc/filter_iterator.html"> boost filtered iterators</a>.
 
-\li backbone atoms of a given types: 
-\li torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): filtering
+Let us take two examples:
 
+\li Heavy atoms: the filter iterator uses a predicate targetting non hydrogen atoms:
+\verbatim
+ typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
+\endverbatim
 
-SBL::CSB::Dihedral_angle
-
-which is endowed with a predicate <em>has_type()</em> indicated wither the instance's type matches
+\li Torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): 
+the filter iterator uses a predicate
+ <em>has_type()</em> indicating wither the instance's type matches
 that if the in the aforementioned Dihedral_angles_map_type
 
 \verbatim
 typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator>   Chosen_angle_const_iterator;
 \endverbatim
 
+
+
+\section sec-Linear_polymer_representation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Linear_polymer_representation-generic Generic functions and accessors
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 <br><p><b> (Important) accessors.</b> 
+The implementation of the generic functions presented in the previous section  use the following generic accessors:
+
 
 \verbatim
 inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
@@ -141,25 +155,23 @@ inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, 
 \endverbatim
 
 
-\section sec-Linear_polymer_representation-exples Implementation and functionalities
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-\subsection sec-Linear_polymer_representation-bb Backbone and associated properties
+\subsection sec-Linear_polymer_representation-sc Side chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The backbone trace mentioned above enables processing coherently proteins and nucleic acids.
 
-
+Side chains tough requires a specific processing. However, the following is a generic iterator
+used to process all sides chains coherently:
+\verbatim
   //! \brief Generic dihedral angle iterator for arbitrary ordred atom chain
       class Ordered_chain_iterator;
+\endverbatim
 
+The reader is referred to  the package \sbl_ref_package{Protein_representation} for more details.
 
-\subsection sec-Linear_polymer_representation-sc and associated properties
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-Linear_polymer_representation-cons Construction
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-i
 
 \fc{mention builders}
 
@@ -168,48 +180,13 @@ i
 
 Two examples are provided in the SBL:
 
-\li For proteins, see \sbl_ref_package{Protein_representation}    
+\li For proteins, see \sbl_ref_package{Protein_representation} : the class SBL::CSB::T_Polypeptide_chain_representation   inherits
+from SBL::CSB::T_Linear_polymer_representation
 
 \li For nucleic acids: package to be released soon -- summer/fall 2025.
 
 
-Here, you should provide the User Manual of your package.
 
-    // ====>
-    // CHR other approaches, which failed for now but could be feasible options as well
-    //
-    // So in code .cpp (each identifier needs qualifiers)
-    //   class Is_Chosen_angle choose_angle = Is_Chosen_angle(P_phi);
-    // Example of creating a functor `choose_phi_angle` with member variable `chosen_angle` set to P_phi in cpp code:
-    //   Polypeptide_chain_representation::Is_Chosen_angle choose_phi_angle = Polypeptide_chain_representation::Is_Chosen_angle(P_phi);
-    //
-    //// CHR Approach 2 -- Add a template parameter to compile as needed for each possible chosen angle
-    ////     ==> But need same template declaratoipn for all members... to heavy
-    ////
-    //template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, Protein_dihedral_angle angle_name>
-    //class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Chosen_angle
-    //{
-    //public:
-    //  bool operator()(const Dihedral_angle& t)const{ return t.has_type(angle_name);}
-    //};
-    //
-    ////  Approach 3 -- Add an argument to Is_Chosen_angle.
-    ////
-    //template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    //class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Chosen_angle
-    //{
-    //  Protein_dihedral_angle angle_name;
-    //
-    //public:
-    //
-    //  Is_Chosen_angle(Protein_dihedral_angle name) : angle_name(name) {}
-    //
-    //  bool operator()(const Dihedral_angle& t)const{ return t.has_type(angle_name);}
-    //};
-    //
-    //// Approach 4 -- Define a Protein_dihedral_angle object P_angle and set  P_angle = P_phi (e.g.) in the cpp code ?
-    ////
-    //// CHR <===
 
 
 
