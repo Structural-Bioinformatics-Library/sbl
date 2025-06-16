@@ -13,9 +13,14 @@
 %% sec:Probability theory
 %% sec:Information theory
 %% sec:Statistics
+%% sec:ML
 %% sec:Robotics
+%% sec:Thermodynamics
+%% sec:Kinetics
 %% sec:Chemistry and biochemistry
 %% sec:Indexed letters
+
+
 
 %% sec:TDA
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -34,6 +39,17 @@
 
 %% sec:Misc symbols
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% sec:figures-plots
+\newcommand{\figwt}{0.2}
+\newcommand{\figwT}{0.3}
+
+\newcommand{\figwf}{0.4}
+\newcommand{\figwfF}{0.45}
+\newcommand{\figwF}{0.5}
+
+\newcommand{\figws}{0.5}
+\newcommand{\figwS}{0.5}
+
 %\newcommand{\eurox}{\euro\xspace}
 \newcommand{\intrange}[2]{ [\![#1,#2]\!] } % integer range
 
@@ -59,9 +75,8 @@
 
 \newcommand{\oom}{{\em OOM}\xspace}
 
-%% \newcommand{\atilde}{\tilde{a}}
-%% \newcommand{\ptilde}{\tilde{p}}
-%% \newcommand{\qtilde}{\tilde{q}}
+\newcommand{\Xtilde}{\tilde{X}}
+\newcommand{\Ytilde}{\tilde{Y}}
 
 \NewDocumentCommand\atilde{g}{\IfNoValueTF{#1}{\tilde{a}}{\tilde{a_{#1}}}}
 \NewDocumentCommand\ptilde{g}{\IfNoValueTF{#1}{\tilde{p}}{\tilde{p_{#1}}}}
@@ -87,6 +102,12 @@
 
 %% sec:Number types and sets
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Interval of integers
+%\newcommand{\intint}[1]{\llbracket #1 \rrbracket} % interval of integers
+%\newcommand{\intint}[1]{ \rred{[\mid #1 \mid]} } % interval of integers
+\newcommand{\intint}[1]{ [#1] } % interval of integers
+
+
 \newcommand{\setenum}[1]{ \{ #1 \} }
 \newcommand{\Rnt}{\mathbb{R}}
 \newcommand{\Nnt}{\mathbb{N}}
@@ -94,20 +115,39 @@
 \newcommand{\Qnt}{\mathbb{Q}}
 \newcommand{\Cn}{\mathbb{C}}
 
-\NewDocumentCommand\Rn{g}{%
-\IfNoValueTF{#1}
-{\mathbb{R}^n}
-{\mathbb{R}^{#1}}
-}
-%% \newcommand{\Rd}{\Rn{d}} % \mathbb{R}^d}
-\NewDocumentCommand\Rd{g}{%
-\IfNoValueTF{#1}
-{\mathbb{R}^d}
-{\mathbb{R}^{#1}}
-}
+\newcommand{\Hnt}{\mathbb{H}}
+\newcommand{\Ont}{\mathbb{O}}
+
+\NewDocumentCommand\Rn{G{n}}{\mathbb{R}^{#1}}
+\NewDocumentCommand\Rd{G{d}}{\mathbb{R}^{#1}}
+
+\NewDocumentCommand\Euclidn{G{n}}{\mathbb{E}^{#1}}
+\NewDocumentCommand\Euclidd{G{d}}{\mathbb{E}^{#1}}
+
 
 \newcommand{\Rdn}{\mathbb{R}^{d\cdot n}}
 
+
+%% sec:Groups and algebras
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Groups and associated Lie algebra
+
+\NewDocumentCommand\GLn{G{n}}{GL(#1)} % group:  GL(n) or GL(n, R): general linear group
+
+%% Orthogonal group
+\NewDocumentCommand\Ogro{G{3}}{O(#1)} % group: O(n)
+\NewDocumentCommand\On{G{3}}{O(#1)} % group:  O(n)
+%% Special orthogonal group and lie algebra
+%\NewDocumentCommand\SOgro{G{3}}{SO(#1)} % group: SO(n)
+\NewDocumentCommand\SOn{G{3}}  {SO(#1)} % group: SO(n)
+\NewDocumentCommand\SOnlie{G{3}}{\mathfrak{so}(#1)} % associated Lie algebra
+
+%% Euclidean group
+\NewDocumentCommand\En{G{3}}{E(#1)} % group: SE(n)
+%% Special Euclidean group and algebra
+\NewDocumentCommand\SEn{G{3}}{SE(#1)} % group: SE(n)
+\NewDocumentCommand\SEnp{G{3}}{E^{+}(#1)} % group: SE(n) denote E^+(n)
+\NewDocumentCommand\SEnlie{G{3}}{\mathfrak{se}(#1)} % associated Lie algebra
 
 %% sec:Algorithms
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -124,6 +164,14 @@
 \newcommand{\tends}{\rightarrow}
 \newcommand{\follows}{\sim}
 
+%% Union-Find
+\NewDocumentCommand\UFmakeset{g}{\text{UF.make\_set} \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\UFunion{g}{\text{UF.union} \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\UFfind{g}{\text{UF.find} \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\UFnumcc{g}{\text{UF.num\_cc} \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\UFnumnodes{g}{\text{UF.num\_nodes} \IfNoValueTF{#1}{}{(#1)}}
+\newcommand{\UFptr}[1]{{#1}\rightarrow \text{p}}
+\newcommand{\UFrank}[1]{{#1}\rightarrow \text{rank}}
 
 
 
@@ -148,12 +196,18 @@
 \newcommand{\card}[1]{{\mid\! #1 \!\mid}}
 
 %Kronecker delta
-\newcommand{\kro}[2]{\delta_{#1,#2}}
+%\newcommand{\kro}[2]{\delta_{#1,#2}}
+\newcommand{\kro}[2]{{\bf \delta}_{#1,#2}}  % Kronecker delta
+\newcommand{\kronecker}[2]{{\bf \delta}_{#1,#2}}  % Kronecker delta
 
 %% Operations on sets
 \newcommand{\charFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indic}[1]{{\bf 1}_{#1}}  % characteristic function
-\newcommand{\indicfunc}[1]{{\bf 1}_{#1}}  % characteristic function
+\newcommand{\indicfunc}[1]{{\bf 1}({#1})}  % characteristic function
+
+\newcommand{\indicfuncp}[1]{{\bf 1}({#1})}  % characteristic function
+\newcommand{\indicfuncu}[1]{{\bf 1}_{#1}}  % characteristic function
+
 \newcommand{\indicFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indicFuncBool}[1]{{\bf 1}_{#1}}  % indicator function of a boolean
 %\newcommand{\indicfuncTwo}[2]{{\bf 1}_{#1,#2}}
@@ -209,14 +263,6 @@
 
 
 
-% #1: ensemble over which one averages #2: value softmax'ed
-\NewDocumentCommand\softmax{O{} g}{
-\IfNoValueTF{#2}{\codecx{SoftMax}_{#1}}{\codecx{SoftMax}_{#1}(#2)}}
-
-\NewDocumentCommand\concat{g}{{\codecx{Concat}}{\codecx{Concat}(#1)}}
-
-%% attention mechanism
-\NewDocumentCommand\attn{g}{\IfNoValueTF{#1}{\codecx{Attn}}{\codecx{Attn}(#1)}}
 
 
 
@@ -260,16 +306,28 @@
 \newcommand{\deriv}[2]{\frac{d{#1}}{d{#2}}}
 
 %% partial derivatives; at: evaluated at some point
-\newcommand{\partiald}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\partialdl}[2]{\frac{\partial }{\partial #2}#1}
+\newcommand{\partiald}[2] {\frac{\partial #1}{\partial #2}} % operand in the numerator
+\newcommand{\partialdl}[2]{\frac{\partial }{\partial #2}#1} % operand on after the frac
 \newcommand{\partialdat}[3]{  \frac{\partial #1}{\partial #2} _{|#3}}
 \newcommand{\partialdlat}[3]{ \frac{\partial }{\partial #2}#1 _{|#3}}
 
 %% opt args: passed with []: o O{default}; passed with {}: g G{default}
-\NewDocumentCommand\partialdk{g g G{2}}{ \frac{\partial^{#3} {#1}}{\partial {#2}^{#3}} }
-\NewDocumentCommand\partialdkl{g g G{2}}{ \frac{\partial^{#3} }{\partial {#2}^{#3}} #1}
-\NewDocumentCommand\partialdkat{g g G{2} g} { \frac{\partial^{#3} {#1}}{\partial {#2}^{#3}} _{|#4}}
+%% order k partial deriv
+\NewDocumentCommand\partialdk  {g g G{2}}   {\frac{\partial^{#3} {#1}}{\partial {#2}^{#3}} }      % kth order deriv
+\NewDocumentCommand\partialdkl{g g G{2}}    {\frac{\partial^{#3} }{\partial {#2}^{#3}} #1}
+\NewDocumentCommand\partialdkat{g g G{2} g} {\frac{\partial^{#3} {#1}}{\partial {#2}^{#3}}_{|#4}}
 \NewDocumentCommand\partialdklat{g g G{2} g}{ \frac{\partial^{#3} }{\partial {#2}^{#3}} #1 _{|#4}}
+
+% order 2 partial deriv ... requires 2 variables
+% nb above: used to be partialdkt
+\NewDocumentCommand\partialdt{g g g}{ \frac{\partial^{2} {#1}}{\partial {#2} \partial {#3}}}
+\NewDocumentCommand\partialdtat{g g g g}{ \frac{\partial^{2} {#1}}{\partial {#2} \partial {#3}} _{| #4}}
+
+
+
+
+
+
 
 \newcommand{\partialduv}[3]{\frac{\partial^{2} #1}{\partial #2 \partial #3}}
 
@@ -314,6 +372,9 @@
 
 
 %% default is no norm: opt-mandatory as []{}
+% #1: []: 2, TV, etc
+% #2: main arg
+% #3: exponent
 \NewDocumentCommand\vvnorm{o m g}{%
 \left\lVert
 {#2}
@@ -323,9 +384,9 @@
 }
 
 % special cases: norm-2/L2, norm-infty, TV
-\NewDocumentCommand\vvnormt{G{\cdot}}{{\vvnorm[2]{#1}}}
+%\NewDocumentCommand\vvnormt{G{\cdot}}{{\vvnorm[2]{#1}}}
 \NewDocumentCommand\vvnormi{G{\cdot}} {{\vvnorm[\infty]{#1}}}
-\NewDocumentCommand\vvnormtv{G{\cdot}}{{\| \tored #1 \|_{TV}}}
+\NewDocumentCommand\vvnormtv{G{\cdot}}{{\| #1 \|_{TV}}}
 
 
 \newcommand{\distTwo}[2]{ d_2(#1,#2) }
@@ -362,27 +423,39 @@
 
 %\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
 \NewDocumentCommand\onevector{G{}}{ {{\bf 1_{#1}}} }
+\NewDocumentCommand\lavectorone{G{}}{ {{\bf 1_{#1}}} }
 
 %\newcommand{\onematrix}[1]{{\bf 1}_{#1}} %%#1: dimension
 \NewDocumentCommand\identitymatrix{G{}}{ {{\bf I}_{#1}} }
 \NewDocumentCommand\idmatrix{G{}}{ {{\bf I}_{#1}} }
+\NewDocumentCommand\Imatrix{G{}}{ {\rred{\bf I}_{#1}} } %% fix me -- pdt concours crcn 2025
+
 
 % a diagonal matrix
 \newcommand{\diagmatrix}[1]{\text{Diag}(#1)}
+\newcommand{\ladiag}[1]{\text{Diag}(#1)}
 
 
 %%^\intercal A^\mathsf{T}
 %\newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
 \newcommand{\mattrans}[1]{{#1}^{\mathsf{T}}}
 
-\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
-\newcommand{\latrans}[1]{{#1}^{\mathsf{T}}}
+\newcommand{\lamatij}[2]{[#1]_{#2}}
+\newcommand{\lainv}[1]{{#1}^{-1}}       % inverse
+\newcommand{\lainvpse}[1]{{#1}^{\dagger}} % pseudo-inverse
+\newcommand{\lapseinv}[1]{{#1}^{\dagger}} % pseudo-inverse
+
+%\newcommand{\transpose}[1]{{#1}^{\mathsf{T}}}
+% \newcommand{\latrans}[1]{{#1}^{\mathsf{T}}}
+\NewDocumentCommand\transpose{m G{}}{{#1}^{\mathsf{#2 T}}}
+\NewDocumentCommand\latrans{m G{}}{{#1}^{\mathsf{#2 T}}}
 
 \newcommand{\orthocomp}[1]{{#1}^{\perp}} % orthogonal complement
 
 \newcommand{\determinant}[1]{ \mathsf{|} #1  \mathsf{|} }
 \newcommand{\ladet}[1]{ \mathsf{|} #1  \mathsf{|} }
-\newcommand{\ladetverb}[1]{ \text{det}( #1  )}
+\newcommand{\ladetv}[1]{ \text{det}( #1  )} % verbose
+\newcommand{\ladetverb}[1]{ \text{det}( #1  )} % verbose
 
 %\newcommand{\latrace}[1]{\text{Trace}(#1)} % linear algebra, trace
 \newcommand{\latrace}[1]{\text{Tr}(#1)} % linear algebra, trace
@@ -456,6 +529,20 @@
 
 %% sec:Geometry
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\cech}{\v{C}ech\xspace}
+
+%% rotations
+\newcommand{\vperp}{v_{\perp}}
+\newcommand{\vpara}{v_{//}}
+\newcommand{\vperpp}{v_{\perp}^{'}}
+\newcommand{\vparap}{v_{//}{'}}
+
+\newcommand{\crossp}{\times}
+\newcommand{\crosspw}{\wedge}
+
+
+
 \newcommand{\phibar}{\overline{\phi}}
 \newcommand{\psibar}{\overline{\psi}}
 \newcommand{\thetabar}{\overline{\theta}}
@@ -522,6 +609,16 @@
 \newcommand{\vectspace}[1]{\overrightarrow{#1}}
 \newcommand{\aff}[1]{\text{Aff(#1)}}
 
+%Boundary operator
+\newcommand{\boundary}[1]{\partial #1}
+%Volumes and Areas
+%\newcommand{\volume}[1]{\text{Vol}(#1)}
+% \newcommand{\area}[1]{\text{Area}(#1)}
+\NewDocumentCommand\volume{O{} g}{{\tt Volume}_{#1}\IfNoValueTF{#2}{}{(#2)}}
+\NewDocumentCommand\area  {O{} g}{{\tt Area}_{#1} \IfNoValueTF{#2}{}{(#2)}}
+
+
+
 
 % unit sphere of dimension d
 %\newcommand{\Sd}[1]{S^{#1}}
@@ -529,17 +626,12 @@
 \NewDocumentCommand\Sd{G{d}}{S^{#1}}
 \NewDocumentCommand\sphered{G{d}}{S^{#1}}
 
+\NewDocumentCommand\Bd{G{d}}{B^{#1}}
+\NewDocumentCommand\Bdcr{O{d} g} { B^{#1} \IfNoValueTF{#2}{}{(#2)} }
 
-\NewDocumentCommand\unitSA{g}{\IfNoValueTF{#1}{A}{A(#1)}}
 
-\NewDocumentCommand\unitSV{g}{
-\IfNoValueTF{#1}
-% {V_{\text{U.S.}}}
-% {V_{\text{U.S.}}(#1)}
-% }
-{V}
-{V(#1)}
-}
+\NewDocumentCommand\unitSA{g}{A \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\unitSV{g}{V \IfNoValueTF{#1}{}{(#1)}}
 
 
 
@@ -547,8 +639,13 @@
 % d-dim sphere and ball: mandatory arg: dim; opt arg: radius
 \NewDocumentCommand\spheredr{m+g}{\IfNoValueTF{#2}{S^{#1}}{S^{#1}(#2)}}
 \NewDocumentCommand\balldr{m+g}{\IfNoValueTF{#2}{B^{#1}}{B^{#1}(#2)}}
+\NewDocumentCommand\chord{O{} m}{\text{\tt chord}_{#1}(#2)} % may be subscripted by the body
+
 
 % their surface and volume
+
+
+\NewDocumentCommand\spheredarea{m}{\text{Area}_{#1-1}(\Sd{#1}) }
 \NewDocumentCommand\spheredrarea{m+g}{\IfNoValueTF{#2}{\text{Area}_{#1}}{\text{Area}_{#1}(#2)}}
 \NewDocumentCommand\balldrvol{m+g}{\IfNoValueTF{#2}{\text{Vol}_{#1}}{\text{Vol}_{#1}(#2)}}
 
@@ -592,7 +689,10 @@
 \newcommand{\lapSym}{L_{\text{sym.}}} % laplacian symmetric
 \newcommand{\lapRW}{L_{\text{rw}}} % laplacian random walk
 
-
+% Spectral clustering: OLD
+%% \newcommand{\gcutw}[1]{W(#1)} % graph cut weight
+%% \NewDocumentCommand\ratiocut{g}{\IfNoValueTF{#1}{\text{RatioCut}}{\text{RatioCut}[#1]}}
+%% \NewDocumentCommand\Ncut{g}{\IfNoValueTF{#1}{\text{NCut}}{\text{NCut}[#1]}}
 % Spectral clustering
 \newcommand{\gvol}[1]{\text{Vol}(#1)} % graph volume
 \newcommand{\gcut}[1]{\text{cut}(#1)}
@@ -664,6 +764,7 @@
 %%\newcommand{\NormalD}[2]{\calN(#1, #2)}
 %\newcommand{\normalD}[2]{\calN(#1, #2)}
 \NewDocumentCommand\normalD{m g}{\calN(#1 \IfNoValueTF{#2}{)}{\mid #2)}}
+\newcommand{\normalL}[1]{\calN(#1)}
 
 % Dirichletprocesses
 \newcommand{\dirpro}[1]{DP(#1)}
@@ -678,11 +779,15 @@
 \newcommand{\probl}[1]{\text{Pr}(#1)} % L for local
 
 
-\NewDocumentCommand\probX{g}{%
-\IfNoValueTF{#1}
-{\ensuremath{ {\mathbb{P}}}}
-{\ensuremath{ {\mathbb{P}}\left[ {#1} \right]}}
-}
+%% \NewDocumentCommand\probX{g}{%
+%% \IfNoValueTF{#1}
+%% {\ensuremath{ {\mathbb{P}}}}
+%% {\ensuremath{ {\mathbb{P}}\left[ {#1} \right]}}
+%% }
+\NewDocumentCommand\probX{O{} g}{
+\mathbb{P}_{#1}\IfNoValueTF{#2}{}{\left[{#2} \right]}}
+
+
 \newcommand{\probXC}[2]{{\mathbb{P}} \left[ #1 \mid #2 \right]}
 
 
@@ -747,23 +852,38 @@
 \newcommand{\covarX}[2]{\mathrm{Cov}(#1, #2)}
 
 
+\NewDocumentCommand\mcflow{g}{\varphi \IfNoValueTF{#1}{}{(#1)}} % MC: ergodic flow
+\NewDocumentCommand\mcconduct{g}{\phi \IfNoValueTF{#1}{}{(#1)}} % MC: conductance
+
 
 
 %% sec:Information theory
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\coordip}[2]{(#1)_{#2}} % coord-i with parenthesis
+\newcommand{\coordib}[2]{[#1]_{#2}} % coord-i with brackets
 
 \newcommand{\mml}[1]{\text{MML}(#1)}
-
-
-
 % Fisher empirical information
 \NewDocumentCommand\fisheremp{g}{F \IfNoValueTF{#1}{}{(#1)}}
 
 
-% Fisher information
-\NewDocumentCommand\fishermat{g}{\calF \IfNoValueTF{#1}{}{(#1)}}
-\NewDocumentCommand\fisherinf{g}{\calF \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\entH{g}{H\IfNoValueTF{#1}{}{(#1)}} % entropy H
 
+% Fisher information
+%\NewDocumentCommand\FisherIU{G{X} G{\theta}}{I_{#1}(#2)} % Unit Fisher Info
+%\NewDocumentCommand\UFisherI{G{X} G{\theta}}{I_{#1}(#2)} % Unit Fisher Info
+%\NewDocumentCommand\UFisherI{G{\theta}}{I_{#1}} % Unit Fisher Info
+%\NewDocumentCommand\fishermat{g}{\calF \IfNoValueTF{#1}{}{(#1)}} 
+%\NewDocumentCommand\fisherinf{g}{\calF \IfNoValueTF{#1}{}{(#1)}}
+%\NewDocumentCommand\fishermat{g}{I \IfNoValueTF{#1}{}{_{#1}}} 
+%\NewDocumentCommand\fisherinf{g}{I \IfNoValueTF{#1}{}{_{#1}}} 
+\NewDocumentCommand\fisherinfo{G{\theta}}{I_{#1}} % Unit Fisher Info
+\NewDocumentCommand\fishermat{G{\theta}}{I_{#1}}
+
+
+
+\NewDocumentCommand\priorjef{g} {g_J\IfNoValueTF{}{}{(#1)}}
+\NewDocumentCommand\jefprior{g} {g_J\IfNoValueTF{}{}{(#1)}}
 
 \newcommand{\sequence}[2]{{#1}^{(#2)}}
 
@@ -776,6 +896,7 @@
 
 %%\newcommand{\Hel}[2]{ H(#1, #2)}
 \newcommand{\divHel}[2]{D_{\mathrm{Hel}}\left({#1} \Vert {#2}\right)}
+
 
 %% sec:Statistics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -791,6 +912,15 @@
 
 %% Correlation coefficients
 %% used to be \pear
+
+\newcommand{\corrij}[1]{\text{corr(#1)}}
+
+%\newcommand{\lacorr}[1]{\text{Corr}(#1)} % correlation matrix
+%\newcommand{\lacovar}[1]{\text{C}(#1)}   % covariance  matrix
+\NewDocumentCommand\lacovar{G{}}{\Sigma_{#1}}
+\NewDocumentCommand\lacorr{g G{}}{\Omega_{#1}}
+
+
 \NewDocumentCommand\pearson{g}{\IfNoValueTF{#1}{\text{Pear.}}{\text{Pear.}(#1)}}
 
 %\newcommand{\spear}{\text{C}_\text{Spe}}
@@ -951,19 +1081,109 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 % \valrank{x, L}
 \newcommand{\valrank}[1]{\text{rank}(#1)}
 
+%% sec:ML
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Attention and transformers
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% #1: ensemble over which one averages #2: value softmax'ed
+\NewDocumentCommand\normat{O{r} g}{\text{\codecx{Norm.}}_{#1} \IfNoValueTF{#2}{} {(#2)} } % normalize matrix: row or column
+\NewDocumentCommand\lanorm{O{r} g}{\text{\codecx{Norm.}}_{#1} \IfNoValueTF{#2}{} {(#2)} } % same
+\NewDocumentCommand\softmax{O{r} g}{\text{\codecx{softmax}}_{#1} \IfNoValueTF{#2}{} {(#2)} }
+\newcommand{\symmetrized}[1]{\text{\codecx{symmetrized}}(#1)} 
+\NewDocumentCommand\sinkhorn{g}{\codecx{Sinkhorn}\IfNoValueTF{#1}{}{(#1)}} % Sinkhorn operator applied to a matrix
+
+\NewDocumentCommand\concat{g}{{\codecx{Concat}}{\codecx{Concat}(#1)}}
+
+%% attention mechanism
+\NewDocumentCommand\attn{g}{\codecx{Attn} \IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\selfattn{g}{\codecx{SelfAttn} \IfNoValueTF{#1}{}{(#1)}}
+
+
+% Transformers: macros with att as suffi (for coeffs) or prefix (for matrices)
+\NewDocumentCommand\Katt{O{1} G{}} {K^{(#1)}_{#2}} % Katt coeff ij
+\NewDocumentCommand\Kasink{G{}}{\Katt{#1}}
+
+
+%% \NewDocumentCommand\attWQ{s O{} g}{\prescript{#1}{}{W_Q} \IfNoValueTF{#2}{}{(#2)}}
+%% \NewDocumentCommand\attWK{s O{} g}{\prescript{#1}{}{W_K} \IfNoValueTF{#2}{}{(#2)}}
+%% \NewDocumentCommand\attWV{s O{} g}{\prescript{#1}{}{W_V} \IfNoValueTF{#2}{}{(#2)}}
+%% #1:* for attention head; #2:possible index -- for tied attention #3: argument with parenthesis
+\NewDocumentCommand\attQW{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{Q_{#2}}}}{W_{Q_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\attWQ{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{Q_{#2}}}}{W_{Q_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+
+\NewDocumentCommand\attKW{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{K_{#2}}}}{W_{K_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\attWK{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{K_{#2}}}}{W_{K_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+
+\NewDocumentCommand\attVW{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{V_{#2}}}}{W_{V_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\attWV{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{W_{V_{#2}}}}{W_{V_{#2}}} \IfNoValueTF{#3}{}{(#3)}}
+
+\NewDocumentCommand\attQ{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{Q_{#2}}}{Q_{#2}} \IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\attK{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{K_{#2}}}{K_{#2}} \IfNoValueTF{#3}{}{(#3)}}
+\NewDocumentCommand\attV{s O{} g}{\IfBooleanTF{#1}{\prescript{h}{}{V_{#2}}}{V_{#2}} \IfNoValueTF{#3}{}{(#3)}}
+
+\NewDocumentCommand\roformer{g}{\codecx{RoFormer}\IfNoValueTF{#1}{}{(#1)}}
+
 
 %% sec:Robotics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\xini}{x_{\text{ini}}}
 \newcommand{\xgoal}{x_{\text{goal}}}
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  sec:Thermodynamics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Normal modes
+\NewDocumentCommand\sijref{G{ij}}{\overset{\circ}{s}_{#1}}
+\NewDocumentCommand\dijref{G{ij}}{\overset{\circ}{d}_{#1}}
+\newcommand{\dijzero}{\overset{\circ}{d}_{ij}}
+\NewDocumentCommand\Vgnm{g}{V_{GNM}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\Vanm{g}{V_{ANM}\IfNoValueTF{#1}{}{(#1)}}
+
+
+
+\newcommand{\boltz}{Boltzmann\xspace}
+\newcommand{\kboltz}{k_B}
+
+%% Boltz. equilibrium proba
+\newcommand{\peqboltz}[1]{P^{\text{eq}}(#1)}
+
+
+\newcommand{\qtot}{\ensuremath{Q}}
+\newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
+\newcommand{\qic}{\ensuremath{\qint}}
+
+\newcommand{\qtrsl}{\ensuremath{Q_{\text{tr.}}}}
+\newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
+\newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  sec:Kinetics
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\amuse}{\codecx{AMUSE}}
+\newcommand{\tica}{tICA\xspace}
+\newcommand{\Mtica}{M_{\text{TICA}}}          % TICA matrix
+\newcommand{\Mticabar}{\bar{M}_{\text{TICA}}} % TICA bar matrix
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% sec:Chemistry and biochemistry
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% num atoms: lectures on chemical reactions
+\newcommand{\numhyd}{N_{H_2}}
+\newcommand{\numnit}{N_{N_2}}
+\newcommand{\numamm}{N_{NH_3}}
+
+\newcommand{\plddt}{\text{pLDDT}\xspace}
+\newcommand{\lddt}{\text{lDDT}\xspace}
 
 \newcommand{\staave}[1]{ <#1> } % statistical average / statistical physics
 \newcommand{\brave}[1]{ <#1> }  % ave in stat physics: bracket average!
+\newcommand{\bracketave}[1]{ <#1> }  % ave in stat physics: bracket average!
 
-\newcommand{\tica}{tICA\xspace}
+
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% sec:Chemistry and biochemistry
@@ -1001,12 +1221,14 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 
 %% DeltaG: association and dissociation
 \newcommand{\DeltaGa}{\ensuremath{\Delta G_a}\xspace}
-\newcommand{\deltaga}{\ensuremath{\Delta G_a}\xspace}
+%\newcommand{\deltaga}{\ensuremath{\Delta G_a}\xspace}
 \newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
 
 % The * is used to denote std molar []
 %\newcommand{\deltagd}{\ensuremath{\Delta G_d}\xspace}
 \NewDocumentCommand\deltagd{s}{\IfBooleanTF{#1}{\Delta G_d^{\circ}}{\Delta G_d}}
+\NewDocumentCommand\deltaga{s}{\IfBooleanTF{#1}{\Delta G_a^{\circ}}{\Delta G_a}}
+
 %\newcommand{\ddeltagd}{\Delta \Delta G_d\xspace}
 \NewDocumentCommand\ddeltagd{s}{\IfBooleanTF{#1}{\deltagd*}{\deltagd}}
 
@@ -1020,7 +1242,7 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 
 
 \newcommand{\deltaG}{\ensuremath{\Delta G}\xspace}
-\newcommand{\deltag}{\ensuremath{\Delta G_d}\xspace}
+%\newcommand{\deltag}{\ensuremath{\Delta G_d}\xspace}
 \newcommand{\deltagexp}{\ensuremath{\Delta G^{exp_i}_d}\xspace}
 
 \NewDocumentCommand\deltaGexp{g}{%
@@ -1048,8 +1270,14 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 
 %\newcommand{\Calpha}{C_{\alpha}}
 %\newcommand{\Cbeta}{C_{\beta}}
-\NewDocumentCommand\Calpha{g}{\IfNoValueTF{#1}{C_{\alpha}}{C_{\alpha;#1}}}
-\NewDocumentCommand\Cbeta{g}{\IfNoValueTF{#1}{C_{\beta}}{C_{\beta;#1}}}
+%\NewDocumentCommand\Calpha{g}{\IfNoValueTF{#1}{C_{\alpha}}{C_{\alpha;#1}}}
+%\NewDocumentCommand\Cbeta{g}{\IfNoValueTF{#1}{C_{\beta}}{C_{\beta;#1}}}
+\NewDocumentCommand\Calpha{O{} g}{\IfNoValueTF{#2}{C_{\alpha}^{#1}}{C_{\alpha;#2}^{#1}}}
+\NewDocumentCommand\Cbeta{O{} g}{\IfNoValueTF{#2}{C_{\beta}^{#1}}{C_{\beta;#2}^{#1}}}
+
+% trace for the backbone and the side-chain
+\newcommand{\traceBB}{\codecx{BB\_trace}}
+\newcommand{\traceSC}{\codecx{SC\_trace}}
 
 
 
@@ -1090,8 +1318,12 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \newcommand{\acrb}{AcrB\xspace}
 \newcommand{\tolc}{TolC\xspace}
 \newcommand{\npco}{NPC1\xspace}
+\newcommand{\mexa}{MexA\xspace}
 \newcommand{\mexb}{MexB\xspace}
 \newcommand{\mexy}{MexY\xspace}
+
+\newcommand{\mexx}{MexX\xspace}
+\newcommand{\mexxy}{MexXY\xspace}
 
 \newcommand{\metenk}{Metenkephalin\xspace}
 
@@ -1137,6 +1369,8 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 
 \newcommand{\pfam}{\codecx{Pfam}}
 \newcommand{\uniprot}{\codecx{UniProtKB}}
+\newcommand{\uniclust}{\codecx{Uniclust}}
+\newcommand{\uniclustThirty}{\codecx{Uniclust30}}
 \newcommand{\trembl}{\codecx{TrEMBL}}
 \newcommand{\swissprot}{\codecx{Swiss-Prot}}
 \newcommand{\shogun}{\codecx{Shogun}}
@@ -1182,10 +1416,15 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\sigmaij{G{ij}}{\sigma_{#1}}
 \newcommand{\Sigmainv}{ \Sigma^{-1} } 
 
+\NewDocumentCommand\phiij{G{i}}{\phi_{#1}}
+\NewDocumentCommand\varphiij{G{i}}{\varphi_{#1}}
+
 \NewDocumentCommand\tauij{G{ij}}{\tauij_{#1}}
 \NewDocumentCommand\deltaij{G{ij}}{\delta_{#1}}
 
 \NewDocumentCommand\gammaij{G{ij}}{\gamma_{#1}}
+
+
 
 \NewDocumentCommand\thetai{G{i}}{\theta_{#1}}
 \NewDocumentCommand\Thetai{G{i}}{\Theta_{#1}}
@@ -1205,6 +1444,9 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 
 \NewDocumentCommand\cij{G{ij}} {c_{#1}}
 \NewDocumentCommand\Cij{G{ij}} {C_{#1}}
+\NewDocumentCommand\cijk{G{ijk}} {c_{#1}}
+\NewDocumentCommand\Cijk{G{ijk}} {C_{#1}}
+
 \NewDocumentCommand\cijt{G{i}G{j}} {c_{#1,#2}}
 \NewDocumentCommand\Cijt{G{i}G{j}} {C_{#1,#2}}
 \NewDocumentCommand\calCijt{G{i}G{j}} {\calC_{#1,#2}}
@@ -1240,9 +1482,9 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\Gijt{G{i}G{j}}{G_{#1,#2}}
 
 \NewDocumentCommand\hij{G{ij}}{h_{#1}}
-\NewDocumentCommand\Hij{G{ij}}{h_{#1}}
+\NewDocumentCommand\Hij{G{ij}}{H_{#1}}
 \NewDocumentCommand\hijt{G{i}G{j}}{h_{#1,#2}}
-\NewDocumentCommand\Hijt{G{i}G{j}}{h_{#1,#2}}
+\NewDocumentCommand\Hijt{G{i}G{j}}{H_{#1,#2}}
 
 \NewDocumentCommand\iij{G{ij}}{i_{#1}}
 \NewDocumentCommand\iijt{G{i}G{j}}{i_{#1,#2}}
@@ -1284,8 +1526,15 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\Vijt{G{i}G{j}}{V_{#1,#2}}
 
 \NewDocumentCommand\wij{G{ij}}{w_{#1}}
+
 \NewDocumentCommand\xij{G{ij}}{x_{#1}}
 \NewDocumentCommand\Xij{G{ij}}{X_{#1}}
+
+\NewDocumentCommand\yij{G{ij}}{y_{#1}}
+\NewDocumentCommand\Yij{G{ij}}{Y_{#1}}
+
+\NewDocumentCommand\zij{G{ij}}{y_{#1}}
+\NewDocumentCommand\Zij{G{ij}}{Z_{#1}}
 
 
 
@@ -1293,9 +1542,14 @@ $\bullet$ \Hnot: {#1}\hfill $\bullet$ \Halt: {#2}
 \NewDocumentCommand\thetaij{G{ij}}{\theta_{#1}}
 \NewDocumentCommand\Thetaij{G{ij}}{\Theta_{#1}}
 
-
-
 \newcommand{\gijdim}[2]{ {g_{#1}^{(#2)}} }
+
+% center of masses and procruste cost
+\newcommand{\comx}{\overline{x}}
+\newcommand{\comy}{\overline{y}}
+\newcommand{\comp}{\overline{p}}
+\newcommand{\comq}{\overline{q}}
+\NewDocumentCommand\costpc{g}{\Delta\IfNoValueTF{#1}{}{(#1)}} % procruste cost
 
 %% with greek letters
 

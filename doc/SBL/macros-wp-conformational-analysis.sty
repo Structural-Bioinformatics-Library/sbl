@@ -1,22 +1,5 @@
 
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%  Thermodynamics
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand{\boltz}{Boltzmann\xspace}
-\newcommand{\kboltz}{k_B}
-
-%% Boltz. equilibrium proba
-\newcommand{\peqboltz}[1]{P^{\text{eq}}(#1)}
-
-
-\newcommand{\qtot}{\ensuremath{Q}}
-\newcommand{\qint}{\ensuremath{Q_{\text{in.}}}}
-\newcommand{\qic}{\ensuremath{\qint}}
-
-\newcommand{\qtrsl}{\ensuremath{Q_{\text{tr.}}}}
-\newcommand{\qrot}{\ensuremath{Q_{\text{rot.}}}}
-\newcommand{\qvib}{\ensuremath{Q_{\text{vib.}}}}
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -57,6 +40,7 @@
 \newcommand{\algocmo}{\codecx{CMO}}
 \newcommand{\algokpax}{\codecx{Kpax}}
 \newcommand{\kpax}{\codecx{Kpax}}
+\newcommand{\Kpax}{\codecx{Kpax}}
 \newcommand{\apurva}{\codecx{Apurva}}
 \newcommand{\fatcat}{\codecx{FATCAT}}
 \newcommand{\dyndom}{\codecx{DynDom}}
@@ -69,7 +53,10 @@
 \newcommand{\dali}{\codecx{DALI}}
 
 \newcommand{\algotmalign}{\codecx{TM-align}}
-\newcommand{\tmalign}{\codecx{TM-align}}
+%\newcommand{\tmalign}{\codecx{TM-align}}
+\NewDocumentCommand\tmalign{g}{\codecx{TM}\IfNoValueTF{#1}{}{(#1)}}
+\newcommand{\TMXref}{X^\text{ref}}
+\newcommand{\TMNres}{ N_\text{res} }
 
 \newcommand{\scop}{\codec{SCOP}\xspace}
 \newcommand{\cath}{\codec{CATH}\xspace}
@@ -90,9 +77,10 @@
 %\newcommand{\angstrom}{\ensuremath{\overset{\circ}{\text{A}}}ngstr\"om}
 \newcommand{\angstrom}{\ensuremath{\mathring{\text{A}}}ngstr\"om}
 \newcommand{\angstroms}{\textup{\AA}} % angstrom short ie A^\circ
-\newcommand{\ANG}{\textup{\AA}} % angstrom short ie A^\circ
+\newcommand{\ANG}{\textup{\AA}\xspace} % angstrom short ie A^\circ
+\newcommand{\ang}{\textup{\AA}\xspace} % angstrom short ie A^\circ
+
 \newcommand{\ANGS}{\textup{\AA}\ensuremath{^2}} % angstrom short ie A^\circ
-\newcommand{\ang}{\textup{\AA}} % angstrom short ie A^\circ
 \newcommand{\angs}{\textup{\AA}\ensuremath{^2}} % angstrom short ie A^\circ
 
 
@@ -384,7 +372,8 @@
 {\codecx{Hybrid}}
 {\codecx{Hybrid-switch}-{#1}}
 }
-
+\newcommand{\algoigloo}{\codecx{IGLOO}}
+\newcommand{\algothreshold}{\codecx{Threshold}}
 
 
 %\newcommand{\algoARRTS}{\codecx{RRT}^{*}} 
@@ -660,21 +649,29 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%  Paper kpax in the sbl
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NewDocumentCommand\cposeA{G{i}}{A^{(#1)}}
+\NewDocumentCommand\cposeB{G{i}}{B^{(#1)}}
+
+
 %\newcommand{\klocgeomij}{\ensuremath{K^{\text{LocGeom.}}_{ij}}}
-\newcommand{\klocgeomijK}{\ensuremath{K^{\text{LocGeomK.}}_{ij}}}
-\newcommand{\klocgeomijE}{\ensuremath{K^{\text{LocGeomE}}_{ij}}}
+\newcommand{\KslocgeomijK}{{\tored K^{\text{LocGeomK.}}_{ij}}}
+\newcommand{\KslocgeomijE}{{\tored K^{\text{LocGeomE}}_{ij}}}
+\newcommand{\Kslocij}{{\toblue K^{\text{Loc.}}_{ij}}}
+\newcommand{\Kscomij}{{\toblue K^{\text{Spa.}}_{ij}}}
+\newcommand{\Ksbloij}{{\toblue K^{\text{Blo.}}_{ij}}}
+\newcommand{\Ksij}{{\toblue K_{ij}}}
 
-\newcommand{\klocij}{\ensuremath{K^{\text{Loc.}}_{ij}}}
-\newcommand{\kcomij}{\ensuremath{K^{\text{Spa.}}_{ij}}}
-\newcommand{\kbloij}{\ensuremath{K^{\text{Blo.}}_{ij}}}
-\newcommand{\ktotij}{\ensuremath{K_{ij}}}
-\newcommand{\gposeij}{\ensuremath{G_{ij}^{pose}}}
+% pose independent score
+\NewDocumentCommand\Kdist{G{i} G{j}}{R_{#1, #2}}
 
-\newcommand{\ktrsf}[1]{\ensuremath{\underline{K}_{#1}}}
+% pose dependent score
+\newcommand{\Gsij}{{\toblue G_{ij}^{pose}}}
+
+\newcommand{\Ktrsf}[1]{\underline{K}_{#1}}
+%\newcommand{\gposeij}{G_{ij}^{pose}}
 
 \newcommand{\cpathA}[1]{CP_A[#1]}
 \newcommand{\cpathB}[1]{CP_B[#1]}
-
 \newcommand{\cpsupportA}[1]{I_A[#1]}
 \newcommand{\cpsupportB}[1]{I_B[#1]}
 

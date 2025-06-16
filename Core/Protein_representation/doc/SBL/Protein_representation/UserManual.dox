@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Protein_representation}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and T. O'Donnell and R. Tetley}
+\sbl_add_authors{F. Cazals and G. Carriere and T. Dreyfus and T. O'Donnell and R. Tetley}
 
 \tableofcontents
 
@@ -369,8 +369,6 @@ are made available  in package \sbl_ref_package{Molecular_conformation} .
 </li>
 
 
-
-
 <li> biophysical annotations: in \sbl_ref_package{Molecular_system}, recall that a molecular system
 refers to a collection of molecular models -- as found in a typical
 PDB file. Biophysical annotations, including the hierarchy associated
@@ -381,10 +379,61 @@ with a PC (chain, a.a., atoms), are stored within
 <li>Molecular_system::Molecular_atom</li>
 </ul>
 </li>
+</ul>
 
-<li> \tored{The particular case of torsion angles of side-chains is implemented using the class SBL::CSB::Ordered_chain_iterator
+
+\subsection sec-prep-ta-details The particular case of torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{check here}
+
+<br><p><b> Backbone torsion angles of a residue.</b>
+The case of backbone torsion angles, that is \eql{\phi, \psi, \omega} for proteins
+is handled using the generic algorithm explained in section \ref sec-Linear_polymer_representation-TA-algos  -- with a proper
+boundary check for the N-ter and C-ter residues.
+
+For example:
+\verbatim
+std::pair<bool, FT>   get_phi_angle(const Residue& res) const{
+      return this->get_backbone_torsion_angle(-1, res);}
+
+std::pair<bool, FT>     get_psi_angle(const Residue& res) const{
+      return this->get_backbone_torsion_angle(0, res);}
+\endverbatim
+
+<br><p><b> Backbone torsion angles: iterators.</b>
+These are boost filter iterators using 
+a predicate
+ <em>has_type()</em> indicating wither the instance's type matches
+that if the in the aforementioned Dihedral_angles_map_type.
+
+For a \eql{\phi} angle for instance:
+\verbatim
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    class T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Phi_angle
+    {
+    public:
+      bool operator()(const Dihedral_angle& t)const{ return t.has_type(P_phi);}
+    };
+
+
+  typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>         Phi_iterator;
+\endverbatim
+
+<br><p><b> Side chain angles: iterators.</b> \tored{check}
+For \eql{\chi} angles of side-chains, we use the class SBL::CSB::Ordered_chain_iterator
 provided by the base class  SBL::CSB::T_Linear_polymer_representation. The following dictionary is used to form 
-the four tuples of atom names used to infer torsion angles of side chains:}
+the four tuples of atom names used to infer torsion angles of side chains:
+
+The class SBL::CSB::Chi_iterator is initialized with the N-CA-CB-x atom with x depending on the residue type.
+When incrementing, the next incident atom in the sidechain is found and the atoms in the Dihedral angle are
+consequently swapped. Knowledge on which atoms should be on the sidechain depending on the a.a type
+is stored in the SIDE_CHAIN_ATOMS_REFERENCE_TABLE static map. End on the sidechain is detected by keeping a 
+count of the number of chi angles with an integer. For ALA and GLY, iterator end is set to begin and the 
+dihedral angle attribute is set to null.
+
+\sbl_begin{remark}
+For proteins, the SIDE_CHAIN_ATOMS_REFERENCE_TABLE is as follows:
 \verbatim
    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
       {"ALA", {"N", "CA", "CB"}},
@@ -409,9 +458,9 @@ the four tuples of atom names used to infer torsion angles of side chains:}
       {"VAL", {"N", "CA", "CB", "CG1"}}
     };
 \endverbatim
-</li>
+\sbl_end{remark}
 
-</ul>
+
 
 
 \subsection sec-prep-opt Options offered by these classes
@@ -542,6 +591,12 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins  does
 Note that the position is used in the conformation, not in the molecular covalent structure itself.
 \sbl_end{remark}
 
+\tored{================where is this used??????????}
+
+\ored{(GC) is_residue_heavy_atoms_embedded works by counting the number of heavy atoms using Is_Heavy 
+predicate and Residue_atoms_iterator, and checking the value depending on the residue type. Information
+on the number of heavy atoms per a.a type is stored in the RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE static
+map.}
 
 
 <br><p><b>Conformations.</b>  The class

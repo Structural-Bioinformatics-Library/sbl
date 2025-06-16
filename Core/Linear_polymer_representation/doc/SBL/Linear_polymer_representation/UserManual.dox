@@ -109,6 +109,9 @@ package \sbl_ref_package{Molecular_covalent_structure}.
 
 
 \li Dihedral_angles_map_type: the map used to name the dihedral angles found on the backbone of the biopolymer.
+NB: this is a static data member which is initialized in the derived classes.
+
+\sbl_begin{example}
 For proteins, one has:
 \verbatim
         Base::s_da_map =  {
@@ -117,6 +120,8 @@ For proteins, one has:
           {P_omega,std::make_tuple("CA", "C", "N", "CA")}
         };
 \endverbatim
+\sbl_end{example}
+
 
 <br><p><b> Iterators.</b> 
 Iterators used to access a <em> named</em> piece of information are implemented using 
@@ -129,7 +134,7 @@ Let us take two examples:
  typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
 \endverbatim
 
-\li Torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): 
+\li Iterator providing torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): 
 the filter iterator uses a predicate
  <em>has_type()</em> indicating wither the instance's type matches
 that if the in the aforementioned Dihedral_angles_map_type
@@ -139,7 +144,7 @@ typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator> 
 \endverbatim
 
 
-\section sec-Linear_polymer_representation-algos Backbone torsion angles: generic algorithm
+\section sec-Linear_polymer_representation-TA-algos Torsion angles: generic algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Linear_polymer_representation-ta-bb Backbone torsion angles
@@ -149,9 +154,9 @@ typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator> 
 Since we deal with branched polymers, we assume the following quantities are 
 well defined:
 
-\li \latex{\traceback}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
+\li \latex{\traceBB}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
 
-\li \latgex{\traceside}: the side chain trace, that is the list of heavy atoms on the side chain.
+\li \latgex{\traceSC}: the side chain trace, that is the list of heavy atoms on the side chain.
 
 A dihdedral angle is defined by a 4-tuple, corresponding in practice
 to four atoms of the molecular covalent structure (a boost graph).
@@ -179,7 +184,7 @@ proteins, these two extreme torsion angles correspond to the \eql{\omega}
 angles with the a.a. preceding and following the one of interest.
 
 \sbl_begin{observation}
-Given an offset \eql{o\in [-2,s-1]}, the  first atom defining the four tuple of a torsion angle is \eql{\traceback[ (s+o) \mod s]}.
+Given an offset \eql{o\in [-2,s-1]}, the  first atom defining the four tuple of a torsion angle is \eql{\traceBB[ (s+o) \mod s]}.
 \sbl_end{observation}
 
 Assuming \eql{s\geq 2},  find a torsion  faces 3 cases (only two for proteins):
@@ -190,32 +195,24 @@ Assuming \eql{s\geq 2},  find a torsion  faces 3 cases (only two for proteins):
 
 Therefore it suffices to provide 3 functions:
 
-\li \codecx{Find\_slice\_in\_previous\_residue}(offset\_slice)
-\li \codecx{Find\_slice\_in\_current\_residue}(offset\_slice)
-\li \codecx{Find\_slice\_in\_next\_residue}(offset\_slice)
-
+\li \latex{\codecx{Find\_slice\_in\_previous\_residue}}(offset\_slice)
+\li \latex{\codecx{Find\_slice\_in\_current\_residue}}(offset\_slice)
+\li \latex{\codecx{Find\_slice\_in\_next\_residue}}(offset\_slice)
 
 
 \anchor fig-bb-torsion-angles
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/toto.jpg" height="300"/>
+<IMG align="MIDDLE" src="../fig/backbone-torsion-angles.png" height="300"/>
 </td></tr>
 <tr><td class="caption"> 
-<b> Title </b>
- Bla bla caption \eql{x_q} 
+<b> Backbone torsion angles with a backbone trace of size \eql{s}: \eql{s+1} angles.  </b>
+Application: 4 torsion angles for a protein since its backbone trace is \eql{[N, CA, C]}
 </td></tr>
 </table>
 </center>
 
-{\includegraphics[width=.5\linewidth]{fig/backbone-torsion-angles.pdf}}
-
-Backbone torsion angles with a backbone trace of size \eql{s}: \eql{s+1} angles.
-
-Application: 4 torsion angles for a protein since its backbone trace is \eql{[N, CA, C]}
-
-\end{figure} 
 
 \subsection sec-Linear_polymer_representation-ta-sc Side chain torsion angles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -224,7 +221,7 @@ The description above applies to a side chain whose atoms
 are linearly ordered.
 
 In that case, we assume that the table
-\traceside contains this linear ordering.
+\traceSC contains this linear ordering.
 
 
 \section sec-Linear_polymer_representation-exples Implementation and functionalities
@@ -237,13 +234,26 @@ In that case, we assume that the table
 <br><p><b> (Important) accessors.</b> 
 The implementation of the generic functions presented in the previous section  use the following generic accessors:
 
+\tored{new/check}
 
+The following comments are in order:
+\li Atoms iterators return const references, as one should not be able to modify atoms from 
+Molecular_system.
+
+\li Residue_atoms_iterator sanity checks that atoms are present in the covalent structure
+by fetching their corresponding nodes using their serial atom number
+
+\li Getting atoms using atom names through get_atom() and get_incident_atom() return a <bool, Atom *> 
+pair to cover the case where the atom is not found.
+
+
+\sbl_begin{example}
 \verbatim
 inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
 inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
 inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
 \endverbatim
-
+\sbl_end{example}
 
 \subsection sec-Linear_polymer_representation-sc Side chains and their torsion angles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
