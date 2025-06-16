@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Linear_polymer_representation, F. Cazals and C. Robert, Generic implementation for linear polymers}
+\sbl_new_CSB_package{Linear_polymer_representation, G. Carri&egrave;re and F. Cazals and C. Robert, Generic implementation for linear polymers}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Linear_polymer_representation}
 
-\sbl_add_authors{G. Carriere and F. Cazals and C. Robert}
+\sbl_add_authors{G. Carri&egrave;re and F. Cazals and C. Robert}
 
 \tableofcontents
 
@@ -221,7 +221,7 @@ The description above applies to a side chain whose atoms
 are linearly ordered.
 
 In that case, we assume that the table
-\traceSC contains this linear ordering.
+\latex{\traceSC} contains this linear ordering.
 
 
 \section sec-Linear_polymer_representation-exples Implementation and functionalities
@@ -274,7 +274,7 @@ package \sbl_ref_package{Protein_representation} for more details.
 \subsection sec-Linear_polymer_representation-cons Construction
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{mention builders}
+\fc{mention builders and loaders}
 
 \section sec-Linear_polymer_representation-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

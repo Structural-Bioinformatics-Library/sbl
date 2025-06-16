@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Protein_representation, F. Cazals and G. Carriere and T. Dreyfus and C. Robert and R. Tetley, A package providing classes to easily access all pieces of information attached to proteins.}
+\sbl_new_CSB_package{Protein_representation, F. Cazals and G. Carri&egrave;re and T. Dreyfus and C. Robert and R. Tetley, A package providing classes to easily access all pieces of information attached to proteins.}
 */
 
 /**
@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Protein_representation}
 
-\sbl_add_authors{F. Cazals and G. Carriere and T. Dreyfus and T. O'Donnell and R. Tetley}
+\sbl_add_authors{F. Cazals and G. Carri&egrave;re and T. Dreyfus and T. O'Donnell and R. Tetley}
 
 \tableofcontents
 
@@ -288,6 +288,8 @@ Mean omega angle: 0.425752
 This second snippet focuses on the dihedral angles associated with a
 given residue:
 
+\fc{update for torsion angles}
+
 \snippet example_protein_representation.cpp dihedral-per-residue
 
 \verbatim
@@ -309,6 +311,7 @@ are associated with the i-th amino-acid.
 </td></tr>
 </table>
 </center>
+
 
 \subsection sec-prep-contacts Pairwise contacts
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
