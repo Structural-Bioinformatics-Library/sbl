@@ -29,7 +29,7 @@ namespace SBL {
 
 
     /**
-       \sbl_add_package_main_class{Linear_polymer_representation, T_Biopolymer_chain_representation,
+       \sbl_add_package_main_class{Linear_polymer_representation, T_Linear_polymer_representation,
        Representation of a single biopolymer chain,
        \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
@@ -2107,6 +2107,14 @@ public:
 
 
  
+    /**
+\sbl_add_package_main_class{Linear_polymer_representation, Ordered_chain_iterator,
+Torsion angle iterator to enumerate the torsion angles associated with a list of atoms,
+\tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
+\tparam MolecularCovalentStructure Graph representation of a covalent structure.
+\tparam The DihedralAnglesMapType to check whether a given torsion angle is of a given type.
+}
+*/
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Ordered_chain_iterator
     {

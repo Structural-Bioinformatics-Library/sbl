@@ -35,6 +35,9 @@ via iterators:
 \section sec-Linear_polymer_representation-concepts Concepts and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-Linear_polymer_representation-one One
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 <p><b> Biomolecules: a mix of geometry, topology, biophysics, and biology.</b>
 Biomolecules in general and polypeptide chains (PC in this package) in
 particular are complex objects. Their description indeed involves
@@ -136,6 +139,93 @@ typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator> 
 \endverbatim
 
 
+\section sec-Linear_polymer_representation-algos Backbone torsion angles: generic algorithm
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Linear_polymer_representation-ta-bb Backbone torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Notations.</b>
+Since we deal with branched polymers, we assume the following quantities are 
+well defined:
+
+\li \latex{\traceback}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
+
+\li \latgex{\traceside}: the side chain trace, that is the list of heavy atoms on the side chain.
+
+A dihdedral angle is defined by a 4-tuple, corresponding in practice
+to four atoms of the molecular covalent structure (a boost graph).
+Given a covalent structure and a specific covalent angle, the goal is
+therefore to have a generic procedure to identifying these four atoms.
+
+<br><p><b> BB torsion angles.</b>
+For a backbone trace of size \eql{s} and omitting the first and last
+residues, there are exactly \eql{s+1} torsion angles involving the \eql{s}
+atoms of that residue (Fig. \ref{fig:bb-torsion-angles}).
+
+Indexing the atoms of the backbone trace with \eql{s\in [0,s-1]}, these
+torsion angles are as follows:
+
+\li The first one uses rotates around the covalent bond connecting
+the residue to the previous one. 
+Its first atom has offset -2.
+
+\li The last one rotates around
+the covalent bond connecting the residue to the next one. 
+Its first atom has offset \eql{s-2}
+
+In total, we therefore get \eql{s-2+2+1=s+1} angles.  Note that for
+proteins, these two extreme torsion angles correspond to the \eql{\omega}
+angles with the a.a. preceding and following the one of interest.
+
+\sbl_begin{observation}
+Given an offset \eql{o\in [-2,s-1]}, the  first atom defining the four tuple of a torsion angle is \eql{\traceback[ (s+o) \mod s]}.
+\sbl_end{observation}
+
+Assuming \eql{s\geq 2},  find a torsion  faces 3 cases (only two for proteins):
+
+\li Atoms in \eql{res_{i-1}} and \eql{res_{i}},
+\li Atoms in \eql{res_{i}} only,
+\li Atoms in \eql{res_{i}} and \eql{res_{i+1}}.
+
+Therefore it suffices to provide 3 functions:
+
+\li \codecx{Find\_slice\_in\_previous\_residue}(offset\_slice)
+\li \codecx{Find\_slice\_in\_current\_residue}(offset\_slice)
+\li \codecx{Find\_slice\_in\_next\_residue}(offset\_slice)
+
+
+
+\anchor fig-bb-torsion-angles
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/toto.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Title </b>
+ Bla bla caption \eql{x_q} 
+</td></tr>
+</table>
+</center>
+
+{\includegraphics[width=.5\linewidth]{fig/backbone-torsion-angles.pdf}}
+
+Backbone torsion angles with a backbone trace of size \eql{s}: \eql{s+1} angles.
+
+Application: 4 torsion angles for a protein since its backbone trace is \eql{[N, CA, C]}
+
+\end{figure} 
+
+\subsection sec-Linear_polymer_representation-ta-sc Side chain torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The description above applies to a side chain whose atoms
+are linearly ordered.
+
+In that case, we assume that the table
+\traceside contains this linear ordering.
+
 
 \section sec-Linear_polymer_representation-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -155,7 +245,7 @@ inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, 
 \endverbatim
 
 
-\subsection sec-Linear_polymer_representation-sc Side chains
+\subsection sec-Linear_polymer_representation-sc Side chains and their torsion angles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The backbone trace mentioned above enables processing coherently proteins and nucleic acids.
@@ -167,7 +257,8 @@ used to process all sides chains coherently:
       class Ordered_chain_iterator;
 \endverbatim
 
-The reader is referred to  the package \sbl_ref_package{Protein_representation} for more details.
+The reader is referred to  the  class SBL::CSB::T_Polypeptide_chain_representation of the 
+package \sbl_ref_package{Protein_representation} for more details.
 
 
 \subsection sec-Linear_polymer_representation-cons Construction
@@ -184,10 +275,6 @@ Two examples are provided in the SBL:
 from SBL::CSB::T_Linear_polymer_representation
 
 \li For nucleic acids: package to be released soon -- summer/fall 2025.
-
-
-
-
 
 
 \sbl_end_package_user_manual{Linear_polymer_representation}

@@ -41,11 +41,8 @@ namespace SBL {
        \sbl_add_package_main_class{Polypeptide_chain_representation, T_Polypeptide_chain_representation,
        Representation of a single polypeptide chain within a Nucleic Acid representation,
        \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
-
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
-
        \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
-
        }
     */
 
