@@ -1,4 +1,4 @@
-/**
+**
 \sbl_new_CSB_package{Molecular_covalent_structure, F. Cazals and A. Chevallier and T. Dreyfus, Representation of the topology of a molecule}
 */
 
@@ -21,11 +21,17 @@ terminology and concepts</a>.  This package solely handles the
 topology of biomolecules.
 
 \subsection covalent-intro-description Describing a molecule: topology, geometry, biochemistry
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\li section \ref mcs-inst : 
+\li section \ref mcs-particle-info
+\li section \ref mcs-with-graph
+\li section \ref mcs-builders
+\li section \ref mcs-loaders
+\li section \ref mcs-adv-features
 
 \subsection covalent-ds-default-optimized Covalent data structures: the case of proteins
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The covalent structure (CS) of a protein is a graph, possibly with
 several connected components.
@@ -139,19 +145,19 @@ type.
 For these reasons, two covalent data structures are provided:
 
 \li a data structure with a rich representation (a graph), 
-yet slow access. See section \ref covalent-impl-default .
+yet slow access. See section \ref mcs-default .
 
 \li a data structure with a simpler representation, yet providing more
-efficient access.  See section \ref covalent-impl-optimized .
+efficient access.  See section \ref mcs-optimized .
 
 
 
 
-\section covalent-impl-default-inst Instantiations for MCS, builder and loaders
+\section mcs-inst Instantiations for MCS, builder and loaders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection covalent-impl-hier Hierarchy of instantiations
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection mcs-inst-hier Hierarchy of instantiations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{
 Three important data structures are provided by this package :
@@ -215,7 +221,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_
 
 
 
-\section covalent-impl-info ParticleInfo concept
+\section mcs-particle-info ParticleInfo concept
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This concept is used to represent a particle in the covalent structure
@@ -342,7 +348,7 @@ structure.
 
 
 
-\section covalent-impl-default The Molecular Covalent Structure -- with graph representation
+\section mcs-with-graph The Molecular Covalent Structure -- with graph representation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The first implementation provided uses internally a graph data structure
@@ -456,10 +462,8 @@ large systems (e.g. large proteins), the high number of particles, the
 the <em>neato</em> command from \Graphviz has a better rendering than the
 more classical <em>dot</em> command in this case.
   
-\section covalent-impl-builders MCS Builders 
+\section mcs-builders MCS Builders 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
 
 Building a covalent structure requires three pieces of information:
 
@@ -490,8 +494,7 @@ such as \sbl_ref_package{Betti_numbers} or
 \sbl_end{remark}
 
 \subsection covalent-intro-builders-PCReps Builders for polypeptide chains
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The class SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins is a
 functor building the covalent structure from an arbitrary data
@@ -530,11 +533,13 @@ multiple connected components.
 \sbl_end{remark}
 
 \subsection covalent-intro-builders-NAs Builders for nucleic acids
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{todo}
 
 \subsection covalent-intro-builders-others Builders for other molecules
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 
 Since there is no particular difficulty nor operation for loading
@@ -544,7 +549,7 @@ SBL::CSB::T_Molecular_covalent_structure_loader_from_MOL .
 
 
 
-\section covalent-impl-loaders MCS Loaders
+\section mcs-loaders MCS Loaders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection covalent-intro-ove Overview
@@ -583,7 +588,11 @@ The add_particle comes from T_Molecular_covalent_structure<ParticleInfo>::add_pa
 <li> creation of an entry <particle_info, Particle_rep> in the \tored{map m_particleInfo_to_particleRep}
 NB: this is critical since when setting coordinates with the function 
 include/SBL/IO/Molecular_covalent_structure_loader.hpp
-	make_covalent_structure_conformation_mapping(model, mcs);
+	\tored{make_covalent_structure_conformation_mapping(model, mcs);}
+
+NB2: make_covalent_structure_conformation_mapping() now adds entries to the map \tored{atomSerialNumber_to_particleRep} for each
+atom in the molecular system
+\todo{enumerate these maps properly; e.g. map attribute atomSerialNumber_to_particleRep from Core/Molecular_covalent_structure/include/SBL/CSB/Molecular_covalent_structure.hpp}
 </ol>
 
 <br><p><b> Step 2: setting coordinates.</b>	
@@ -601,6 +610,11 @@ must have been set by main step 1.
 
 \subsection covalent-intro-main Main files and classes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> File SBL/CSB/Molecular_covalent_structure.hpp.</b>
+
+* (GC?; moved to MCS) added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
+
 
 <br><p><b> File SBL/IO/Molecular_covalent_structure_loader.hpp.</b>
 
@@ -678,7 +692,7 @@ NB: Default_molecular_covalent_structure_builder is the builder to use in practi
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection covalent-intro-format File formats
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Practically, the following file formats are used:
 <ul>
@@ -695,8 +709,8 @@ Practically, the following file formats are used:
 and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.</li>
 </ul>
 
-\subsection covalent-impl-struct-loader-atmomic Loading atomic resolution covalent structures
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection mcs-loader-atomic Loading atomic resolution covalent structures
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 As noted above, loaders for CS depend on loaders for molecular systems
 from the package \sbl_ref_package{Molecular_system}.  Such loaders use
@@ -774,8 +788,8 @@ SBL::CSB::T_Molecular_covalent_structure <> (see package
   
 
 
-\subsection covalent-impl-struct-loader-CG Loading coarse grain covalent structures
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\subsection mcs-loader-CG Loading coarse grain covalent structures
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is possible to set the coarse level used by the
 builder to create the covalent structure. This class has four template
@@ -798,7 +812,7 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 molecule from the input PDB / mmCIF file,</li>
 </ul>
 
-\section covalent-impl-adv-features Implementation: advanced features
+\section mcs-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection covalent-impl-canonical Canonical representations
