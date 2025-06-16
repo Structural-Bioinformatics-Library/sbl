@@ -6,9 +6,7 @@
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-//#include <SBL/CSB/Particle_info_for_proteins.hpp>
 #include <SBL/CSB/Particle_info_for_biomolecules.hpp>
-//#include <SBL/CSB/Nucleic_acid_representation.hpp>
 
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
@@ -169,13 +167,13 @@ namespace SBL {
       //! Geometric representation of an atom, i.E a 3D point
       typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                 Point_3;
 
-      //! Biophysical representation of a protein
+      //! Biophysical representation of a biomolecule of the linear polymer type
       typedef typename ParticleTraits::Molecular_system                             Molecular_system;
       
-      //! Biophysical representation of a model of the protein
+      //! Biophysical representation of a model of a biomolecule of the linear polymer type
       typedef typename Molecular_system::Model                                      Molecular_model;
 
-      //! Biophysical representation of chain of a model of the protein
+      //! Biophysical representation of chain of a biomolecule of the linear polymer type
       typedef typename Molecular_system::Chain                                      Chain;
 
       //! Biophysical representation of a residue
@@ -196,16 +194,16 @@ namespace SBL {
       //! Iterator through all atoms within the chain (const)
       typedef typename Molecular_model::Chain::Atoms_const_iterator                        Atoms_const_iterator;
 
-      //! Iterator through all the c-alpha atoms within the chain
+      //! Iterator through all the heavy atoms within the chain
       typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
 
-      //! Iterator through all the c-alpha atoms within the chain (const)
+      //! Iterator through all the heavy atoms within the chain (const)
       typedef boost::filter_iterator<Is_Heavy, Atoms_const_iterator>                Heavy_const_iterator;
 
-      //! Iterator through all dihedral angles of a chosen type within the polypeptide chain
+      //! Iterator through all dihedral angles of a chosen type within the linear polymer
       typedef boost::filter_iterator<Is_Chosen_angle, Dihedral_angle_iterator>         Chosen_angle_iterator;
 
-      //! Iterator through all dihedral angles of a chosen type within the polypeptide chain (const)
+      //! Iterator through all dihedral angles of a chosen type within the linear polymer (const)
       typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator>   Chosen_angle_const_iterator;
 
       //! \name Attributes
@@ -222,7 +220,7 @@ namespace SBL {
       std::vector<std::string> m_backbone_trace;
       unsigned m_backbone_trace_size; // size(m_backbone_trace)
       
-      //! Contains the hierarchical info for proteins (Residues, Atoms) but not the SSE
+      //! Contains the hierarchical info for the linear polymer(s) (Residues, Atoms) 
       Chain&                                      m_chain;
 
       //! The covalent structure of the chain
@@ -617,104 +615,104 @@ public:
       //! \return Return the end iterator for the back bone.
       inline Backbone_const_iterator backbone_end(int cc = -1) const; 
 
-      //! \fn Calpha_iterator heavy_begin() 
-      //! \brief For iterating on the calphas of the protein.
-      //! \return Return the begin iterator for the calphas.
+      //! \fn Heavy_iterator heavy_begin() 
+      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \return Return the begin iterator for the heavy atoms.
       inline Heavy_iterator heavy_begin();
 
-      //! \fn Calpha_iterator heavy_end() 
-      //! \brief For iterating on the calphas of the protein.
-      //! \return Return the end iterator for the calphas.
+      //! \fn Heavy_iterator heavy_end() 
+      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \return Return the end iterator for the heavy atoms.
       inline Heavy_iterator heavy_end(); 
 
-      //! \fn Calpha_const_iterator heavy_begin() const
-      //! \brief For iterating on the calphas of the protein.
-      //! \return Return the begin iterator for the calphas.
+      //! \fn Heavy_const_iterator heavy_begin() const
+      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \return Return the begin iterator for the heavy atoms.
       inline Heavy_const_iterator heavy_begin() const;
 
-      //! \fn Calpha_const_iterator heavy_end() const
-      //! \brief For iterating on the calphas of the protein.
-      //! \return Return the end iterator for the calphas.
+      //! \fn Heavy_const_iterator heavy_end() const
+      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \return Return the end iterator for the heavy atoms.
       inline Heavy_const_iterator heavy_end() const;
 
       // CHR declare Chosen_angle_iterators
       //! \fn Chosen_angle_iterator chosen_angles_begin() 
-      //! \brief For iterating on the phi angles of the protein.
-      //! \return Return the begin iterator for the phi angles.
+      //! \brief For iterating on the chosen torsion angle.
+      //! \return Return the begin iterator for the chosen torsion angle.
       inline Chosen_angle_iterator chosen_angles_begin(Is_Chosen_angle is_angle_predicate);
 
       //! \fn Chosen_angle_iterator chosen_angles_end() 
-      //! \brief For iterating on the phi angles of the protein.
-      //! \return Return the end iterator for the phi angles.
+      //! \brief For iterating on the chosen torsion angle.
+      //! \return Return the end iterator for the chosen torsion angle.
       inline Chosen_angle_iterator chosen_angles_end(Is_Chosen_angle is_angle_predicate);
 
       //! \fn Chosen_angle_iterator chosen_angles_begin() const
-      //! \brief For iterating on the phi angles of the protein.
-      //! \return Return the begin iterator for the phi angles.
+      //! \brief For iterating on the chosen torsion angle.
+      //! \return Return the begin iterator for the chosen torsion angle.
       inline Chosen_angle_const_iterator chosen_angles_begin(Is_Chosen_angle is_angle_predicate) const;
 
       //! \fn Chosen_angle_iterator chosen_angles_end() const
-      //! \brief For iterating on the phi angles of the protein.
-      //! \return Return the end iterator for the phi angles.
+      //! \brief For iterating on the chosen torsion angle.
+      //! \return Return the end iterator for the chosen torsion angle.
       inline Chosen_angle_const_iterator chosen_angles_end(Is_Chosen_angle is_angle_predicate) const;
       
       //! \fn Bond_iterator bonds_begin()
-      //! \brief For iterating on the bonds of the protein.
+      //! \brief For iterating on the bonds of the linear polymer.
       //! \return Return the begin iterator for the bonds.
       inline Bond_iterator bonds_begin();
 
       //! \fn Bond_iterator bonds_end()
-      //! \brief For iterating on the bonds of the protein.
+      //! \brief For iterating on the bonds of the linear polymer.
       //! \return Return the end iterator for the bonds.
       inline Bond_iterator bonds_end(); 
 
       //! \fn Bond_const_iterator bonds_begin() const
-      //! \brief For iterating on the bonds of the protein.
+      //! \brief For iterating on the bonds of the linear polymer.
       //! \return Return the begin iterator for the bonds.
       inline Bond_const_iterator bonds_begin() const;
 
       //! \fn Bond_const_iterator bonds_end() const
-      //! \brief For iterating on the bonds of the protein.
+      //! \brief For iterating on the bonds of the linear polymer.
       //! \return Return the end iterator for the bonds.
       inline Bond_const_iterator bonds_end() const; 
 
       //! \fn Bond_angle_iterator bond_angles_begin()
-      //! \brief For iterating on the bond angles of the protein.
+      //! \brief For iterating on the bond angles of the lineare polymer.
       //! \return Return the begin iterator for the bond angles.
       inline Bond_angle_iterator bond_angles_begin();
 
       //! \fn Bond_angle_iterator bond_angles_end()
-      //! \brief For iterating on the bond angles of the protein.
+      //! \brief For iterating on the bond angles of the linear polymer.
       //! \return Return the end iterator for the bond angles.
       inline Bond_angle_iterator bond_angles_end(); 
 
       //! \fn Bond_angle_const_iterator bond_angles_begin() const
-      //! \brief For iterating on the bond angles of the protein.
+      //! \brief For iterating on the bond angles of the linear polymer.
       //! \return Return the begin iterator for the bond angles.
       inline Bond_angle_const_iterator bond_angles_begin() const;
 
       //! \fn Bond_angle_const_iterator bond_angles_end() const
-      //! \brief For iterating on the bond angles of the protein.
+      //! \brief For iterating on the bond angles of the linear polymer.
       //! \return Return the end iterator for the bond angles.
       inline Bond_angle_const_iterator bond_angles_end() const; 
 
       //! \fn Dihedral_angle_iterator dihedral_angles_begin()
-      //! \brief For iterating on the dihedral angles of the protein.
+      //! \brief For iterating on the dihedral angles of the linear polymer.
       //! \return Return the begin iterator for the dihedral angles.
       Dihedral_angle_iterator dihedral_angles_begin();
 
       //! \fn Dihedral_angle_iterator dihedral_angles_end()
-      //! \brief For iterating on the dihedral angles of the protein.
+      //! \brief For iterating on the dihedral angles of the linear polymer.
       //! \return Return the end iterator for the dihedral angles.
       inline Dihedral_angle_iterator dihedral_angles_end(); 
 
       //! \fn Dihedral_angle_const_iterator dihedral_angles_begin() const
-      //! \brief For iterating on the dihedral angles of the protein.
+      //! \brief For iterating on the dihedral angles of the linear polymer.
       //! \return Return the begin iterator for the dihedral angles.
       inline Dihedral_angle_const_iterator dihedral_angles_begin() const;
 
       //! \fn Dihedral_angle_const_iterator dihedral_angles_end() const
-      //! \brief For iterating on the dihedral angles of the protein.
+      //! \brief For iterating on the dihedral angles of the linear polymer.
       //! \return Return the end iterator for the dihedral angles.
       inline Dihedral_angle_const_iterator dihedral_angles_end() const; 
 
