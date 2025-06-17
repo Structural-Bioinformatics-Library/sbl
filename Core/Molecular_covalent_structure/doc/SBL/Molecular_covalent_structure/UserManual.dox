@@ -492,7 +492,7 @@ is parameterized by two templates, namely one builder for proteins and one build
 
 The builder for biomolecules also contains the following enum to  distinguish between both cases:
 \code
- enum MCS_builder_type {B_PROT, B_NA};
+ enum MCS_builder_type {BUILD_PROT, BUILD_NA};
 \endcode
 
 Upon processing a sequence (vector) of residue, the flag is properly
@@ -516,9 +516,9 @@ Core/Molecular_covalent_structure/include/SBL/CSB/Molecular_covalent_structure_b
 	// Note: Further distinction between RNA and DNA is made in the nucleic_acid chain builder
 	bool b_tmp;
 	if (num_chars == 3) 
-	  m_build_type = B_PROT;
+	  m_build_type = BUILD_PROT;
 	else if (num_chars == 1 || num_chars == 2)
-	  m_build_type = B_NA;
+	  m_build_type = BUILD_NA;
 }
 \endcode
 
