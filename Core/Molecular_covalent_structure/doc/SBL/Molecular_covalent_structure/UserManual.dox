@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_covalent_structure}
 
-\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus and C. Le Breton}
+\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus and C. Robert}
 
 \tableofcontents
 
@@ -550,14 +550,13 @@ such as \sbl_ref_package{Betti_numbers} or
 \sbl_end{remark}
 
 
-\subsection mcs-builders-new NEW
+\subsection mcs-builders-generic Generic builder for biomolecules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{NEW}
 
 <br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_generic.hpp.</b>
 
-T_Molecular_covalent_structure_builder_genericMolecular_covalent_structure_, SpecializedCSBuilder> : 
+SBL::CSB::T_Molecular_covalent_structure_builder_genericMolecular_covalent_structure_, SpecializedCSBuilder> : 
 a generic addition of nodes / edges to a covalent structure assuming
 a polymer of units also called residues.
 
@@ -566,51 +565,16 @@ make_first_residue(), make_residue(), make_last_residue().
 
 In doing so, nodes and edges are added to a covalent structure passed as argument.
 
+
+\subsection mcs-builders-for-PCs Builders for polypeptide chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 <br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_proteins.hpp.</b>
 Specialized builder for proteins.
 
 the class T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure_> implements
 make_backbone_unit() (proteins: N-CA-C), make_first_residue(), make_residue(), make_last_residue() to build a polymer of amino acids.
 
-
-<br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_nucleic_acids.hpp .</b>
-Specialized builder for nucleic acids
-
-the class T_Molecular_covalent_structure_builder_for_nucleic_acids<Molecular_covalent_structure_> implements
-make_backbone_unit(), make_first_residue(), make_residue(), make_last_residue() to build a polymer of bases.
-
-<br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp.</b>
-The class  T_Molecular_covalent_structure_builder_for_biomolecules<CovStructBuilderForProteins,CovStructBuilderForNucleicAcids> is parameterized by two specialized builders for proteins and nucleic acids respectively.
-
-It contains two data members corresponding to these builders.
-
-It main operator 
-\code
-    operator()(const std::map<std::string, std::vector<Residue_info>>& chain_residue_info, Molecular_covalent_structure& S)
-\endcode
-
-processes a map, whose (key,value) pairs give access to a vector of
-residues for each chain.  Upon processing a vector, the length of the
-name of the first residue is inspected, and used to decide which
-specialized builder must be called.
-
-In practice, this class is instantiated with the two specialized
-builders, which are themselves instantiated with the same covalent
-structure:
-\code
-  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Cov_struct_builder_proteins, Cov_struct_builder_nucleic_acids> Default_molecular_covalent_structure_builder;
-\endcode
-
-This design makes it possible to create a graph containing different
-connected components for proteins and nucleic acids.  It is also
-possible to edit this graph and create a covalent bond between both,
-if such a bond exists.
-
-NB: Default_molecular_covalent_structure_builder is the builder to use in practice.
-
-
-\subsection mcs-builders-for-PCs Builders for polypeptide chains
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The class SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins is a
 functor building the covalent structure from an arbitrary data
@@ -642,7 +606,7 @@ this reason, in the builder, residues are sorted by the atomic serial
 number of their first atom. In addition, a geometric predicate 
 is used to check if the atom C of a residue makes a bond with the atom N of
 the next residue in the sequence. Practically, it is checked that the distance
-between these atoms is less than 2 \eql{\AA}. If  it is not the
+between these atoms is less than 2 \eql{\ang}. If  it is not the
 case,  no bond is
 created in the covalent structure and the covalent structure has
 multiple connected components.
@@ -651,7 +615,46 @@ multiple connected components.
 \subsection mcs-builders-for-NA Builders for nucleic acids
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{todo}
+\tored{ref to Charless file}
+
+<br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_nucleic_acids.hpp .</b>
+Specialized builder for nucleic acids
+
+the class T_Molecular_covalent_structure_builder_for_nucleic_acids<Molecular_covalent_structure_> implements
+make_backbone_unit(), make_first_residue(), make_residue(), make_last_residue() to build a polymer of bases.
+
+\subsection mcs-builders-for-biomolecules Builders for biomolecules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp.</b>
+The class  T_Molecular_covalent_structure_builder_for_biomolecules<CovStructBuilderForProteins,CovStructBuilderForNucleicAcids> is parameterized by two specialized builders for proteins and nucleic acids respectively.
+
+It contains two data members corresponding to these builders.
+
+It main operator 
+\code
+    operator()(const std::map<std::string, std::vector<Residue_info>>& chain_residue_info, Molecular_covalent_structure& S)
+\endcode
+
+processes a map, whose (key,value) pairs give access to a vector of
+residues for each chain.  Upon processing a vector, the length of the
+name of the first residue is inspected, and used to decide which
+specialized builder must be called.
+
+In practice, this class is instantiated with the two specialized
+builders, which are themselves instantiated with the same covalent
+structure:
+\code
+  typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Cov_struct_builder_proteins, Cov_struct_builder_nucleic_acids> Default_molecular_covalent_structure_builder;
+\endcode
+
+This design makes it possible to create a graph containing different
+connected components for proteins and nucleic acids.  It is also
+possible to edit this graph and create a covalent bond between both,
+if such a bond exists.
+
+NB: Default_molecular_covalent_structure_builder is the builder to use in practice.
+
 
 \subsection mcs-builders-misc Builders for other molecular species
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -737,7 +740,10 @@ the main class, which creates the covalent structures, and associates coordinate
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\tored{ref molecular system}
+\tored{fc: comment}
+
+
+File loaded into a molecular system: \sbl_ref_package{Molecular_system}   
 
 
 \subsection covalent-intro-format File formats
@@ -897,9 +903,9 @@ two sub-cases (see also the package \sbl_ref_package{Molecular_coordinates}):
 \subsection covalent-impl-optimized Covalent structure with optimized access
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{check here}
-<p><b> Default and optimized.</b></p>
-When the covalent structure is used to compute the potential energy
+So far, we have described a covalent structure based on a graph data structure.
+
+When the MCS is used to compute the potential energy
 and the gradient of the energy of a large number of conformations, it
 becomes necessary to optimize its traversal -- and the calculation of
 internal coordinates. The base data structure uses a graph for
@@ -948,6 +954,8 @@ particles or bonds), and printing the covalent structure in the
 
 \section covalent-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{fc: example outdated; use instantiations}
 
 The following example shows how to load a PDB file and build the
 corresponding covalent structure at a given scale. It then output a
