@@ -50,6 +50,25 @@ model, a SBL::CSB::T_Protein_representation containing instances
 of  SBl::CSB::T_Polypeptide_chain_representation is returned.
 
 
+<p><b> Instantiations on the shelf.</b>
+We have discussed in the package \sbl_ref_package{Molecular_covalent_structure}
+the hierarchy and variety of molecular covalent structures. This variety is mirrored
+by the following instantiations  of protein representations -- defined in Protein_representation_instantiations.hpp:
+\code
+typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_FIT, MCS_FIT, std::vector<double>>>     Protein_representation_FIT;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation_FIT, MCS_loader_biomols_FIT>                                 Protein_loader_FIT;
+
+typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_FIAT, MCS_FIAT, std::vector<double>>>   Protein_representation_FIAT;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation_FIAT, MCS_loader_biomols_FIAT>                               Protein_loader_FIAT;
+    
+typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_HIT, MCS_HIT, std::vector<double>>>     Protein_representation_HIT;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIT, MCS_loader_biomols_HIT>                                 Protein_loader_HIT;
+   
+typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_HIAT, MCS_HIAT, std::vector<double>>>     Protein_representation_HIAT;
+typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT, MCS_loader_biomols_HIAT>                                 Protein_loader_HIAT;
+\endcode
+
+
 \section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
