@@ -5,10 +5,6 @@
 #include <CGAL/Cartesian_d.h>
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-//#include <SBL/CSB/Particle_info_for_proteins.hpp>
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
-#include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 #include <SBL/CSB/Linear_polymer_representation.hpp>
 
 /** \file Polypeptide_chain_representation.hpp

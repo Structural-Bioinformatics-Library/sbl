@@ -21,9 +21,6 @@
 
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-
-// #include <SBL/CSB/Particle_info_for_biomolecules.hpp>
-
 #include <SBL/CSB/Protein_representation.hpp>
 
 #include <SBL/IO/Molecular_covalent_structure_loader.hpp>

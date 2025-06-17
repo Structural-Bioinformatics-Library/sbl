@@ -1,14 +1,7 @@
 #pragma once
 
 #include <boost/iterator/filter_iterator.hpp>
-
-#include <CGAL/Cartesian_d.h>
-
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
-
-#include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
 /** \file Linear_polymer_representation.hpp
    \brief A convenient wrapper for accessing all important chain information such as: the covalent structure,
