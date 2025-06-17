@@ -31,27 +31,27 @@ other biomolecules could easily be handled.
 In short, having computed  an initial 3D superposition of the two structures based on so-called seeds,
 Kpax performs a number of iterations involving two steps \cite ritchie2012fast :
 
-\li run a dynamic programming step to compute an alignment, based on a score \eql{\ktotij}
+\li run a dynamic programming step to compute an alignment, based on a score \eql{\Ksij}
 measuring the similarity between two residues.
 
 \li using the alignment obtained, computes a novel rigid motion to superimpose the two structures.
 
 To get insights on the similarity measure used, we only recall the definition
-of the score \eql{\ktotij}, based on the following three terms:
+of the score \eql{\Ksij}, based on the following three terms:
 
-\li \eql{\klocij} : a local similarity for a pair of residues, calculated in a
+\li \eql{\Kslocij} : a local similarity for a pair of residues, calculated in a
 common coordinate frame.  More precisely, this term is calculated as a
 Gaussian of the weighted sum of the squared distances between pairs of
 up-stream and down-stream \eql{\Calpha} atoms.
 
-\li \eql{\kcomij}: a term measuring the spatial similarity with respect to the relative
+\li \eql{\Kscomij}: a term measuring the spatial similarity with respect to the relative
 position of the center of mass (COM) of a protein (also calculated in the same frame).
 
-\li \eql{\kbloij}:  the Blosum62 amino acid similarity score
+\li \eql{\Ksbloij}:  the Blosum62 amino acid similarity score
 
 With these, the  total Kpax score for two residues of the two structures to be aligned reads as
 \f{equation}{
-\ktotij = w_l \klocij + w_s \kcomij + w_b \kbloij, w_l + w_s + w_b =1.
+\Ksij = w_l \Kslocij + w_s \Kscomij + w_b \Ksbloij, w_l + w_s + w_b =1.
 \f}
 
 
@@ -179,7 +179,7 @@ proteins).
 <br><p><b> Structures.</b>
 \li Class T_Alignment_residue: contains the original residue; plus
 the canonized residue, the coordinates of the CA carbon, and the so-called 
-<em> virtual atoms</em> used to compute the score \eql{\kcomij}.
+<em> virtual atoms</em> used to compute the score \eql{\Kscomij}.
 
 \li Class T_Structure_from_alignment_residue:  inherits from a vector<T_Alignment_residue>
 and stores in its vector all residues which have a CA carbon.

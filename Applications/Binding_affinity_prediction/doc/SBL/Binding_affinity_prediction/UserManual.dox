@@ -53,13 +53,13 @@ dissociation is defined by \eql{\Kd = [A][B]/[AB]}, namely the ratio
 between the concentration of individual partners and bound partners.
 
 The strength of this association is quantified by the dissociation
-free energy \sbl_latex{\deltag}, which, in the \eql{c^{\circ} = 1M} standard state,
+free energy \eql{\deltaGd}, which, in the \eql{c^{\circ} = 1M} standard state,
 satisfies with \eql{R} Boltzmann's constant and \eql{T} the temperature:
 
 \anchor eq-DeltaG
-\sbl_eqlc{\deltag = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
+\sbl_eqlc{\deltaGd = -RT \ln \Kd /c^{\circ} = \Delta H - T\Delta S.}
 
-This equation shows that \eql{\deltag} has two components respectively
+This equation shows that \eql{\deltaGd} has two components respectively
 coding the enthalpic (\eql{\Delta H}), and entropic (\eql{\Delta S})
 changes upon binding.  As stated above, we wish to estimate these
 quantities from atomic coordinates, typically crystal structures of

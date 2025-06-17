@@ -31,9 +31,7 @@ namespace SBL {
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_biomolecules,
        Information on the particle to attach to the vertices of the covalent structure when using it with force fields.,
-
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
-
        \tparam ParticleTraits Traits class defining the particle type\, as defined in \sbl_ref_package{ParticleTraits}
        }
     */

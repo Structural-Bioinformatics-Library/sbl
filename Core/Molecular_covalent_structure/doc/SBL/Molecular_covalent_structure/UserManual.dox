@@ -201,9 +201,13 @@ and partially embedded otherwise.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\fc{particle info for biomols???}
+
+\code
+  template <class ParticleTraits> struct T_Particle_info_for_biomolecules;
+\endcode
 
 
+particle traits:
 \code
     typedef SBL::Models::T_Atom_with_flat_info_traits<>                                                                Atom_FIT;
     typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                                                Atom_FIAT;

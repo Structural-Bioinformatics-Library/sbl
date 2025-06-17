@@ -360,7 +360,7 @@ satisfies:
 \anchor eq-valence-angle
 \sbl_begin{equation}
 \f$
-\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnormt{A_jA_i}\vvnormt{A_jA_k} } }.
+\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnorm{A_jA_i}\vvnorm{A_jA_k} } }.
 \f$
 \sbl_end{equation}
 
