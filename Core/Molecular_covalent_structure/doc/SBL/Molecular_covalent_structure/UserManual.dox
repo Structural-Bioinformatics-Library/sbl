@@ -242,7 +242,12 @@ typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_
     typedef SBL::IO::T_Molecular_covalent_structure_loader<MCS_builder_biomols_FIT>                                  MCS_loader_biomols_FIT;
 \endcode
 
-
+\sbl_begin{remark}
+The following are example packages using the previous instantiations:
+\li \sbl_ref_package{Molecular_potential_energy}
+\li \sbl_ref_package{Protein_representation} 
+\sbl_ref_package{Landscape_explorer} 
+\sbl_end{remark}
 
 
 \section mcs-particle-info ParticleInfo concept used for particles in biomolecules

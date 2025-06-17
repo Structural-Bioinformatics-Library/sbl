@@ -68,6 +68,12 @@ typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_represe
 typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT, MCS_loader_biomols_HIAT>                                 Protein_loader_HIAT;
 \endcode
 
+\sbl_begin{remark}
+The following are example packages using the previous instantiations:
+\li \sbl_ref_package{Molecular_distances_flexible}
+\li \sbl_ref_package{Kpax}
+\li \sbl_ref_package{Spectral_domain_explorer} 
+\sbl_end{remark}
 
 \section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

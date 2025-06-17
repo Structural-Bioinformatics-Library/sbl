@@ -40,6 +40,7 @@ namespace SBL {
     {
       typedef Particle_traits_ Particle_traits;
       //TODO: it cannot be ensured that atom won"t be nullptr upon construction since one of the constructors doesn't update it
+      // NB:  the atom comes from from the Molecular_system...which is not mutable -- from PDB/mmCIF file
       const typename Particle_traits::Particle_type*       atom = nullptr;
       int                                           res_id;
       char                                          ins_code;
