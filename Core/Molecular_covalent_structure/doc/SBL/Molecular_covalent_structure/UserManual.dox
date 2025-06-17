@@ -231,7 +231,7 @@ Here is the  lineage of instantiations using the FIT:
 typedef SBL::Models::T_Atom_with_flat_info_traits<>                                                                Atom_FIT;
 
 // 2. Associated covalent structure
-typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_biomolecules<Atom_FIT>>      MCS_FIT;
+typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_biomolecules<Atom_FIT>>              MCS_FIT;
 
 // 3. Builder for proteins and nucleic acids, and then biomolecules
     typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::MCS_FIT>                         MCS_builder_proteins_FIT;
@@ -239,7 +239,7 @@ typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_
     typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<MCS_builder_proteins_FIT, MCS_builder_NA_FIT> MCS_builder_biomols_FIT;
 
 // 4. Loader parameterized by the builder
-    typedef SBL::IO::T_Molecular_covalent_structure_loader<MCS_builder_biomols_FIT>                                          MCS_loader_biomols_FIT;
+    typedef SBL::IO::T_Molecular_covalent_structure_loader<MCS_builder_biomols_FIT>                                  MCS_loader_biomols_FIT;
 \endcode
 
 
@@ -482,8 +482,48 @@ more classical <em>dot</em> command in this case.
 \subsection mcs-builders-design Design
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Building a covalent structure requires three pieces of information:
+<br><p><b> Building proteins and nucleic acids.</b>
+To build the MCS of a biomolecule, one needs to know the sequences of residues: sequence of a.a. for a protein,
+and sequence of bases for a nucleic acid.
 
+As noticed earlier, a given input file may contain a complex with both types of biomolecules.
+For this reason,  the class SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules
+is parameterized by two templates, namely one builder for proteins and one builder for nucleic acids.
+
+The builder for biomolecules also contains the following enum to  distinguish between both cases:
+\code
+ enum MCS_builder_type {B_PROT, B_NA};
+\endcode
+
+Upon processing a sequence (vector) of residue, the flag is properly
+positioned, so that the function make_residue() call the appropriate
+builder (for proteins or nucleic acids). As indicated below, the flag is set using the number of chars
+of the residue name.
+
+The following is an excerpt from the file 
+Core/Molecular_covalent_structure/include/SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp
+
+\code
+    bool     T_Molecular_covalent_structure_builder_for_biomolecules<CovStructBuilderForProteins,CovStructBuilderForNucleicAcids>::
+    operator()(const std::map<std::string, std::vector<Residue_info>>& chain_residue_info, Molecular_covalent_structure& S) {
+
+     for(auto& residue_infos : chain_residue_info) {
+
+	// decide (protein, DNA, RNA) and call the proper constructor
+	unsigned num_chars = (residue_infos.second)[0].name.length();
+	std::cerr << (residue_infos.second)[0].name << " " << num_chars << "\n";
+
+	// Note: Further distinction between RNA and DNA is made in the nucleic_acid chain builder
+	bool b_tmp;
+	if (num_chars == 3) 
+	  m_build_type = B_PROT;
+	else if (num_chars == 1 || num_chars == 2)
+	  m_build_type = B_NA;
+}
+\endcode
+
+<br><p><b> Required pieces of information.</b>
+Independently from the biomolecular type, building a covalent structure requires three pieces of information:
 <ul>
 <li> Attributes for vertices (type of vertices).</li>
 <li> Attributes for edges (type of covalent bonds).</li>
