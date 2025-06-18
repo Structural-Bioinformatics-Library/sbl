@@ -16,10 +16,10 @@ several aspects (geometry, topology, biophysics), see
 <a HREF="https://sbl.inria.fr/doc/sbl-terminology.html"> SBL:
 terminology and concepts</a>.  
 
-This package solely handles the topology of biomolecules, 
+This package solely handles the topology, 
 a.k.a. the molecular covalent structure (MCS), and is organized as follows:
 
-\li section \ref mcs-inst: default instantiations,
+\li section \ref mcs-inst: default instantiations of the MCS data structure,
 \li section \ref mcs-particle-info: discusses the models one may use to represent (pseudo-)atoms,
 \li section \ref mcs-with-graph: introduces the MCS data structure using a graph,
 \li section \ref mcs-builders: presents builders for MCS,
@@ -33,21 +33,25 @@ a.k.a. the molecular covalent structure (MCS), and is organized as follows:
 \subsection covalent-ds-design Design
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In all generality, a  PDB or mmCIF file contains proteins and nucleic acids, and possibly other molecular species.
-In addition, depending on the biophysical application  of interest, various pieces of information may be attached
+In all generality, a PDB or mmCIF file contains proteins and nucleic
+acids, and possibly other molecular species.  We note that proteins
+and nucleic acids are special cases of biopolymers--see package
+\sbl_ref_package{Linear_polymer_representation}, namely molecules
+assembled by <em>gluing </em> units also called residues.
+We also note that depending on the biophysical application  of interest, various pieces of information may be attached
 to a given atom.
 
-We distinguish four levels:
+To present the MCS data structure, we distinguish four levels:
 
 \li Particle representation: used to represent (pseudo-) atoms and associated pieces of information,
-\li Molecular covalent data structure --  whose default representation is a graph,
+\li Molecular covalent data structure: topological representation using a graph by default, 
 \li MCS builders: build MCS depending on the molecule type (protein, nucleic acid, other) and coarse grain level (atomic, coarse grain),
 \li MCS loaders: bridge the gap between input files and MCS using builders.
 
 More specifically:
 <ol>
 <li> Atoms/particles: the type of atom/pseudo atom used, and the associated pieces of information. In fact, in the sequel, Atom 
-is referred to as ParticleInfo, and we provide the following models, depending on the kind of information we have to store:
+is referred to as ParticleInfo.
 
 </li>
 
@@ -56,7 +60,8 @@ from the sequence of units of the molecule (a.a. for proteins, bases for nucleic
 MCS for boths.
 </li>
 
-<li> The builder: the algorithm filling a specific MCS. Builder are therefore dedicated to proteins or nucleic acids.</li>
+<li> The builder: the algorithm filling a specific MCS. Builder are therefore dedicated to proteins or nucleic acids which
+are linear biopolymers  -- see package \sbl_ref_package{Linear_polymer_representation}.</li>
 
 <li> The loader: the class in charge of loading a PDB/mmCIF file so as to build the molecules present it int.
 Because a file may contain both proteins and nucleic acids, a loader is parameterized by 
@@ -89,19 +94,19 @@ Three important data structures are provided by this package :
 \subsection mcs-creation MCS: creation and post-processing
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The covalent structure (CS) of a biomolecule is a graph, possibly with
+The molecular covalent structure (MCS) of a biomolecule is a graph, possibly with
 several connected components.
-The CS is created and then edited.
+The MCS is created and then edited.
 Ultimately, a mapping between the topology and geometry (embedding) is realized.
 
 <p><b> Creating the MCS.</b></p>
 The CS data structure is represented as a 
 <a HREF="https://www.boost.org/doc/libs/1_77_0/libs/graph/doc/subgraph.html"> boost subgraph</a>.
 Such a graph contains vertices and edges. Each vertex (containing the information about a particle) is accessed via
-a so-called <b>particle representation</b> (particle rep for short),
-and an edge (modeling a covalent bond) via a <b>bond representation</b> or a pair of particle reps.
+a so-called <b>particle representation</b> (particle rep),
+and an edge (modeling a covalent bond) via a <b>bond representation</b> or a pair of <b> particle reps</b>.
 
-The CS of a biomolecule is built upon the sequence of units (amino acids, bases) found in the input file.
+The MCS of a biomolecule is built upon the sequence of units (amino acids, bases) found in the input file.
 
 \li PDB/mmCIF file with sequence specification: sequence specification is used as provided.
 \li PDB/mmCIF file listing atoms only: the sequence specification is retrieved from resids associated with the atoms.
@@ -109,13 +114,14 @@ The CS of a biomolecule is built upon the sequence of units (amino acids, bases)
 In both cases, a post-processing step is performed to check that consecutive a.a. in the sequence specification are
 consecutive by ensuring that the resids are so.
 
+\sbl_begin{remark}
 Missing amino acids (aka gaps) are allowed via the SBL::IO::T_Molecular_covalent_structure_loader::set_allow_incomplete_chains(bool) method.
 In that case, the number of connected components of the chain is 1 plus the number of gaps.
+\sbl_end{remark}
 
-<p><b>Atoms and embedded atoms.</b></p>  As said above, the covalent
-structure represents the graph of a molecular system.  For example, for a
-polypeptide chain, this graph links the amino acids together.
-However, in a classical structure obtained by say X ray
+<p><b>Atoms and embedded atoms.</b></p>  The covalent
+structure represents the graph of a molecular system, linking residues
+for proteins or nucleic acids. However, in a classical structure obtained by say X ray
 crystallography, selected atoms may be missing -- e.g.  hydrogen atoms
 or atoms located in flexible regions.  Such are atoms are found in the
 covalent structure, but their geometry is not accessible. 
@@ -137,13 +143,15 @@ Once created the MCS undergoes the following editing steps:
 \li SS bridges are retrieved from PDB/mmCIF files. Note that SS bonds between different polypeptide chains reduce the number
 of connected components, while SS within a chain increase the cycle basis size.
 
+\sbl_begin{remark}
 SS bonds can also be found geometrically, using the
 SBL::IO::T_Molecular_covalent_structure_loader::set_ss_bond_search(bool) method. This inference step
 computes the distances between pairs of S atoms using their
 coordinates in the PDB/mmCIF file.
+\sbl_end{remark}
 
 <p><b> Creating maps.</b></p>
-The following maps are then set to make
+\tored{The following maps are then set to make}
 it possible to connect the molecular graph with coordinates.  Atom ids
 (aka atom serial numbers) may not be consecutive. To ease the processing, we define a
 consecutive version of atomids as follows:
@@ -166,12 +174,13 @@ then, map \eql{p} to the sorted_atom_serial_number_index
 \subsection mcs-accessors  MCS: accessors
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<p><b> Accessing coords / Infos from the MS????.</b></p>
 
 
 <p><b> Accessors for graphs and subgraphs.</b></p> As a graph, the MCS can be accessed and visited using iterators.
 Broadly, there are two main settings:
 
-\li complete graph: access the MCS as a whole..
+\li complete graph: access the MCS as a whole.
 
 \li induced subgraph: access the <a HREF="https://en.wikipedia.org/wiki/Induced_subgraph"> Induced subgraph</a> defined by an atom set
 given  as a container of particle reps. Note that this set of atoms may belong to one or several chains.
@@ -375,9 +384,7 @@ stored within the SBL::CSB::T_Particle_info_for_proteins .
 structure.
 \sbl_end{remark}
 
-
-
-\section mcs-with-graph The Molecular Covalent Structure with graph representation
+\section mcs-with-graph Molecular Covalent Structure with graph: representation and accessors
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{beg}
@@ -416,6 +423,7 @@ two vertices of the graph, and adds, if possible, an edge between the
 two vertices. It also takes optionnaly a bond type (simple by default,
 or double) to  represent the covalence of the bond.
 
+
 <p><b>Establishing a correspondence with an embedded geometry specified by cartesian coordinates.</b></p>
 
 It is possible to map a geometric model over the covalent structure by
@@ -445,8 +453,6 @@ are mapped. To switch between the modes, each iteration method has
 as argument an optional boolean tag (by default, it iterates over
 mapped particles).
 
-
-
 Consider a set of particles associated with one or several connected
 components of the covalent structure. The subgraph induced by these
 particles is returned by
@@ -459,7 +465,6 @@ covalent structure modifies the sub-structure.
 As an application, one can iterate on the individual molecules of a
 molecular system, as these correspond to the connected components of
 the covalent structure. To do so, one proceeds as follows :
-
 <ul>
 
 <li> (i) find the molecules using the method
@@ -481,7 +486,7 @@ large systems (e.g. large proteins), the high number of particles, the
 the <em>neato</em> command from \Graphviz has a better rendering than the
 more classical <em>dot</em> command in this case.
   
-\section mcs-builders MCS Builders 
+\section mcs-builders Molecular Covalent Structure with graph: builders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection mcs-builders-design Design
@@ -772,7 +777,7 @@ and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.<
 \subsection mcs-loader-atomic Loading atomic resolution covalent structures
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-As noted above, loaders for CS depend on loaders for molecular systems
+As noted above, loaders for MCS depend on loaders for molecular systems
 from the package \sbl_ref_package{Molecular_system}.  Such loaders use
 the <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>
 library.
