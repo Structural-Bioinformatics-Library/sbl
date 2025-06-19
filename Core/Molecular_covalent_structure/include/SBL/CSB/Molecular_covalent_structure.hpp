@@ -108,7 +108,8 @@ namespace SBL {
     private:
 
       typedef typename Particle_info_traits::Less                                                      Particle_info_less;
-      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                 ParticleInfo_to_particleRep_map_type;
+      typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                ParticleInfo_to_particleRep_map_type;
+      typedef std::map<int, Particle_rep>                                                              AtomSerialNumber_to_particleRep_map_type;
       
       class Label_writer;
 
@@ -336,8 +337,11 @@ namespace SBL {
 
       // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
       std::vector<int>                     m_particleRep_to_linearPosition;
-      std::map<int, Particle_rep>          m_atomSerialNumber_to_particleRep;
-
+      
+      // Mapping the atom serial number from the molecular  system to the particleRep
+      AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
+      //std::map<int, Particle_rep>             m_atomSerialNumber_to_particleRep;
+      
       std::vector<Torsion_angle_rep>       m_improper_constraints;
       //! @}
     };//end class T_Molecular_covalent_structure

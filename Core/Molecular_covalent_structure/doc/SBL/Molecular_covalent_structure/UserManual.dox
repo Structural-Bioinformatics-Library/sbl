@@ -257,9 +257,8 @@ The following are example packages using the previous instantiations:
 \sbl_end{remark}
 
 
-\section mcs-particle-info ParticleInfo concept used for particles in biomolecules
+\section mcs-particle-info ParticleInfo concept and its use for biomolecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
 
 \subsection covalent-pi-design Design
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -279,7 +278,7 @@ used to instantiate the SBL::CSB::T_Molecular_covalent_structure class.
 
 We analyse these building blocks in the sequel.
 
-\subsection covalent-pi-concept the ParticleInfo concept
+\subsection covalent-pi-concept The ParticleInfo concept
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The class SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleTraits}\> provides
@@ -395,10 +394,11 @@ structure.
 \section mcs-with-graph Molecular Covalent Structure with graph: representation and accessors
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{beg}
-<br><p><b> File SBL/CSB/Molecular_covalent_structure.hpp.</b>
-* (GC?; moved to MCS) added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
-\tored{end}
+\subsection covalent-rp-ds Data structure
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
 
 The default implementation provided uses internally a graph data structure
 to code particles and bonds, which comes with the following pros and cons:
@@ -450,6 +450,28 @@ the methods SBL::CSB::T_Molecular_covalent_structure::get_x,
 SBL::CSB::T_Molecular_covalent_structure::get_y and
 SBL::CSB::T_Molecular_covalent_structure::get_z . 
 
+
+<p><b> Atom serial numbers and particle reps: maps.</b>
+\tored{beg}
+<br><p><b> File SBL/CSB/Molecular_covalent_structure.hpp.</b>
+* (GC?; moved to MCS) added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
+\tored{end}
+
+\code
+      // Mapping particleInfo to graph vertexId/particleRep
+      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+
+      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+      std::vector<int>                     m_particleRep_to_linearPosition;
+      
+      // Mapping the atom serial number from the molecular  system to the particleRep
+      AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
+\endcode
+
+\subsection covalent-rp-access Accessors
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
 <p><b>Iterating over the covalent structure.</b></p>
 
 It is possible to iterate over the particles, bonds, bond angles and
@@ -494,6 +516,7 @@ large systems (e.g. large proteins), the high number of particles, the
 the <em>neato</em> command from \Graphviz has a better rendering than the
 more classical <em>dot</em> command in this case.
   
+
 \section mcs-builders Molecular Covalent Structure with graph: builders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
