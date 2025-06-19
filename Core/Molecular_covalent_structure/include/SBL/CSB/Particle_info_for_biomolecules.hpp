@@ -26,17 +26,17 @@
 namespace SBL {
   namespace CSB {
     //List of classes
-    template <class ParticleInfoBiomols> struct T_Particle_info_for_biomolecules;
+    template <class ParticleInfoBiomols> struct T_Particle_info_biomolecules;
     
     /**
-       \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_biomolecules,
+       \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_biomolecules,
        Information on the particle to attach to the vertices of the covalent structure when using it with force fields.,
        \details Information on the particle to attach to the vertices of the covalent structure when using it with force fields.
        \tparam ParticleTraits Traits class defining the particle type\, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
     template<class ParticleInfoBiomol>
-    struct T_Particle_info_for_biomolecules
+    struct T_Particle_info_biomolecules
     {
       typedef ParticleInfoBiomol Particle_traits;
       //TODO: it cannot be ensured that atom won"t be nullptr upon construction since one of the constructors doesn't update it
@@ -47,17 +47,17 @@ namespace SBL {
       std::string                                   res_name;
       std::string                                   atom_name;
       char                                          chain_id;
-    };//end struct T_Particle_info_for_biomolecules
+    };//end struct T_Particle_info_biomolecules
 
     template<class ParticleTraits>
-    class T_Particle_info_traits<T_Particle_info_for_biomolecules<ParticleTraits> >
+    class T_Particle_info_traits<T_Particle_info_biomolecules<ParticleTraits> >
     {
 
     public:
 
-      typedef T_Particle_info_traits<T_Particle_info_for_biomolecules<ParticleTraits> > Self;
+      typedef T_Particle_info_traits<T_Particle_info_biomolecules<ParticleTraits> > Self;
       typedef ParticleTraits                                                        Particle_traits;
-      typedef T_Particle_info_for_biomolecules<ParticleTraits>                          Particle_info;
+      typedef T_Particle_info_biomolecules<ParticleTraits>                          Particle_info;
       typedef typename ParticleTraits::Particle_type                                Atom_type;
 
     public :
@@ -266,7 +266,7 @@ namespace SBL {
 
     template<class ParticleTraits>
     std::unordered_map<std::string, std::string>
-    T_Particle_info_traits<T_Particle_info_for_biomolecules<ParticleTraits> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
+    T_Particle_info_traits<T_Particle_info_biomolecules<ParticleTraits> >::Aliases::aliases = {{"1HH3", "HH31"}, {"2HH3", "HH32"}, {"3HH3", "HH33"}, {"1HB", "HB1"}, {"2HB", "HB2"}, {"3HB", "HB3"}};
 
   }//end namespace CSB
 }//end namespace SBL
