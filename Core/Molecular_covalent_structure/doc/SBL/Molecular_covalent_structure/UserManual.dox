@@ -279,11 +279,10 @@ used to instantiate the SBL::CSB::T_Molecular_covalent_structure class.
 
 We analyse these building blocks in the sequel.
 
-\subsection covalent-pi-concept Concept
+\subsection covalent-pi-concept the ParticleInfo concept
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-For this reason, the class
-SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleTraits}\> provides
+The class SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleTraits}\> provides
 all the necessary types and operations depending on the model of
 \sbl_tparam{ParticleTraits}. Such a mechanism uses the C++ Partial Template
 Specialization : any structure can be used as a model of the concept
@@ -312,17 +311,16 @@ into a stream passed as argument.</li>
 \code
 void operator()(std::ostream& out, const Particle_info& info)const;
 \endcode
-
 </ul>
 </li>
 
-<br><p><b> Dummy case with strings.</b>
-
-\li As a simple structure, a std::string can be used for representing
+\sbl_begin{example} <br><p><b> Dummy case with strings.</b>
+As a simple structure, a std::string can be used for representing
 the information of a particle; this can be done by including the file
 "SBL/CSB/Particle_info_string.hpp"
+\sbl_end{example}
 
-\subsection covalent-pi-biomols Biomolecules
+\subsection covalent-pi-biomols ParticleInfo for biomolecules
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For proteins and nucleic acids, the structure SBL::CSB::T_Particle_info_biomolecules
