@@ -8,7 +8,7 @@
 
 #include <SBL/CSB/Canonize_conformation.hpp>
 #include <SBL/CSB/Default_system_items.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/IO/Conformation_loader.h>

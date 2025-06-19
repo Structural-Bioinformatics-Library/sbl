@@ -5,7 +5,7 @@
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
 
 #include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 #include <SBL/IO/Conformation_loader.h>

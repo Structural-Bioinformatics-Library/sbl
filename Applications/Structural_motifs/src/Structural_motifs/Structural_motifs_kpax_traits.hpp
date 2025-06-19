@@ -108,7 +108,7 @@
 #endif
 
 #ifndef _SBL_PARTICLE_INFO_FOR_PROTEINS_HPP_
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
 #endif
 
 #include <SBL/CSB/Conformation_traits_vector.hpp>

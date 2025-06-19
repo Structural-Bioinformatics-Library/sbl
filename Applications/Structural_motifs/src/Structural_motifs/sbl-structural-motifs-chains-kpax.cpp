@@ -32,7 +32,7 @@ struct Annotations
 // Annotated atom
 typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<Annotations>                                   Atom_HIATloc;
 // MCS with that atom
-typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_biomolecules<Atom_HIATloc>>              MCS_HIATloc;
+typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_biomolecules<Atom_HIATloc>>              MCS_HIATloc;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<MCS_HIATloc>                                       MCS_builder_proteins_HIATloc;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_nucleic_acids<MCS_HIATloc>                                  MCS_builder_NA_HIATloc;
 typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<MCS_builder_proteins_HIATloc, MCS_builder_NA_HIATloc> MCS_builder_biomols_HIATloc;

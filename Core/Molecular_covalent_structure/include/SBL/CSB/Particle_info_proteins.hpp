@@ -1,7 +1,7 @@
 #pragma once
 
 /**
-   \file Particle_info_for_proteins.hpp
+   \file Particle_info_proteins.hpp
    \brief Particle Info specialized for the covalent structure of proteins
    \author Frederic Cazals and Tom Dreyfus
    \details

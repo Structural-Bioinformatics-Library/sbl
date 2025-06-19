@@ -4,7 +4,7 @@
 //#include <SBL/Models/Unit_system_traits_none_AKMA.hpp>
 
 //#include <SBL/CSB/Particle_info_for_force_field.hpp>
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
 #include <SBL/CSB/Molecular_potential_energy.hpp>

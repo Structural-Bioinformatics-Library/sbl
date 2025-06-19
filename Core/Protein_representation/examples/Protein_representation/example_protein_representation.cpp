@@ -6,7 +6,7 @@
 //! [includes]
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
-#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>

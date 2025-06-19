@@ -52,16 +52,16 @@ namespace SBL
   namespace CSB
   {
 
-    template <class ParticleInfo> class T_Particle_info_traits;
+    template <class ParticleTraits> class T_Particle_info_traits;
     
     /*!
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_traits,
        Concept for manipulating particle info attached to a covalent structure.,
        \details Concept for manipulating particle info attached to a covalent structure.
-       \tparam ParticleInfo Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
+       \tparam ParticleTraits Information to attached to the particle (default is a simple string). It should be comparable (less operator) and streamable.
        }
     */
-    template <class ParticleInfo>
+    template <class ParticleTraits>
     class T_Particle_info_traits
     {
     };

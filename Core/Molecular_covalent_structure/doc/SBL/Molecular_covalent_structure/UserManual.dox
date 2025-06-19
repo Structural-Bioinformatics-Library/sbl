@@ -260,18 +260,26 @@ The following are example packages using the previous instantiations:
 \section mcs-particle-info ParticleInfo concept used for particles in biomolecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This concept is used to represent a particle in the covalent structure
-and to attach information to it.
 
-Depending on the context,  the relevant information and
-the necessary operations on a particle vary. 
+\subsection covalent-pi-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-For example, the particle
-could belong to a small molecule or to a polypeptidic chain. 
+We have seen in the previous section that different applications use
+different types of atoms. This mechanism actually uses two levels:
 
-In this latter case, one may want to retrieve a particular atom
-(e.g. the Calpha carbon) -- an irrelevant request if the molecule is
-not a polypeptide chain.
+\li ParticleTraits: the particle type used, namely atom or pseudo-atom.
+
+\li ParticleInfo: the interface used to access the pieces of information needed. 
+The corresponding class is directly used to instantiate
+the SBL::CSB::T_Molecular_covalent_structure class.
+
+We analyse these building blocks in the sequel.
+
+\subsection covalent-pi-traits ParticleInfo traits
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection covalent-pi-concept Concept
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For this reason, the class
 SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
@@ -307,10 +315,22 @@ void operator()(std::ostream& out, const Particle_info& info)const;
 </ul>
 </li>
 
-<li>
-For proteins, the requirements are given by the classes
-SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
-SBL::IO::T_Molecular_covalent_structure_loader : 
+<br><p><b> Dummy case with strings.</b>
+
+\li As a simple structure, a std::string can be used for representing
+the information of a particle; this can be done by including the file
+"SBL/CSB/Particle_info_string.hpp"
+
+\subsection covalent-pi-biomols Biomolecules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+For proteins and nucleic acids, the structure SBL::CSB::T_Particle_info_biomolecules
+wraps a Particle_type defined from the concept
+\sbl_ref_package{ParticleTraits}. Usually, one can use the model
+SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
+\sbl_ref_package{Molecular_system} atom type as Particle_type. This can be done by including the
+file "SBL/CSB/Particle_info_proteins.hpp".
+
 SBL::CSB::T_Particle_info_traits must define three operators:
 
 <ul>
@@ -357,18 +377,6 @@ SBL::CSB::T_Particle_info_traits must define the operator
 </ul>
 
 
-Two models of \sbl_tparam{ParticleInfo} are provided :
-
-\li As a simple structure, a std::string can be used for representing
-the information of a particle; this can be done by including the file
-"SBL/CSB/Particle_info_string.hpp"
-
-\li For proteins, the structure SBL::CSB::T_Particle_info_for_proteins
-wraps a Particle_type defined from the concept
-\sbl_ref_package{ParticleTraits}. Usually, one can use the model
-SBL::Models::T_Atom_with_hierarchical_info_traits, that uses the
-\sbl_ref_package{Molecular_system} atom type as Particle_type. This can be done by including the
-file "SBL/CSB/Particle_info_for_proteins.hpp".
 
 \sbl_begin{remark} Note that some atoms in the covalent structure may
 have no equivalent in the Molecular_system data structure, e.g.  because there
@@ -381,6 +389,9 @@ identifier, residue sequence number, insertion code and atom name are also direc
 stored within the SBL::CSB::T_Particle_info_for_proteins .
 structure.
 \sbl_end{remark}
+
+
+
 
 \section mcs-with-graph Molecular Covalent Structure with graph: representation and accessors
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -43,7 +43,7 @@ namespace SBL {
     */
 
     template <class ParticleTraits,
-              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<ParticleTraits> >,
+              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT> >
     class T_Polypeptide_chain_representation 
         : public T_Linear_polymer_representation<ParticleTraits,MolecularCovalentStructure,ConformationType,Protein_dihedral_angles_map_type>
