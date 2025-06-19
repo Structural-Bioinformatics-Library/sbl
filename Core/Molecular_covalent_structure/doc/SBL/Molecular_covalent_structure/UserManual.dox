@@ -384,11 +384,8 @@ structure.
 \section mcs-with-graph Molecular Covalent Structure with graph: representation and accessors
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection covalent-rp-ds Data structure
+\subsection covalent-rp-ds Data structure and internal maps
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
 
 The default implementation provided uses internally a graph data structure
 to code particles and bonds, which comes with the following pros and cons:
@@ -422,17 +419,29 @@ two vertices. It also takes optionnaly a bond type (simple by default,
 or double) to  represent the covalence of the bond.
 
 
-<p><b>Establishing a correspondence with an embedded geometry specified by cartesian coordinates.</b></p>
 
-It is possible to map a geometric model over the covalent structure by
-simply mapping the vertices of the graph to the geometric
-representation of the particles.
 
-In  the SBL, a geometric model is
-represented by a conformation that is a D-dimensional point consisting
-of the cartesian coordinates of the particles of a molecule.
-By default, the ith inserted vertex is mapped to the ith particle in
-the conformation.
+
+<p><b> Mapping particleInfo to graph particleRep.</b>
+
+To retrieve particle reps from particleInfos, we define the map
+\code
+typedef std::map<Particle_info, Particle_rep, Particle_info_less>     ParticleInfo_to_particleRep_map_type;
+ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+
+T_Molecular_covalent_structure<ParticleInfo>::Particle_rep
+add_particle(const Particle_info& info){
+...
+ this->m_particleInfo_to_particleRep.insert(std::make_pair(this->m_graph[p], p));
+}   
+\endcode
+
+
+<p><b> Mapping particleReps to atomic coordinates.</b>  In the SBL, a
+geometric model is represented by a conformation that is a
+D-dimensional point consisting of the cartesian coordinates of the
+particles of a molecule.  By default, the ith inserted vertex is
+mapped to the ith particle in the conformation.
 
 Given an embedded vertex,  it is then possible to access x, y
 and z coordinates from the covalent structure from
@@ -440,32 +449,57 @@ the methods SBL::CSB::T_Molecular_covalent_structure::get_x,
 SBL::CSB::T_Molecular_covalent_structure::get_y and
 SBL::CSB::T_Molecular_covalent_structure::get_z . 
 
-
-<p><b> Atom serial numbers and particle reps: maps.</b>
-\tored{beg}
-<br><p><b> File SBL/CSB/Molecular_covalent_structure.hpp.</b>
-* (GC?; moved to MCS) added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
-\tored{end}
+Since a  particle reps are in 0..n-1, with position the index in the molecular system
+as defined by the loader in the function 
 
 \code
-// Types
-typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                ParticleInfo_to_particleRep_map_type;
-typedef std::map<int, Particle_rep>                                                              AtomSerialNumber_to_particleRep_map_type;
-  
-
-// Mapping particleInfo to graph vertexId/particleRep
-ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
-
-// Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+// Mapping particleRep (an int, actually), to the linear position used in the conformation
 std::vector<int>                     m_particleRep_to_linearPosition;
 
-fc: uses a vector since particle reps are in 0..n-1
-      
-// Mapping the atom serial number from the molecular  system to the particleRep
+// used in the function
+void set_particle_linear_position(Particle_rep p, int position) {this->m_particleRep_to_linearPosition[p] = position;}
+
+// Called from 
+int T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& mcs) {
+
+	    mcs.set_particle_linear_position(p.second, i);
+}
+\endcode
+
+\code
+typedef std::map<int, Particle_rep>                                   AtomSerialNumber_to_particleRep_map_type;
+\endcode
+
+<p><b> Mapping atom serial number to particle rep. </b>
+
+To  locate a corresponding covalent structure node from a Molecular_system::Atom:
+
+\code
+typedef std::map<int, Particle_rep>                                   AtomSerialNumber_to_particleRep_map_type;
+
 AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
 
-fc: atom serial numbers may not be consecutive
+// Used in the function
+void set_atom_serial_number_particle(int atom_serial_number, Particle_rep p) {
+this->m_atomSerialNumber_to_particleRep[atom_serial_number] = p;}
+
+// Called from 
+int T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& mcs) {
+...
+ mcs.set_atom_serial_number_particle(it->first, p.second);
+}
 \endcode
+
+\sbl_begin{remark}
+The  other way is easy since 
+each covalent structure node is shipped
+with a pointer to a Molecular_system::Atom. get_sub_structure() is
+also modified to construct the atomSerialNumber_to_particleRep map of
+the substructure's particle rep to the molecular system.
+\sbl_end{remark}
+
 
 \subsection covalent-rp-access Accessors
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
