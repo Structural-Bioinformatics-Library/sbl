@@ -60,15 +60,12 @@ namespace SBL
     {
       
     public:
-      
       typedef T_Particle_info_traits<std::string>     Self;
-
       typedef std::string                             Particle_info;
 
     public:
       
       inline static std::string residue_name(const std::string& p){return p;}
-
       inline static std::string atom_name(const std::string& p){return p;}
       //Functors
       
@@ -105,11 +102,8 @@ namespace SBL
 	  out << info;
 	}      
       };//end class Printer
-      
     };//end class T_Particle_info_traits
-
   }//end namespace CSB
-
 }//end namespace SBL
 
 #endif

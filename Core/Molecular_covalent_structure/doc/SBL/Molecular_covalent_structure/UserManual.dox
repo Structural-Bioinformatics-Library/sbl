@@ -174,9 +174,6 @@ then, map \eql{p} to the sorted_atom_serial_number_index
 \subsection mcs-accessors  MCS: accessors
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p><b> Accessing coords / Infos from the MS????.</b></p>
-
-
 <p><b> Accessors for graphs and subgraphs.</b></p> As a graph, the MCS can be accessed and visited using iterators.
 Broadly, there are two main settings:
 
@@ -201,16 +198,15 @@ This task is taken care of by the package  \tored{Graph_cycles_basis}.
 
 <p><b> Other accessors.</b></p> The MCS data structure offers a panel of iterators, including:
 
-\li particles  and bonds
+\li particles  and bonds,
+
+\li Cartesian coordinates,
 
 \li valence angles and torsion angles. For torsion angles,
 the reader is also referred \sbl_ref_package{Linear_polymer_representation}   
 \sbl_ref_package{Protein_representation}, where dedicated iterators for backbone angles and side chains are provided.
 
-
-
-
-\section mcs-inst Instantiations for MCS, builder and loaders
+\section mcs-inst Molecular Covalent Structure: instantiations, builders and loaders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection mcs-inst-hier Hierarchy of instantiations
@@ -253,9 +249,11 @@ typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_
 
 \sbl_begin{remark}
 The following are example packages using the previous instantiations:
-\li \sbl_ref_package{Molecular_potential_energy}
-\li \sbl_ref_package{Protein_representation} 
-\sbl_ref_package{Landscape_explorer} 
+<ul>
+<li> \sbl_ref_package{Molecular_potential_energy}</li>
+<li> \sbl_ref_package{Protein_representation}</li>
+<li> \sbl_ref_package{Landscape_explorer}</li>
+</ul>
 \sbl_end{remark}
 
 

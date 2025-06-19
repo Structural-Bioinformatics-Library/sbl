@@ -26,7 +26,7 @@
 namespace SBL {
   namespace CSB {
     //List of classes
-    template <class ParticleTraits> struct T_Particle_info_for_biomolecules;
+    template <class ParticleInfoBiomols> struct T_Particle_info_for_biomolecules;
     
     /**
        \sbl_add_package_main_class{Molecular_covalent_structure, T_Particle_info_for_biomolecules,
@@ -35,10 +35,10 @@ namespace SBL {
        \tparam ParticleTraits Traits class defining the particle type\, as defined in \sbl_ref_package{ParticleTraits}
        }
     */
-    template<class Particle_traits_>
+    template<class ParticleInfoBiomol>
     struct T_Particle_info_for_biomolecules
     {
-      typedef Particle_traits_ Particle_traits;
+      typedef ParticleInfoBiomol Particle_traits;
       //TODO: it cannot be ensured that atom won"t be nullptr upon construction since one of the constructors doesn't update it
       // NB:  the atom comes from from the Molecular_system...which is not mutable -- from PDB/mmCIF file
       const typename Particle_traits::Particle_type*       atom = nullptr;
