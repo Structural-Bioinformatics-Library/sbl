@@ -283,7 +283,7 @@ namespace SBL {
           residue_info.name = (*it).residue_name();
           residue_info.chain_name = (*it).chain_identifier();
           typename Molecular_covalent_structure::Particle_rep o = builder.add_water(residue_info, structure);
-          structure.set_particle_position(o, index);
+          structure.set_particle_linear_position(o, index);
           index++;
         }
       }
@@ -488,7 +488,7 @@ namespace SBL {
         std::pair<bool, typename Molecular_covalent_structure::Particle_rep> p =  Self::m_info_finder(mcs, s1, s2, s3, s4);
         //Set its index.
         if (p.first) {
-          mcs.set_particle_position(p.second, i);
+          mcs.set_particle_linear_position(p.second, i);
           mcs.set_atom_serial_number_particle(it->first, p.second);
           mcs.get_graph()[p.second].atom = it->second;
 	  // std::cerr << "xfc debug set position for " << it->second->atom_name() << " " << it->second->atom_serial_number() << "\n";
@@ -510,7 +510,7 @@ namespace SBL {
               auto p = builder(mcs, *(it->second), "H3", true);
               auto h3 = mcs.add_particle(p);
               mcs.add_bond(h3, n.second);
-              mcs.set_particle_position(h3, i);
+              mcs.set_particle_linear_position(h3, i);
               mcs.set_atom_serial_number_particle(it->first, h3);
               mcs.get_graph()[h3].atom = it->second;
             }

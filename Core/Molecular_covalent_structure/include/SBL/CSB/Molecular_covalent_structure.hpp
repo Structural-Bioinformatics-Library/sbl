@@ -240,7 +240,7 @@ namespace SBL {
       
       inline std::pair<bool, Torsion_angle_rep> add_improper_constraint(Particle_rep p, Particle_rep q, Particle_rep r, Particle_rep s);
 	
-      inline void set_particle_position(Particle_rep p, int position);
+      inline void set_particle_linear_position(Particle_rep p, int position) {this->m_particleRep_to_linearPosition[p] = position;}
       inline void set_atom_serial_number_particle(int atom_serial_number, Particle_rep p);
 
       //! @}
@@ -1371,12 +1371,8 @@ namespace SBL {
 			    Torsion_angle_rep(pq.second, pr.second, ps.second));
     }
 
-    template <class ParticleInfo>
-    void
-    T_Molecular_covalent_structure<ParticleInfo>::set_particle_position(Particle_rep p, int position)
-    {
-      this->m_particleRep_to_linearPosition[p] = position;
-    }
+
+
  
     template <class ParticleInfo>
     void
@@ -1554,7 +1550,7 @@ namespace SBL {
       // The linear positions are ordered in the map, and unembedded particles are handled by default assigning -1 to all linear position, and ignoring them while building the mapping (old_linear_position_to_old_particleRep)
       std::size_t i = 0;
       for(auto lp_i : old_linear_position_to_new_particleRep) {
-        S.set_particle_position(lp_i.second, i);
+        S.set_particle_linear_position(lp_i.second, i);
         ++i;
       }
       return S;

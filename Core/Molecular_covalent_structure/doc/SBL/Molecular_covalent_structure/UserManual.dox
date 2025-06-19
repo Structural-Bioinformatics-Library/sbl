@@ -68,17 +68,7 @@ Because a file may contain both proteins and nucleic acids, a loader is paramete
 a builder for proteins, and a builder for nucleic acids.</li>
 </ol>
 
-\anchor fig-builders
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/specialized-builders.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-<b> Specialized builders used to define the builder for biomolecules.</b>
-</td></tr>
-</table>
-</center>
+
 
 \sbl_begin{comment}
 Three important data structures are provided by this package :
@@ -216,7 +206,7 @@ To understand the various instantiations provided, let us start with the class
 used inside nodes of the graph data structure. This class is itself parameterized
 by the so-called particle traits:
 \code
-  template <class ParticleTraits> struct T_Particle_info_for_biomolecules;
+  template <class ParticleTraits> struct T_Particle_info_biomolecules;
 \endcode
 
 Various particle traits are provided to accommodate annotation rich instantiations -- file Molecular_covalent_structure_builder_instantiations.hpp :
@@ -236,7 +226,7 @@ Here is the  lineage of instantiations using the FIT:
 typedef SBL::Models::T_Atom_with_flat_info_traits<>                                                                Atom_FIT;
 
 // 2. Associated covalent structure
-typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_for_biomolecules<Atom_FIT>>              MCS_FIT;
+typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_biomolecules<Atom_FIT>>              MCS_FIT;
 
 // 3. Builder for proteins and nucleic acids, and then biomolecules
     typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<SBL::CSB::MCS_FIT>                         MCS_builder_proteins_FIT;
@@ -384,7 +374,7 @@ portions of long side chains unresolved in a crystal
 structure. To be able to identify an atom from the particle
 info data structure even without the \sbl_ref_package{Molecular_system} data structure, the chain
 identifier, residue sequence number, insertion code and atom name are also directly
-stored within the SBL::CSB::T_Particle_info_for_proteins .
+stored within the SBL::CSB::T_Particle_info_biomolecules .
 structure.
 \sbl_end{remark}
 
@@ -458,14 +448,23 @@ SBL::CSB::T_Molecular_covalent_structure::get_z .
 \tored{end}
 
 \code
-      // Mapping particleInfo to graph vertexId/particleRep
-      ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+// Types
+typedef std::map<Particle_info, Particle_rep, Particle_info_less>                                ParticleInfo_to_particleRep_map_type;
+typedef std::map<int, Particle_rep>                                                              AtomSerialNumber_to_particleRep_map_type;
+  
 
-      // Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
-      std::vector<int>                     m_particleRep_to_linearPosition;
+// Mapping particleInfo to graph vertexId/particleRep
+ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+
+// Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+std::vector<int>                     m_particleRep_to_linearPosition;
+
+fc: uses a vector since particle reps are in 0..n-1
       
-      // Mapping the atom serial number from the molecular  system to the particleRep
-      AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
+// Mapping the atom serial number from the molecular  system to the particleRep
+AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
+
+fc: atom serial numbers may not be consecutive
 \endcode
 
 \subsection covalent-rp-access Accessors
@@ -519,6 +518,20 @@ more classical <em>dot</em> command in this case.
 
 \section mcs-builders Molecular Covalent Structure with graph: builders
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\anchor fig-builders
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/builders-biomolecules.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> The builder for biomolecules.</b>
+The builder uses individual builders for proteins and nucleic acids, which 
+themselves inherit common features from a generic builder for linear polymers.
+</td></tr>
+</table>
+</center>
 
 \subsection mcs-builders-design Design
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -655,8 +668,6 @@ multiple connected components.
 
 \subsection mcs-builders-for-NA Builders for nucleic acids
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\tored{ref to Charless file}
 
 <br><p><b> File SBL/CSB/Molecular_covalent_structure_builder_nucleic_acids.hpp .</b>
 Specialized builder for nucleic acids
