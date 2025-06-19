@@ -269,24 +269,25 @@ different types of atoms. This mechanism actually uses two levels:
 
 \li ParticleTraits: the particle type used, namely atom or pseudo-atom.
 
-\li ParticleInfo: the interface used to access the pieces of information needed. 
-The corresponding class is directly used to instantiate
-the SBL::CSB::T_Molecular_covalent_structure class.
+\li ParticleInfo: the interface used to access the pieces of information needed,
+with various options provided, including 
+SBL::CSB::T_Particle_info_traits and SBL::CSB::T_Particle_info_biomolecules.
+The ParticleInfo traits class is the one 
+used to instantiate the SBL::CSB::T_Molecular_covalent_structure class.
+
+
 
 We analyse these building blocks in the sequel.
-
-\subsection covalent-pi-traits ParticleInfo traits
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection covalent-pi-concept Concept
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For this reason, the class
-SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleInfo}\> provides
+SBL::CSB::T_Particle_info_traits\<\sbl_tparam{ParticleTraits}\> provides
 all the necessary types and operations depending on the model of
-\sbl_tparam{ParticleInfo}. Such a mechanism uses the C++ Partial Template
+\sbl_tparam{ParticleTraits}. Such a mechanism uses the C++ Partial Template
 Specialization : any structure can be used as a model of the concept
-\sbl_tparam{ParticleInfo} provided that the class
+\sbl_tparam{ParticleTraits} provided that the class
 SBL::CSB::T_Particle_info_traits is redefined for this particular
 model. The required operations depend on the context where it is used :
 
