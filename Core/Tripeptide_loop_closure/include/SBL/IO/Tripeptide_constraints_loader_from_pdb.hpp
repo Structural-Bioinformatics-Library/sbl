@@ -140,7 +140,7 @@ namespace SBL
               typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
               NT::set_default_precision(NT::get_default_precision()*m_precision);
               prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
-              prl_mcsl.set_loaded_occupancy_mode(3);
+              prl_mcsl.set_loaded_occupancy_mode(OP_MAX); // was 3: OP_NONE
               //loader.set_loaded_chains("C");
               bool b = loader.load(verbose, std::cout);
               if(!b)
