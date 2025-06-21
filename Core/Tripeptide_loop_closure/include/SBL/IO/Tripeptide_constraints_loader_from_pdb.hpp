@@ -140,7 +140,7 @@ namespace SBL
               typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
               NT::set_default_precision(NT::get_default_precision()*m_precision);
               prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
-              prl_mcsl.set_loaded_occupancy_mode(OP_MAX); // was 3: OP_NONE
+              prl_mcsl.set_loaded_occupancy_mode(OP_MAX); // xfc; was 3: OP_NONE
               //loader.set_loaded_chains("C");
               bool b = loader.load(verbose, std::cout);
               if(!b)
@@ -154,68 +154,65 @@ namespace SBL
               //Alocate space for constraints
               NT bond_angles[7],bond_length[6],torsion_angles[2];
               //get Point coordinates
+	      unsigned num_cf=0; // num coords found
               for(Protein_representation::Polypeptide_chains_iterator it = m_prot.chains_begin(); it != m_prot.chains_end(); it++)
               {
                   Polypeptide_chain_representation* P =& it->second;
                   Covalent_structure S=P->get_covalent_structure();
-                  if(P->get_chain_id()==m_chainid)
+                  if(P->get_chain_id()!=m_chainid) continue;
+		  
+		  // process the correct chain
                   for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
                   {
-                      if(S.is_embedded(*i))
-                      {
+                      if(! S.is_embedded(*i)) continue;
+
                           std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
                           char ins=S.get_graph()[*i].atom->insertion_code();
-                          if(ins!=' ')
-                              resid+=ins;
-                          while(m_resids[buffer_res_index]==resid && i != S.particles_end(false))
-                          {
-                              //CGAL::Gmpfr x,y,z;
-                              if(S.get_graph()[*i].atom->atom_name()=="N")
-                              {
-                                  P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                              }
-                              else if(S.get_graph()[*i].atom->atom_name()=="CA")
-                              {
-                                  P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                              }
-                              else if(S.get_graph()[*i].atom->atom_name()=="C")
-                              {
-                                  P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                              }
+                          if(ins!=' ') resid+=ins;
 
+			  // find N CA C for resid
+                          // while(m_resids[buffer_res_index]==resid && i != S.particles_end(false)) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+			  while(m_resids[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+			    {
+                              //CGAL::Gmpfr x,y,z;
+                              if(S.get_graph()[*i].atom->atom_name()=="N"){
+                                  P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+                              else if(S.get_graph()[*i].atom->atom_name()=="CA"){
+                                  P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+                              else if(S.get_graph()[*i].atom->atom_name()=="C"){
+                                  P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
                               i++;
-                              if(i != S.particles_end(false) && S.is_embedded(*i))
-                              {
+
+			      if (num_cf==9) break;
+			      else 			      // update resid
+                              // if(i != S.particles_end(false) && S.is_embedded(*i)) // xfc
+				if(i != S.particles_end() && S.is_embedded(*i)){
                                   std::string buffer=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-                                  ins=S.get_graph()[*i].atom->insertion_code();
-                                  if(ins!=' ')
-                                      buffer+=ins;
-                                  if(resid!=buffer)
-                                  {
+				  
+                                  ins = S.get_graph()[*i].atom->insertion_code();
+                                  if(ins!=' ') buffer+=ins;
+				  // moved to the next residue: update resid and the index on the aa to find
+                                  if(resid!=buffer && buffer_res_index<2){ // xfc resume here
                                       resid=buffer;
                                       buffer_res_index+=1;
-                                      continue;
+                                      continue; // does not brake the iteration since nothing after in the while() !!!
                                   }
-                              }
-                          }
-                      }
-                  }
-              }
+                              }// resid updated
+			    }//while m_resids: find N CA C of resid
+			  if (num_cf==9) break;//exit the for(;;) on particles
+                  }// for S.particles_begin()
+              }// iter on chains
+	      assert(num_cf==9); // we must have found the (N,CA,C) of the 3 residues
+	      
               //load constraints
               if(m_data_or_not)
               {
                   for(unsigned i=0;i<6;i++)
-                  {
                       m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
-                  }
                   for(unsigned i=0;i<7;i++)
-                  {
                       m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
-                  }
                   for(unsigned i=0;i<2;i++)
-                  {
                       m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
-                  }
               }
               else if(m_standard_or_not)
               {
