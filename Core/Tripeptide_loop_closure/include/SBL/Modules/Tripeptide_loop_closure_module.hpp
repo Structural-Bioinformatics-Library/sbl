@@ -322,7 +322,7 @@ namespace SBL
                                   }
 
                               }
-                              // Write ATOM lines in between residues specificatied as input
+                              // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
                               if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid)
                               {
                                   if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_show_side_chains)
@@ -332,7 +332,7 @@ namespace SBL
 
                                   }
 
-                                          bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());
+                                          bufferpoint=Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());// pt to which the tsrf is applied; from the grpah since its coords were not changed
                                           Vector temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
                                           Vector_d b1=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
                                           temp=m_P0[(buffer_res_index-1)*3+2]-m_P0[(buffer_res_index-1)*3+1];
@@ -348,8 +348,10 @@ namespace SBL
                                           deltaphi+=2*M_PI;
                                           else if (deltaphi>M_PI)
                                           deltaphi+=-2*M_PI;
-
+					  
+					  // do the calculation
                                           MCU::set_coordinates_n(std::sqrt(bi.squared_length()),MCU::get_bond_angle(b2,bi),deltaphi,P1[(buffer_res_index-1)*3],P1[(buffer_res_index-1)*3+1],P1[(buffer_res_index-1)*3+2],bufferpoint);
+					  
                                           std::string atomline="ATOM  ";
                                           for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
                                           atomline+=" ";
