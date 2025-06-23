@@ -48,7 +48,7 @@ class Tripeptide_loop_closure_engine
         // Protein_representation* m_prot = NULL;
 
         std::vector<Point> m_P0;
-        SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints; // xfc resume here
+        SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
 
         //bool m_show_whole_protein;
         //bool m_show_side_chains;
@@ -68,6 +68,7 @@ class Tripeptide_loop_closure_engine
       Tripeptide_loop_closure_engine(TLC_interface& interf){
 	m_interf = interf;
 	grab_P0();
+	
 	// todo : pick the right one
 	// infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
 	// infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
@@ -85,7 +86,7 @@ class Tripeptide_loop_closure_engine
       // std::vector<std::string>& get_res_ids(){return m_resids;}
       // char& get_chain_id(){return m_chainid;}
       //double& get_precision_factor(){return m_precision;}
-      SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_Constraints;}
+      SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_constraints;}
       std::vector<Point>& get_P0(){return m_P0;}
       
       void run(unsigned verbose, std::ostream& out);
@@ -344,7 +345,7 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream
   m_coords.reserve(16);
   
   get_loop_solutions get_soltns;
-  get_soltns(m_Constraints, m_coords, verbose, out);
+  get_soltns(m_constraints, m_coords, verbose, out);
 	  
   if(m_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;

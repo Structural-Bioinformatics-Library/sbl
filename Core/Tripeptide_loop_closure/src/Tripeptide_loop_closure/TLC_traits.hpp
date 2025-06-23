@@ -52,6 +52,8 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loa
 typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 // To infer the constraints
+enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTRAINTS_INTERNALS};
+
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_d, NT> TLC_constraints_loader;
 
 // What is needed to run TLC
@@ -68,8 +70,11 @@ public:
   std::string m_odir = "";
   
   Protein_representation* m_prot = NULL;
+  
+  // xfc todo handle the other types of constraints
+  TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
+  TLC_constraints_type get_constraints_type() const {return  m_constraints_type;}
 
-  // todo
   std::string m_internalfilepath;
   std::string m_anchorfilepath;
   bool m_data_or_not;

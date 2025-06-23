@@ -135,7 +135,7 @@ void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constra
     constraints.get_bond_angle()[i]=m_bond_angles[i];
   for(unsigned i=0;i<2;i++)
     constraints.get_torsion_angle()[i]=m_torsion_angles[i];
-  return constraints;
+
 }// get_constraints
 
 

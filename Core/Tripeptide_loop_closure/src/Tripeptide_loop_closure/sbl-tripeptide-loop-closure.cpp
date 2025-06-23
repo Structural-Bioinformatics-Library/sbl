@@ -110,9 +110,9 @@ int main(int argc, char *argv[])
 
   // Todo: create TLC_interface
   interf.set_protein( loader.get_protein_representations()[0] );
-
-  Tripeptide_loop_closure_engine eng(interf
-
+  
+  Tripeptide_loop_closure_engine eng(interf);
+  
   std::ostream* out = &std::cout; // todo: filestream
   bool verbose = true;
   eng.run(verbose, std::cout);
