@@ -72,16 +72,11 @@ typedef Spectraldom::Elastic_network_model Elastic_network_model;
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader)
 {
   boost::program_options::options_description description("General Options");
-
   bool help = false;
-
   description.add_options()
-
     // ("ncov-mode", boost::program_options::value<std::string>()->default_value("soft"), "NCOV interaction mode: soft, hard")
     // ("msa-dashes", boost::program_options::value<unsigned>()->default_value(0), "Max num dashes in a column of the MSA")
-
     ("mode", boost::program_options::value<std::string>()->default_value("DM"), "Mode: MSA, DM, ENM")
-
     ("msa-fpath", boost::program_options::value<std::string>(), "Filepath for the multiple sequence alignment in fasta format")
     ("structures-fpath", boost::program_options::value<std::string>(), "Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain")
 
@@ -108,7 +103,6 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
 
   description.add( loader.add_options() );
-
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
