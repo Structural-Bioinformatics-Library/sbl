@@ -39,21 +39,120 @@ public:
   T_TLC_constraints_loader() {}
   
   // bool load(unsigned verbose, std::ostream& out)
-  void infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
-  void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
+  void load_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
+  
+  void get_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
 };
 
 // Implementation
 //i===============================================================================
 
-// 4 points  or from data internalsf
 
 template <class PCRep, class PointD, class NT>
+void void T_TLC_constraints_loader<PCRep,PointD,NT>::
+load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, std::string internals_fpath)
+  {
+    NT::set_default_precision(NT::get_default_precision()*m_precision);
+	      
+    //load constraints: from data : TLC_CONSTRAINTS_DATA
+    if(m_data_or_not)
+      {
+	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
+	for(unsigned i=0;i<7;i++)	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
+	for(unsigned i=0;i<2;i++)	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
+      }
+    // TLC_CONSTRAINTS_STD
+    else if(m_standard_or_not)
+      {
+	mpfr_t pi;
+	mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
+	mpfr_const_pi(pi,MPFR_RNDN);
+	NT deg2rad(pi);
+	deg2rad=deg2rad/180;
+	NT b_na = 1.45e0, b_ac = 1.52e0, b_cn = 1.33e0;
+	NT ang_nac = CGAL::Gmpfr::mul(111.6,deg2rad), ang_acn = CGAL::Gmpfr::mul(117.5,deg2rad);
+	NT ang_cna = CGAL::Gmpfr::mul(120.0,deg2rad);
+	m_bond_length[0]=b_ac;
+	m_bond_length[1]=b_cn;
+	m_bond_length[2]=b_na;
+	m_bond_length[3]=b_ac;
+	m_bond_length[4]=b_cn;
+	m_bond_length[5]=b_na;
+
+	m_bond_angles[0]=ang_nac;
+	m_bond_angles[1]=ang_acn;
+	m_bond_angles[2]=ang_cna;
+	m_bond_angles[3]=ang_nac;
+	m_bond_angles[4]=ang_acn;
+	m_bond_angles[5]=ang_cna;
+	m_bond_angles[6]=ang_nac;
+
+	m_torsion_angles[0] = M_PI;
+	m_torsion_angles[1] = M_PI;
+
+      }
+    // from file of IC TLC_CONSTRAINTS_FILE_IC
+    else if(m_internal_or_not)
+      {
+	std::ifstream internalsf(internals_fpath);
+
+	std::string line;
+	std::getline(internalsf, line);
+	while(line[line.find_first_not_of(' ')]=='#')
+	  std::getline(internalsf, line);
+	std::istringstream iss(line);
+	std::vector<std::string> Bond_lengths_str(6);
+	for(unsigned bai=0;bai<Bond_lengths_str.size();bai++)
+	  iss >> Bond_lengths_str[bai];
+	std::getline(internalsf, line);
+	while(line[line.find_first_not_of(' ')]=='#')
+	  std::getline(internalsf, line);
+	std::istringstream iss2(line);
+	std::vector<std::string> Bond_angles_str(7);
+	for(unsigned bai=0;bai<Bond_angles_str.size();bai++)
+	  iss2 >> Bond_angles_str[bai];
+	std::getline(internalsf, line);
+	while(line[line.find_first_not_of(' ')]=='#')
+	  std::getline(internalsf, line);
+	std::istringstream iss3(line);
+	std::vector<std::string> Torsion_angles_str(2);
+	for(unsigned tai=0;tai<Torsion_angles_str.size();tai++)
+	  iss3 >> Torsion_angles_str[tai];
+	for(unsigned internaln=0;internaln<6;internaln++)
+	  {
+	    int n1 = Bond_lengths_str[internaln].length();
+	    char charPx[n1+1];
+	    std::strcpy(charPx, Bond_lengths_str[internaln].c_str());
+	    mpfr_set_str(m_bond_length[internaln].fr(),charPx,10,MPFR_RNDN);
+	  }
+	for(unsigned internaln=0;internaln<7;internaln++)
+	  {
+	    int n1 = Bond_angles_str[internaln].length();
+	    char charPx[n1+1];
+	    std::strcpy(charPx, Bond_angles_str[internaln].c_str());
+	    mpfr_set_str(m_bond_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+	  }
+	for(unsigned internaln=0;internaln<2;internaln++)
+	  {
+	    int n1 = Torsion_angles_str[internaln].length();
+	    char charPx[n1+1];
+	    std::strcpy(charPx, Torsion_angles_str[internaln].c_str());
+	    mpfr_set_str(m_torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+	  }
+
+      }
+  }
+
+
+// 4 points  or from data internalsf
+// pos of anchors from file or from P0
+template <class PCRep, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,PointD,NT>::
-infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
+get_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
-  if(m_anchor_or_not)
+  // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
+  if(m_anchor_or_not) // read from file internalsf
     {
       Point N1,CA1,CA3,C3;
       std::vector<NT> coords(3);
@@ -124,7 +223,7 @@ infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
       constraints.get_anchors().set_CA3(CA3);
       constraints.get_anchors().set_C3(C3);
     }
-  // extract from data
+  // else : from P0
   else
     {
       constraints.get_anchors().set_N1(m_P0[0]);
@@ -133,105 +232,13 @@ infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
       constraints.get_anchors().set_C3(m_P0[8]);
     }
 
-  // transfer to constraints
+  // IC: internal coords from load()
   for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
   for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
   for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
 
 }// get_constraints
 
-
-template <class PCRep, class PointD, class NT>
-void void T_TLC_constraints_loader<PCRep,PointD,NT>::
-infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, std::string internals_fpath)
-  {
-    NT::set_default_precision(NT::get_default_precision()*m_precision);
-	      
-    //load constraints
-    if(m_data_or_not)
-      {
-	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
-	for(unsigned i=0;i<7;i++)	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
-	for(unsigned i=0;i<2;i++)	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
-      }
-    else if(m_standard_or_not)
-      {
-	mpfr_t pi;
-	mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
-	mpfr_const_pi(pi,MPFR_RNDN);
-	NT deg2rad(pi);
-	deg2rad=deg2rad/180;
-	NT b_na = 1.45e0, b_ac = 1.52e0, b_cn = 1.33e0;
-	NT ang_nac = CGAL::Gmpfr::mul(111.6,deg2rad), ang_acn = CGAL::Gmpfr::mul(117.5,deg2rad);
-	NT ang_cna = CGAL::Gmpfr::mul(120.0,deg2rad);
-	m_bond_length[0]=b_ac;
-	m_bond_length[1]=b_cn;
-	m_bond_length[2]=b_na;
-	m_bond_length[3]=b_ac;
-	m_bond_length[4]=b_cn;
-	m_bond_length[5]=b_na;
-
-	m_bond_angles[0]=ang_nac;
-	m_bond_angles[1]=ang_acn;
-	m_bond_angles[2]=ang_cna;
-	m_bond_angles[3]=ang_nac;
-	m_bond_angles[4]=ang_acn;
-	m_bond_angles[5]=ang_cna;
-	m_bond_angles[6]=ang_nac;
-
-	m_torsion_angles[0] = M_PI;
-	m_torsion_angles[1] = M_PI;
-
-      }
-    else if(m_internal_or_not)
-      {
-	std::ifstream internalsf(internals_fpath);
-	std::string line;
-	std::getline(internalsf, line);
-	while(line[line.find_first_not_of(' ')]=='#')
-	  std::getline(internalsf, line);
-	std::istringstream iss(line);
-	std::vector<std::string> Bond_lengths_str(6);
-	for(unsigned bai=0;bai<Bond_lengths_str.size();bai++)
-	  iss >> Bond_lengths_str[bai];
-	std::getline(internalsf, line);
-	while(line[line.find_first_not_of(' ')]=='#')
-	  std::getline(internalsf, line);
-	std::istringstream iss2(line);
-	std::vector<std::string> Bond_angles_str(7);
-	for(unsigned bai=0;bai<Bond_angles_str.size();bai++)
-	  iss2 >> Bond_angles_str[bai];
-	std::getline(internalsf, line);
-	while(line[line.find_first_not_of(' ')]=='#')
-	  std::getline(internalsf, line);
-	std::istringstream iss3(line);
-	std::vector<std::string> Torsion_angles_str(2);
-	for(unsigned tai=0;tai<Torsion_angles_str.size();tai++)
-	  iss3 >> Torsion_angles_str[tai];
-	for(unsigned internaln=0;internaln<6;internaln++)
-	  {
-	    int n1 = Bond_lengths_str[internaln].length();
-	    char charPx[n1+1];
-	    std::strcpy(charPx, Bond_lengths_str[internaln].c_str());
-	    mpfr_set_str(m_bond_length[internaln].fr(),charPx,10,MPFR_RNDN);
-	  }
-	for(unsigned internaln=0;internaln<7;internaln++)
-	  {
-	    int n1 = Bond_angles_str[internaln].length();
-	    char charPx[n1+1];
-	    std::strcpy(charPx, Bond_angles_str[internaln].c_str());
-	    mpfr_set_str(m_bond_angles[internaln].fr(),charPx,10,MPFR_RNDN);
-	  }
-	for(unsigned internaln=0;internaln<2;internaln++)
-	  {
-	    int n1 = Torsion_angles_str[internaln].length();
-	    char charPx[n1+1];
-	    std::strcpy(charPx, Torsion_angles_str[internaln].c_str());
-	    mpfr_set_str(m_torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
-	  }
-
-      }
-  }
 
 
 
