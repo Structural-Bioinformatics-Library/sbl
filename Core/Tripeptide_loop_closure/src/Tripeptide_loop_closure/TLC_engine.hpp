@@ -1,5 +1,5 @@
-#ifndef _TRIPEPTIDE_LOOP_CLOSURE_MODULE_HPP_
-#define _TRIPEPTIDE_LOOP_CLOSURE_MODULE_HPP_
+#pragme once
+
 #include <CGAL/config.h>
 #include <CGAL/Algebraic_kernel_d_1.h>
 #include <CGAL/Gmpq.h>
@@ -30,28 +30,6 @@
 #include "TLC_traits.hpp"
 
 
-// What is needed to run TLC
-class TLC_interface{
-public:
-  std::string m_pdb_fpath;
-  char m_chainid;
-  std::vector<std::string> m_resids;
-  double m_precision_factor m_pf;
-  
-  // Protein_representation* m_prot;
-  void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
-
-  void set_chainid(char c) { m_chainid = c;}
-  
-  void set_resids(std::string resids){
-      std::istringstream iss(resids);
-      // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
-      m_resids = std::vector<std::string>((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
-  }
-
-  void set_show_side_chains(bool b)   {m_show_side_chains=b;}
-  void set_show_whole_protein(bool b) {m_show_whole_protein=b;}
-};
 
 
 
@@ -59,19 +37,23 @@ class Tripeptide_loop_closure_engine
     {
         //! [typedefs]
     protected:
-        std::string m_pdb_file_path;
-        std::string m_prefix;
+      TLC_interface& m_interf;
+      
+        // std::string m_interf.pdb_file_path;
+        // std::string m_prefix;
         std::string m_outputfolder;
         //bool m_data;
         //bool m_internal;
         //bool m_standard;
-        std::vector<std::string> m_resids;
-        char m_chainid;
-        Protein_representation* m_prot = NULL;
+        // std::vector<std::string> m_resids;
+        // char m_chainid;
+        // Protein_representation* m_prot = NULL;
+
         std::vector<Point> m_P0;
         SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
-        bool m_show_whole_protein;
-        bool m_show_side_chains;
+
+        //bool m_show_whole_protein;
+        //bool m_show_side_chains;
         //void set_prot(Protein_representation& prot){this->prot=&prot;}
 
       std::vector<std::array<CGAL::Gmpfr,27>> m_coords;
@@ -83,35 +65,26 @@ class Tripeptide_loop_closure_engine
       void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
     public:
-      Tripeptide_loop_closure_engine();
+      Tripeptide_loop_closure_engine(TLC_interface& interf){m_interf = interf;}
       
-        bool& show_whole_protein(){return m_show_whole_protein;}
-        bool& show_side_chains(){return m_show_side_chains;}
-        std::string& get_pdb_file_path(){return m_pdb_file_path;}
-        std::string& get_prefix(){return m_prefix;}
-        std::string& get_outputfolder(){return m_outputfolder;}
-        //bool& use_data(){return m_data_or_not;}
-        //bool& use_internal_file(){return m_internal_or_not;}
-        //bool& use_standard_internal(){return m_standard_or_not;}
-        std::vector<std::string>& get_res_ids(){return m_resids;}
-        char& get_chain_id(){return m_chainid;}
-        //double& get_precision_factor(){return m_precision;}
-        SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_Constraints;}
-        std::vector<Point>& get_P0(){return m_P0;}
+      bool show_whole_protein(){return m_interf.show_whole_protein();}
+      bool show_side_chains(){return m_interf.show_side_chains();}
+
+      // std::string& get_pdb_file_path(){return m_interf.pdb_file_path;}
+      // std::string& get_prefix(){return m_interf.get_output_prefix();}
+      // std::string& get_outputfolder(){return m_outputfolder;}
+      //bool& use_data(){return m_data_or_not;}
+      //bool& use_internal_file(){return m_internal_or_not;}
+      //bool& use_standard_internal(){return m_standard_or_not;}
+      // std::vector<std::string>& get_res_ids(){return m_resids;}
+      // char& get_chain_id(){return m_chainid;}
+      //double& get_precision_factor(){return m_precision;}
+      SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_Constraints;}
+      std::vector<Point>& get_P0(){return m_P0;}
       
       void run(unsigned verbose, std::ostream& out);
 
     }; // end class
-
-
- void set_loader_options(int argc, char *argv[])
-  {
-
-
-
- 
-  }
-
 
 
  
@@ -296,120 +269,120 @@ void 	write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_it
 
 void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream& out){
 
-  m_prot = protein;
+  m_prot = m_interf.get_protein();
 
-          m_coords.reserve(16);
-          get_loop_solutions get_soltns;
-          std::vector<Point_d> P1(9);
-          std::vector<Point_d> P0_d(9);
-          Point_d bufferpoint;
-          //Computes solutions
-          get_soltns(m_Constraints, m_coords, verbose, out);
+
+
+  std::vector<Point_d> P1(9);
+  std::vector<Point_d> P0_d(9);
+  Point_d bufferpoint;
+  //Computes solutions
+
+  m_coords.reserve(16);
+  
+  get_loop_solutions get_soltns;
+  get_soltns(m_Constraints, m_coords, verbose, out);
 	  
-          if(m_coords.size()==0){
-	    std::cout << " No solutions found corresponding to specification" << std::endl;
-	    return; 
-	  }
+  if(m_coords.size()==0){
+    std::cout << " No solutions found corresponding to specification" << std::endl;
+    return; 
+  }
           
+  //For all solutions write pdb
+  for(unsigned soln=0; soln < m_coords.size();soln++)
+    {
+
+      //std::cout <<std::endl << soln <<std::endl;
+      //double rmsd=0;
+      for(unsigned i=0;i<P1.size();i++)
+	P1[i]=Point_d(m_coords[soln][i*3].to_double(), m_coords[soln][i*3+1].to_double(), m_coords[soln][i*3+2].to_double());
+      for(unsigned i=0;i<P0_d.size();i++)
+	P0_d[i]=Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
+      /*
+	for(unsigned i=2;i<7;i++)
+	{
+	rmsd+=(P0_d[i]-P1[i]).squared_length();
+	//std::cout <<std::endl << P0_d[i] <<" "<< P1[i] <<" "<<  (P0_d[i]-P1[i]).squared_length()<<std::endl;
+	}
+	rmsd=std::sqrt(rmsd/5);
+	std::cout <<std::endl << rmsd<<std::endl;*/
+
+      unsigned buffer_res_index=0;
+      unsigned p=0; // todo xfc check
 
 
+      //Create outputfile of solution n
+      std::string outputfolder="";
+      std::string outputname="";
+      if(m_interf.get_pdb_fpath().rfind("/") != std::string::npos)
+	outputname=m_interf.get_pdb_fpath().substr(m_interf.get_pdb_fpath().rfind("/") + 1);
+      else
+	outputname=m_interf.get_pdb_fpath();
+      outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
+      if(m_outputfolder==".")
+	m_outputfolder="";
+      else if(m_outputfolder.size()>0 && m_outputfolder.back()!='/')
+	m_outputfolder+="/";
+      outputname=m_outputfolder+m_interf.get_output_prefix()+outputname;
+      std::ofstream pdbout (outputname, std::ofstream::out);
 
-
-	  //For all solutions write pdb
-	  for(unsigned soln=0; soln < m_coords.size();soln++)
-	    {
-
-	      //std::cout <<std::endl << soln <<std::endl;
-	      //double rmsd=0;
-	      for(unsigned i=0;i<P1.size();i++)
-		P1[i]=Point_d(m_coords[soln][i*3].to_double(), m_coords[soln][i*3+1].to_double(), m_coords[soln][i*3+2].to_double());
-	      for(unsigned i=0;i<P0_d.size();i++)
-		P0_d[i]=Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
-	      /*
-		for(unsigned i=2;i<7;i++)
-		{
-		rmsd+=(P0_d[i]-P1[i]).squared_length();
-		//std::cout <<std::endl << P0_d[i] <<" "<< P1[i] <<" "<<  (P0_d[i]-P1[i]).squared_length()<<std::endl;
-		}
-		rmsd=std::sqrt(rmsd/5);
-		std::cout <<std::endl << rmsd<<std::endl;*/
-
-	      unsigned buffer_res_index=0;
-	      unsigned p=0; // todo xfc check
-
-
-	      //Create outputfile of solution n
-	      std::string outputfolder="";
-	      std::string outputname="";
-	      if(m_pdb_file_path.rfind("/") != std::string::npos)
-		outputname=m_pdb_file_path.substr(m_pdb_file_path.rfind("/") + 1);
-	      else
-		outputname=m_pdb_file_path;
-	      outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
-	      if(m_outputfolder==".")
-		m_outputfolder="";
-	      else if(m_outputfolder.size()>0 && m_outputfolder.back()!='/')
-		m_outputfolder+="/";
-	      outputname=m_outputfolder+m_prefix+outputname;
-	      std::ofstream pdbout (outputname, std::ofstream::out);
-
-	      //get Point coordinates
-	      for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++)
-		{
-		  Polypeptide_chain_representation* P =& it->second;
-		  Covalent_structure S=P->get_covalent_structure();
+      //get Point coordinates
+      for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++)
+	{
+	  Polypeptide_chain_representation* P =& it->second;
+	  Covalent_structure S=P->get_covalent_structure();
 		  
-		  for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
+	  for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
+	    {
+	      // Write ATOM lines of other chains
+	      if(P->get_chain_id() != m_chainid && m_show_whole_protein)
+		write_line_atom_from_other_chain(S, i, pdbout);
+
+	      // Write ATOM lines of concerned chain
+	      else if(S.is_embedded(*i))
+		{
+		  std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+		  char ins=S.get_graph()[*i].atom->insertion_code();
+		  if(ins!=' ')
+		    resid+=ins;
+
+		  // Write ATOM lines in residues specificatied as input
+		  while(m_resids[buffer_res_index]==resid && i != S.particles_end(false))
 		    {
-		      // Write ATOM lines of other chains
-		      if(P->get_chain_id() != m_chainid && m_show_whole_protein)
-			write_line_atom_from_other_chain(S, i, pdbout);
-
-		      // Write ATOM lines of concerned chain
-		      else if(S.is_embedded(*i))
+		      write_N_CA_C(S, i, soln, buffer_res_index, pdbout);
+		      i++;
+		      if(i != S.particles_end(false) && S.is_embedded(*i))
 			{
-			  std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-			  char ins=S.get_graph()[*i].atom->insertion_code();
+			  std::string buffer=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+			  ins=S.get_graph()[*i].atom->insertion_code();
 			  if(ins!=' ')
-			    resid+=ins;
-
-			  // Write ATOM lines in residues specificatied as input
-			  while(m_resids[buffer_res_index]==resid && i != S.particles_end(false))
+			    buffer+=ins;
+			  if(resid!=buffer)
 			    {
-			      write_N_CA_C(S, i, soln, buffer_res_index, pdbout);
-			      i++;
-			      if(i != S.particles_end(false) && S.is_embedded(*i))
-				{
-				  std::string buffer=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
-				  ins=S.get_graph()[*i].atom->insertion_code();
-				  if(ins!=' ')
-				    buffer+=ins;
-				  if(resid!=buffer)
-				    {
-				      resid=buffer;
-				      buffer_res_index+=1;
-				      continue;
-				    }
-				}
-
+			      resid=buffer;
+			      buffer_res_index+=1;
+			      continue;
 			    }
-			  
-			  // xfc todo check
-			  // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
-			  if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid){
-			    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_show_side_chains)
-			      {p++; continue; }
-			    write_atom_inbetween(S, i, buffer_res_index, pdbout); p++;
-			  }
-			  // Write ATOM lines outside residues specificatied as input
-			  else if(m_show_whole_protein)
-			    write_atom_outside(S, i, pdbout);
+			}
 
-			}// S.is_embedded()
-		    }// for on particles
-                  pdbout.close();
-		}// for on chains
-	    }// for solutoins
+		    }
+			  
+		  // xfc todo check
+		  // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
+		  if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid){
+		    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_show_side_chains)
+		      {p++; continue; }
+		    write_atom_inbetween(S, i, buffer_res_index, pdbout); p++;
+		  }
+		  // Write ATOM lines outside residues specificatied as input
+		  else if(m_show_whole_protein)
+		    write_atom_outside(S, i, pdbout);
+
+		}// S.is_embedded()
+	    }// for on particles
+	  pdbout.close();
+	}// for on chains
+    }// for solutoins
 }// run
 
-#endif
+

@@ -40,7 +40,7 @@
 // #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 // // todo flesh out this class + pull back the loader
 
-#include "TLC_traints.hpp"
+#include "TLC_traits.hpp"
 
   class Tripeptide_constraints_loader_from_pdb 
         {
@@ -48,33 +48,27 @@
 
             //! [typedefs]
         protected:
-          std::string m_pdb_file_path;
-          std::string m_internalfilepath;
-          std::string m_anchorfilepath;
-          bool m_data_or_not;
-          bool m_internal_or_not;
-          bool m_anchor_or_not;
-          bool m_standard_or_not;
+          //std::string m_pdb_file_path;
+
+ 
+
           // std::vector<std::string> m_resids;
-          char m_chainid;
-          double m_precision;
-          Protein_representation m_prot;
+          //char m_chainid;
+          // double m_precision;
+          // Protein_representation m_prot;
+
           NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
           std::vector<Point> m_P0;
 
         public:
-          std::string& get_pdb_file_path(){return m_pdb_file_path;}
-          std::string& get_internal_file_path(){return m_internalfilepath;}
-          std::string& get_anchor_file_path(){return m_internalfilepath;}
-          bool& use_data(){return m_data_or_not;}
-          bool& use_anchor_file(){return m_anchor_or_not;}
-          bool& use_internal_file(){return m_internal_or_not;}
-          bool& use_standard_internal(){return m_standard_or_not;}
-          std::vector<std::string>& get_res_ids(){return m_resids;}
-          char& get_chain_id(){return m_chainid;}
-          double& get_precision_factor(){return m_precision;}
-          std::vector<Point>& get_P0(){return m_P0;}
+          // std::string& get_pdb_file_path(){return m_pdb_file_path;}
 
+ 
+
+          //char& get_chain_id(){return m_chainid;}
+          //double& get_precision_factor(){return m_precision;}
+          std::vector<std::string>& get_res_ids(){return m_resids;}
+          std::vector<Point>& get_P0(){return m_P0;}
 
 
           // bool load(unsigned verbose, std::ostream& out)

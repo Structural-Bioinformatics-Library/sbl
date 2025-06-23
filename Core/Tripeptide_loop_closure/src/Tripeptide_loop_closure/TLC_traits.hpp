@@ -50,3 +50,66 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loa
 // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
 	  
 typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
+
+
+
+// What is needed to run TLC
+class TLC_interface{
+public:
+  std::string m_pdb_fpath = "";
+
+
+  char m_chainid = ' ';
+  std::vector<std::string> m_resids;
+  double m_precision_factor m_pf = 0.0; 
+  
+  std::string m_output_prefix = "";
+  std::string m_odir = "";
+  
+  Protein_representation* m_prot = NULL;
+
+  // todo
+  std::string m_internalfilepath;
+  std::string m_anchorfilepath;
+  bool m_data_or_not;
+  bool m_internal_or_not;
+  bool m_anchor_or_not;
+  bool m_standard_or_not;
+  std::string& get_internal_file_path(){return m_internalfilepath;}
+  std::string& get_anchor_file_path(){return m_internalfilepath;}
+  bool& use_data(){return m_data_or_not;}
+  bool& use_anchor_file(){return m_anchor_or_not;}
+  bool& use_internal_file(){return m_internal_or_not;}
+  bool& use_standard_internal(){return m_standard_or_not;}
+
+public:  
+  void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
+  std::string get_pdb_fpath() const{ return m_pdb_fpath;}
+
+
+
+  void set_chainid(char c) { m_chainid = c;}
+  char get_chainid() const{ return m_chainid;}
+  
+  void set_resids(std::string resids){
+      std::istringstream iss(resids);
+      // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
+      m_resids = std::vector<std::string>((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
+  }
+
+  void set_show_side_chains(bool b)   {m_show_side_chains=b;}
+  bool show_side_chains() const{return m_show_side_chains;}
+  
+  void set_show_whole_protein(bool b) {m_show_whole_protein=b;}
+  bool show_whole_protein() const{ return m_show_whole_protein;}
+
+  void set_output_prefix(std::string op) {m_output_prefix = op;}
+  std::string get_output_prefix() const{ return m_output_prefix;}
+  
+  void set_output_directory(std::string od) {m_output_directory = od;}
+  std::string get_output_directory() const{ return m_output_directory;}
+  
+  void set_protein(Protein_representation* prot) {m_prot = prot;}
+  Protein_representation* get_protein() {return m_prot;}
+};
+

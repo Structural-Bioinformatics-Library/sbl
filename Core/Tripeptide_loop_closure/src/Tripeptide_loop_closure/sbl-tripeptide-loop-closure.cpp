@@ -2,9 +2,10 @@
 #include "TLC_engine.hpp"
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader, TLC_interface& interf)
 {
-
+  // Step 1: options
+  //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   boost::program_options::options_description description("Constraints Loader");
   description.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
     ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
@@ -28,10 +29,12 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   }
   
   // Step 2: load-info into TLC_interface
+  //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
   assert(vm.count("filename"));
   interf.set_pdb_fpath( vm["filename"].as<boost::filesystem::path>().string() );
   
-  // check inter.set_IC_fpath( )      loader->get_internal_file_path()="";
+
  
 
  assert(vm.count("chainid"));
@@ -45,7 +48,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   double pf = vm.count("anchor-positions-file")!=0 ? vm["precision-factor"].as<double>() : 1;
   interf.set_precision_factor(pf);
 
- 
+/*------------------------ 
+  // check interf.set_IC_fpath( )      loader->get_internal_file_path()="";
       loader->use_data()=vm["data-internals"].as<bool>();
       if(vm["standard-internals"].as<bool>()){
           loader->use_standard_internal()=vm["standard-internals"].as<bool>();
@@ -67,54 +71,45 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
       }
       else
           loader->use_anchor_file()=false;
+ ------------------*/
 
-       inter.set_show_side_chains( vm["show-side-chains"].as<bool>() );
+       interf.set_show_side_chains( vm["show-side-chains"].as<bool>() );
        interf.set_show_whole_protein( vm["show-whole-protein"].as<bool>() );
 
-
-
-
-      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()="";
+      // ??? ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=""; // xfc ???
       if(vm.count("output-prefix")!=0)
-         ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=vm["output-prefix"].as<std::string>();
-      ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_outputfolder()="";
-      if(vm.count("directory-output")!=0)
-         ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_outputfolder()=vm["directory-output"].as<std::string>();
+	interf.set_output_prefix(          vm["output-prefix"].as<std::string>() );
 
-      // Step 3
+      std::string od = vm.count("directory-output")!=0 ? vm["directory-output"].as<std::string>() : "";
+      interf.set_output_directory( od );
 
-	  typename Protein_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
-	  prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
-
-	  // prl_mcsl.set_loaded_occupancy_mode(3);
-	  prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
-	  loader.load(false, out);
-
-
-	  // Todo: create TLC_interface
-	  m_prot = loader.get_protein_representations()[0];
 }
 
 
 int main(int argc, char *argv[])
 {
-  // Workflow_for_Tripeptide_loop_closure workflow;
-  // workflow.parse_command_line(argc, argv);
-  // workflow.set_loader_options(argc, argv);
-  // workflow.load();
-  // workflow.initialize();
-  // workflow.start();
 
+  TLC_interface interf;
   Protein_loader loader;
   Protein_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // xfc todo define loader() for protein
   boost::program_options::variables_map vm;
-  parse_command_line(argv, argc, vm, loader);
+  parse_command_line(argv, argc, vm, loader, interf);
 
   // if (vm.count("mode")){}
 
-  Tripeptide_loop_closure_engine eng;
+
+  typename Protein_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
+  prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
+  // prl_mcsl.set_loaded_occupancy_mode(3);
+  prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
+  loader.load(false, out);
+
+  // Todo: create TLC_interface
+  interf.set_protein( loader.get_protein_representations()[0] );
+
+  Tripeptide_loop_closure_engine eng(interf);
 
   std::ostream* out = &std::cout; // todo: filestream
   bool verbose = true;
