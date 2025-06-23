@@ -46,6 +46,7 @@ public:
 // Implementation
 //i===============================================================================
 
+// 4 points  or from data internalsf
 
 template <class PCRep, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,PointD,NT>::
@@ -123,7 +124,7 @@ infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
       constraints.get_anchors().set_CA3(CA3);
       constraints.get_anchors().set_C3(C3);
     }
-
+  // extract from data
   else
     {
       constraints.get_anchors().set_N1(m_P0[0]);
