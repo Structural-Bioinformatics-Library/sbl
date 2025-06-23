@@ -44,7 +44,7 @@ class Tripeptide_loop_closure_engine
       std::vector<std::array<CGAL::Gmpfr,27>> m_coords;
 
     protected:
-      void Tripeptide_loop_closure_engine::grab_P0();
+      void grab_P0();
       
       void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
@@ -57,11 +57,8 @@ class Tripeptide_loop_closure_engine
 	this->grab_P0();
 
 	TLC_constraints_loader cons_loader(m_interf.get_constraints_type(), m_interf.get_precision_factor());
-	cons_loader.load_constraints(m_interf.get_protein(), m_P0, interf.get_IC_fpath());
-	
-	 if (interf.get_anchor_fpath() != "")
-	   cons_loader.updated_anchors(interf.get_anchor_fpath());
-
+	cons_loader.load_constraints(m_interf.get_protein(), m_P0, 
+				     interf.get_IC_fpath(), interf.get_anchors_fpath());
 	 m_constraints = cons_loader.get_constraints();
       }
       

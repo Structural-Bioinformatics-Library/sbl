@@ -30,27 +30,30 @@ typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 using namespace SBL::CSB;
 
-template <class PCRep, class PointD, class NT>
+template <class PCRep, class Point, class PointD, class NT>
 class T_TLC_constraints_loader
 {
 public:
   typedef PCRep                                  Polypeptide_chain;
+  //typedef Point                                 Point;
   typedef PointD                                 Point_d;
   typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
-
+  
 protected:
   SBL::CSB::TLC_constraints_type m_ct;
   double m_precision_factor;
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
+  void update_anchors(const std::vector<Point_d>& P0, std::string anchor_fpath);// , Tripeptide_constraints& constraints);
+  
 public:
   T_TLC_constraints_loader(TLC_constraints_type ct, double precision_factor) : 
     m_ct(ct), m_precision_factor(precision_factor) {}
   
   // bool load(unsigned verbose, std::ostream& out)
-  void load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0_d, const std::string& internals_fpath);
-  void update_anchors(std::string anchor_fpath);// , Tripeptide_constraints& constraints);
+  void load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0_d, 
+			const std::string& internals_fpath,const std::string& anchors_fpath); 
   
   Tripeptide_constraints& get_constraints() {return m_constraints;}
   const Tripeptide_constraints& get_constraints() const {return m_constraints;}
@@ -58,11 +61,11 @@ public:
 
 // Implementation
 //i===============================================================================
-
 // 3 cases
-template <class PCRep, class PointD, class NT>
-void T_TLC_constraints_loader<PCRep,PointD,NT>::
-load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0, const std::string& internals_fpath)
+template <class PCRep, class Point, class PointD, class NT>
+void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
+load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0, 
+		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
 	      
@@ -153,21 +156,33 @@ load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0, const std
 	  }
 
       }// TLC_CONSTRAINTS_FILE_IC
-  }
+  }//load_constraints()
 
 
 // 4 points  or from data internalsf
 // pos of anchors from file or from P0
-template <class PCRep, class PointD, class NT>
-void T_TLC_constraints_loader<PCRep,PointD,NT>::
-update_anchors(std::string anchor_fpath) // , Tripeptide_constraints& constraints)
+template <class PCRep, class Point, class PointD, class NT>
+void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
+update_anchors(const std::vector<Point_d>& P0, std::string anchor_fpath)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
-  if(m_anchor_or_not) // read from file internalsf
+  // else : from P0
+  
+  // from P0
+  if (anchor_fpath == "")
+    {
+      m_constraints.get_anchors().set_N1(P0[0]);
+      m_constraints.get_anchors().set_CA1(P0[1]);
+      m_constraints.get_anchors().set_CA3(P0[7]);
+      m_constraints.get_anchors().set_C3(P0[8]);
+    }
+  // from specific file
+  else
     {
       Point N1,CA1,CA3,C3;
       std::vector<NT> coords(3);
+      std::ifstream internalsf(anchor_fpath);
 
       std::string line;
       std::getline(internalsf, line);
@@ -235,14 +250,7 @@ update_anchors(std::string anchor_fpath) // , Tripeptide_constraints& constraint
       m_constraints.get_anchors().set_CA3(CA3);
       m_constraints.get_anchors().set_C3(C3);
     }
-  // else : from P0
-  else
-    {
-      m_constraints.get_anchors().set_N1(m_P0[0]);
-      m_constraints.get_anchors().set_CA1(m_P0[1]);
-      m_constraints.get_anchors().set_CA3(m_P0[7]);
-      m_constraints.get_anchors().set_C3(m_P0[8]);
-    }
+
 
   // IC: internal coords from load()
   // Attention: this is to update the param passed as argument

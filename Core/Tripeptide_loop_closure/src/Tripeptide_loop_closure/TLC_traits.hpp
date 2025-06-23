@@ -15,6 +15,16 @@
 
 #include "TLC_constraints_loader.hpp"
 
+class WordDelimitedBydash : public std::string
+{};
+
+std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
+   std::getline(is, output, '-');
+   return is;
+}
+
+
+
 //! [typedefs]
 typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
 typedef Conformation_traits::Conformation            Conformation;
@@ -55,7 +65,7 @@ typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 // To infer the constraints
 
 
-typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_d, NT> TLC_constraints_loader;
+typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, Point_d, NT> TLC_constraints_loader;
 
 // What is needed to run TLC
 class TLC_interface{
@@ -64,13 +74,13 @@ public:
   
   char m_chainid = ' ';
   std::vector<std::string> m_resids;
-  double m_precision_factor m_pf; //  = 0.0; 
+  double m_precision_factor = 0.0; 
   double get_precision_factor() const {return m_precision_factor;}
   
   std::string m_output_prefix = "";
   std::string m_odir = "";
   
-  Protein_representation* m_prot = NULL;
+
   
   // xfc todo handle the other types of constraints
   TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
@@ -80,8 +90,8 @@ public:
   std::string& get_IC_fpath(){return m_internalfilepath;}
   
   bool m_anchor_or_not; // using anchors 
-  std::string m_anchor_fpath="";
-  std::string& get_anchor_fpath(){return m_internalfilepath;}
+  std::string m_anchors_fpath="";
+  std::string& get_anchors_fpath(){return m_internalfilepath;}
   
   void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
   std::string get_pdb_fpath() const{ return m_pdb_fpath;}
@@ -94,23 +104,27 @@ public:
       // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
       m_resids = std::vector<std::string>((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
       if(m_resids.size()!=3){
-	std::cerr << m_resids.size() <<" provide 3 residue ids seperated by - (option -r)" << std::endl; return false;
+	std::cerr << m_resids.size() <<" provide 3 residue ids seperated by - (option -r)" << std::endl;
 	assert(0);
       }
   }
-
+  
+  bool m_show_side_chains = false;
   void set_show_side_chains(bool b)   {m_show_side_chains=b;}
   bool show_side_chains() const{return m_show_side_chains;}
   
+  bool m_show_whole_protein = false;
   void set_show_whole_protein(bool b) {m_show_whole_protein=b;}
   bool show_whole_protein() const{ return m_show_whole_protein;}
 
   void set_output_prefix(std::string op) {m_output_prefix = op;}
   std::string get_output_prefix() const{ return m_output_prefix;}
-  
+
+  std::string m_output_directory="";
   void set_output_directory(std::string od) {m_output_directory = od;}
   std::string get_output_directory() const{ return m_output_directory;}
   
+  Protein_representation* m_prot = NULL;
   void set_protein(Protein_representation* prot) {m_prot = prot;}
   Protein_representation* get_protein() {return m_prot;}
 };
