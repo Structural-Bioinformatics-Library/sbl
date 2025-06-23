@@ -20,28 +20,16 @@
 #include <iterator>
 #include <algorithm>
 
-// Atom
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
-#include <SBL/CSB/Particle_info_proteins.hpp>
-// MCS
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-// Builder
-// #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
-// Loader
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
-// Protein
-#include <SBL/CSB/Polypeptide_chain_representation.hpp>
-#include <SBL/CSB/Protein_representation.hpp>
-#include <SBL/IO/Protein_representation_loader.hpp>
+
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
+
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 
 #include <SBL/CSB/TLC_traits.hpp>
 
-class Tripeptide_loop_closure_engine : public SBL::Modules::Module_base
+class Tripeptide_loop_closure_engine
     {
         //! [typedefs]
     protected:
@@ -86,6 +74,25 @@ class Tripeptide_loop_closure_engine : public SBL::Modules::Module_base
 
 
     }; // end class
+
+
+          boost::program_options::options_description add_options(void)
+          {
+            boost::program_options::options_description options("Constraints Loader");
+            options.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
+            ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
+            ("user-defined-internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
+            ("anchor-positions-file", boost::program_options::value<boost::filesystem::path>(),  "specify anchor positions using a file")
+            ("data-internals", boost::program_options::bool_switch()->default_value(true),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
+            ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
+            ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
+            ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
+            ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
+            ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output");
+
+            return options;
+          }
+
 
 
 void write_line_atom_from_other_chain(){Covalent_structure& S, Protein_representation::Polypeptide_chains_iterator it, std::ofstream pdbout)

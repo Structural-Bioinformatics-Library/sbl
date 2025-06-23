@@ -1,3 +1,18 @@
+// Atom
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+#include <SBL/CSB/Particle_info_proteins.hpp>
+// MCS
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+// Builder
+// #include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+// Loader
+#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+// Protein
+#include <SBL/CSB/Polypeptide_chain_representation.hpp>
+#include <SBL/CSB/Protein_representation.hpp>
+#include <SBL/IO/Protein_representation_loader.hpp>
+
 
 //! [typedefs]
 typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
