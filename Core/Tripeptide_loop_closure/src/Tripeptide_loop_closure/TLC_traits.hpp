@@ -53,7 +53,7 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loa
 typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 // To infer the constraints
-enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTRAINTS_INTERNALS};
+enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_IC, TLC_CONSTRAINTS_STD, TLC_CONSTRAINTS_INTERNALS};
 
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_d, NT> TLC_constraints_loader;
 
@@ -78,10 +78,12 @@ public:
 
   std::string m_internalfilepath;
   std::string m_anchorfilepath;
-  bool m_data_or_not;
-  bool m_internal_or_not;
-  bool m_anchor_or_not;
-  bool m_standard_or_not;
+
+  bool m_data_or_not; // of the input data
+  bool m_internal_or_not; // spec in IC
+  bool m_anchor_or_not; // using anchors 
+  bool m_standard_or_not; // std values
+
   std::string& get_internal_file_path(){return m_internalfilepath;}
   std::string& get_anchor_file_path(){return m_internalfilepath;}
   bool& use_data(){return m_data_or_not;}

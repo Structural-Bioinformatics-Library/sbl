@@ -123,6 +123,7 @@ infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
       constraints.get_anchors().set_CA3(CA3);
       constraints.get_anchors().set_C3(C3);
     }
+
   else
     {
       constraints.get_anchors().set_N1(m_P0[0]);
@@ -130,31 +131,27 @@ infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
       constraints.get_anchors().set_CA3(m_P0[7]);
       constraints.get_anchors().set_C3(m_P0[8]);
     }
-  for(unsigned i=0;i<6;i++)
-    constraints.get_bond_length()[i]=m_bond_length[i];
-  for(unsigned i=0;i<7;i++)
-    constraints.get_bond_angle()[i]=m_bond_angles[i];
-  for(unsigned i=0;i<2;i++)
-    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
+
+  // transfer to constraints
+  for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
+  for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
+  for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
 
 }// get_constraints
 
 
 template <class PCRep, class PointD, class NT>
 void void T_TLC_constraints_loader<PCRep,PointD,NT>::
-infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
+infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
     //load constraints
     if(m_data_or_not)
       {
-	for(unsigned i=0;i<6;i++)
-	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
-	for(unsigned i=0;i<7;i++)
-	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
-	for(unsigned i=0;i<2;i++)
-	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
+	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
+	for(unsigned i=0;i<7;i++)	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
+	for(unsigned i=0;i<2;i++)	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
       }
     else if(m_standard_or_not)
       {
