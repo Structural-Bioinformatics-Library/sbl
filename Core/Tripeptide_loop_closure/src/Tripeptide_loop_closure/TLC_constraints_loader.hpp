@@ -33,36 +33,40 @@ public:
   typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
 
 protected:
+  TLC_constraints_type m_ct;
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
-
+  Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
+  
 public:
-  T_TLC_constraints_loader() {}
+  T_TLC_constraints_loader(TLC_constraints_type ct) : m_ct(ct) {}
   
   // bool load(unsigned verbose, std::ostream& out)
   void load_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
+  void updated_anchors(std::string anchor_fpath);// , Tripeptide_constraints& constraints);
   
-  void get_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
+  Tripeptide_constraints& get_constraints() {return m_constraints;}
+  const Tripeptide_constraints& get_constraints() const {return m_constraints;}
 };
 
 // Implementation
 //i===============================================================================
 
-
+// 3 cases
 template <class PCRep, class PointD, class NT>
 void void T_TLC_constraints_loader<PCRep,PointD,NT>::
 load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
-    //load constraints: from data : TLC_CONSTRAINTS_DATA
-    if(m_data_or_not)
+    // constraints from data
+    if(m_ct == TLC_CONSTRAINTS_DATA)
       {
 	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
 	for(unsigned i=0;i<7;i++)	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
 	for(unsigned i=0;i<2;i++)	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
       }
-    // TLC_CONSTRAINTS_STD
-    else if(m_standard_or_not)
+    // constraints: std values
+    else if(m_ct == TLC_CONSTRAINTS_STD)
       {
 	mpfr_t pi;
 	mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
@@ -92,7 +96,7 @@ load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, 
 
       }
     // from file of IC TLC_CONSTRAINTS_FILE_IC
-    else if(m_internal_or_not)
+    else if(m_ct == TLC_CONSTRAINTS_FILE_IC)
       {
 	std::ifstream internalsf(internals_fpath);
 
@@ -140,7 +144,7 @@ load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, 
 	    mpfr_set_str(m_torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
 	  }
 
-      }
+      }// TLC_CONSTRAINTS_FILE_IC
   }
 
 
@@ -148,7 +152,7 @@ load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, 
 // pos of anchors from file or from P0
 template <class PCRep, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,PointD,NT>::
-get_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
+update_anchors(std::string anchor_fpath) // , Tripeptide_constraints& constraints)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
@@ -218,24 +222,26 @@ get_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
 	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
 	}
       C3=Point(coords[0],coords[1],coords[2]);
-      constraints.get_anchors().set_N1(N1);
-      constraints.get_anchors().set_CA1(CA1);
-      constraints.get_anchors().set_CA3(CA3);
-      constraints.get_anchors().set_C3(C3);
+      m_constraints.get_anchors().set_N1(N1);
+      m_constraints.get_anchors().set_CA1(CA1);
+      m_constraints.get_anchors().set_CA3(CA3);
+      m_constraints.get_anchors().set_C3(C3);
     }
   // else : from P0
   else
     {
-      constraints.get_anchors().set_N1(m_P0[0]);
-      constraints.get_anchors().set_CA1(m_P0[1]);
-      constraints.get_anchors().set_CA3(m_P0[7]);
-      constraints.get_anchors().set_C3(m_P0[8]);
+      m_constraints.get_anchors().set_N1(m_P0[0]);
+      m_constraints.get_anchors().set_CA1(m_P0[1]);
+      m_constraints.get_anchors().set_CA3(m_P0[7]);
+      m_constraints.get_anchors().set_C3(m_P0[8]);
     }
 
   // IC: internal coords from load()
-  for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
-  for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
-  for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
+  // Attention: this is to update the param passed as argument
+  // xfc: obsolete since we now work  with m_constraints
+  //for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
+  //for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
+  //for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
 
 }// get_constraints
 

@@ -37,23 +37,10 @@ class Tripeptide_loop_closure_engine
     protected:
       TLC_interface& m_interf;
       
-        // std::string m_interf.pdb_file_path;
-        // std::string m_prefix;
-        std::string m_outputfolder;
-        //bool m_data;
-        //bool m_internal;
-        //bool m_standard;
-        // std::vector<std::string> m_resids;
-        // char m_chainid;
-        // Protein_representation* m_prot = NULL;
-
-        std::vector<Point> m_P0;
-        SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
-
-        //bool m_show_whole_protein;
-        //bool m_show_side_chains;
-        //void set_prot(Protein_representation& prot){this->prot=&prot;}
-
+      std::string m_outputfolder; // xfc check
+      
+      std::vector<Point> m_P0;
+      SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
       std::vector<std::array<CGAL::Gmpfr,27>> m_coords;
 
     protected:
@@ -67,25 +54,20 @@ class Tripeptide_loop_closure_engine
     public:
       Tripeptide_loop_closure_engine(TLC_interface& interf){
 	m_interf = interf;
-	grab_P0();
-	
-	// todo : pick the right one
-	// infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
-	// infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
+	this->grab_P0();
+
+	TLC_constraints_loader cons_loader(TLC_constraints_type  ct);
+	 cons_loader.load_constraints(m_interf.get_protein(), m_P0, interf.get_IC_fpath());
+
+	 if (interf.get_anchor_fpath() != "")
+	   cons_loader.updated_anchors(interf.get_anchor_fpath());
+
+	 m_constraints = cons_loader.get_constraints();
       }
       
       bool show_whole_protein(){return m_interf.show_whole_protein();}
       bool show_side_chains(){return m_interf.show_side_chains();}
 
-      // std::string& get_pdb_file_path(){return m_interf.pdb_file_path;}
-      // std::string& get_prefix(){return m_interf.get_output_prefix();}
-      // std::string& get_outputfolder(){return m_outputfolder;}
-      //bool& use_data(){return m_data_or_not;}
-      //bool& use_internal_file(){return m_internal_or_not;}
-      //bool& use_standard_internal(){return m_standard_or_not;}
-      // std::vector<std::string>& get_res_ids(){return m_resids;}
-      // char& get_chain_id(){return m_chainid;}
-      //double& get_precision_factor(){return m_precision;}
       SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_constraints;}
       std::vector<Point>& get_P0(){return m_P0;}
       

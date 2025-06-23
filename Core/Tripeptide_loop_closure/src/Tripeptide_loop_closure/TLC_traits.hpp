@@ -77,25 +77,14 @@ public:
   TLC_constraints_type get_constraints_type() const {return  m_constraints_type;}
 
   std::string m_internalfilepath;
-  std::string m_anchorfilepath;
-
-  bool m_data_or_not; // of the input data
-  bool m_internal_or_not; // spec in IC
+  std::string& get_IC_fpath(){return m_internalfilepath;}
+  
   bool m_anchor_or_not; // using anchors 
-  bool m_standard_or_not; // std values
-
-  std::string& get_internal_file_path(){return m_internalfilepath;}
-  std::string& get_anchor_file_path(){return m_internalfilepath;}
-  bool& use_data(){return m_data_or_not;}
-  bool& use_anchor_file(){return m_anchor_or_not;}
-  bool& use_internal_file(){return m_internal_or_not;}
-  bool& use_standard_internal(){return m_standard_or_not;}
-
-public:  
+  std::string m_anchor_fpath="";
+  std::string& get_anchor_fpath(){return m_internalfilepath;}
+  
   void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
   std::string get_pdb_fpath() const{ return m_pdb_fpath;}
-
-
 
   void set_chainid(char c) { m_chainid = c;}
   char get_chainid() const{ return m_chainid;}
