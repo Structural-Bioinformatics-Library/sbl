@@ -24,26 +24,33 @@
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 //#include "TLC_traits.hpp"
 
-class Tripeptide_constraints_loader
+template <class PCRep, class PointD, class NT>
+class T_Tripeptide_constraints_loader
 {
+public:
+  typedef PCRep                                  Polypeptide_chain;
+  typedef PointD                                 Point_d;
+  typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
+
 protected:
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
 
 public:
+  T_Tripeptide_constraints_loader() {}
+  
   // bool load(unsigned verbose, std::ostream& out)
- void infer(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath);
-  SBL::CSB::T_Tripeptide_constraints<NT> get_constraints(std::string anchor_fpath);
+  void infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
+  void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
 };
 
 // Implementation
 //i===============================================================================
 
 
-
-
-        SBL::CSB::T_Tripeptide_constraints<Tripeptide_constraints_loader_from_pdb::NT> Tripeptide_constraints_loader_from_pdb::get_constraints(std::string anchor_fpath){
-
-             SBL::CSB::T_Tripeptide_constraints<NT> constraints;
+template <class PCRep, class PointD, class NT>
+void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
+{
+  //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
 	     
              if(m_anchor_or_not)
              {
@@ -133,7 +140,8 @@ public:
         }// get_constraints
 
 
- bool load(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
+template <class PCRep, class PointD, class NT>
+void infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
