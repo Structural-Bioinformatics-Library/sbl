@@ -59,6 +59,8 @@ class Tripeptide_loop_closure_engine
       std::vector<std::array<CGAL::Gmpfr,27>> m_coords;
 
     protected:
+      void Tripeptide_loop_closure_engine::grab_P0();
+      
       void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
       void write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout);
@@ -87,6 +89,63 @@ class Tripeptide_loop_closure_engine
     }; // end class
 
 
+
+//i===============================================================================
+
+
+void Tripeptide_loop_closure_engine::grab_P0(){
+  int buffer_res_index=0;
+  //bool missing_anchor=false;
+  // std::vector<Point> P0(9);
+  //Alocate space for constraints
+  NT bond_angles[7],bond_length[6],torsion_angles[2];
+  //get Point coordinates
+  unsigned num_cf=0; // num coords found
+              
+  // process the correct chain
+  for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
+    {
+      if(! S.is_embedded(*i)) continue;
+
+      std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+      char ins=S.get_graph()[*i].atom->insertion_code();
+      if(ins!=' ') resid+=ins;
+
+      // find N CA C for resid
+      // while(m_resids[buffer_res_index]==resid && i != S.particles_end(false)) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+      while(m_resids[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+	{
+	  //CGAL::Gmpfr x,y,z;
+	  if(S.get_graph()[*i].atom->atom_name()=="N"){
+	    m_P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	  else if(S.get_graph()[*i].atom->atom_name()=="CA"){
+	    m_P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	  else if(S.get_graph()[*i].atom->atom_name()=="C"){
+	    m_P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	  i++;
+
+	  if (num_cf==9) break;
+	  else 			      // update resid
+	    // if(i != S.particles_end(false) && S.is_embedded(*i)) // xfc
+	    if(i != S.particles_end() && S.is_embedded(*i)){
+	      std::string buffer=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+				  
+	      ins = S.get_graph()[*i].atom->insertion_code();
+	      if(ins!=' ') buffer+=ins;
+	      // moved to the next residue: update resid and the index on the aa to find
+	      if(resid!=buffer && buffer_res_index<2){ // xfc resume here
+		resid=buffer;
+		buffer_res_index+=1;
+		continue; // does not brake the iteration since nothing after in the while() !!!
+	      }
+	    }// resid updated
+	}//while m_resids: find N CA C of resid
+      if (num_cf==9) break;//exit the for(;;) on particles
+    }// for S.particles_begin()
+}// iter on chains
+assert(num_cf==9); // we must have found the (N,CA,C) of the 3 residues
+
+}
  
 
 

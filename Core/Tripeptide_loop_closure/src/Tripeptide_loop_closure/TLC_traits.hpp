@@ -95,6 +95,10 @@ public:
       std::istringstream iss(resids);
       // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
       m_resids = std::vector<std::string>((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
+      if(m_resids.size()!=3){
+	std::cerr << m_resids.size() <<" provide 3 residue ids seperated by - (option -r)" << std::endl; return false;
+	assert(0);
+      }
   }
 
   void set_show_side_chains(bool b)   {m_show_side_chains=b;}
