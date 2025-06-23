@@ -13,6 +13,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
+#include "TLC_constraints_loader.hpp"
 
 //! [typedefs]
 typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;

@@ -25,7 +25,7 @@
 //#include "TLC_traits.hpp"
 
 template <class PCRep, class PointD, class NT>
-class T_Tripeptide_constraints_loader
+class T_TLC_constraints_loader
 {
 public:
   typedef PCRep                                  Polypeptide_chain;
@@ -36,7 +36,7 @@ protected:
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
 
 public:
-  T_Tripeptide_constraints_loader() {}
+  T_TLC_constraints_loader() {}
   
   // bool load(unsigned verbose, std::ostream& out)
   void infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
@@ -48,7 +48,8 @@ public:
 
 
 template <class PCRep, class PointD, class NT>
-void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
+void T_TLC_constraints_loader<PCRep,PointD,NT>::
+infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
   if(m_anchor_or_not)
@@ -140,7 +141,8 @@ void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constra
 
 
 template <class PCRep, class PointD, class NT>
-void infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
+void void T_TLC_constraints_loader<PCRep,PointD,NT>::
+infer_constraints(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
