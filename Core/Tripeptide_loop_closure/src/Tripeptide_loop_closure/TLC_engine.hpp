@@ -52,8 +52,7 @@ class Tripeptide_loop_closure_engine
       void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
     public:
-      Tripeptide_loop_closure_engine(TLC_interface& interf){
-	m_interf = interf;
+      Tripeptide_loop_closure_engine(TLC_interface& interf) : 	m_interf(interf) {
 	this->grab_P0();
 
 	TLC_constraints_loader cons_loader(m_interf.get_constraints_type(), m_interf.get_precision_factor());
@@ -79,14 +78,13 @@ class Tripeptide_loop_closure_engine
 
 void Tripeptide_loop_closure_engine::grab_P0(){
   int buffer_res_index=0;
-  //bool missing_anchor=false;
-  // std::vector<Point> P0(9);
-  //Alocate space for constraints
-  NT bond_angles[7],bond_length[6],torsion_angles[2];
-  //get Point coordinates
+  // NT bond_angles[7],bond_length[6],torsion_angles[2];
   unsigned num_cf=0; // num coords found
-              
+  
   // process the correct chain
+  // todo xfc: check chainid // if(P->get_chain_id()!=m_chainid) continue;    
+  Covalent_structure m_interf.get_protein()->get_covalent_structure();
+  
   for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
       if(! S.is_embedded(*i)) continue;
