@@ -56,9 +56,9 @@ class Tripeptide_loop_closure_engine
 	m_interf = interf;
 	this->grab_P0();
 
-	TLC_constraints_loader cons_loader(TLC_constraints_type  ct);
-	 cons_loader.load_constraints(m_interf.get_protein(), m_P0, interf.get_IC_fpath());
-
+	TLC_constraints_loader cons_loader(m_interf.get_constraints_type(), m_interf.get_precision_factor());
+	cons_loader.load_constraints(m_interf.get_protein(), m_P0, interf.get_IC_fpath());
+	
 	 if (interf.get_anchor_fpath() != "")
 	   cons_loader.updated_anchors(interf.get_anchor_fpath());
 

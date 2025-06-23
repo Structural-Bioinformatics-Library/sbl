@@ -29,7 +29,7 @@ typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
 typedef SBL::GT::T_Point_cloud_rigid_registration_3<double> registration;
 
 // MCU
-typedef SBL::CSB::Molecular_coordinates_utilities MCU;
+// typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 // Atom
 typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
@@ -61,11 +61,11 @@ typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_d, NT> 
 class TLC_interface{
 public:
   std::string m_pdb_fpath = "";
-
-
+  
   char m_chainid = ' ';
   std::vector<std::string> m_resids;
-  double m_precision_factor m_pf = 0.0; 
+  double m_precision_factor m_pf; //  = 0.0; 
+  double get_precision_factor() const {return m_precision_factor;}
   
   std::string m_output_prefix = "";
   std::string m_odir = "";

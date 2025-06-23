@@ -20,6 +20,10 @@
 #include <iterator>
 #include <algorithm>
 
+#include <SBL/CSB/Molecular_coordinates_utilities.hpp>
+using namespace SBL::CSB;
+
+typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 //#include "TLC_traits.hpp"
@@ -36,15 +40,17 @@ public:
 
 protected:
   SBL::CSB::TLC_constraints_type m_ct;
+  double m_precision_factor;
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
 public:
-  T_TLC_constraints_loader(TLC_constraints_type ct) : m_ct(ct) {}
+  T_TLC_constraints_loader(TLC_constraints_type ct, double precision_factor) : 
+    m_ct(ct), m_precision_factor(precision_factor) {}
   
   // bool load(unsigned verbose, std::ostream& out)
-  void load_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
-  void updated_anchors(std::string anchor_fpath);// , Tripeptide_constraints& constraints);
+  void load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0_d, const std::string& internals_fpath);
+  void update_anchors(std::string anchor_fpath);// , Tripeptide_constraints& constraints);
   
   Tripeptide_constraints& get_constraints() {return m_constraints;}
   const Tripeptide_constraints& get_constraints() const {return m_constraints;}
@@ -56,9 +62,9 @@ public:
 // 3 cases
 template <class PCRep, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,PointD,NT>::
-load_constraints(Polypeptide_chain& P, std::vector<Point_d>& P0, std::string internals_fpath)
+load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0, const std::string& internals_fpath)
   {
-    NT::set_default_precision(NT::get_default_precision()*m_precision);
+    NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
 	      
     // constraints from data
     if(m_ct == TLC_CONSTRAINTS_DATA)
