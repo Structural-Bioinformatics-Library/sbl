@@ -31,6 +31,8 @@ namespace SBL
   namespace CSB
   {
 
+enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTRAINTS_FILE_IC};
+
 /**
 \sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_anchors,Anchor atoms around the moving atoms for the tripeptide loop closure.,
     \details Anchor atoms around the moving atoms for the tripeptide loop closure.

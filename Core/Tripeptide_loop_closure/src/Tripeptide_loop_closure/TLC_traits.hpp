@@ -53,7 +53,7 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loa
 typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 // To infer the constraints
-enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTRAINTS_FILE_IC};
+
 
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_d, NT> TLC_constraints_loader;
 

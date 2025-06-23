@@ -24,6 +24,8 @@
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 //#include "TLC_traits.hpp"
 
+using namespace SBL::CSB;
+
 template <class PCRep, class PointD, class NT>
 class T_TLC_constraints_loader
 {
@@ -33,7 +35,7 @@ public:
   typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
 
 protected:
-  TLC_constraints_type m_ct;
+  SBL::CSB::TLC_constraints_type m_ct;
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
@@ -53,8 +55,8 @@ public:
 
 // 3 cases
 template <class PCRep, class PointD, class NT>
-void void T_TLC_constraints_loader<PCRep,PointD,NT>::
-load_constraints(Polypeptide_chain_representation& P, std::vector<Point_d>& P0, std::string internals_fpath)
+void T_TLC_constraints_loader<PCRep,PointD,NT>::
+load_constraints(Polypeptide_chain& P, std::vector<Point_d>& P0, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
