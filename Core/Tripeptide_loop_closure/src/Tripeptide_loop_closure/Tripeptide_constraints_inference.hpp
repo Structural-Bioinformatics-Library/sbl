@@ -26,20 +26,13 @@
 
 class Tripeptide_constraints_loader_from_pdb 
 {
-  //! [typedefs]
 protected:
-  
-
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
-  std::vector<Point> m_P0;
 
 public:
-  // std::string& get_pdb_file_path(){return m_pdb_file_path;}
-
-
 
   // bool load(unsigned verbose, std::ostream& out)
-  bool load(Polypeptide_chain_representation& P)
+  bool load(Polypeptide_chain_representation& P, std::vector<Point_d> P0_d, std::string internals_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision);
 	      
@@ -84,7 +77,7 @@ public:
       }
     else if(m_internal_or_not)
       {
-	std::ifstream internalsf(m_internalfilepath);
+	std::ifstream internalsf(internals_fpath);
 	std::string line;
 	std::getline(internalsf, line);
 	while(line[line.find_first_not_of(' ')]=='#')
