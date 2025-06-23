@@ -51,93 +51,92 @@ template <class PCRep, class PointD, class NT>
 void infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
-	     
-             if(m_anchor_or_not)
-             {
-                 Point N1,CA1,CA3,C3;
-                 std::vector<NT> coords(3);
+  if(m_anchor_or_not)
+    {
+      Point N1,CA1,CA3,C3;
+      std::vector<NT> coords(3);
 
-                 std::string line;
-                 std::getline(internalsf, line);
-                 while(line[line.find_first_not_of(' ')]=='#')
-                   std::getline(internalsf, line);
-                 std::istringstream iss(line);
-                 std::vector<std::string> N1_str(3);
-                 for(unsigned i=0;i<N1_str.size();i++)
-                     iss >> N1_str[i];
-                 for(unsigned i=0;i<3;i++)
-                 {
-                     int n1 = N1_str[i].length();
-                     char charPx[n1+1];
-                     std::strcpy(charPx, N1_str[i].c_str());
-                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
-                 }
-                 N1=Point(coords[0],coords[1],coords[2]);
-                 std::getline(internalsf, line);
-                 while(line[line.find_first_not_of(' ')]=='#')
-                   std::getline(internalsf, line);
-                 std::istringstream iss2(line);
-                 std::vector<std::string> CA1_str(3);
-                 for(unsigned i=0;i<CA1_str.size();i++)
-                     iss2 >> CA1_str[i];
-                 for(unsigned i=0;i<3;i++)
-                 {
-                     int n1 = CA1_str[i].length();
-                     char charPx[n1+1];
-                     std::strcpy(charPx, CA1_str[i].c_str());
-                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
-                 }
-                 CA1=Point(coords[0],coords[1],coords[2]);
-                 std::getline(internalsf, line);
-                 while(line[line.find_first_not_of(' ')]=='#')
-                   std::getline(internalsf, line);
-                 std::istringstream iss3(line);
-                 std::vector<std::string> CA3_str(3);
-                 for(unsigned i=0;i<CA3_str.size();i++)
-                     iss3 >> CA3_str[i];
-                 for(unsigned i=0;i<3;i++)
-                 {
-                     int n1 = CA3_str[i].length();
-                     char charPx[n1+1];
-                     std::strcpy(charPx, CA3_str[i].c_str());
-                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
-                 }
-                 CA3=Point(coords[0],coords[1],coords[2]);
-                 std::getline(internalsf, line);
-                 while(line[line.find_first_not_of(' ')]=='#')
-                   std::getline(internalsf, line);
-                 std::istringstream iss4(line);
-                 std::vector<std::string> C3_str(3);
-                 for(unsigned i=0;i<C3_str.size();i++)
-                     iss4 >> C3_str[i];
-                 for(unsigned i=0;i<3;i++)
-                 {
-                     int n1 = C3_str[i].length();
-                     char charPx[n1+1];
-                     std::strcpy(charPx, C3_str[i].c_str());
-                     mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
-                 }
-                 C3=Point(coords[0],coords[1],coords[2]);
-                 constraints.get_anchors().set_N1(N1);
-                 constraints.get_anchors().set_CA1(CA1);
-                 constraints.get_anchors().set_CA3(CA3);
-                 constraints.get_anchors().set_C3(C3);
-             }
-             else
-             {
-              constraints.get_anchors().set_N1(m_P0[0]);
-              constraints.get_anchors().set_CA1(m_P0[1]);
-              constraints.get_anchors().set_CA3(m_P0[7]);
-              constraints.get_anchors().set_C3(m_P0[8]);
-             }
-              for(unsigned i=0;i<6;i++)
-                  constraints.get_bond_length()[i]=m_bond_length[i];
-                for(unsigned i=0;i<7;i++)
-                  constraints.get_bond_angle()[i]=m_bond_angles[i];
-                for(unsigned i=0;i<2;i++)
-                  constraints.get_torsion_angle()[i]=m_torsion_angles[i];
-              return constraints;
-        }// get_constraints
+      std::string line;
+      std::getline(internalsf, line);
+      while(line[line.find_first_not_of(' ')]=='#')
+	std::getline(internalsf, line);
+      std::istringstream iss(line);
+      std::vector<std::string> N1_str(3);
+      for(unsigned i=0;i<N1_str.size();i++)
+	iss >> N1_str[i];
+      for(unsigned i=0;i<3;i++)
+	{
+	  int n1 = N1_str[i].length();
+	  char charPx[n1+1];
+	  std::strcpy(charPx, N1_str[i].c_str());
+	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+	}
+      N1=Point(coords[0],coords[1],coords[2]);
+      std::getline(internalsf, line);
+      while(line[line.find_first_not_of(' ')]=='#')
+	std::getline(internalsf, line);
+      std::istringstream iss2(line);
+      std::vector<std::string> CA1_str(3);
+      for(unsigned i=0;i<CA1_str.size();i++)
+	iss2 >> CA1_str[i];
+      for(unsigned i=0;i<3;i++)
+	{
+	  int n1 = CA1_str[i].length();
+	  char charPx[n1+1];
+	  std::strcpy(charPx, CA1_str[i].c_str());
+	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+	}
+      CA1=Point(coords[0],coords[1],coords[2]);
+      std::getline(internalsf, line);
+      while(line[line.find_first_not_of(' ')]=='#')
+	std::getline(internalsf, line);
+      std::istringstream iss3(line);
+      std::vector<std::string> CA3_str(3);
+      for(unsigned i=0;i<CA3_str.size();i++)
+	iss3 >> CA3_str[i];
+      for(unsigned i=0;i<3;i++)
+	{
+	  int n1 = CA3_str[i].length();
+	  char charPx[n1+1];
+	  std::strcpy(charPx, CA3_str[i].c_str());
+	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+	}
+      CA3=Point(coords[0],coords[1],coords[2]);
+      std::getline(internalsf, line);
+      while(line[line.find_first_not_of(' ')]=='#')
+	std::getline(internalsf, line);
+      std::istringstream iss4(line);
+      std::vector<std::string> C3_str(3);
+      for(unsigned i=0;i<C3_str.size();i++)
+	iss4 >> C3_str[i];
+      for(unsigned i=0;i<3;i++)
+	{
+	  int n1 = C3_str[i].length();
+	  char charPx[n1+1];
+	  std::strcpy(charPx, C3_str[i].c_str());
+	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
+	}
+      C3=Point(coords[0],coords[1],coords[2]);
+      constraints.get_anchors().set_N1(N1);
+      constraints.get_anchors().set_CA1(CA1);
+      constraints.get_anchors().set_CA3(CA3);
+      constraints.get_anchors().set_C3(C3);
+    }
+  else
+    {
+      constraints.get_anchors().set_N1(m_P0[0]);
+      constraints.get_anchors().set_CA1(m_P0[1]);
+      constraints.get_anchors().set_CA3(m_P0[7]);
+      constraints.get_anchors().set_C3(m_P0[8]);
+    }
+  for(unsigned i=0;i<6;i++)
+    constraints.get_bond_length()[i]=m_bond_length[i];
+  for(unsigned i=0;i<7;i++)
+    constraints.get_bond_angle()[i]=m_bond_angles[i];
+  for(unsigned i=0;i<2;i++)
+    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
+  return constraints;
+}// get_constraints
 
 
 template <class PCRep, class PointD, class NT>

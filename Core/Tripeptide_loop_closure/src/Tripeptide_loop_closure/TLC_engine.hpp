@@ -31,8 +31,6 @@
 
 
 
-
-
 class Tripeptide_loop_closure_engine
     {
         //! [typedefs]
@@ -50,7 +48,7 @@ class Tripeptide_loop_closure_engine
         // Protein_representation* m_prot = NULL;
 
         std::vector<Point> m_P0;
-        SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
+        SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints; // xfc resume here
 
         //bool m_show_whole_protein;
         //bool m_show_side_chains;
@@ -67,7 +65,13 @@ class Tripeptide_loop_closure_engine
       void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
     public:
-      Tripeptide_loop_closure_engine(TLC_interface& interf){m_interf = interf;}
+      Tripeptide_loop_closure_engine(TLC_interface& interf){
+	m_interf = interf;
+	grab_P0();
+	// todo : pick the right one
+	// infer_constraints(Polypeptide_chain& P, std::vector<Point_d> P0_d, std::string internals_fpath);
+	// infer_constraints(std::string anchor_fpath, Tripeptide_constraints& constraints);
+      }
       
       bool show_whole_protein(){return m_interf.show_whole_protein();}
       bool show_side_chains(){return m_interf.show_side_chains();}
