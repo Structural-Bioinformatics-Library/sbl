@@ -283,7 +283,8 @@ write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterat
   // p++;
 }
 
-void 	write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout){
+void Tripeptide_loop_closure_engine::
+write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout){
   std::string atomline="ATOM  ";
   for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
     atomline+=" ";
@@ -316,8 +317,8 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 
   m_coords.reserve(16);
   
-  get_loop_solutions get_soltns;
-  get_soltns(m_constraints, m_coords, verbose, out);
+  TLC_solver get_soltns; // xfc get_loop_solutions get_soltns;
+  get_soltns(m_constraints, m_coords, verbose, out);//xfc2
 	  
   if(m_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;

@@ -83,20 +83,20 @@ namespace SBL
             double squared_cosine;
             uv=CGAL::cross_product(u,v);
             vw=CGAL::cross_product(v,w);
-            squared_cosine=CGAL::sign(uv*vw)*std::pow(uv*vw,2)/((uv*uv)*(vw*vw));
+            squared_cosine=double(CGAL::sign(uv*vw))*std::pow(uv*vw,2)/((uv*uv)*(vw*vw));// xfc cast double()
             CGAL::Sign sign = CGAL::sign(squared_cosine);
             double double_angle_cosine = 2*CGAL::abs(squared_cosine) - 1;
             double angle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;
             if(sign == CGAL::NEGATIVE)
                 angle = CGAL_PI - angle;
             double dummy= w.x()*(-u.y()*v.z()+v.y()*u.z())+w.y()*(-v.x()*u.z()+u.x()*v.z())+w.z()*(-u.x()*v.y()+v.x()*u.y());
-            return -CGAL::sign(dummy)*angle;
+            return -double(CGAL::sign(dummy))*angle;// xfc  cast double()
         }
         double Molecular_coordinates_utilities::get_bond_angle(Vector_d u,Vector_d v)
         {
             double sscosine,bangle;
             sscosine=u*v;
-            sscosine=-CGAL::sign(sscosine)*sscosine*sscosine/((u*u)*(v*v));
+            sscosine=-double(CGAL::sign(sscosine))*sscosine*sscosine/((u*u)*(v*v)); //xfc cast double()
             CGAL::Sign sign = CGAL::sign(sscosine);
             double double_angle_cosine = 2*CGAL::abs(sscosine) - 1;
             bangle = SBL::GT::Trigonometric_interval_kernel::Get_arc_cosinus()(double_angle_cosine)/2;

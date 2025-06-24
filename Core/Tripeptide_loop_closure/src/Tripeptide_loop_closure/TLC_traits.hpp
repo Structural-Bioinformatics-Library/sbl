@@ -29,7 +29,7 @@ std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
 typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
 typedef Conformation_traits::Conformation            Conformation;
 typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
-typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_loop_solutions;
+typedef SBL::CSB::T_Tripeptide_loop_closure<K> TLC_solver; // xfc get_loop_solutions;
 
 typedef CGAL::Gmpfr NT;
 typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
