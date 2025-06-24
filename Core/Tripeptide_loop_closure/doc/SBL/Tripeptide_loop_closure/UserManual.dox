@@ -145,7 +145,7 @@ by red gaps on the Figure.
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
 \li template <class NT> class SBL::CSB::T_Tripeptide_constraints; (Tripeptide_loop_closure_utilities.hpp)
-\li template <class PCRep, class Point, class NT> class T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
+\li template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
 
 \li class TLC_interface
 \li class Tripeptide_loop_closure_engine

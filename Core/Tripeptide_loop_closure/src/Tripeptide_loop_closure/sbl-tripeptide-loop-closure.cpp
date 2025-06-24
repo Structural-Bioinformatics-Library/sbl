@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
 
   TLC_interface interf;
   Protein_representation_loader loader;
-  Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
+  //Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // xfc todo define loader() for protein
   boost::program_options::variables_map vm;

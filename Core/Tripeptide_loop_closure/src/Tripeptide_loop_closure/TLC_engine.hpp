@@ -13,7 +13,7 @@
 #include <CGAL/Gmpfr.h>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
+//#include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Gmpfi.h>
 #include <iostream>
 #include <sstream>
@@ -41,8 +41,8 @@ class Tripeptide_loop_closure_engine
       
       std::vector<Point> m_P0;
       SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
-      // std::vector<std::array<CGAL::Gmpfr,27>> m_coords; // xfc now in TLC_traits
-      TLC_solutions_embeddings m_coords;
+      // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
+      TLC_solutions_embeddings m_sols_coords;
       
     protected:
       void grab_P0();
@@ -179,9 +179,9 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
       atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
       atomline+=S.get_graph()[*i].atom->insertion_code();
       atomline+="   ";
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+1].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+2].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+1].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+2].fr(),MPFR_RNDN)).substr(0,8);
       pdbout<<atomline<<std::endl;
     }
   else if(S.get_graph()[*i].atom->atom_name()=="CA")
@@ -203,9 +203,9 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
       atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
       atomline+=S.get_graph()[*i].atom->insertion_code();
       atomline+="   ";
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+3].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+4].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+5].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+3].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+4].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+5].fr(),MPFR_RNDN)).substr(0,8);
       pdbout<<atomline<<std::endl;
     }
   else if(S.get_graph()[*i].atom->atom_name()=="C")
@@ -227,9 +227,9 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
       atomline+=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
       atomline+=S.get_graph()[*i].atom->insertion_code();
       atomline+="   ";
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+6].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+7].fr(),MPFR_RNDN)).substr(0,8);
-      atomline+=std::to_string(mpfr_get_d(m_coords[soln][buffer_res_index*9+8].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+6].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+7].fr(),MPFR_RNDN)).substr(0,8);
+      atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+8].fr(),MPFR_RNDN)).substr(0,8);
       pdbout<<atomline<<std::endl;
     }
 }
@@ -316,22 +316,22 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
   Point_d bufferpoint;
   //Computes solutions
 
-  m_coords.reserve(16);
+  m_sols_coords.reserve(16);
   
   TLC_solver get_soltns; // xfc get_loop_solutions get_soltns;
-  get_soltns(m_constraints, m_coords, verbose, out);//xfc2
+  get_soltns(m_constraints, m_sols_coords, verbose, out);//xfc2
 	  
-  if(m_coords.size()==0){
+  if(m_sols_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;
     return; 
   }
           
   //For all solutions write pdb
-  for(unsigned soln=0; soln < m_coords.size();soln++)
+  for(unsigned soln=0; soln < m_sols_coords.size();soln++)
     {
       //double rmsd=0;
       for(unsigned i=0;i<P1.size();i++)
-	P1[i]=Point_d(m_coords[soln][i*3].to_double(), m_coords[soln][i*3+1].to_double(), m_coords[soln][i*3+2].to_double());
+	P1[i]=Point_d(m_sols_coords[soln][i*3].to_double(), m_sols_coords[soln][i*3+1].to_double(), m_sols_coords[soln][i*3+2].to_double());
       for(unsigned i=0;i<P0_d.size();i++)
 	P0_d[i]=Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
       /*

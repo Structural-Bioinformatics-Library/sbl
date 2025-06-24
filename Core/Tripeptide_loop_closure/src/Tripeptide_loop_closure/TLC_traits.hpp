@@ -15,6 +15,13 @@
 
 #include "TLC_constraints_loader.hpp"
 
+namespace SBL
+{
+  namespace CSB
+  {
+
+using namespace SBL::CSB;
+
 class WordDelimitedBydash : public std::string
 {};
 
@@ -67,7 +74,7 @@ typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 // To infer the constraints
 
 
-typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, Point_d, NT> TLC_constraints_loader;
+typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, NT> TLC_constraints_loader;
 
 // What is needed to run TLC
 class TLC_interface{
@@ -148,3 +155,5 @@ public:
   void set_verbose(bool b){m_verbose=b;}
 };
 
+}
+}

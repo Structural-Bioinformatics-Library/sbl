@@ -13,7 +13,7 @@
 #include <CGAL/Gmpfr.h>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
+//#include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Gmpfi.h>
 #include <iostream>
 #include <sstream>
@@ -30,7 +30,6 @@ typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 namespace SBL
 {
-
   namespace CSB
   {
 
