@@ -36,9 +36,6 @@ class Tripeptide_loop_closure_engine
         //! [typedefs]
     protected:
       TLC_interface& m_interf;
-      
-      std::string m_outputfolder; // xfc check
-      
       std::vector<Point> m_P0;
       SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
       // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
@@ -46,7 +43,6 @@ class Tripeptide_loop_closure_engine
       
     protected:
       void grab_P0();
-      
       void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
       void write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout);
@@ -353,18 +349,16 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 
       //Create outputfile of solution n
       std::string outputfolder="";
-      std::string outputname="";
+      std::string ofpath="";
       if(m_interf.get_pdb_fpath().rfind("/") != std::string::npos)
-	outputname=m_interf.get_pdb_fpath().substr(m_interf.get_pdb_fpath().rfind("/") + 1);
+	ofpath=m_interf.get_pdb_fpath().substr(m_interf.get_pdb_fpath().rfind("/") + 1);
       else
-	outputname=m_interf.get_pdb_fpath();
-      outputname.replace(outputname.end()-4,outputname.end(),"-solution-"+std::to_string(soln+1)+".pdb");
-      if(m_outputfolder==".")
-	m_outputfolder="";
-      else if(m_outputfolder.size()>0 && m_outputfolder.back()!='/')
-	m_outputfolder+="/";
-      outputname=m_outputfolder+m_interf.get_output_prefix()+outputname;
-      std::ofstream pdbout (outputname, std::ofstream::out);
+	ofpath=m_interf.get_pdb_fpath();
+      ofpath.replace(ofpath.end()-4,ofpath.end(),"-solution-"+std::to_string(soln+1)+".pdb");
+      if(m_interf.m_odir.size()>0 && m_interf.m_odir.back()!='/')
+	m_interf.m_odir+="/";
+      ofpath=m_interf.m_odir + m_interf.get_output_prefix()+ofpath;
+      std::ofstream pdbout (ofpath, std::ofstream::out);
 
       //get Point coordinates
       for(Protein_representation::Polypeptide_chains_iterator it = m_interf.m_prot->chains_begin(); it != m_interf.m_prot->chains_end(); it++)

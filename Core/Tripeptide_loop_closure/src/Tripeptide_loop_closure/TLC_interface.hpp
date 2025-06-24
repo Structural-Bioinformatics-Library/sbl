@@ -32,8 +32,8 @@ public:
 
 public:
   std::string m_pdb_fpath = "";
-  std::string m_output_prefix = "";
-  std::string m_odir = "";
+  void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
+  std::string get_pdb_fpath() const{ return m_pdb_fpath;}
   
   double m_precision_factor = 0.0; 
   void set_precision_factor(double pf) {m_precision_factor = pf;}
@@ -53,8 +53,7 @@ public:
   std::string m_anchors_fpath="";
   std::string& get_anchors_fpath(){return m_anchors_fpath;}
   
-  void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
-  std::string get_pdb_fpath() const{ return m_pdb_fpath;}
+
 
   // chain processed from the PDB file loaded
   char m_chainid = ' ';
@@ -84,12 +83,13 @@ public:
   void set_show_whole_protein(bool b) {m_show_whole_protein=b;}
   bool show_whole_protein() const{ return m_show_whole_protein;}
 
+  std::string m_output_prefix = "";
   void set_output_prefix(std::string op) {m_output_prefix = op;}
   std::string get_output_prefix() const{ return m_output_prefix;}
 
-  std::string m_output_directory="";
-  void set_output_directory(std::string od) {m_output_directory = od;}
-  std::string get_output_directory() const{ return m_output_directory;}
+  std::string m_odir="";
+  void set_output_directory(std::string od) {m_odir = od;}
+  std::string get_output_directory() const{ return m_odir;}
   
   Protein_representation* m_prot = NULL;
   Polypeptide_chain* m_pcrep=NULL;
@@ -140,6 +140,8 @@ parse_command_line(int argc, char *argv[],
     ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
     ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
     ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output")
+    // ("odir", boost::program_options::value<std::string>(), "Output directory")
+    ("odir", boost::program_options::value<std::string>()->default_value("."), "Output directory")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
   
   // add options to vm
@@ -174,14 +176,16 @@ parse_command_line(int argc, char *argv[],
     interf.get_IC_fpath() = vm["user-defined-internals"].as<boost::filesystem::path>().string();
     interf.set_constraints_type( TLC_CONSTRAINTS_FILE_IC );
   }
-
+  
   if(vm.count("anchor-positions-file")!=0)
     interf.get_anchors_fpath() +=vm["anchor-positions-file"].as<boost::filesystem::path>().string(); // xfc2 += ???
+  
 
   interf.set_show_side_chains( vm["show-side-chains"].as<bool>() );
   interf.set_show_whole_protein( vm["show-whole-protein"].as<bool>() );
 
   // ??? ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=""; // xfc ???
+  interf.set_output_directory( vm["odir"].as<std::string>() );
   if(vm.count("output-prefix")!=0)
     interf.set_output_prefix(          vm["output-prefix"].as<std::string>() );
 
