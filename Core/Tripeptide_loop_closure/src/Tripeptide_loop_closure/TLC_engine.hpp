@@ -328,8 +328,6 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
   //For all solutions write pdb
   for(unsigned soln=0; soln < m_coords.size();soln++)
     {
-
-      //std::cout <<std::endl << soln <<std::endl;
       //double rmsd=0;
       for(unsigned i=0;i<P1.size();i++)
 	P1[i]=Point_d(m_coords[soln][i*3].to_double(), m_coords[soln][i*3+1].to_double(), m_coords[soln][i*3+2].to_double());
