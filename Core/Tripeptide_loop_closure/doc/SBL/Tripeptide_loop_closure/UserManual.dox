@@ -148,8 +148,8 @@ by red gaps on the Figure.
 <br><p><b> Main.</b>
 \li template <class NT> class SBL::CSB::T_Tripeptide_constraints; (Tripeptide_loop_closure_utilities.hpp)
 \li template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
-
-\li class TLC_interface (TLC_traits.hpp)
+\li template <class ProteinRepresentation> class SBL::CSB::T_TLC_options (TLC_options.hpp)
+\li File: TLC_types.hpp
 \li class Tripeptide_loop_closure_engine
 
 
