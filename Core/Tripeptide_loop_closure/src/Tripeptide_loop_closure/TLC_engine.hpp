@@ -29,8 +29,8 @@
 
 #include "TLC_traits.hpp"
 
-
-
+// The class gluing pieces together
+//i===============================================================================
 class Tripeptide_loop_closure_engine
     {
         //! [typedefs]

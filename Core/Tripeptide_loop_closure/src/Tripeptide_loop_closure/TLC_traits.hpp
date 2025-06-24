@@ -76,6 +76,8 @@ typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, NT> TLC_constraints_loader;
 
+// This class collects all options that need to be set in order to run  the TLC algorithm
+//i===============================================================================
 // What is needed to run TLC
 class TLC_interface{
 public:
@@ -87,25 +89,29 @@ public:
   void set_precision_factor(double pf) {m_precision_factor = pf;}
   double get_precision_factor() const {return m_precision_factor;}
   
-  // xfc todo handle the other types of constraints
+  // xfc todo handle the other types of constraints defining TLC: IC from data / std values / from a user provided file
   TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
   void set_constraints_type(TLC_constraints_type ct) { m_constraints_type = ct;}
   TLC_constraints_type get_constraints_type() const {return  m_constraints_type;}
   
+  // fpath for the user provided IC
   std::string m_IC_fpath = "";
   std::string& get_IC_fpath(){return m_IC_fpath;}
   
-  bool m_anchor_or_not; // using anchors 
+  // using anchors: specifying new coordinates for the two legs of the tripeptide
+  bool m_anchor_or_not; 
   std::string m_anchors_fpath="";
   std::string& get_anchors_fpath(){return m_anchors_fpath;}
   
   void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
   std::string get_pdb_fpath() const{ return m_pdb_fpath;}
 
+  // chain processed from the PDB file loaded
   char m_chainid = ' ';
   void set_chainid(char c) { m_chainid = c;}
   char get_chainid() const{ return m_chainid;}
 
+  // the 3 residues defining the TLC problem
   std::vector<std::string> m_resids;
   void set_resids(std::string resids){
       std::istringstream iss(resids);
@@ -119,6 +125,7 @@ public:
   std::vector<std::string>& get_resids() {return m_resids;}
   const std::vector<std::string>& get_resids() const {return m_resids;}
   
+  // options to dump or not regions outside TLC
   bool m_show_side_chains = false;
   void set_show_side_chains(bool b)   {m_show_side_chains=b;}
   bool show_side_chains() const{return m_show_side_chains;}

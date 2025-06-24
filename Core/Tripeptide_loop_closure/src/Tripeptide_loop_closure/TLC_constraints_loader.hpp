@@ -26,7 +26,7 @@ using namespace SBL::CSB;
 typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
-//#include "TLC_traits.hpp"
+
 
 namespace SBL
 {
@@ -34,6 +34,10 @@ namespace SBL
   {
 
 //using namespace SBL::CSB;
+
+// In this  class, the function load_constraints() fills an instance of  SBL::CSB::T_Tripeptide_constraints<NT> 
+// Recall that the cases are  TLC_CONSTRAINTS_DATA / TLC_CONSTRAINTS_STD /  TLC_CONSTRAINTS_FILE_IC)
+//i===============================================================================
 
 template <class PCRep, class Point, class NT>
 class T_TLC_constraints_loader
@@ -50,7 +54,7 @@ protected:
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
-  void update_anchors(const std::vector<Point>& P0, std::string anchor_fpath);// , Tripeptide_constraints& constraints);
+  void update_anchors(const std::vector<Point>& P0, std::string anchor_fpath);
   
 public:
   T_TLC_constraints_loader(TLC_constraints_type ct, double precision_factor) : 

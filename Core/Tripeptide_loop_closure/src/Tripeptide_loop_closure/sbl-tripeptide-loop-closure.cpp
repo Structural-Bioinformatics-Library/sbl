@@ -1,21 +1,21 @@
 //#include "Workflow_for_tripeptide_loop_closure.hpp"
 #include "TLC_engine.hpp"
 
-
+// This function is adding specific options to the Protein_representation_loader (which already has its own options)
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_representation_loader& loader, TLC_interface& interf)
 {
   bool help = false;
   
   // Step 1: options
+  // NB: these options mirror the data members from the class TLC_interface
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   boost::program_options::options_description description("TLC constraints Loader");
   description.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
     ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
     ("user-defined-internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
     ("anchor-positions-file", boost::program_options::value<boost::filesystem::path>(),  "specify anchor positions using a file")
-    ("data-internals", boost::program_options::bool_switch()->default_value(true),  "Use the internals found in data(all backbone atoms in the loop must be present in the file).")
-    ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
     ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
+    ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
     ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
     ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
     ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output")
@@ -47,9 +47,6 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   double pf = vm.count("anchor-positions-file")!=0 ? vm["precision-factor"].as<double>() : 1;
   interf.set_precision_factor(pf);
   
-  // check interf.set_IC_fpath( )      loader->get_internal_file_path()="";
-  // loader->use_data()=vm["data-internals"].as<bool>();
-  // TLC_constraints_type mode = TLC_CONSTRAINTS_DATA;
   // NB: default mode is interf.m_constraints_type = TLC_CONSTRAINTS_DATA
   if(vm["standard-internals"].as<bool>())
     interf.set_constraints_type( TLC_CONSTRAINTS_STD );
@@ -76,24 +73,27 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 int main(int argc, char *argv[])
 {
 
-  TLC_interface interf;
-  Protein_representation_loader loader;
-  
-  // xfc todo define loader() for protein
-  boost::program_options::variables_map vm;
-  parse_command_line(argc, argv, vm, loader, interf);
+  TLC_interface interf; // class specifying all theoptions: see TLC_traits.hpp
+  Protein_representation_loader prot_loader; // used to parse the PDB file and build the protein
 
-  typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
+  // add TLC specific options  to the command line parser
+  boost::program_options::variables_map vm;
+  parse_command_line(argc, argv, vm, prot_loader, interf);
+  
+  // prepare the loader to load the protein
+  typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = prot_loader.get_molecular_covalent_structure_loader();
   prl_mcsl.set_loaded_file_paths({interf.m_pdb_fpath});
   // prl_mcsl.set_loaded_occupancy_mode(3);
   prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
 
+  // load the protein
   std::ostream* out = &std::cout; // todo: filestream
-  loader.load(false, *out);
+  prot_loader.load(false, *out);
   
-  // Todo: create TLC_interface
-  interf.set_protein_and_pcrep( loader.get_protein_representations()[0] );
+  // pass the protein instance to the interface, so as to identify the correct chain 
+  interf.set_protein_and_pcrep( prot_loader.get_protein_representations()[0] );
   
+  // run the overall algorithm
   Tripeptide_loop_closure_engine eng(interf);
   bool verbose = true;
   eng.run(verbose, std::cout);
