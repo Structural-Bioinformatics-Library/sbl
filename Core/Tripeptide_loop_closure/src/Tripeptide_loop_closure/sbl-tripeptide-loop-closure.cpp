@@ -5,7 +5,7 @@
 int main(int argc, char *argv[])
 {
 
-  TLC_interface interf; // class specifying all theoptions: see TLC_traits.hpp
+  TLC_interface interf; // class specifying all theoptions: see TLC_types.hpp
   Protein_representation_loader prot_loader; // used to parse the PDB file and build the protein
 
   // add TLC specific options  to the command line parser
@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
   description.add( prot_loader.add_options() );
   
   boost::program_options::variables_map vm;
-  TLC_interface::parse_command_line(argc, argv, description, vm, prot_loader, interf);
+  TLC_interface::parse_command_line(argc, argv, description, vm, interf);
   
   // prepare the loader to load the protein
   typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = prot_loader.get_molecular_covalent_structure_loader();

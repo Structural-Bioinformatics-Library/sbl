@@ -27,7 +27,7 @@
 
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 
-#include "TLC_traits.hpp"
+#include "TLC_types.hpp"
 
 // The class gluing pieces together
 //i===============================================================================
@@ -323,7 +323,7 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
   //SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
   //std::vector<std::array<CGAL::Gmpfr,27>> coords;
   //get_soltns(m_Constraints, coords, verbose, out);//xfc2
-  // get_soltns(m_constraints, m_sols_coords, verbose, out);//xfc2
+  get_soltns(m_constraints, m_sols_coords, verbose, out);//xfc2
   
   if(m_sols_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;
