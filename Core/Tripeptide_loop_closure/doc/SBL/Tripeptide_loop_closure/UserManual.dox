@@ -139,15 +139,17 @@ by red gaps on the Figure.
 \section sec-TLC-design-class-NEW (NEW) Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<br><p><b> Algebra.</b>
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
+<br><p><b> Main.</b>
 \li template <class NT> class SBL::CSB::T_Tripeptide_constraints; (Tripeptide_loop_closure_utilities.hpp)
 \li template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
 
-\li class TLC_interface
+\li class TLC_interface (TLC_traits.hpp)
 \li class Tripeptide_loop_closure_engine
 
 

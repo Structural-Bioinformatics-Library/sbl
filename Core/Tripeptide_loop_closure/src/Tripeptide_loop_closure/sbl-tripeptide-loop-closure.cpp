@@ -8,7 +8,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   // Step 1: options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  boost::program_options::options_description description("Constraints Loader");
+  boost::program_options::options_description description("TLC constraints Loader");
   description.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
     ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
     ("user-defined-internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
@@ -33,62 +33,43 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   
   // Step 2: load-info into TLC_interface
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-
   assert(vm.count("filename"));
   interf.set_pdb_fpath( vm["filename"].as<boost::filesystem::path>().string() );
   
-
- 
-
- assert(vm.count("chainid"));
+  assert(vm.count("chainid"));
   interf.set_chainid( vm["chainid"].as<char>() );
   
   // set resids
   assert(vm.count("resids"));
- 
-
   interf.set_resids( vm["resids"].as<std::string>() );
 
   // precision factor ???
   double pf = vm.count("anchor-positions-file")!=0 ? vm["precision-factor"].as<double>() : 1;
   interf.set_precision_factor(pf);
-
-  // xfc todo fix this
-/*------------------------ 
+  
   // check interf.set_IC_fpath( )      loader->get_internal_file_path()="";
-      loader->use_data()=vm["data-internals"].as<bool>();
-      if(vm["standard-internals"].as<bool>()){
-          loader->use_standard_internal()=vm["standard-internals"].as<bool>();
-          loader->use_internal_file()=false;
-          loader->use_data()=false;
-      }
-      else if(vm.count("user-defined-internals")!=0)
-      {
-         loader->use_data()=false;
-         loader->use_internal_file()=true;
-         loader->get_internal_file_path()=vm["user-defined-internals"].as<boost::filesystem::path>().string();
-      }
-      else
-        loader->use_data()=vm["data-internals"].as<bool>();
-      if(vm.count("anchor-positions-file")!=0)
-      {
-         loader->use_anchor_file()=true;
-         loader->get_internal_file_path()+=vm["anchor-positions-file"].as<boost::filesystem::path>().string();
-      }
-      else
-          loader->use_anchor_file()=false;
- ------------------*/
+  // loader->use_data()=vm["data-internals"].as<bool>();
+  // TLC_constraints_type mode = TLC_CONSTRAINTS_DATA;
+  // NB: default mode is interf.m_constraints_type = TLC_CONSTRAINTS_DATA
+  if(vm["standard-internals"].as<bool>())
+    interf.set_constraints_type( TLC_CONSTRAINTS_STD );
+  else if(vm.count("user-defined-internals")!=0){
+    interf.get_IC_fpath() = vm["user-defined-internals"].as<boost::filesystem::path>().string();
+    interf.set_constraints_type( TLC_CONSTRAINTS_FILE_IC );
+  }
 
-       interf.set_show_side_chains( vm["show-side-chains"].as<bool>() );
-       interf.set_show_whole_protein( vm["show-whole-protein"].as<bool>() );
+  if(vm.count("anchor-positions-file")!=0)
+    interf.get_anchors_fpath() +=vm["anchor-positions-file"].as<boost::filesystem::path>().string(); // xfc2 += ???
 
-      // ??? ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=""; // xfc ???
-      if(vm.count("output-prefix")!=0)
-	interf.set_output_prefix(          vm["output-prefix"].as<std::string>() );
+  interf.set_show_side_chains( vm["show-side-chains"].as<bool>() );
+  interf.set_show_whole_protein( vm["show-whole-protein"].as<bool>() );
 
-      std::string od = vm.count("directory-output")!=0 ? vm["directory-output"].as<std::string>() : "";
-      interf.set_output_directory( od );
+  // ??? ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=""; // xfc ???
+  if(vm.count("output-prefix")!=0)
+    interf.set_output_prefix(          vm["output-prefix"].as<std::string>() );
 
+  std::string od = vm.count("directory-output")!=0 ? vm["directory-output"].as<std::string>() : "";
+  interf.set_output_directory( od );
 }
 
 
@@ -97,14 +78,10 @@ int main(int argc, char *argv[])
 
   TLC_interface interf;
   Protein_representation_loader loader;
-  //Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
-
+  
   // xfc todo define loader() for protein
   boost::program_options::variables_map vm;
   parse_command_line(argc, argv, vm, loader, interf);
-
-  // if (vm.count("mode")){}
-
 
   typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
   prl_mcsl.set_loaded_file_paths({interf.m_pdb_fpath});

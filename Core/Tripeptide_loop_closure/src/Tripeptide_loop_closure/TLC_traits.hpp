@@ -89,14 +89,15 @@ public:
   
   // xfc todo handle the other types of constraints
   TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
+  void set_constraints_type(TLC_constraints_type ct) { m_constraints_type = ct;}
   TLC_constraints_type get_constraints_type() const {return  m_constraints_type;}
-
-  std::string m_internalfilepath;
-  std::string& get_IC_fpath(){return m_internalfilepath;}
+  
+  std::string m_IC_fpath = "";
+  std::string& get_IC_fpath(){return m_IC_fpath;}
   
   bool m_anchor_or_not; // using anchors 
   std::string m_anchors_fpath="";
-  std::string& get_anchors_fpath(){return m_internalfilepath;}
+  std::string& get_anchors_fpath(){return m_anchors_fpath;}
   
   void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
   std::string get_pdb_fpath() const{ return m_pdb_fpath;}
