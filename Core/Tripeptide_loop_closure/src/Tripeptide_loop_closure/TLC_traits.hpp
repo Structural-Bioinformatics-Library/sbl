@@ -13,7 +13,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
-#include "TLC_interface.hpp>
+#include "TLC_interface.hpp"
 #include "TLC_constraints_loader.hpp"
 
 namespace SBL
@@ -23,13 +23,6 @@ namespace SBL
 
 using namespace SBL::CSB;
 
-class WordDelimitedBydash : public std::string
-{};
-
-std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
-   std::getline(is, output, '-');
-   return is;
-}
 
 
 //! [typedefs]

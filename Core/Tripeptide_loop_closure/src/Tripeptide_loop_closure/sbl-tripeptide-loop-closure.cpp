@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
   description.add( prot_loader.add_options() );
   
   boost::program_options::variables_map vm;
-  parse_command_line(argc, argv, description, vm, prot_loader, interf);
+  TLC_interface::parse_command_line(argc, argv, description, vm, prot_loader, interf);
   
   // prepare the loader to load the protein
   typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = prot_loader.get_molecular_covalent_structure_loader();

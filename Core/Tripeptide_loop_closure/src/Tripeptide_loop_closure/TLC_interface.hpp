@@ -2,7 +2,23 @@
 
 #include <vector>
 
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp.
+#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+
+namespace SBL
+{
+  namespace CSB
+  {
+
+// using namespace SBL::CSB;
+
+class WordDelimitedBydash : public std::string
+{};
+
+std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
+   std::getline(is, output, '-');
+   return is;
+}
+
 
 // This class collects all options that need to be set in order to run  the TLC algorithm
 //i===============================================================================
@@ -10,7 +26,8 @@
 template <class ProteinRepresentation>
 class T_TLC_interface{
 public:
-  typedef ProteinRepresentation Protein_representation;
+  typedef T_TLC_interface<ProteinRepresentation>             TLC_interface;
+  typedef ProteinRepresentation                              Protein_representation;
   typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
 public:
@@ -75,13 +92,13 @@ public:
   std::string get_output_directory() const{ return m_output_directory;}
   
   Protein_representation* m_prot = NULL;
-  Polypeptide_chain_representation* m_pcrep=NULL;
+  Polypeptide_chain* m_pcrep=NULL;
   
   void set_protein_and_pcrep(Protein_representation* prot) {
     m_prot = prot;
 
-    for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++){
-      Polypeptide_chain_representation* P =& it->second;
+    for(typename Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++){
+      Polypeptide_chain* P =& it->second;
       // Covalent_structure S=P->get_covalent_structure();
       assert(m_chainid != ' ');
       if(P->get_chain_id()!=m_chainid) continue;
@@ -90,7 +107,7 @@ public:
     assert(m_pcrep != NULL);
   }
   Protein_representation* get_protein() {return m_prot;}
-  Polypeptide_chain_representation* get_pcrep() {return m_pcrep;}
+  Polypeptide_chain* get_pcrep() {return m_pcrep;}
 
   bool m_verbose = false;
   void set_verbose(bool b){m_verbose=b;}
@@ -170,4 +187,7 @@ parse_command_line(int argc, char *argv[],
 
   std::string od = vm.count("directory-output")!=0 ? vm["directory-output"].as<std::string>() : "";
   interf.set_output_directory( od );
+}
+
+}
 }
