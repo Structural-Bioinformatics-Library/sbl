@@ -71,16 +71,12 @@ typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, Point_
 class TLC_interface{
 public:
   std::string m_pdb_fpath = "";
-  
-  char m_chainid = ' ';
-  std::vector<std::string> m_resids;
-  double m_precision_factor = 0.0; 
-  double get_precision_factor() const {return m_precision_factor;}
-  
   std::string m_output_prefix = "";
   std::string m_odir = "";
   
-
+  double m_precision_factor = 0.0; 
+  void set_precision_factor(double pf) {m_precision_factor = pf;}
+  double get_precision_factor() const {return m_precision_factor;}
   
   // xfc todo handle the other types of constraints
   TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
@@ -96,9 +92,11 @@ public:
   void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
   std::string get_pdb_fpath() const{ return m_pdb_fpath;}
 
+  char m_chainid = ' ';
   void set_chainid(char c) { m_chainid = c;}
   char get_chainid() const{ return m_chainid;}
-  
+
+  std::vector<std::string> m_resids;
   void set_resids(std::string resids){
       std::istringstream iss(resids);
       // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
@@ -108,6 +106,8 @@ public:
 	assert(0);
       }
   }
+  std::vector<std::string>& get_resids() {return m_resids;}
+  const std::vector<std::string>& get_resids() const {return m_resids;}
   
   bool m_show_side_chains = false;
   void set_show_side_chains(bool b)   {m_show_side_chains=b;}
@@ -125,7 +125,23 @@ public:
   std::string get_output_directory() const{ return m_output_directory;}
   
   Protein_representation* m_prot = NULL;
-  void set_protein(Protein_representation* prot) {m_prot = prot;}
+  Polypeptide_chain_representation* m_pcrep=NULL;
+  
+  void set_protein_and_pcrep(Protein_representation* prot) {
+    m_prot = prot;
+
+    for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++){
+      Polypeptide_chain_representation* P =& it->second;
+      // Covalent_structure S=P->get_covalent_structure();
+      assert(m_chainid != ' ');
+      if(P->get_chain_id()!=m_chainid) continue;
+      m_pcrep = P;
+    }
+    assert(m_pcrep != NULL);
+  }
   Protein_representation* get_protein() {return m_prot;}
+
+
+  Polypeptide_chain_representation* get_pcrep() {return m_pcrep;}
 };
 

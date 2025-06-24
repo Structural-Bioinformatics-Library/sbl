@@ -2,8 +2,10 @@
 #include "TLC_engine.hpp"
 
 
-void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader, TLC_interface& interf)
+void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_representation_loader& loader, TLC_interface& interf)
 {
+  bool help = false;
+  
   // Step 1: options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   boost::program_options::options_description description("Constraints Loader");
@@ -16,7 +18,8 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
     ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
     ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
     ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
-    ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output");
+    ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output")
+    ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
   description.add( loader.add_options() );
   
   // add options to vm
@@ -50,6 +53,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   double pf = vm.count("anchor-positions-file")!=0 ? vm["precision-factor"].as<double>() : 1;
   interf.set_precision_factor(pf);
 
+  // xfc todo fix this
 /*------------------------ 
   // check interf.set_IC_fpath( )      loader->get_internal_file_path()="";
       loader->use_data()=vm["data-internals"].as<bool>();
@@ -92,8 +96,8 @@ int main(int argc, char *argv[])
 {
 
   TLC_interface interf;
-  Protein_loader loader;
-  Protein_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
+  Protein_representation_loader loader;
+  Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
 
   // xfc todo define loader() for protein
   boost::program_options::variables_map vm;
@@ -102,7 +106,7 @@ int main(int argc, char *argv[])
   // if (vm.count("mode")){}
 
 
-  typename Protein_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
+  typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
   prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
   // prl_mcsl.set_loaded_occupancy_mode(3);
   prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE

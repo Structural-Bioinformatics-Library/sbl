@@ -55,10 +55,10 @@ class Tripeptide_loop_closure_engine
       Tripeptide_loop_closure_engine(TLC_interface& interf) : 	m_interf(interf) {
 	this->grab_P0();
 
-	TLC_constraints_loader cons_loader(m_interf.get_constraints_type(), m_interf.get_precision_factor());
-	cons_loader.load_constraints(m_interf.get_protein(), m_P0, 
+	TLC_constraints_loader constraints_loader(m_interf.get_constraints_type(), m_interf.get_precision_factor());
+	constraints_loader.load_constraints(*m_interf.get_pcrep(), m_P0, 
 				     interf.get_IC_fpath(), interf.get_anchors_fpath());
-	 m_constraints = cons_loader.get_constraints();
+	 m_constraints = constraints_loader.get_constraints();
       }
       
       bool show_whole_protein(){return m_interf.show_whole_protein();}
@@ -83,7 +83,7 @@ void Tripeptide_loop_closure_engine::grab_P0(){
   
   // process the correct chain
   // todo xfc: check chainid // if(P->get_chain_id()!=m_chainid) continue;    
-  Covalent_structure m_interf.get_protein()->get_covalent_structure();
+  Covalent_structure S = m_interf.get_pcrep()->get_covalent_structure();
   
   for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
@@ -95,7 +95,7 @@ void Tripeptide_loop_closure_engine::grab_P0(){
 
       // find N CA C for resid
       // while(m_resids[buffer_res_index]==resid && i != S.particles_end(false)) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
-      while(m_resids[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+      while(m_interf.m_resids[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
 	{
 	  //CGAL::Gmpfr x,y,z;
 	  if(S.get_graph()[*i].atom->atom_name()=="N"){
@@ -124,9 +124,8 @@ void Tripeptide_loop_closure_engine::grab_P0(){
 	}//while m_resids: find N CA C of resid
       if (num_cf==9) break;//exit the for(;;) on particles
     }// for S.particles_begin()
-}// iter on chains
-assert(num_cf==9); // we must have found the (N,CA,C) of the 3 residues
 
+  assert(num_cf==9); // we must have found the (N,CA,C) of the 3 residues
 }
  
 
@@ -308,11 +307,7 @@ void 	write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_it
   pdbout<<atomline<<std::endl;
 }
 
-void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream& out){
-
-  m_prot = m_interf.get_protein();
-
-
+void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 
   std::vector<Point_d> P1(9);
   std::vector<Point_d> P0_d(9);
@@ -368,7 +363,7 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream
       std::ofstream pdbout (outputname, std::ofstream::out);
 
       //get Point coordinates
-      for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++)
+      for(Protein_representation::Polypeptide_chains_iterator it = m_interf.m_prot->chains_begin(); it != m_interf.m_prot->chains_end(); it++)
 	{
 	  Polypeptide_chain_representation* P =& it->second;
 	  Covalent_structure S=P->get_covalent_structure();
@@ -376,7 +371,7 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream
 	  for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
 	    {
 	      // Write ATOM lines of other chains
-	      if(P->get_chain_id() != m_chainid && m_show_whole_protein)
+	      if(P->get_chain_id() != m_interf.m_chainid && m_interf.m_show_whole_protein)
 		write_line_atom_from_other_chain(S, i, pdbout);
 
 	      // Write ATOM lines of concerned chain
@@ -388,7 +383,7 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream
 		    resid+=ins;
 
 		  // Write ATOM lines in residues specificatied as input
-		  while(m_resids[buffer_res_index]==resid && i != S.particles_end(false))
+		  while(m_interf.m_resids[buffer_res_index]==resid && i != S.particles_end(false))
 		    {
 		      write_N_CA_C(S, i, soln, buffer_res_index, pdbout);
 		      i++;
@@ -410,13 +405,13 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, protein, std::ostream
 			  
 		  // xfc todo check
 		  // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
-		  if(buffer_res_index>0 && buffer_res_index<3 && m_resids[buffer_res_index]!=resid){
-		    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_show_side_chains)
+		  if(buffer_res_index>0 && buffer_res_index<3 && m_interf.m_resids[buffer_res_index]!=resid){
+		    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_interf.m_show_side_chains)
 		      {p++; continue; }
 		    write_atom_inbetween(S, i, buffer_res_index, pdbout); p++;
 		  }
 		  // Write ATOM lines outside residues specificatied as input
-		  else if(m_show_whole_protein)
+		  else if(m_interf.m_show_whole_protein)
 		    write_atom_outside(S, i, pdbout);
 
 		}// S.is_embedded()

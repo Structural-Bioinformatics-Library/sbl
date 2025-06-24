@@ -45,14 +45,14 @@ protected:
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
-  void update_anchors(const std::vector<Point_d>& P0, std::string anchor_fpath);// , Tripeptide_constraints& constraints);
+  void update_anchors(const std::vector<Point>& P0, std::string anchor_fpath);// , Tripeptide_constraints& constraints);
   
 public:
   T_TLC_constraints_loader(TLC_constraints_type ct, double precision_factor) : 
     m_ct(ct), m_precision_factor(precision_factor) {}
   
   // bool load(unsigned verbose, std::ostream& out)
-  void load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0_d, 
+  void load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0, 
 			const std::string& internals_fpath,const std::string& anchors_fpath); 
   
   Tripeptide_constraints& get_constraints() {return m_constraints;}
@@ -64,7 +64,7 @@ public:
 // 3 cases
 template <class PCRep, class Point, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
-load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0, 
+load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0, 
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
@@ -163,7 +163,7 @@ load_constraints(Polypeptide_chain& P, const std::vector<Point_d>& P0,
 // pos of anchors from file or from P0
 template <class PCRep, class Point, class PointD, class NT>
 void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
-update_anchors(const std::vector<Point_d>& P0, std::string anchor_fpath)
+update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
