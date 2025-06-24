@@ -74,7 +74,7 @@ namespace SBL
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
       typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
       typedef std::vector<Real> Roots;
-    typedef std::vector<std::array<NT,27>> Solutions_embeddings;
+    typedef std::vector<std::array<NT,27>> TLC_solutions_embeddings;
     
       //! \name Attributes
       //! @{
@@ -88,14 +88,14 @@ private:
       //! \name Modifiers
       //! @{
 public:
-      //! \fn void operator()(const Tripeptide_constraints& tlc_constraints,Solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout)
+      //! \fn void operator()(const Tripeptide_constraints& tlc_constraints,TLC_solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout)
       //! \brief Create a polypeptide chain in this protein
       //! \param tlc_constraints constraints in the internal coordinates and anchors of the loop closure
       //! \param Coordinates container for the cartesian embedding output
       //! \param verbose level for printout
       //! \param out printout location
       void operator()(const Tripeptide_constraints& tlc_constraints,
-		      Solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
+		      TLC_solutions_embeddings &Coordinates,unsigned verbose=0, std::ostream& out=std::cout);
       //! @}
 
   };
@@ -103,7 +103,7 @@ public:
   template<class Algebraic_Kernel>  void
   T_Tripeptide_loop_closure<Algebraic_Kernel>::
   operator()(const Tripeptide_constraints& tlc_constraints,
-             Solutions_embeddings &Coordinates,unsigned verbose, std::ostream& out)
+             TLC_solutions_embeddings &Coordinates,unsigned verbose, std::ostream& out)
   {
     m_roots=Roots(0);
     m_roots.reserve(16);
@@ -210,7 +210,7 @@ public:
         typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
         typedef CGAL::Vector_3<CGAL::Cartesian<NT>> Vector;
         typedef std::vector<Real> Roots;
-        typedef std::vector<std::array<NT,27>> Solutions_embeddings;
+        typedef std::vector<std::array<NT,27>> TLC_solutions_embeddings;
 
         //! \name Modifiers
         //! @{
@@ -219,14 +219,14 @@ public:
         void matmul(NT ma[3][3], Vector mb, Vector &mc);
         NT calc_t1(NT t0, NT t2,NT C0[3][3],NT C1[3][3],NT C2[3][3]);
         NT calc_t2(NT t0,NT Q[5][17],NT R[3][17]);
-        //! \fn void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
+        //! \fn void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,TLC_solutions_embeddings &Coordinates)
         //! \brief Anchors sovler interface of CGAL
         //! \tparam Number Type
         //! \param Anchors Tripeptide anchors
         //! \param Cnsts Constants used to embedd the solution
         //! \param rts Roots container to be turned into embeddings
         //! \param Coordinates container for the cartesian embedding output
-        void operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates);
+        void operator()(const T_Tripeptide_anchors<NT> Anchors, Contants_for_embedding<NT>& Cnsts, Roots& rts, TLC_solutions_embeddings &Coordinates);
         //! @}
     };
     template<class Algebraic_Kernel>
@@ -727,7 +727,8 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::operator()(const T_Tripeptide_anchors<NT> Anchors,Contants_for_embedding<NT>& Cnsts,Roots& rts,Solutions_embeddings &Coordinates)
+    T_TLC_polynomial_roots_to_embedings<Algebraic_Kernel>::
+operator()(const T_Tripeptide_anchors<NT> Anchors, Contants_for_embedding<NT>& Cnsts, Roots& rts, TLC_solutions_embeddings& Coordinates)
     {
 
 

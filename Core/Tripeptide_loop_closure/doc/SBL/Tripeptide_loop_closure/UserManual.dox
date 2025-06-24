@@ -134,7 +134,82 @@ by red gaps on the Figure.
 </table>
 </center>
 
-\section sec-TLC-design-class Design and classes
+
+
+\section sec-TLC-design-class-NEW (NEW) Design and classes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
+\li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
+\li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
+\li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
+
+\li template <class NT> class SBL::CSB::T_Tripeptide_constraints; (Tripeptide_loop_closure_utilities.hpp)
+\li template <class PCRep, class Point, class NT> class T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
+
+\li class TLC_interface
+\li class Tripeptide_loop_closure_engine
+
+
+<p><b> Main classes.</b>
+Four classes   following the steps of the algorithm are provided:
+
+\li Step 1: SBL::CSB::T\_Tripeptide\_constraints\_to\_polynomial.
+\li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
+\li Step 3: SBL::CSB::T\_TLC\_polynomial\_roots\_to\_embedings.
+\li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
+
+
+These three classes have an algebraic kernel as single template
+argument(default CGAL::Algebraic\_kernel \_d\_1<CGAL::Gmpq>>). This
+kernel defines the polynomial type in step 1, the solver in step 2 and
+the Roots Number type in step 3.  These three classes are implemented
+in a fourth interface class SBL::CSB::T\_Tripeptide\_loop\_closure were all the
+steps are performed using the same kernel.
+
+<p><b> Robustness..</b>
+The numerical stability of an algorithm is key to its robustness \cite burgisser2013condition. 
+The aforementioned three steps use two number types:
+
+
+\li \latex{\codecx{CGAL::Gmpfr}}, a representation based on the \latex{\mpfr}
+library \cite fousse2007mpfr supplying a fixed precision floating
+point number type.
+
+\li  ANT: Algebraic Number Type, obtained from the
+algebraic kernel AK, with default AK::Algebraic\_real\_1.
+
+
+Using these, the three steps go as follows:
+
+\li Step 1: \latex{\codecx{CGAL::Gmpfr}} is used to carry out all
+  calculations including those with Pi. The number obtained are
+  converted to ANT to obtain the polynomial.
+
+\li  Step 2: root finding is done using ANT
+
+\li Step 3: roots are converted into \latex{\codecx{CGAL::Gmpfr}}; embedings
+ie atomic coordinates are obtained using the \latex{\codecx{CGAL::Gmpfr}}
+type.  Finally, when PDB files are dumped, \latex{\codecx{CGAL::Gmpfr}} are
+converted to doubles.
+
+<p><b> Utilities..</b>  A separate class
+(SBL::CSB::Tripeptide\_loop\_closure\_utilities) with a number of useful low
+level static methods, in particular matrix operation functions using
+arrays.
+
+A number of operations on internal coordinates from the package \sbl_ref_package{Molecular_coordinates} are used:
+
+\li Bond angle computation using two vectors.
+
+\li Dihedral angle computation using three vectors.
+
+\li Computing the embedding of a point in a reference frame defined by
+three others. Internal coordinates must be given: a bond length, a
+bond angle and a proper dihedral angle.
+
+
+\section sec-TLC-design-class-OLD (OLD) Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 

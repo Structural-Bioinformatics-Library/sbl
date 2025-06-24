@@ -32,6 +32,8 @@ typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
 typedef SBL::CSB::T_Tripeptide_loop_closure<K> TLC_solver; // xfc get_loop_solutions;
 
 typedef CGAL::Gmpfr NT;
+typedef std::vector<std::array<CGAL::Gmpfr,27>> TLC_solutions_embeddings;
+
 typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
 typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
 typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;

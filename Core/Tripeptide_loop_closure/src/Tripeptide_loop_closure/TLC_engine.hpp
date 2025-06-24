@@ -41,8 +41,9 @@ class Tripeptide_loop_closure_engine
       
       std::vector<Point> m_P0;
       SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
-      std::vector<std::array<CGAL::Gmpfr,27>> m_coords;
-
+      // std::vector<std::array<CGAL::Gmpfr,27>> m_coords; // xfc now in TLC_traits
+      TLC_solutions_embeddings m_coords;
+      
     protected:
       void grab_P0();
       

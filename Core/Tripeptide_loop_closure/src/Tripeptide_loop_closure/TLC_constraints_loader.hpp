@@ -28,15 +28,21 @@ typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 //#include "TLC_traits.hpp"
 
-using namespace SBL::CSB;
+namespace SBL
+{
 
-template <class PCRep, class Point, class PointD, class NT>
+  namespace CSB
+  {
+
+//using namespace SBL::CSB;
+
+template <class PCRep, class Point, class NT>
 class T_TLC_constraints_loader
 {
 public:
   typedef PCRep                                  Polypeptide_chain;
   //typedef Point                                 Point;
-  typedef PointD                                 Point_d;
+  //typedef PointD                                 Point_d;
   typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
   
 protected:
@@ -62,8 +68,8 @@ public:
 // Implementation
 //i===============================================================================
 // 3 cases
-template <class PCRep, class Point, class PointD, class NT>
-void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
+template <class PCRep, class Point, class NT>
+void T_TLC_constraints_loader<PCRep,Point,NT>::
 load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0, 
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
@@ -161,8 +167,8 @@ load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0,
 
 // 4 points  or from data internalsf
 // pos of anchors from file or from P0
-template <class PCRep, class Point, class PointD, class NT>
-void T_TLC_constraints_loader<PCRep,Point, PointD,NT>::
+template <class PCRep, class Point, class NT>
+void T_TLC_constraints_loader<PCRep,Point,NT>::
 update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
@@ -263,4 +269,5 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 
 
 
-
+} // end namespace CSB
+} // end namespace SBL
