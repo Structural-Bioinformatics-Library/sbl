@@ -101,23 +101,23 @@ int main(int argc, char *argv[])
 
   // xfc todo define loader() for protein
   boost::program_options::variables_map vm;
-  parse_command_line(argv, argc, vm, loader, interf);
+  parse_command_line(argc, argv, vm, loader, interf);
 
   // if (vm.count("mode")){}
 
 
   typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = loader.get_molecular_covalent_structure_loader();
-  prl_mcsl.set_loaded_file_paths({m_pdb_file_path});
+  prl_mcsl.set_loaded_file_paths({interf.m_pdb_fpath});
   // prl_mcsl.set_loaded_occupancy_mode(3);
   prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
-  loader.load(false, out);
 
+  std::ostream* out = &std::cout; // todo: filestream
+  loader.load(false, *out);
+  
   // Todo: create TLC_interface
-  interf.set_protein( loader.get_protein_representations()[0] );
+  interf.set_protein_and_pcrep( loader.get_protein_representations()[0] );
   
   Tripeptide_loop_closure_engine eng(interf);
-  
-  std::ostream* out = &std::cout; // todo: filestream
   bool verbose = true;
   eng.run(verbose, std::cout);
   

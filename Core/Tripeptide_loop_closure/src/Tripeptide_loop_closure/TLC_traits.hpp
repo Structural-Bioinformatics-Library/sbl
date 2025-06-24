@@ -140,8 +140,9 @@ public:
     assert(m_pcrep != NULL);
   }
   Protein_representation* get_protein() {return m_prot;}
-
-
   Polypeptide_chain_representation* get_pcrep() {return m_pcrep;}
+
+  bool m_verbose = false;
+  void set_verbose(bool b){m_verbose=b;}
 };
 
