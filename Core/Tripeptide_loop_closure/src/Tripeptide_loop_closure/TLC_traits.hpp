@@ -13,6 +13,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
+#include "TLC_interface.hpp>
 #include "TLC_constraints_loader.hpp"
 
 namespace SBL
@@ -29,7 +30,6 @@ std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
    std::getline(is, output, '-');
    return is;
 }
-
 
 
 //! [typedefs]
@@ -73,95 +73,8 @@ typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 // To infer the constraints
 
-
+typedef T_TLC_interface<Protein_representation>                               TLC_interface;
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, NT> TLC_constraints_loader;
 
-// This class collects all options that need to be set in order to run  the TLC algorithm
-//i===============================================================================
-// What is needed to run TLC
-class TLC_interface{
-public:
-  std::string m_pdb_fpath = "";
-  std::string m_output_prefix = "";
-  std::string m_odir = "";
-  
-  double m_precision_factor = 0.0; 
-  void set_precision_factor(double pf) {m_precision_factor = pf;}
-  double get_precision_factor() const {return m_precision_factor;}
-  
-  // xfc todo handle the other types of constraints defining TLC: IC from data / std values / from a user provided file
-  TLC_constraints_type m_constraints_type = TLC_CONSTRAINTS_DATA;
-  void set_constraints_type(TLC_constraints_type ct) { m_constraints_type = ct;}
-  TLC_constraints_type get_constraints_type() const {return  m_constraints_type;}
-  
-  // fpath for the user provided IC
-  std::string m_IC_fpath = "";
-  std::string& get_IC_fpath(){return m_IC_fpath;}
-  
-  // using anchors: specifying new coordinates for the two legs of the tripeptide
-  bool m_anchor_or_not; 
-  std::string m_anchors_fpath="";
-  std::string& get_anchors_fpath(){return m_anchors_fpath;}
-  
-  void set_pdb_fpath(std::string fpath) {m_pdb_fpath = fpath;}
-  std::string get_pdb_fpath() const{ return m_pdb_fpath;}
-
-  // chain processed from the PDB file loaded
-  char m_chainid = ' ';
-  void set_chainid(char c) { m_chainid = c;}
-  char get_chainid() const{ return m_chainid;}
-
-  // the 3 residues defining the TLC problem
-  std::vector<std::string> m_resids;
-  void set_resids(std::string resids){
-      std::istringstream iss(resids);
-      // m_resids = std::vector<std::string> resids((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
-      m_resids = std::vector<std::string>((std::istream_iterator<WordDelimitedBydash>(iss)),std::istream_iterator<WordDelimitedBydash>());
-      if(m_resids.size()!=3){
-	std::cerr << m_resids.size() <<" provide 3 residue ids seperated by - (option -r)" << std::endl;
-	assert(0);
-      }
-  }
-  std::vector<std::string>& get_resids() {return m_resids;}
-  const std::vector<std::string>& get_resids() const {return m_resids;}
-  
-  // options to dump or not regions outside TLC
-  bool m_show_side_chains = false;
-  void set_show_side_chains(bool b)   {m_show_side_chains=b;}
-  bool show_side_chains() const{return m_show_side_chains;}
-  
-  bool m_show_whole_protein = false;
-  void set_show_whole_protein(bool b) {m_show_whole_protein=b;}
-  bool show_whole_protein() const{ return m_show_whole_protein;}
-
-  void set_output_prefix(std::string op) {m_output_prefix = op;}
-  std::string get_output_prefix() const{ return m_output_prefix;}
-
-  std::string m_output_directory="";
-  void set_output_directory(std::string od) {m_output_directory = od;}
-  std::string get_output_directory() const{ return m_output_directory;}
-  
-  Protein_representation* m_prot = NULL;
-  Polypeptide_chain_representation* m_pcrep=NULL;
-  
-  void set_protein_and_pcrep(Protein_representation* prot) {
-    m_prot = prot;
-
-    for(Protein_representation::Polypeptide_chains_iterator it = m_prot->chains_begin(); it != m_prot->chains_end(); it++){
-      Polypeptide_chain_representation* P =& it->second;
-      // Covalent_structure S=P->get_covalent_structure();
-      assert(m_chainid != ' ');
-      if(P->get_chain_id()!=m_chainid) continue;
-      m_pcrep = P;
-    }
-    assert(m_pcrep != NULL);
-  }
-  Protein_representation* get_protein() {return m_prot;}
-  Polypeptide_chain_representation* get_pcrep() {return m_pcrep;}
-
-  bool m_verbose = false;
-  void set_verbose(bool b){m_verbose=b;}
-};
-
-}
-}
+  }// namespace CSB
+}// namespace SBL
