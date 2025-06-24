@@ -24,9 +24,9 @@ std::istream& operator>>(std::istream& is, WordDelimitedBydash& output){
 //i===============================================================================
 // What is needed to run TLC
 template <class ProteinRepresentation>
-class T_TLC_interface{
+class T_TLC_options{
 public:
-  typedef T_TLC_interface<ProteinRepresentation>             TLC_interface;
+  typedef T_TLC_options<ProteinRepresentation>             TLC_options;
   typedef ProteinRepresentation                              Protein_representation;
   typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
@@ -114,21 +114,21 @@ public:
 
   static void parse_command_line(int argc, char *argv[],
 			boost::program_options::options_description& description, boost::program_options::variables_map& vm,  
-			TLC_interface& interf);
+			TLC_options& interf);
 };
 
 
 template <class ProteinRepresentation>
-void T_TLC_interface<ProteinRepresentation>::
+void T_TLC_options<ProteinRepresentation>::
 parse_command_line(int argc, char *argv[],
 		   boost::program_options::options_description& description, boost::program_options::variables_map& vm,  
-		   TLC_interface& interf)
+		   TLC_options& interf)
 
 {
   bool help = false;
   
   // Step 1: options
-  // NB: these options mirror the data members from the class TLC_interface
+  // NB: these options mirror the data members from the class TLC_options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
   description.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
@@ -153,7 +153,7 @@ parse_command_line(int argc, char *argv[],
     exit(EXIT_FAILURE);
   }
   
-  // Step 2: load-info into TLC_interface
+  // Step 2: load-info into TLC_options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   assert(vm.count("filename"));
   interf.set_pdb_fpath( vm["filename"].as<boost::filesystem::path>().string() );

@@ -13,7 +13,7 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
-#include "TLC_interface.hpp"
+#include "TLC_options.hpp"
 #include "TLC_constraints_loader.hpp"
 
 namespace SBL
@@ -66,7 +66,7 @@ typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
 
 // To infer the constraints
 
-typedef T_TLC_interface<Protein_representation>                               TLC_interface;
+typedef T_TLC_options<Protein_representation>                               TLC_options;
 typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, NT> TLC_constraints_loader;
 
   }// namespace CSB
