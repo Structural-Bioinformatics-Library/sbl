@@ -1,4 +1,5 @@
 //#include "Workflow_for_tripeptide_loop_closure.hpp"
+#define CGAL_USE_MPFI
 #include "TLC_engine.hpp"
 
 

@@ -314,12 +314,9 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 
   m_sols_coords.reserve(16);
   
-  TLC_solver get_soltns; // xfc get_loop_solutions get_soltns;
+  TLC_solver tlc_solver; // xfc was: get_loop_solutions get_soltns
 
-  //SBL::CSB::T_Tripeptide_constraints<NT> m_Constraints;
-  //std::vector<std::array<CGAL::Gmpfr,27>> coords;
-  //get_soltns(m_Constraints, coords, verbose, out);//xfc2
-  get_soltns(m_constraints, m_sols_coords, verbose, out);//xfc2
+  tlc_solver(m_constraints, m_sols_coords, verbose, out);
   
   if(m_sols_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;
