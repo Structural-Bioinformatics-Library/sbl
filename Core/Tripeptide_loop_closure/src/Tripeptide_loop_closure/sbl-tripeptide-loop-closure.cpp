@@ -17,7 +17,7 @@ typedef T_Tripeptide_loop_closure_engine<TLC_traits> Tripeptide_loop_closure_eng
 
 int main(int argc, char *argv[])
 {
-
+// 1. load options and the protein
   TLC_options options; // class specifying all theoptions: see TLC_types.hpp
   Protein_representation_loader prot_loader; // used to parse the PDB file and build the protein
 
@@ -41,7 +41,7 @@ int main(int argc, char *argv[])
   // pass the protein instance to the interface, so as to identify the correct chain 
   options.set_protein_and_pcrep( prot_loader.get_protein_representations()[0] );
   
-  // run the overall algorithm
+  // 2.run the overall algorithm
   Tripeptide_loop_closure_engine eng(options);
   bool verbose = true;
   eng.run(verbose, std::cout);
