@@ -38,65 +38,69 @@ namespace SBL
 template <class Traits>
 class T_Tripeptide_loop_closure_engine{
 public:
+  // geometric types
   typedef T_Tripeptide_loop_closure_engine<Traits>          Tripeptide_loop_closure_engine;
-  typedef typename Traits::NT NT;
-  typedef typename Traits::Point_NT Point_NT;
-  typedef typename Traits::Vector_NT Vector_NT;
+  typedef typename Traits::NT NT;                 // high precision number type
+  typedef typename Traits::Point_NT Point_NT;     // associated point
+  typedef typename Traits::Vector_NT Vector_NT;  // and vector
   
-  typedef typename Traits::Point_d Point_d;
-  typedef typename Traits::Vector_d Vector_d;
+  typedef typename Traits::Point_d Point_d;      // Point_3 with double as coordinates
+  typedef typename Traits::Vector_d Vector_d;    // and associated vector
   
-  typedef typename Traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
+  // Protein
   typedef typename Traits::Covalent_structure               Covalent_structure;
-
-  typedef typename Traits::TLC_options                      TLC_options;
-  
   typedef typename Traits::Polypeptide_chain_representation Polypeptide_chain_representation;
   typedef typename Traits::Protein_representation           Protein_representation;
 
+  // TLC
+  typedef typename Traits::TLC_options                      TLC_options;
+  typedef typename Traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
   typedef typename Traits::TLC_solver TLC_solver;
   
   typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
   typedef typename TLC_constraints_loader::TLC_constraints TLC_constraints;
-
   
 
         //! [typedefs]
-    protected:
-      TLC_options& m_options;
-      std::vector<Point_NT> m_P0;
-      SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
-      // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
-      TLC_solutions_embeddings m_sols_coords;
+protected:
+  TLC_options& m_options;
+  std::vector<Point_NT> m_P0;
+  TLC_constraints m_constraints;
+  
+  // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
+  TLC_solutions_embeddings m_sols_coords;
       
-    protected:
-      void grab_P0_nine_points();
-      void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
-      void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
-      void write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout);
-      void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
+protected:
+  void grab_P0_nine_points();
+  void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
+  void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
+  void write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout);
+  void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
-    public:
-      T_Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
-	this->grab_P0_nine_points();
+public:
+  T_Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
+    this->grab_P0_nine_points();
 
-	TLC_constraints_loader constraints_loader(m_options.get_constraints_type(), m_options.get_precision_factor());
+    TLC_constraints_loader constraints_loader(m_options.get_constraints_type(), m_options.get_precision_factor());
 
-	constraints_loader.load_constraints(*m_options.get_pcrep(), m_P0, 
-				     interf.get_IC_fpath(), interf.get_anchors_fpath());
+    constraints_loader.load_constraints(*m_options.get_pcrep(), m_P0, 
+					interf.get_IC_fpath(), interf.get_anchors_fpath());
 
-	 m_constraints = constraints_loader.get_constraints();
-      }
+    m_constraints = constraints_loader.get_constraints();
+  }
       
-      bool show_whole_protein(){return m_options.show_whole_protein();}
-      bool show_side_chains(){return m_options.show_side_chains();}
+  bool show_whole_protein(){return m_options.show_whole_protein();}
+  bool show_side_chains(){return m_options.show_side_chains();}
 
-      SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_constraints;}
-      std::vector<Point_NT>& get_P0(){return m_P0;}
+  TLC_constraints& get_constraints(){return m_constraints;}
+  std::vector<Point_NT>& get_P0(){return m_P0;}
       
-      void run(unsigned verbose, std::ostream& out);
+  TLC_solutions_embeddings& get_solutions_embeddings() {return m_sols_coords;}
+  const TLC_solutions_embeddings& get_solutions_embeddings() const {return m_sols_coords;}
+  
+  void run(unsigned verbose, std::ostream& out);
 
-    }; // end class
+}; // end class
 
 
 

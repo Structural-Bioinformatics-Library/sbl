@@ -48,7 +48,6 @@ public:
 protected:
   SBL::CSB::TLC_constraints_type m_ct;
   double m_precision_factor;
-  NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   TLC_constraints m_constraints; // xfc todo; this is the constraints returned
   
   void update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath);
@@ -67,12 +66,16 @@ public:
 
 // Implementation
 //i===============================================================================
-// 3 cases
+// Assumption: the 9 points ie 3x(N, Calpha, C) are provided in P0 -- done in TLC_engine::get_P0
+// 3 cases: TLC_CONSTRAINTS_DATA: using P0; TLC_CONSTRAINTS_STD: using std values; TLC_CONSTRAINTS_FILE_IC: used provided IC
 template <class PCRep, class PointFT>
 void T_TLC_constraints_loader<PCRep,PointFT>::
 load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0, 
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
+    // local variables
+    NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
+  
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
 	      
     // constraints from data: using P0
@@ -162,6 +165,12 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
 	  }
 
       }// TLC_CONSTRAINTS_FILE_IC
+
+    // Transfer to the data member used in the sequel
+    for(unsigned i=0;i<6;i++)    m_constraints.get_bond_length()[i] = m_bond_length[i];
+    for(unsigned i=0;i<7;i++)    m_constraints.get_bond_angle()[i] = m_bond_angles[i];
+    for(unsigned i=0;i<2;i++)    m_constraints.get_torsion_angle()[i] = m_torsion_angles[i];
+
   }//load_constraints()
 
 
@@ -258,12 +267,7 @@ update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
     }
 
 
-  // IC: internal coords from load()
-  // Attention: this is to update the param passed as argument
-  // xfc: obsolete since we now work  with m_constraints
-  //for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
-  //for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
-  //for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
+
 }// get_constraints
 
 
