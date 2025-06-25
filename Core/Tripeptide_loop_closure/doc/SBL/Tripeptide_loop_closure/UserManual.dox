@@ -139,34 +139,66 @@ by red gaps on the Figure.
 \section sec-TLC-design-class-NEW (NEW) Design and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+<br><p><b> TLC constraints.</b>
+Consist of the positions of anchors (2 legs i.e. four points), and the remaining
+internal coordinates (6+7+2).
+
 <br><p><b> Algebra.</b>
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
 \li template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
-<br><p><b> Main.</b>
-\li template <class NT> class SBL::CSB::T_Tripeptide_constraints; (Tripeptide_loop_closure_utilities.hpp)
-\li template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_loader; (TLC_constraints_loader.hpp)
-\li template <class ProteinRepresentation> class SBL::CSB::T_TLC_options (TLC_options.hpp)
-\li File: TLC_types.hpp
-\li class Tripeptide_loop_closure_engine
 
+<br><p><b> TLC constraints and associated loader.</b>  
+
+\li The  template class 
+\code 
+<class NT> class SBL::CSB::T_Tripeptide_constraints // from Tripeptide_loop_closure_utilities.hpp
+\endcode
+defines the constraints used to solve TLC, namely the positions of the
+anchors (left and right legs), and the remaining internal coordinates,
+namely bond lengths (6 values), valence angles (7 values), and torsion
+angles (2 values, omega angles).
+
+
+\li Given The class
+\code
+template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_loader;//  (TLC_constraints_loader.hpp)
+\endcode
+sets the TLC constraints, as defined abov e.
+
+<br><p><b> TLC options.</b>
+The class
+\code
+template <class ProteinRepresentation> class SBL::CSB::T_TLC_options (TLC_options.hpp)
+\endcode
+sets options using a command line parser.
+
+
+<br><p><b> Main algorithm.</b>
+
+The class 
+\code
+class Tripeptide_loop_closure_engine
+\endcode
+sets assembles all pieces. NB: all types are defined in the file TLC_types.hpp.
 
 <p><b> Main classes.</b>
 Four classes   following the steps of the algorithm are provided:
 
-\li Step 1: SBL::CSB::T\_Tripeptide\_constraints\_to\_polynomial.
-\li Step 2: SBL::CSB::T\_Polynomial\_solver\_interface.
-\li Step 3: SBL::CSB::T\_TLC\_polynomial\_roots\_to\_embedings.
-\li Steps 1-2-3: SBL::CSB::T\_Tripeptide\_loop\_closure.
+\li Step 1: SBL::CSB::T_Tripeptide_constraints_to_polynomial.
+\li Step 2: SBL::CSB::T_Polynomial_solver_interface.
+\li Step 3: SBL::CSB::T_TLC_polynomial_roots_to_embedings.
+\li Steps 1-2-3: SBL::CSB::T_Tripeptide_loop_closure.
 
 
 These three classes have an algebraic kernel as single template
-argument(default CGAL::Algebraic\_kernel \_d\_1<CGAL::Gmpq>>). This
+argument(default CGAL::Algebraic_kernel _d_1<CGAL::Gmpq>>). This
 kernel defines the polynomial type in step 1, the solver in step 2 and
 the Roots Number type in step 3.  These three classes are implemented
-in a fourth interface class SBL::CSB::T\_Tripeptide\_loop\_closure were all the
+in a fourth interface class SBL::CSB::T_Tripeptide_loop_closure were all the
 steps are performed using the same kernel.
 
 <p><b> Robustness..</b>
@@ -179,7 +211,7 @@ library \cite fousse2007mpfr supplying a fixed precision floating
 point number type.
 
 \li  ANT: Algebraic Number Type, obtained from the
-algebraic kernel AK, with default AK::Algebraic\_real\_1.
+algebraic kernel AK, with default AK::Algebraic_real_1.
 
 
 Using these, the three steps go as follows:
@@ -196,7 +228,7 @@ type.  Finally, when PDB files are dumped, \latex{\codecx{CGAL::Gmpfr}} are
 converted to doubles.
 
 <p><b> Utilities..</b>  A separate class
-(SBL::CSB::Tripeptide\_loop\_closure\_utilities) with a number of useful low
+(SBL::CSB::Tripeptide_loop_closure_utilities) with a number of useful low
 level static methods, in particular matrix operation functions using
 arrays.
 

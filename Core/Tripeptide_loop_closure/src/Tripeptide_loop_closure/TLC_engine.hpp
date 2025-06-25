@@ -13,14 +13,11 @@
 #include <CGAL/Gmpfr.h>
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-//#include <SBL/Modules/Module_based_workflow.hpp>
 #include <CGAL/Gmpfi.h>
 #include <iostream>
 #include <sstream>
 #include <iterator>
 #include <algorithm>
-
-
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
@@ -46,7 +43,7 @@ class Tripeptide_loop_closure_engine
       TLC_solutions_embeddings m_sols_coords;
       
     protected:
-      void grab_P0();
+      void grab_P0_nine_points();
       void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
       void write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout);
@@ -54,11 +51,13 @@ class Tripeptide_loop_closure_engine
       
     public:
       Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
-	this->grab_P0();
+	this->grab_P0_nine_points();
 
 	TLC_constraints_loader constraints_loader(m_options.get_constraints_type(), m_options.get_precision_factor());
+
 	constraints_loader.load_constraints(*m_options.get_pcrep(), m_P0, 
 				     interf.get_IC_fpath(), interf.get_anchors_fpath());
+
 	 m_constraints = constraints_loader.get_constraints();
       }
       
@@ -77,15 +76,12 @@ class Tripeptide_loop_closure_engine
 //i===============================================================================
 
 
-void Tripeptide_loop_closure_engine::grab_P0(){
+void Tripeptide_loop_closure_engine::grab_P0_nine_points(){
   int buffer_res_index=0;
   // NT bond_angles[7],bond_length[6],torsion_angles[2];
-  unsigned num_cf=0; // num coords found
+  unsigned num_cf=0; // num coords found: we need 27 of them
   
-  // process the correct chain
-  // todo xfc: check chainid // if(P->get_chain_id()!=m_chainid) continue;    
   Covalent_structure S = m_options.get_pcrep()->get_covalent_structure();
-  
   for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
       if(! S.is_embedded(*i)) continue;
@@ -100,14 +96,14 @@ void Tripeptide_loop_closure_engine::grab_P0(){
 	{
 	  //CGAL::Gmpfr x,y,z;
 	  if(S.get_graph()[*i].atom->atom_name()=="N"){
-	    m_P0[buffer_res_index*3]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  else if(S.get_graph()[*i].atom->atom_name()=="CA"){
-	    m_P0[buffer_res_index*3+1]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3+1] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  else if(S.get_graph()[*i].atom->atom_name()=="C"){
-	    m_P0[buffer_res_index*3+2]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3+2] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  i++;
 
-	  if (num_cf==9) break;
+	  if (num_cf==27) break;
 	  else 			      // update resid
 	    // if(i != S.particles_end(false) && S.is_embedded(*i)) // xfc
 	    if(i != S.particles_end() && S.is_embedded(*i)){
@@ -126,7 +122,7 @@ void Tripeptide_loop_closure_engine::grab_P0(){
       if (num_cf==9) break;//exit the for(;;) on particles
     }// for S.particles_begin()
 
-  assert(num_cf==9); // we must have found the (N,CA,C) of the 3 residues
+  assert(num_cf==27); // we must have found the (N,CA,C) of the 3 residues, whence 27 coordinates
 }
  
 
@@ -332,9 +328,9 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
     {
       //double rmsd=0;
       for(unsigned i=0;i<P1.size();i++)
-	P1[i]=Point_d(m_sols_coords[soln][i*3].to_double(), m_sols_coords[soln][i*3+1].to_double(), m_sols_coords[soln][i*3+2].to_double());
+	P1[i] = Point_d(m_sols_coords[soln][i*3].to_double(), m_sols_coords[soln][i*3+1].to_double(), m_sols_coords[soln][i*3+2].to_double());
       for(unsigned i=0;i<P0_d.size();i++)
-	P0_d[i]=Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
+	P0_d[i] = Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
       /*
 	for(unsigned i=2;i<7;i++)
 	{

@@ -75,7 +75,7 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
 	      
-    // constraints from data
+    // constraints from data: using P0
     if(m_ct == TLC_CONSTRAINTS_DATA)
       {
 	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
@@ -264,7 +264,6 @@ update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
   //for(unsigned i=0;i<6;i++)    constraints.get_bond_length()[i]=m_bond_length[i];
   //for(unsigned i=0;i<7;i++)    constraints.get_bond_angle()[i]=m_bond_angles[i];
   //for(unsigned i=0;i<2;i++)    constraints.get_torsion_angle()[i]=m_torsion_angles[i];
-
 }// get_constraints
 
 
