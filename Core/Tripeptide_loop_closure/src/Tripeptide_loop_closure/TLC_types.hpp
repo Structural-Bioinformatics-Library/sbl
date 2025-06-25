@@ -21,53 +21,47 @@ namespace SBL
   namespace CSB
   {
 
-using namespace SBL::CSB;
+    // using namespace SBL::CSB;
+    
+    //! [typedefs]
+    typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
+    typedef Conformation_traits::Conformation            Conformation;
+    typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
+    typedef SBL::CSB::T_Tripeptide_loop_closure<K> TLC_solver; // xfc; was: get_loop_solutions
 
+    typedef CGAL::Gmpfr NT;
+    typedef std::vector<std::array<CGAL::Gmpfr,27>> TLC_solutions_embeddings;
+    typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point_NT;
 
+    typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
 
-//! [typedefs]
-typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
-typedef Conformation_traits::Conformation            Conformation;
-typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
-typedef SBL::CSB::T_Tripeptide_loop_closure<K> TLC_solver; // xfc get_loop_solutions;
+    typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
+    typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
+    typedef SBL::GT::T_Point_cloud_rigid_registration_3<double> registration;
 
-typedef CGAL::Gmpfr NT;
-typedef std::vector<std::array<CGAL::Gmpfr,27>> TLC_solutions_embeddings;
+    // Atom
+    typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
+    typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
+    typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
 
-typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point;
-typedef CGAL::Point_3<CGAL::Cartesian<double>> Point_d;
-typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector;
-typedef CGAL::Vector_3<CGAL::Cartesian<double>> Vector_d;
-typedef SBL::GT::T_Point_cloud_rigid_registration_3<double> registration;
+    // MCS: builder and loader
+    typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                   Covalent_structure;
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                         Covalent_structure_builder;
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                         MCS_builder_proteins;
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_nucleic_acids<Covalent_structure>                    MCS_builder_NA;
+    typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<MCS_builder_proteins, MCS_builder_NA>   MCS_builder_biomols;
+    typedef SBL::IO::T_Molecular_covalent_structure_loader<MCS_builder_biomols>                                       MCS_loader_biomols;
 
-// MCU
-// typedef SBL::CSB::Molecular_coordinates_utilities MCU;
+    // Protein
+    typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
+    typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation>                               Protein_representation;
+    typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loader_biomols>               Protein_representation_loader; // Protein_loader_HIT;
+    // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
 
-// Atom
-typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
-typedef SBL::CSB::T_Particle_info_for_proteins<Particle_traits>                           Particle_info;
-typedef SBL::CSB::T_Particle_info_traits<Particle_info>                                   Particle_info_traits;
-
-// MCS: builder and loader
-typedef SBL::CSB::T_Molecular_covalent_structure<Particle_info>                                                   Covalent_structure;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                         Covalent_structure_builder;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<Covalent_structure>                         MCS_builder_proteins;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_nucleic_acids<Covalent_structure>                    MCS_builder_NA;
-typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<MCS_builder_proteins, MCS_builder_NA>   MCS_builder_biomols;
-typedef SBL::IO::T_Molecular_covalent_structure_loader<MCS_builder_biomols>                                       MCS_loader_biomols;
-
-// Protein
-typedef SBL::CSB::T_Polypeptide_chain_representation <Particle_traits, Covalent_structure, Conformation>   Polypeptide_chain_representation;
-typedef SBL::CSB::T_Protein_representation<Polypeptide_chain_representation> Protein_representation;
-typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loader_biomols>     Protein_representation_loader; // Protein_loader_HIT;
-// typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
-	  
-typedef SBL::CSB::T_Tripeptide_loop_closure<K> get_polynomial;
-
-// To infer the constraints
-
-typedef T_TLC_options<Protein_representation>                               TLC_options;
-typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point, NT> TLC_constraints_loader;
-
+    // TLC
+    typedef SBL::CSB::T_Tripeptide_loop_closure<K>                                get_polynomial;
+    typedef T_TLC_options<Protein_representation>                                 TLC_options;
+    typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
+    
   }// namespace CSB
 }// namespace SBL

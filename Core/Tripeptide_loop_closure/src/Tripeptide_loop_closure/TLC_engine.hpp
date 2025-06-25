@@ -36,7 +36,7 @@ class Tripeptide_loop_closure_engine
         //! [typedefs]
     protected:
       TLC_options& m_options;
-      std::vector<Point> m_P0;
+      std::vector<Point_NT> m_P0;
       SBL::CSB::T_Tripeptide_constraints<NT> m_constraints;
       // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
       TLC_solutions_embeddings m_sols_coords;
@@ -62,7 +62,7 @@ class Tripeptide_loop_closure_engine
       bool show_side_chains(){return m_options.show_side_chains();}
 
       SBL::CSB::T_Tripeptide_constraints<NT>& get_constraints(){return m_constraints;}
-      std::vector<Point>& get_P0(){return m_P0;}
+      std::vector<Point_NT>& get_P0(){return m_P0;}
       
       void run(unsigned verbose, std::ostream& out);
 
@@ -96,11 +96,11 @@ void Tripeptide_loop_closure_engine::grab_P0(){
 	{
 	  //CGAL::Gmpfr x,y,z;
 	  if(S.get_graph()[*i].atom->atom_name()=="N"){
-	    m_P0[buffer_res_index*3]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  else if(S.get_graph()[*i].atom->atom_name()=="CA"){
-	    m_P0[buffer_res_index*3+1]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3+1]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  else if(S.get_graph()[*i].atom->atom_name()=="C"){
-	    m_P0[buffer_res_index*3+2]=Point(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
+	    m_P0[buffer_res_index*3+2]=Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z()));std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());num_cf++;}
 	  i++;
 
 	  if (num_cf==9) break;

@@ -39,13 +39,12 @@ namespace SBL
 // Recall that the cases are  TLC_CONSTRAINTS_DATA / TLC_CONSTRAINTS_STD /  TLC_CONSTRAINTS_FILE_IC)
 //i===============================================================================
 
-template <class PCRep, class Point, class NT>
+template <class PCRep, class PointFT>
 class T_TLC_constraints_loader
 {
 public:
+  typedef typename PointFT::FT                     NT; // NB: could also be retrieved from PCRep
   typedef PCRep                                  Polypeptide_chain;
-  //typedef Point                                 Point;
-  //typedef PointD                                 Point_d;
   typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
   
 protected:
@@ -54,14 +53,14 @@ protected:
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
   Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
   
-  void update_anchors(const std::vector<Point>& P0, std::string anchor_fpath);
+  void update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath);
   
 public:
   T_TLC_constraints_loader(TLC_constraints_type ct, double precision_factor) : 
     m_ct(ct), m_precision_factor(precision_factor) {}
   
   // bool load(unsigned verbose, std::ostream& out)
-  void load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0, 
+  void load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0, 
 			const std::string& internals_fpath,const std::string& anchors_fpath); 
   
   Tripeptide_constraints& get_constraints() {return m_constraints;}
@@ -71,9 +70,9 @@ public:
 // Implementation
 //i===============================================================================
 // 3 cases
-template <class PCRep, class Point, class NT>
-void T_TLC_constraints_loader<PCRep,Point,NT>::
-load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0, 
+template <class PCRep, class PointFT>
+void T_TLC_constraints_loader<PCRep,PointFT>::
+load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0, 
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
@@ -170,9 +169,9 @@ load_constraints(Polypeptide_chain& P, const std::vector<Point>& P0,
 
 // 4 points  or from data internalsf
 // pos of anchors from file or from P0
-template <class PCRep, class Point, class NT>
-void T_TLC_constraints_loader<PCRep,Point,NT>::
-update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
+template <class PCRep, class PointFT>
+void T_TLC_constraints_loader<PCRep,PointFT>::
+update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
 {
   //              SBL::CSB::T_Tripeptide_constraints<NT> constraints;
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
@@ -189,7 +188,7 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
   // from specific file
   else
     {
-      Point N1,CA1,CA3,C3;
+      PointFT N1,CA1,CA3,C3;
       std::vector<NT> coords(3);
       std::ifstream internalsf(anchor_fpath);
 
@@ -208,7 +207,7 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 	  std::strcpy(charPx, N1_str[i].c_str());
 	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
 	}
-      N1=Point(coords[0],coords[1],coords[2]);
+      N1=PointFT(coords[0],coords[1],coords[2]);
       std::getline(internalsf, line);
       while(line[line.find_first_not_of(' ')]=='#')
 	std::getline(internalsf, line);
@@ -223,7 +222,7 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 	  std::strcpy(charPx, CA1_str[i].c_str());
 	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
 	}
-      CA1=Point(coords[0],coords[1],coords[2]);
+      CA1=PointFT(coords[0],coords[1],coords[2]);
       std::getline(internalsf, line);
       while(line[line.find_first_not_of(' ')]=='#')
 	std::getline(internalsf, line);
@@ -238,7 +237,7 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 	  std::strcpy(charPx, CA3_str[i].c_str());
 	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
 	}
-      CA3=Point(coords[0],coords[1],coords[2]);
+      CA3=PointFT(coords[0],coords[1],coords[2]);
       std::getline(internalsf, line);
       while(line[line.find_first_not_of(' ')]=='#')
 	std::getline(internalsf, line);
@@ -253,7 +252,7 @@ update_anchors(const std::vector<Point>& P0, std::string anchor_fpath)
 	  std::strcpy(charPx, C3_str[i].c_str());
 	  mpfr_set_str(coords[i].fr(),charPx,10,MPFR_RNDN);
 	}
-      C3=Point(coords[0],coords[1],coords[2]);
+      C3=PointFT(coords[0],coords[1],coords[2]);
       m_constraints.get_anchors().set_N1(N1);
       m_constraints.get_anchors().set_CA1(CA1);
       m_constraints.get_anchors().set_CA3(CA3);
