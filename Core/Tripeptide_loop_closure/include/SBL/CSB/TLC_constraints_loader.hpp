@@ -43,13 +43,13 @@ class T_TLC_constraints_loader
 public:
   typedef typename PointFT::FT                     NT; // NB: could also be retrieved from PCRep
   typedef PCRep                                  Polypeptide_chain;
-  typedef SBL::CSB::T_Tripeptide_constraints<NT> Tripeptide_constraints;
+  typedef SBL::CSB::T_Tripeptide_constraints<NT> TLC_constraints;
   
 protected:
   SBL::CSB::TLC_constraints_type m_ct;
   double m_precision_factor;
   NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
-  Tripeptide_constraints m_constraints; // xfc todo; this is the constraints returned
+  TLC_constraints m_constraints; // xfc todo; this is the constraints returned
   
   void update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath);
   
@@ -61,8 +61,8 @@ public:
   void load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0, 
 			const std::string& internals_fpath,const std::string& anchors_fpath); 
   
-  Tripeptide_constraints& get_constraints() {return m_constraints;}
-  const Tripeptide_constraints& get_constraints() const {return m_constraints;}
+  TLC_constraints& get_constraints() {return m_constraints;}
+  const TLC_constraints& get_constraints() const {return m_constraints;}
 };
 
 // Implementation

@@ -24,7 +24,10 @@
 
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 
-#include "TLC_types.hpp"
+#include <SBL/CSB/TLC_options.hpp>
+#include <SBL/CSB/TLC_constraints_loader.hpp>
+
+
 namespace SBL
 {
   namespace CSB
@@ -32,8 +35,32 @@ namespace SBL
 
 // The class gluing pieces together
 //i===============================================================================
-class Tripeptide_loop_closure_engine
-    {
+template <class Traits>
+class T_Tripeptide_loop_closure_engine{
+public:
+  typedef T_Tripeptide_loop_closure_engine<Traits>          Tripeptide_loop_closure_engine;
+  typedef typename Traits::NT NT;
+  typedef typename Traits::Point_NT Point_NT;
+  typedef typename Traits::Vector_NT Vector_NT;
+  
+  typedef typename Traits::Point_d Point_d;
+  typedef typename Traits::Vector_d Vector_d;
+  
+  typedef typename Traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
+  typedef typename Traits::Covalent_structure               Covalent_structure;
+
+  typedef typename Traits::TLC_options                      TLC_options;
+  
+  typedef typename Traits::Polypeptide_chain_representation Polypeptide_chain_representation;
+  typedef typename Traits::Protein_representation           Protein_representation;
+
+  typedef typename Traits::TLC_solver TLC_solver;
+  
+  typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
+  typedef typename TLC_constraints_loader::TLC_constraints TLC_constraints;
+
+  
+
         //! [typedefs]
     protected:
       TLC_options& m_options;
@@ -50,7 +77,7 @@ class Tripeptide_loop_closure_engine
       void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
     public:
-      Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
+      T_Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
 	this->grab_P0_nine_points();
 
 	TLC_constraints_loader constraints_loader(m_options.get_constraints_type(), m_options.get_precision_factor());
@@ -74,15 +101,14 @@ class Tripeptide_loop_closure_engine
 
 
 //i===============================================================================
-
-
-void Tripeptide_loop_closure_engine::grab_P0_nine_points(){
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
   int buffer_res_index=0;
   // NT bond_angles[7],bond_length[6],torsion_angles[2];
   unsigned num_cf=0; // num coords found: we need 27 of them
   
   Covalent_structure S = m_options.get_pcrep()->get_covalent_structure();
-  for(Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
+  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
       if(! S.is_embedded(*i)) continue;
 
@@ -126,8 +152,8 @@ void Tripeptide_loop_closure_engine::grab_P0_nine_points(){
 }
  
 
-
-void Tripeptide_loop_closure_engine::
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::
 write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout)
 {
   std::string atomline="ATOM  ";
@@ -153,7 +179,8 @@ write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Part
   pdbout<<atomline<<std::endl;
 }
 
-void Tripeptide_loop_closure_engine::
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::
 write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout){
 
   if(S.get_graph()[*i].atom->atom_name()=="N")
@@ -230,14 +257,14 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
     }
 }
 
-
-void Tripeptide_loop_closure_engine::
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::
 write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned buffer_res_index, std::ofstream& pdbout)
 {
   std::vector<Point_d> P1(9);
 
  Point_d bufferpoint = Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z());// pt to which the tsrf is applied; from the grpah since its coords were not changed
-  Vector temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
+  Vector_NT temp=m_P0[(buffer_res_index-1)*3+1]-m_P0[(buffer_res_index-1)*3];
   Vector_d b1=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
   temp=m_P0[(buffer_res_index-1)*3+2]-m_P0[(buffer_res_index-1)*3+1];
   Vector_d b2=Vector_d(temp.x().to_double(),temp.y().to_double(),temp.z().to_double());
@@ -280,7 +307,8 @@ write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterat
   // p++;
 }
 
-void Tripeptide_loop_closure_engine::
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::
 write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout){
   std::string atomline="ATOM  ";
   for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
@@ -305,8 +333,9 @@ write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator
   pdbout<<atomline<<std::endl;
 }
 
-void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 
+template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostream& out){
   std::vector<Point_d> P1(9);
   std::vector<Point_d> P0_d(9);
   Point_d bufferpoint;
@@ -358,12 +387,12 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
       std::ofstream pdbout (ofpath, std::ofstream::out);
 
       //get Point coordinates
-      for(Protein_representation::Polypeptide_chains_iterator it = m_options.m_prot->chains_begin(); it != m_options.m_prot->chains_end(); it++)
+      for(typename Protein_representation::Polypeptide_chains_iterator it = m_options.m_prot->chains_begin(); it != m_options.m_prot->chains_end(); it++)
 	{
 	  Polypeptide_chain_representation* P =& it->second;
 	  Covalent_structure S=P->get_covalent_structure();
 		  
-	  for(Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
+	  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
 	    {
 	      // Write ATOM lines of other chains
 	      if(P->get_chain_id() != m_options.m_chainid && m_options.m_show_whole_protein)
