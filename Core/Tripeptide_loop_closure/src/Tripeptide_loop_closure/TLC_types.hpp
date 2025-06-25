@@ -25,10 +25,9 @@ namespace SBL
     
     //! [typedefs]
     typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
-    typedef Conformation_traits::Conformation            Conformation;
-    typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq> K;
-    typedef SBL::CSB::T_Tripeptide_loop_closure<K> TLC_solver; // xfc; was: get_loop_solutions
-
+    typedef Conformation_traits::Conformation                             Conformation;
+    typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>                        K;
+    
     typedef CGAL::Gmpfr NT;
     typedef std::vector<std::array<CGAL::Gmpfr,27>> TLC_solutions_embeddings;
     typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point_NT;
@@ -59,7 +58,8 @@ namespace SBL
     // typedef SBL::IO::T_Protein_representation_loader<Protein_representation>           Protein_representation_loader;
 
     // TLC
-    typedef SBL::CSB::T_Tripeptide_loop_closure<K>                                get_polynomial;
+    typedef SBL::CSB::T_Tripeptide_loop_closure<K>                                TLC_solver; // xfc; was: get_loop_solutions
+    // typedef SBL::CSB::T_Tripeptide_loop_closure<K>                                get_polynomial;
     typedef T_TLC_options<Protein_representation>                                 TLC_options;
     typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
     

@@ -28,6 +28,10 @@
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
 
 #include "TLC_types.hpp"
+namespace SBL
+{
+  namespace CSB
+  {
 
 // The class gluing pieces together
 //i===============================================================================
@@ -413,7 +417,9 @@ void Tripeptide_loop_closure_engine::run(unsigned verbose, std::ostream& out){
 	    }// for on particles
 	  pdbout.close();
 	}// for on chains
-    }// for solutoins
+    }// for solutions
 }// run
 
 
+ }// namespace CSB
+}// namespace SBL

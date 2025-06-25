@@ -2,6 +2,7 @@
 #define CGAL_USE_MPFI
 #include "TLC_engine.hpp"
 
+using namespace SBL::CSB;
 
 int main(int argc, char *argv[])
 {

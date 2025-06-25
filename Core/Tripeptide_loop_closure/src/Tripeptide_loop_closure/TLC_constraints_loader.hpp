@@ -21,8 +21,6 @@
 #include <algorithm>
 
 #include <SBL/CSB/Molecular_coordinates_utilities.hpp>
-using namespace SBL::CSB;
-
 typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
 #include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
