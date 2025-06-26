@@ -1,3 +1,5 @@
+#pragma once
+
 // Algebra
 #include <CGAL/config.h>
 #include <CGAL/Algebraic_kernel_d_1.h>
@@ -11,7 +13,6 @@
 #include <CGAL/CORE/Expr.h>
 #include <CGAL/Gmpfr.h>
 #include <CGAL/Gmpfi.h>
-
 // Atom
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_proteins.hpp>
