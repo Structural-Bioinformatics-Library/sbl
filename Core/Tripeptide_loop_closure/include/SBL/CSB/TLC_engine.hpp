@@ -1,5 +1,5 @@
 #pragma once
-
+/*
 #include <CGAL/config.h>
 #include <CGAL/Algebraic_kernel_d_1.h>
 #include <CGAL/Gmpq.h>
@@ -11,9 +11,11 @@
 #include <limits>
 #include <CGAL/CORE/Expr.h>
 #include <CGAL/Gmpfr.h>
-#include <SBL/CSB/Conformation_traits_vector.hpp>
-#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <CGAL/Gmpfi.h>
+*/
+//#include <SBL/CSB/Conformation_traits_vector.hpp>
+//#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+
 #include <iostream>
 #include <sstream>
 #include <iterator>

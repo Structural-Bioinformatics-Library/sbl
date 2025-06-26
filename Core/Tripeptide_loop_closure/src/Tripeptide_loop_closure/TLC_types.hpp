@@ -1,3 +1,17 @@
+// Algebra
+#include <CGAL/config.h>
+#include <CGAL/Algebraic_kernel_d_1.h>
+#include <CGAL/Gmpq.h>
+#include <vector>
+#include <CGAL/Gmpq.h>
+#include <SBL/CSB/Tripeptide_loop_closure.hpp>
+#include <fstream>
+#include <string>
+#include <limits>
+#include <CGAL/CORE/Expr.h>
+#include <CGAL/Gmpfr.h>
+#include <CGAL/Gmpfi.h>
+
 // Atom
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #include <SBL/CSB/Particle_info_proteins.hpp>
