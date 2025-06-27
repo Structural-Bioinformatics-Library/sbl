@@ -67,40 +67,34 @@ TYPE& NAME(){                    \
 template <class ProteinRepresentation>
 class T_TLC_options{
 public:
-  typedef T_TLC_options<ProteinRepresentation>             TLC_options;
+  typedef T_TLC_options<ProteinRepresentation>               TLC_options;
   typedef ProteinRepresentation                              Protein_representation;
   typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
 public:
   mDECLARE_SET_AND_ACCESS_TNV(std::string, pdb_fpath, "");
-  mDECLARE_SET_AND_ACCESS_TNV(double, precision_factor, 0.0);
-  
-  // xfc todo handle the other types of constraints defining TLC: IC from data / std values / from a user provided file
+  mDECLARE_SET_AND_ACCESS_TNV(char, chainid, ' ');
   mDECLARE_SET_AND_ACCESS_TNV(TLC_constraints_type, constraints_type, TLC_CONSTRAINTS_DATA);
+  // the 3 residues defining the TLC problem
+  mDECLARE_SET_AND_ACCESS_TNNV(std::vector<std::string>, resids);
+  mDECLARE_SET_AND_ACCESS_TNV(Protein_representation*, protein, NULL);
+  mDECLARE_SET_AND_ACCESS_TNV(Polypeptide_chain*, pcrep, NULL);
   
-  // fpath for the user provided IC
+  // User specifiied internal coordinates
+  mDECLARE_SET_AND_ACCESS_TNV(double, precision_factor, 0.0);
   mDECLARE_SET_AND_ACCESS_TNV(std::string,  IC_fpath, "");
   
   // using anchors: specifying new coordinates for the two legs of the tripeptide
-  mDECLARE_SET_AND_ACCESS_TNV(bool, anchor_or_not, false); 
   mDECLARE_SET_AND_ACCESS_TNV(std::string, anchors_fpath, "");
   
-  // chain processed from the PDB file loaded
-  mDECLARE_SET_AND_ACCESS_TNV(char, chainid, ' ');
-
-  // the 3 residues defining the TLC problem
-  mDECLARE_SET_AND_ACCESS_TNNV(std::vector<std::string>, resids);
-
   // options to dump or not regions outside TLC
   mDECLARE_SET_AND_ACCESS_TNV(bool, show_side_chains, false);
-  
   mDECLARE_SET_AND_ACCESS_TNV(bool, show_whole_protein, false);
 
   mDECLARE_SET_AND_ACCESS_TNV(std::string, output_prefix, "");
-
   mDECLARE_SET_AND_ACCESS_TNV(std::string, output_directory, "");
-  mDECLARE_SET_AND_ACCESS_TNV(Protein_representation*, protein, NULL);
-  mDECLARE_SET_AND_ACCESS_TNV(Polypeptide_chain*, pcrep, NULL);
+
+
   mDECLARE_SET_AND_ACCESS_TNV(bool, verbose, false);
 
   void set_resids(std::string resids){
