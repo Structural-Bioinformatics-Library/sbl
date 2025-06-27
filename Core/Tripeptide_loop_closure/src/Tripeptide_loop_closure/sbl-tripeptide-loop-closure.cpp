@@ -38,11 +38,8 @@ int main(int argc, char *argv[])
   std::ostream* out = &std::cout; // todo: filestream
   prot_loader.load(false, *out);
   
-  // pass the protein instance to the interface, so as to identify the correct chain 
-  options.set_protein_and_pcrep( prot_loader.get_protein_representations()[0] );
-  
   // 2.run the overall algorithm
-  Tripeptide_loop_closure_engine eng(options);
+  Tripeptide_loop_closure_engine eng(prot_loader.get_protein_representations()[0],options);
   bool verbose = true;
   eng.run(verbose, std::cout);
   

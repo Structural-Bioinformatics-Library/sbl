@@ -65,6 +65,9 @@ public:
 
         //! [typedefs]
 protected:
+  Protein_representation* m_protein = NULL;
+  Polypeptide_chain_representation* m_pcrep = NULL;
+  
   TLC_options& m_options;
   std::vector<Point_NT> m_P0;
   TLC_constraints m_constraints;
@@ -73,6 +76,7 @@ protected:
   TLC_solutions_embeddings m_sols_coords;
       
 protected:
+  void set_protein_and_pcrep();
   void grab_P0_nine_points();
   void write_line_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
   void write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout);
@@ -80,19 +84,22 @@ protected:
   void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
 public:
-  T_Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
-    this->grab_P0_nine_points();
+  T_Tripeptide_loop_closure_engine(Protein_representation* protein, TLC_options& options) : 	
+    m_protein(protein), m_options(options) {
 
+    this->set_protein_and_pcrep();
+    this->grab_P0_nine_points();
+    
     TLC_constraints_loader constraints_loader(m_options.constraints_type(), m_options.precision_factor());
 
-    constraints_loader.load_constraints(*m_options.pcrep(), m_P0, 
-					interf.IC_fpath(), interf.anchors_fpath());
+    constraints_loader.load_constraints(*m_pcrep, m_P0, 
+					m_options.IC_fpath(), m_options.anchors_fpath());
 
     m_constraints = constraints_loader.get_constraints();
   }
       
-  bool show_whole_protein(){return m_options.show_whole_protein();}
-  bool show_side_chains(){return m_options.show_side_chains();}
+  //bool show_whole_protein(){return m_options.show_whole_protein();}
+  //bool show_side_chains(){return m_options.show_side_chains();}
 
   TLC_constraints& constraints(){return m_constraints;}
   std::vector<Point_NT>& P0(){return m_P0;}
@@ -108,12 +115,26 @@ public:
 
 //i===============================================================================
 template <class Traits>
+void T_Tripeptide_loop_closure_engine<Traits>::set_protein_and_pcrep(){
+  
+    for(typename Protein_representation::Polypeptide_chains_iterator it = m_protein->chains_begin(); it != m_protein->chains_end(); it++){
+      Polypeptide_chain_representation* P =& it->second;
+      // Covalent_structure S=P->get_covalent_structure();
+      assert(m_options.chainid() != ' ');
+      if(P->get_chain_id() != m_options.chainid()) continue;
+      m_pcrep = P;
+    }
+    assert(m_pcrep != NULL);
+  }
+
+
+template <class Traits>
 void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
   int buffer_res_index=0;
   // NT bond_angles[7],bond_length[6],torsion_angles[2];
   unsigned num_cf=0; // num coords found: we need 27 of them
   
-  Covalent_structure S = m_options.pcrep()->get_covalent_structure();
+  Covalent_structure S = m_pcrep->get_covalent_structure();
   for(typename Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
       if(! S.is_embedded(*i)) continue;
@@ -394,8 +415,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
       std::ofstream pdbout (ofpath, std::ofstream::out);
       
       //get Point coordinates
-      for(typename Protein_representation::Polypeptide_chains_iterator it = m_options.protein()->chains_begin(); 
-	  it != m_options.protein()->chains_end(); it++)
+      for(typename Protein_representation::Polypeptide_chains_iterator it = m_protein->chains_begin(); 	it != m_protein->chains_end(); it++)
 	{
 	  Polypeptide_chain_representation* P =& it->second;
 	  Covalent_structure S=P->get_covalent_structure();

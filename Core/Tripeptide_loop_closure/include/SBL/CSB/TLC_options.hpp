@@ -68,8 +68,8 @@ template <class ProteinRepresentation>
 class T_TLC_options{
 public:
   typedef T_TLC_options<ProteinRepresentation>               TLC_options;
-  typedef ProteinRepresentation                              Protein_representation;
-  typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
+  //typedef ProteinRepresentation                              Protein_representation;
+  //typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
 public:
   mDECLARE_SET_AND_ACCESS_TNV(std::string, pdb_fpath, "");
@@ -77,8 +77,7 @@ public:
   mDECLARE_SET_AND_ACCESS_TNV(TLC_constraints_type, constraints_type, TLC_CONSTRAINTS_DATA);
   // the 3 residues defining the TLC problem
   mDECLARE_SET_AND_ACCESS_TNNV(std::vector<std::string>, resids);
-  mDECLARE_SET_AND_ACCESS_TNV(Protein_representation*, protein, NULL);
-  mDECLARE_SET_AND_ACCESS_TNV(Polypeptide_chain*, pcrep, NULL);
+
   
   // User specifiied internal coordinates
   mDECLARE_SET_AND_ACCESS_TNV(double, precision_factor, 0.0);
@@ -107,18 +106,7 @@ public:
       }
   }
 
-  void set_protein_and_pcrep(Protein_representation* prot) {
-    m_protein = prot;
 
-    for(typename Protein_representation::Polypeptide_chains_iterator it = m_protein->chains_begin(); it != m_protein->chains_end(); it++){
-      Polypeptide_chain* P =& it->second;
-      // Covalent_structure S=P->get_covalent_structure();
-      assert(m_chainid != ' ');
-      if(P->get_chain_id()!=m_chainid) continue;
-      m_pcrep = P;
-    }
-    assert(m_pcrep != NULL);
-  }
 
 
   static void parse_command_line(int argc, char *argv[],

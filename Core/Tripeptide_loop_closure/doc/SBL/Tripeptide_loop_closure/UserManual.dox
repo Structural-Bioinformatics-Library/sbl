@@ -162,8 +162,8 @@ template <class PCRep, class Point, class NT> class SBL::CSB::T_TLC_constraints_
 <br><p><b> TLC options.</b>
 The options used by TLC encompass
 
-\li The protein/polypeptide chain processed and the spec of the three resids,
-\li The type of constraints used toto,
+\li The resids defining TLC,
+\li The type of constraints used,
 \li Selected visualization options.
 
 These options are managed in the following class, which also provides the associated command line parsing:
@@ -172,19 +172,22 @@ template <class ProteinRepresentation> class SBL::CSB::T_TLC_options (TLC_option
 \endcode
 
 <br><p><b> Main algorithm.</b>
-The main algorithm consists of the following steps:
+The main algorithm takes as input a protein representation and the TLC options. It consists of the following steps:
 
-\li Load the PDB file and select the chain,
 \li Load/specify the TLC constraints,
 \li Solve TLC,
-\li Generate the embedding of all solutions.
+\li Generate the embeddings of all solutions.
 
 The corresponding class, which is parameterized by a Traits class defined the required types, is:
 \code
 template <class Traits> class T_Tripeptide_loop_closure_engine
 \endcode
 
-<br><p><b> Application.</b>
+<br><p><b> Application.</b> The final application undertakes the following steps
+
+\li Parses the command line
+\li Load the PDB file and select the chain,
+\li Runs the main algorithm.
 
 \subsection sec-TLC-classes-advanced Advanced
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
