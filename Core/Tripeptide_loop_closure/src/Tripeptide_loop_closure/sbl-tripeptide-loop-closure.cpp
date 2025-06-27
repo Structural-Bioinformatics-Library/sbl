@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
   
   // prepare the loader to load the protein
   typename Protein_representation_loader::Molecular_covalent_structure_loader& prl_mcsl = prot_loader.get_molecular_covalent_structure_loader();
-  prl_mcsl.set_loaded_file_paths({options.m_pdb_fpath});
+  prl_mcsl.set_loaded_file_paths({options.pdb_fpath() });
   // prl_mcsl.set_loaded_occupancy_mode(3);
   prl_mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
 

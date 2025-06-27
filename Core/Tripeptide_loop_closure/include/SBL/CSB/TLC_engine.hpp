@@ -83,10 +83,10 @@ public:
   T_Tripeptide_loop_closure_engine(TLC_options& interf) : 	m_options(interf) {
     this->grab_P0_nine_points();
 
-    TLC_constraints_loader constraints_loader(m_options.get_constraints_type(), m_options.get_precision_factor());
+    TLC_constraints_loader constraints_loader(m_options.constraints_type(), m_options.precision_factor());
 
-    constraints_loader.load_constraints(*m_options.get_pcrep(), m_P0, 
-					interf.get_IC_fpath(), interf.get_anchors_fpath());
+    constraints_loader.load_constraints(*m_options.pcrep(), m_P0, 
+					interf.IC_fpath(), interf.anchors_fpath());
 
     m_constraints = constraints_loader.get_constraints();
   }
@@ -94,11 +94,11 @@ public:
   bool show_whole_protein(){return m_options.show_whole_protein();}
   bool show_side_chains(){return m_options.show_side_chains();}
 
-  TLC_constraints& get_constraints(){return m_constraints;}
-  std::vector<Point_NT>& get_P0(){return m_P0;}
+  TLC_constraints& constraints(){return m_constraints;}
+  std::vector<Point_NT>& P0(){return m_P0;}
       
-  TLC_solutions_embeddings& get_solutions_embeddings() {return m_sols_coords;}
-  const TLC_solutions_embeddings& get_solutions_embeddings() const {return m_sols_coords;}
+  TLC_solutions_embeddings& solutions_embeddings() {return m_sols_coords;}
+  const TLC_solutions_embeddings& solutions_embeddings() const {return m_sols_coords;}
   
   void run(unsigned verbose, std::ostream& out);
 
@@ -113,7 +113,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
   // NT bond_angles[7],bond_length[6],torsion_angles[2];
   unsigned num_cf=0; // num coords found: we need 27 of them
   
-  Covalent_structure S = m_options.get_pcrep()->get_covalent_structure();
+  Covalent_structure S = m_options.pcrep()->get_covalent_structure();
   for(typename Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
       if(! S.is_embedded(*i)) continue;
@@ -124,7 +124,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
 
       // find N CA C for resid
       // while(m_resids[buffer_res_index]==resid && i != S.particles_end(false)) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
-      while(m_options.m_resids[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
+      while(m_options.resids()[buffer_res_index]==resid && i != S.particles_end()) // particles_end(false): iter on non embedded particles ??? iter different from the one in for(;;) !!!
 	{
 	  //CGAL::Gmpfr x,y,z;
 	  if(S.get_graph()[*i].atom->atom_name()=="N"){
@@ -382,18 +382,20 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
       //Create outputfile of solution n
       std::string outputfolder="";
       std::string ofpath="";
-      if(m_options.get_pdb_fpath().rfind("/") != std::string::npos)
-	ofpath=m_options.get_pdb_fpath().substr(m_options.get_pdb_fpath().rfind("/") + 1);
+      std::string odir = m_options.output_directory();
+      if(m_options.pdb_fpath().rfind("/") != std::string::npos)
+	ofpath=m_options.pdb_fpath().substr(m_options.pdb_fpath().rfind("/") + 1);
       else
-	ofpath=m_options.get_pdb_fpath();
+	ofpath=m_options.pdb_fpath();
       ofpath.replace(ofpath.end()-4,ofpath.end(),"-solution-"+std::to_string(soln+1)+".pdb");
-      if(m_options.m_odir.size()>0 && m_options.m_odir.back()!='/')
-	m_options.m_odir+="/";
-      ofpath=m_options.m_odir + m_options.get_output_prefix()+ofpath;
+      if(odir.size()>0 && odir.back()!='/')
+	odir += "/";
+      ofpath = odir + m_options.output_prefix()+ofpath;
       std::ofstream pdbout (ofpath, std::ofstream::out);
-
+      
       //get Point coordinates
-      for(typename Protein_representation::Polypeptide_chains_iterator it = m_options.m_prot->chains_begin(); it != m_options.m_prot->chains_end(); it++)
+      for(typename Protein_representation::Polypeptide_chains_iterator it = m_options.protein()->chains_begin(); 
+	  it != m_options.protein()->chains_end(); it++)
 	{
 	  Polypeptide_chain_representation* P =& it->second;
 	  Covalent_structure S=P->get_covalent_structure();
@@ -401,7 +403,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
 	    {
 	      // Write ATOM lines of other chains
-	      if(P->get_chain_id() != m_options.m_chainid && m_options.m_show_whole_protein)
+	      if(P->get_chain_id() != m_options.chainid() && m_options.show_whole_protein())
 		write_line_atom_from_other_chain(S, i, pdbout);
 
 	      // Write ATOM lines of concerned chain
@@ -413,7 +415,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 		    resid+=ins;
 
 		  // Write ATOM lines in residues specificatied as input
-		  while(m_options.m_resids[buffer_res_index]==resid && i != S.particles_end(false))
+		  while(m_options.resids()[buffer_res_index]==resid && i != S.particles_end(false))
 		    {
 		      write_N_CA_C(S, i, soln, buffer_res_index, pdbout);
 		      i++;
@@ -435,13 +437,13 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 			  
 		  // xfc todo check
 		  // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
-		  if(buffer_res_index>0 && buffer_res_index<3 && m_options.m_resids[buffer_res_index]!=resid){
-		    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_options.m_show_side_chains)
+		  if(buffer_res_index>0 && buffer_res_index<3 && m_options.resids()[buffer_res_index]!=resid){
+		    if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_options.show_side_chains())
 		      {p++; continue; }
 		    write_atom_inbetween(S, i, buffer_res_index, pdbout); p++;
 		  }
 		  // Write ATOM lines outside residues specificatied as input
-		  else if(m_options.m_show_whole_protein)
+		  else if(m_options.show_whole_protein())
 		    write_atom_outside(S, i, pdbout);
 
 		}// S.is_embedded()
