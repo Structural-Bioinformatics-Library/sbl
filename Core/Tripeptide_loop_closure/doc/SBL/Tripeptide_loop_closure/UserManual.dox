@@ -184,6 +184,7 @@ The corresponding class, which is parameterized by a Traits class defined the re
 template <class Traits> class T_Tripeptide_loop_closure_engine
 \endcode
 
+<br><p><b> Application.</b>
 
 \subsection sec-TLC-classes-advanced Advanced
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

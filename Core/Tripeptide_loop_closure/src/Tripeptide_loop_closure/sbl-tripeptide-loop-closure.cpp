@@ -9,7 +9,7 @@ using namespace SBL::CSB;
 // Selected types used in main()
 typedef typename TLC_traits::Polypeptide_chain_representation Polypeptide_chain_representation;
 typedef typename TLC_traits::Protein_representation           Protein_representation;
-typedef typename TLC_traits::Protein_representation_loader Protein_representation_loader;
+typedef typename TLC_traits::Protein_representation_loader    Protein_representation_loader;
 typedef typename TLC_traits::TLC_options                      TLC_options;
 
 
