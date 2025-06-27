@@ -174,7 +174,7 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
     for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i]; 	  bond_angles_d[i] = bond_angles[i].to_double();}
     for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i]; 	  torsion_angles_d[i] = torsion_angles[i].to_double();}
     m_constraints.dump(std::cout);
-    T_dump_IC<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);
+    T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);
   }//load_constraints()
 
 

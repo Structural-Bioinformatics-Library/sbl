@@ -72,13 +72,15 @@ enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTR
 */
 
 template<class NT>
-struct T_dump_IC{
+struct T_TLC_constraint_double_dump{
   void operator()(const NT* bond_lengths, const NT* bond_angles, const NT* torsion_angles, std::ostream& os){
-        os << "Bond_lengths: "; for (int i = 0; i < 6; ++i) os << bond_lengths[i] << " "; os << "\n";
-        os << "Bond_angles: "; for (int i = 0; i < 7; ++i) os << bond_angles[i] << " "; os << "\n";
-        os << "Torsion_angles: "; for (int i = 0; i < 2; ++i) os << torsion_angles[i] << " "; os << "\n";
+        os << "(D) Bond_lengths: "; for (int i = 0; i < 6; ++i) os << bond_lengths[i] << " "; os << "\n";
+        os << "(D) Bond_angles: "; for (int i = 0; i < 7; ++i) os << bond_angles[i] << " "; os << "\n";
+        os << "(D) Torsion_angles: "; for (int i = 0; i < 2; ++i) os << torsion_angles[i] << " "; os << "\n";
   }
 };
+
+
 
   template <class NT>
   class T_Tripeptide_constraints{
@@ -102,7 +104,9 @@ struct T_dump_IC{
         const T_Tripeptide_anchors<NT>& get_anchors_const()const{return anchors;}
     
     void dump(std::ostream& os) const {
-      T_dump_IC<NT>()(bond_length, bond_angle, torsion_angle, os);
+      os << "(NT) Bond_lengths: "; for (int i = 0; i < 6; ++i) os << bond_length[i].to_double() << " "; os << "\n";
+      os << "(NT) Bond_angles: "; for (int i = 0; i < 7; ++i) os << bond_angle[i].to_double() << " "; os << "\n";
+      os << "(NT) Torsion_angles: "; for (int i = 0; i < 2; ++i) os << torsion_angle[i].to_double() << " "; os << "\n";
     }
 
         //! @}
