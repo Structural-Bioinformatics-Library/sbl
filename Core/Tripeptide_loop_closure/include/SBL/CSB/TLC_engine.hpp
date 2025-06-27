@@ -135,6 +135,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
   // NT bond_angles[7],bond_length[6],torsion_angles[2];
   unsigned num_cf=0; // num coords found: we need 27 of them
   
+  m_P0.resize(9);
   Covalent_structure S = m_pcrep->get_covalent_structure();
   for(typename Covalent_structure::Particles_iterator i=S.particles_begin(); i != S.particles_end(); i++)
     {
@@ -173,7 +174,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
 	      }
 	    }// resid updated
 	}//while m_resids: find N CA C of resid
-      if (num_cf==9) break;//exit the for(;;) on particles
+      if (num_cf==27) break;//exit the for(;;) on particles
     }// for S.particles_begin()
 
   assert(num_cf==27); // we must have found the (N,CA,C) of the 3 residues, whence 27 coordinates
