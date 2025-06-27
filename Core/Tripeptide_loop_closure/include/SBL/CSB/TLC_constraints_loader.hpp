@@ -74,16 +74,19 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
     // local variables
-    NT m_bond_angles[7],m_bond_length[6],m_torsion_angles[2];
-  
+    NT bond_lengths[6], bond_angles[7], torsion_angles[2];
+    double bond_lengths_d[6], bond_angles_d[7], torsion_angles_d[2]; // debug
+    
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
+
+
 	      
     // constraints from data: using P0
     if(m_ct == TLC_CONSTRAINTS_DATA)
       {
-	for(unsigned i=0;i<6;i++) 	  m_bond_length[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt();
-	for(unsigned i=0;i<7;i++)	  m_bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]);
-	for(unsigned i=0;i<2;i++)	  m_torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
+	for(unsigned i=0;i<6;i++) bond_lengths[i]=(P0[i+2]-P0[i+1]).squared_length().sqrt(); 
+	for(unsigned i=0;i<7;i++) bond_angles[i]=MCU::get_bond_angle_ordered_vectors(P0[i+1]-P0[i],P0[i+2]-P0[i+1]); 
+	for(unsigned i=0;i<2;i++) torsion_angles[i]=MCU::get_torsion_angle(P0[i*3+2]-P0[i*3+1],P0[i*3+3]-P0[i*3+2],P0[i*3+4]-P0[i*3+3]);
       }
     // constraints: std values
     else if(m_ct == TLC_CONSTRAINTS_STD)
@@ -96,23 +99,23 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
 	NT b_na = 1.45e0, b_ac = 1.52e0, b_cn = 1.33e0;
 	NT ang_nac = CGAL::Gmpfr::mul(111.6,deg2rad), ang_acn = CGAL::Gmpfr::mul(117.5,deg2rad);
 	NT ang_cna = CGAL::Gmpfr::mul(120.0,deg2rad);
-	m_bond_length[0]=b_ac;
-	m_bond_length[1]=b_cn;
-	m_bond_length[2]=b_na;
-	m_bond_length[3]=b_ac;
-	m_bond_length[4]=b_cn;
-	m_bond_length[5]=b_na;
+	bond_lengths[0]=b_ac;
+	bond_lengths[1]=b_cn;
+	bond_lengths[2]=b_na;
+	bond_lengths[3]=b_ac;
+	bond_lengths[4]=b_cn;
+	bond_lengths[5]=b_na;
 
-	m_bond_angles[0]=ang_nac;
-	m_bond_angles[1]=ang_acn;
-	m_bond_angles[2]=ang_cna;
-	m_bond_angles[3]=ang_nac;
-	m_bond_angles[4]=ang_acn;
-	m_bond_angles[5]=ang_cna;
-	m_bond_angles[6]=ang_nac;
+	bond_angles[0]=ang_nac;
+	bond_angles[1]=ang_acn;
+	bond_angles[2]=ang_cna;
+	bond_angles[3]=ang_nac;
+	bond_angles[4]=ang_acn;
+	bond_angles[5]=ang_cna;
+	bond_angles[6]=ang_nac;
 
-	m_torsion_angles[0] = M_PI;
-	m_torsion_angles[1] = M_PI;
+	torsion_angles[0] = M_PI;
+	torsion_angles[1] = M_PI;
 
       }
     // from file of IC TLC_CONSTRAINTS_FILE_IC
@@ -147,30 +150,31 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
 	    int n1 = Bond_lengths_str[internaln].length();
 	    char charPx[n1+1];
 	    std::strcpy(charPx, Bond_lengths_str[internaln].c_str());
-	    mpfr_set_str(m_bond_length[internaln].fr(),charPx,10,MPFR_RNDN);
+	    mpfr_set_str(bond_lengths[internaln].fr(),charPx,10,MPFR_RNDN);
 	  }
 	for(unsigned internaln=0;internaln<7;internaln++)
 	  {
 	    int n1 = Bond_angles_str[internaln].length();
 	    char charPx[n1+1];
 	    std::strcpy(charPx, Bond_angles_str[internaln].c_str());
-	    mpfr_set_str(m_bond_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+	    mpfr_set_str(bond_angles[internaln].fr(),charPx,10,MPFR_RNDN);
 	  }
 	for(unsigned internaln=0;internaln<2;internaln++)
 	  {
 	    int n1 = Torsion_angles_str[internaln].length();
 	    char charPx[n1+1];
 	    std::strcpy(charPx, Torsion_angles_str[internaln].c_str());
-	    mpfr_set_str(m_torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
+	    mpfr_set_str(torsion_angles[internaln].fr(),charPx,10,MPFR_RNDN);
 	  }
 
       }// TLC_CONSTRAINTS_FILE_IC
 
     // Transfer to the data member used in the sequel
-    for(unsigned i=0;i<6;i++)    m_constraints.get_bond_length()[i] = m_bond_length[i];
-    for(unsigned i=0;i<7;i++)    m_constraints.get_bond_angle()[i] = m_bond_angles[i];
-    for(unsigned i=0;i<2;i++)    m_constraints.get_torsion_angle()[i] = m_torsion_angles[i];
-
+    for(unsigned i=0;i<6;i++)    {m_constraints.get_bond_length()[i] = bond_lengths[i];	  bond_lengths_d[i] = bond_lengths[i].to_double();}
+    for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i]; 	  bond_angles_d[i] = bond_angles[i].to_double();}
+    for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i]; 	  torsion_angles_d[i] = torsion_angles[i].to_double();}
+    m_constraints.dump(std::cout);
+    T_dump_IC<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);
   }//load_constraints()
 
 

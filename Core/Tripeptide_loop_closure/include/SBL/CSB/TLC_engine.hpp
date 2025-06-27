@@ -374,6 +374,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
   
   TLC_solver tlc_solver; // xfc was: get_loop_solutions get_soltns
 
+  m_constraints.dump(out);
   tlc_solver(m_constraints, m_sols_coords, verbose, out);
   
   if(m_sols_coords.size()==0){

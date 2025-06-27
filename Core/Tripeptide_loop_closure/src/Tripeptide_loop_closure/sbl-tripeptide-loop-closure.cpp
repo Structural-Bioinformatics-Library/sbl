@@ -37,15 +37,14 @@ int main(int argc, char *argv[])
   // assert(chains.size() == 1);// xfc bug
   // char chainid = 'A'; // char(chains[0][0]); // xfc bug
   // mcsl.set_loaded_file_paths({options.pdb_fpath() });
-
   // mcsl.set_loaded_occupancy_mode(3);
-  mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
+  // mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
 
   // load the protein
   std::ostream* out = &std::cout; // todo: filestream
   protein_loader.load(true, *out);
   auto& chains = mcsl.get_loaded_chains(); 
-  char chainid = chains[0][0][0];
+  char chainid = chains[0][0][0]; // first file / first chain / first char
   
   // 2.run the overall algorithm
   Tripeptide_loop_closure_engine eng(protein_loader.get_protein_representations()[0], chainid, options);
