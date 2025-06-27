@@ -356,7 +356,8 @@ We note in passing that the following default values are used:
 Assume that a number of solutions have been generated. For example, consider the 8 solutions of the following call,
 corresponding to changes in a loop of an antibody:
 \verbatim
-sbl-tripeptide-loop-closure.exe --filename 1vfb.pdb --chainid A --resids 11-13-15 -o solutions
+(old) sbl-tripeptide-loop-closure.exe --filename 1vfb.pdb --chainid A --resids 11-13-15 -o solutions
+(new) sbl-tripeptide-loop-closure.exe -f 1vfb.pdb --load-chains A --resids 11-13-15 --odir solutions
 \endverbatim
 
 We provide the script $SBL_DIR/scripts/vmd/load-pdbs.vmd, which can be used as follows

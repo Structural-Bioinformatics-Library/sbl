@@ -67,6 +67,7 @@ public:
 protected:
   Protein_representation* m_protein = NULL;
   Polypeptide_chain_representation* m_pcrep = NULL;
+  char m_chainid = ' ';
   
   TLC_options& m_options;
   std::vector<Point_NT> m_P0;
@@ -84,8 +85,8 @@ protected:
   void write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator i, std::ofstream& pdbout);
       
 public:
-  T_Tripeptide_loop_closure_engine(Protein_representation* protein, TLC_options& options) : 	
-    m_protein(protein), m_options(options) {
+  T_Tripeptide_loop_closure_engine(Protein_representation* protein, char chainid, TLC_options& options) : 	
+    m_protein(protein), m_chainid(chainid), m_options(options) {
 
     this->set_protein_and_pcrep();
     this->grab_P0_nine_points();
@@ -120,8 +121,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::set_protein_and_pcrep(){
     for(typename Protein_representation::Polypeptide_chains_iterator it = m_protein->chains_begin(); it != m_protein->chains_end(); it++){
       Polypeptide_chain_representation* P =& it->second;
       // Covalent_structure S=P->get_covalent_structure();
-      assert(m_options.chainid() != ' ');
-      if(P->get_chain_id() != m_options.chainid()) continue;
+      assert(m_chainid != ' ');
+      if(P->get_chain_id() != m_chainid) continue;
       m_pcrep = P;
     }
     assert(m_pcrep != NULL);
@@ -423,7 +424,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
 	    {
 	      // Write ATOM lines of other chains
-	      if(P->get_chain_id() != m_options.chainid() && m_options.show_whole_protein())
+	      if(P->get_chain_id() != m_chainid && m_options.show_whole_protein())
 		write_line_atom_from_other_chain(S, i, pdbout);
 
 	      // Write ATOM lines of concerned chain

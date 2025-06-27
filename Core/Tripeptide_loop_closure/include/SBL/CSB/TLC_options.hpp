@@ -73,7 +73,7 @@ public:
 
 public:
   mDECLARE_SET_AND_ACCESS_TNV(std::string, pdb_fpath, "");
-  mDECLARE_SET_AND_ACCESS_TNV(char, chainid, ' ');
+  //mDECLARE_SET_AND_ACCESS_TNV(char, chainid, ' ');
   mDECLARE_SET_AND_ACCESS_TNV(TLC_constraints_type, constraints_type, TLC_CONSTRAINTS_DATA);
   // the 3 residues defining the TLC problem
   mDECLARE_SET_AND_ACCESS_TNNV(std::vector<std::string>, resids);
@@ -128,11 +128,11 @@ parse_command_line(int argc, char *argv[],
   // NB: these options mirror the data members from the class TLC_options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-  description.add_options()("filename,f", boost::program_options::value<boost::filesystem::path>(), "Input pdb file(must have .pdb suffix).")
+  description.add_options()
     ("standard-internals,s", boost::program_options::bool_switch()->default_value(false),  "Use standard internal values")
     ("user-defined-internals,i", boost::program_options::value<boost::filesystem::path>(),  "specify internal values using a file")
     ("anchor-positions-file", boost::program_options::value<boost::filesystem::path>(),  "specify anchor positions using a file")
-    ("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
+    //("chainid", boost::program_options::value<char>(), "id of the chain in which the loop is found")
     ("resids", boost::program_options::value<std::string>(), "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3")
     ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
     ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
@@ -149,14 +149,16 @@ parse_command_line(int argc, char *argv[],
     std::cout << description << std::endl;
     exit(EXIT_FAILURE);
   }
-  
+
+
+
   // Step 2: load-info into TLC_options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  assert(vm.count("filename"));
-  interf.pdb_fpath() = vm["filename"].as<boost::filesystem::path>().string();
+  //assert(vm.count("filename"));
+  //interf.pdb_fpath() = vm["filename"].as<boost::filesystem::path>().string();
   
-  assert(vm.count("chainid"));
-  interf.chainid()  =  vm["chainid"].as<char>();
+  //assert(vm.count("chainid"));
+  //interf.chainid()  =  vm["chainid"].as<char>();
   
   // set resids
   assert(vm.count("resids"));
