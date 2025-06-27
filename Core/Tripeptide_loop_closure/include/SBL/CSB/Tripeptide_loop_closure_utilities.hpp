@@ -60,6 +60,12 @@ enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTR
         const Point& get_CA1_const()const{return CA1;}
         const Point& get_CA3_const()const{return CA3;}
         const Point& get_C3_const()const{return C3;}
+
+    void dump(std::string name, const Point& p, std::ostream& os) const {
+      os << name << " " << p.x().to_double() << " " << p.y().to_double() << " " << p.z().to_double() << "\n";
+    }
+    
+    void dump(std::ostream& os) const {dump("N1", N1, os); dump("CA1", CA1, os); dump("CA3", CA3, os); dump("C3", C3, os);}
         //! @}
 
   };
@@ -107,6 +113,7 @@ struct T_TLC_constraint_double_dump{
       os << "(NT) Bond_lengths: "; for (int i = 0; i < 6; ++i) os << bond_length[i].to_double() << " "; os << "\n";
       os << "(NT) Bond_angles: "; for (int i = 0; i < 7; ++i) os << bond_angle[i].to_double() << " "; os << "\n";
       os << "(NT) Torsion_angles: "; for (int i = 0; i < 2; ++i) os << torsion_angle[i].to_double() << " "; os << "\n";
+      anchors.dump(os);
     }
 
         //! @}

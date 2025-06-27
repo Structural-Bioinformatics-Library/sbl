@@ -470,7 +470,8 @@ public:
         std::list<Coeff> Rationnal_coefs;
         for(unsigned index=0;index<17;index++)
         {
-            Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
+	  // std::cout << "(X)" << poly_coeff[index].to_double() << " "; // xfc bug (nan)
+	  Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
         }
         p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
     }
