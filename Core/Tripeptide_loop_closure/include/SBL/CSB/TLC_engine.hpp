@@ -385,10 +385,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
   for(unsigned soln=0; soln < m_sols_coords.size();soln++)
     {
       //double rmsd=0;
-      for(unsigned i=0;i<P1.size();i++)
-	P1[i] = Point_d(m_sols_coords[soln][i*3].to_double(), m_sols_coords[soln][i*3+1].to_double(), m_sols_coords[soln][i*3+2].to_double());
-      for(unsigned i=0;i<P0_d.size();i++)
-	P0_d[i] = Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
+      for(unsigned i=0;i<P1.size();i++) 	P1[i] = Point_d(m_sols_coords[soln][i*3].to_double(), m_sols_coords[soln][i*3+1].to_double(), m_sols_coords[soln][i*3+2].to_double());
+      for(unsigned i=0;i<P0_d.size();i++)	P0_d[i] = Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
       /*
 	for(unsigned i=2;i<7;i++)
 	{
@@ -406,13 +404,10 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
       std::string outputfolder="";
       std::string ofpath="";
       std::string odir = m_options.output_directory();
-      if(m_options.pdb_fpath().rfind("/") != std::string::npos)
-	ofpath=m_options.pdb_fpath().substr(m_options.pdb_fpath().rfind("/") + 1);
-      else
-	ofpath=m_options.pdb_fpath();
+      if(m_options.pdb_fpath().rfind("/") != std::string::npos) ofpath=m_options.pdb_fpath().substr(m_options.pdb_fpath().rfind("/") + 1);
+      else 	                                                ofpath=m_options.pdb_fpath();
       ofpath.replace(ofpath.end()-4,ofpath.end(),"-solution-"+std::to_string(soln+1)+".pdb");
-      if(odir.size()>0 && odir.back()!='/')
-	odir += "/";
+      if(odir.size()>0 && odir.back()!='/')	odir += "/";
       ofpath = odir + m_options.output_prefix()+ofpath;
       std::ofstream pdbout (ofpath, std::ofstream::out);
       
@@ -427,8 +422,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	      // Write ATOM lines of other chains
 	      if(P->get_chain_id() != m_chainid && m_options.show_whole_protein())
 		write_line_atom_from_other_chain(S, i, pdbout);
-
-	      // Write ATOM lines of concerned chain
+	      
+	      // Write ATOM lines of the processed chain
 	      else if(S.is_embedded(*i))
 		{
 		  std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
