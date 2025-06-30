@@ -52,10 +52,10 @@ enum TLC_constraints_type {TLC_CONSTRAINTS_DATA, TLC_CONSTRAINTS_STD, TLC_CONSTR
 
         //! \name Accessors
         //! @{
-        void set_N1(Point n1){N1=n1;}
-        void set_CA1(Point ca1){CA1=ca1;}
-        void set_CA3(Point ca3){CA3=ca3;}
-        void set_C3(Point c3){C3=c3;}
+        void set_N1(const Point& n1){N1=n1;}
+        void set_CA1(const Point& ca1){CA1=ca1;}
+        void set_CA3(const Point& ca3){CA3=ca3;}
+        void set_C3(const Point& c3){C3=c3;}
         const Point& get_N1_const()const{return N1;}
         const Point& get_CA1_const()const{return CA1;}
         const Point& get_CA3_const()const{return CA3;}

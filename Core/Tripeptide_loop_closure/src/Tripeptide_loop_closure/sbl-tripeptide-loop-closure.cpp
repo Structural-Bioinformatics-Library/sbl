@@ -29,14 +29,12 @@ int main(int argc, char *argv[])
   TLC_options::parse_command_line(argc, argv, description, vm, options);
   
   // prepare the loader to load the protein
-  // toto
   typename Protein_representation_loader::Molecular_covalent_structure_loader& mcsl = protein_loader.get_molecular_covalent_structure_loader();
   // Protein_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
-  // auto& files = mcsl.get_loaded_file_paths();
-  // const std::vector<std::string>& chains = mcsl.get_loaded_chains()[0]; 
-  // assert(chains.size() == 1);// xfc bug
-  // char chainid = 'A'; // char(chains[0][0]); // xfc bug
+  auto& files = mcsl.get_loaded_file_paths();
+  options.pdb_fpath() = files[0];
   // mcsl.set_loaded_file_paths({options.pdb_fpath() });
+
   // mcsl.set_loaded_occupancy_mode(3);
   // mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX); // xfc; was 3: OP_NONE
 

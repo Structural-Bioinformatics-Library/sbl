@@ -78,9 +78,7 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
     double bond_lengths_d[6], bond_angles_d[7], torsion_angles_d[2]; // debug
     
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
-
-
-	      
+    
     // constraints from data: using P0
     if(m_ct == TLC_CONSTRAINTS_DATA)
       {
@@ -170,9 +168,13 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
       }// TLC_CONSTRAINTS_FILE_IC
 
     // Transfer to the data member used in the sequel
-    for(unsigned i=0;i<6;i++)    {m_constraints.get_bond_length()[i] = bond_lengths[i];	  bond_lengths_d[i] = bond_lengths[i].to_double();}
-    for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i]; 	  bond_angles_d[i] = bond_angles[i].to_double();}
-    for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i]; 	  torsion_angles_d[i] = torsion_angles[i].to_double();}
+    for(unsigned i=0;i<6;i++)    {m_constraints.get_bond_length()[i] = bond_lengths[i];	      bond_lengths_d[i] = bond_lengths[i].to_double();}
+    for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i]; 	      bond_angles_d[i] = bond_angles[i].to_double();}
+    for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i];   torsion_angles_d[i] = torsion_angles[i].to_double();}
+
+    update_anchors(P0, anchors_fpath);
+
+    // xfc debug
     m_constraints.dump(std::cout);
     T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);
   }//load_constraints()
@@ -188,13 +190,14 @@ update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
   // else : from P0
   
+  std::cerr << "anchor_path " << anchor_fpath << "\n";
   // from P0
   if (anchor_fpath == "")
     {
-      m_constraints.get_anchors().set_N1(P0[0]);
+      m_constraints.get_anchors().set_N1(P0[0]); std::cerr << "anchor1";
       m_constraints.get_anchors().set_CA1(P0[1]);
       m_constraints.get_anchors().set_CA3(P0[7]);
-      m_constraints.get_anchors().set_C3(P0[8]);
+      m_constraints.get_anchors().set_C3(P0[8]);std::cerr << "anchor4";
     }
   // from specific file
   else
@@ -268,11 +271,8 @@ update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
       m_constraints.get_anchors().set_CA1(CA1);
       m_constraints.get_anchors().set_CA3(CA3);
       m_constraints.get_anchors().set_C3(C3);
-    }
-
-
-
-}// get_constraints
+    }//else
+}// update_anchors
 
 
 
