@@ -211,9 +211,9 @@ template <class Traits>
 void T_Tripeptide_loop_closure_engine<Traits>::
 write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout){
 
+  std::string atomline="ATOM  ";
   if(S.get_graph()[*i].atom->atom_name()=="N")
     {
-      std::string atomline="ATOM  ";
       for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
 	atomline+=" ";
       atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
@@ -237,7 +237,6 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
     }
   else if(S.get_graph()[*i].atom->atom_name()=="CA")
     {
-      std::string atomline="ATOM  ";
       for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
 	atomline+=" ";
       atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
@@ -261,7 +260,6 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
     }
   else if(S.get_graph()[*i].atom->atom_name()=="C")
     {
-      std::string atomline="ATOM  ";
       for(unsigned j=0;j<5-std::to_string(S.get_graph()[*i].atom->atom_serial_number()).length();j++)
 	atomline+=" ";
       atomline+=std::to_string(S.get_graph()[*i].atom->atom_serial_number());
@@ -283,6 +281,7 @@ write_N_CA_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
       atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+8].fr(),MPFR_RNDN)).substr(0,8);
       pdbout<<atomline<<std::endl;
     }
+  std::cerr << "xfc-debug " << atomline << "\n";
 }
 
 template <class Traits>
@@ -416,8 +415,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	{
 	  Polypeptide_chain_representation* P =& it->second;
 	  Covalent_structure S=P->get_covalent_structure();
-		  
-	  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++)
+	  unsigned ccc=0;
+	  for(typename Covalent_structure::Particles_iterator i=S.particles_begin(true); i != S.particles_end(true); i++, ccc++)
 	    {
 	      // Write ATOM lines of other chains
 	      if(P->get_chain_id() != m_chainid && m_options.show_whole_protein())
@@ -432,11 +431,11 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 		    resid+=ins;
 
 		  // Write ATOM lines in residues specificatied as input
-		  while(m_options.resids()[buffer_res_index]==resid && i != S.particles_end(false))
+		  while(m_options.resids()[buffer_res_index]==resid && i != S.particles_end()) // xfc was _end(false)
 		    {
 		      write_N_CA_C(S, i, soln, buffer_res_index, pdbout);
 		      i++;
-		      if(i != S.particles_end(false) && S.is_embedded(*i))
+		      if(i != S.particles_end() && S.is_embedded(*i)) // xfc was _end(false)
 			{
 			  std::string buffer=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
 			  ins=S.get_graph()[*i].atom->insertion_code();
