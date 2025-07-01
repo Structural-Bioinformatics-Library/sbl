@@ -420,6 +420,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
     std::cout << " No solutions found corresponding to specification" << std::endl;
     return; 
   }
+
           
   //For all solutions write pdb
   for(unsigned i=0;i<P0_d.size();i++)	P0_d[i] = Point_d(m_P0[i][0].to_double(),m_P0[i][1].to_double(),m_P0[i][2].to_double());
