@@ -173,10 +173,9 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
     for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i];   torsion_angles_d[i] = torsion_angles[i].to_double();}
 
     update_anchors(P0, anchors_fpath);
-
-    // xfc debug
-    m_constraints.dump(std::cout);
-    T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);
+    
+    // m_constraints.dump(std::cout);     // xfc debug
+    T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);     // xfc debug
   }//load_constraints()
 
 
@@ -190,14 +189,13 @@ update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath)
   // NB: specific case to change the coord system; of interest e.g. for 2 different conformations
   // else : from P0
   
-  std::cerr << "anchor_path " << anchor_fpath << "\n";
   // from P0
   if (anchor_fpath == "")
     {
-      m_constraints.get_anchors().set_N1(P0[0]); std::cerr << "anchor1";
+      m_constraints.get_anchors().set_N1(P0[0]);
       m_constraints.get_anchors().set_CA1(P0[1]);
       m_constraints.get_anchors().set_CA3(P0[7]);
-      m_constraints.get_anchors().set_C3(P0[8]);std::cerr << "anchor4";
+      m_constraints.get_anchors().set_C3(P0[8]);
     }
   // from specific file
   else
