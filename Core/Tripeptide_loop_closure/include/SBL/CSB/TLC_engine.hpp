@@ -102,9 +102,7 @@ public:
     this->grab_P0_nine_points();
     
     TLC_constraints_loader constraints_loader(m_options.constraints_type(), m_options.precision_factor());
-    std::cerr << "anchor\n";
     constraints_loader.load_constraints(*m_pcrep, m_P0, m_options.IC_fpath(), m_options.anchors_fpath());
-
     m_constraints = constraints_loader.get_constraints();
   }
       

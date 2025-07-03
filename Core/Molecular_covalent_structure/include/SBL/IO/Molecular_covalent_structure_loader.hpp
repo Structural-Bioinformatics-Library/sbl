@@ -469,8 +469,9 @@ namespace SBL {
       //atomic_serial_number :
       std::map<int, const typename Molecular_system::Atom*> index_to_atom;
       typename Molecular_system::Model::Atoms_const_iterator it = model.atoms_begin(), ite = model.atoms_end();
-      unsigned n = std::distance(it, ite);
-      std::cerr << "debug mapping num atoms " << n << "\n";
+
+      //unsigned n = std::distance(it, ite);
+      //std::cerr << "debug mapping num atoms " << n << "\n";//was:debug
       
       for( ; it != ite; it++) {
         index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));

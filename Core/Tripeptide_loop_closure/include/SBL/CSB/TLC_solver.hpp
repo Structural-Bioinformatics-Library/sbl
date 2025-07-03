@@ -244,7 +244,7 @@ public:
     T_TLC_polynomial<Algebraic_Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
     {
 
-      tlc_constraints.dump(std::cout);
+      // tlc_constraints.dump(std::cout);//was:debug
 
         mpfr_t pi;
         mpfr_init2(pi, CGAL::Gmpfr::get_default_precision());
