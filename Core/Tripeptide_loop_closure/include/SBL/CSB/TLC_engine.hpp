@@ -461,6 +461,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 
       //get rotations around Ca Ca axis to rotate potential rigid bodies between residues
       // xfc: where is this used???
+      /*
       double dangle1,dangle2,rotation[2];
       for(unsigned i=0;i<2;i++){
 	dangle1=MCU::get_dihedral_angle(P0_d[i*3+1]-P0_d[i*3+2],P0_d[i*3+4]-P0_d[i*3+1],P0_d[i*3+3]-P0_d[i*3+4]);
@@ -470,7 +471,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	rotation[i] = dangle2-dangle1;
 	if(rotation[i]<0) rotation[i]+=2*M_PI;
       }
-
+      */
+      
       //Create outputfile of solution n
       std::string outputfolder="";
       std::string ofpath="";
