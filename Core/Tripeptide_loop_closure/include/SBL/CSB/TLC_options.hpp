@@ -119,7 +119,7 @@ template <class ProteinRepresentation>
 void T_TLC_options<ProteinRepresentation>::
 parse_command_line(int argc, char *argv[],
 		   boost::program_options::options_description& description, boost::program_options::variables_map& vm,  
-		   TLC_options& interf)
+		   TLC_options& options)
 
 {
   bool help = false;
@@ -137,7 +137,6 @@ parse_command_line(int argc, char *argv[],
     ("precision-factor,p", boost::program_options::value<double>(), "Allocated space to the mantissa is multiplied by this factor")
     ("show-whole-protein", boost::program_options::bool_switch()->default_value(false),  "add all atom lines outside the concerned segment to output")
     ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output")
-    // ("odir", boost::program_options::value<std::string>(), "Output directory")
     ("odir", boost::program_options::value<std::string>()->default_value("."), "Output directory")
     ("verbose,v", boost::program_options::bool_switch()->default_value(false),  "Verbose mode")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
@@ -156,40 +155,37 @@ parse_command_line(int argc, char *argv[],
   // Step 2: load-info into TLC_options
   //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   //assert(vm.count("filename"));
-  //interf.pdb_fpath() = vm["filename"].as<boost::filesystem::path>().string();
+  //options.pdb_fpath() = vm["filename"].as<boost::filesystem::path>().string();
   
   //assert(vm.count("chainid"));
-  //interf.chainid()  =  vm["chainid"].as<char>();
+  //options.chainid()  =  vm["chainid"].as<char>();
   
   // set resids
   assert(vm.count("resids"));
-  interf.set_resids( vm["resids"].as<std::string>() );
+  options.set_resids( vm["resids"].as<std::string>() );
 
   // precision factor ???
   double pf = vm.count("anchor-positions-file")!=0 ? vm["precision-factor"].as<double>() : 1;
-  interf.precision_factor() = pf;
+  options.precision_factor() = pf;
   
-  // NB: default mode is interf.m_constraints_type = TLC_CONSTRAINTS_DATA
+  // NB: default mode is options.m_constraints_type = TLC_CONSTRAINTS_DATA
   if(vm["standard-internals"].as<bool>())
-    interf.constraints_type() = TLC_CONSTRAINTS_STD;
+    options.constraints_type() = TLC_CONSTRAINTS_STD;
   else if(vm.count("user-defined-internals")!=0){
-    interf.IC_fpath() = vm["user-defined-internals"].as<boost::filesystem::path>().string();
-    interf.constraints_type() = TLC_CONSTRAINTS_FILE_IC;
+    options.IC_fpath() = vm["user-defined-internals"].as<boost::filesystem::path>().string();
+    options.constraints_type() = TLC_CONSTRAINTS_FILE_IC;
   }
   
   if(vm.count("anchor-positions-file")!=0)
-    interf.anchors_fpath() +=vm["anchor-positions-file"].as<boost::filesystem::path>().string(); // xfc2 += ???
+    options.anchors_fpath() +=vm["anchor-positions-file"].as<boost::filesystem::path>().string(); // xfc2 += ???
   
-  interf.show_side_chains() = vm["show-side-chains"].as<bool>();
-  interf.show_whole_protein() = vm["show-whole-protein"].as<bool>();
-  
-  // ??? ((SBL::Modules::Tripeptide_loop_closure_module&)get_module(v)).get_prefix()=""; // xfc ???
-  interf.output_directory() = vm["odir"].as<std::string>();
-  if(vm.count("output-prefix")!=0)
-    interf.output_prefix() = vm["output-prefix"].as<std::string>();
+  options.show_side_chains() = vm["show-side-chains"].as<bool>();
+  options.show_whole_protein() = vm["show-whole-protein"].as<bool>();
 
-  std::string od = vm.count("directory-output")!=0 ? vm["directory-output"].as<std::string>() : "";
-  interf.output_directory() = od;
+  if(vm.count("output-prefix")!=0)
+    options.output_prefix() = vm["output-prefix"].as<std::string>();
+
+  options.output_directory() = vm["odir"].as<std::string>();
 }
 
 }
