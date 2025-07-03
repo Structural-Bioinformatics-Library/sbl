@@ -160,21 +160,18 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
 	  //CGAL::Gmpfr x,y,z;
 	  if(S.get_graph()[*i].atom->atom_name()=="N"){
 	    m_P0[buffer_res_index*3] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z())); num_pts++;
-	    double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
-	    std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
-	    //std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+	    //double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
+	    //std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
 	  }
 	  else if(S.get_graph()[*i].atom->atom_name()=="CA"){
 	    m_P0[buffer_res_index*3+1] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z())); num_pts++;
-	    double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
-	    std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
-	    //std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+	    //double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
+	    //std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
 	  }
 	  else if(S.get_graph()[*i].atom->atom_name()=="C"){
 	    m_P0[buffer_res_index*3+2] = Point_NT(NT(S.get_graph()[*i].atom->x()),NT(S.get_graph()[*i].atom->y()),NT(S.get_graph()[*i].atom->z())); num_pts++;
-	    double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
-	    std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
-	    //std::string resid=std::to_string(S.get_graph()[*i].atom->residue_sequence_number());
+	    //double xx = S.get_graph()[*i].atom->x(), yy=S.get_graph()[*i].atom->y(), zz = S.get_graph()[*i].atom->z();
+	    //std::cerr << "xyz " << num_pts << " " << xx << " " << yy << " " << zz << "\n";
 	  }
 	  if (num_pts==9) break;
 
@@ -186,7 +183,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::grab_P0_nine_points(){
 	  ins = S.get_graph()[*i].atom->insertion_code();
 	  if(ins!=' ') resid_tmp += ins;
 	  // moved to the next residue: update resid and the index on the aa to find
-	  if(resid!=resid_tmp && buffer_res_index<2){ // xfc resume here
+	  if(resid!=resid_tmp && buffer_res_index<2){
 	    resid=resid_tmp;
 	    buffer_res_index+=1;
 	  }
@@ -233,6 +230,7 @@ write_atom_N(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
 
   if(buffer_res_index==1)
     m_second_residue_index=m_modified_atom_positions.size();
+  
   if(soln==0)
     m_initial_atom_positions.push_back(Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z()));
       
@@ -432,7 +430,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 
   m_sols_coords.reserve(16);
   
-  TLC_solver tlc_solver; // xfc was: get_loop_solutions get_soltns
+  TLC_solver tlc_solver;
 
   // m_constraints.dump(out);
   tlc_solver(m_constraints, m_sols_coords, verbose, out);
@@ -554,7 +552,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	}// for on chains
       pdbout.close();
       
-      /*      
+      /* Tim: unfinished     
       double dist1,dist2,angle1,angle2,tangle1,tangle2;
       for(unsigned i=1;i<m_modified_atom_positions.size()-2;i++)
 	{
@@ -580,6 +578,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	    std::cout<< std::abs(tangle2-tangle1) << std::endl;
 	}
       */
+
+      // clear atom embeddings for the current solution
       m_modified_atom_positions.clear();
     }// for solutions
   
