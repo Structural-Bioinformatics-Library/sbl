@@ -139,6 +139,7 @@ parse_command_line(int argc, char *argv[],
     ("show-side-chains", boost::program_options::bool_switch()->default_value(false),  "rotate gap residues in between selected residues together with their side chain and add their side chain to output")
     // ("odir", boost::program_options::value<std::string>(), "Output directory")
     ("odir", boost::program_options::value<std::string>()->default_value("."), "Output directory")
+    ("verbose,v", boost::program_options::bool_switch()->default_value(false),  "Verbose mode")
     ("help,h", boost::program_options::bool_switch(&help)->implicit_value(true)->default_value(false), "Print this help message");
   
   // add options to vm

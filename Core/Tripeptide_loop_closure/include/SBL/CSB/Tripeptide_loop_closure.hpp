@@ -112,7 +112,7 @@ public:
     T_Tripeptide_constraints_to_polynomial<AK> get_poly;
     get_poly(tlc_constraints, m_poly,m_Contants_for_embedding);
     if (verbose>0)
-        out<<m_poly<<std::endl;
+        out << "TLC polynomial " << m_poly<<std::endl;
     T_Polynomial_solver_interface<AK> s;
     s(m_poly,m_roots);
     T_TLC_polynomial_roots_to_embedings<AK> get_ccs;

@@ -175,7 +175,7 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
     update_anchors(P0, anchors_fpath);
     
     // m_constraints.dump(std::cout);     // xfc debug
-    T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);     // xfc debug
+    // T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);     // xfc debug
   }//load_constraints()
 
 

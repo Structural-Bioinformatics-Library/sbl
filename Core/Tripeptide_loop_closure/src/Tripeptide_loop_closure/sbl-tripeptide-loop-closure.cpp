@@ -46,8 +46,7 @@ int main(int argc, char *argv[])
   
   // 2.run the overall algorithm
   Tripeptide_loop_closure_engine eng(protein_loader.get_protein_representations()[0], chainid, options);
-  bool verbose = true;
-  eng.run(verbose, std::cout);
+  eng.run(options.verbose(), std::cout);
   
   return 0;
 }
