@@ -35,7 +35,7 @@ int main(int argc, char *argv[])
   options.pdb_fpath() = files[0];
   // mcsl.set_loaded_file_paths({options.pdb_fpath() });
   // auto mode = mcsl.get_loaded_occupancy_mode()
-  // mcsl.set_loaded_occupancy_mode(1);  // todo xfc check OP_MAX);
+  // mcsl.set_loaded_occupancy_mode(OP_MAX);
   
   // load the protein
   std::ostream* out = &std::cout; // todo: filestream

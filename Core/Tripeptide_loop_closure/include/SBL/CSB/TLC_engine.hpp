@@ -69,7 +69,7 @@ protected:
   Polypeptide_chain_representation* m_pcrep = NULL;
   char m_chainid = ' ';
   
-  unsigned m_second_residue_index=0;
+  // unsigned m_second_residue_index=0;//Tim:unfinished 
   
   std::vector<Point_d> m_initial_atom_positions;
   std::vector<Point_d> m_modified_atom_positions;
@@ -77,7 +77,7 @@ protected:
   TLC_options& m_options;
   std::vector<Point_NT> m_P0;
   TLC_constraints m_constraints;
-  
+ 
   // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; //now in TLC_traits
   TLC_solutions_embeddings m_sols_coords;
   
@@ -226,8 +226,8 @@ template <class Traits>
 void T_Tripeptide_loop_closure_engine<Traits>::
 write_atom_N(Covalent_structure& S, Covalent_structure::Particles_iterator i, unsigned soln, unsigned buffer_res_index, std::ofstream& pdbout){
 
-  if(buffer_res_index==1)
-    m_second_residue_index=m_modified_atom_positions.size();
+  //if(buffer_res_index==1)
+  //  m_second_residue_index=m_modified_atom_positions.size();
   
   if(soln==0)
     m_initial_atom_positions.push_back(Point_d(S.get_graph()[*i].atom->x(),S.get_graph()[*i].atom->y(),S.get_graph()[*i].atom->z()));
@@ -424,7 +424,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
   
   //Computes solutions
 
-  m_second_residue_index=0;
+  // m_second_residue_index=0;//Tim:unfinished
 
   m_sols_coords.reserve(16);
   
@@ -433,7 +433,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
   // m_constraints.dump(out);
   tlc_solver(m_constraints, m_sols_coords, verbose, out);
   
-  std::cerr << "Num solutions found is " << m_sols_coords.size() << "\n";
+  std::cerr << "\nTLC: num solutions found is " << m_sols_coords.size() << "\n";
   if(m_sols_coords.size()==0){
     std::cout << " No solutions found corresponding to specification" << std::endl;
     return; 
@@ -550,7 +550,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	}// for on chains
       pdbout.close();
       
-      /* Tim: unfinished     
+      /* Tim:unfinished     
       double dist1,dist2,angle1,angle2,tangle1,tangle2;
       for(unsigned i=1;i<m_modified_atom_positions.size()-2;i++)
 	{
