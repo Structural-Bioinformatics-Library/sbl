@@ -24,7 +24,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/TLC_utilities.hpp>
 
 #include <SBL/CSB/TLC_options.hpp>
 #include <SBL/CSB/TLC_constraints_loader.hpp>
@@ -69,7 +69,6 @@ protected:
   Polypeptide_chain_representation* m_pcrep = NULL;
   char m_chainid = ' ';
   
-  //unsigned m_p = 0; // xfc check
   unsigned m_second_residue_index=0;
   
   std::vector<Point_d> m_initial_atom_positions;
@@ -79,7 +78,7 @@ protected:
   std::vector<Point_NT> m_P0;
   TLC_constraints m_constraints;
   
-  // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; // xfc now in TLC_traits
+  // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; //now in TLC_traits
   TLC_solutions_embeddings m_sols_coords;
   
   unsigned m_num_atoms_dumped=0;
@@ -223,8 +222,9 @@ write_atom_from_other_chain(Covalent_structure& S, Covalent_structure::Particles
   atomline+=std::to_string(S.get_graph()[*i].atom->y()).substr(0,8);
   atomline+=std::to_string(S.get_graph()[*i].atom->z()).substr(0,8);
   pdbout<<atomline<<std::endl;
-  
-  std::cerr << m_num_atoms_dumped++ << " " << atomline << "\n";
+
+  m_num_atoms_dumped++;
+  //std::cerr << m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 template <class Traits>
@@ -261,7 +261,8 @@ write_atom_N(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
   atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+2].fr(),MPFR_RNDN)).substr(0,8);
   pdbout<<atomline<<std::endl;
   
-  std::cerr <<  m_num_atoms_dumped++ << " " << atomline << "\n";
+  m_num_atoms_dumped++;
+  //std::cerr <<  m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 template <class Traits>
@@ -294,8 +295,9 @@ write_atom_CA(Covalent_structure& S, Covalent_structure::Particles_iterator i, u
       atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+4].fr(),MPFR_RNDN)).substr(0,8);
       atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+5].fr(),MPFR_RNDN)).substr(0,8); 
       pdbout<<atomline<<std::endl;
-      
-     std::cerr <<  m_num_atoms_dumped++ << " " << atomline << "\n";
+
+      m_num_atoms_dumped++;
+      //std::cerr <<  m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 template <class Traits>
@@ -328,7 +330,8 @@ write_atom_C(Covalent_structure& S, Covalent_structure::Particles_iterator i, un
       atomline+=std::to_string(mpfr_get_d(m_sols_coords[soln][buffer_res_index*9+8].fr(),MPFR_RNDN)).substr(0,8);
       pdbout<<atomline<<std::endl;
       
-      std::cerr << m_num_atoms_dumped++ << " " << atomline << "\n";
+      m_num_atoms_dumped++;
+      //std::cerr << m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 
@@ -384,9 +387,9 @@ write_atom_inbetween(Covalent_structure& S, Covalent_structure::Particles_iterat
   atomline+=std::to_string(bufferpoint.y()).substr(0,8);
   atomline+=std::to_string(bufferpoint.z()).substr(0,8);
   pdbout<<atomline<<std::endl;
-  // m_p++;
   
-  std::cerr << m_num_atoms_dumped++ << " " << atomline << "\n";
+  m_num_atoms_dumped++;
+  // std::cerr << m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 template <class Traits>
@@ -413,7 +416,8 @@ write_atom_outside(Covalent_structure& S, Covalent_structure::Particles_iterator
   atomline+=std::to_string(S.get_graph()[*i].atom->z()).substr(0,8);
   pdbout<<atomline<<std::endl; 
   
-  std::cerr << m_num_atoms_dumped++ << " " << atomline << "\n";
+  m_num_atoms_dumped++;
+  //std::cerr << m_num_atoms_dumped << " " << atomline << "\n";//was:debug
 }
 
 
@@ -457,10 +461,8 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 
       unsigned buffer_res_index=0;
       unsigned num_pts=0; // num pts dumped
-      unsigned m_p=0; // todo xfc check
 
-      //get rotations around Ca Ca axis to rotate potential rigid bodies between residues
-      // xfc: where is this used???
+      //Tim: get rotations around Ca Ca axis to rotate potential rigid bodies between residues; unfinished
       /*
       double dangle1,dangle2,rotation[2];
       for(unsigned i=0;i<2;i++){
@@ -506,7 +508,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	      }
 
 	      // Process the 3 atoms of a residue in TLC
-	      while(buffer_res_index<3 && m_options.resids()[buffer_res_index]==resid) //  && i != S.particles_end()) // xfc was _end(false)
+	      while(buffer_res_index<3 && m_options.resids()[buffer_res_index]==resid)
 		{
 		  std::string at_name = S.get_graph()[*i].atom->atom_name();
 		  if (at_name == "N") {
@@ -530,10 +532,9 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 		    }
 		}// processing one of the three residues
 			  
-	      // xfc todo check
 	      // Write ATOM lines in between residues specificatied as input:ATT rigid transformation
 	      // if(buffer_res_index >0 && buffer_res_index<3 && m_options.resids()[buffer_res_index]!=resid){
-	      if(buffer_res_index==1 ||  buffer_res_index==2  && m_options.resids()[buffer_res_index]!=resid){
+	      if((buffer_res_index==1 ||  buffer_res_index==2)  && m_options.resids()[buffer_res_index] != resid){
 
 		//if(!(S.get_graph()[*i].atom->atom_name()=="N" || S.get_graph()[*i].atom->atom_name()=="CA" || S.get_graph()[*i].atom->atom_name()=="C") && !m_options.show_side_chains())
 		 // {m_p++; continue; }

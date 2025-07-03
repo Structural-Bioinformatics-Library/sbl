@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/TLC_utilities.hpp>
 
 namespace SBL
 {

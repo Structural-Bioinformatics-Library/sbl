@@ -5,25 +5,27 @@
 #include <CGAL/Gmpq.h>
 #include <vector>
 #include <CGAL/Gmpq.h>
-#include <SBL/CSB/Tripeptide_loop_closure.hpp>
 #include <fstream>
 #include <string>
 #include <limits>
 #include <CGAL/CORE/Expr.h>
 #include <CGAL/Gmpfr.h>
-#include <SBL/CSB/Conformation_traits_vector.hpp>
-#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
-//#include <SBL/Modules/Module_based_workflow.hpp>
+
 #include <CGAL/Gmpfi.h>
 #include <iostream>
 #include <sstream>
 #include <iterator>
 #include <algorithm>
 
+#include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+
+#include <SBL/CSB/TLC_solver.hpp>
+
 #include <SBL/CSB/Molecular_coordinates_utilities.hpp>
 typedef SBL::CSB::Molecular_coordinates_utilities MCU;
 
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/TLC_utilities.hpp>
 
 
 namespace SBL
@@ -48,7 +50,7 @@ public:
 protected:
   SBL::CSB::TLC_constraints_type m_ct;
   double m_precision_factor;
-  TLC_constraints m_constraints; // xfc todo; this is the constraints returned
+  TLC_constraints m_constraints;
   
   void update_anchors(const std::vector<PointFT>& P0, std::string anchor_fpath);
   
@@ -73,9 +75,8 @@ void T_TLC_constraints_loader<PCRep,PointFT>::
 load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0, 
 		 const std::string& internals_fpath, const std::string& anchors_fpath)
   {
-    // local variables
     NT bond_lengths[6], bond_angles[7], torsion_angles[2];
-    double bond_lengths_d[6], bond_angles_d[7], torsion_angles_d[2]; // debug
+    // double bond_lengths_d[6], bond_angles_d[7], torsion_angles_d[2]; //was: debug
     
     NT::set_default_precision(NT::get_default_precision()*m_precision_factor);
     
@@ -168,14 +169,14 @@ load_constraints(Polypeptide_chain& P, const std::vector<PointFT>& P0,
       }// TLC_CONSTRAINTS_FILE_IC
 
     // Transfer to the data member used in the sequel
-    for(unsigned i=0;i<6;i++)    {m_constraints.get_bond_length()[i] = bond_lengths[i];	      bond_lengths_d[i] = bond_lengths[i].to_double();}
-    for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i]; 	      bond_angles_d[i] = bond_angles[i].to_double();}
-    for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i];   torsion_angles_d[i] = torsion_angles[i].to_double();}
-
+    for(unsigned i=0;i<6;i++)    {m_constraints.get_bond_length()[i] = bond_lengths[i];}//was:debug	      bond_lengths_d[i] = bond_lengths[i].to_double();}
+    for(unsigned i=0;i<7;i++)    {m_constraints.get_bond_angle()[i] = bond_angles[i];} 	  //was:debug    bond_angles_d[i] = bond_angles[i].to_double();}
+    for(unsigned i=0;i<2;i++)    {m_constraints.get_torsion_angle()[i] = torsion_angles[i];}//was:debug   torsion_angles_d[i] = torsion_angles[i].to_double();}
+    
     update_anchors(P0, anchors_fpath);
     
-    // m_constraints.dump(std::cout);     // xfc debug
-    // T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);     // xfc debug
+    // m_constraints.dump(std::cout);//was:debug
+    // T_TLC_constraint_double_dump<double>()(bond_lengths_d, bond_angles_d, torsion_angles_d, std::cout);//was:debug
   }//load_constraints()
 
 

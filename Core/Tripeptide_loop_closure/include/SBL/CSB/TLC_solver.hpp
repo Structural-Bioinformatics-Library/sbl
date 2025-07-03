@@ -14,7 +14,7 @@
 #include <CGAL/Gmpfi.h>
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/TLC_utilities.hpp>
 #include <SBL/CSB/Molecular_coordinates_utilities.hpp>
 
 /*
@@ -50,25 +50,26 @@ namespace SBL
   namespace CSB
   {
 
-  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_loop_closure;
-  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Tripeptide_constraints_to_polynomial;
-  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_Polynomial_solver_interface;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_solver;
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial;
+
+  template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_solver_interface;
   template<class Algebraic_Kernel=CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>>   class T_TLC_polynomial_roots_to_embedings;
 
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_loop_closure,Computes the backbone coordinates of solutions to the Tripeptide loop closure with only phi and psi bond angles changing in internal coordinates.,
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_solver,Computes the backbone coordinates of solutions to the Tripeptide loop closure with only phi and psi bond angles changing in internal coordinates.,
     \details Computes the backbone coordinates of solutions to the Tripeptide loop closure with only phi and psi bond angles changing in internal coordinates.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
-  template<class Algebraic_Kernel>   class T_Tripeptide_loop_closure
+  template<class Algebraic_Kernel>   class T_TLC_solver
   {
   public:
       typedef  CGAL::Gmpfr NT;
       typedef T_Tripeptide_constraints<NT> Tripeptide_constraints;
       typedef Algebraic_Kernel  AK;
-      typedef T_Tripeptide_constraints_to_polynomial<AK> Self;
+      typedef T_TLC_polynomial<AK> Self;
       typedef typename AK::Polynomial_1 Polynomial;
       typedef typename AK::Algebraic_real_1 Real;
       typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point; 
@@ -101,7 +102,7 @@ public:
   };
 
   template<class Algebraic_Kernel>  void
-  T_Tripeptide_loop_closure<Algebraic_Kernel>::
+  T_TLC_solver<Algebraic_Kernel>::
   operator()(const Tripeptide_constraints& tlc_constraints,
              TLC_solutions_embeddings &Coordinates,unsigned verbose, std::ostream& out)
   {
@@ -109,11 +110,11 @@ public:
     m_roots.reserve(16);
     m_poly=Polynomial();
     m_Contants_for_embedding=Contants_for_embedding<NT>();
-    T_Tripeptide_constraints_to_polynomial<AK> get_poly;
+    T_TLC_polynomial<AK> get_poly;
     get_poly(tlc_constraints, m_poly,m_Contants_for_embedding);
     if (verbose>0)
         out << "TLC polynomial " << m_poly<<std::endl;
-    T_Polynomial_solver_interface<AK> s;
+    T_TLC_polynomial_solver_interface<AK> s;
     s(m_poly,m_roots);
     T_TLC_polynomial_roots_to_embedings<AK> get_ccs;
     get_ccs(tlc_constraints.get_anchors_const(),m_Contants_for_embedding,m_roots,Coordinates);
@@ -128,17 +129,17 @@ public:
   }
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_Tripeptide_constraints_to_polynomial,Converts the Tripeptide contraints given to a 16th degree polynomial.,
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial,Converts the Tripeptide contraints given to a 16th degree polynomial.,
     \details Converts the Tripeptide contraints given to a 16th degree polynomial.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
   template<class Algebraic_Kernel>
-  class T_Tripeptide_constraints_to_polynomial
+  class T_TLC_polynomial
   {
   public:
       typedef Algebraic_Kernel  AK;
-      typedef T_Tripeptide_constraints_to_polynomial<AK> self;
+      typedef T_TLC_polynomial<AK> self;
       typedef typename AK::Polynomial_1 Polynomial;
       typedef typename AK::Algebraic_real_1 Real;
       typedef  CGAL::Gmpfr NT;
@@ -163,17 +164,17 @@ public:
   };
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_Polynomial_solver_interface,Interface to the CGAL polynomial solver using Algebraic Number types.,
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial_solver_interface,Interface to the CGAL polynomial solver using Algebraic Number types.,
     \details Interface to the CGAL polynomial solver using Algebraic Number types.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
     template<class Algebraic_Kernel>
-    class T_Polynomial_solver_interface
+    class T_TLC_polynomial_solver_interface
     {
     public:
         typedef Algebraic_Kernel  AK;
-        typedef T_Polynomial_solver_interface<AK> self;
+        typedef T_TLC_polynomial_solver_interface<AK> self;
         typedef typename AK::Polynomial_1 Polynomial;
         typedef typename AK::Algebraic_real_1 Real;
         typedef typename AK::Polynomial_1::NT NT;
@@ -192,8 +193,8 @@ public:
     };
 
 /**
-\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.,
-    \details Converts polynomial roots to embeddings using values defined in T_Tripeptide_constraints_to_polynomial.
+\sbl_add_package_main_class{Tripeptide_loop_closure, T_TLC_polynomial_roots_to_embedings,Converts polynomial roots to embeddings using values defined in T_TLC_polynomial.,
+    \details Converts polynomial roots to embeddings using values defined in T_TLC_polynomial.
     \tparam CGAL Algebraic kernel used to specify the number types on polynomial object type used for the solver
 }
 */
@@ -202,7 +203,7 @@ public:
     {
     public:
         typedef Algebraic_Kernel  AK;
-        typedef T_Tripeptide_constraints_to_polynomial<AK> self;
+        typedef T_TLC_polynomial<AK> self;
         typedef typename AK::Polynomial_1 Polynomial;
         typedef typename AK::Algebraic_real_1 Real;
         typedef  CGAL::Gmpfr NT;
@@ -231,7 +232,7 @@ public:
     };
     template<class Algebraic_Kernel>
     void
-    T_Polynomial_solver_interface<Algebraic_Kernel>::operator()(Polynomial& p,Roots &roots)
+    T_TLC_polynomial_solver_interface<Algebraic_Kernel>::operator()(Polynomial& p,Roots &roots)
     {
         AK ak;
         typename AK::Solve_1 solve = ak.solve_1_object();
@@ -240,7 +241,7 @@ public:
 
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
+    T_TLC_polynomial<Algebraic_Kernel>::operator()(const T_Tripeptide_constraints<NT>& tlc_constraints,Polynomial& p_Output,Contants_for_embedding<NT>& Cnsts)
     {
 
       tlc_constraints.dump(std::cout);
@@ -468,9 +469,8 @@ public:
             //std::cout << poly_coeff[i].to_double()<< " ";
         typedef typename AK::Coefficient Coeff;
         std::list<Coeff> Rationnal_coefs;
-        for(unsigned index=0;index<17;index++)
-        {
-	  // std::cout << "(X)" << poly_coeff[index].to_double() << " "; // xfc bug (nan)
+        for(unsigned index=0;index<17;index++){
+ 	  // std::cout << "(X)" << poly_coeff[index].to_double() << " "; //was:debug
 	  Rationnal_coefs.push_back(Coeff(poly_coeff[index]));
         }
         p_Output=Polynomial(Rationnal_coefs.begin(),Rationnal_coefs.end());
@@ -478,7 +478,7 @@ public:
 
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2])
+    T_TLC_polynomial<Algebraic_Kernel>::poly_mul_sub2(NT u1[5][5], NT u2[5][5], NT u3[5][5], NT u4[5][5], int p1[2], int p2[2], int p3[2], int p4[2], NT (&u5)[5][5], int (&p5)[2])
      {
       NT d1[5][5], d2[5][5];
       int pd1[2], pd2[2];
@@ -488,7 +488,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
+    T_TLC_polynomial<Algebraic_Kernel>::poly_mul2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
      {
       int i1, j1, i2, j2, i3, j3, p11, p12, p21, p22;
       int i, j;
@@ -525,7 +525,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
+    T_TLC_polynomial<Algebraic_Kernel>::poly_sub2(NT u1[5][5], NT u2[5][5], int p1[2], int p2[2], NT (&u3)[5][5], int (&p3)[2])
      {
       int i, j, p11, p12, p21, p22;
       int i1_ok, i2_ok;
@@ -555,7 +555,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5)
+    T_TLC_polynomial<Algebraic_Kernel>::poly_mul_sub1(NT u1[17], NT u2[17], NT u3[17], NT u4[17], int p1, int p2, int p3, int p4, NT (&u5)[17], int &p5)
      {
       NT d1[17], d2[17];
       int pd1, pd2;
@@ -567,7 +567,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
+    T_TLC_polynomial<Algebraic_Kernel>::poly_sub1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
      {
       int i;
 
@@ -586,7 +586,7 @@ public:
      }
     template<class Algebraic_Kernel>
     void
-    T_Tripeptide_constraints_to_polynomial<Algebraic_Kernel>::poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
+    T_TLC_polynomial<Algebraic_Kernel>::poly_mul1(NT u1[17], NT u2[17], int p1, int p2, NT (&u3)[17], int &p3)
      {
       int i, i1, i2, i3;
       NT u1i;

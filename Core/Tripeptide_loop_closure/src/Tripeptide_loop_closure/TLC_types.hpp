@@ -6,7 +6,6 @@
 #include <CGAL/Gmpq.h>
 #include <vector>
 #include <CGAL/Gmpq.h>
-#include <SBL/CSB/Tripeptide_loop_closure.hpp>
 #include <fstream>
 #include <string>
 #include <limits>
@@ -27,6 +26,8 @@
 #include <SBL/CSB/Polypeptide_chain_representation.hpp>
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
+
+#include <SBL/CSB/TLC_solver.hpp>
 
 using namespace SBL::CSB;
 
@@ -64,7 +65,7 @@ public:
     typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loader_biomols>               Protein_representation_loader; // Protein_loader_HIT;
   
     // TLC
-    typedef SBL::CSB::T_Tripeptide_loop_closure<K>                                TLC_solver; // xfc; was: get_loop_solutions
+    typedef SBL::CSB::T_TLC_solver<K>                                             TLC_solver;
     typedef T_TLC_options<Protein_representation>                                 TLC_options;
 
     
