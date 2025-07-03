@@ -553,6 +553,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	}// for on chains
       pdbout.close();
       
+      /*      
       double dist1,dist2,angle1,angle2,tangle1,tangle2;
       for(unsigned i=1;i<m_modified_atom_positions.size()-2;i++)
 	{
@@ -577,6 +578,7 @@ void T_Tripeptide_loop_closure_engine<Traits>::run(unsigned verbose, std::ostrea
 	  if(std::abs(tangle2-tangle1)>0.00001)
 	    std::cout<< std::abs(tangle2-tangle1) << std::endl;
 	}
+      */
       m_modified_atom_positions.clear();
     }// for solutions
   
