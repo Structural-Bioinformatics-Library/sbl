@@ -276,6 +276,30 @@ package \sbl_ref_package{Protein_representation} for more details.
 
 \fc{mention builders and loaders}
 
+\subsection sec-Linear_polymer_representation-advanced Advanced
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The xyz coordinates are accessible in two guises:
+
+\li Coordinates from the atom of the molecular system. These coordinates are static are do not change over time in the course
+of a simulation.
+
+\li Coordinates from the Conformation type defined in the traits class. These are the coordinates
+which may change over time. Note that the float type used for these coordinates may be a type supporting
+arbitrary precision -- as in the package \sbl_ref_package{Tripeptide_loop_closure}.
+
+This explains the following design:
+\code
+      //! Representation of the number type
+      // typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT; // Formerly: not correct. imposes a double type incompatible with the Conformation
+      typedef typename Conformation_traits::FT                                      FT; // Float type from the ConformationTraits... != FT from MolecularSystem
+      //! Geometric representation of an atom, i.e. a  3D point
+      typedef          CGAL::Simple_cartesian<FT>::Point_3                           Point_3;
+      // NB: design explanations
+      // typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                  Point_3;// Formerly: erroneous since this uses double for xyz coords
+      //typedef typename Conformation_type::Point_3                                  Point_3;// Not possible: the conformation does not have to define a Point_3
+\endcode
+
 \section sec-Linear_polymer_representation-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

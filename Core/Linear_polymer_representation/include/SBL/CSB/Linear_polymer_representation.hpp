@@ -1,5 +1,8 @@
 #pragma once
 
+#include <CGAL/Simple_cartesian.h>
+#include <CGAL/Point_3.h>
+
 #include <boost/iterator/filter_iterator.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 
@@ -137,7 +140,7 @@ namespace SBL {
       //Internal types
 
     protected:
-      typedef SBL::CSB::T_Conformation_traits<ConformationType>                  Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType>                     Conformation_traits;
       typedef typename Molecular_covalent_structure::Particle_info_traits           Particle_info_traits;
       typedef typename Molecular_covalent_structure::Particle_rep                   Particle_rep;
       typedef typename Molecular_covalent_structure::Bond_rep                       Bond_rep;
@@ -155,10 +158,14 @@ namespace SBL {
 
     public:
       //! Representation of the number type
-      typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT;
+      // typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT; // Formerly: not correct. imposes a double type incompatible with the Conformation
+      typedef typename Conformation_traits::FT                                      FT; // Float type from the ConformationTraits... != FT from MolecularSystem
+      //! Geometric representation of an atom, i.e. a  3D point
+      typedef          CGAL::Simple_cartesian<FT>::Point_3                           Point_3;
+      // NB: design explanations
+      // typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                  Point_3;// Formerly: erroneous since this uses double for xyz coords
+      //typedef typename Conformation_type::Point_3                                  Point_3;// Not possible: the conformation does not have to define a Point_3
 
-      //! Geometric representation of an atom, i.E a 3D point
-      typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                 Point_3;
 
       //! Biophysical representation of a biomolecule of the linear polymer type
       typedef typename ParticleTraits::Molecular_system                             Molecular_system;
@@ -174,6 +181,7 @@ namespace SBL {
 
       //! Biophysical representation of an atom
       typedef typename Residue::Atom                               Atom;
+      typedef typename Atom::FT                                    FT_MS; // Float type from the Molecular system
 
       //! Iterator through all residues within the polypetide chain
       typedef typename Chain::Residues_iterator                           Residues_iterator;
@@ -1372,16 +1380,6 @@ public:
         std::string current_atom_name = (*this->m_P)[this->m_current]->atom_name();
         std::string next_atom_name, next_atom_name_ori;
 
-	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
-	/* xfc to chr: I simplified this
-	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
-	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
-	if (i_next >= this->m_P->m_backbone_trace.size())
-	  next_atom_name_ori = this->m_P->m_backbone_trace[0];
-	else
-	  next_atom_name_ori = this->m_P->m_backbone_trace[i_next];
-	*/
-	
 	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
 	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
 
@@ -1545,15 +1543,6 @@ public:
         std::string next_atom_name;
 
 	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
-	/* xfc to chr: I simplified this
-	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
-	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
-	if (i_next >= this->m_P->m_backbone_trace.size())
-	  next_atom_name = this->m_P->m_backbone_trace[0];
-	else
-	  next_atom_name = this->m_P->m_backbone_trace[i_next];
-	*/
-
 	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
 	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
 	
