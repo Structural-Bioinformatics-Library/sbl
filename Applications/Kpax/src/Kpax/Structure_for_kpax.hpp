@@ -130,9 +130,9 @@ public:
       m_y(0),
       m_z(0),
       m_sse_type(SSE_Type::NONE_SSE_TYPE),
-      m_n(3),
       m_segment(),
       m_virtual_atoms(),
+      m_n(3),
       m_nn_distances()
   {
   }
@@ -143,9 +143,9 @@ public:
       m_y(0),
       m_z(0),
       m_sse_type(SSE_Type::NONE_SSE_TYPE),
-      m_n(3),
       m_segment(),
       m_virtual_atoms(),
+      m_n(3),
       m_nn_distances()
   {
     this->set_coordinates(this->m_res->atoms_begin(), this->m_res->atoms_end());

@@ -78,23 +78,14 @@ namespace SBL
     {
 
     public:
-  
       typedef SBL::CSB::T_Conformation_traits<ConformationType> Conformation_traits;
-  
       typedef typename Conformation_traits::FT                     FT;
-
       typedef typename CovalentStructure::Particle_rep             Particle_rep;
-
       // typedef typename CGAL::Cartesian<FT>::Point_3                Point_3;
-
       // typedef typename CGAL::Cartesian<FT>::Vector_3               Vector_3;
-
       typedef CGAL::Exact_predicates_inexact_constructions_kernel  K; 
-
       typedef typename K::Point_3                                  Point_3;
-
       typedef typename K::Vector_3                                 Vector_3;
-
       typedef typename std::map<int, Point_3>                      Canonized_segment;
 
       //! \name Functors
@@ -327,9 +318,12 @@ namespace SBL
     T_Canonize_conformation <CovalentStructure, ConformationType>::
     make_translation(ConformationType& C, int pos)const
     {
+      // to avoid the compil warning:
+      // see Conformation_traits:: get_particle_linearPosition vs Conformation_traits*hpp
+      std::size_t pos_st = std::size_t(pos);
       std::vector<FT> T(Conformation_traits::begin(C), Conformation_traits::end(C));
       for(std::size_t i = 0; i < Conformation_traits::dimension(C)/3; i++)
-	if(i != pos)
+	if(i != pos_st) 
 	  {
 	    T[3*i]   -= Conformation_traits::at(C, 3*pos);
 	    T[3*i+1] -= Conformation_traits::at(C, 3*pos+1);

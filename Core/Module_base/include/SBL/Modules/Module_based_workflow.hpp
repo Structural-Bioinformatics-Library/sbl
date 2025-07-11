@@ -309,10 +309,10 @@ namespace SBL {
     public:
 
       //! Initialize this application with a name.
-      inline T_Module_based_workflow<Dummy>(const std::string& application_name);
+      inline T_Module_based_workflow(const std::string& application_name);
 
       //! Clear this application and close the log.
-      inline ~T_Module_based_workflow<Dummy>(void);
+      inline ~T_Module_based_workflow(void);
 
 
       //! @}
