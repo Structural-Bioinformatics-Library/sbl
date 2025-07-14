@@ -1,3 +1,21 @@
+# call as function(copy_sbl_python_modules_package_root source_dir)
+function(sbl_copy_python_modules source_dir dest_dir)
+
+    file(GLOB PY_FILES "${source_dir}/*.py")
+    
+    if(PY_FILES)
+        install(
+            FILES ${PY_FILES}
+            DESTINATION "${dest_dir}"
+        )
+        message(STATUS "Installing Python files: ${PY_FILES}")
+    else()
+        message(WARNING "No Python files found in ${source_dir}")
+    endif()
+endfunction()
+
+
+
 #Creates a target <arg_1>.exe from the main source file <arg_1>.cpp,
 #and possibly linking to all other optional sources <arg_n>.cpp
 function(create_sbl_program arg)

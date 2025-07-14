@@ -1,37 +1,35 @@
 message(STATUS "Looking for Seqan library...")
 
-if(Seqan_INCLUDE_DIR)
-  set(Seqan_in_cache TRUE)
+# Forcing to use the local version of SeqAn, stored in ${SBL_DIR}/Third_party_libraries/seqan1.4.2
+# The following defines the local include for Seqan ... since we keep using 1.4.2 for now
+set(SeqAn_INCLUDE_DIR "${SBL_DIR}/Third_party_libraries/seqan1.4.2/include" CACHE PATH "Path to SeqAn include directory")
+
+if(SeqAn_INCLUDE_DIR AND EXISTS "${SeqAn_INCLUDE_DIR}")
+#  message(STATUS "seqan found at ${SeqAn_INCLUDE_DIR}")
+#  include_directories(${SeqAn_INCLUDE_DIR})
+    set(SeqAn_FOUND TRUE)
+    include_directories("${SeqAn_INCLUDE_DIR}")
+    message(STATUS "SeqAn library found: ${SeqAn_INCLUDE_DIR}")
 else()
-  set(Seqan_in_cache FALSE)
-endif()
-
-# Is it already configured?
-if (Seqan_in_cache)
-
-  set(Seqan_FOUND TRUE)
-
-else()
-
-  if (SEQAN_DIR)
-    set(Seqan_FOUND TRUE)
-    include_directories("${SEQAN_DIR}")
-    message(STATUS "Seqan library found: ${SEQAN_DIR}")
+  if (SeqAn_DIR)
+    set(SeqAn_FOUND TRUE)
+    include_directories("${SeqAn_DIR}")
+    message(STATUS "SeqAn library found: ${SeqAn_DIR}")
   else()
-    find_path(SEQAN_INCLUDE_DIR
+    find_path(SeqAn_INCLUDE_DIR
               NAMES seqan
-              HINTS ENV SEQAN_INC_DIR
-                    ENV SEQAN_DIR
+              HINTS ENV SeqAn_INC_DIR
+                    ENV SeqAn_DIR
               PATH_SUFFIXES include
-              DOC "The directory containing the Seqan header files"
+              DOC "The directory containing the SeqAn header files"
             )
 
-    if ( SEQAN_INCLUDE_DIR)
-      set(Seqan_FOUND TRUE)
-      include_directories("${SEQAN_INCLUDE_DIR}")
-      message(STATUS "Seqan library found: ${SEQAN_INCLUDE_DIR}")
+    if ( SeqAn_INCLUDE_DIR)
+      set(SeqAn_FOUND TRUE)
+      include_directories("${SeqAn_INCLUDE_DIR}")
+      message(STATUS "SeqAn library found: ${SeqAn_INCLUDE_DIR}")
     endif()
-  endif()
+  endif() # find_path
 
 endif()
 

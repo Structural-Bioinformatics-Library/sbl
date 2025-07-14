@@ -60,6 +60,7 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 #i################################################################################
 if(SBL_INSTALL)
 
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 # Installing Documentation
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc)
@@ -69,6 +70,7 @@ if(SBL_INSTALL)
 # xfc pattern or regex exclude a directory  when installing: see https://cmake.org/cmake/help/latest/command/string.html
 # to exclude ${dir}/build directory: simply use the regex "/build" ... but not "/build/" since the trailing / may be absent
 
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 # Installing packages from the Core
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   find_package(PythonInterp)
@@ -117,6 +119,7 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 # Installing packages from the Models
 # install Core: spec of the destination for the components:
 # include -> devel, etc
@@ -135,7 +138,7 @@ if(SBL_INSTALL)
     endif()
   endforeach()
 
-
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 # Installing packages from Applications
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
   # install Applications
