@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 import matplotlib.pyplot as plt
 from PIL import Image
 
+import pdb
+
 odir = "results"
 if not os.path.exists(odir): os.system( ("mkdir %s" % odir) )
 
@@ -30,6 +32,9 @@ def compute_AB_interface(ifile, partners, radius = 0., bsa = False):
     if bsa:
         cmd += " --bsa"
     print(("Running %s" % cmd))
+
+    pdb.set_trace()
+
     os.system(cmd)
 
     # list output files
@@ -40,10 +45,10 @@ def compute_AB_interface(ifile, partners, radius = 0., bsa = False):
 
 def cell1():
     print("Marker : Calculation Started")
-    compute_AB_interface(ifiles[0], partners[0], 1.4, bsa = True)
+    #compute_AB_interface(ifiles[0], partners[0], 1.4, bsa = False) # True
     compute_AB_interface(ifiles[1], partners[1], 1.4)
     print("Marker : Calculation Ended")
-# cell1()
+cell1()
 
 
 
