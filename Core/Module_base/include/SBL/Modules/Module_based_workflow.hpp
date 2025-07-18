@@ -19,7 +19,10 @@
 */
 
 #include <filesystem>
-
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <chrono>
 
 #ifndef SBL_VERSION_MAJOR
 #define  SBL_VERSION_MAJOR 0
@@ -42,10 +45,10 @@
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
-//#include <boost/date_time/posix_time/posix_time.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/serialization/nvp.hpp>
 
+//#include <boost/date_time/posix_time/posix_time.hpp>
 #ifdef __APPLE__
 #include <sys/time.h>
 #else
@@ -2052,8 +2055,19 @@ namespace SBL {
       
       if(this->m_is_uid_prefix)
       {
-	  
+// local time with microsecond precision
+#if __APPLE__
+	auto now = std::chrono::system_clock::now();
+	std::time_t in_time_t = std::chrono::system_clock::to_time_t(now); // conversion to std::time_t
+	std::chrono::microseconds microseconds = 
+	  std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()) % std::chrono::seconds(1);
+	std::ostringstream oss;
+	oss << std::put_time(std::localtime(&in_time_t), "%Y%m%dT%H%M%S");
+	oss << std::setw(6) << std::setfill('0') << microseconds.count();
+	this->m_uid_prefix =  oss.str();  // Example: "20250718T164215123456"
+#else	  
         this->m_uid_prefix = boost::posix_time::to_iso_string(boost::posix_time::microsec_clock::local_time());
+#endif
         std::size_t pos = this->m_uid_prefix.find(".");
         if(pos != std::string::npos)
           this->m_uid_prefix = this->m_uid_prefix.replace(pos, 1, "");
