@@ -1,5 +1,30 @@
 ######### NEW ##########
 
+Builders  for MCS loaders have a diamond pattern:
+
+Molecular_covalent_structure_builder_biomolecules use
+Molecular_covalent_structure_builder_proteins and Molecular_covalent_structure_builder_nucleic_acids
+which inherit from Molecular_covalent_structure_builder_generic.
+
+We currently have
+
+    template <class ProteinRepresentation, class MCSLoader> // = Default_protein_representation>
+    class T_Protein_representation_loader : public Loader_base
+
+Todo:
+
+
+    template <class ProteinRepresentation, class NucleicAcidRepresentation, class MCSLoader> // = Default_protein_representation>
+    class T_Biomolecule_representation_loader : public Loader_base
+
+
+which creates instances  of  ProteinRepresentation, class NucleicAcidRepresentation and stores
+them into two vectors. NB: the creation of P_rep of NA_rep is decided by the flag stored
+in the MCS -- which was created by Molecular_covalent_structure_builder_proteins and Molecular_covalent_structure_builder_nucleic_acids
+
+NB: this new functionality will go into a new pacakges Biomolecule_representation, to avoid mixing up proteines, NA, and this meta level.
+
+
 # Goal:  make the following functions generic 
    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::

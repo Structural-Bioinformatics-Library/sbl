@@ -52,7 +52,6 @@ More specifically:
 <ol>
 <li> Atoms/particles: the type of atom/pseudo atom used, and the associated pieces of information. In fact, in the sequel, Atom 
 is referred to as ParticleInfo.
-
 </li>
 
 <li> Molecular covalent structure (MCS): the graph used to represent the topology. This graph is typically built
@@ -60,10 +59,10 @@ from the sequence of units of the molecule (a.a. for proteins, bases for nucleic
 MCS for boths.
 </li>
 
-<li> The builder: the algorithm filling a specific MCS. Builder are therefore dedicated to proteins or nucleic acids which
+<li> The builder: the algorithm building and filling a specific MCS. Builder are therefore dedicated to proteins or nucleic acids which
 are linear biopolymers  -- see package \sbl_ref_package{Linear_polymer_representation}.</li>
 
-<li> The loader: the class in charge of loading a PDB/mmCIF file so as to build the molecules present it int.
+<li> The loader: the class in charge of loading a PDB/mmCIF file so as to build the molecules present in it.
 Because a file may contain both proteins and nucleic acids, a loader is parameterized by 
 a builder for proteins, and a builder for nucleic acids.</li>
 </ol>
