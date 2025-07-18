@@ -2,6 +2,9 @@ project(KPAX)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 3.12)
 
+# unary_function is required by boost and seqan, but xcode does not provide it by defaults in newer versions to enable it, set this flag : _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION -DBOOST_TIMER_ENABLE_DEPRECATED")
+
 set(SBL_USE_LIBS CGAL Boost MPFR GMP cifpp Seqan)
 set(CMAKE_C_FLAGS_DEBUG "-DMY_DEBUG")
 
