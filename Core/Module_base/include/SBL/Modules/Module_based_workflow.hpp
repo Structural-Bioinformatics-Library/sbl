@@ -42,9 +42,15 @@
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
-#include <boost/date_time/posix_time/posix_time.hpp>
+//#include <boost/date_time/posix_time/posix_time.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/serialization/nvp.hpp>
+
+#ifdef __APPLE__
+#include <sys/time.h>
+#else
+#include <boost/date_time/posix_time/posix_time.hpp>
+#endif
 
 #include <CGAL/Timer.h>
 
