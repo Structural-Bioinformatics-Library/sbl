@@ -613,6 +613,7 @@ These plugins call executables from the SBL, found from one's PATH environment v
 
 \subsection install-advanced-pymol Installing PyMOL plugins
 
+<br><p><b>Installation with cmake.</b>
 The \SBL library provides also \PyMOL plugins (details in section \ref end-user-tuto-applis-post-pymol). The installation works as for the \VMD plugins, but using instead the cmake variable SBL_PYMOL_PLUGINS :
 
 \verbatim
@@ -626,6 +627,10 @@ The previous command looks for a folder .pymol in one's home directory, creates 
 Note that the \PyMOL plugins do not require any compilation. That is, the aforementioned install merely installs .py files.
 These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
+
+<br><p><b>Installation using the plugin manager.</b>
+
+
 
 \subsection install-advanced-compile-doc Documentation compilation
 
