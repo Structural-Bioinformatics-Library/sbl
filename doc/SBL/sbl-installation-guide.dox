@@ -630,7 +630,17 @@ These plugins call executables from the SBL, found from one's PATH environment v
 
 <br><p><b>Installation using the plugin manager.</b>
 
-
+\PyMOL plugins can be also installed by the use of Plugin Manager, just from the running /PyMOL.
+Plugin Manager allows both for adding and removing plugins. It also allows for inspection, which plugins are currently installed.
+In order to install a plugin using Plugin Manager, from upper horizontal menu select 'Plugin'. It opens up an additional window named 'Plugin Manager'.
+The second tab in the 'Plugin Manager' window is 'Install New Plugin'. The tab allows for installing new plugin(s) from 3 possible sources:
+- local file (or directory of files)
+- PyMOLWiki or any URL
+- from Repository
+In case of installing plugin from a local file, an appropriate python file (path to the file containing plugin) should be specified.
+Another option is to provide a directory containing several python files (a plugin can be implemented in several files).
+In this case, the directory must contain __init__.py file, which will be the starting point for the plugin execution.
+NOTE: The user responsibility is to provide/install all modules required by the plugin, modify proper system variables (PYTHONPATH variable) in the system, thus the plugin could be executed.
 
 \subsection install-advanced-compile-doc Documentation compilation
 
