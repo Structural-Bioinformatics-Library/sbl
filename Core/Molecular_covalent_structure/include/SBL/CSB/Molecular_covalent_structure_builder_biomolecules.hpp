@@ -25,7 +25,7 @@
 namespace SBL {
   namespace CSB {
 
-    enum MCS_builder_type {BUILD_PROT, BUILD_NA};
+
     
     template <class CovStructBuilderForProteins, class CovStructBuilderForNucleicAcids>
     class T_Molecular_covalent_structure_builder_for_biomolecules
@@ -51,7 +51,7 @@ namespace SBL {
       Particle_info_builder m_info_builder;
       MCS_builder_for_proteins      m_builder_prot;
       MCS_builder_for_nucleic_acids m_builder_na;
-      MCS_builder_type m_build_type;
+      MCS_type m_build_type;
       
     private:
       template <class Residue_info>
@@ -89,7 +89,7 @@ namespace SBL {
 	return o;
       }
 
-      MCS_builder_type get_type() const{ return m_build_type;}
+      MCS_type get_type() const{ return m_build_type;}
 
     };//end class T_Molecular_covalent_structure_builder_for_biomolecules
           
@@ -114,9 +114,9 @@ namespace SBL {
 	// Note: Further distinction between RNA and DNA is made in the nucleic_acid chain builder
 	bool b_tmp;
 	if (num_chars == 3) 
-	  m_build_type = BUILD_PROT;
+	  {m_build_type = BUILD_PROTEIN; S.set_type(BUILD_PROTEIN);}
 	else if (num_chars == 1 || num_chars == 2)
-	  m_build_type = BUILD_NA;
+	  {m_build_type = BUILD_NA; S.set_type(BUILD_NA);}
 	
 	// NB: the following creates the topology, but does not embed particles
 	// See function  make_covalent_structure_conformation_mapping(model, mcs)
@@ -155,7 +155,7 @@ namespace SBL {
       if (residue_infos.size() == 1) {
         b = true;
 
-	    (m_build_type == BUILD_PROT) ? 
+	    (m_build_type == BUILD_PROTEIN) ? 
 	      m_builder_prot.make_first_residue(residue_infos[0], S, b) : 
 	      m_builder_na.make_first_residue(residue_infos[0], S, b);
 	
@@ -170,7 +170,7 @@ namespace SBL {
       int seqid = residue_infos[0].seqid;
 
       //auto bb = this->make_first_residue(residue_infos[0], S, b);
-      auto bb = (m_build_type == BUILD_PROT) ? 
+      auto bb = (m_build_type == BUILD_PROTEIN) ? 
 	  m_builder_prot.make_first_residue(residue_infos[0], S, b) : 
 	  m_builder_na.make_first_residue(residue_infos[0], S, b);
       
@@ -188,7 +188,7 @@ namespace SBL {
         b = true;
 
 	// new_bb = this->make_residue((*residue_info_it), S, b);
-	new_bb = (m_build_type == BUILD_PROT) ? 
+	new_bb = (m_build_type == BUILD_PROTEIN) ? 
 	  m_builder_prot.make_residue(*residue_info_it, S, b) : 
 	  m_builder_na.make_residue(*residue_info_it, S, b);
         if (!b) {
@@ -210,7 +210,7 @@ namespace SBL {
       }//end loop interior residues
 
       // new_bb = this->make_last_residue(*last_residue_info_it, S, b);
-      new_bb = (m_build_type == BUILD_PROT) ? 
+      new_bb = (m_build_type == BUILD_PROTEIN) ? 
 	  m_builder_prot.make_last_residue(*last_residue_info_it, S, b) : 
 	  m_builder_na.make_last_residue(*last_residue_info_it, S, b);
 

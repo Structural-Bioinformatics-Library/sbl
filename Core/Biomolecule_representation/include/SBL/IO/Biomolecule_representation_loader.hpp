@@ -275,10 +275,11 @@ namespace SBL {
 
         // Valid MCS and associated MS
         auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i]; // molecular system
-        auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
+        // auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
+	Molecular_covalent_structure& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
 
 	// recall from MCS_builder_biomolecules: enum MCS_builder_type {BUILD_PROT, BUILD_NA};
-	std::cerr << "WARNING type is " << mcs.get_type() << "\n\n";
+	std::cerr << "WARNING type is " << SBL::CSB::MCS_type_str[mcs.get_type()] << "\n\n";
 	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());

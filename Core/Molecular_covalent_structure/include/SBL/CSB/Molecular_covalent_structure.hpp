@@ -42,6 +42,9 @@
 namespace SBL {
   namespace CSB {
 
+    enum MCS_type {BUILD_NONE, BUILD_PROTEIN, BUILD_NA};
+    std::vector<std::string>  MCS_type_str {"BUILD_NONE", "BUILD_PROTEIN", "BUILD_NA"};
+
     template <class ParticleInfo> class T_Molecular_covalent_structure;
     
     /*!
@@ -139,9 +142,14 @@ namespace SBL {
       //! @}
       //! \name Accessors
       //! @{
+      protected:
+      MCS_type m_build_type = BUILD_NONE;
 
     public:
 
+      void set_type(MCS_type type) {m_build_type=type;}
+      MCS_type get_type() const{ return m_build_type;}
+      
       inline const Covalent_structure_graph& get_graph(void)const;
       inline Covalent_structure_graph& get_graph(void);
 

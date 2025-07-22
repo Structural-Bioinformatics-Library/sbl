@@ -17,8 +17,9 @@
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 
 // From Atom to Protein
-#include <SBL/CSB/Protein_representation_instantiations.hpp>
-#include <SBL/CSB/Nucleic_acid_representation_instantiations.hpp>
+//#include <SBL/CSB/Protein_representation_instantiations.hpp>
+//#include <SBL/CSB/Nucleic_acid_representation_instantiations.hpp>
+#include <SBL/CSB/Biomolecule_representation_instantiations.hpp>
 
 typedef SBL::CSB::Protein_representation_HIT                                   Protein_representation;
 typedef SBL::CSB::Protein_loader_HIT                                           Protein_loader;
@@ -30,12 +31,11 @@ typedef SBL::CSB::Nucleic_acid_representation_HIT                              N
 typedef SBL::CSB::Nucleic_acid_loader_HIT                                      Nucleic_acid_loader;
 typedef typename Nucleic_acid_representation::Polynucleotide_chain             Polynucleotide_chain;
 
-
+typedef SBL::CSB::Biomolecule_loader_HIT Biomolecule_loader;
 
 
 // chr templates this function-- my first *de novo* template!
-template <class Tloader>
-void parse_command_line(int argc, char *argv[], Tloader& loader)
+void parse_command_line(int argc, char *argv[], Biomolecule_loader& loader)
 {
   boost::program_options::options_description description("Options");
 
@@ -74,9 +74,9 @@ void stats_protein_residue(Polypeptide_chain& P, Polypeptide_chain::Residue& res
   // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
   // backbone
   unsigned resid = res.residue_sequence_number();
-  double phi = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_phi_angle(res).second) : -1;
-  double psi = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_psi_angle(res).second) : -1;
-  double omega = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_omega_angle_Cter(res).second) : -1;
+  double phi = resid != (unsigned int)P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_phi_angle(res).second) : -1;
+  double psi = resid != (unsigned int)P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_psi_angle(res).second) : -1;
+  double omega = resid != (unsigned int)P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_omega_angle_Cter(res).second) : -1;
   std::cout << "phi psi omega:" << phi << " " << psi << " " << omega << "\n";
 
   // sidechain
@@ -240,8 +240,8 @@ void stats_polypeptide_chain(Polypeptide_chain& P){
     {
       Polypeptide_chain::Residue& res = *it;
       unsigned resid = res.residue_sequence_number();
-      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_phi_angle(res).second : 0;
-      num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
+      mean_angle += resid != (unsigned int)P.get_first_residue().residue_sequence_number() ? P.get_phi_angle(res).second : 0;
+      num_angles += resid != (unsigned int)P.get_first_residue().residue_sequence_number() ? 1 : 0;
     }
   std::cout << "-- -- Mean phi angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
@@ -300,6 +300,8 @@ void stats_polypeptide_chain(Polypeptide_chain& P){
  
 void stats_nucleotide(Polynucleotide_chain& P, Polynucleotide_chain::Residue& res){
 
+std::cerr << "xfc commented out: was not compiling";
+/*
   int i = 0;
   std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
   for (Polynucleotide_chain::Residue_atoms_iterator it = P.atoms_begin(res); it != P.atoms_end(res); it++){
@@ -324,12 +326,14 @@ void stats_nucleotide(Polynucleotide_chain& P, Polynucleotide_chain::Residue& re
   for(; itb != ite; itb++)
     std::cout << "Chi " << ++j << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
   std::cout << "\n";
-
+*/
 }
 
 
-void stats_polynucleotide_chain(Polynucleotide_chain& P){
-
+void stats_polynucleotide_chain(Polynucleotide_chain& P)
+{//here
+std::cerr << "xfc commented out: was not compiling";
+/*
   std::cout << std::endl << "Statistics over polynucleotide chain " << P.get_chain_id() << std::endl;
   
   std::cout << "Found " << P.get_number_of_components() << " connected component(s) in the chain" << std::endl;
@@ -492,30 +496,29 @@ void stats_polynucleotide_chain(Polynucleotide_chain& P){
       num_angles++;
     }
   std::cout << "-- -- Mean alpha angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
-
  }
+*/
+}
+
+
  
 
 int main(int argv, char** argc){
 
-  // Try to use a Molecular_colvalent_structure_loader
-  // nbut not now
-  
-  // Protein chains
-  
-  Protein_loader loader;
+  Biomolecule_loader loader;
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
   if(!b)
     return -1;
 
+  // Protein chains
   Protein_representation& prot = *(loader.get_protein_representations()[0]);
   for(Protein_representation::Polypeptide_chains_iterator    it = prot.chains_begin(); it != prot.chains_end(); it++)
     stats_polypeptide_chain(it->second);
 
   
   // Nucleic acid chains
-  Nucleic_acid_representation& na = *(loader2.get_nucleic_acid_representations()[0]);
+  Nucleic_acid_representation& na = *(loader.get_nucleic_acid_representations()[0]);
 
   for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na.chains_begin(); it != na.chains_end(); it++)
     stats_polynucleotide_chain(it->second);
