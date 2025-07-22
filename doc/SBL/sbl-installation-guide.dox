@@ -267,6 +267,7 @@ The package \sbl_ref_package{Real_value_function_minimizer} requires at least on
 The binary program lp_solve is used to solve the linear programs arising when comparing energy landscapes. The environment variable LP_SOLVE  must be set to indicate the location of the binary.
 
 \subsection install-dependencies-seq-analysis (Specific) Biological sequence analysis
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection install-dependencies-prerequisites-specific-seqan Seqan
 \li \seqan : used in \sbl_ref_package{Alignment_engines}, from the class SBL::CSB::T_Alignment_engine_sequences_seqan
@@ -297,6 +298,7 @@ used in \sbl_ref_package{FunChaT}
 
 
 \subsection install-dependencies-misc (Specific) Misc
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection install-dependencies-prerequisites-specific-flann FLANN
 
@@ -474,6 +476,7 @@ In this section, we show the various options for compiling the
 different parts of the library, and installing it.
 
 \subsection install-advanced-directory Non standard installation directory
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When installing the \SBL library, one may not have the root
     privileges, may want to install the \SBL into a local
@@ -514,6 +517,7 @@ export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
 \sbl_end{remark}
 
 \subsection install-advanced-examples-tests Integration and unit test compilation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> Within a package from \SBLC, integration tests can be viewed as short programs showing the basic functionalities provided in that package. To compile such programs, turn the SBL_INTEGRATION_TESTS to ON where running cmake. </p>
 
@@ -533,6 +537,7 @@ Then, to exectue all tests (UNIT and INTEGRATION) for all the packages from \SBL
 Note that the previous step does not require any installation step since the examples and tests are only compiled locally and only the sources of the examples are installed for documentation (in /usr/share/doc).
 
 \subsection install-advanced-compile-mode Debug vs release
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is possible to compile the programs in Debug or in Release mode using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL library is only made of headers and programs, we recommend the Debug mode only for the developers. For compiling in Debug mode, one can run the following command:
 
@@ -544,6 +549,7 @@ It is possible to compile the programs in Debug or in Release mode using the cma
 Note that by default, the Release mode is used. Note also that to debug symbols from other libraries, if these are not header-only, compiling them in Debug mode is mandatory.
 
 \subsection install-advanced-static Static programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 It is possible to create static versions of the programs by setting to ON the cmake variable BUILD_STATIC_SBL:
 
@@ -578,6 +584,7 @@ be available in static mode :
 Note also that only the programs are compiled in static mode since the examples and tests are not installed. If one wants to compile static examples or static tests, such compilations should be done locally.
 
 \subsection install-advanced-vmd Installing VMD plugins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> The \SBL library provides \VMD plugins for visualizing the output of the programs (details in section \ref end-user-tuto-applis-post-VMD).
 
@@ -590,7 +597,7 @@ referenced in one's PATH, as explained above.
 
 \li A folder containing the tcl code for the plugins. For the \SBL,
 this folder is called sblvmdplugins, and we create/update it in
-one's home directory.
+one's home directory -- that is $HOME/sblvmdplugins.
 
 \li The so-called .vmdrc file, located in one's home directory, which
  parameterizes one's VMD.  For \SBL plugins, it indicates where the
@@ -612,6 +619,14 @@ These plugins call executables from the SBL, found from one's PATH environment v
 \sbl_end{remark}
 
 \subsection install-advanced-pymol Installing PyMOL plugins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The installation of \PyMOL's plugins requires 
+the executables of the \SBL to be available via on'e 
+PATH environment variable -- see above.
+
+For \PyMOL, plugins can be installed in two ways.
 
 <br><p><b>Installation with cmake.</b>
 The \SBL library provides also \PyMOL plugins (details in section \ref end-user-tuto-applis-post-pymol). The installation works as for the \VMD plugins, but using instead the cmake variable SBL_PYMOL_PLUGINS :
@@ -628,21 +643,30 @@ Note that the \PyMOL plugins do not require any compilation. That is, the aforem
 These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
 
-<br><p><b>Installation using the plugin manager.</b>
+\tored{todo mb: check the following}
 
-\PyMOL plugins can be also installed by the use of Plugin Manager, just from the running /PyMOL.
-Plugin Manager allows both for adding and removing plugins. It also allows for inspection, which plugins are currently installed.
-In order to install a plugin using Plugin Manager, from upper horizontal menu select 'Plugin'. It opens up an additional window named 'Plugin Manager'.
-The second tab in the 'Plugin Manager' window is 'Install New Plugin'. The tab allows for installing new plugin(s) from 3 possible sources:
-- local file (or directory of files)
-- PyMOLWiki or any URL
-- from Repository
-In case of installing plugin from a local file, an appropriate python file (path to the file containing plugin) should be specified.
-Another option is to provide a directory containing several python files (a plugin can be implemented in several files).
-In this case, the directory must contain __init__.py file, which will be the starting point for the plugin execution.
-NOTE: The user responsibility is to provide/install all modules required by the plugin, modify proper system variables (PYTHONPATH variable) in the system, thus the plugin could be executed.
+<br><p><b>Installation using PyMOL's  plugin manager.</b>
+The graphical user interface of \PyMOL 
+provides a  Plugin Manager enabling the addition, removal, and inspection of installed plugins. 
+This  plugin manager is available from the tab <em>Plugin/Plugin Manager</em> in the horizontal menu.
+The option <em>Install New Plugin </em> offers three installation options:
+
+\li local file (or directory of files): requires the file implementing the plugin.
+
+\li from Repository : requires the files implementing the plugin, including
+the __init__.py file starting point for the plugin execution.
+
+\lli PyMOLWiki or any URL: ???
+
+\sbl_begin{remark} It is the responsibility of the user to
+provide/install all modules required by the plugin, modify proper
+system variables (PYTHONPATH variable) in the system, thus the plugin
+could be executed.  
+\sbl_end{remark}
+
 
 \subsection install-advanced-compile-doc Documentation compilation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The documentation is written in \Doxygen format, and can be compiled as follows using the script sbl-doc-manager.py from the <em>scripts</em> directory at the root of the project.
 This script produces the documentation and prints out the path to the index.html file, to be opened with a web browser:
