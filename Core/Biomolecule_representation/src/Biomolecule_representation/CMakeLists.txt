@@ -8,7 +8,9 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
   
   if(NOT SBL_MISSING_DEPENDENCIES)
-    create_sbl_application(sbl-biomolecule-info) 
+    # create_sbl_application(sbl-biomolecule-info) 
+    create_sbl_application(sbl-biomolecule-info2) 
+    
   endif()
 endif()
 

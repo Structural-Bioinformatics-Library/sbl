@@ -30,18 +30,7 @@ typedef SBL::CSB::Nucleic_acid_representation_HIT                              N
 typedef SBL::CSB::Nucleic_acid_loader_HIT                                      Nucleic_acid_loader;
 typedef typename Nucleic_acid_representation::Polynucleotide_chain             Polynucleotide_chain;
 
-// If needed these must be specified differently for Polypeptide_chain and Nucleotide_chaib
-//typedef typename Molecular_system::Residue                                     Residue;
-//typedef typename Molecular_system::Secondary_structure_element                 SSE;
-//typedef typename Molecular_system::Model                                       Molecular_model;
-//
-//typedef typename Polypeptide_chain::Residue                                    Residue;
-//typedef typename Polypeptide_chain::Particle_traits                            Particle_traits;
-//typedef typename Polypeptide_chain::Molecular_covalent_structure               Covalent_structure;
-//
-//typedef typename Covalent_structure::Particles_iterator                        Particles_iterator;
-//
-//typedef typename Particle_traits::Particle_type                                Atom;
+
 
 
 // chr templates this function-- my first *de novo* template!
@@ -521,32 +510,15 @@ int main(int argv, char** argc){
     return -1;
 
   Protein_representation& prot = *(loader.get_protein_representations()[0]);
+  for(Protein_representation::Polypeptide_chains_iterator    it = prot.chains_begin(); it != prot.chains_end(); it++)
+    stats_polypeptide_chain(it->second);
 
-  for(Protein_representation::Polypeptide_chains_iterator
-    it = prot.chains_begin(); it != prot.chains_end(); it++)
-        {
-            it->second.set_chain_type();
-	        if (is_polypeptide(it->second))
-                stats_polypeptide_chain(it->second);
-		}
   
   // Nucleic acid chains
-
-  Nucleic_acid_loader loader2;
-  parse_command_line(argv, argc, loader2);
-  b = loader2.load(true, std::cout);
-  if(!b)
-    return -1;
-
   Nucleic_acid_representation& na = *(loader2.get_nucleic_acid_representations()[0]);
 
-  for(Nucleic_acid_representation::Polynucleotide_chains_iterator
-    it = na.chains_begin(); it != na.chains_end(); it++)
-        {
-            it->second.set_chain_type();
-	        if (not is_polypeptide(it->second))
-                stats_polynucleotide_chain(it->second);
-		}
+  for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na.chains_begin(); it != na.chains_end(); it++)
+    stats_polynucleotide_chain(it->second);
 
   return 0;
 

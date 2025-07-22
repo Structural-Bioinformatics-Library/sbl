@@ -114,8 +114,8 @@ namespace SBL {
       */
       std::vector<Protein_representation*>& get_protein_representations(void)  {return m_protein_representations;}
       
-      const std::vector<NA_representation*>& get_na_representations(void) const {return m_na_representations;}
-      std::vector<NA_representation*>& get_na_representations(void)  {return m_na_representations;}
+      const std::vector<NA_representation*>& get_nucleic_acid_representations(void) const {return m_na_representations;}
+      std::vector<NA_representation*>& get_nucleic_acid_representations(void)  {return m_na_representations;}
 
       /*!
        * @brief Get the molecular covalent structure loader.
@@ -274,21 +274,26 @@ namespace SBL {
         else { mcs_i += 1; }
 
         // Valid MCS and associated MS
-        auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i];
-        auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i];
-	
+        auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i]; // molecular system
+        auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
+
+	// recall from MCS_builder_biomolecules: enum MCS_builder_type {BUILD_PROT, BUILD_NA};
 	std::cerr << "WARNING type is " << mcs.get_type() << "\n\n";
 	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
+
+	// xfc: moved
         m_protein_representations.push_back(new Protein_representation());
-        auto& pcrep = m_protein_representations.back();// as pr
+        auto& pcrep = m_protein_representations.back();// was pr
 
         // Build all the possible sets of conformations
+	// recal the hierarchy: MODEL > Chain(s) > Residue(s) > Atom(s)
         for(auto& model_i : ms->models()) {
           m_molecular_covalent_structures.back().push_back(std::vector<Molecular_covalent_structure*>());
           m_molecular_conformations.back().push_back(std::vector<Molecular_conformation*>());
 
+	  // Process all chains
           for(auto& chain_i : model_i.second.chains()) {
             m_molecular_covalent_structures.back().back().push_back(new Molecular_covalent_structure());
             m_molecular_conformations.back().back().push_back(new Molecular_conformation());
@@ -306,13 +311,14 @@ namespace SBL {
               coords.push_back((*it).z());
             }
             Conformation_traits::build(coords.size(), coords.begin(), coords.end(), (*mc_c));
+          }// chains in a model
+        }// models
 
-          }
-        }
         // Retrieve the last set of conformations and covalent structures
         // TODO: replace with std ranges and zip (c++20)
         for(auto tup : boost::combine(ms->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
+	  // NB: see Protein_representation.hpp: create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
           pcrep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
         }
       }

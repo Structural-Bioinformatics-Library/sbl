@@ -331,10 +331,10 @@ int main(int argv, char** argc){
     return -1;
 
   Protein_representation& prot = *(loader.get_protein_representations()[0]);
-
-  for(Protein_representation::Polypeptide_chains_iterator
-	it = prot.chains_begin(); it != prot.chains_end(); it++)
+  for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++)
     stats_chain(it->second);
+
+
 
   return 0;
 
