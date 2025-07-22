@@ -131,7 +131,7 @@ namespace SBL {
       void statistics(std::ostream& out);
 
     private:
-      bool load_protein_representations(unsigned verbose, std::ostream& out);
+      bool load_protein_and_na_representations(unsigned verbose, std::ostream& out);
 
     private:
       Molecular_covalent_structure_loader m_molecular_covalent_structure_loader;
@@ -239,7 +239,7 @@ namespace SBL {
 
     template <class ProteinRepresentation, class MCSLoader>
     bool    T_Biomolecule_representation_loader <ProteinRepresentation,MCSLoader>::
-    load_protein_representations(unsigned verbose, std::ostream& out) {
+    load_protein_and_na_representations(unsigned verbose, std::ostream& out) {
       // For "classical" molecular systems with a single model:
       //   - one set of conformations is built upon the model's chains and stored
       //   - each one of these conformations is provided to the Protein_chain_representation
@@ -273,11 +273,13 @@ namespace SBL {
         // Valid MCS and associated MS
         auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i];
         auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i];
-
+	
+	std::cerr << "WARNING type is " << mcs.get_type() << "\n\n";
+	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
         m_protein_representations.push_back(new Protein_representation());
-        auto& pr = m_protein_representations.back();
+        auto& pcrep = m_protein_representations.back();// as pr
 
         // Build all the possible sets of conformations
         for(auto& model_i : ms->models()) {
@@ -308,7 +310,7 @@ namespace SBL {
         // TODO: replace with std ranges and zip (c++20)
         for(auto tup : boost::combine(ms->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
-          pr->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+          pcrep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
         }
       }
 
@@ -326,7 +328,7 @@ namespace SBL {
       }
 
       m_molecular_covalent_structure_loader.load(verbose, out);
-      this->load_protein_representations(verbose, out);
+      this->load_protein_and_na_representations(verbose, out);
 
       if(verbose) {
         out << "Protein Representation Loader statistics: " << std::endl;

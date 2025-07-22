@@ -89,6 +89,8 @@ namespace SBL {
 	return o;
       }
 
+      MCS_builder_type get_type() const{ return m_build_type;}
+
     };//end class T_Molecular_covalent_structure_builder_for_biomolecules
           
 

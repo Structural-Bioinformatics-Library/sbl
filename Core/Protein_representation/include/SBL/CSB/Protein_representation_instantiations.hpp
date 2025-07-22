@@ -22,6 +22,8 @@
 #include <SBL/CSB/Protein_representation.hpp>
 #include <SBL/IO/Protein_representation_loader.hpp>
 
+#include <SBL/IO/Biomolecule_representation_loader.hpp> // xfc new
+
 #include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
 
 //#include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
