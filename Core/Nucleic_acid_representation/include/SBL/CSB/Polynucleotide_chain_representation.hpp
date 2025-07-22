@@ -6,7 +6,7 @@
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+#include <SBL/CSB/Particle_info_biomolecules.hpp>
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 #include <SBL/CSB/Linear_polymer_representation.hpp>
 
@@ -49,7 +49,7 @@ namespace SBL {
     */
 
     template <class ParticleTraits,
-              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<ParticleTraits> >,
+              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT> >
     class T_Polynucleotide_chain_representation 
         : public T_Linear_polymer_representation<ParticleTraits,MolecularCovalentStructure,ConformationType,Nucleic_acid_dihedral_angles_map_type>

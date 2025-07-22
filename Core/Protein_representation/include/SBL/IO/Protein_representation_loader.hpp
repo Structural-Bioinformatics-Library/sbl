@@ -35,15 +35,7 @@ namespace SBL {
        }
     */
     // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits, it's actually because the input Molecular_structure and the components one are different... (i.e. one is not supposed to be embedded, the other is)
-/*
-    typedef SBL::CSB::T_Protein_representation<
-        SBL::CSB::T_Polypeptide_chain_representation<
-            SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-            SBL::CSB::T_Molecular_covalent_structure<
-                SBL::CSB::T_Particle_info_for_biomolecules<
-                    SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
-        std::vector<double>>>     Default_protein_representation;
-  */
+
 
 // xfc critical  
     // template <class Protein_representation_ = Default_protein_representation>
@@ -58,7 +50,7 @@ namespace SBL {
       //typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins<typename Protein_representation_::Polypeptide_chain::Molecular_covalent_structure>> Molecular_covalent_structure_loader;
       typedef MCSLoader Molecular_covalent_structure_loader;
       
-      // typedef SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules<Molecular_covalent_structure> Molecular_covalent_structure_builder;
+      // typedef SBL::CSB::T_Molecular_covalent_structure_builder_biomolecules<Molecular_covalent_structure> Molecular_covalent_structure_builder;
       typedef typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder Molecular_covalent_structure_builder_biomolecules; 
       typedef typename Molecular_covalent_structure_builder_biomolecules::MCS_builder_for_proteins Molecular_covalent_structure_builder;
 

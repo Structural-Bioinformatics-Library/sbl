@@ -22,8 +22,8 @@
 #include <SBL/CSB/Conformation_traits_vector.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 
-//#include <SBL/CSB/Particle_info_for_nucleic_acids.hpp>
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+//#include <SBL/CSB/Particle_info_nucleic_acids.hpp>
+#include <SBL/CSB/Particle_info_biomolecules.hpp>
 
 //#include <SBL/CSB/Molecular_covalent_structure_builder_for_nucleic_acids.hpp>
 //#include <SBL/CSB/Molecular_covalent_structure_builder_nucleic_acids.hpp>
@@ -44,15 +44,7 @@ namespace SBL {
        }
     */
     // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits, it's actually because the input Molecular_structure and the components one are different... (i.e. one is not supposed to be embedded, the other is)
-/*
-    typedef SBL::CSB::T_Nucleic_acid_representation<
-        SBL::CSB::T_Polynucleotide_chain_representation<
-            SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-            SBL::CSB::T_Molecular_covalent_structure<
-                SBL::CSB::T_Particle_info_for_biomolecules<
-                    SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
-        std::vector<double>>>     Default_nucleic_acid_representation;
-  */
+
 
 // xfc critical  
     // template <class Nucleic_acid_representation_ = Default_nucleic_acid_representation>

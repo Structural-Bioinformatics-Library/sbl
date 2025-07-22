@@ -35,14 +35,6 @@
 
 namespace SBL {
   namespace CSB {
-    // // ParticleTraits = SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-    // typedef SBL::CSB::T_Protein_representation<
-    //   SBL::CSB::T_Polypeptide_chain_representation<
-    // 	SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-    // 	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
-    // 	std::vector<double>>
-    //   >     Default_protein_representation_old;
-
 
     typedef SBL::CSB::T_Protein_representation<SBL::CSB::T_Polypeptide_chain_representation<Atom_FIT, MCS_FIT, std::vector<double>>>     Protein_representation_FIT;
     typedef SBL::IO::T_Protein_representation_loader<Protein_representation_FIT, MCS_loader_biomols_FIT>                                 Protein_loader_FIT;
@@ -62,7 +54,7 @@ namespace SBL {
     typedef SBL::CSB::T_Protein_representation<
       SBL::CSB::T_Polypeptide_chain_representation<
 	SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>,
-	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
+	SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<>>>,
 	std::vector<double>>
       >     Protein_representation_HIAT;
     typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT>                                 Protein_loader_HIAT;

@@ -6,7 +6,7 @@
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+#include <SBL/CSB/Particle_info_biomolecules.hpp>
 
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
@@ -40,7 +40,7 @@ namespace SBL {
 
     // Contains all the generic stuff in a chain: iterations on atoms, residues, neighbors, etc
    template <class ParticleTraits,
-              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<ParticleTraits> >,
+              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT>, 
 	     class DAMT = std::map<void, boost::tuple<std::string, std::string, std::string, std::string>> > 
     class T_Linear_polymer_representation 
