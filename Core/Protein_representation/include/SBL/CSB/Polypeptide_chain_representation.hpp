@@ -5,6 +5,10 @@
 #include <CGAL/Cartesian_d.h>
 
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+//#include <SBL/CSB/Particle_info_for_proteins.hpp>
+#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+#include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 #include <SBL/CSB/Linear_polymer_representation.hpp>
 
 /** \file Polypeptide_chain_representation.hpp
@@ -37,13 +41,16 @@ namespace SBL {
        \sbl_add_package_main_class{Polypeptide_chain_representation, T_Polypeptide_chain_representation,
        Representation of a single polypeptide chain within a Nucleic Acid representation,
        \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
+
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
+
        \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
+
        }
     */
 
     template <class ParticleTraits,
-              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
+              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT> >
     class T_Polypeptide_chain_representation 
         : public T_Linear_polymer_representation<ParticleTraits,MolecularCovalentStructure,ConformationType,Protein_dihedral_angles_map_type>
@@ -127,7 +134,7 @@ namespace SBL {
       typedef typename Base::Dihedral_angle_const_iterator               Dihedral_angle_const_iterator;
 
       //! To iterate on dihedral angles of a certain type
-      typedef typename Base::Chosen_angle_iterator                    Chosen_angle_iterator;
+      typedef typename Base::Chosen_angle_iterator                     Chosen_angle_iterator;
       //! To iterate on dihedral angles of a certain type (const)
       typedef typename Base::Chosen_angle_const_iterator               Chosen_angle_const_iterator;
       
@@ -148,6 +155,7 @@ namespace SBL {
 
       //! Iterator through all the omega dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_const_iterator> Omega_const_iterator;
+      
 
       //! To iterate on the chi dihedral angles of a residue
       class Chi_iterator;
@@ -218,6 +226,11 @@ namespace SBL {
 
     public:
 
+      //! \fn void set_chain_type() 
+      //! \brief Set the linear chain type specifier m_chain_type.
+      //! \param (none).
+      //! \return (none)
+      inline void set_chain_type();
 
       //! \fn std::pair<bool, FT> get_phi_angle(const Residue& res) const 
       //! \brief Return the phi angle associated to a residue.
@@ -483,6 +496,36 @@ namespace SBL {
     public:
       bool operator()(const Atom& a)const{return a.atom_name().compare("CA") == 0;}
     };//end class Is_Calpha
+
+
+	// ===========================  TODO  ===========================
+	//
+	// chr: The original code pattern for a backbone atom iterator consisted of declaring
+	// the backbone angles themselves (P_phi, P_psi, and P_omega for proteins)
+	// and then declaring and defining (e.g., for P_phi)
+	//
+	//     Is_Phi_angle, Phi_iterator, phi_angles_begin, and phi_angles_end
+	//
+	// This is repeated for each backbone angle Phi, Psi, and Omega.
+	// In the case of Polynucleotides it's more: there are 6 backbone dihedrals instead of 3
+	//
+	// This pattern can now be deprecated, and the definitions removed. The equivalent of
+	// a Phi_iterator can now be generated at compile time using
+	//
+	//     Is_Chosen_angle, Chosen_angle_iterator, chosen_angles_begin, and chosen_angles_end
+	//
+	// which are defined only once in Linear_polymer_representation.
+	//
+	// For example, a phi-angle iterator can be obtained using just P-Phi and the general classes and functions like this:
+	//
+	//     P_phi = ...uses s_da_map
+	//
+	//     Polypeptide_chain::Is_Chosen_angle choose_phi(SBL::CSB::P_phi);
+	//     for (Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_phi)a; it != P.chosen_angles_end(choose_psi); it++;){
+	//       phi_angle =  (*it).get_dihedral_angle();
+	//     }
+	//
+	// ===========================  ^^^^  ===========================
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -890,6 +933,16 @@ namespace SBL {
       return (residue_size == RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE.at(res.residue_name()));
     }
 
+
+    // chr adds chain type setter
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>:: 
+    set_chain_type()
+    {
+      if(this->m_first_residue->residue_name().size() == 3) {this->m_chain_type = "Protein";}
+      //std::cout << "Polypeptide_chain_rep::m_chain_type: " << this->m_chain_type << std::endl;
+    }
    
   }//end namespace CSB
 }//end namespace SBL

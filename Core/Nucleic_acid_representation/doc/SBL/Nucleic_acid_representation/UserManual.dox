@@ -1,0 +1,38 @@
+/**
+\sbl_new_CSB_package{Nucleic_acid_representation, F. Cazals and C. Robert, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Nucleic_acid_representation}
+
+\sbl_add_logo_legend{Nucleic_acid_representation}
+
+\sbl_add_authors{F. Cazals and C. Robert}
+
+\tableofcontents
+
+This generic class handles a linear polymer (chain) of residues
+
+Each residue contains in particular a backbone trace -- a path in terms of graph theory
+
+Exple: N-CA-C for proteins, and ??? for NA
+
+The backbone iterator uses this trace pattern to move along the backbone
+
+The first and last residues of the chain are stored within m_first_residue and m_last_residue
+
+The class is paramerized by three types:
+* class ParticleTraits, 
+* class MolecularCovalentStructure (MCS)
+* class ConformationType
+
+\sbl_begin{remark}
+The MCS is typically built by the builders from the packages Molecular_covalent_structure.
+Recall that there is one general builder, which handles both proteins and nucleic acids.
+
+Also note that the representation level is the most demanding one, since one accesses
+both the topology of the molecule and its geometry  / coordinates.
+\sbl_end{remark}
+
+\sbl_end_package_user_manual{Nucleic_acid_representation}
+*/

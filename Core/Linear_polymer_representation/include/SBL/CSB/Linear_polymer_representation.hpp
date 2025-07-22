@@ -1,10 +1,14 @@
 #pragma once
 
-#include <CGAL/Simple_cartesian.h>
-#include <CGAL/Point_3.h>
-
 #include <boost/iterator/filter_iterator.hpp>
+
+#include <CGAL/Cartesian_d.h>
+
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
+#include <SBL/CSB/Molecular_covalent_structure.hpp>
+#include <SBL/CSB/Particle_info_for_biomolecules.hpp>
+
+#include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
 
 /** \file Linear_polymer_representation.hpp
    \brief A convenient wrapper for accessing all important chain information such as: the covalent structure,
@@ -25,7 +29,7 @@ namespace SBL {
 
 
     /**
-       \sbl_add_package_main_class{Linear_polymer_representation, T_Linear_polymer_representation,
+       \sbl_add_package_main_class{Linear_polymer_representation, T_Biopolymer_chain_representation,
        Representation of a single biopolymer chain,
        \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
        \tparam MolecularCovalentStructure Graph representation of a covalent structure.
@@ -36,7 +40,7 @@ namespace SBL {
 
     // Contains all the generic stuff in a chain: iterations on atoms, residues, neighbors, etc
    template <class ParticleTraits,
-              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
+              class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_for_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT>, 
 	     class DAMT = std::map<void, boost::tuple<std::string, std::string, std::string, std::string>> > 
     class T_Linear_polymer_representation 
@@ -58,18 +62,17 @@ namespace SBL {
       
       //! The class itself
       typedef T_Linear_polymer_representation<Particle_traits, Molecular_covalent_structure,Conformation_type,Dihedral_angles_map_type>                 Self;
+
     protected:
 
       //Internal Classes
       class Is_Heavy;
+
     public:
       // Public class to be instantiated with the names of the angles used
       class Is_Chosen_angle;
 
-      public:
-      
-
-     //! \class Bond
+      //! \class Bond
       //! \brief Representation of a bond between two atoms.
       class Bond;
 
@@ -140,7 +143,7 @@ namespace SBL {
       //Internal types
 
     protected:
-      typedef SBL::CSB::T_Conformation_traits<ConformationType>                     Conformation_traits;
+      typedef SBL::CSB::T_Conformation_traits<ConformationType>                  Conformation_traits;
       typedef typename Molecular_covalent_structure::Particle_info_traits           Particle_info_traits;
       typedef typename Molecular_covalent_structure::Particle_rep                   Particle_rep;
       typedef typename Molecular_covalent_structure::Bond_rep                       Bond_rep;
@@ -158,22 +161,18 @@ namespace SBL {
 
     public:
       //! Representation of the number type
-      // typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT; // Formerly: not correct. imposes a double type incompatible with the Conformation
-      typedef typename Conformation_traits::FT                                      FT; // Float type from the ConformationTraits... != FT from MolecularSystem
-      //! Geometric representation of an atom, i.e. a  3D point
-      typedef          CGAL::Simple_cartesian<FT>::Point_3                           Point_3;
-      // NB: design explanations
-      // typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                  Point_3;// Formerly: erroneous since this uses double for xyz coords
-      //typedef typename Conformation_type::Point_3                                  Point_3;// Not possible: the conformation does not have to define a Point_3
+      typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT;
 
+      //! Geometric representation of an atom, i.E a 3D point
+      typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                 Point_3;
 
-      //! Biophysical representation of a biomolecule of the linear polymer type
+      //! Biophysical representation of a linear polymer
       typedef typename ParticleTraits::Molecular_system                             Molecular_system;
       
-      //! Biophysical representation of a model of a biomolecule of the linear polymer type
+      //! Biophysical representation of a model of the linear polymer
       typedef typename Molecular_system::Model                                      Molecular_model;
 
-      //! Biophysical representation of chain of a biomolecule of the linear polymer type
+      //! Biophysical representation of chain of a model of the linear polymer
       typedef typename Molecular_system::Chain                                      Chain;
 
       //! Biophysical representation of a residue
@@ -181,7 +180,6 @@ namespace SBL {
 
       //! Biophysical representation of an atom
       typedef typename Residue::Atom                               Atom;
-      typedef typename Atom::FT                                    FT_MS; // Float type from the Molecular system
 
       //! Iterator through all residues within the polypetide chain
       typedef typename Chain::Residues_iterator                           Residues_iterator;
@@ -195,16 +193,16 @@ namespace SBL {
       //! Iterator through all atoms within the chain (const)
       typedef typename Molecular_model::Chain::Atoms_const_iterator                        Atoms_const_iterator;
 
-      //! Iterator through all the heavy atoms within the chain
+      //! Iterator through all the c-alpha atoms within the chain
       typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
 
-      //! Iterator through all the heavy atoms within the chain (const)
+      //! Iterator through all the c-alpha atoms within the chain (const)
       typedef boost::filter_iterator<Is_Heavy, Atoms_const_iterator>                Heavy_const_iterator;
 
-      //! Iterator through all dihedral angles of a chosen type within the linear polymer
+      //! Iterator through all dihedral angles of a chosen type within the polypeptide chain
       typedef boost::filter_iterator<Is_Chosen_angle, Dihedral_angle_iterator>         Chosen_angle_iterator;
 
-      //! Iterator through all dihedral angles of a chosen type within the linear polymer (const)
+      //! Iterator through all dihedral angles of a chosen type within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator>   Chosen_angle_const_iterator;
 
       //! \name Attributes
@@ -221,7 +219,7 @@ namespace SBL {
       std::vector<std::string> m_backbone_trace;
       unsigned m_backbone_trace_size; // size(m_backbone_trace)
       
-      //! Contains the hierarchical info for the linear polymer(s) (Residues, Atoms) 
+      //! Contains the hierarchical info for polymers (Residues, Atoms) but not the SSE
       Chain&                                      m_chain;
 
       //! The covalent structure of the chain
@@ -235,6 +233,10 @@ namespace SBL {
 
       //! The chain ID
       char                                        m_chain_id;
+
+	  // chr adds
+      //! The chain type
+      std::string                                 m_chain_type;
 
       //! The components of this chain, when there are multiple connected components
       std::vector<Molecular_covalent_structure>   m_components;
@@ -274,6 +276,7 @@ namespace SBL {
         }
 
     public:
+
      /** \fn const Atom* operator[](const Particle_rep& p) const
 	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
 	  \param p Reference to the representation of the particle (or index) in the covalent structure.
@@ -314,10 +317,29 @@ namespace SBL {
       //! @{
 
 public:
-      
+
       //! \fn char get_chain_id() const
       //! \return Return the chain ID
       char get_chain_id()const;
+
+      // chr adds
+      //! \fn void set_chain_type() 
+      //! \brief Set the linear chain type specifier m_chain_type.
+      //! \param (none).
+      //! \return (none)
+      inline void set_chain_type();
+
+      // chr adds
+      //! \fn std::string get_chain_type() 
+      //! \brief Set the linear chain type specifier m_chain_type.
+      //! \param (none).
+      //! \return (none)
+      std::string get_chain_type();
+ 
+      // chr adds
+      //! \fn char get_res_backbone_size() const
+      //! \return Return the chain ID
+      int get_res_backbone_size()const;
 
       //! \fn FT get_x(const Atom& a) const
       //! \brief Operator for allowing access to the x coordinate of a particle
@@ -438,7 +460,7 @@ public:
       //! \return Underlying conformation
       inline const Conformation_type& get_conformation()const;     
       
-     //! @}
+      //! @}
       //! \name Modifiers
       //! @{
     private:
@@ -616,106 +638,114 @@ public:
       //! \return Return the end iterator for the back bone.
       inline Backbone_const_iterator backbone_end(int cc = -1) const; 
 
-      //! \fn Heavy_iterator heavy_begin() 
-      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \fn Calpha_iterator heavy_begin() 
+      //! \brief For iterating on the heavy atoms of the polymer.
       //! \return Return the begin iterator for the heavy atoms.
       inline Heavy_iterator heavy_begin();
 
-      //! \fn Heavy_iterator heavy_end() 
-      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \fn Calpha_iterator heavy_end() 
+      //! \brief For iterating on the heavy atoms of the polymer.
       //! \return Return the end iterator for the heavy atoms.
       inline Heavy_iterator heavy_end(); 
 
-      //! \fn Heavy_const_iterator heavy_begin() const
-      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \fn Calpha_const_iterator heavy_begin() const
+      //! \brief For iterating on the heavy atoms of the polymer.
       //! \return Return the begin iterator for the heavy atoms.
       inline Heavy_const_iterator heavy_begin() const;
 
-      //! \fn Heavy_const_iterator heavy_end() const
-      //! \brief For iterating on the heavy atoms of the biomolecule.
+      //! \fn Calpha_const_iterator heavy_end() const
+      //! \brief For iterating on the heavy atoms of the polymer.
       //! \return Return the end iterator for the heavy atoms.
       inline Heavy_const_iterator heavy_end() const;
 
       // CHR declare Chosen_angle_iterators
       //! \fn Chosen_angle_iterator chosen_angles_begin() 
-      //! \brief For iterating on the chosen torsion angle.
-      //! \return Return the begin iterator for the chosen torsion angle.
+      //! \brief For iterating on the phi angles of the polymer.
+      //! \return Return the begin iterator for the phi angles.
       inline Chosen_angle_iterator chosen_angles_begin(Is_Chosen_angle is_angle_predicate);
 
       //! \fn Chosen_angle_iterator chosen_angles_end() 
-      //! \brief For iterating on the chosen torsion angle.
-      //! \return Return the end iterator for the chosen torsion angle.
+      //! \brief For iterating on the phi angles of the polymer.
+      //! \return Return the end iterator for the phi angles.
       inline Chosen_angle_iterator chosen_angles_end(Is_Chosen_angle is_angle_predicate);
 
       //! \fn Chosen_angle_iterator chosen_angles_begin() const
-      //! \brief For iterating on the chosen torsion angle.
-      //! \return Return the begin iterator for the chosen torsion angle.
+      //! \brief For iterating on the phi angles of the polymer.
+      //! \return Return the begin iterator for the phi angles.
       inline Chosen_angle_const_iterator chosen_angles_begin(Is_Chosen_angle is_angle_predicate) const;
 
       //! \fn Chosen_angle_iterator chosen_angles_end() const
-      //! \brief For iterating on the chosen torsion angle.
-      //! \return Return the end iterator for the chosen torsion angle.
+      //! \brief For iterating on the phi angles of the polymer.
+      //! \return Return the end iterator for the phi angles.
       inline Chosen_angle_const_iterator chosen_angles_end(Is_Chosen_angle is_angle_predicate) const;
       
       //! \fn Bond_iterator bonds_begin()
-      //! \brief For iterating on the bonds of the linear polymer.
+      //! \brief For iterating on the bonds of the polymer.
       //! \return Return the begin iterator for the bonds.
       inline Bond_iterator bonds_begin();
 
       //! \fn Bond_iterator bonds_end()
-      //! \brief For iterating on the bonds of the linear polymer.
+      //! \brief For iterating on the bonds of the polymer.
       //! \return Return the end iterator for the bonds.
       inline Bond_iterator bonds_end(); 
 
       //! \fn Bond_const_iterator bonds_begin() const
-      //! \brief For iterating on the bonds of the linear polymer.
+      //! \brief For iterating on the bonds of the polymer.
       //! \return Return the begin iterator for the bonds.
       inline Bond_const_iterator bonds_begin() const;
 
       //! \fn Bond_const_iterator bonds_end() const
-      //! \brief For iterating on the bonds of the linear polymer.
+      //! \brief For iterating on the bonds of the polymer.
       //! \return Return the end iterator for the bonds.
       inline Bond_const_iterator bonds_end() const; 
 
       //! \fn Bond_angle_iterator bond_angles_begin()
-      //! \brief For iterating on the bond angles of the lineare polymer.
+      //! \brief For iterating on the bond angles of the polymer.
       //! \return Return the begin iterator for the bond angles.
       inline Bond_angle_iterator bond_angles_begin();
 
       //! \fn Bond_angle_iterator bond_angles_end()
-      //! \brief For iterating on the bond angles of the linear polymer.
+      //! \brief For iterating on the bond angles of the polymer.
       //! \return Return the end iterator for the bond angles.
       inline Bond_angle_iterator bond_angles_end(); 
 
       //! \fn Bond_angle_const_iterator bond_angles_begin() const
-      //! \brief For iterating on the bond angles of the linear polymer.
+      //! \brief For iterating on the bond angles of the polymer.
       //! \return Return the begin iterator for the bond angles.
       inline Bond_angle_const_iterator bond_angles_begin() const;
 
       //! \fn Bond_angle_const_iterator bond_angles_end() const
-      //! \brief For iterating on the bond angles of the linear polymer.
+      //! \brief For iterating on the bond angles of the polymer.
       //! \return Return the end iterator for the bond angles.
       inline Bond_angle_const_iterator bond_angles_end() const; 
 
       //! \fn Dihedral_angle_iterator dihedral_angles_begin()
-      //! \brief For iterating on the dihedral angles of the linear polymer.
+      //! \brief For iterating on the dihedral angles of the polymer.
       //! \return Return the begin iterator for the dihedral angles.
       Dihedral_angle_iterator dihedral_angles_begin();
 
       //! \fn Dihedral_angle_iterator dihedral_angles_end()
-      //! \brief For iterating on the dihedral angles of the linear polymer.
+      //! \brief For iterating on the dihedral angles of the polymer.
       //! \return Return the end iterator for the dihedral angles.
       inline Dihedral_angle_iterator dihedral_angles_end(); 
 
       //! \fn Dihedral_angle_const_iterator dihedral_angles_begin() const
-      //! \brief For iterating on the dihedral angles of the linear polymer.
+      //! \brief For iterating on the dihedral angles of the polymer.
       //! \return Return the begin iterator for the dihedral angles.
       inline Dihedral_angle_const_iterator dihedral_angles_begin() const;
 
       //! \fn Dihedral_angle_const_iterator dihedral_angles_end() const
-      //! \brief For iterating on the dihedral angles of the linear polymer.
+      //! \brief For iterating on the dihedral angles of the polymer.
       //! \return Return the end iterator for the dihedral angles.
       inline Dihedral_angle_const_iterator dihedral_angles_end() const; 
+
+
+	  // chr General backbone dihedral angle function using backbone_trace offset
+      //! \fn FT get_backbone_dihedral(const Residue& res) const 
+      //! \brief Return the backbone angle associated to a residue.
+      //! \param res A const ref to the residue in question and backbone_trace (atom names).
+      //! \return Return corresponding value as float type
+      inline FT get_backbone_dihedral(const Residue& res, const int offset) const;
 
     };
 
@@ -756,13 +786,13 @@ public:
       }
     };//end class Bond
 
-
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Is_Heavy
     {
     public:
       bool operator()(const Atom& a)const {return a.element().compare("H") != 0;      }
     };//end class Is_Heavy
+
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Is_Chosen_angle
@@ -775,6 +805,7 @@ public:
       Is_Chosen_angle(DA_key_type angle) : chosen_angle(angle) {}
       bool operator()(const Dihedral_angle& t)const{ return t.has_type(chosen_angle);}
     };// end class Is_Chosen_angle
+
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Bond_angle
@@ -1380,6 +1411,16 @@ public:
         std::string current_atom_name = (*this->m_P)[this->m_current]->atom_name();
         std::string next_atom_name, next_atom_name_ori;
 
+	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
+	/* xfc to chr: I simplified this
+	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
+	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
+	if (i_next >= this->m_P->m_backbone_trace.size())
+	  next_atom_name_ori = this->m_P->m_backbone_trace[0];
+	else
+	  next_atom_name_ori = this->m_P->m_backbone_trace[i_next];
+	*/
+	
 	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
 	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
 
@@ -1543,6 +1584,15 @@ public:
         std::string next_atom_name;
 
 	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
+	/* xfc to chr: I simplified this
+	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
+	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
+	if (i_next >= this->m_P->m_backbone_trace.size())
+	  next_atom_name = this->m_P->m_backbone_trace[0];
+	else
+	  next_atom_name = this->m_P->m_backbone_trace[i_next];
+	*/
+
 	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
 	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
 	
@@ -2089,14 +2139,6 @@ public:
 
 
  
-    /**
-\sbl_add_package_main_class{Linear_polymer_representation, Ordered_chain_iterator,
-Torsion angle iterator to enumerate the torsion angles associated with a list of atoms,
-\tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
-\tparam MolecularCovalentStructure Graph representation of a covalent structure.
-\tparam The DihedralAnglesMapType to check whether a given torsion angle is of a given type.
-}
-*/
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Ordered_chain_iterator
     {
@@ -2122,7 +2164,6 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
         unsigned num_atoms = m_atoms_list->size();
 
         if (num_atoms < 4){ // not enough to construct the first dihedral angle
-          this->m_current_angle_index = 0;
           this->m_end_angle_index = 0;
           return;
         }
@@ -2130,17 +2171,11 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
         this->m_end_angle_index = atoms_list->size() - 3;
         
         const Atom* atom1 = starting_atom;
-        std::pair<bool, const Atom*> atom2 = P->get_incident_atom((*atoms_list)[1], *atom1);
-        std::pair<bool, const Atom*> atom3 = P->get_incident_atom((*atoms_list)[2], *atom2.second);
-        std::pair<bool, const Atom*> atom4 = P->get_incident_atom((*atoms_list)[3], *atom3.second);
+        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
+        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
+        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
 
-        if (!atom2.first || !atom3.first || !atom4.first){ // at least one of the first 4 atoms is not embedded
-          this->m_current_angle_index = 0;
-          this->m_end_angle_index = 0;
-          return;
-        }
-
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2.second, atom3.second, atom4.second);
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
       }
 
     public:
@@ -2191,20 +2226,14 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
-        std::pair<bool, const Atom*> next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
-
-        // if next atom is not embedded, skip to end
-        if (!next_atom.first){
-          this->m_current_angle_index = this->m_end_angle_index;
-          return *this;
-        }
+        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
         
       	// permutation in the 4-tuple
         const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
         const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
         const Atom* right_atom = boost::get<3>(this->m_current_angle);
 
-      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom.second);
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
         return *this;
       }
 
@@ -2383,11 +2412,7 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
           atom_residue = &res;
         }
 
-        std::pair<bool, const Atom*> atom = get_atom(atom_name, *atom_residue);
-        if (!atom.first)
-          return std::pair<bool, FT>(false, -1);
-        dihedral_atoms[idx] = atom.second;
-
+        dihedral_atoms[idx] = get_atom(atom_name, *atom_residue).second;
       }
 
       Internal_coordinates ic;
@@ -2909,7 +2934,6 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
       return Dihedral_angle_const_iterator(this, this->m_covalent_structure.dihedral_angles_end(), this->m_covalent_structure.dihedral_angles_end());
     };
 
-
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     Atom*
@@ -2925,6 +2949,33 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
     get_chain_id()const
     {
       return this->m_chain_id;
+    }
+
+	// chr adds
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    void
+    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    set_chain_type()
+    {
+      this->m_chain_type = "Linear polymer";
+    }
+
+	// chr adds
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    std::string
+    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    get_chain_type()
+    {
+      return this->m_chain_type;
+    }
+
+	// chr adds
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    int
+    T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
+    get_res_backbone_size()const
+    {
+      return this->m_backbone_trace.size();
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
@@ -3211,8 +3262,8 @@ Torsion angle iterator to enumerate the torsion angles associated with a list of
       this->m_conformation = C;
     };
 
-template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
-DAMT T_Linear_polymer_representation<ParticleTraits,MolecularCovalentStructure,ConformationType,DAMT>::s_da_map = {};
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
+    DAMT T_Linear_polymer_representation<ParticleTraits,MolecularCovalentStructure,ConformationType,DAMT>::s_da_map = {};
 
   }//end namespace CSB
 

@@ -1,30 +1,5 @@
 ######### NEW ##########
 
-Builders  for MCS loaders have a diamond pattern:
-
-Molecular_covalent_structure_builder_biomolecules use
-Molecular_covalent_structure_builder_proteins and Molecular_covalent_structure_builder_nucleic_acids
-which inherit from Molecular_covalent_structure_builder_generic.
-
-We currently have
-
-    template <class ProteinRepresentation, class MCSLoader> // = Default_protein_representation>
-    class T_Protein_representation_loader : public Loader_base
-
-Todo:
-
-
-    template <class ProteinRepresentation, class NucleicAcidRepresentation, class MCSLoader> // = Default_protein_representation>
-    class T_Biomolecule_representation_loader : public Loader_base
-
-
-which creates instances  of  ProteinRepresentation, class NucleicAcidRepresentation and stores
-them into two vectors. NB: the creation of P_rep of NA_rep is decided by the flag stored
-in the MCS -- which was created by Molecular_covalent_structure_builder_proteins and Molecular_covalent_structure_builder_nucleic_acids
-
-NB: this new functionality will go into a new pacakges Biomolecule_representation, to avoid mixing up proteines, NA, and this meta level.
-
-
 # Goal:  make the following functions generic 
    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -67,7 +42,6 @@ by fetching their corresponding nodes using their serial atom number
 * (GC) Getting atoms using atom names through get_atom() and get_incident_atom() now returns a <bool, Atom *> 
 pair to cover the case where the atom is not found
 
-
 ## class Dihedral_angle:
 * uses the map s_da_map and  supports a query has_type(DA_map::key_value) to check whether it is of a certain
 type
@@ -94,7 +68,7 @@ map.
 
 # T_Molecular_covalent_structure
 
-* (GC?; moved to MCS) added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
+* added a <int, Particle_rep> map attribute atomSerialNumber_to_particleRep and a corresponding get_atom_serial_number_particle to be able to locate a corresponding covalent structure node from a Molecular_system::Atom. The other way around was already possible as each covalent structure node is shipped with a pointer to a Molecular_system::Atom. get_sub_structure() is also modified to construct the atomSerialNumber_to_particleRep map of the substructure's particle rep to the molecular system.
 
 # T_Molecular_covalent_structure_loader
 * make_covalent_structure_conformation_mapping() now adds entries to atomSerialNumber_to_particleRep for each

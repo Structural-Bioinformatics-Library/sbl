@@ -14,21 +14,21 @@
 typedef SBL::CSB::Protein_representation_HIT                                   Protein_representation;
 typedef SBL::CSB::Protein_loader_HIT                                           Protein_loader;
 
-typedef typename Protein_representation::Molecular_system                     Molecular_system;
+typedef typename Protein_representation::Molecular_system                      Molecular_system;
 typedef typename Protein_representation::Polypeptide_chain                     Polypeptide_chain;
 typedef typename Protein_representation::Conformation_type                     Conformation;
 
-typedef typename Molecular_system::Residue                                                Residue;
-typedef typename Molecular_system::Secondary_structure_element                            SSE;
-typedef typename Molecular_system::Model                                                  Molecular_model;
+typedef typename Molecular_system::Residue                                     Residue;
+typedef typename Molecular_system::Secondary_structure_element                 SSE;
+typedef typename Molecular_system::Model                                       Molecular_model;
 
 typedef typename Polypeptide_chain::Residue Residue;
 typedef typename Polypeptide_chain::Particle_traits                            Particle_traits;
 typedef typename Polypeptide_chain::Molecular_covalent_structure               Covalent_structure;
 
-typedef typename Covalent_structure::Particles_iterator                                   Particles_iterator;
+typedef typename Covalent_structure::Particles_iterator                        Particles_iterator;
 
-typedef typename Particle_traits::Particle_type                                           Atom;
+typedef typename Particle_traits::Particle_type                                Atom;
 
 
 void parse_command_line(int argc, char *argv[], Protein_loader& loader)
@@ -58,25 +58,42 @@ double to_degrees(double angle){
   return -(2*M_PI-angle)/M_PI*180;
 }
 
-void stats_residue(Polypeptide_chain& chain, Residue& res){
+void stats_residue(Polypeptide_chain& P, Residue& res){
+
   int i = 0;
-  std::cerr << "Residue sequence number is "  << res.residue_sequence_number() << "\n";
-  for (Polypeptide_chain::Residue_atoms_iterator it = chain.atoms_begin(res); it != chain.atoms_end(res); it++){
+  std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
+  for (Polypeptide_chain::Residue_atoms_iterator it = P.atoms_begin(res); it != P.atoms_end(res); it++){
     auto at = *it;
-    std::cerr << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
+    std::cout << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
   }
 
+  // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
+  // backbone
   unsigned resid = res.residue_sequence_number();
-  double phi = resid != chain.get_first_residue().residue_sequence_number() ? to_degrees(chain.get_phi_angle(res).second) : -1;
-  double psi = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_psi_angle(res).second) : -1;
-  double omega = resid != chain.get_last_residue().residue_sequence_number() ? to_degrees(chain.get_omega_angle_Cter(res).second) : -1;
-    
+  double phi = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_phi_angle(res).second) : -1;
+  double psi = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_psi_angle(res).second) : -1;
+  double omega = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_omega_angle_Cter(res).second) : -1;
   std::cout << "phi psi omega:" << phi << " " << psi << " " << omega << "\n";
-  Polypeptide_chain::Chi_iterator itb = chain.chi_angles_begin(res), ite = chain.chi_angles_end(res); 
+
+  // sidechain
+  int j = 0;
+  Polypeptide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res); 
   for(; itb != ite; itb++)
-    std::cout << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+    std::cout << "Chi " << ++j << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
   std::cout << "\n";
-  std::cerr << "\n";
+
+}
+
+void stats_by_residue(Polypeptide_chain& P){
+
+  std::cout << std::endl << "-- Statistics using residue-based functions : " << std::endl;
+  double phi = 0;
+  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+    {
+      // example: angles of Arginine 368 of chain A in 3C7B; see PNAS paper Phisical checkup
+      //if (it->residue_sequence_number() == 368)
+	  stats_residue(P, *it);
+    }
 }
 
 void stats_chain(Polypeptide_chain& P){
@@ -118,6 +135,21 @@ void stats_chain(Polypeptide_chain& P){
     std::cout << "-- -- " << it->first << " : " << it->second << std::endl;
   std::cout << "-- -- min / max / average of temperature factors : " << min_B << " " << max_B << " " << ave_B << std::endl;
 
+  std::cout << std::endl << "-- Calculate number of residues of each type : " << std::endl;
+  std::map<std::string, std::size_t> res_names;
+  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+    {
+      std::string res_name = it->residue_name();
+      // unsigned resid = it->residue_sequence_number();
+      std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
+      if(find == res_names.end())
+        find = res_names.insert(std::make_pair(res_name, 0)).first;
+      find->second++;	
+    }
+  for(std::map<std::string, std::size_t>::const_iterator it = res_names.begin(); it != res_names.end(); it++)
+    std::cout << "-- -- " << it->first << " : " << it->second << std::endl;
+  std::cout << "Num residues: " << P.get_number_of_residues() << "\n";
+
   //Collect the CA, C and N in the backbone
   std::vector<Polypeptide_chain::Atom> cas, cs, ns;
   for(Polypeptide_chain::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
@@ -145,27 +177,6 @@ void stats_chain(Polypeptide_chain& P){
 	std::cout << "-- -- Found in the component between resids " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
       }
 
-  //Count the residues of each type
-  std::cout << std::endl << "-- Number of residues of each type : " << std::endl;
-  std::map<std::string, std::size_t> res_names;
-
-  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
-    {
-      // example: angles of Arginine 368 of chain A in 3C7B; see PNAS paper Phisical checkup
-      //if (it->residue_sequence_number() == 368)
-	stats_residue(P, *it);
-
-      std::string res_name = it->residue_name();
-      // unsigned resid = it->residue_sequence_number();
-      std::map<std::string, std::size_t>::iterator find = res_names.find(res_name);
-      if(find == res_names.end())
-        find = res_names.insert(std::make_pair(res_name, 0)).first;
-      find->second++;	
-    }
-  for(std::map<std::string, std::size_t>::const_iterator it = res_names.begin(); it != res_names.end(); it++)
-    std::cout << "-- -- " << it->first << " : " << it->second << std::endl;
-  std::cout << "Num residues: " << P.get_number_of_residues() << "\n";
-
   //Compute the center of mass of the CA
   std::cout << std::endl << "-- Geometric statistics :" << std::endl;
   double x = 0, y = 0, z = 0, num_calphas = 0;
@@ -187,7 +198,7 @@ void stats_chain(Polypeptide_chain& P){
   double distance = CGAL::sqrt(CGAL::squared_distance(com, new_com));
   std::cout << "-- -- Distance between new and old center of mass: " << distance << std::endl;
 
-  //Compute internal coordinates :
+  //Compute internal coordinates using iterators over all of them :
   double mean_length = 0, num_bonds = 0;
   for(Polypeptide_chain::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++)
     {
@@ -212,66 +223,76 @@ void stats_chain(Polypeptide_chain& P){
       num_angles++;
     }
   std::cout << "-- -- Mean dihedral angle: " << (mean_dihedral_angle/num_angles) << std::endl;
+
+  // Calculate stats by residue
+  stats_by_residue(P);
   
-  double mean_phi_angle = 0;
-  num_angles = 0;
+  // Calculate mean phi angle by iterating over residues
+  double mean_angle;
+  mean_angle = 0; num_angles = 0;
+  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+    {
+	  Residue& res = *it;
+      unsigned resid = res.residue_sequence_number();
+      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_phi_angle(res).second : 0;
+      num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
+    }
+  std::cout << "-- -- Mean phi angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+  // Calculate mean phi by using a Phi_iterator (Psi_iterator, Omega_iterator):
+  mean_angle = 0; num_angles = 0;
   for(Polypeptide_chain::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
     {
-      // angle = (*it).get_dihedral_angle();
-      // std::cout << angle << std::endl;
-      // mean_phi_angle +=  angle;
-      mean_phi_angle +=  (*it).get_dihedral_angle();
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean phi angle (Phi_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
 
-  // Define predicate 'chosen_angle' for the desired dihedral angle
-  // class Polypeptide_chain::Is_Chosen_angle chosen_angle = Polypeptide_chain::Is_Chosen_angle(SBL::CSB::P_phi);
-  Polypeptide_chain::Is_Chosen_angle choose_phi(SBL::CSB::P_phi);
-  mean_phi_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_phi); it != P.chosen_angles_end(choose_phi); it++){
-      mean_phi_angle +=  (*it).get_dihedral_angle();
+  // Iterate over phis by using a 'Chosen_angle_iterator' which is a Dihedral_angle_iterator filtered using P_phi as chosen_angle
+  Polypeptide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::P_phi);
+  mean_angle = 0; num_angles = 0;
+  for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Test: Should match mean phi angle: " << (mean_phi_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean phi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
   
-  double mean_psi_angle = 0;
-  num_angles = 0;
+  mean_angle = 0; num_angles = 0;
   for(Polypeptide_chain::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++){
-      mean_psi_angle +=  (*it).get_dihedral_angle();
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean psi angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
 
   Polypeptide_chain::Is_Chosen_angle choose_psi(SBL::CSB::P_psi);
-  mean_psi_angle = 0; num_angles = 0;
+  mean_angle = 0; num_angles = 0;
   for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_psi); it != P.chosen_angles_end(choose_psi); it++){
-      mean_psi_angle +=  (*it).get_dihedral_angle();
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Test: Should match mean psi angle: " << (mean_psi_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean psi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
   
-  double mean_omega_angle = 0;
-  num_angles = 0;
+  mean_angle = 0; num_angles = 0;
   for(Polypeptide_chain::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
     {
       //angle = (*it).get_dihedral_angle();
       //std::cout << angle << std::endl;
       //mean_omega_angle +=  angle;
-      mean_omega_angle +=  (*it).get_dihedral_angle();
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean omega angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
   
   Polypeptide_chain::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
-  mean_omega_angle = 0; num_angles = 0;
+  mean_angle = 0; num_angles = 0;
   for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_omega); it != P.chosen_angles_end(choose_omega); it++){
-      mean_omega_angle +=  (*it).get_dihedral_angle();
+      mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Test: Should match mean omega angle: " << (mean_omega_angle/num_angles) << std::endl;
+  std::cout << "-- -- Mean omega angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
 }
   
+
 int main(int argv, char** argc){
   
   Protein_loader loader;
