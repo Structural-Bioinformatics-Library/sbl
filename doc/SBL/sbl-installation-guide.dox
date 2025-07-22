@@ -643,7 +643,6 @@ Note that the \PyMOL plugins do not require any compilation. That is, the aforem
 These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
 
-\tored{todo mb: check the following}
 
 <br><p><b>Installation using PyMOL's  plugin manager.</b>
 The graphical user interface of \PyMOL 
@@ -651,12 +650,12 @@ provides a  Plugin Manager enabling the addition, removal, and inspection of ins
 This  plugin manager is available from the tab <em>Plugin/Plugin Manager</em> in the horizontal menu.
 The option <em>Install New Plugin </em> offers three installation options:
 
-\li local file (or directory of files): requires the file implementing the plugin.
+\li local file: the file implementing the plugin.
 
-\li from Repository : requires the files implementing the plugin, including
+\li from  a directory : requires the files implementing the plugin, including
 the __init__.py file starting point for the plugin execution.
 
-\lli PyMOLWiki or any URL: ???
+\li PyMOLWiki or any URL: file or files, as above.
 
 \sbl_begin{remark} It is the responsibility of the user to
 provide/install all modules required by the plugin, modify proper
