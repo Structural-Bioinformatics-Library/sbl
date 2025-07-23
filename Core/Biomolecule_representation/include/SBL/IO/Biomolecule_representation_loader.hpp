@@ -281,9 +281,11 @@ namespace SBL {
 	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
-
-
-
+	
+	// xfc moved below in the zip section
+	//m_protein_representations.push_back(new Protein_representation());
+        //auto& crep = m_protein_representations.back();
+	
         // Build all the possible sets of conformations
 	// recal the hierarchy: MODEL > Chain(s) > Residue(s) > Atom(s)
         for(auto& model_i : ms->models()) {
@@ -322,6 +324,7 @@ namespace SBL {
 	  Molecular_covalent_structure* tmp = boost::get<1>(tup);
 	  std::cerr << "Build type check " << tmp->get_unique_type_str() << "\n";
 
+	  //crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  // create the protein representation
 	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
@@ -336,7 +339,7 @@ namespace SBL {
 	  }
 
         }// tuples
-	
+
       }
 
       return true;

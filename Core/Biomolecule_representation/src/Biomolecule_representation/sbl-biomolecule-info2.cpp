@@ -84,6 +84,7 @@ void stats_protein_residue(Polypeptide_chain& P, Polypeptide_chain::Residue& res
   Polypeptide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res); 
   for(; itb != ite; itb++)
     std::cout << "Chi " << ++j << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+
   std::cout << "\n";
 
 }
