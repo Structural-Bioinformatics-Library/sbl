@@ -2150,6 +2150,7 @@ public:
 
       unsigned m_current_angle_index; // 0..num_angles
       unsigned m_end_angle_index;
+      // Iterator end is defined as
 
       boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
 
@@ -2163,19 +2164,25 @@ public:
       {
         unsigned num_atoms = m_atoms_list->size();
 
+        this->m_end_angle_index = atoms_list->size() - 3;
+
         if (num_atoms < 4){ // not enough to construct the first dihedral angle
-          this->m_end_angle_index = 0;
+          this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
           return;
         }
         
-        this->m_end_angle_index = atoms_list->size() - 3;
         
-        const Atom* atom1 = starting_atom;
-        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
-        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
-        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
+        auto atom2 = P->get_incident_atom((*atoms_list)[1], *starting_atom);
+        auto atom3 = P->get_incident_atom((*atoms_list)[2], *atom2.second);
+        auto atom4 = P->get_incident_atom((*atoms_list)[3], *atom3.second);
 
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
+        if (!atom2.first || !atom3.first || !atom4.first){ //One of the atoms is not in the MCS graph
+          this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
+          return;
+        }
+ 
+
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(starting_atom, atom2.second, atom3.second, atom4.second);
       }
 
     public:
@@ -2226,14 +2233,19 @@ public:
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
-        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
+        auto next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+
+        if (!next_atom.first){ // next atom is not in the MCS graph
+          this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
+          return *this;
+        }
         
       	// permutation in the 4-tuple
         const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
         const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
         const Atom* right_atom = boost::get<3>(this->m_current_angle);
 
-      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
+      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom.second);
         return *this;
       }
 
@@ -2242,7 +2254,10 @@ public:
       }
 
       Dihedral_angle operator*() const{
-        assert(this->m_current_angle_index != this->m_end_angle_index);
+        
+        if(this->m_current_angle_index == this->m_end_angle_index){
+          throw std::runtime_error("Cannot dereference ordered chain iterator end");
+        }
 
 	      // build a dihedal angle from the atoms
         const Atom& left_atom = *boost::get<0>(this->m_current_angle);

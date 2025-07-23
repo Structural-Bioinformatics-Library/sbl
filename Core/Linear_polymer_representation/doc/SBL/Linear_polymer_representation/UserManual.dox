@@ -267,6 +267,14 @@ used to process all sides chains coherently:
       class Ordered_chain_iterator;
 \endverbatim
 
+The ordered chain iterator is given an atom names list, corresponding to the side chain, to follow from a starting atom.
+Each consecutive 4-tuple of atoms encountered by the iterator is then returned as a dihedral angle of the side chain.
+
+At each step the next atom is searched using its name among the incident atoms of the current atom.
+This process stops when the next atom in the list is not embedded or the end of the list is reached,
+at which point all available dihedral angles of the side chain have been covered and an iterator end is returned.
+
+
 The reader is referred to  the  class SBL::CSB::T_Polypeptide_chain_representation of the 
 package \sbl_ref_package{Protein_representation} for more details.
 
