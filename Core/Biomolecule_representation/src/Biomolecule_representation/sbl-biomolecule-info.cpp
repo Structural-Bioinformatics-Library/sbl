@@ -517,11 +517,11 @@ int main(int argv, char** argc){
   std::vector<Protein_representation*>&    prots = loader.get_protein_representations();
   std::vector<Nucleic_acid_representation*>& nas = loader.get_nucleic_acid_representations();
   std::cerr << (boost::format("Build type checks wtih num prots and nas: %d %d\n") % prots.size() % nas.size()).str();
-  
+
   for(auto prot : prots)
     for(Protein_representation::Polypeptide_chains_iterator    it = prot->chains_begin(); it != prot->chains_end(); it++)
       stats_polypeptide_chain(it->second);
-  
+
   for(auto na : nas)
     for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na->chains_begin(); it != na->chains_end(); it++)
       stats_polynucleotide_chain(it->second);
