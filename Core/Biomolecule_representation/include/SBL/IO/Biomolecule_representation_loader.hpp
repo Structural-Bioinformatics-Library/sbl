@@ -292,18 +292,17 @@ namespace SBL {
           m_molecular_covalent_structures.back().push_back(std::vector<Molecular_covalent_structure*>());
           m_molecular_conformations.back().push_back(std::vector<Molecular_conformation*>());
 
-	  // Process all chains
+	  // Process all chains of all types of this MCS
           for(auto& chain_i : model_i.second.chains()) {
             m_molecular_covalent_structures.back().back().push_back(new Molecular_covalent_structure());
             m_molecular_conformations.back().back().push_back(new Molecular_conformation());
             // _c is to remind that these objects model the chain (_c) level and not the model level
             // auto* mc_c = m_molecular_conformations.back().back().back();
 	    Molecular_conformation* mc_c = m_molecular_conformations.back().back().back();
-	    // the chain of this MCS and its type (PROTEIN, NA)
-            // auto* mcs_chain = m_molecular_covalent_structures.back().back().back();
+	    // Grab the chain and its type (PROTEIN, NA)
 	    Molecular_covalent_structure* mcs_chain = m_molecular_covalent_structures.back().back().back();
-            mcs.get_chain(chain_i.second.chain_identifier(), *mcs_chain); 
-	    SBL::CSB::MCS_type bt = mcs_chain->get_unique_type();
+            mcs.get_chain(chain_i.second.chain_identifier(), *mcs_chain); // restriction of the global MCS graph to the subgraph of the current chain: result in mcs_chain
+	    SBL::CSB::MCS_type bt = mcs_chain->get_unique_type();         // we indeed expect mcs_chain to host a unique chain -- protein or nucleic acid
 	    std::cerr << "Build type for chain is " << SBL::CSB::MCS_type_str[bt] << "\n";
 	    
             std::vector<typename Conformation_traits::FT> coords;
