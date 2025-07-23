@@ -104,6 +104,7 @@ namespace SBL {
       // The residues are created and linked chain by chain
       // Returns true if all chains are sucessfully created, false otherwise
      // residue_infos is  pair (string, std::vector<Residue_info>)
+      // Processes stretches of residues, each defining a chain
       bool b = true;
       for(auto& residue_infos : chain_residue_info) {
 	char chainid = (residue_infos.second)[0].chain_name[0]; // chain_name is a std::string
