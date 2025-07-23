@@ -327,18 +327,17 @@ namespace SBL {
 	  // create the protein representation
 	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
-	    auto& crep = m_protein_representations.back();// was pr
+	    auto& crep = m_protein_representations.back();
 	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
 	  // create the nucleic acid representation
 	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
 	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
-	    auto& crep = m_nucleic_acid_representations.back();// was pr
+	    auto& crep = m_nucleic_acid_representations.back();
 	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
 
         }// tuples
-
       }
 
       return true;
