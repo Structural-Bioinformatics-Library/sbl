@@ -549,20 +549,21 @@ namespace SBL {
         // Check if the Molecular_system_loader was able to process the file
         if (!Base::m_file_is_valid[i]) { continue; }
 
-        std::filesystem::path file_path(fp);
-
         std::map<std::string, std::vector<Residue_info>> chain_residue_info;
-
+	
+        std::filesystem::path file_path(fp);
         bool b = Self::get_residue_sequence(file_path, chain_residue_info);
-
+	std::cerr << "xfc-debug num entries in chain_residue_info_map is " << chain_residue_info.size() << "\n";
         if (!b) {
           std::cerr << "The file " << file_path << " is skipped, and associated molecular system not created." << std::endl;
           continue;
         }
 
+
+	// xfc bug here: chain_residue_info has 2 entries, but we create onl one  mcs => m_molecular_covalent_structures.size()==1
+	// operator() does iterate, but dump into the same MCS !!!
         Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
-
         Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_allow_incomplete_chains);
         b = mcs_builder(chain_residue_info, mcs);
 

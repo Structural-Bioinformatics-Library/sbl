@@ -48,8 +48,8 @@ namespace SBL {
       typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
       // Nucleic acid and its chain
-      typedef NucleicAcidRepresentation                  NA_representation;
-      typedef NA_representation::Polynucleotide_chain    Polynucleotide_chain;
+      typedef NucleicAcidRepresentation                  Nucleic_acid_representation;
+      typedef Nucleic_acid_representation::Polynucleotide_chain    Polynucleotide_chain;
       
       // Can be retrieved from the protein or NA
       typedef typename Polypeptide_chain::Molecular_covalent_structure Molecular_covalent_structure;
@@ -70,7 +70,7 @@ namespace SBL {
       typedef typename Molecular_covalent_structure_builder::MCS_builder_for_nucleic_acids   MCS_builder_for_nucleic_acids;
       
     private:
-      typedef T_Biomolecule_representation_loader<Protein_representation, NA_representation, Molecular_covalent_structure_loader> Self;
+      typedef T_Biomolecule_representation_loader<Protein_representation, Nucleic_acid_representation, Molecular_covalent_structure_loader> Self;
 
 
     public:
@@ -114,8 +114,8 @@ namespace SBL {
       */
       std::vector<Protein_representation*>& get_protein_representations(void)  {return m_protein_representations;}
       
-      const std::vector<NA_representation*>& get_nucleic_acid_representations(void) const {return m_na_representations;}
-      std::vector<NA_representation*>& get_nucleic_acid_representations(void)  {return m_na_representations;}
+      const std::vector<Nucleic_acid_representation*>& get_nucleic_acid_representations(void) const {return m_nucleic_acid_representations;}
+      std::vector<Nucleic_acid_representation*>& get_nucleic_acid_representations(void)  {return m_nucleic_acid_representations;}
 
       /*!
        * @brief Get the molecular covalent structure loader.
@@ -139,7 +139,7 @@ namespace SBL {
       std::vector<std::vector<std::vector<Molecular_covalent_structure*>>> m_molecular_covalent_structures; // Systems -> Models -> Chains
       std::vector<std::vector<std::vector<Molecular_conformation*>>> m_molecular_conformations; // Systems -> Models -> Chains
       std::vector<Protein_representation*> m_protein_representations;  // Systems
-      std::vector<NA_representation*>      m_na_representations;  // Systems
+      std::vector<Nucleic_acid_representation*>      m_nucleic_acid_representations;  // Systems
       
 
     }; // class T_Biomolecule_representation_loader
@@ -271,22 +271,18 @@ namespace SBL {
         else { ms_i += 1; }
 
         if (!mcsl_files_valid[i]) { continue; }
-        else { mcs_i += 1; }
+        else { mcs_i += 1; } // one MCS per file
 
         // Valid MCS and associated MS
         auto ms = m_molecular_covalent_structure_loader.get_molecular_systems()[ms_i]; // molecular system
+	// One MCS per file, see mcs_builder(chain_residue_info, mcs); in Molecular_covalent_structure_loader.hpp
         // auto& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
 	Molecular_covalent_structure& mcs = m_molecular_covalent_structure_loader.get_molecular_covalent_structures()[mcs_i]; // MCS
-
-	// recall from MCS_builder_biomolecules: enum MCS_builder_type {BUILD_PROT, BUILD_NA};
-	std::cerr << "WARNING type is " << SBL::CSB::MCS_type_str[mcs.get_type()] << "\n\n";
 	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
 
-	// xfc: moved
-        m_protein_representations.push_back(new Protein_representation());
-        auto& pcrep = m_protein_representations.back();// was pr
+
 
         // Build all the possible sets of conformations
 	// recal the hierarchy: MODEL > Chain(s) > Residue(s) > Atom(s)
@@ -301,10 +297,13 @@ namespace SBL {
             // _c is to remind that these objects model the chain (_c) level and not the model level
             // auto* mc_c = m_molecular_conformations.back().back().back();
 	    Molecular_conformation* mc_c = m_molecular_conformations.back().back().back();
-            // auto* mcs_c = m_molecular_covalent_structures.back().back().back();
-	    Molecular_covalent_structure* mcs_c = m_molecular_covalent_structures.back().back().back();
-            mcs.get_chain(chain_i.second.chain_identifier(), *mcs_c);
-
+	    // the chain of this MCS and its type (PROTEIN, NA)
+            // auto* mcs_chain = m_molecular_covalent_structures.back().back().back();
+	    Molecular_covalent_structure* mcs_chain = m_molecular_covalent_structures.back().back().back();
+            mcs.get_chain(chain_i.second.chain_identifier(), *mcs_chain); 
+	    SBL::CSB::MCS_type bt = mcs_chain->get_unique_type();
+	    std::cerr << "Build type for chain is " << SBL::CSB::MCS_type_str[bt] << "\n";
+	    
             std::vector<typename Conformation_traits::FT> coords;
             for(auto it = chain_i.second.atoms_begin(); it != chain_i.second.atoms_end(); ++it) {
               coords.push_back((*it).x());
@@ -320,8 +319,24 @@ namespace SBL {
         for(auto tup : boost::combine(ms->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
 	  // NB: see Protein_representation.hpp: create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
-          pcrep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
-        }
+	  Molecular_covalent_structure* tmp = boost::get<1>(tup);
+	  std::cerr << "Build type check " << tmp->get_unique_type_str() << "\n";
+
+	  // create the protein representation
+	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
+	    m_protein_representations.push_back(new Protein_representation());
+	    auto& crep = m_protein_representations.back();// was pr
+	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	  }
+	  // create the nucleic acid representation
+	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
+	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
+	    auto& crep = m_nucleic_acid_representations.back();// was pr
+	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	  }
+
+        }// tuples
+	
       }
 
       return true;
@@ -337,8 +352,8 @@ namespace SBL {
         return false;
       }
 
-      m_molecular_covalent_structure_loader.load(verbose, out);
-      this->load_protein_and_na_representations(verbose, out);
+      m_molecular_covalent_structure_loader.load(verbose, out);// xfc ok
+      this->load_protein_and_na_representations(verbose, out); // xfc ko
 
       if(verbose) {
         out << "Protein Representation Loader statistics: " << std::endl;

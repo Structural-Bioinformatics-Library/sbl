@@ -106,6 +106,7 @@ namespace SBL {
      // residue_infos is  pair (string, std::vector<Residue_info>)
       bool b = true;
       for(auto& residue_infos : chain_residue_info) {
+	char chainid = (residue_infos.second)[0].chain_name[0]; // chain_name is a std::string
 
 	// decide (protein, DNA, RNA) and call the proper constructor
 	unsigned num_chars = (residue_infos.second)[0].name.length();
@@ -114,9 +115,9 @@ namespace SBL {
 	// Note: Further distinction between RNA and DNA is made in the nucleic_acid chain builder
 	bool b_tmp;
 	if (num_chars == 3) 
-	  {m_build_type = BUILD_PROTEIN; S.set_type(BUILD_PROTEIN);}
+	  {m_build_type = BUILD_PROTEIN; S.record_type(chainid, BUILD_PROTEIN); std::cerr << "Building a protein\n"; }
 	else if (num_chars == 1 || num_chars == 2)
-	  {m_build_type = BUILD_NA; S.set_type(BUILD_NA);}
+	  {m_build_type = BUILD_NA; S.record_type(chainid, BUILD_NA);  std::cerr << "Building a nucleic acid\n"; }
 	
 	// NB: the following creates the topology, but does not embed particles
 	// See function  make_covalent_structure_conformation_mapping(model, mcs)

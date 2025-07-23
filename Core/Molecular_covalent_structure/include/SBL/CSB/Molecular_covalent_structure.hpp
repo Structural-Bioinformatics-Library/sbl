@@ -143,13 +143,27 @@ namespace SBL {
       //! \name Accessors
       //! @{
       protected:
-      MCS_type m_build_type = BUILD_NONE;
+      std::map<char,MCS_type> m_build_types; // one build type for each chain: see e.g. 5i9f.pdb: on PROTEIN, one RNA
 
     public:
 
-      void set_type(MCS_type type) {m_build_type=type;}
-      MCS_type get_type() const{ return m_build_type;}
-      
+      void record_type(char chainid, MCS_type type) {
+	std::map<char,MCS_type>::iterator it = m_build_types.find(chainid); assert(it == m_build_types.end());
+	m_build_types.insert( std::make_pair(chainid, type) );
+      }
+
+      MCS_type get_type(char chainid) const{
+	std::map<char,MCS_type>::const_iterator it = m_build_types.find(chainid); assert(it != m_build_types.end());
+	return (*it).second;
+      }
+      MCS_type get_unique_type() const{
+	assert(  m_build_types.size() == 1);
+	std::map<char,MCS_type>::const_iterator it = m_build_types.begin();
+	return (*it).second;
+      }
+      std::string get_unique_type_str() const{
+	return MCS_type_str[ get_unique_type() ];}
+
       inline const Covalent_structure_graph& get_graph(void)const;
       inline Covalent_structure_graph& get_graph(void);
 
@@ -1584,6 +1598,7 @@ namespace SBL {
         }
       }
       this->get_sub_structure(particles.begin(), particles.end(), S);
+      S.record_type(chain_id, this->get_type(chain_id)); 
       return;
     }
 

@@ -512,17 +512,23 @@ int main(int argv, char** argc){
     return -1;
 
   // Protein chains
-  Protein_representation& prot = *(loader.get_protein_representations()[0]);
-  for(Protein_representation::Polypeptide_chains_iterator    it = prot.chains_begin(); it != prot.chains_end(); it++)
-    stats_polypeptide_chain(it->second);
+  //Protein_representation& prot = *(loader.get_protein_representations()[0]);
+  std::vector<Protein_representation*>& prots = loader.get_protein_representations();
+  std::vector<Nucleic_acid_representation*>& nas = loader.get_nucleic_acid_representations();
 
+  std::cerr << (boost::format("Build type checks wtih num prots and nas: %d %d\n") % prots.size() % nas.size()).str();
+
+  for(auto prot : prots)
+    for(Protein_representation::Polypeptide_chains_iterator    it = prot->chains_begin(); it != prot->chains_end(); it++)
+      stats_polypeptide_chain(it->second);
   
   // Nucleic acid chains
-  Nucleic_acid_representation& na = *(loader.get_nucleic_acid_representations()[0]);
+  //Nucleic_acid_representation& na = *(loader.get_nucleic_acid_representations()[0]);
 
-  for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na.chains_begin(); it != na.chains_end(); it++)
-    stats_polynucleotide_chain(it->second);
-
+  for(auto na : nas)
+    for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na->chains_begin(); it != na->chains_end(); it++)
+      stats_polynucleotide_chain(it->second);
+  
   return 0;
 
 }
