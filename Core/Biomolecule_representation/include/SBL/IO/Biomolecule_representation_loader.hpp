@@ -319,25 +319,25 @@ namespace SBL {
         // TODO: replace with std ranges and zip (c++20)
         for(auto tup : boost::combine(ms->models().rbegin()->second.chains(), m_molecular_covalent_structures.back().back(), m_molecular_conformations.back().back())) {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
-	  // NB: see Protein_representation.hpp: create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
+
 	  Molecular_covalent_structure* tmp = boost::get<1>(tup);
 	  std::cerr << "Build type check " << tmp->get_unique_type_str() << "\n";
 
-	  //crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
-	  // create the protein representation
+	  // Create the protein representation
 	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
 	    auto& crep = m_protein_representations.back();
+	    // See Protein_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
 	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
-	  // create the nucleic acid representation
+	  // Create the nucleic acid representation
 	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
 	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
 	    auto& crep = m_nucleic_acid_representations.back();
+            // See Nucleic_acid_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
 	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
-
-        }// tuples
+        }// tuples: each tuple yields a chain in a protein or nucleic acid representation
       }
 
       return true;
@@ -353,8 +353,8 @@ namespace SBL {
         return false;
       }
 
-      m_molecular_covalent_structure_loader.load(verbose, out);// xfc ok
-      this->load_protein_and_na_representations(verbose, out); // xfc ko
+      m_molecular_covalent_structure_loader.load(verbose, out);// step 1: build the global MCS
+      this->load_protein_and_na_representations(verbose, out); // step 2: extract proteins and nucleic acids
 
       if(verbose) {
         out << "Protein Representation Loader statistics: " << std::endl;
