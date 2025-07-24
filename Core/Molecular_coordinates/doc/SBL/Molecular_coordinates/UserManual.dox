@@ -371,7 +371,7 @@ vectors to the two planes defined by particles \sbl_eql{A_1\dots A_3} and partic
 \anchor eq-torsion-angle  
 \sbl_begin{equation}
 \f$
-\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnormt{n_1} \vvnormt{n_2}}.
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnorm{n_1} \vvnorm{n_2}}.
 \f$
 \sbl_end{equation}
 
