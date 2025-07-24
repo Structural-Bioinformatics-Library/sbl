@@ -228,7 +228,6 @@ File: Molecular_covalent_structure_loader.hpp
 \endcode
 
 
-\chr{the following was unclear to me; see if this is correct:}
 \li The code shown here is generic. When the builder passed is a builder for biomolecules, it can create
 subgraphs corresponding to polypeptide or polynucleotide chains. But it can also be passed a builder for proteins only (package \sbl_ref_package{Protein_representation}), or for nucleic acids only (package \sbl_ref_package{Nucleic_acid_representation}).
 
@@ -252,9 +251,8 @@ typedef SBL::IO::T_Biomolecule_representation_loader<Protein_representation_HIT,
 \endcode
 
 Then, the creation of protein and nucleic acid representations goes as follows:
-\li Creation of tuples for the Cartesian product chains of the global MCS \eql{\times} geometries (.e.g PDB models).
+\li Creation of tuples for all combinations of  chains of the global MCS \eql{\times} geometries (.e.g PDB models).
 \li Assignment of a given chain to its protein or nucleic acid representation.
-\chr{In the first bullet above, a simplification of the phrase ``Cartesian product chains... geometries" would be approriate for this documentation— or else add additional explanation of the coincept being referred to... }
 
 File Biomolecule_representation_loader.hpp
 \code
@@ -266,23 +264,24 @@ File Biomolecule_representation_loader.hpp
 	  // Create the protein representation
 	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
-	    auto& crep = m_protein_representations.back();
+	    auto& c_rep = m_protein_representations.back();
 	    // See Protein_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
-	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	    c_rep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
 	  // Create the nucleic acid representation
 	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
 	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
-	    auto& crep = m_nucleic_acid_representations.back();
+	    auto& c_rep = m_nucleic_acid_representations.back();
             // See Nucleic_acid_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
-	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	    c_rep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
         } // tuples: each tuple yields a chain in a protein or nucleic acid representation
     ...
    }
 \endcode
 
-\chr{Two naming comments for the code above: 1) Can you remind me of what ``unique" is referring to in this context? It seems to me "get_chain_type" would be clearer. 2) The identifier ``crep" looks and sounds like ``crap" unfortunately.... Possibilities: c_rep, chain_rep, chainrep, ...}
+NB: In the code above, <em>unique </em> refers to the fact that the MCS used to create a protein representation necessarily hosts a single chain, as opposed
+to the global MCS used in Step 1.
 
 \sbl_end_package_user_manual{Biomolecule_representation}
 */
