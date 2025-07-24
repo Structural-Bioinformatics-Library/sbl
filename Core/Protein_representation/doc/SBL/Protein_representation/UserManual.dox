@@ -745,4 +745,6 @@ loaders (in particular chemical element names), and builders of the
 covalent structure (correct atom naming required to build the
 molecular topology).
 
+\sbl_end_package_user_manual{Protein_representation}
+
 */

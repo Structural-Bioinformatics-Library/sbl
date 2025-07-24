@@ -301,7 +301,7 @@ void stats_polypeptide_chain(Polypeptide_chain& P){
  
 void stats_nucleotide(Polynucleotide_chain& P, Polynucleotide_chain::Residue& res){
 
-std::cerr << "xfc commented out: was not compiling";
+std::cerr << "xfc 2 chr: commented out: was not compiling";
 /*
   int i = 0;
   std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
@@ -333,7 +333,7 @@ std::cerr << "xfc commented out: was not compiling";
 
 void stats_polynucleotide_chain(Polynucleotide_chain& P)
 {//here
-std::cerr << "xfc commented out: was not compiling";
+std::cerr << "xfc 2 chr: commented out: was not compiling";
 /*
   std::cout << std::endl << "Statistics over polynucleotide chain " << P.get_chain_id() << std::endl;
   

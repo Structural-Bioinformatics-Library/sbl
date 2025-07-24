@@ -549,11 +549,12 @@ namespace SBL {
         // Check if the Molecular_system_loader was able to process the file
         if (!Base::m_file_is_valid[i]) { continue; }
 
+	 // Residues associated to a given chain: map the chain name to its residues
         std::map<std::string, std::vector<Residue_info>> chain_residue_info;
-	
+	// Read the file and identify the residues of a chain
         std::filesystem::path file_path(fp);
         bool b = Self::get_residue_sequence(file_path, chain_residue_info);
-	std::cerr << "xfc-debug num entries in chain_residue_info_map is " << chain_residue_info.size() << "\n";
+	// std::cerr << Num entries in chain_residue_info_map is " << chain_residue_info.size() << "\n";
         if (!b) {
           std::cerr << "The file " << file_path << " is skipped, and associated molecular system not created." << std::endl;
           continue;

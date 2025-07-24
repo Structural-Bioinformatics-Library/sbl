@@ -37,7 +37,6 @@ namespace SBL {
     // TODO: There seems to be a design issue since one can provide different and incomptible Atom traits, it's actually because the input Molecular_structure and the components one are different... (i.e. one is not supposed to be embedded, the other is)
 
 
-// xfc critical  
     // template <class Protein_representation_ = Default_protein_representation>
     template <class ProteinRepresentation, class NucleicAcidRepresentation, class MCSLoader> // = Default_protein_representation>
     class T_Biomolecule_representation_loader : public Loader_base
@@ -281,10 +280,6 @@ namespace SBL {
 	
         m_molecular_covalent_structures.push_back(std::vector<std::vector<Molecular_covalent_structure*>>());
         m_molecular_conformations.push_back(std::vector<std::vector<Molecular_conformation*>>());
-	
-	// xfc moved below in the zip section
-	//m_protein_representations.push_back(new Protein_representation());
-        //auto& crep = m_protein_representations.back();
 	
         // Build all the possible sets of conformations
 	// recal the hierarchy: MODEL > Chain(s) > Residue(s) > Atom(s)
