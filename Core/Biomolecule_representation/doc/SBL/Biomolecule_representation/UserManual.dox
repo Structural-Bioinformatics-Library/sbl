@@ -16,30 +16,30 @@
 \section sec-Biomolecule_representation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-As its logo suggests, this package makes it possible  to handle coherently proteins and nucleic acids.
+As its title figure suggests, this package makes it possible to coherently handle proteins and nucleic acids.
 As such, it has strong connexions with the following packages:
 
-\li \sbl_ref_package{Protein_representation} : the package providing classes to represent polypeptide chains and proteins.
+\li \sbl_ref_package{Protein_representation} : package providing classes to represent polypeptide chains and proteins.
 
-\li \sbl_ref_package{Nucleic_acid_representation} : the package providing classes to represent polynucleotide chains and proteins.
+\li \sbl_ref_package{Nucleic_acid_representation} : package providing classes to represent polynucleotide chains in nucleic acids.
 
-\li \sbl_ref_package{Linear_polymer_representation} : the generic package underlying both
+\li \sbl_ref_package{Linear_polymer_representation} : generic package underlying both
 polypeptide chains   and polynucleotide chains, which are both linear polymers.
 
-\li \sbl_ref_package{Molecular_covalent_structure} : the package handling
+\li \sbl_ref_package{Molecular_covalent_structure} : package handling
 molecular covalent structures, which are used both for polypeptide and
 polynucleotide chains.
 
-\li \sbl_ref_package{Molecular_system} : the package loading the PDB/mmCIF file.
+\li \sbl_ref_package{Molecular_system} : package for loading the PDB/mmCIF file.
 
-The documentation of this package is kept as concise as possible, and we only single out
-the architecture used to handle coherently both types of biomolecules.
+The documentation of this package is kept as concise as possible, and we only focus on
+the architecture used to handle both types of biomolecules.
 
 \section sec-Biomolecule_representation-using Loading biomolecular representations: example
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-The following snippet (from sbl-biomolecule-info.cpp) shows how to  loading a file and access the corresponding
+The following snippet (from sbl-biomolecule-info.cpp) shows how to  load a file and access the corresponding
 biomolecules and their chains (protein: polypeptide chains; nucleic acid: polynucleotide chains).
 
 File: sbl-biomolecule-info.cpp
@@ -74,16 +74,16 @@ int main(int argv, char** argc){
 \section sec-Biomolecule_representation-impl (Advanced) Implementation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the architecture handling coherently biomolecules.
+This section presents the architecture for handling biomolecules.
 
-By anticipation and to facilitate reading, let us mention that a
+To facilitate reading, recall that a
 <em>builder </em> builds a data structure, while a 
-<em>loader </em> loads a file and calls a builder.
+<em>loader </em> loads a PDB/mmCIF file and calls a builder.
 
 \subsection sec-Biomolecule_representation-archi Architecture
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In short, the construction of biomolecules from a PDB/mmCIF file  handled  as follows:
+In short, the construction of biomolecules from a PDB/mmCIF file is handled  as follows:
 
 <ul>
 <li> Step 0. The molecular system is loaded from the PDB/mmCIF file.</li>
@@ -91,8 +91,8 @@ In short, the construction of biomolecules from a PDB/mmCIF file  handled  as fo
 <li> Step 1. 
 <ol>
 <li> A unique molecular covalent structure is built, in two steps:
-first, the residues of the molecular systems are chopped into chains of amino acids or nucleotides;
-second the polymer of each such chain is added to the MCS.
+first, the residues of the molecular systems are linked into polymer chains of amino acids or nucleotides;
+second, each polymer chain is added to the MCS.
 
 In general, polypeptide and polynucleotide chains are
 disconnected. Which means that upon building all polymers, the number
@@ -101,7 +101,7 @@ chains.
 
 </li>
 
-<li> The geometries i.e. the molecular conformations are stored.</li>
+<li> The geometries, also referred to as the atomic coordinates or the molecular conformation(s), are stored. </li>
 </ol>
 
 <li> Step 2. The protein and nucleic acid representations are created. To this end, a new MCS is created
@@ -111,8 +111,8 @@ per polypeptide or polynucleotide chain, and is attributed to its biomolecule (p
 
 \sbl_begin{remark}
 The  property stating that the number of connected components matches the number of chains
-does not hold is one inserts extra bonds, e.g. disulfide bonds, or bonds
-connecting proteins and nucleic acids.
+does not hold if one inserts extra bonds, e.g. a disulfide bond, or a bond
+connecting a protein and a nucleic acid.
 \sbl_end{remark}
 
 We now detail these steps and the associated classes.
@@ -139,37 +139,37 @@ We now detail these steps and the associated classes.
 We now detail the previous steps, referring to the C++ classes provided.
 
 <br><p><b> Hierarchy of MCS builders.</b>
-As noticed above,  a MCS builder creates a graph with as many subgraphs as chains.
+As noticed above,  a MCS builder creates a graph with as many subgraphs as there are chains in the biomolecule.
 Because our builders handle linear polymers, they are implemented in a generic fashion which factors out
 common functionalities -- Fig.  \ref fig-builders-diamond.
 
 We have seen in the
 \sbl_ref_package{Molecular_covalent_structure} package that various
 instantiations of MCS are available, corresponding to the pieces of
-information associated to an atom.  As detailed in section \ref
+information associated with an atom.  As detailed in section \ref
 mcs-inst , the corresponding suffixes are FIT, FIAT, HIT, and HIAT.
 
 \anchor fig-builders-diamond
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/builders-diamond-pattern.png" style="width:50%;"/>
+<IMG align="MIDDLE" src="../fig/builders-diamond-pattern.png" style="width:75%;"/>
 </td></tr>
 <tr><td class="caption"> 
 <b> Molecular covalent structure builders: the diamond pattern used for biomolecules.</b>
 The generic builder handles operations common to all linear polymers. The two derived classes 
 handle chains of amino acids and nucleotides, respectively.
 Finally, the builder for biomolecules uses the previous two as template parameters,
-to convert stretches of residues into a molecular covalent structure.
+to convert connected stretches of residues into a molecular covalent structure.
 </td></tr>
 </table>
 </center>
 
 
 <br><p><b> The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</b> 
-A MCS builder for  biomolecules requires a builder for proteins and one for nucleic acids.
-Taking these template parameters for granted, the sketch of the construction, using
-a switch protein/nucleic acids, is as follows:
+A MCS builder for  biomolecules requires template parameters specifying a builder for proteins and one for nucleic acids.
+Given these template parameters, the sketch of the construction, using
+a switch to distinguish proteins from nucleic acids, is as follows:
 
 File: Molecular_covalent_structure_builder_biomolecules.hpp
 \code
@@ -228,10 +228,9 @@ File: Molecular_covalent_structure_loader.hpp
 \endcode
 
 
-\li The previous piece of code is generic. When the builder passed is a builder for biomolecules, it creates
-subgraphs corresponding to polypeptide or polynucleotide chains. But it can also be used
-for protein only (package \sbl_ref_package{Protein_representation}), or for nucleic acids only (package \sbl_ref_package{Nucleic_acid_representation}).
-
+\chr{the following was unclear to me; see if this is correct:}
+\li The code shown here is generic. When the builder passed is a builder for biomolecules, it can create
+subgraphs corresponding to polypeptide or polynucleotide chains. But it can also be passed a builder for proteins only (package \sbl_ref_package{Protein_representation}), or for nucleic acids only (package \sbl_ref_package{Nucleic_acid_representation}).
 
 <br><p><b> Step 2: building the protein and nucleic acid representations with the Biomolecule representation loader.</b> 
 
@@ -247,7 +246,7 @@ File: Biomolecule_representation_loader.hpp
     }
 \endcode
 
-The instantiation  using the aforementeioned lineage HIT of data structures is:
+The instantiation  using the aforementioned lineage HIT of data structures is:
 \code
 typedef SBL::IO::T_Biomolecule_representation_loader<Protein_representation_HIT, Nucleic_acid_representation_HIT, MCS_loader_biomols_HIT>      Biomolecule_loader_HIT;
 \endcode
@@ -255,6 +254,7 @@ typedef SBL::IO::T_Biomolecule_representation_loader<Protein_representation_HIT,
 Then, the creation of protein and nucleic acid representations goes as follows:
 \li Creation of tuples for the Cartesian product chains of the global MCS \eql{\times} geometries (.e.g PDB models).
 \li Assignment of a given chain to its protein or nucleic acid representation.
+\chr{In the first bullet above, a simplification of the phrase ``Cartesian product chains... geometries" would be approriate for this documentation— or else add additional explanation of the coincept being referred to... }
 
 File Biomolecule_representation_loader.hpp
 \code
@@ -281,6 +281,8 @@ File Biomolecule_representation_loader.hpp
     ...
    }
 \endcode
+
+\chr{Two naming comments for the code above: 1) Can you remind me of what ``unique" is referring to in this context? It seems to me "get_chain_type" would be clearer. 2) The identifier ``crep" looks and sounds like ``crap" unfortunately.... Possibilities: c_rep, chain_rep, chainrep, ...}
 
 \sbl_end_package_user_manual{Biomolecule_representation}
 */
