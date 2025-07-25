@@ -321,16 +321,16 @@ namespace SBL {
 	  // Create the protein representation
 	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
-	    auto& crep = m_protein_representations.back();
+	    auto& c_rep = m_protein_representations.back();
 	    // See Protein_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
-	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	    c_rep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
 	  // Create the nucleic acid representation
 	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
 	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
-	    auto& crep = m_nucleic_acid_representations.back();
+	    auto& c_rep = m_nucleic_acid_representations.back();
             // See Nucleic_acid_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
-	    crep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
+	    c_rep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
         }// tuples: each tuple yields a chain in a protein or nucleic acid representation
       }
