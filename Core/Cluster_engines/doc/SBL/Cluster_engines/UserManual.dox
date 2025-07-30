@@ -106,7 +106,8 @@ by the type of NNG (which is defined internally to the clustering
 engine).
 
 <br><p><b> Spectral clustering.</b>
-Implemented in the class SBL::GT::T_Spectral_clustering.
+Implemented in the class SBL::GT::T_Spectral_clustering, see
+\cite ng2001spectral and  \cite von2007tutorial .
 Takes a template parameter which is a graph. Spectral clustering
 also requires  clustering unit vectors on \eql{\Sd{d-1}}, which
 is done using the cosine distance and a COM which is the normalized
