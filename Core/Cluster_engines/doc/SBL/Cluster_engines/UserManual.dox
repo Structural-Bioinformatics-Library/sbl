@@ -64,24 +64,31 @@ is strictly contained in the input dataset (e.g. some outliers have been removed
 The package is designed around the module class
 SBL::Modules::T_Cluster_engine_module : while each engine is
 implemented in its own base file, the need of a common design for each
-engine is necessary for using a general cluster module. The two main
+engine is necessary for using a general cluster module. The three main
 engines are:
 
-
-<ul> <li>K-means, implemented by
+<br><p><b> K-means.</b>
+Implemented by
 SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{KMTraits}\> ; The traits class implements parameters:
 \sbl_tparam{PointType} is a representation of a geometric point, while
 the parameter \sbl_tparam{VectorType} is a representation of
 a geometric vector supporting operations like addition and division;
 the parameter \sbl_tparam{Cost} is a functor computing the cost of a given point in a cluster, typically based on
-distance between two points, \sbl_tparam{Center_of_mass} is a representation of a center of mass; 
-the \CGAL library naturally offers most of these types, e.g using the class <a
-href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>;</li> ;
-these classes can also be implemented with Eigen using Eigen::VectorXd
+distance between two points, \sbl_tparam{Center_of_mass} is a representation of a center of mass.
+
+For Euclidean space, the  \CGAL library naturally offers most of these types, e.g using the class <a
+href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>.
+These classes can also be implemented with Eigen using Eigen::VectorXd
 https://eigen.tuxfamily.org/dox/group__matrixtypedefs.html#ga8554c6170729f01c7572574837ecf618
 SBL::GT::T_Cluster_engine_k_means_com_euclidean provides a default center of mass implementation on euclidian spaces.
 
-<li>Morse theory based algorithm (see package
+For the case of spherical K-means, the class 
+SBL::GT::T_Cluster_engine_k_means_com_Sd provides a center of mass which is the normalized resultant
+vector of the data point. This COM corresponds to the usual mean for the cosine distance, that
+is \eql{d(u,v)=1\cos(\dotp{u}{v})}.
+
+<br><p><b> Morse theory based algorithm.</b>
+See the package
 \sbl_ref_package{Morse_theory_based_analyzer} for details),
 implemented by
 SBL::GT::T_Cluster_engine_Morse_theory_based\<\sbl_tparam{PointType},
@@ -96,9 +103,16 @@ distance data structure is internal to the clustering engine);
 finally, the parameter \sbl_tparam{TGetDensity} is a functor computing
 the density of a vertex in the NNG; it is also a template parametrized
 by the type of NNG (which is defined internally to the clustering
-engine);</li>
+engine).
 
-<p> Using these classes is especially easy, via the template class SBL::GT::T_Cluster_engine_workflow.
+<br><p><b> Spectral clustering.</b>
+Implemented in the class SBL::GT::T_Spectral_clustering.
+Takes a template parameter which is a graph. Spectral clustering
+also requires  clustering unit vectors on \eql{\Sd{d-1}}, which
+is done using the cosine distance and a COM which is the normalized
+resultant of the vectors, see \cite hornik2012spherical and  \cite endo2015spherical .
+
+NB: Using these classes is especially easy, via the template class SBL::GT::T_Cluster_engine_workflow.
 
 \subsection sec-clusters-implementation-functionnality Functionnality
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

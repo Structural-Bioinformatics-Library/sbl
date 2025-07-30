@@ -130,6 +130,14 @@ class Squared_distance_Sd{
   }
 };
 
+// See "Spherical k_Means++ clustering"
+class Cosine_distance_Sd{
+  public:
+  double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
+    return 1-u.dot(v);
+  }
+};
+
 class Com_initializer{
 public:
   Eigen::VectorXd operator()(unsigned dim){return Eigen::VectorXd::Zero(dim);}
@@ -141,7 +149,7 @@ public:
 struct K_means_Sd_traits{
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
-  typedef Squared_distance_Sd Cost;
+  typedef Cosine_distance_Sd Cost;
   // Center of mass and its initializer, which depends on the dimension, see above
   typedef Com_initializer                                           Center_of_mass_initializer;
   // Functor to initialize the com
