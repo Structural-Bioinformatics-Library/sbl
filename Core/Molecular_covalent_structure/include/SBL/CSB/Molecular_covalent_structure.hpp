@@ -156,13 +156,13 @@ namespace SBL {
 	std::map<char,MCS_type>::const_iterator it = m_build_types.find(chainid); assert(it != m_build_types.end());
 	return (*it).second;
       }
-      MCS_type get_unique_type() const{
+      MCS_type get_my_chain_type() const{
 	assert(  m_build_types.size() == 1);
 	std::map<char,MCS_type>::const_iterator it = m_build_types.begin();
 	return (*it).second;
       }
-      std::string get_unique_type_str() const{
-	return MCS_type_str[ get_unique_type() ];}
+      std::string get_my_chain_type_str() const{
+	return MCS_type_str[ get_my_chain_type() ];}
 
       inline const Covalent_structure_graph& get_graph(void)const;
       inline Covalent_structure_graph& get_graph(void);

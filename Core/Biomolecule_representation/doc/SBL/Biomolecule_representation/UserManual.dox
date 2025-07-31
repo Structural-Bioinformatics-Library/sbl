@@ -262,7 +262,7 @@ File Biomolecule_representation_loader.hpp
 
     for(auto tup : tuples) {
 	  // Create the protein representation
-	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
+	  if (tmp->get_my_chain_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
 	    auto& c_rep = m_protein_representations.back();
 	    // See Protein_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
@@ -280,7 +280,7 @@ File Biomolecule_representation_loader.hpp
    }
 \endcode
 
-NB: In the code above, <em>unique </em> refers to the fact that the MCS used to create a protein representation necessarily hosts a single chain, as opposed
+NB: In the code above, <em>get_my_chain_type()</em> refers to the fact that the MCS used to create a protein representation necessarily hosts a single chain, as opposed
 to the global MCS used in Step 1.
 
 \sbl_end_package_user_manual{Biomolecule_representation}

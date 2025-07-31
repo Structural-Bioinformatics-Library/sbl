@@ -297,7 +297,7 @@ namespace SBL {
 	    // Grab the chain and its type (PROTEIN, NA)
 	    Molecular_covalent_structure* mcs_chain = m_molecular_covalent_structures.back().back().back();
             mcs.get_chain(chain_i.second.chain_identifier(), *mcs_chain); // restriction of the global MCS graph to the subgraph of the current chain: result in mcs_chain
-	    SBL::CSB::MCS_type bt = mcs_chain->get_unique_type();         // we indeed expect mcs_chain to host a unique chain -- protein or nucleic acid
+	    SBL::CSB::MCS_type bt = mcs_chain->get_my_chain_type();         // we indeed expect mcs_chain to host a unique chain -- protein or nucleic acid
 	    std::cerr << "Build type for chain is " << SBL::CSB::MCS_type_str[bt] << "\n";
 	    
             std::vector<typename Conformation_traits::FT> coords;
@@ -316,17 +316,17 @@ namespace SBL {
           //TODO: while the chain's name might be provided, the chain itself should not be provided, it is comprised within the mcs and mc
 
 	  Molecular_covalent_structure* tmp = boost::get<1>(tup);
-	  std::cerr << "Build type check " << tmp->get_unique_type_str() << "\n";
+	  std::cerr << "Build type check " << tmp->get_my_chain_type_str() << "\n";
 
 	  // Create the protein representation
-	  if (tmp->get_unique_type() == SBL::CSB::BUILD_PROTEIN){
+	  if (tmp->get_my_chain_type() == SBL::CSB::BUILD_PROTEIN){
 	    m_protein_representations.push_back(new Protein_representation());
 	    auto& c_rep = m_protein_representations.back();
 	    // See Protein_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C)
 	    c_rep->create_chain(boost::get<0>(tup).second.chain_identifier(), boost::get<0>(tup).second, *(boost::get<1>(tup)), *(boost::get<2>(tup)));
 	  }
 	  // Create the nucleic acid representation
-	  else if (tmp->get_unique_type() == SBL::CSB::BUILD_NA){
+	  else if (tmp->get_my_chain_type() == SBL::CSB::BUILD_NA){
 	    m_nucleic_acid_representations.push_back(new Nucleic_acid_representation());
 	    auto& c_rep = m_nucleic_acid_representations.back();
             // See Nucleic_acid_representation.hpp: void create_chain(char c, Chain& chain, Molecular_covalent_structure& structure, const Conformation_type& C);
