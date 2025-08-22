@@ -60,6 +60,9 @@ class NP_filters:
         self.df = df
         self.filters = []
 
+        if not os.path.exists(fspec):
+            sys.exit( ("File <%s> does not exists: exiting." % fspec) )
+
         # pattern = r'([\w]+)\s+vmin:(\d*\.?\d+)?|vmax:(\d*\.?\d+)?'
         pattern = r'([\w]+)\s+(vmin:)?(\d*\.?\d+)?\s+(vmax:)?(\d*\.?\d+)?'
 
@@ -261,6 +264,10 @@ class Project:
 
         # $afdb/HSapiens/HSapiens-gen-arity/HSapiens-afstats.csv
         fpath = self.m_options.fpath_db
+
+        if not os.path.exists(fpath):
+            sys.exit( ("File <%s> does not exists: exiting." % fpath) )
+
         self.m_dpath = os.path.dirname(fpath) # directory containing the file
         self.m_model = os.path.basename(os.path.dirname(self.m_dpath))
 

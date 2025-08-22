@@ -205,9 +205,11 @@ class Aligner:
 
 # Main
 #i################################################################################
-parser = argparse.ArgumentParser(description='My parser')
+#parser = argparse.ArgumentParser(description='My parser')
+parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+
 parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="Two structures/PDB files")
-parser.add_argument("--chains", nargs='+', dest="chains", default=["A", "A"], help="Two chain ids")
+parser.add_argument("-c","--chains", nargs='+', dest="chains", default=["A", "A"], help="Two chain ids")
 parser.add_argument("--range", nargs='+', type=int, dest="resid_range", help="Range of resids to use")
 parser.add_argument("--asel", nargs='+', dest="atoms_selection", default=["N", "CA", "C"], help="Names of backbone atoms used in the selection")
 parser.add_argument("-a", "--ali", nargs='+', dest="ali", help="Alignment type: s:seq S:struct")
