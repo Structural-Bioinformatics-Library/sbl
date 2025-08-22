@@ -64,13 +64,13 @@ class Project:
                     rf.run()
 
                 elif self.m_options.action.lower() == "null":
-                    fpath = "%s/N%s-range%d-%s.pdb" % (os.path.split(fname)[0], self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+                    fpath = "%s/N%s-range%d-%s.pdb" % (os.path.split(fname)[0], self.m_options.N, self.m_options.nm_range, self.m_options.nm_model)
                     cmd = "touch %s" % fpath
                     os.system(cmd)
 
                     rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
                     # rf.set_persistence_values([]) # do not plot persistent points for the null model simulation
-                    rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+                    rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_model)
 
                     cmd = "rm %s" % fpath
                     os.system(cmd)
@@ -108,7 +108,7 @@ parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="rad
 parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity/packing null/UF null model")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="N for null model")
-parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model: flat twins stairs")
+parser.add_argument("--nm-model", dest="nm_model", default='flat', help="Null model: flat twins stairs")
 parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values")
 
 

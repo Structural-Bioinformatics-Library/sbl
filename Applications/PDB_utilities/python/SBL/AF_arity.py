@@ -238,7 +238,7 @@ class AF_arity_finder:
             n = 2*N
 
         self.m_N = n
-        self.m_pLDDT_pairs = [(i, -values[i]) for i in range(0, self.m_N)]
+        self.m_pLDDT_pairs = [(i, values[i]) for i in range(0, self.m_N)] # -value: in uf_pLDDT()
         saved = self.m_imode.m_verbose
         self.m_imode.m_verbose = True
 
@@ -282,13 +282,12 @@ class AF_arity_finder:
         # pair: (index, pLDDT)
         # tmp = [(p[0], 100-p[1]) for p in self.m_pLDDT_pairs]
         tmp = [(p[0], -p[1]) for p in self.m_pLDDT_pairs]
-        self.m_plDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
-
+        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
         # process by increasing pLDDT values
         num_ccs_seq = []
         x_values = []
         for j in range(0, self.m_N):
-            p = self.m_plDDT_pairs[j] # sorted_pairs[j]
+            p = self.m_pLDDT_pairs[j] # sorted_pairs[j]
             index = p[0]
             #print(p[1], " ")
             uf.make_set(index, p[1]) # without PD : uf.make_set(index)
