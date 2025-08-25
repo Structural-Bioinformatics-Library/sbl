@@ -35,12 +35,9 @@ class Project:
         self.m_afdb = getenv_or_die("AFDB") # todo: for AF only
         assert(options.odir is not None)
         self.m_odir = options.odir
-        self.m_AF_tag = False # use AF coloring scheme
 
    # Exple: AF-P02652-F1-model_v4
     def get_files_PDB(self, listing):
-        self.m_AF_tag = False
-
         lines = open(listing).readlines()
         ifpaths = []
         for line in lines:
@@ -53,7 +50,7 @@ class Project:
 
     # Exple: AF-P02652-F1-model_v4
     def get_files_alphafold(self, listing):
-        self.m_AF_tag = True
+        self.m_options.AF_tag = True
 
         pattern = r'AF-(.*?)-F1'
         #re_AF = re.compile(r"AF-([\w\d]+-F1)")
@@ -86,25 +83,23 @@ class Project:
         # list of files from the command line; nb: pass AF tag if needed
         if len(self.m_options.fnames)>0:
             ifpaths = self.m_options.fnames
-            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many_bis(ifpaths, self.m_odir, self.m_options.AF_range, self.m_options.AF_tag, True)
 
         # 2. files listed in a file
         # list of AF files in a given file
         if self.m_options.files_AF:
             ifpaths = self.get_files_alphafold(self.m_options.files_AF)
-            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_optoins.AF_tag, True)
         # list of PDB files in a given file
         elif self.m_options.files_PDB:
             ifpaths = self.get_files_PDB(self.m_options.files_PDB)
-            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_options.AF_tag, True)
 
 
         # 3. files in a directory
-        self.m_AF_tag = self.m_options.AF_tag
         if self.m_options.idir:
-            self.m_AF_tag = self.m_options.AF_tag
             ifpaths = glob.glob(os.path.join(self.m_options.idir, "*.pdb"))
-            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_AF_tag, True)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many(ifpaths, self.m_odir, self.m_options.AF_tag, True)
 
 
 ##================================================================================
@@ -118,7 +113,7 @@ parser.add_argument("--AFcol", action="store_true", dest="AF_tag", default=False
 parser.add_argument("-F", dest="files_PDB", default=None,   help="File listing the pdb filenames")
 parser.add_argument("-A", dest="files_AF", default=None, help="File listing the AF filenames. NB: requires env. variable AFDB to spot the PDB files")
 
-
+parser.add_argument("-R", "--range", nargs='+', dest="AF_range", default=[0,100], help="Bounds for plddt values")
 
 parser.add_argument("-o", "--odir", default="png", dest="odir", help="Output directory for the images")
 

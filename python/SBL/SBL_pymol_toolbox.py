@@ -34,6 +34,8 @@ class SBL_pymol_toolbox:
         # Start PyMOL in headless mode (without GUI)
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
 
+        MIN = 20; MAX=80
+
         ofpaths = []
         for fpath_pdb in fpaths_pdb:
             ofname = re.sub(r"\.pdb", "-struct.png", os.path.split(fpath_pdb)[1] )
@@ -43,6 +45,7 @@ class SBL_pymol_toolbox:
             #pymol_cmd.load(fpath_pdb, "structure")
             #pymol_cmd.show("cartoon") # Optional: apply any visualization style
             pymol_cmd.load(fpath_pdb, "structure")
+
             pymol_cmd.select("protein_only", "polymer.protein")  # Selects only the protein part
             pymol_cmd.hide("everything", "all")  # Hide all atoms initially
             pymol_cmd.show("cartoon", "protein_only") # Optional: apply any visualization style
@@ -53,6 +56,50 @@ class SBL_pymol_toolbox:
                 pymol_cmd.color("cyan", "protein_only and b>69.000 and b<90")  # Blue for B-factor < 50
                 pymol_cmd.color("yellow", "protein_only and b>49.999 and b<70")  # Red for B-factor >= 50
                 pymol_cmd.color("orange", "protein_only and b<50")  # Blue for B-factor < 50
+
+            pymol_cmd.bg_color("white")  # Set background color to white
+            pymol_cmd.png(ofpath, width=800, height=600, dpi=300, ray=1)  # ray=1 adds rendering
+            pymol_cmd.delete("structure")
+
+            if verbose:
+                print("Dumped ", ofpath)
+        # Quit PyMOL
+        pymol_cmd.quit()
+        return ofpaths
+
+    #cmd.select("protein_only", "polymer.protein")  # Selects only the protein part
+    #cmd.hide("everything", "all")  # Hide all atoms initially
+    # odir not provided: that containing the PDF file is used
+    @staticmethod
+    def pymol_render_many_bis(fpaths_pdb, odir, AF_range, AF_coloring=False, verbose=False):
+        # Start PyMOL in headless mode (without GUI)
+        pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
+
+        if len(AF_range)==2:
+            MIN =  AF_range[0]; MAX = AF_range[1]
+        else:
+            MIN=0; MAX=100
+
+        ofpaths = []
+        for fpath_pdb in fpaths_pdb:
+            ofname = re.sub(r"\.pdb", "-struct.png", os.path.split(fpath_pdb)[1] )
+            ofpath = "%s/%s" % (odir, ofname)
+            ofpaths.append(ofpath)
+
+            pymol_cmd.load(fpath_pdb, "structure")
+            pymol_cmd.select("protein_only", "structure and polymer.protein")
+            pymol_cmd.select("b_filtered", f"protein_only and b > {MIN} and b < {MAX}")
+
+            # Hide everything, show only the filtered selection
+            pymol_cmd.hide("everything", "all")
+            pymol_cmd.show("cartoon", "b_filtered")
+
+            # AF models: 50 70 90
+            if AF_coloring:
+                pymol_cmd.color("blue", "b_filtered and b>89.999")  # Blue for B-factor < 50
+                pymol_cmd.color("cyan", "b_filtered and b>69.000 and b<90")  # Blue for B-factor < 50
+                pymol_cmd.color("yellow", "b_filtered and b>49.999 and b<70")  # Red for B-factor >= 50
+                pymol_cmd.color("orange", "b_filtered and b<50")  # Blue for B-factor < 50
 
             pymol_cmd.bg_color("white")  # Set background color to white
             pymol_cmd.png(ofpath, width=800, height=600, dpi=300, ray=1)  # ray=1 adds rendering
