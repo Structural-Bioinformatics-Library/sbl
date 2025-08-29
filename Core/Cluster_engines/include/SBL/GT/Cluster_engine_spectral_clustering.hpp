@@ -146,7 +146,7 @@ public:
 // NB: static method : Eigen::VectorXd::Zero(m_current_k);
 
 // The traits class used to run k-means on the sphere S^k
-struct K_means_Sd_traits{
+struct K_means_traits_Sd{
   typedef Eigen::VectorXd Point_type;
   typedef Eigen::VectorXd Vector_type;
   typedef Cosine_distance_Sd Cost;
@@ -158,7 +158,7 @@ struct K_means_Sd_traits{
 };
 
 // Intantiation of k-means
-typedef SBL::GT::T_Cluster_engine_k_means<K_means_Sd_traits>  K_means_Sd;
+typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits_Sd>  K_means_Sd;
 
 //i===============================================================================
 

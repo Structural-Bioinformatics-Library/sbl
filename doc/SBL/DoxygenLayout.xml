@@ -3,9 +3,9 @@
   <navindex>
     <tab type="mainpage" visible="yes" title="Home"/>
     <tab type="pages" visible="no" title="Getting Started" intro="Getting Started"/>
-    <tab type="modules" visible="yes" title="Packages" intro="List of all packages provided by the library"/>
-    <tab type="namespaces" anchor="namespace" visible="no" title="Core" intro="Core">
-      <tab type="namespacelist" visible="yes" title="Namespaces" intro="Packages per namespace."/>
+    <tab type="topics" visible="yes" title="Packages" intro="List of all packages provided by the library"/>
+    <tab type="namespaces" visible="yes" title="">
+      <tab type="namespacelist" visible="yes" title="" intro=""/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>
     <tab type="classes" visible="yes" title="" intro="">

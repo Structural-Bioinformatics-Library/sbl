@@ -10,6 +10,7 @@ if ( SBL_FOUND )
     create_sbl_application(sbl-cluster-k-means-euclid)  
     create_sbl_application(sbl-cluster-k-means-euclid-eigen)  
     create_sbl_application(sbl-cluster-k-means-lrmsd)  
+    create_sbl_application(sbl-cluster-k-means-cosinedist)  
     create_sbl_application(sbl-cluster-MTB-euclid)
   endif()
 

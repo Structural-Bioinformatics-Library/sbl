@@ -37,7 +37,7 @@ namespace SBL {
 
 
     /**
-       \sbl_add_package_main_class{Polynucleotide_chain_representation, T_Polynucleotide_chain_representation,
+       \sbl_add_package_main_class{Nucleic_acid_representation, T_Polynucleotide_chain_representation,
        Representation of a single polynucleotide chain within a Nucleic Acid representation,
        \tparam ParticleTraits Traits class providing the particle type\, see package \sbl_ref_package{ParticleTraits}
 

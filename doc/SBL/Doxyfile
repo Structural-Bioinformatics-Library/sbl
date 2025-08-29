@@ -356,6 +356,14 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "VMD=\VMD{VMD}" \
                          "PyMOL{1}=<a href=\"http://www.pymol.org\">\1</a>" \
                          "PyMOL=\PyMOL{PyMOL}" \
+                         "NGLViewer{1}=<a href=\"https://nglviewer.org\">\1</a>" \
+                         "NGLViewer=\NGLViewer{NGLViewer}" \
+                         "pyqt6{1}=<a href=\"https://www.pythonguis.com/pyqt6-tutorial\">\1</a>" \
+                         "pyqt6=\pyqt6{PyQt6}" \
+                         "tkinter{1}=<a href=\"https://docs.python.org/3/library/tkinter.html\">\1</a>" \
+                         "tkinter=\tkinter{tkinter}" \
+                         "panel{1}=<a href=\"https://panel.holoviz.org/\">\1</a>" \
+                         "panel=\panel{Panel}" \
                          "CMake{1}=<a href= http://www.cmake.org/>\1</a>" \
                          "CMake=\CMake{CMake}" \
                          "Doxygen{1}=<a href= http://www.stack.nl/~dimitri/doxygen>\1</a>" \
@@ -417,6 +425,7 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_ref{1}=\ref \1" \
                          "sbl_ref{2}=\ref \1 \"\2\"" \
                          "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\"" \
+                         "sbl_begin_fig{5}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" width=\"\4\" height=\"\5\"/></td></tr><tr><td class=\"caption\"> <b>\2</b><br/>" \
                          "sbl_begin_fig{4}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"\4\"/></td></tr><tr><td class=\"caption\"> <b>\2</b><br/>" \
                          "sbl_begin_fig{3}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"500\"/></td></tr><tr><td class=\"caption\"><b>\2</b><br/>" \
                          "sbl_end_fig=</td></tr></table></center>" \
