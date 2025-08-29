@@ -88,6 +88,14 @@ SBL::GT::T_Cluster_engine_k_means_com_Sd provides a center of mass which is the 
 vector of the data point. This COM corresponds to the usual mean for the cosine distance, that
 is \eql{d(u,v)=1\cos(\dotp{u}{v})}.
 
+Two remarks are in order for this particular case:
+
+\li Spherical K-means is directly provided by the executable sbl-cluster-k-means-euclid-eigen.cpp
+
+\li Spherical K-means assumes points on the unit sphere \eql{\Sd{d-1}}. It is strongly advised
+to check that the data processed fulfill this property, using  the script
+sbl-csv-Sd-points-util.py from the package \sbl_ref_package{Random_generation}.
+
 <br><p><b> Morse theory based algorithm.</b>
 See the package
 \sbl_ref_package{Morse_theory_based_analyzer} for details),
