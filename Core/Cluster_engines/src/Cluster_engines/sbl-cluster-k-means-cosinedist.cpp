@@ -21,7 +21,7 @@ class Cosine_distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
     double tmp = 1-u.dot(v);
-    std::cerr << tmp << " ";
+    if (tmp<0 || tmp>2) std::cerr << "pb-cosine-dist " << tmp << " ";
     if (tmp<0)
       return 0;
     else if (tmp>2)
