@@ -349,7 +349,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
   km.set_mode("plusplus");// km.set_mode("random");
   km.set_verbose(Self::s_verbose);
   km(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end(), std::back_inserter(*l_clusters));
-  km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end());
+  km.get_clustering_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end());
 
   // p_cluster is NULL: dump cluster indices into file
   if (p_clusters  == NULL){
@@ -378,7 +378,7 @@ typename T_Spectral_clustering<GraphType>::K_means_scores T_Spectral_clustering<
     delete l_clusters;
 
   // stdev of distances to centers + ration of distances to first 2 NN
-  return km.get_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end()); // , centers);
+  return km.get_clustering_scores(m_unit_vecs_Rk.begin(), m_unit_vecs_Rk.end()); // , centers);
 }
 
 

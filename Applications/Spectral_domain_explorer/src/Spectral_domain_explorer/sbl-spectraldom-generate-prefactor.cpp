@@ -135,7 +135,7 @@ Scores Prefactor_computation::simulate_once(unsigned k, unsigned nb_points){
   km.set_mode("plusplus");// km.set_mode("random");
 
   km(random_points.begin(), random_points.end(), std::back_inserter(clusters));
-  Scores s = km.get_scores(random_points.begin(), random_points.end()); // , centers);
+  Scores s = km.get_clustering_scores(random_points.begin(), random_points.end()); // , centers);
 
   return s;
 }

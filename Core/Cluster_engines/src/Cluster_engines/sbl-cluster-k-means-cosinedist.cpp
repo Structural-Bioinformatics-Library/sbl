@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-cluster-k-means-euclid.exe, Computes a clustering of an input set of points in Euclidean space using k-means algorithm, Cluster_engines}
+//! \sbl_add_program_to_Applications{sbl-cluster-k-means-cosinedist.exe, Computes a clustering of an input set of points on S_d, Cluster_engines}
 
 #include "Cluster_engine_workflow.hpp"
 #include <CGAL/Cartesian_d.h>
@@ -20,7 +20,13 @@ struct K_means_traits{
 class Cosine_distance_Sd{
   public:
   double operator()(const Eigen::VectorXd& u,  const Eigen::VectorXd v){
-    return 1-u.dot(v);
+    double tmp = 1-u.dot(v);
+    std::cerr << tmp << " ";
+    if (tmp<0)
+      return 0;
+    else if (tmp>2)
+      return 2;
+    else return tmp;
   }
 };
 class Com_initializer{
@@ -42,9 +48,11 @@ struct K_means_traits_Sd{
 
 struct Traits
 {  
-  typedef CGAL::Cartesian_d<double>             K;
-  typedef K::Point_d                            Point;
-  typedef K::Squared_distance_d                 Cost;
+  //typedef CGAL::Cartesian_d<double>             K;
+  //typedef K::Point_d                            Point;
+  //typedef K::Squared_distance_d                 Cost;
+  typedef Eigen::VectorXd Point;
+  typedef Cosine_distance_Sd Cost;
   typedef SBL::GT::T_Cluster_engine_k_means<K_means_traits_Sd>  Cluster_engine;
 };
 
@@ -52,7 +60,7 @@ typedef T_Cluster_engine_workflow<Traits>       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-cluster-k-means-euclid", "This application implements k-means for Point_d data and the squared distance as cost.");
+  Workflow workflow("sbl-cluster-k-means-cosinedist", "This application implements k-means for unit vectors on S_d, under the cosine distance");
   workflow.start(argc, argv);  
   return 0;
 }

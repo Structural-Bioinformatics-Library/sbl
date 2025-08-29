@@ -89,6 +89,8 @@
 #include <boost/program_options.hpp>
 #endif
 
+#include <boost/format.hpp>
+
 #include <SBL/GT/Seed_selectors.hpp>
 #include <SBL/GT/Seed_reselectors.hpp>
 #include <SBL/Models/Point_adaptor.hpp>
@@ -105,7 +107,7 @@ namespace SBL
    \sbl_add_package_internal_class{Cluster_engines, K_means_scores, Various scores for K_means,
 
     \details 
-    This class stores various scores computed for a K_means clustering including (i) the usual cost stdev\, 
+    This class stores various scores computed for a K_means clustering including (i) the usual cost\, 
     (ii) the averate ratio of distances to the first two nearest neighbors\, and (iii) a BIC score.
     }
 */
@@ -115,22 +117,25 @@ namespace SBL
     {
       protected:
       unsigned m_k;
-      double m_stdev;
+      double m_cost_ave;
       double m_dist_ratio_d1_d2;
       double m_BIC;
       std::size_t m_num_empty_clusters;
 
       public:
-      K_means_scores() : m_k(0), m_stdev(0.), m_dist_ratio_d1_d2(0.), m_BIC(0.), m_num_empty_clusters(0) {}
-      K_means_scores(unsigned k, double stdev, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_stdev(stdev),m_dist_ratio_d1_d2(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
-
-      //void set_scores(unsigned ak, double stdev, double distance_ratio, double BIC, std::size_t nb_empty){ m_k=ak; m_stdev = stdev; m_dist_ratio_d1_d2 = distance_ratio; m_BIC = BIC; m_num_empty_clusters = nb_empty; }
+      K_means_scores() : m_k(0), m_cost_ave(0.), m_dist_ratio_d1_d2(0.), m_BIC(0.), m_num_empty_clusters(0) {}
+      K_means_scores(unsigned k, double cost_ave, double dist_ratio, double BIC, std::size_t nb_empty) : m_k(k),m_cost_ave(cost_ave),m_dist_ratio_d1_d2(dist_ratio), m_BIC(BIC), m_num_empty_clusters(nb_empty) {}
 
       unsigned get_k() const { return m_k;}
-      double get_stdev() const { return m_stdev;}
+      double get_stdev() const { return m_cost_ave;} // was: m_stdev;
+      double get_cost_ave() const{return m_cost_ave;}
       double get_dist_ratio() const { return m_dist_ratio_d1_d2;}
       double get_BIC() const { return m_BIC;}
       std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
+      std::string get_string() const{
+	return  (boost::format("k:%d cost_ave:%.2f dist_ratio_d1_d2:%.2f num_num_empty_clusters:%d\n") %    
+		    this->get_k() % this->get_cost_ave() % this->get_dist_ratio() % get_num_empty_clusters()).str();
+      }
     };
 
    /**
@@ -260,7 +265,7 @@ namespace SBL
     public:
 
       template <class InputIterator>
-      K_means_scores get_scores(InputIterator begin, InputIterator end) const;
+      K_means_scores get_clustering_scores(InputIterator begin, InputIterator end) const;
 
       //! @}
       //! \name Print
@@ -402,6 +407,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       std::size_t num_iters = 0;
 
       // NB: each iteration updates the centers
+      this->dump_centers("debug.txt");
       this->assign_points_to_centers(num_iters, begin, end); // , centers);
       num_iters++;
 
@@ -509,14 +515,14 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
     template <class KMTraits>
     template <class InputIterator>
      K_means_scores T_Cluster_engine_k_means<KMTraits>::
-    get_scores(InputIterator begin, InputIterator end) const{
+    get_clustering_scores(InputIterator begin, InputIterator end) const{
       
       FT sum = 0;
       std::size_t  pt_index = 0;
       for(InputIterator it = begin; it != end; it++, pt_index++)
 	sum += m_point_cost_to_NN1[pt_index];
       
-      FT cost_stdev =  sqrt(sum/m_nb_data_points);
+      FT cost_mean =  sum/m_nb_data_points;
 
       // Median ratio of distances over data points
       std::vector<FT> ratios_d12(m_nb_data_points);
@@ -526,8 +532,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       // NB: d1/d2 since d1 may be null -- if a data point coincides with a center
       for(InputIterator it = begin; it != end; it++, pt_index++){
   // ! We assume cost to be a squared distance for this statistic !
-	FT d_NN1 = std::sqrt(m_point_cost_to_NN1[pt_index]);
-	FT d_NN2 = std::sqrt(m_point_cost_to_NN2[pt_index]);
+	FT d_NN1 = m_point_cost_to_NN1[pt_index];
+	FT d_NN2 = m_point_cost_to_NN2[pt_index];
 	assert(d_NN1 <= d_NN2);
 
 	// old-score-old: d2/d1: can be infinite
@@ -556,9 +562,8 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
 	if (m_cluster_size[i]>0)
 	  sum_logn += log(m_cluster_size[i]);
 
-      auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(cost_stdev,2)) / 2 - (m_dim+1) * sum_logn /2;
-      // return K_means_scores(Self::s_k, cost_stdev, median_d21, BIC, m_num_empty_clusters);
-      return K_means_scores(Self::s_k, cost_stdev, 1/median_d12, BIC, m_num_empty_clusters);
+      auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(cost_mean,2)) / 2 - (m_dim+1) * sum_logn /2;
+      return K_means_scores(Self::s_k, cost_mean, 1/median_d12, BIC, m_num_empty_clusters);
     }
 
 
@@ -625,6 +630,12 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       out_time << init_time << std::endl;
       out_time << total_time << std::endl;
       out_time.close();
+
+      // dump scores
+      auto scores = this->get_clustering_scores(p_begin, p_end);
+      std::ofstream outs((prefix + "_scores.txt").c_str());
+      outs << scores.get_string();
+      outs.close();
     }
 
     template <class KMTraits>

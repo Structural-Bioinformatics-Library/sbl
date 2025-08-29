@@ -24,25 +24,18 @@
 //
 
 #include <SBL/Modules/Module_based_workflow.hpp>
-
 #include <SBL/Modules/Cluster_engine_module.hpp>
-
 #include <SBL/Models/Points_d_file_loader_generic.hpp>
-
 #include <SBL/Models/Point_adaptor.hpp>
 
 template <class Traits>
 class T_Cluster_engine_workflow
 {
-
 public:
-
   typedef SBL::Models::T_Points_d_file_loader_generic<typename Traits::Point, SBL::Models::Point_filler<typename Traits::Point>>             Points_loader;
-
   typedef SBL::Modules::T_Cluster_engine_module<Traits>                           Cluster_engine_module;
 
 private:
-
   typedef typename SBL::Modules::Module_based_workflow::Vertex                    Workflow_vertex;
 
 private:

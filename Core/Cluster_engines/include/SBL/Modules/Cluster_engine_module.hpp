@@ -28,19 +28,13 @@
 
 /**
    \file Cluster_engine_module.hpp
-
    \brief Module for clustering using K-means.
-
    \author Frederic Cazals, Tom Dreyfus
 
    \details 
-
    <b>Namespace</b>: Modules\n
-
    <b>Dependency level</b>: 0\n
-
    <b>Dependency list</b>: None\n
- 
    <b>External Dependency list</b> :
 
  */
@@ -83,13 +77,9 @@ namespace SBL
       //Types
   
     public:
-  
       typedef T_Cluster_engine_module<ModuleTraits>                    Self;
-  
       typedef SBL::Modules::Module_base                         Base;
-
       typedef typename ModuleTraits::Cluster_engine             Cluster_engine;
-      
       typedef typename ModuleTraits::Point                      Point;
 
 
@@ -99,15 +89,12 @@ namespace SBL
     private:
 
       // Inputs
-
       std::vector<Point>* m_points;
 
       // Output
-
       std::vector<std::size_t>    m_clusters;
       
       // Engine
-
       Cluster_engine  m_engine;
   
       //! \cond INTERNAL_PUBLIC_METHODS
@@ -238,6 +225,8 @@ namespace SBL
 	return;
 
       this->m_engine(this->m_points->begin(), this->m_points->end(), std::back_inserter(this->m_clusters));
+      
+
     }
 
     template <class ModuleTraits>
