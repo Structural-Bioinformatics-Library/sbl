@@ -82,6 +82,7 @@ These classes can also be implemented with Eigen using Eigen::VectorXd
 https://eigen.tuxfamily.org/dox/group__matrixtypedefs.html#ga8554c6170729f01c7572574837ecf618
 SBL::GT::T_Cluster_engine_k_means_com_euclidean provides a default center of mass implementation on euclidian spaces.
 
+<br><p><b> Spherical K-means.</b>
 For the case of spherical K-means, the class 
 SBL::GT::T_Cluster_engine_k_means_com_Sd provides a center of mass which is the normalized resultant
 vector of the data point. This COM corresponds to the usual mean for the cosine distance, that
