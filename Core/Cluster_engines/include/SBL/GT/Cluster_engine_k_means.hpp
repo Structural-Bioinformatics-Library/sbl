@@ -133,7 +133,7 @@ namespace SBL
       double get_BIC() const { return m_BIC;}
       std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
       std::string get_string() const{
-	return  (boost::format("k:%d cost_ave:%.2f dist_ratio_d1_d2:%.2f num_num_empty_clusters:%d\n") %    
+	return  (boost::format("k:%d cost_ave:%.6f dist_ratio_d1_d2:%.6f num_num_empty_clusters:%d\n") %    
 		    this->get_k() % this->get_cost_ave() % this->get_dist_ratio() % get_num_empty_clusters()).str();
       }
     };

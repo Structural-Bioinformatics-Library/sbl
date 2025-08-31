@@ -36,6 +36,7 @@ def run_external(executable, *args):
 def parallel_calculation_of_repeats(commands):
     with multiprocessing.Pool() as pool:
         # NB: starmap unpacks commands into (i) first arg: "ls" (ii) remaining args: arg1, arg2...
+        print("here",commands)
         results = pool.starmap(run_external, commands)  # each pair = (executable, arg1, arg2, ...)
     print(results)
     print(len(results))
@@ -49,25 +50,39 @@ class Project:
         assert(self.m_exe is not None)
 
     # prepare the commands corresponding to the R repeats
-    def run_model(self, fpath_model, odir):
+    def run_model(self, fpath_model, fname, odir):
         R = self.m_options.R
         print(R)
 
-        # commands = [(self.m_exe, "-f", fpath_model, "--n_iter", "-300", "--algo", "rrt", "--delta", "0.05", "--odir", odir, "--repeat", str(i)) for i in range(R)]
-        k = 5
-        kmin = self.m_options.kspec[0]; kmax = self.m_options.kspec[1];  knum = self.m_options.kspec[2];
+        kmin = self.m_options.kspec[0]; kmax = self.m_options.kspec[1];  knum = self.m_options.kspec[2]
         tmp = [int(i) for i in np.linspace(kmin,kmax,knum, dtype=int)]
 
         kvals = sorted(list(set(tmp))) # to avoid duplicates if any
-        sys.exit(kvals)
+        rvals = [i for i in range(0, R)]
+        pairs = tuple(itertools.product(kvals, rvals))
 
-        commands = [(self.m_exe, "--points-file", fpath_model, "--k-means-k", str(k), "-d", odir, "-o", "rep0")] # , str(i)) for i in range(R)]
-        #print(' '.join(commands[0]))
-        #sys.exit(commands[0])
+        if self.m_options.verbose:
+            print("kvals ", kvals)
 
-        parallel_calculation_of_repeats(commands)
+        commands = []
+        for k,r in pairs:
+            suffix = "%s-k%d-rep%d" % (re.sub(r"\.*","",fname), k,r)
 
-    def run(self):
+            commands.append( [self.m_exe, "--points-file", fpath_model, "--k-means-k", str(k), "-d", odir, "-o", str(suffix)] )
+            if self.m_options.dry:
+                print( ' '.join(commands[-1]))
+
+        if not self.m_options.dry:
+            parallel_calculation_of_repeats(commands)
+        else:
+            msg = "Num runs to be executed is %d" % len(commands)
+            print(msg)
+
+    def run_stats(self):
+        res = glob.glob( ("%s/*__scores.txt" % self.m_options.idirs[0]) )
+
+
+    def run_calcs(self):
         # collect the models to be processed and check
         if len(self.m_options.idirs)>0:
             for idir in self.m_options.idirs:
@@ -89,7 +104,8 @@ class Project:
             assert( os.path.exists(fpath_model) )
 
             (fdir,fname) = os.path.split(fpath_model)
-            odir_prefix = "results"
+            fname = re.sub(r"\..*$","", fname)
+            odir_prefix = "results-%s" % fname
 
             odir = "%s/%s" % (fdir,odir_prefix)
             print("Output directory is ", odir)
@@ -99,15 +115,24 @@ class Project:
 
             # run calculations on the mode, R times
             # todo simon: replace ls by the name of the executable called
-            self.run_model(fpath_model, odir)
+            self.run_model(fpath_model, fname, odir)
 
 
+    def run(self):
+        if self.m_options.mode == "run":
+            self.run_calcs()
+        elif self.m_options.mode == "stats":
+            self.run_stats()
+        else:
+            sys.exit("Specify mode:run stats")
 
 ##===============================================================================
 #options
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+parser.add_argument("--dry", action="store_true", dest="dry", default=False, help="Dry run: print commands")
+parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")
 
-# parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Parallel mode: map, imap, map_async")
+parser.add_argument("--mode", dest="mode", help="Mode: run stats")
 
 #parser.add_argument("-D", "--Idir", default=None, dest="Idir", help="Directory of directories")
 # parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity/packing null/UF null model")
