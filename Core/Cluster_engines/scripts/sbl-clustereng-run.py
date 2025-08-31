@@ -88,10 +88,10 @@ class Project:
             pattern = re.compile(r"[-+]?\d*\.?\d+")
             numbers = pattern.findall(line)
 
-            values.append( float(numbers[1] )
+            values.append( float(numbers[1]) )
 
         # compute mu and sigma
-        return (np.mean(vals), np.std(vals))
+        return (np.mean(values), np.std(values))
 
     def run_stats(self):
         where = ("%s/*__scores.txt" % self.m_options.idirs[0])
