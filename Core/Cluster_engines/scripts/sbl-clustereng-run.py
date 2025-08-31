@@ -20,7 +20,7 @@ import subprocess
 import os
 import time
 import glob
-
+from collections import defaultdict
 
 #nb:  *args syntax in Python means 'pack all extra positional arguments into a tuple'
 def run_external(executable, *args):
@@ -78,9 +78,66 @@ class Project:
             msg = "Num runs to be executed is %d" % len(commands)
             print(msg)
 
-    def run_stats(self):
-        res = glob.glob( ("%s/*__scores.txt" % self.m_options.idirs[0]) )
 
+    def get_stat(self, files_fixed_k):
+        values = []
+        for f in files_fixed_k:
+            # k:2000 cost_ave:0.004063 dist_ratio_d1_d2:2.277256 num_num_empty_clusters:223
+            line = open(f).readlines()[0]
+
+            pattern = re.compile(r"[-+]?\d*\.?\d+")
+            numbers = pattern.findall(line)
+
+            values.append( float(numbers[1] )
+
+        # compute mu and sigma
+        return (np.mean(vals), np.std(vals))
+
+    def run_stats(self):
+        where = ("%s/*__scores.txt" % self.m_options.idirs[0])
+        files = glob.glob( where )
+        print("Num files: ", len(files))
+
+        # peptide_uniprot_50_embeddings_esm2_t33_650M_UR50D-norm-k2000-rep9__scores.txt
+        pattern = re.compile(r".*norm-k(\d+)-rep\d+__scores\.txt")
+
+        groups = defaultdict(list)
+        for f in files:
+            match = pattern.search(f)
+            if match:
+                k_tag = match.group(1)  # e.g. 'k3'
+                groups[k_tag].append(f)
+
+
+        keys = list(groups.keys())
+        values = list(groups.values())
+        kvals = []
+        mu_k = []; sigma_k = []
+        for i in range(0, len(keys)):
+            kvals.append(int(keys[i]))
+            (mu, sigma) = self.get_stat(values[i])
+            mu_k.append(mu)
+            sigma_k.append(sigma)
+        print(kvals)
+        print(mu_k)
+        print(sigma_k)
+
+
+        plt.errorbar(
+            kvals, mu_k, yerr=sigma_k,
+            fmt='o',             # marker style ('o' = circle)
+            ecolor='black',      # color of error bars
+            elinewidth=1,        # line width of error bars
+            capsize=4,           # add little end caps
+            markersize=6,        # size of scatter points
+            color='blue'         # marker color
+        )
+
+        plt.xlabel("k")
+        plt.ylabel("Average (ave_k)")
+        plt.title("Average vs k with Std Dev Error Bars")
+        plt.grid(True)
+        plt.show()
 
     def run_calcs(self):
         # collect the models to be processed and check
