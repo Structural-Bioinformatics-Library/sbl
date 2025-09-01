@@ -22,6 +22,9 @@ import time
 import glob
 from collections import defaultdict
 
+from SBL import PALSE
+from PALSE import *
+
 #nb:  *args syntax in Python means 'pack all extra positional arguments into a tuple'
 def run_external(executable, *args):
     """Run an external executable with given args, return stdout."""
@@ -78,22 +81,26 @@ class Project:
             msg = "Num runs to be executed is %d" % len(commands)
             print(msg)
 
+    # k:2000 cost_ave:0.004063 dist_ratio_d1_d2:2.277256 num_num_empty_clusters:223
+    def get_stats(self, files_fixed_k):
+        values = {"k":[], "cost_ave":[], "dist_ratio_d1_d2":[],  "num_num_empty_clusters":[]}
 
-    def get_stat(self, files_fixed_k):
-        values = []
         for f in files_fixed_k:
-            # k:2000 cost_ave:0.004063 dist_ratio_d1_d2:2.277256 num_num_empty_clusters:223
             line = open(f).readlines()[0]
-
-            pattern = re.compile(r"[-+]?\d*\.?\d+")
-            numbers = pattern.findall(line)
-
-            values.append( float(numbers[1]) )
+            pattern = re.compile(r"(\w+):([-+]?\d*\.?\d+)")
+            pairs = dict((k, float(v) if '.' in v else int(v)) for k,v in pattern.findall(line))
+            # add results of this file to the general map
+            for k,v in pairs.items():
+                values[k].append(v)
 
         # compute mu and sigma
-        return (np.mean(values), np.std(values))
+        stats = {"k":[], "cost_ave":[], "dist_ratio_d1_d2":[],  "num_num_empty_clusters":[]}
+        for k,v in values.items():
+            stats[ k ] = (np.mean(v), np.std(v))
+        return stats
 
     def run_stats(self):
+        # 1. collect all files in the directory passed
         where = ("%s/*__scores.txt" % self.m_options.idirs[0])
         files = glob.glob( where )
         print("Num files: ", len(files))
@@ -101,21 +108,24 @@ class Project:
         # peptide_uniprot_50_embeddings_esm2_t33_650M_UR50D-norm-k2000-rep9__scores.txt
         pattern = re.compile(r".*norm-k(\d+)-rep\d+__scores\.txt")
 
+        # 2. find out: list of k values, list of list of files with a given k
         groups = defaultdict(list)
         for f in files:
             match = pattern.search(f)
             if match:
-                k_tag = match.group(1)  # e.g. 'k3'
+                k_tag = match.group(1)  # e.g. 'k3' yields 3
                 groups[k_tag].append(f)
+        k_values = list(groups.keys())
+        files_with_k = list(groups.values())
 
-
-        keys = list(groups.keys())
-        values = list(groups.values())
+        # 3. extract (mu,sigma) for each stat in the file of interest
         kvals = []
         mu_k = []; sigma_k = []
-        for i in range(0, len(keys)):
-            kvals.append(int(keys[i]))
-            (mu, sigma) = self.get_stat(values[i])
+        for i in range(0, len(k_values)):
+            k = int(k_values[i])
+            kvals.append(k)
+            stats_dico = self.get_stats(files_with_k[i])
+            (mu, sigma)  = stats_dico["cost_ave"]
             mu_k.append(mu)
             sigma_k.append(sigma)
         print(kvals)
@@ -135,9 +145,16 @@ class Project:
 
         plt.xlabel("k")
         plt.ylabel("Average (ave_k)")
-        plt.title("Average vs k with Std Dev Error Bars")
+        plt.title("Average SphericalKM++ cost vs k,  with Std Dev Error Bars")
         plt.grid(True)
-        plt.show()
+        #plt.show()
+
+        pattern = r".*k5.*\.xml$"
+        database = PALSE_xml_DB()
+        database.load_from_directory(self.m_options.idirs[0], pattern)
+        cost_ave  = database.get_all_data_values_from_database("k", float)
+        vals = PALSE_DS_manipulator.convert_listoflists_to_list(cost_ave)
+        print(vals)
 
     def run_calcs(self):
         # collect the models to be processed and check

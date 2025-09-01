@@ -112,6 +112,16 @@ namespace SBL
     }
 */
 
+// Generic template to write one pair as XML
+template <typename T>
+void write_pair_xml(std::ofstream& out, const std::pair<std::string, T>& p) {
+    //out << "  <pair>\n";
+    //out << "    <name>" << p.first << "</name>\n";
+    //out << "    <value>" << p.second << "</value>\n";
+    //out << "  </pair>\n";
+    // <cost_ave>0</cost_ave>
+    out << "<" << p.first << ">" << p.second << "</" << p.first << ">\n";
+}
 
     class K_means_scores
     {
@@ -133,9 +143,14 @@ namespace SBL
       double get_BIC() const { return m_BIC;}
       std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
       std::string get_string() const{
-	return  (boost::format("k:%d cost_ave:%.6f dist_ratio_d1_d2:%.6f num_num_empty_clusters:%d\n") %    
+	return  (boost::format("k:%d cost_ave:%.6f dist_ratio_d1_d2:%.6f num_empty_clusters:%d\n") %    
 		    this->get_k() % this->get_cost_ave() % this->get_dist_ratio() % get_num_empty_clusters()).str();
       }
+      
+      std::pair<std::string, unsigned> get_pair_k() const{return std::make_pair("k", m_k);}
+      std::pair<std::string,double> get_pair_cost_ave() const{return std::make_pair("cost_ave", m_cost_ave);}
+      std::pair<std::string,double> get_pair_dist_ratio() const{ return std::make_pair("dist_ratio_d1_d2", m_dist_ratio_d1_d2);}
+      std::pair<std::string,std::size_t> get_pair_num_empty_clusters() const{return std::make_pair("num_empty_clusters", m_num_empty_clusters);}
     };
 
    /**
@@ -625,17 +640,38 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       std::ofstream out((prefix + "_centers.txt").c_str());
       this->dump_centers(out);
       out.close();
+
       std::ofstream out_time;
       out_time.open(s_outfile);
       out_time << init_time << std::endl;
       out_time << total_time << std::endl;
       out_time.close();
 
-      // dump scores
+      // dump scores in txt file
       auto scores = this->get_clustering_scores(p_begin, p_end);
-      std::ofstream outs((prefix + "_scores.txt").c_str());
-      outs << scores.get_string();
-      outs.close();
+      std::ofstream out_txt((prefix + "_scores.txt").c_str());
+      out_txt << scores.get_string();
+      out_txt.close();
+      
+      // dump scores in xml file
+      std::ofstream out_xml((prefix + "_stats.xml").c_str());
+      // out_xml << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+      out_xml << "<pairs>\n";
+
+      write_pair_xml(out_xml, std::make_pair(std::string("init_time"), init_time));
+      write_pair_xml(out_xml, std::make_pair(std::string("total_time"), total_time));
+      
+      write_pair_xml(out_xml, scores.get_pair_k());
+      write_pair_xml(out_xml, scores.get_pair_cost_ave());
+      write_pair_xml(out_xml, scores.get_pair_dist_ratio());
+      write_pair_xml(out_xml, scores.get_pair_num_empty_clusters());
+      
+      out_xml << "</pairs>\n";      
+	
+      out_xml.close();
+
+
+
     }
 
     template <class KMTraits>
