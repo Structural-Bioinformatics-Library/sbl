@@ -215,8 +215,7 @@ void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
       static std::string s_selector_mode;  //! Type of selector
       static unsigned s_n_local_trials;    //! Number of trials in greedy seedings
       static std::string s_outfile;
-
-	  static bool s_verbose;
+      static bool s_verbose;
 
       // The following DS are updated in function assign_points_to_centers()
       // vectors used to store the index of the first and second NN
@@ -225,8 +224,7 @@ void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
       std::vector<std::size_t> m_point_NN2_index;
       std::vector<FT> m_point_cost_to_NN1; // distance or squared distance from function Cost()
       std::vector<FT> m_point_cost_to_NN2;
-
-
+      
       std::vector<std::size_t> m_cluster_size;
       std::size_t m_num_changes, m_num_empty_clusters;
 
@@ -281,7 +279,7 @@ void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
 
       template <class InputIterator>
       K_means_scores get_clustering_scores(InputIterator begin, InputIterator end) const;
-
+ 
       //! @}
       //! \name Print
       //! @{
