@@ -114,7 +114,7 @@ namespace SBL
 
 // Generic template to write one pair as XML
 template <typename T>
-void write_pair_xml(std::ofstream& out, const std::pair<std::string, T>& p) {
+void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
     //out << "  <pair>\n";
     //out << "    <name>" << p.first << "</name>\n";
     //out << "    <value>" << p.second << "</value>\n";
@@ -422,7 +422,7 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       std::size_t num_iters = 0;
 
       // NB: each iteration updates the centers
-      this->dump_centers("debug.txt");
+      // this->dump_centers("debug-kmeans-centers.txt");
       this->assign_points_to_centers(num_iters, begin, end); // , centers);
       num_iters++;
 
@@ -641,11 +641,12 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       this->dump_centers(out);
       out.close();
 
-      std::ofstream out_time;
-      out_time.open(s_outfile);
-      out_time << init_time << std::endl;
-      out_time << total_time << std::endl;
-      out_time.close();
+      // NB in _stats.xml, see below
+      // std::ofstream out_time;
+      // out_time.open(s_outfile);
+      // out_time << init_time << std::endl;
+      // out_time << total_time << std::endl;
+      // out_time.close();
 
       // dump scores in txt file
       auto scores = this->get_clustering_scores(p_begin, p_end);
@@ -658,13 +659,13 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
       // out_xml << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
       out_xml << "<pairs>\n";
 
-      write_pair_xml(out_xml, std::make_pair(std::string("init_time"), init_time));
-      write_pair_xml(out_xml, std::make_pair(std::string("total_time"), total_time));
+      write_xml_tag(out_xml, std::make_pair(std::string("init_time"), init_time));
+      write_xml_tag(out_xml, std::make_pair(std::string("total_time"), total_time));
       
-      write_pair_xml(out_xml, scores.get_pair_k());
-      write_pair_xml(out_xml, scores.get_pair_cost_ave());
-      write_pair_xml(out_xml, scores.get_pair_dist_ratio());
-      write_pair_xml(out_xml, scores.get_pair_num_empty_clusters());
+      write_xml_tag(out_xml, scores.get_pair_k());
+      write_xml_tag(out_xml, scores.get_pair_cost_ave());
+      write_xml_tag(out_xml, scores.get_pair_dist_ratio());
+      write_xml_tag(out_xml, scores.get_pair_num_empty_clusters());
       
       out_xml << "</pairs>\n";      
 	
