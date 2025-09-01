@@ -290,3 +290,28 @@ class SBL_plots:
         if view:
             plt.show()
         plt.close()
+
+
+    @staticmethod
+    def plot_x_y_stdevy(xvals, yvals, ysigmas, xlabel, ylabel, title, view=False, ofpath=None):
+        plt.errorbar(
+            xvals, yvals, yerr=ysigmas,
+            fmt='o',             # marker style ('o' = circle)
+            ecolor='black',      # color of error bars
+            elinewidth=1,        # line width of error bars
+            capsize=4,           # add little end caps
+            markersize=6,        # size of scatter points
+            color='blue'         # marker color
+        )
+
+        plt.xlabel(xlabel)
+        plt.ylabel(ylabel)
+        plt.title(title)
+        plt.grid(True)
+
+        if view:
+            plt.show()
+
+        if ofpath is not None:
+            plt.savefig(ofpath)
+            print("Dumped ",ofpath)

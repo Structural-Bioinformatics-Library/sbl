@@ -298,7 +298,7 @@ class PALSE_xml_DB:
                 self.filenames = []
                 self.input_dir = ""
                 self.input_file_filter_str = "" # string for the regexp used to filter the input files
-                self.re_attrib = re.compile("\[@(.+)\]$")
+                self.re_attrib = re.compile(r"\[@(.+)\]$")
 
         ## @}
         ## \name Internal Methods
@@ -330,21 +330,7 @@ class PALSE_xml_DB:
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
                                 self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive, filenames)
 
-        ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
-        def load_from_directory(self, input_dir, regex="", subdirs=False):
-                self.input_dir = input_dir
-                self.input_file_filter_str = regex
-                re_filter = re.compile("")
-                if self.input_file_filter_str != "":
-                        re_filter = re.compile(self.input_file_filter_str)
-
-                #ls_cmd = "ls %s/*.xml" % self.input_dir
-                #list_of_files =  os.popen(ls_cmd).readlines()
-
-                list_of_files = []
-                self._load_from_directory_recursive(input_dir, re_filter, subdirs, list_of_files)
-                list_of_files = sorted(list_of_files)
-
+        def load_from_files(self, list_of_files):
                 xml_counter = 0
                 for fname in list_of_files:
                         #dir_fname = list_of_files[i][:-1]
@@ -370,8 +356,23 @@ class PALSE_xml_DB:
                                 except:
                                         print("--> XML Error: Cannot load "+fname+"\n")
                                         raise
-
                 print("XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n")
+
+        ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
+        def load_from_directory(self, input_dir, regex="", subdirs=False):
+                self.input_dir = input_dir
+                self.input_file_filter_str = regex
+                re_filter = re.compile("")
+                if self.input_file_filter_str != "":
+                        re_filter = re.compile(self.input_file_filter_str)
+
+                #ls_cmd = "ls %s/*.xml" % self.input_dir
+                #list_of_files =  os.popen(ls_cmd).readlines()
+
+                list_of_files = []
+                self._load_from_directory_recursive(input_dir, re_filter, subdirs, list_of_files)
+                list_of_files = sorted(list_of_files)
+                self.load_from_files(list_of_files)
 
 
         ##Sorts input databases by looking for each of them its
