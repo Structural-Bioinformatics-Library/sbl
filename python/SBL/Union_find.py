@@ -1,6 +1,7 @@
 import numpy as np
 import pdb
 import matplotlib.pyplot as plt
+import sys
 
 # class PD_point:
 
@@ -76,8 +77,42 @@ class Persistence_diagram_mini:
         return self.m_stats
 
 
+    #def plot_PD(self, PD, title, filetag):
+    @staticmethod
+    def plot_PD(PD, title, ofpath, dump=True, view=False):
+        xx = PD[:,0]; yy = PD[:,1]
+        pp = yy-xx # persistence: death - birth
+        pers_max = max(pp) / 2.
+
+        def large_values_p(x):
+            return x>pers_max
+
+        red  = np.where(large_values_p(pp))[0]
+        blue =  np.setdiff1d(np.arange(len(xx)), red)
+
+        plt.scatter(xx,yy)
+        # to plot points with a large  persistence  value
+        # plt.scatter(xx[red], yy[red],color='red')
+        plt.title(title)
+
+        #ofname = "%s-UFpd--%s.png" % (self.m_pdb_fname, filetag)
+        #ofpath = "%s/%s" % (self.m_odir, ofname)
+
+        #if self.m_imode.m_dump_per_model:
+        if dump:
+            plt.savefig(ofpath)
+            print("Dumped ",ofpath)
+        #if self.m_imode.m_view:
+        if view:
+            plt.show()
+        plt.close()
+        # self.m_figs_infos.append( (ofname, title) )
+
+
+
+
 # ATT: For indices in 0..n-1
-class Union_find_indices:
+class Union_find_DS:
     def __init__(self, n):
         self.m_n = n
         self.m_exists = [0]*n
@@ -231,3 +266,65 @@ class Union_find_indices:
             N += len(p[1])
             # print(p[0], len(p[1]))
         # print("Total is ",N)
+
+
+class Union_find_wrapper:
+    def __init__(self, uf_values):
+        self.m_N = len(uf_values)
+        self.m_uf_values = sorted(uf_values)
+        self.m_pLDDT_pairs = [(i, uf_values[i]) for i in range(0, self.m_N)]
+
+        self.m_uf_ds = None
+        self.m_num_ccs_seq = []
+        self.m_cdf = None
+
+    def get_PD(self):
+        return self.m_uf_ds.get_PD()
+
+    def get_UF_values(self):
+        return self.m_uf_values
+
+    def get_cdf(self):
+        assert(self.m_cdf is not None)
+        return self.m_cdf
+
+    def get_num_ccs_seq(self):
+        assert(len(self.m_num_ccs_seq) > 0)
+        return self.m_num_ccs_seq
+
+    def run_UF(self):
+        # the UF data structure
+        self.m_uf_ds = Union_find_DS(self.m_N)
+
+        # process by increasing pLDDT values
+        #x_values = [] # todo: p_LDDT_values() ???
+        for j in range(0, self.m_N):
+            p = self.m_pLDDT_pairs[j] # sorted_pairs[j]
+            index = p[0]
+            print(p[0], " ",p[1])
+            self.m_uf_ds.make_set(index, p[1]) # without PD : uf.make_set(index)
+
+            # possibly connect to the left
+            if index>0:
+                if self.m_uf_ds.exists(index-1):
+                    self.m_uf_ds.union(index, index-1, p[1])
+
+            # possibly connect to the right
+            if index<self.m_N-1:
+                if self.m_uf_ds.exists(index+1):
+                    self.m_uf_ds.union(index, index+1, p[1])
+
+            #x_values.append(p[1]) # as (j, num_ccs)
+            self.m_num_ccs_seq.append(  self.m_uf_ds.num_ccs() )
+            #pairs.append( (p[1], num_ccs) ) # as (j, num_ccs)
+
+        # arity plot
+        self.m_cdf = [i/self.m_N for i in range(0,self.m_N)] # we have introduced aa one at a time
+        #print(x_values[0:3],"\n") # xfc cleanup
+        #print(self.m_uf_values[0:3], "\n")
+        #pdb.set_trace()
+        sys.exit(self.m_num_ccs_seq)
+
+    def plot_PD(self, ofpath, title, save, view):
+        PD_pts = np.array(self.m_uf_ds.get_PD().get_points())
+        Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, save, view)

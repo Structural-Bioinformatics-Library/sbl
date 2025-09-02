@@ -6,9 +6,11 @@ from tqdm import tqdm
 from collections import defaultdict
 import math
 import subprocess
-import scipy.stats
 
 import matplotlib.pyplot as plt
+
+import scipy.stats
+from scipy.signal import find_peaks
 
 import numpy as np
 from sklearn.neighbors import BallTree
@@ -36,6 +38,10 @@ from Polyline_persistence_simplifier import *
 
 from SBL import Clustering_visu
 from Clustering_visu import *
+
+#from SBL import AF_null_model
+#from AF_null_model import *
+from SBL.AF_null_model import *
 
 import ot
 import ot.plot
@@ -216,6 +222,10 @@ class AF_arity_finder:
         self.m_N = None # num points
         self.m_points = None
         self.m_arity_pairs = []
+
+        self.m_uf_ds = None
+        self.m_uf_wrapper = None
+        self.m_pLDDT_values = []
         self.m_pLDDT_pairs = []
 
         self.m_figs_infos = []
@@ -224,109 +234,77 @@ class AF_arity_finder:
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
 
-    #def set_persistence_thresholds(self, values):
-    #    self.m_persistence_thresholds  = values
+    def set_persistence_thresholds(self, values):
+        self.m_persistence_thresholds  = values
 
     def UF_null_model(self, N, values_range, model):
         if model == 'flat':
-            values = np.random.uniform(0, values_range, N)
+            #values = np.random.uniform(0, values_range, N)
             n = N
-        elif model == 'twins':
-            values = np.concatenate( (np.random.uniform(0, values_range/2, N), np.random.uniform(0, values_range/2, N)) )
-            n = 2*N
-        elif model == 'stairs':
-            values = np.concatenate( (np.random.uniform(0, values_range/2-1, N), np.random.uniform(values_range/2, values_range, N)) )
-            n = 2*N
+            values = AF_null_model.flat_model(values_range, N)
 
-        self.m_N = n
-        self.m_pLDDT_pairs = [(i, values[i]) for i in range(0, self.m_N)] # -value: in uf_pLDDT()
+        elif model == 'twins':
+            #values = np.concatenate( (np.random.uniform(0, values_range/2, N), np.random.uniform(0, values_range/2, N)) )
+            n = 2*N
+            values = AF_null_model.twins_model(values_range, N)
+        elif model == 'stairs':
+            #values = np.concatenate( (np.random.uniform(0, values_range/2-1, N), np.random.uniform(values_range/2, values_range, N)) )
+            n = 2*N
+            values = AF_null_model.stairs_model(values_range, N)
+
+        # self.m_N = n
+        # self.m_pLDDT_values = sorted([-values[i] for  i in range(0, self.m_N)])
+        # self.m_pLDDT_pairs =  [(i, -values[i]) for i in range(0, self.m_N)]
+        # pdb.set_trace()
+
         saved = self.m_imode.m_verbose
         self.m_imode.m_verbose = True
-
-        # xfc: bug:  self.m_arity_result must be declared
-        #self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.m_N, self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
-
-        #assert(self.m_arity_result is not None)
-        self.uf_pLDDT()
+        self.uf_pLDDT(values)
         self.m_imode.m_verbose = False
 
-    def plot_PD(self, PD, title, filetag):
-        xx = PD[:,0]; yy = PD[:,1]
-        pp = yy-xx # persistence: death - birth
-        pers_max = max(pp) / 2.
 
-        def large_values_p(x):
-            return x>pers_max
+    def uf_pLDDT(self, values):
+        self.m_N = len(values)
+        #self.m_pLDDT_values = sorted([-values[i] for  i in range(0, self.m_N)])
+        #self.m_pLDDT_pairs =  [(i, -values[i]) for i in range(0, self.m_N)] # todo xfc: get from m_uf_ds or m_uf_wrapper
 
-        red  = np.where(large_values_p(pp))[0]
-        blue =  np.setdiff1d(np.arange(len(xx)), red)
+        tmp = [(i, -values[i]) for i in range(0, len(values))]
+        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
+        self.m_pLDDT_values = [p[1] for p in self.m_pLDDT_pairs]
 
-        plt.scatter(xx,yy)
-        # to plot points with a large  persistence  value
-        # plt.scatter(xx[red], yy[red],color='red')
-        plt.title(title)
+        #print("tmp", tmp,"\n")
+        #print("values", self.m_pLDDT_values, "\n")
+        print("pairs", self.m_pLDDT_pairs)
+        pdb.set_trace()
+
+        # 1. Run UF
+        self.m_uf_wrapper = Union_find_wrapper(self.m_pLDDT_values)
+        self.m_uf_wrapper.run_UF()
+
+        # 2. PD plot
+        filetag = "pLDDT"
         ofname = "%s-UFpd--%s.png" % (self.m_pdb_fname, filetag)
         ofpath = "%s/%s" % (self.m_odir, ofname)
-        if self.m_imode.m_dump_per_model:
-            plt.savefig(ofpath)
-            print("Dumped ",ofpath)
-        if self.m_imode.m_view:
-            plt.show()
-        plt.close()
-
+        title = "Persistence diagram using pLDDT"
+        self.m_uf_wrapper.plot_PD(ofpath, title, self.m_imode.m_dump_per_model, view=False)
         self.m_figs_infos.append( (ofname, title) )
 
-    def uf_pLDDT(self):
-        # the UF data structure
-        uf = Union_find_indices(self.m_N)
-
-        # pair: (index, pLDDT)
-        # tmp = [(p[0], 100-p[1]) for p in self.m_pLDDT_pairs]
-        tmp = [(p[0], -p[1]) for p in self.m_pLDDT_pairs]
-        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
-        # process by increasing pLDDT values
-        num_ccs_seq = []
-        x_values = []
-        for j in range(0, self.m_N):
-            p = self.m_pLDDT_pairs[j] # sorted_pairs[j]
-            index = p[0]
-            #print(p[1], " ")
-            uf.make_set(index, p[1]) # without PD : uf.make_set(index)
-
-            # possibly connect to the left
-            if index>0:
-                if uf.exists(index-1):
-                    uf.union(index, index-1, p[1])
-
-            # possibly connect to the right
-            if index<self.m_N-1:
-                if uf.exists(index+1):
-                    uf.union(index, index+1, p[1])
-            num_ccs = uf.num_ccs()
-
-            x_values.append(p[1]) # as (j, num_ccs)
-            num_ccs_seq.append(num_ccs)
-            #pairs.append( (p[1], num_ccs) ) # as (j, num_ccs)
-
-        # arity plot
-        cdf = [i/self.m_N for i in range(0,self.m_N)] # we have introduced aa one at a time
+        # 3. arity plot
+        # x_values -> self.m_pLDDT_values
         title = "Union-Find using -pLDDT"
-        filetag = "pLDDT"
-        self.plot_uf_pairs_xyz_np(np.array(x_values), np.array(num_ccs_seq), np.array(cdf), \
+        self.plot_uf_pairs_xyz_np(np.array(self.m_uf_wrapper.get_UF_values()), np.array(self.m_uf_wrapper.get_num_ccs_seq()), self.m_uf_wrapper.get_cdf(), \
                                "-pLDDT", "#connected components", "fraction of a.a.", title, filetag)
         #self.plot_uf_pairs_xy(pairs, "num-cc=f(pLDDT)", "pLDDT",  "num connected components", "numCC-pLDDT")
 
-        # PD
-        PD = uf.get_PD()
-        PD_pts = np.array(PD.get_points())
-        title = "Persistence diagram using pLDDT"
-        self.plot_PD(PD_pts, title, filetag)
 
+        # 4. entropy
         ofpath = None
-        if self.m_imode.m_dump_per_model: # toto
+        if self.m_imode.m_dump_per_model:
             ofname = "%s-afstats-histo.png" % self.m_pdb_fname
             ofpath = "%s/%s" % (self.m_odir, ofname)
-        self.m_PDstats_pLDDT = PD.entropy(ofpath, self.m_imode.m_verbose)
+        self.m_PDstats_pLDDT = self.m_uf_wrapper.get_PD().entropy(ofpath, self.m_imode.m_verbose)
+
+
 
     # Here comes the analysis on numNN
     #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -398,10 +376,8 @@ class AF_arity_finder:
             x_peaks = x[peaks]; y_peaks = y_num[peaks]
 
             # is this  a tall peak wrt n/4 for a random model ?
-            # nb: test since this function is also called for the Null model ... for which self.m_arity_result is not set
-            if self.m_arity_result is not None:
-                pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
-                self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
+            pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
+            self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])
             if  True: # i == len(self.m_persistence_thresholds)-1:
@@ -418,8 +394,7 @@ class AF_arity_finder:
         ax2.tick_params(axis='y', labelcolor='red')
 
         # arity signature: plot on the graph (quantile, arity, arity_proba)
-        # nb: test since this function is also called for the Null model ... for which self.m_arity_result is not set
-        if with_arity_sig_tags and self.m_arity_result is not None:
+        if with_arity_sig_tags:
             # [(0.25, 7, 0.43), (0.75, 13, 0.93)]
             tmp = self.m_arity_result.m_arity_triple_list
             xx = [p.m_triple[1] for p in tmp] # arities
@@ -496,7 +471,7 @@ class AF_arity_finder:
 
         # 3. UF
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_uf = Union_find_indices(self.m_N)
+        self.m_uf_ds = Union_find_DS(self.m_N)
 
         num_ccs_seq = []
         Ca_histo = []
@@ -513,7 +488,7 @@ class AF_arity_finder:
             msg = "After processing %d, num leaders and num nodes are %d %d" % (arity, num_ccs,Ca_cumsum)
             #print(msg)
 
-            self.m_uf.get_ccs()
+            self.m_uf_ds.get_ccs()
             num_ccs_seq.append(num_ccs)
 
 
@@ -541,9 +516,16 @@ class AF_arity_finder:
 
 
         title = r"Persistence diagram using arity at $r=%.2f$" % radius
-        PD = np.array(self.m_uf.get_PD().get_points())
+        PD_pts = np.array(self.m_uf_ds.get_PD().get_points())
         filetag = "arity"
-        self.plot_PD(PD, title, filetag)
+        # xfc
+        #self.plot_PD(PD_pts, title, filetag)
+        ofname = "%s-UFpd--%s.png" % (self.m_pdb_fname, filetag)
+        ofpath = "%s/%s" % (self.m_odir, ofname)
+        # self.plot_PD(PD_pts, title, filetag)
+        Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, self.m_imode.m_dump_per_model, view=False)
+        self.m_figs_infos.append( (ofname, title) )
+
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -584,8 +566,7 @@ class AF_arity_finder:
                 for p in ofpaths:
                     os.system( ("display %s" % p) )
 
-        # loading the model: return pLDDT and coords
-        # (pLDDT_pairs, coords_np) or (False, False)
+        # loading the model
         tmp1, tmp2 = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
         if tmp1 == False:
             return False
