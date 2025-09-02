@@ -3,16 +3,12 @@ import pdb
 import matplotlib.pyplot as plt
 import sys
 
-# class PD_point:
 
-#     def __init__(self, birth, death, index=0):
-#         self.m_index = index
-#         self.m_birth = birth
-#         self.m_death = death
 
-#     def get_persistence(self):
-#         return self.m_death-self.m_birth
-
+"""
+Persistence diagram stats
+"""
+#i################################################################################
 
 class PD_stats:
     s_stats_header = "cp_fraction,mean_pers, pers_entropy\n"
@@ -109,9 +105,11 @@ class Persistence_diagram_mini:
         # self.m_figs_infos.append( (ofname, title) )
 
 
-
-
+"""
+# class Union_find_data_structure
 # ATT: For indices in 0..n-1
+"""
+#i################################################################################
 class Union_find_DS:
     def __init__(self, n):
         self.m_n = n
@@ -267,12 +265,14 @@ class Union_find_DS:
             # print(p[0], len(p[1]))
         # print("Total is ",N)
 
-
+"""
+class Union_find_wrapper
+"""
+#i################################################################################
 class Union_find_wrapper:
-    def __init__(self, uf_values):
-        self.m_N = len(uf_values)
-        self.m_uf_values = sorted(uf_values)
-        self.m_pLDDT_pairs = [(i, uf_values[i]) for i in range(0, self.m_N)]
+    def __init__(self, uf_pairs):
+        self.m_N = len(uf_pairs)
+        self.m_uf_pairs = uf_pairs
 
         self.m_uf_ds = None
         self.m_num_ccs_seq = []
@@ -281,8 +281,8 @@ class Union_find_wrapper:
     def get_PD(self):
         return self.m_uf_ds.get_PD()
 
-    def get_UF_values(self):
-        return self.m_uf_values
+#    def get_UF_values(self):
+#        return self.m_uf_values
 
     def get_cdf(self):
         assert(self.m_cdf is not None)
@@ -295,24 +295,20 @@ class Union_find_wrapper:
     def run_UF(self):
         # the UF data structure
         self.m_uf_ds = Union_find_DS(self.m_N)
-
-        # process by increasing pLDDT values
-        #x_values = [] # todo: p_LDDT_values() ???
-        for j in range(0, self.m_N):
-            p = self.m_pLDDT_pairs[j] # sorted_pairs[j]
+        for p in self.m_uf_pairs:
             index = p[0]
-            print(p[0], " ",p[1])
-            self.m_uf_ds.make_set(index, p[1]) # without PD : uf.make_set(index)
+            value  = p[1]
+            self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
 
             # possibly connect to the left
             if index>0:
                 if self.m_uf_ds.exists(index-1):
-                    self.m_uf_ds.union(index, index-1, p[1])
+                    self.m_uf_ds.union(index, index-1, value)
 
             # possibly connect to the right
             if index<self.m_N-1:
                 if self.m_uf_ds.exists(index+1):
-                    self.m_uf_ds.union(index, index+1, p[1])
+                    self.m_uf_ds.union(index, index+1, value)
 
             #x_values.append(p[1]) # as (j, num_ccs)
             self.m_num_ccs_seq.append(  self.m_uf_ds.num_ccs() )
@@ -320,10 +316,6 @@ class Union_find_wrapper:
 
         # arity plot
         self.m_cdf = [i/self.m_N for i in range(0,self.m_N)] # we have introduced aa one at a time
-        #print(x_values[0:3],"\n") # xfc cleanup
-        #print(self.m_uf_values[0:3], "\n")
-        #pdb.set_trace()
-        sys.exit(self.m_num_ccs_seq)
 
     def plot_PD(self, ofpath, title, save, view):
         PD_pts = np.array(self.m_uf_ds.get_PD().get_points())

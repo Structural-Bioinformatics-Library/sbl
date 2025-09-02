@@ -223,10 +223,9 @@ class AF_arity_finder:
         self.m_points = None
         self.m_arity_pairs = []
 
+        self.m_pLDDT_pairs = None
         self.m_uf_ds = None
         self.m_uf_wrapper = None
-        self.m_pLDDT_values = []
-        self.m_pLDDT_pairs = []
 
         self.m_figs_infos = []
         self.m_arity_result = None
@@ -252,33 +251,24 @@ class AF_arity_finder:
             n = 2*N
             values = AF_null_model.stairs_model(values_range, N)
 
-        # self.m_N = n
-        # self.m_pLDDT_values = sorted([-values[i] for  i in range(0, self.m_N)])
-        # self.m_pLDDT_pairs =  [(i, -values[i]) for i in range(0, self.m_N)]
-        # pdb.set_trace()
-
         saved = self.m_imode.m_verbose
         self.m_imode.m_verbose = True
         self.uf_pLDDT(values)
         self.m_imode.m_verbose = False
 
 
+    def get_pLDDT_values(self):
+        assert(self.m_pLDDT_pairs is not None)
+        return [p[1] for p in self.m_pLDDT_pairs]
+
     def uf_pLDDT(self, values):
         self.m_N = len(values)
-        #self.m_pLDDT_values = sorted([-values[i] for  i in range(0, self.m_N)])
-        #self.m_pLDDT_pairs =  [(i, -values[i]) for i in range(0, self.m_N)] # todo xfc: get from m_uf_ds or m_uf_wrapper
 
         tmp = [(i, -values[i]) for i in range(0, len(values))]
         self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
-        self.m_pLDDT_values = [p[1] for p in self.m_pLDDT_pairs]
-
-        #print("tmp", tmp,"\n")
-        #print("values", self.m_pLDDT_values, "\n")
-        print("pairs", self.m_pLDDT_pairs)
-        pdb.set_trace()
 
         # 1. Run UF
-        self.m_uf_wrapper = Union_find_wrapper(self.m_pLDDT_values)
+        self.m_uf_wrapper = Union_find_wrapper(self.m_pLDDT_pairs)
         self.m_uf_wrapper.run_UF()
 
         # 2. PD plot
@@ -290,9 +280,8 @@ class AF_arity_finder:
         self.m_figs_infos.append( (ofname, title) )
 
         # 3. arity plot
-        # x_values -> self.m_pLDDT_values
         title = "Union-Find using -pLDDT"
-        self.plot_uf_pairs_xyz_np(np.array(self.m_uf_wrapper.get_UF_values()), np.array(self.m_uf_wrapper.get_num_ccs_seq()), self.m_uf_wrapper.get_cdf(), \
+        self.plot_uf_pairs_xyz_np(np.array(self.get_pLDDT_values()), np.array(self.m_uf_wrapper.get_num_ccs_seq()), self.m_uf_wrapper.get_cdf(), \
                                "-pLDDT", "#connected components", "fraction of a.a.", title, filetag)
         #self.plot_uf_pairs_xy(pairs, "num-cc=f(pLDDT)", "pLDDT",  "num connected components", "numCC-pLDDT")
 
@@ -414,8 +403,6 @@ class AF_arity_finder:
 
                 label = "%d,%.2f" % (xx[i], yy[i])
                 ax2.text(xx[i], yy[i], label, fontsize=10, ha='right', va='bottom')
-
-
 
         plt.grid()
         plt.title(title)
