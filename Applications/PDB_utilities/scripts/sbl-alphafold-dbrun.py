@@ -51,9 +51,15 @@ class Project:
                     continue
                 idirs.append( dpath )
 
+
+        # Null model: p-values
+        if self.m_options.action.lower() == "null-pvalue":
+            nmin=250; nmax=251; B=2000
+            # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
+            AF_null_model.get_max_Ck_muk_table(nmin, nmax, B)
+
         # Null model, no file needed
-        if self.m_options.action.lower() == "null":
-            AF_null_model.get_max_Ck_muk_statistic(10, 5)
+        elif self.m_options.action.lower() == "null":
 
             if len(self.m_options.idirs)==1:
                 odir = self.m_options.idirs[0]
@@ -114,7 +120,7 @@ parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help
 parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to highlith in the structure")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
-parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity/packing null/UF null model")
+parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity null null-pvalue")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="N for null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model: flat twins stairs")
