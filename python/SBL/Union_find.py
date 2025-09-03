@@ -6,7 +6,8 @@ import sys
 
 
 """
-Persistence diagram stats
+class PD_stats: persistence diagram stats
+class Persistence_diagram_mini: minimalistic PD
 """
 #i################################################################################
 
@@ -277,6 +278,9 @@ class Union_find_wrapper:
         self.m_uf_ds = None
         self.m_num_ccs_seq = []
         self.m_cdf = None
+
+    def get_max_num_ccs(self):
+        return max(self.m_num_ccs_seq)
 
     def get_PD(self):
         return self.m_uf_ds.get_PD()

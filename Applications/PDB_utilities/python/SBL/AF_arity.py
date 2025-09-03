@@ -219,7 +219,7 @@ class AF_arity_finder:
         self.m_persistence_thresholds = [0.025, 0.05, 0.15]
         self.m_persistence_colors = ["violet", "blue", "green", "orange", "red"]
 
-        self.m_N = None # num points
+        #self.m_N = None # num points
         self.m_points = None
         self.m_arity_pairs = []
 
@@ -232,6 +232,10 @@ class AF_arity_finder:
 
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
+
+    def get_N(self):
+        assert(self.m_pLDDT_pairs is not None)
+        return len(self.m_pLDDT_pairs)
 
     def set_persistence_thresholds(self, values):
         self.m_persistence_thresholds  = values
@@ -253,7 +257,11 @@ class AF_arity_finder:
 
         saved = self.m_imode.m_verbose
         self.m_imode.m_verbose = True
-        self.uf_pLDDT(values)
+
+        tmp = [(i, -values[i]) for i in range(0, len(values))]
+        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
+        self.uf_pLDDT()
+
         self.m_imode.m_verbose = False
 
 
@@ -261,11 +269,7 @@ class AF_arity_finder:
         assert(self.m_pLDDT_pairs is not None)
         return [p[1] for p in self.m_pLDDT_pairs]
 
-    def uf_pLDDT(self, values):
-        self.m_N = len(values)
-
-        tmp = [(i, -values[i]) for i in range(0, len(values))]
-        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing 1-pLDDT
+    def uf_pLDDT(self):
 
         # 1. Run UF
         self.m_uf_wrapper = Union_find_wrapper(self.m_pLDDT_pairs)
@@ -318,7 +322,7 @@ class AF_arity_finder:
                     uf.union(i, i-1, arity)
 
             # possibly connect to the right
-            if i<self.m_N-1:
+            if i<self.get_N()-1:
                 if uf.exists(i+1):
                     uf.union(i, i+1, arity)
         num_ccs = uf.num_ccs()
@@ -341,7 +345,7 @@ class AF_arity_finder:
     #     ps = PL_simplify_np(x, y_num, threshold, self.m_imode.m_verbose, self.m_imode.m_view)
     #     peaks = ps.simplify(None) # indices of the critical points
     #     num_loc_maxima = int((len(peaks)-1)/2)
-    #     print("peaks ", int(self.m_N/4), threshold, num_loc_maxima)
+    #     print("peaks ", int(self.get_N()/4), threshold, num_loc_maxima)
     #     return (x[peaks], y_num[peaks])
 
     # plot 2 polylines (x_i, y_i) and (x_i, z_i)
@@ -356,7 +360,7 @@ class AF_arity_finder:
 
         ## salient extrema on on the cc curve -- ax1
         for i in range(0, len(self.m_persistence_thresholds)):
-            pers_value = int(self.m_persistence_thresholds[i] * self.m_N)
+            pers_value = int(self.m_persistence_thresholds[i] * self.get_N())
             # x_peaks,y_peaks = self.uf_find_persistent_peaks(x, y_num, pers_value)
             ps = PL_simplify_np(x, y_num, pers_value, self.m_imode.m_verbose, self.m_imode.m_view)
             peaks = ps.simplify(None) # indices of the critical points
@@ -427,7 +431,7 @@ class AF_arity_finder:
         tree = BallTree(self.m_points, metric='euclidean')
 
         self.m_arity_pairs = [] # reset in case a different radius was used
-        for i in range(0, self.m_N):
+        for i in range(0, self.get_N()):
             self.m_arity_pairs.append( (i, self.range_tree_query(tree, self.m_points[i], radius)) )
 
     # this analysis performs UF on the num of neighbors
@@ -458,7 +462,7 @@ class AF_arity_finder:
 
         # 3. UF
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_uf_ds = Union_find_DS(self.m_N)
+        self.m_uf_ds = Union_find_DS(self.get_N())
 
         num_ccs_seq = []
         Ca_histo = []
@@ -471,7 +475,7 @@ class AF_arity_finder:
             Ca_histo.append(len(indices))
             Ca_cdf.append(Ca_cumsum)
 
-            num_ccs = self.process_batch(self.m_uf, arity, indices)
+            num_ccs = self.process_batch(self.m_uf_ds, arity, indices)
             msg = "After processing %d, num leaders and num nodes are %d %d" % (arity, num_ccs,Ca_cumsum)
             #print(msg)
 
@@ -493,7 +497,7 @@ class AF_arity_finder:
         # arity signature
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         arity_triples = self.CDF_inverse(self.m_unique_arities, Ca_cdf)
-        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.m_N, self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
         self.m_arity_result.set_PDstats_arity(self.m_PDstats_arity)
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
@@ -516,12 +520,12 @@ class AF_arity_finder:
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.m_N, self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
 
     def arity_pLDDT_scatter_plot(self, radius):
         ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
         ofpath = "%s/%s" % (self.m_odir, ofname)
-
+        pdb.set_trace()
         xx = [p[1] for p in self.m_arity_pairs]
         yy = [p[1] for p in self.m_pLDDT_pairs]
         r, p = scipy.stats.pearsonr(xx, yy)
@@ -554,12 +558,13 @@ class AF_arity_finder:
                     os.system( ("display %s" % p) )
 
         # loading the model
-        tmp1, tmp2 = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
-        if tmp1 == False:
+        pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
+
+        if pairs == False:
             return False
 
-        self.m_pLDDT_pairs, self.m_points = tmp1, tmp2
-        self.m_N,_ = self.m_points.shape
+        self.m_pLDDT_pairs = [(p[0], -p[1]) for p in self.m_pLDDT_pairs]
+        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
 
         # run UF using the num of neighbors
         for r in self.m_radii:
@@ -575,10 +580,11 @@ class AF_arity_finder:
         if self.m_is_AF_model:
             self.uf_pLDDT()
             self.m_arity_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
+        pdb.set_trace()
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
-        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_pdb_fname), self.m_N)
+        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_pdb_fname), self.get_N())
         caption += ". Quantile-arity signature " + str(self.m_arity_result.m_arity_triple_list)
 
         tex_label = "fig:arity-analysis-%s" % self.m_pdb_fname

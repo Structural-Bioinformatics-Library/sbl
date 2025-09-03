@@ -51,8 +51,27 @@ class Project:
                     continue
                 idirs.append( dpath )
 
+        # null model, no file needed
+        if self.m_options.action.lower() == "null":
+            if len(self.m_options.idirs)==1:
+                odir = self.m_options.idirs[0]
+            else:
+                odir = "/tmp"
+
+            fpath = "%s/N%s-range%d-%s.pdb" % (odir, self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+            cmd = "touch %s" % fpath
+            os.system(cmd)
+
+            af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
+            rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
+            rf.set_persistence_thresholds([]) # do not plot persistent points for the null model simulation
+            rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
+
+            cmd = "rm %s" % fpath
+            os.system(cmd)
+
         # Work on a list of PDB files
-        if self.m_options.fnames:
+        elif self.m_options.fnames:
             af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
 
             for fname in self.m_options.fnames:
@@ -63,18 +82,7 @@ class Project:
                     rf = AF_arity_finder(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
                     rf.run()
 
-                elif self.m_options.action.lower() == "null":
-                    fpath = "%s/N%s-range%d-%s.pdb" % (os.path.split(fname)[0], self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
 
-                    cmd = "touch %s" % fpath
-                    os.system(cmd)
-
-                    rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
-                    rf.set_persistence_thresholds([]) # do not plot persistent points for the null model simulation
-                    rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
-
-                    cmd = "rm %s" % fpath
-                    os.system(cmd)
 
         # Work on a list of directories
         elif len(idirs)>0:
