@@ -225,7 +225,6 @@ class AF_arity_finder:
         self.m_arity_pairs = []
 
         self.m_pLDDT_pairs = None
-        self.m_uf_ds = None
         self.m_uf_wrapper = None
 
         self.m_figs_infos = []
@@ -271,8 +270,8 @@ class AF_arity_finder:
     def uf_pLDDT(self):
 
         # 1. Run UF
-        self.m_uf_wrapper = Union_find_wrapper(self.m_pLDDT_pairs)
-        self.m_uf_wrapper.run_UF()
+        self.m_uf_wrapper = Union_find_wrapper(len(self.m_pLDDT_pairs))
+        self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
 
         # 2. PD plot
         filetag = "pLDDT"
@@ -311,7 +310,7 @@ class AF_arity_finder:
         return len(indices[0])
 
     # process a batch of insertions and connections
-    def process_batch(self, uf, arity, indices):
+    def process_batch(self, uf, indices, arity):
         for i in indices:
             uf.make_set(i, arity)
 
@@ -462,7 +461,7 @@ class AF_arity_finder:
 
         # 3. UF
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_uf_ds = Union_find_DS(self.get_N())
+        self.m_uf_wrapper = Union_find_wrapper(self.get_N())
 
         num_ccs_seq = []
         Ca_histo = []
@@ -470,21 +469,20 @@ class AF_arity_finder:
         Ca_cumsum = 0
         for arity in self.m_unique_arities:
             indices = np.where(num_nns == arity)[0]
+            arities = [arity]*len(indices)
             Ca_cumsum += len(indices)
 
             Ca_histo.append(len(indices))
             Ca_cdf.append(Ca_cumsum)
 
-            num_ccs = self.process_batch(self.m_uf_ds, arity, indices)
-            msg = "After processing %d, num leaders and num nodes are %d %d" % (arity, num_ccs,Ca_cumsum)
-            #print(msg)
-
-            self.m_uf_ds.get_ccs()
-            num_ccs_seq.append(num_ccs)
+            tmp = list(zip(indices, arities))
+            self.m_uf_wrapper.run_UF( tmp , batch_mode=True)
 
 
         # Convert to numpy to ease processing
         num_ccs_seq = np.array(num_ccs_seq)
+        num_ccs_seq = np.array(self.m_uf_wrapper.get_num_ccs_seq())
+
 
         #cdf = np.cumsum(counts)
         #cdf = cdf / cdf[-1]  # Normalize the CDF
@@ -507,7 +505,8 @@ class AF_arity_finder:
 
 
         title = r"Persistence diagram using arity at $r=%.2f$" % radius
-        PD_pts = np.array(self.m_uf_ds.get_PD().get_points())
+        PD_pts = np.array(self.m_uf_wrapper.get_PD().get_points())
+
         filetag = "arity"
         # xfc
         #self.plot_PD(PD_pts, title, filetag)

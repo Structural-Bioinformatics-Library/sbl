@@ -271,11 +271,10 @@ class Union_find_wrapper
 """
 #i################################################################################
 class Union_find_wrapper:
-    def __init__(self, uf_pairs):
-        self.m_N = len(uf_pairs)
-        self.m_uf_pairs = uf_pairs
+    def __init__(self, N):
+        self.m_N = N
+        self.m_uf_ds = Union_find_DS(self.m_N)
 
-        self.m_uf_ds = None
         self.m_num_ccs_seq = []
         self.m_cdf = None
 
@@ -296,10 +295,10 @@ class Union_find_wrapper:
         assert(len(self.m_num_ccs_seq) > 0)
         return self.m_num_ccs_seq
 
-    def run_UF(self):
+    def run_UF(self, pairs_index_value, batch_mode=False):
         # the UF data structure
-        self.m_uf_ds = Union_find_DS(self.m_N)
-        for p in self.m_uf_pairs:
+
+        for p in pairs_index_value:
             index = p[0]
             value  = p[1]
             self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
@@ -313,10 +312,14 @@ class Union_find_wrapper:
             if index<self.m_N-1:
                 if self.m_uf_ds.exists(index+1):
                     self.m_uf_ds.union(index, index+1, value)
+            # record every number of cc
+            if batch_mode is False:
+                self.m_num_ccs_seq.append(  self.m_uf_ds.num_ccs() )
 
-            #x_values.append(p[1]) # as (j, num_ccs)
+        # record the num of cc upon finishing to process the batch
+        if batch_mode is True:
             self.m_num_ccs_seq.append(  self.m_uf_ds.num_ccs() )
-            #pairs.append( (p[1], num_ccs) ) # as (j, num_ccs)
+
 
         # arity plot
         self.m_cdf = [i/self.m_N for i in range(0,self.m_N)] # we have introduced aa one at a time
