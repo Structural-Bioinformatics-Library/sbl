@@ -178,7 +178,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
 \sbl_begin{verbatim}
-sbl-alphafold-dbrun.py --nm-N 1000 -a null --dpm -f $afdb/tests/NA.pdb
+sbl-alphafold-dbrun.py -a null --nm-N 1000 --dpm
 \sbl_end{verbatim}
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script

@@ -175,6 +175,7 @@ class AF_arity_result:
 #i################################################################################
 # Does the arity analysis on a single file ie pdb_fpath
 #i################################################################################
+# AF_imode: interactive mode/flags
 class AF_imode:
     def __init__(self, verb, dpm, view):
         self.m_verbose = verb
@@ -255,14 +256,12 @@ class AF_arity_finder:
             n = 2*N
             values = AF_null_model.stairs_model(values_range, N)
 
-        saved = self.m_imode.m_verbose
-        self.m_imode.m_verbose = True
-
+        #saved = self.m_imode.m_verbose
+        #self.m_imode.m_verbose = True
         tmp = [(i, -values[i]) for i in range(0, len(values))]
         self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
         self.uf_pLDDT()
-
-        self.m_imode.m_verbose = False
+        #self.m_imode.m_verbose = False
 
 
     def get_pLDDT_values(self):
@@ -370,7 +369,9 @@ class AF_arity_finder:
 
             # is this  a tall peak wrt n/4 for a random model ?
             pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
-            self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
+            # nb: do not record when this function is called for the null model
+            if self.m_arity_result is not None:
+                self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])
             if  True: # i == len(self.m_persistence_thresholds)-1:
@@ -418,10 +419,9 @@ class AF_arity_finder:
 
         if self.m_imode.m_dump_per_model:
             plt.savefig(ofpath)
+            print("Dumped ",ofpath)
         self.m_figs_infos.append( (ofname, title) )
 
-        if self.m_imode.m_verbose:
-            print("Dumped ",ofpath)
         if self.m_imode.m_view:
             plt.show()
         plt.close()
@@ -525,7 +525,7 @@ class AF_arity_finder:
     def arity_pLDDT_scatter_plot(self, radius):
         ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
         ofpath = "%s/%s" % (self.m_odir, ofname)
-        pdb.set_trace()
+
         xx = [p[1] for p in self.m_arity_pairs]
         yy = [p[1] for p in self.m_pLDDT_pairs]
         r, p = scipy.stats.pearsonr(xx, yy)
@@ -563,8 +563,8 @@ class AF_arity_finder:
         if pairs == False:
             return False
 
-        self.m_pLDDT_pairs = [(p[0], -p[1]) for p in self.m_pLDDT_pairs]
-        self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
+        pairs_neg = [(p[0], -p[1]) for p in pairs]
+        self.m_pLDDT_pairs = sorted(pairs_neg, key=lambda p: p[1])   # sort by increasing -pLDDT
 
         # run UF using the num of neighbors
         for r in self.m_radii:
@@ -580,7 +580,6 @@ class AF_arity_finder:
         if self.m_is_AF_model:
             self.uf_pLDDT()
             self.m_arity_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
-        pdb.set_trace()
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
