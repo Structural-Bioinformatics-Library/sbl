@@ -53,6 +53,8 @@ class Project:
 
         # Null model, no file needed
         if self.m_options.action.lower() == "null":
+            AF_null_model.get_max_Ck_muk_statistic(10, 5)
+
             if len(self.m_options.idirs)==1:
                 odir = self.m_options.idirs[0]
             else:
