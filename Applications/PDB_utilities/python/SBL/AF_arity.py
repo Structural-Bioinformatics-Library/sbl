@@ -309,23 +309,6 @@ class AF_arity_finder:
         # print(f"Number of points found: {len(result_points)}")
         return len(indices[0])
 
-    # process a batch of insertions and connections
-    def process_batch(self, uf, indices, arity):
-        for i in indices:
-            uf.make_set(i, arity)
-
-            # possibly connect to the left
-            if i>0:
-                if uf.exists(i-1):
-                    uf.union(i, i-1, arity)
-
-            # possibly connect to the right
-            if i<self.get_N()-1:
-                if uf.exists(i+1):
-                    uf.union(i, i+1, arity)
-        num_ccs = uf.num_ccs()
-        return num_ccs
-
     # arity needed to reach q% of the number of a.a.
     def CDF_inverse(self, unique_arities, cdf):
         n = cdf.shape[0]
@@ -338,13 +321,6 @@ class AF_arity_finder:
                     break
             arity_triples.append( Arity_triple(q, unique_arities[i], round(cdf[i],2)) )
         return arity_triples
-
-    # def uf_find_persistent_peaks(self, x, y_num, threshold):
-    #     ps = PL_simplify_np(x, y_num, threshold, self.m_imode.m_verbose, self.m_imode.m_view)
-    #     peaks = ps.simplify(None) # indices of the critical points
-    #     num_loc_maxima = int((len(peaks)-1)/2)
-    #     print("peaks ", int(self.get_N()/4), threshold, num_loc_maxima)
-    #     return (x[peaks], y_num[peaks])
 
     # plot 2 polylines (x_i, y_i) and (x_i, z_i)
     def plot_uf_pairs_xyz_np(self, x, y_num, z_cdf, xlabel, ylabel, zlabel, title, filetag, with_arity_sig_tags=False):
