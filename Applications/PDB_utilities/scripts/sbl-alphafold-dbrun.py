@@ -51,12 +51,16 @@ class Project:
                     continue
                 idirs.append( dpath )
 
-
         # Null model: p-values
         if self.m_options.action.lower() == "null-pvalue":
-            nmin=250; nmax=251; B=2000
+            nmin=10; nmax=30; B=20
+            # nmin=10; nmax=1000; B=2000
             # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
-            AF_null_model.get_max_Ck_muk_table(nmin, nmax, B)
+            AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
+
+            # test pval retrieval
+            pval = AF_null_model.get_MC_pvalue(500, 1.9, B)
+            print("pval is ", pval)
 
         # Null model, no file needed
         elif self.m_options.action.lower() == "null":
