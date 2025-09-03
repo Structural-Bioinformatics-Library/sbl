@@ -119,7 +119,7 @@ class AF_arity_result:
         for triple in self.m_UFcc_locmax_pLDDT:
             values.append(str(triple.get_pt())); values.append(str(triple.get_nlm()))
         # finally: add the max num of LM observed for arity and pLDDT
-        values.append(str(-1)) # xfc bug self.m_UFcc_locmax_arity[0].get_ncc_max())) # not recorded actually # toto
+        values.append(str(-1)) # xfc bug self.m_UFcc_locmax_arity[0].get_ncc_max())) # not recorded actually
         values.append(str(self.m_UFcc_locmax_pLDDT[0].get_ncc_max()))
 
         line +=  ',' + ','.join(values) + "\n"
@@ -270,7 +270,7 @@ class AF_arity_finder:
     def uf_pLDDT(self):
 
         # 1. Run UF
-        self.m_uf_wrapper = Union_find_wrapper(len(self.m_pLDDT_pairs))
+        self.m_uf_wrapper = Union_find_wrapper(self.get_N())
         self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
 
         # 2. PD plot
@@ -452,7 +452,7 @@ class AF_arity_finder:
             Ca_cdf.append(Ca_cumsum)
 
             tmp = list(zip(indices, arities))
-            self.m_uf_wrapper.run_UF( tmp , batch_mode=True)
+            self.m_uf_wrapper.run_UF(tmp , batch_mode=True)
 
 
         # Convert to numpy to ease processing

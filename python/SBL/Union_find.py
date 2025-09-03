@@ -248,7 +248,8 @@ class Union_find_DS:
             bdates.append(self.m_birth_dates[i])
         return min(bdates)
 
-    def get_ccs(self):
+    # was: get_ccs()
+    def identify_ccs(self):
         ccs = dict()
         leaders = self.leaders()
         for l  in leaders:
@@ -283,9 +284,6 @@ class Union_find_wrapper:
 
     def get_PD(self):
         return self.m_uf_ds.get_PD()
-
-#    def get_UF_values(self):
-#        return self.m_uf_values
 
     def get_cdf(self):
         assert(self.m_cdf is not None)
