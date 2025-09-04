@@ -54,7 +54,7 @@ class Project:
         # Null model: p-values
         if self.m_options.action.lower() == "null-pvalue":
             nmin=10; nmax=30; B=20
-            # nmin=10; nmax=1000; B=2000
+            #nmin=100; nmax=500; B=2000
             # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
             AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
 
