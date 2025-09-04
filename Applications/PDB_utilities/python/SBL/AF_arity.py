@@ -246,15 +246,12 @@ class AF_arity_finder:
             #values = np.random.uniform(0, values_range, N)
             n = N
             values = AF_null_model.flat_model(values_range, N)
-
-        elif model == 'twins':
-            #values = np.concatenate( (np.random.uniform(0, values_range/2, N), np.random.uniform(0, values_range/2, N)) )
-            n = 2*N
-            values = AF_null_model.twins_model(values_range, N)
         elif model == 'stairs':
             #values = np.concatenate( (np.random.uniform(0, values_range/2-1, N), np.random.uniform(values_range/2, values_range, N)) )
             n = 2*N
             values = AF_null_model.stairs_model(values_range, N)
+        else:
+            sys.exit("Fictitious protein model unknown, exiting")
 
         #saved = self.m_imode.m_verbose
         #self.m_imode.m_verbose = True
