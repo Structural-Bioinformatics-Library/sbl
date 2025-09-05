@@ -315,3 +315,47 @@ class SBL_plots:
         if ofpath is not None:
             plt.savefig(ofpath)
             print("Dumped ",ofpath)
+
+    @staticmethod
+    def plot_x_y_boxplot(xvals, yvals, with_bounds, xlabel, ylabel, title, view=False, ofpath=None):
+        # --- Boxplot (moustache plot) ---
+        plt.figure(figsize=(8, 4))
+        plt.boxplot(yvals, labels=xvals, showmeans=True)
+        plt.xlabel(xlabel)
+        plt.ylabel(ylabel)
+        plt.title(title)
+
+        # plot the 2 polylines bounding the box plots
+        if with_bounds:
+            # --- Compute minima ---
+            mins = [min(v) for v in yvals]
+            maxs = [max(v) for v in yvals]
+            # --- Overlay minima and maxima---
+            # "ro-" = red dots connected by line
+            plt.plot(range(1, len(xvals)+1), mins, "ro-", label="Min values")
+            plt.plot(range(1, len(xvals)+1), maxs, "ro-", label="Max values")
+
+        if view:
+            plt.show()
+
+        if ofpath is not None:
+            plt.savefig(ofpath)
+            print("Dumped ",ofpath)
+
+    # As above, but violin plot
+    @staticmethod
+    def plot_x_y_violinplot(xvals, yvals, xlabel, ylabel, title, view=False, ofpath=None):
+
+        plt.figure(figsize=(8, 4))
+        plt.violinplot(yvals, positions=range(1, len(xvals) + 1), showmeans=True, showmedians=True)
+        plt.xticks(range(1, len(xvals) + 1), xvals)
+        plt.xlabel(xlabel)
+        plt.ylabel(ylabel)
+        plt.title(title)
+
+        if view:
+            plt.show()
+
+        if ofpath is not None:
+            plt.savefig(ofpath)
+            print("Dumped ",ofpath)

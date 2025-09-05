@@ -107,16 +107,53 @@ class Project:
         # database.load_from_directory(self.m_options.idirs[0], pattern)
         # vals = PALSE_DS_manipulator.convert_listoflists_to_list(cost_ave)
         mu_k = []; sigma_k = []
+        map_k2list_of_values = defaultdict(list)
         for (k, files_k) in zip(k_values, files_with_k):
             database = PALSE_xml_DB()
             database.load_from_files( files_k )
             cost_ave_values  = database.get_all_data_values_from_database("cost_ave", float) # no parsing
+            flat = [x[0] for x in cost_ave_values]
 
             cost_ave_mu = np.mean(cost_ave_values); mu_k.append(cost_ave_mu)
             cost_ave_sigma = np.std(cost_ave_values); sigma_k.append(cost_ave_sigma)
 
+            map_k2list_of_values[int(k)] = flat
+
             print("k mu sigma", k, cost_ave_mu, cost_ave_sigma)
         SBL_plots.plot_x_y_stdevy( k_values, mu_k, sigma_k, "k", "Average (ave_k)", "Average SphericalKM++ cost vs k,  with Std Dev Error Bars", view=True)
+
+        ks = list(map_k2list_of_values.keys())
+        values = [map_k2list_of_values[k] for k in ks]
+
+        with_bounds=True
+        SBL_plots.plot_x_y_boxplot(ks, values, with_bounds,  "k", "Phi_k", "SphericalKM++ cost vs k", view=True)
+        SBL_plots.plot_x_y_violinplot(ks, values, "k", "Phi_k", "SphericalKM++ cost vs k", view=True)
+
+        # # --- Boxplot (moustache plot) ---
+        # plt.figure(figsize=(8, 4))
+        # plt.boxplot(values, labels=ks, showmeans=True)
+        # plt.xlabel("k")
+        # plt.ylabel("Values")
+        # plt.title("Boxplot (moustache plot)")
+
+        # # --- Compute minima ---
+        # mins = [min(v) for v in values]
+        # maxs = [max(v) for v in values]
+        # # --- Overlay minima ---
+        # plt.plot(range(1, len(ks)+1), mins, "ro-", label="Min values")
+        # plt.plot(range(1, len(ks)+1), maxs, "ro-", label="Max values")
+
+        # # "ro-" = red dots connected by line
+        # plt.show()
+
+        # --- Violin plot ---
+        # plt.figure(figsize=(8, 4))
+        # plt.violinplot(values, positions=range(1, len(ks) + 1), showmeans=True, showmedians=True)
+        # plt.xticks(range(1, len(ks) + 1), ks)
+        # plt.xlabel("k")
+        # plt.ylabel("Values")
+        # plt.title("Violin plot")
+        # plt.show()
 
     def run_calculations(self):
         # collect the models to be processed and check
@@ -140,8 +177,10 @@ class Project:
             assert( os.path.exists(fpath_model) )
 
             (fdir,fname) = os.path.split(fpath_model)
+            if fdir == "":
+                fdir = "."
             fname = re.sub(r"\..*$","", fname)
-            odir_prefix = "results-%s" % fname
+            odir_prefix = "results-%s--repeats%s" % (fname, self.m_options.R)
 
             odir = "%s/%s" % (fdir,odir_prefix)
             print("Output directory is ", odir)
