@@ -102,27 +102,31 @@ class Project:
         k_values = list(groups.keys())       # list of values of
         files_with_k = list(groups.values()) # list of list of files having the same value k
 
+        # zip(k_values, files_with_k): does not work since k_values are strings. form sorted pairs
+        pairs = [ (int(k_values[i]), files_with_k[i]) for i in range(0, len(k_values))]
+        pairs = sorted(pairs, key = lambda x: x[0])
+
         # 3. using PALSE, extract the stats of interest
         # pattern = r".*k5.*\.xml$" # pass regexp to load/create the DB
         # database.load_from_directory(self.m_options.idirs[0], pattern)
         # vals = PALSE_DS_manipulator.convert_listoflists_to_list(cost_ave)
         mu_k = []; sigma_k = []
         map_k2list_of_values = defaultdict(list)
-        for (k, files_k) in zip(k_values, files_with_k):
+        for (k, files_k) in pairs:
             database = PALSE_xml_DB()
             database.load_from_files( files_k )
             cost_ave_values  = database.get_all_data_values_from_database("cost_ave", float) # no parsing
+            # xfc: use PALSE
             flat = [x[0] for x in cost_ave_values]
 
             cost_ave_mu = np.mean(cost_ave_values); mu_k.append(cost_ave_mu)
             cost_ave_sigma = np.std(cost_ave_values); sigma_k.append(cost_ave_sigma)
-
             map_k2list_of_values[int(k)] = flat
 
-            print("k mu sigma", k, cost_ave_mu, cost_ave_sigma)
-        SBL_plots.plot_x_y_stdevy( k_values, mu_k, sigma_k, "k", "Average (ave_k)", "Average SphericalKM++ cost vs k,  with Std Dev Error Bars", view=True)
+        SBL_plots.plot_x_y_stdevy( map_k2list_of_values.keys(), mu_k, sigma_k, "k", "Average (ave_k)", "Average SphericalKM++ cost vs k,  with Std Dev Error Bars", view=True)
 
         ks = list(map_k2list_of_values.keys())
+
         values = [map_k2list_of_values[k] for k in ks]
 
         with_bounds=True
