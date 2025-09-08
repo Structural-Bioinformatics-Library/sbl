@@ -2,7 +2,7 @@ import numpy as np
 import pdb
 import matplotlib.pyplot as plt
 import sys
-
+from collections import defaultdict
 
 
 """
@@ -107,8 +107,8 @@ class Persistence_diagram_mini:
 
 
 """
-# class Union_find_data_structure
-# ATT: For indices in 0..n-1
+Class Union_find_data_structure using  indices in 0..n-1.
+Each item can be associated by a 'birth' value, which is used to define the persistence of CCs.
 """
 #i################################################################################
 class Union_find_DS:
@@ -250,8 +250,8 @@ class Union_find_DS:
 
     # was: get_ccs()
     def identify_ccs(self):
-        ccs = dict()
-        leaders = self.leaders()
+        ccs = defaultdict(list)
+        leaders = self.leaders() # the list of nodes pointing to themselves
         for l  in leaders:
             ccs[l] = []
 
@@ -264,11 +264,14 @@ class Union_find_DS:
         N = 0
         for p in list(ccs.items()):
             N += len(p[1])
-            # print(p[0], len(p[1]))
-        # print("Total is ",N)
+        print("Total numbr of items in CCs is ",N)
+        return ccs
 
 """
-class Union_find_wrapper
+class Union_find_wrapper.
+The function run_UF() processes the pairs, that is the (index, associated value).
+The indices are the ids of the nodes of the graph processed.
+The value, if not None is the birth date of that node and thus the persistence diagram.
 """
 #i################################################################################
 class Union_find_wrapper:
@@ -293,12 +296,20 @@ class Union_find_wrapper:
         assert(len(self.m_num_ccs_seq) > 0)
         return self.m_num_ccs_seq
 
-    def run_UF(self, pairs_index_value, batch_mode=False):
+    # batch mode: we only record the num of cc upon processing all pairs
+    def run_UF(self, indices_or_pairsIndexValue, batch_mode=False):
         # the UF data structure
 
-        for p in pairs_index_value:
-            index = p[0]
-            value  = p[1]
+        for p in indices_or_pairsIndexValue:
+            if len(p)==2:
+                index = p[0]
+                value  = p[1]
+            elif len(p)==1:
+                index = p
+                value = None
+            else:
+                assert("I expect a value or a pair. Exiting")
+
             self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
 
             # possibly connect to the left
