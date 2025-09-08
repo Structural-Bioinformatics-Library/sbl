@@ -5,6 +5,7 @@ import pdb
 import sys
 
 import numpy as np
+from scipy.spatial.distance import squareform
 
 """
 # The text for the leaf nodes is going to be big so force
@@ -19,8 +20,10 @@ dendrogram(Z, leaf_label_func=llf, leaf_rotation=90,
 class Dendograms:
 
     @staticmethod
-    def dendrogram_and_clusters(fnames, dist_method, distances, clust_method, dpath, file_tag, with_labels=True, view=False):
-        (n,d) = distances.shape
+    def dendrogram_and_clusters(fnames, dist_method, distances_square, clust_method, dpath, file_tag, with_labels=True, view=False):
+        (n,d) = distances_square.shape
+
+        distances_condensed = squareform(distances_square)
 
         def llf(i):
             return fnames[i]
@@ -29,18 +32,35 @@ class Dendograms:
         # clust method: https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html
         Z = None
         if clust_method == "linkage":
-            Z = linkage(distances, 'single')
+            Z = linkage(distances_condensed, 'single')
         elif clust_method == "ward":
-            Z = ward(distances)
+            Z = ward(distances_condensed, )
 
         heights = Z[:, 2] # heights of merge steps
-        height_diffs = np.diff(heights) # gaps between consecutive heights
-        max_gap_index = np.argmax(height_diffs) # largest gap determines the cut point
-        num_clusters = len(heights) - max_gap_index
-        print("Num clusters suggested is ", num_clusters)
+        #height_diffs = np.diff(heights) # gaps between consecutive heights
+        #max_gap_index = np.argmax(height_diffs) # largest gap determines the cut point
+        #num_clusters = len(heights) - max_gap_index
+        #print("Num clusters suggested is ", num_clusters)
+        ratios = heights[1:] / heights[:-1]
+
+        t = 1.5   # example threshold
+        jumps = np.where(ratios > t)[0]
+        if len(jumps) > 0:
+            cut = jumps[0] + 1   # index where jump occurs
+        else:
+            cut = len(heights)   # no big jump → single cluster
+
+        cut = np.argmax(ratios) + 1          # largest jump
+        threshold = heights[cut]             # distance at which to cut
+
+        # number of clusters = n_samples - cut
+        n_clusters = n - cut
+        msg = "Num clusters is %d" % n_clusters
+        print(msg)
 
         # 2. cluster assignment
-        cluster_assignments = fcluster(Z, num_clusters, criterion='maxclust') - 1  # Tags between 0 and n-1
+        #cluster_assignments = fcluster(Z, n_clusters, criterion='maxclust') - 1  # Tags between 0 and n-1
+        cluster_assignments = fcluster(Z, threshold, criterion='distance')  # Tags between 0 and n-1
 
         # 3. generate the dendro
         #dendrogram(Z)

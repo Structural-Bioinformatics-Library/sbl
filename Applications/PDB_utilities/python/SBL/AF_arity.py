@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 import scipy.stats
 from scipy.signal import find_peaks
 
+
+
 import numpy as np
 from sklearn.neighbors import BallTree
 
@@ -31,6 +33,15 @@ from SBL.AF_null_model import *
 
 import ot
 import ot.plot
+
+
+def emd(args):
+    max_arity, i, j, Yi_prime, Yj_prime = args
+
+    bins = np.arange(max_arity, dtype=np.float64) # bin positions:range 0..n-1
+    M = ot.dist(bins.reshape((max_arity, 1)), bins.reshape((max_arity, 1)))
+    d = ot.emd2(Yi_prime, Yj_prime, M)  # cost since emd() returns the matrix
+    return (i, j, d)
 
 #i################################################################################
 # class Arity_triple
@@ -727,17 +738,13 @@ class AF_arity_directory:
         fnames = [re.sub("-model_v4", "", res.m_pdb_fname) for res in self.m_results]
 
         matrix_dists = np.zeros( (N,N) )
-        for i in tqdm(range(0, N-1)):
+        five_tuples = []
+        for i in range(0, N-1):
             for j in range(i+1, N):
                 res_i = self.m_results[i]; Xi = res_i.m_unique_arities; Yi = res_i.m_Ca_histo # normalized histo of Ca counts for i
                 res_j = self.m_results[j]; Xj = res_j.m_unique_arities; Yj = res_j.m_Ca_histo # normalized histo of Ca counts for j
 
-                max_arity = max(Xi.max(), Xj.max()) + 1  # +1 to include the largest index
-
-                # cost matrix to send a bin to a bin in the OT plan
-                bins = np.arange(max_arity, dtype=np.float64) # bin positions:range 0..n-1
-                M = ot.dist(bins.reshape((max_arity, 1)), bins.reshape((max_arity, 1)))
-                # print("Costs min and max:", M.min(), M.max())
+                max_arity = int(max(Xi.max(), Xj.max())) + 1  # +1 to include the largest index
 
                 # The 2 histograms must have the same num of bins
                 Yi_prime = np.zeros(max_arity)
@@ -747,16 +754,26 @@ class AF_arity_directory:
                 Yj_prime[Xj] = Yj
 
                 #g0 = ot.emd_1d(bins, bins, np_i, np_j)
-                # xfc todo : run in //
-                d = ot.emd2(Yi_prime, Yj_prime, M)  # cost since emd() returns the matrix
-                matrix_dists[i, j] = d
-                matrix_dists[j, i] = d
+                five_tuples.append( (max_arity, i,j, Yi_prime, Yj_prime) )
+
+
+        # parallel calculation
+        pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+        results = pool.map(emd, five_tuples)  # Use starmap for functions with multiple arguments
+        pool.close()  # Close the pool
+        pool.join()
+
+        for r in results:
+            i,j,d=r
+            matrix_dists[i, j] = d
+            matrix_dists[j, i] = d
 
         # print(matrix_dists)
         clust_method = "ward"
 
         with_labels=False; view=False
         sel_tag = "None-here"
+
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
 #i################################################################################
