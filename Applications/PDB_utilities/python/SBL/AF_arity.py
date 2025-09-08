@@ -16,29 +16,14 @@ from scipy.signal import find_peaks
 import numpy as np
 from sklearn.neighbors import BallTree
 
-from SBL import SBL_pytools
-from SBL_pytools import *
-
-from SBL import SBL_PDB_toolbox
-from SBL_PDB_toolbox import *
-
-from SBL import SBL_pymol_toolbox
-from SBL_pymol_toolbox import *
-
-from SBL import SBL_plots
-from SBL_plots import *
-
-from SBL import AF_toolbox
-from AF_toolbox import *
-
-from SBL import Union_find
-from Union_find import *
-
-from SBL import Polyline_persistence_simplifier
-from Polyline_persistence_simplifier import *
-
-from SBL import Clustering_visu
-from Clustering_visu import *
+from SBL.SBL_pytools import *
+from SBL.SBL_PDB_toolbox import *
+from SBL.SBL_pymol_toolbox import *
+from SBL.SBL_plots import *
+from SBL.AF_toolbox import *
+from SBL.Union_find import *
+from SBL.Polyline_persistence_simplifier import *
+from SBL.Clustering_visu import *
 
 #from SBL import AF_null_model
 #from AF_null_model import *
@@ -718,18 +703,17 @@ class AF_arity_directory:
         self.process_results_entropies()
         # self.process_results_UFcc_locmax()
 
-    # NB: used on sbl-alphafold-dbq uery
-    def run_for_subset(self, selection_set, sel_tag): # was: run_selection()
-        print("Starting // calculation for selection of size", len(selection_set))
+    # NB: used on sbl-alphafold-dbquery
+    def run_EMD_clustering(self):
+        # print("Starting // calculation for selection of size", len(selection_set))
 
-        # untar / gunzip if necessary and gather PDB files
-        AF_toolbox.prepare_directory(self.m_dpath)
         pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
 
-        pdbs_sel = []
-        for p in pdbs:
-            if os.path.basename(p) in selection_set:
-                pdbs_sel.append(p)
+        # pdbs_sel = []
+        # for p in pdbs:
+        #     if os.path.basename(p) in selection_set:
+        #         pdbs_sel.append(p)
+        pdbs_sel = pdbs
 
         print("Sizes: ", len(pdbs), len(pdbs_sel))
         self._run(pdbs_sel)
@@ -743,7 +727,7 @@ class AF_arity_directory:
         fnames = [re.sub("-model_v4", "", res.m_pdb_fname) for res in self.m_results]
 
         matrix_dists = np.zeros( (N,N) )
-        for i in range(0, N-1):
+        for i in tqdm(range(0, N-1)):
             for j in range(i+1, N):
                 res_i = self.m_results[i]; Xi = res_i.m_unique_arities; Yi = res_i.m_Ca_histo # normalized histo of Ca counts for i
                 res_j = self.m_results[j]; Xj = res_j.m_unique_arities; Yj = res_j.m_Ca_histo # normalized histo of Ca counts for j
@@ -763,6 +747,7 @@ class AF_arity_directory:
                 Yj_prime[Xj] = Yj
 
                 #g0 = ot.emd_1d(bins, bins, np_i, np_j)
+                # xfc todo : run in //
                 d = ot.emd2(Yi_prime, Yj_prime, M)  # cost since emd() returns the matrix
                 matrix_dists[i, j] = d
                 matrix_dists[j, i] = d
@@ -771,6 +756,7 @@ class AF_arity_directory:
         clust_method = "ward"
 
         with_labels=False; view=False
+        sel_tag = "None-here"
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
 #i################################################################################
@@ -795,6 +781,11 @@ class AF_arity_parallel:
     def AF_arity_directory_parallel(dpath, af_imode):
         afd = AF_arity_directory(dpath, af_imode)
         afd.run_directory()
+
+    @staticmethod
+    def AF_arity_directory_EMD_clustering(dpath, af_imode):
+        afd = AF_arity_directory(dpath, af_imode)
+        afd.run_EMD_clustering()
 
 #i################################################################################
 # Simple statistics: protein size per genome

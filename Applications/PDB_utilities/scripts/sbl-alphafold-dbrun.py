@@ -103,11 +103,18 @@ class Project:
                 dpath = re.sub("/$", "", dpath) #remove last /, if any
                 if self.m_options.action.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(dpath)
+
                 elif self.m_options.action == "arity":
                     AF_arity_parallel.AF_arity_directory_parallel(dpath, af_imode)
+
+                elif self.m_options.action == "cluster":
+                    AF_arity_parallel.AF_arity_directory_EMD_clustering(dpath, af_imode)
+
                 elif self.m_options.action == "aacount":
                     AA_count.protein_size_per_genome(dpath)
 
+                else:
+                    print( ("Action " + self.m_options.action + " is unknown") )
 
 
 
@@ -124,7 +131,7 @@ parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help
 parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to highlith in the structure")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
-parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity null null-pvalue")
+parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity null null-pvalue cluster")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="N for null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model: flat twins stairs")
