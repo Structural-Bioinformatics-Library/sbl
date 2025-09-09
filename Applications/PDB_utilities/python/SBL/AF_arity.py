@@ -802,12 +802,20 @@ class AF_arity_directory:
             if len(selection[ (ar_min, ar_max) ]) < nmax:
                 selection[ (ar_min, ar_max) ].append(r.get_fname())
 
-        print("Selection :")
+        ofpath = "%s/arity-based-selection.txt" % self.m_dpath
+
+        fp = open(ofpath, "w")
         num_cells=0; num_structs=0
         for k,v in selection.items():
             # print(k, len(v))
             num_cells += 1; num_structs += len(v)
+            fp.write( ("%s %s"  % (k[0], k[1])) )
+            for f in v:
+                fp.write(" " + f+".pdb")
+        fp.write("\n")
         print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs)
+        fp.close()
+        print("Dumped ", ofpath)
 
 #i################################################################################
 # Parralel version on all files of a directory
