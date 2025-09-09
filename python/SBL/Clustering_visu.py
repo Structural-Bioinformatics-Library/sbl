@@ -22,9 +22,18 @@ class Dendograms:
 
     @staticmethod
     def dendrogram_and_clusters(fnames, dist_method, distances_square, clust_method, dpath, file_tag, with_labels=True, view=False):
+        print(fnames)
         (n,d) = distances_square.shape
 
         distances_condensed = squareform(distances_square)
+
+        ofpath = "%s/%s-%s-distancesHisto.png" % ( os.path.dirname(dpath), os.path.basename(dpath), file_tag)
+        plt.hist(distances_condensed)
+        if view:
+            plt.show()
+        plt.savefig(ofpath)
+        plt.close()
+        print("Dumped ", ofpath)
 
         def llf(i):
             return fnames[i]
@@ -61,12 +70,8 @@ class Dendograms:
         #cut_index = np.argmax(ratios) + 1        # largest jump
         #threshold = heights[cut_index]             # distance at which to cut_index
         threshold = (heights[cut_index] + heights[cut_index-1])/2 # cut in the middle
-
         num_clusters = n - cut_index
-
-        print(ratios)
-        msg = "Cut index is %d; num  clusters is %d; threshold is %.2f" % (cut_index, num_clusters, threshold)
-        print(msg)
+        # msg = "Cut index is %d; num  clusters is %d; threshold is %.2f" % (cut_index, num_clusters, threshold); print(msg)
 
         # 2. cluster assignment
         cluster_assignments = scipy.cluster.hierarchy.fcluster(Z, threshold, criterion='distance')     # Tags between 0 and n-1
@@ -91,29 +96,29 @@ class Dendograms:
         plt.ylabel(dist_method)
         plt.tight_layout()  # to ensure long labels are not cut out
         ofpath = "%s/%s-%s.png" % ( os.path.dirname(dpath), os.path.basename(dpath), file_tag)
-        if True: #view:
+        if view:
             plt.show()
         plt.savefig(ofpath)
         plt.close()
         print("Dumped ", ofpath)
 
         # 5. clusters into txt file
-        ordered_labels = dendro['ivl']  # Leaf labels in dendrogram order: strings '0' to 'n-1'
-        leaf_order = dendro['leaves']    # Leaf indices in the dendrogram order: integers 0..n-1
-        ordered_tags = [cluster_assignments[i] for i in leaf_order] # Map cluster assignments to dendrogram order
-        pdb.set_trace()
-        num_tags = len(list(set(ordered_tags)))
-        msg = "Num clusters and num tags %d %d" % (num_clusters, num_tags)
-        print(msg)
+        leaves_permutation = dendro['leaves']    # Leaf indices in the dendrogram order: permutation of 0..n-1
+        leaves_labels = dendro['ivl']  # Leaf labels in dendrogram order: strings '0' to 'n-1'
+
+        cluster_tags = [cluster_assignments[i]-1 for i in leaves_permutation] # Map cluster assignments to dendrogram order
+        num_tags = len(list(set(cluster_tags)))
 
         ofpath  = "%s/clusters-%s.txt" % (dpath, file_tag)
         with open(ofpath, 'w') as fp:
-            for label, fname, tag in zip(ordered_labels, fnames, ordered_tags):
-                fp.write(f"{label} {fname} {tag}\n")
+            fp.write("# fileIndex fileName clusterIndex\n")
+            for index, tag in zip(leaves_permutation, cluster_tags):
+                fname = fnames[index]
+                fp.write(f"{index} {fname} {tag}\n")
         print("Dumped ", ofpath)
         fp.close()
 
-
+        msg = "Num clusters and num tags %d %d" % (num_clusters, num_tags); print(msg)
 
     @staticmethod
     def plot_dendogram_circular(fnames, dist_method, distances, clust_method, ofpath, view=False):

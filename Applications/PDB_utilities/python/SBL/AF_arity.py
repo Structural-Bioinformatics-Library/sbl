@@ -725,19 +725,21 @@ class AF_arity_directory:
         # self.process_results_UFcc_locmax()
 
     # NB: used on sbl-alphafold-dbquery
-    def run_EMD_clustering(self):
-        # print("Starting // calculation for selection of size", len(selection_set))
-        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+    def run_EMD_clustering(self, filtered_structures):
+        pdbs = []
+        if filtered_structures is not None:
+            with open(filtered_structures, "r") as f:
+                for line in f:
+                    matches = re.findall(r'\S+\.pdb', line)
+                    for m in matches:
+                        fpath = "%s/%s" % (self.m_dpath, m)
+                        assert( os.path.exists(fpath) )
+                        pdbs.append( fpath )
+        else:
+            # print("Starting // calculation for selection of size", len(selection_set))
+            pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
 
-        # pdbs_sel = []
-        # for p in pdbs:
-        #     if os.path.basename(p) in selection_set:
-        #         pdbs_sel.append(p)
-        pdbs_sel = pdbs
-
-        print("Sizes: ", len(pdbs), len(pdbs_sel))
-        self._run(pdbs_sel)
-        print("Results", len(self.m_results))
+        self._run(pdbs)
 
         # https://pythonot.github.io/auto_examples/plot_OT_1D.html#sphx-glr-auto-examples-plot-ot-1d-py
         # compue pairwise distances and dendogram
@@ -782,7 +784,7 @@ class AF_arity_directory:
         clust_method = "ward"
 
         with_labels=False; view=False
-        sel_tag = "None-here"
+        sel_tag = "clustering"
 
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
@@ -841,9 +843,9 @@ class AF_arity_parallel:
         afd.run_directory()
 
     @staticmethod
-    def AF_arity_directory_EMD_clustering(dpath, af_imode):
+    def AF_arity_directory_EMD_clustering(dpath, filtered_structures, af_imode):
         afd = AF_arity_directory(dpath, af_imode)
-        afd.run_EMD_clustering()
+        afd.run_EMD_clustering(filtered_structures)
 
     @staticmethod
     def AF_arity_directory_sample_arity_map(dpath, af_imode):

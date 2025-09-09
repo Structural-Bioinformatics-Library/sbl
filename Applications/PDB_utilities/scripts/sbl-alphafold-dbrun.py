@@ -108,10 +108,10 @@ class Project:
                     AF_arity_parallel.AF_arity_directory_parallel(dpath, af_imode)
 
                 elif self.m_options.action == "cluster":
-                    AF_arity_parallel.AF_arity_directory_EMD_clustering(dpath, af_imode)
+                    AF_arity_parallel.AF_arity_directory_EMD_clustering(dpath, self.m_options.filtered_structures, af_imode)
 
                 elif self.m_options.action == "sample-arity-map":
-                    AF_arity_parallel.AF_arity_directory_sample_arity_map(dpath, af_imode)
+                    AF_arity_parallel.AF_arity_directory_sample_arity_map(dpath,  af_imode)
 
                 elif self.m_options.action == "aacount":
                     AA_count.protein_size_per_genome(dpath)
@@ -130,6 +130,8 @@ parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Pa
 parser.add_argument("-d", "--idirs", nargs='+', default=[], dest="idirs", help="input directory with input PDB/mmcif files")
 parser.add_argument("-D", "--Idir", default=None, dest="Idir", help="Directory of directories")
 parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help="List of PDB fnames")
+
+parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fnames used to restrain a directory")
 
 parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to highlith in the structure")
 
