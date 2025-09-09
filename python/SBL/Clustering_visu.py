@@ -58,6 +58,7 @@ class Dendograms:
         # whence the possible division giving ratios
         heights = Z[:, 2]
         ratios = heights[1:] / heights[:-1]
+        msg = "Min and max ratios in dendrogram are %.2f %.2f"  % (min(ratios), max(ratios)); print(msg)
 
         t = 1.5   # example threshold
         jumps = np.where(ratios > t)[0]
@@ -67,7 +68,7 @@ class Dendograms:
         #    cut_index = len(heights)   # no big jump → single cluster
 
         cut_index = jumps[0]+1                     # first jump
-        #cut_index = np.argmax(ratios) + 1        # largest jump
+        cut_index = np.argmax(ratios) + 1        # largest jump
         #threshold = heights[cut_index]             # distance at which to cut_index
         threshold = (heights[cut_index] + heights[cut_index-1])/2 # cut in the middle
         num_clusters = n - cut_index
@@ -104,7 +105,7 @@ class Dendograms:
 
         # 5. clusters into txt file
         leaves_permutation = dendro['leaves']    # Leaf indices in the dendrogram order: permutation of 0..n-1
-        leaves_labels = dendro['ivl']  # Leaf labels in dendrogram order: strings '0' to 'n-1'
+        leaves_labels = dendro['ivl']            # Corresponding labels ie strings
 
         cluster_tags = [cluster_assignments[i]-1 for i in leaves_permutation] # Map cluster assignments to dendrogram order
         num_tags = len(list(set(cluster_tags)))
@@ -118,7 +119,7 @@ class Dendograms:
         print("Dumped ", ofpath)
         fp.close()
 
-        msg = "Num clusters and num tags %d %d" % (num_clusters, num_tags); print(msg)
+        msg = "Num clusters at threshold %.2f and num tags: %d %d" % (t, num_clusters, num_tags); print(msg)
 
     @staticmethod
     def plot_dendogram_circular(fnames, dist_method, distances, clust_method, ofpath, view=False):
