@@ -787,7 +787,7 @@ class AF_arity_directory:
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
 
-    def run_sample_arity_map(self):
+    def run_sample_arity_map(self, nmax=5):
         # print("Starting // calculation for selection of size", len(selection_set))
         pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
 
@@ -799,12 +799,15 @@ class AF_arity_directory:
         selection = defaultdict(list)
         for r in self.m_results:
             (ar_min, ar_max) = r.get_extreme_arities()
-            selection[ (ar_min, ar_max) ].append(r.get_fname())
+            if len(selection[ (ar_min, ar_max) ]) < nmax:
+                selection[ (ar_min, ar_max) ].append(r.get_fname())
 
         print("Selection :")
+        num_cells=0; num_structs=0
         for k,v in selection.items():
-            print(k, len(v))
-
+            # print(k, len(v))
+            num_cells += 1; num_structs += len(v)
+        print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs)
 
 #i################################################################################
 # Parralel version on all files of a directory
