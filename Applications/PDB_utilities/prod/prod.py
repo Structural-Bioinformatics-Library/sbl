@@ -35,7 +35,7 @@ def load_distances(ifpath):
             dico[ (min(aux[0], aux[1]), max(aux[0], aux[1])) ] = aux[2]
     return dico
 
-def cmp(dico1, dico2):
+def cmp_dicos(dico1, dico2):
     xx = []; yy = []
     for k,v in dico1.items():
         if k in dico2:
@@ -50,12 +50,25 @@ def cmp(dico1, dico2):
     plt.savefig("test-cmp.png")
     plt.close()
 
+def cmp(ifpath1, ifpath2):
+    dists1 =  load_distances(ifpath1)
+    print(len(dists1))
+    dists2 =  load_distances(ifpath2)
+    print(len(dists2))
+    cmp_dicos(dists1, dists2)
+
+
+def compute_kpax():
+
+1. glob
+2. sample
+3. map
+
+sbl-kpax-iterative-alignment.exe -f human-AF-P15121-F1-model_v4.pdb -f human-AF-Q96MU5-F1-model_v4.pdb --load-chains A --load-chains A --log -o AB
+
+
+
+## cmp EMD and FoldSeek
 ifpath1 = "%s/HSapiens/distances-emd.txt" % getenv_or_die("AFDB")
-dists1 =  load_distances(ifpath1)
-print(len(dists1))
-
 ifpath2 = "%s/HSapiens/selection/distances-foldseek.txt" % getenv_or_die("AFDB")
-dists2 =  load_distances(ifpath2)
-print(len(dists2))
-
-cmp(dists1, dists2)
+cmp(ifpath1, ifpath2)
