@@ -1,3 +1,4 @@
+import scipy.cluster.hierarchy
 from scipy.cluster.hierarchy import dendrogram, linkage, ward, fcluster
 import matplotlib.pyplot as plt
 import os
@@ -30,55 +31,67 @@ class Dendograms:
 
         # 1. Hierarchical clustering
         # clust method: https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html
+        #SciPy returns a linkage matrix Z of shape (n-1, 4) -- n-1 merges required to connect the n samples
+        # Z[i, 0]	Index of the first cluster merged at step i
+        # Z[i, 1]	Index of the second cluster merged at step i
+        # Z[i, 2]	Distance (or height) at which these clusters were merged
+        # Z[i, 3]	Number of original observations in the newly formed cluster
+        # NB: Z[0]: first merge ie clostst  2 points
+
         Z = None
         if clust_method == "linkage":
-            Z = linkage(distances_condensed, 'single')
+            Z = scipy.cluster.hierarchy.linkage(distances_condensed, 'single')
         elif clust_method == "ward":
-            Z = ward(distances_condensed, )
+            Z = scipy.cluster.hierarchy.ward(distances_condensed)
 
-        heights = Z[:, 2] # heights of merge steps
-        #height_diffs = np.diff(heights) # gaps between consecutive heights
-        #max_gap_index = np.argmax(height_diffs) # largest gap determines the cut point
-        #num_clusters = len(heights) - max_gap_index
-        #print("Num clusters suggested is ", num_clusters)
+        # heights of merge steps; sorted by increasing values
+        # the tree is binary i.e. (L, R, Father): values are (min(L, R), max(L, R), Father)
+        # whence the possible division giving ratios
+        heights = Z[:, 2]
         ratios = heights[1:] / heights[:-1]
 
         t = 1.5   # example threshold
         jumps = np.where(ratios > t)[0]
-        if len(jumps) > 0:
-            cut = jumps[0] + 1   # index where jump occurs
-        else:
-            cut = len(heights)   # no big jump → single cluster
+        #if len(jumps) > 0:
+        #    cut_index = jumps[0] + 1   # index where jump occurs
+        #else:
+        #    cut_index = len(heights)   # no big jump → single cluster
 
-        cut = np.argmax(ratios) + 1          # largest jump
-        threshold = heights[cut]             # distance at which to cut
+        cut_index = jumps[0]+1                     # first jump
+        #cut_index = np.argmax(ratios) + 1        # largest jump
+        #threshold = heights[cut_index]             # distance at which to cut_index
+        threshold = (heights[cut_index] + heights[cut_index-1])/2 # cut in the middle
 
-        # number of clusters = n_samples - cut
-        n_clusters = n - cut
-        msg = "Num clusters is %d" % n_clusters
+        num_clusters = n - cut_index
+
+        print(ratios)
+        msg = "Cut index is %d; num  clusters is %d; threshold is %.2f" % (cut_index, num_clusters, threshold)
         print(msg)
 
         # 2. cluster assignment
-        #cluster_assignments = fcluster(Z, n_clusters, criterion='maxclust') - 1  # Tags between 0 and n-1
-        cluster_assignments = fcluster(Z, threshold, criterion='distance')  # Tags between 0 and n-1
+        cluster_assignments = scipy.cluster.hierarchy.fcluster(Z, threshold, criterion='distance')     # Tags between 0 and n-1
+        #cluster_assignments = scipy.cluster.hierarchy.fcluster(Z, num_clusters, criterion='maxclust') - 1  # Tags between 0 and n-1
 
         # 3. generate the dendro
         #dendrogram(Z)
         plt.figure(figsize=(10, 5))
 
+        # NB: using color_thresholds:
+        # Colors all the descendent links below a cluster node the same color if is the first node below the cut threshold .
         if with_labels:
-            dendro = dendrogram(Z, leaf_label_func=llf, leaf_rotation=90, leaf_font_size=12)
+            dendro = dendrogram(Z, color_threshold=threshold, leaf_label_func=llf, leaf_rotation=90, leaf_font_size=12)
         else:
-            dendro = dendrogram(Z) #, color_threshold=heights[max_gap_index])
+            dendro = dendrogram(Z ,color_threshold=threshold)
 
         # 4. save dendro to file
         title = "Clustering with %s, %d observations" % (dist_method, n)
         plt.title(title)
+        plt.axhline(y=threshold, c="k", ls="--")
         plt.xlabel('Sample Index')
         plt.ylabel(dist_method)
         plt.tight_layout()  # to ensure long labels are not cut out
         ofpath = "%s/%s-%s.png" % ( os.path.dirname(dpath), os.path.basename(dpath), file_tag)
-        if view:
+        if True: #view:
             plt.show()
         plt.savefig(ofpath)
         plt.close()
@@ -88,6 +101,9 @@ class Dendograms:
         ordered_labels = dendro['ivl']  # Leaf labels in dendrogram order
         leaf_order = dendro['leaves']    # Leaf indices in the dendrogram order
         ordered_tags = [cluster_assignments[i] for i in leaf_order] # Map cluster assignments to dendrogram order
+        num_tags = len(list(set(ordered_tags)))
+        msg = "Num clusters and num tags %d %d" % (num_clusters, num_tags)
+        print(msg)
 
         ofpath  = "%s/clusters-%s.txt" % (dpath, file_tag)
         with open(ofpath, 'w') as fp:
