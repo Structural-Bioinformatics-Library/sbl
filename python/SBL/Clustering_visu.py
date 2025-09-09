@@ -22,7 +22,6 @@ class Dendograms:
 
     @staticmethod
     def dendrogram_and_clusters(fnames, dist_method, distances_square, clust_method, dpath, file_tag, with_labels=True, view=False):
-        print(fnames)
         (n,d) = distances_square.shape
 
         distances_condensed = squareform(distances_square)
@@ -58,7 +57,6 @@ class Dendograms:
         # whence the possible division giving ratios
         heights = Z[:, 2]
         ratios = heights[1:] / heights[:-1]
-        msg = "Min and max ratios in dendrogram are %.2f %.2f"  % (min(ratios), max(ratios)); print(msg)
 
         t = 1.5   # example threshold
         jumps = np.where(ratios > t)[0]
@@ -112,13 +110,14 @@ class Dendograms:
 
         ofpath  = "%s/clusters-%s.txt" % (dpath, file_tag)
         with open(ofpath, 'w') as fp:
-            fp.write("# fileIndex fileName clusterIndex\n")
+            fp.write("# itemIndex fileName clusterIndex\n")
             for index, tag in zip(leaves_permutation, cluster_tags):
                 fname = fnames[index]
                 fp.write(f"{index} {fname} {tag}\n")
         print("Dumped ", ofpath)
         fp.close()
 
+        msg = "Min and max ratios in dendrogram are %.2f %.2f"  % (min(ratios), max(ratios)); print(msg)
         msg = "Num clusters at threshold %.2f and num tags: %d %d" % (t, num_clusters, num_tags); print(msg)
 
     @staticmethod
