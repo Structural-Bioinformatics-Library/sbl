@@ -812,8 +812,8 @@ class AF_arity_directory:
             fp.write( ("%s %s"  % (k[0], k[1])) )
             for f in v:
                 fp.write(" " + f+".pdb")
-        fp.write("\n")
-        print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs)
+            fp.write("\n")
+        print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs, (1.0*num_structs)/len(pdbs))
         fp.close()
         print("Dumped ", ofpath)
 
