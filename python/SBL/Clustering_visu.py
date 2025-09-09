@@ -58,7 +58,7 @@ class Dendograms:
         heights = Z[:, 2]
         ratios = heights[1:] / heights[:-1]
 
-        t = 1.5   # example threshold
+        t = 1.25   # example threshold
         jumps = np.where(ratios > t)[0]
         #if len(jumps) > 0:
         #    cut_index = jumps[0] + 1   # index where jump occurs
