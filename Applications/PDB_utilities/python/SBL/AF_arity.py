@@ -724,9 +724,12 @@ class AF_arity_directory:
         self.process_results_entropies()
         # self.process_results_UFcc_locmax()
 
+
+
     # NB: used on sbl-alphafold-dbquery
     def run_EMD_clustering(self, filtered_structures):
         pdbs = []
+        # process only structures in the file passed as argument
         if filtered_structures is not None:
             with open(filtered_structures, "r") as f:
                 for line in f:
@@ -735,6 +738,7 @@ class AF_arity_directory:
                         fpath = "%s/%s" % (self.m_dpath, m)
                         assert( os.path.exists(fpath) )
                         pdbs.append( fpath )
+        # process all structures from the directory
         else:
             # print("Starting // calculation for selection of size", len(selection_set))
             pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
@@ -775,19 +779,28 @@ class AF_arity_directory:
         pool.close()  # Close the pool
         pool.join()
 
+        dists_emd = {}
         for r in results:
             i,j,d=r
             matrix_dists[i, j] = d
             matrix_dists[j, i] = d
+            f_i = self.m_results[i].get_fname(); f_i = re.sub(r"\.pdb", "", f_i)
+            f_j = self.m_results[j].get_fname(); f_j = re.sub(r"\.pdb", "", f_j)
+            dists_emd[ (min(f_i,f_j), max(f_i,f_j)) ] = d
 
         # print(matrix_dists)
         clust_method = "ward"
 
         with_labels=False; view=False
         sel_tag = "clustering"
-
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
+        ofpath = "%s/distances-emd.txt" % self.m_dpath
+        fp = open(ofpath, "w")
+        for k,v in dists_emd.items():
+            fp.write( ("%s %s %.3f\n" % (k[0], k[1], v)) )
+        fp.close()
+        print("Dumped ",ofpath)
 
     def run_sample_arity_map(self, nmax=5):
         # print("Starting // calculation for selection of size", len(selection_set))
@@ -818,6 +831,7 @@ class AF_arity_directory:
         print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs, (1.0*num_structs)/len(pdbs))
         fp.close()
         print("Dumped ", ofpath)
+
 
 #i################################################################################
 # Parralel version on all files of a directory
