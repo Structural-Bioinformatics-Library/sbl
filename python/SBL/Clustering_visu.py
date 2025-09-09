@@ -98,17 +98,18 @@ class Dendograms:
         print("Dumped ", ofpath)
 
         # 5. clusters into txt file
-        ordered_labels = dendro['ivl']  # Leaf labels in dendrogram order
-        leaf_order = dendro['leaves']    # Leaf indices in the dendrogram order
+        ordered_labels = dendro['ivl']  # Leaf labels in dendrogram order: strings '0' to 'n-1'
+        leaf_order = dendro['leaves']    # Leaf indices in the dendrogram order: integers 0..n-1
         ordered_tags = [cluster_assignments[i] for i in leaf_order] # Map cluster assignments to dendrogram order
+        pdb.set_trace()
         num_tags = len(list(set(ordered_tags)))
         msg = "Num clusters and num tags %d %d" % (num_clusters, num_tags)
         print(msg)
 
         ofpath  = "%s/clusters-%s.txt" % (dpath, file_tag)
         with open(ofpath, 'w') as fp:
-            for label, tag in zip(ordered_labels, ordered_tags):
-                fp.write(f"{label}: {tag}\n")
+            for label, fname, tag in zip(ordered_labels, fnames, ordered_tags):
+                fp.write(f"{label} {fname} {tag}\n")
         print("Dumped ", ofpath)
         fp.close()
 

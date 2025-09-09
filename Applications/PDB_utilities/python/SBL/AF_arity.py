@@ -55,6 +55,10 @@ class Arity_triple:
         return self.m_triple[1]
     def get_quantile(self):
         return self.m_triple[0]
+    def get_str(self):
+        a,b,c=self.m_triple
+        return "quantile arity cdf_value: %.2f %d %.2f" % (a,b,c)
+
 
 class Persistent_maximum_triple:
     def __init__(self, persistence_threshold, num_loc_maxima, max_nlm):
@@ -86,6 +90,12 @@ class AF_arity_result:
         # we store pairs (pers_value, num persistent loc max)
         self.m_UFcc_locmax_arity = []
         self.m_UFcc_locmax_pLDDT = []
+
+    def get_fname(self):
+        return self.m_pdb_fname
+
+    def get_extreme_arities(self):
+        return (int(self.m_arity_triple_list[0].get_arity()), int(self.m_arity_triple_list[-1].get_arity()))
 
     def record_persistent_maxima(self, triple, label):
         if re.search("arity", label, re.IGNORECASE):
@@ -717,7 +727,6 @@ class AF_arity_directory:
     # NB: used on sbl-alphafold-dbquery
     def run_EMD_clustering(self):
         # print("Starting // calculation for selection of size", len(selection_set))
-
         pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
 
         # pdbs_sel = []
@@ -735,7 +744,8 @@ class AF_arity_directory:
         N = len(self.m_results)
 
         # fnames = [chr(65+i) for i in range(0,N)]
-        fnames = [re.sub("-model_v4", "", res.m_pdb_fname) for res in self.m_results]
+        #fnames = [re.sub("-model_v4", "", res.m_pdb_fname) for res in self.m_results]
+        fnames = [res.m_pdb_fname for res in self.m_results]
 
         matrix_dists = np.zeros( (N,N) )
         five_tuples = []
@@ -776,6 +786,26 @@ class AF_arity_directory:
 
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
+
+    def run_sample_arity_map(self):
+        # print("Starting // calculation for selection of size", len(selection_set))
+        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+
+        pdbs_sel = pdbs
+        print("Sizes: ", len(pdbs), len(pdbs_sel))
+        self._run(pdbs_sel)
+        print("Results", len(self.m_results))
+
+        selection = defaultdict(list)
+        for r in self.m_results:
+            (ar_min, ar_max) = r.get_extreme_arities()
+            selection[ (ar_min, ar_max) ].append(r.get_fname())
+
+        print("Selection :")
+        for k,v in selection.items():
+            print(k, len(v))
+
+
 #i################################################################################
 # Parralel version on all files of a directory
 #i################################################################################
@@ -803,6 +833,13 @@ class AF_arity_parallel:
     def AF_arity_directory_EMD_clustering(dpath, af_imode):
         afd = AF_arity_directory(dpath, af_imode)
         afd.run_EMD_clustering()
+
+    @staticmethod
+    def AF_arity_directory_sample_arity_map(dpath, af_imode):
+        afd = AF_arity_directory(dpath, af_imode)
+        afd.run_sample_arity_map()
+
+
 
 #i################################################################################
 # Simple statistics: protein size per genome

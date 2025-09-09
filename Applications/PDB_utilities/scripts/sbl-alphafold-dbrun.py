@@ -110,6 +110,9 @@ class Project:
                 elif self.m_options.action == "cluster":
                     AF_arity_parallel.AF_arity_directory_EMD_clustering(dpath, af_imode)
 
+                elif self.m_options.action == "sample-arity-map":
+                    AF_arity_parallel.AF_arity_directory_sample_arity_map(dpath, af_imode)
+
                 elif self.m_options.action == "aacount":
                     AA_count.protein_size_per_genome(dpath)
 
