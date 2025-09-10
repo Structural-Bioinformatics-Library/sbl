@@ -621,7 +621,7 @@ Note that the position is used in the conformation, not in the molecular covalen
 
 \tored{================where is this used??????????}
 
-\ored{(GC) is_residue_heavy_atoms_embedded works by counting the number of heavy atoms using Is_Heavy 
+\tored{(GC) is_residue_heavy_atoms_embedded works by counting the number of heavy atoms using Is_Heavy 
 predicate and Residue_atoms_iterator, and checking the value depending on the residue type. Information
 on the number of heavy atoms per a.a type is stored in the RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE static
 map.}

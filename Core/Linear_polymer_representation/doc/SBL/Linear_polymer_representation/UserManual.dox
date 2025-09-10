@@ -156,7 +156,7 @@ well defined:
 
 \li \latex{\traceBB}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
 
-\li \latgex{\traceSC}: the side chain trace, that is the list of heavy atoms on the side chain.
+\li \latex{\traceSC}: the side chain trace, that is the list of heavy atoms on the side chain.
 
 A dihdedral angle is defined by a 4-tuple, corresponding in practice
 to four atoms of the molecular covalent structure (a boost graph).
@@ -308,7 +308,7 @@ This explains the following design:
       //typedef typename Conformation_type::Point_3                                  Point_3;// Not possible: the conformation does not have to define a Point_3
 \endcode
 
-\section sec-Linear_polymer_representation-advanced Examples
+\section sec-Linear_polymer_representation-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Two examples are provided in the SBL:

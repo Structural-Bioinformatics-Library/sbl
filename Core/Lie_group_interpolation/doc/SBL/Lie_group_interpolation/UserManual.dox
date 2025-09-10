@@ -150,7 +150,7 @@ pi/2 rotation
 <tr><td class="caption"> 
 <b> Interpolating between two rigid motions, each defined by a frame in this case. </b>
 Ply file generated with the command
-\verbabim
+\verbatim
 ./sbl-lie-interpolator.exe --input data/moving-between-two-frames.txt --n 100
 \endverbatim
 </td></tr>
