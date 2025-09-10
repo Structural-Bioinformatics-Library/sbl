@@ -73,6 +73,11 @@ namespace SBL {
        */
       virtual bool check_options(std::string& message) const override;
       /*!
+       * \copydoc SBL::Modules::T_Module_option_description::transfer_options
+       */
+      void transfer_options(void);
+
+      /*!
        * \copydoc SBL::Modules::T_Module_option_description::get_output_prefix
        */
       std::string get_output_prefix(void) const override;
@@ -172,7 +177,8 @@ namespace SBL {
     private:
       std::vector<std::string> m_loaded_chains_option = {};
       std::vector<std::string> m_loaded_models_option = {};
-    
+      bool m_transfered = false; // to be done once in transfer_options()
+      
     protected:
       std::vector<std::string> m_loaded_file_paths = {};
       std::vector<std::vector<std::string>> m_loaded_chains = {};
@@ -211,6 +217,9 @@ namespace SBL {
       std::vector<int>                      m_atoms_null_occupancy;
       std::vector<char>                     m_selected_altlocs;
     };
+
+// Implementation
+//i===============================================================================
 
     template <typename Molecular_system_>
     void T_Molecular_system_loader<Molecular_system_>::add_cif_atom_to_sbl_residue(const cif::mm::atom& cif_atom, typename Molecular_system_::Residue& sbl_residue, bool is_hetatm)
@@ -290,8 +299,7 @@ namespace SBL {
     }
 
     template <class Molecular_system_>
-    bool
-    T_Molecular_system_loader<Molecular_system_>::
+    bool     T_Molecular_system_loader<Molecular_system_>::
     check_options(std::string& message) const {
       bool are_options_valid = true;
 
@@ -354,26 +362,20 @@ namespace SBL {
       return true;
     }
 
+    //Finish constructing loaded chains/models attribute from options
+    // For chains and models: values are stored in the tmp data members 
+    // m_loaded_chains_option and m_loaded_models_option before being moved to the final DS upon parsing
     template <class Molecular_system_>
-    void
-    T_Molecular_system_loader<Molecular_system_>::
-    load_molecular_systems(void) {
-      std::size_t nb_fp = m_loaded_file_paths.size();
-      this->m_file_exist = std::vector<bool>(nb_fp, false);
-      this->m_file_is_valid = std::vector<bool>(nb_fp, false);
-      this->m_temp_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_model_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_chain_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_atm_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_htm_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_hoh_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_alt_discarded = std::vector<std::size_t>(nb_fp, 0);
-      this->m_h_discarded = std::vector<std::size_t>(nb_fp, 0);
+    void T_Molecular_system_loader<Molecular_system_>::
+    transfer_options(void) {
 
-      //Finish constructing loaded chains/models attribute from options
+      if (m_transfered)
+	return;
+      
+      m_transfered = true; // set tag to avoid redoing it
 
       std::vector<std::string>::iterator it;
-
+      
       for (it = this->m_loaded_chains_option.begin(); it != this->m_loaded_chains_option.end(); it++){
         std::vector<std::string> chain_list = {};
         std::stringstream ss(*it);
@@ -385,7 +387,7 @@ namespace SBL {
         }
 
         this->m_loaded_chains.push_back(chain_list);
-      }
+      }// loaded chains
 
       for (it = this->m_loaded_models_option.begin(); it != this->m_loaded_models_option.end(); it++){
         std::vector<std::size_t> model_list = {};
@@ -402,7 +404,27 @@ namespace SBL {
         }
         
         this->m_loaded_models.push_back(model_list);
-      }
+      }// loaded models
+
+    }
+
+
+    template <class Molecular_system_>
+    void T_Molecular_system_loader<Molecular_system_>::
+    load_molecular_systems(void) {
+      std::size_t nb_fp = m_loaded_file_paths.size();
+      this->m_file_exist = std::vector<bool>(nb_fp, false);
+      this->m_file_is_valid = std::vector<bool>(nb_fp, false);
+      this->m_temp_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_model_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_chain_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_atm_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_htm_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_hoh_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_alt_discarded = std::vector<std::size_t>(nb_fp, 0);
+      this->m_h_discarded = std::vector<std::size_t>(nb_fp, 0);
+
+      this->transfer_options();
 
 
 

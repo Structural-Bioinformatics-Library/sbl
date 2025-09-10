@@ -68,6 +68,15 @@ typedef T_Spectraldom<Spectraldom_traits_class_sbl> Spectraldom;
 
 typedef Spectraldom::Elastic_network_model Elastic_network_model;
 
+void dump_vm(const boost::program_options::variables_map& vm) {
+    for (auto& kv : vm) {
+        std::cout << kv.first << " = ";
+        try {
+            std::cout << kv.second.as<std::string>();
+        } catch(...) {}
+        std::cout << "\n";
+    }
+}
 
 void parse_command_line(int argc, char *argv[],boost::program_options::variables_map& vm,  Protein_loader& loader)
 {
@@ -105,7 +114,7 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
   description.add( loader.add_options() );
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
-
+  
   if(argc == 1 || help) {
     std::cout << description << std::endl;
     exit(EXIT_FAILURE);
@@ -130,18 +139,18 @@ bool load_structures_list_file(std::string& structures_fpath){
   for (std::string line ; std::getline(ifs,line);) {
     if (line[0] != '#') {
 
-	  std::regex regex("\\s+");
-	  std::sregex_token_iterator it(line.cbegin(), line.cend(), regex, -1);
-	  std::vector<std::string> output;
-	  std::copy(it, std::sregex_token_iterator(), std::back_inserter(output));
-	  assert(output.size() == 2); // fpath and chainid
+      std::regex regex("\\s+");
+      std::sregex_token_iterator it(line.cbegin(), line.cend(), regex, -1);
+      std::vector<std::string> output;
+      std::copy(it, std::sregex_token_iterator(), std::back_inserter(output));
+      assert(output.size() == 2); // fpath and chainid
 
       std::string pdb_fpath = output[0];
       std::string pdb_chain = output[1];
-	  //std::string parent_path = std::filesystem::path(pdb_fpath).parent_path().string();
-	  //std::string pdb_filename = std::filesystem::path(pdb_fpath).filename().string();
+      //std::string parent_path = std::filesystem::path(pdb_fpath).parent_path().string();
+      //std::string pdb_filename = std::filesystem::path(pdb_fpath).filename().string();
 
-	  std::filesystem::directory_entry pdb_fpath_system(pdb_fpath);
+      std::filesystem::directory_entry pdb_fpath_system(pdb_fpath);
       if (!pdb_fpath_system.exists() || !pdb_fpath_system.is_regular_file()){
         std::cerr << "Pdb file "<< line <<" is invalid" << std::endl;
         return false;
@@ -156,6 +165,7 @@ bool load_structures_list_file(std::string& structures_fpath){
       ++file_count;
     }
   }
+  
   if (file_count == 0){
     std::cerr << "pdb path file is empty" << std::endl;
     return false;
@@ -169,12 +179,13 @@ int main(int argv, char** argc) {
 
   Protein_loader loader;
   Protein_loader::Molecular_covalent_structure_loader& mcsl = loader.get_molecular_covalent_structure_loader();
-
+  
   // add spectraldom options and parse command line
   // bool help  = false;
   boost::program_options::variables_map vm;
   parse_command_line(argv, argc, vm, loader);
-
+  mcsl.transfer_options();
+  
   // Spectraldom mode
   Spectraldom_mode spectraldom_mode = Spectraldom_mode::Spectraldom_DM;//default
   if (vm.count("mode")){
@@ -234,9 +245,9 @@ int main(int argv, char** argc) {
 
     my_files.push_back(std::get<0>(fpath_chain));
 
-	std::regex re_dot_pdb(".pdb");
-	std::string pdbid = std::regex_replace( std::filesystem::path(std::get<0>(fpath_chain)).filename().string(), re_dot_pdb, "");
-	my_pdb_ids.push_back(pdbid);
+    std::regex re_dot_pdb(".pdb");
+    std::string pdbid = std::regex_replace( std::filesystem::path(std::get<0>(fpath_chain)).filename().string(), re_dot_pdb, "");
+    my_pdb_ids.push_back(pdbid);
 
     std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back( std::get<1>(fpath_chain) );
     my_chains.push_back( pdb_file_chains );
