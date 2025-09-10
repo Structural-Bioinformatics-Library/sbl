@@ -3,6 +3,9 @@ import re
 import pdb
 import matplotlib.pyplot as plt
 import numpy as np
+import random
+import shutil
+import glob
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -58,17 +61,31 @@ def cmp(ifpath1, ifpath2):
     cmp_dicos(dists1, dists2)
 
 
-def compute_kpax():
+def compute_kpax(dpath):
+    exe = shutil.which("sbl-kpax-iterative-alignment.exe")
 
-1. glob
-2. sample
-3. map
+    pdbs = glob.glob(os.path.join(dpath, "*.pdb"))
+    n = 10
+    subset = random.sample(pdbs, n)
 
-sbl-kpax-iterative-alignment.exe -f human-AF-P15121-F1-model_v4.pdb -f human-AF-Q96MU5-F1-model_v4.pdb --load-chains A --load-chains A --log -o AB
+    for i in range(0, n-1):
+        for j in range(i+1, n):
+            tmp = "tmp"
+            cmd = [exe, "-f", subset[i], "-f", subset[j],  "--load-chains", "A", "--load-chains", "A",  "--log",  "-o", tmp]
+            print(cmd)
+
+
+    logs = glob.glob(os.path.join(dpath, "*__log.txt"))
+    print(len(logs))
+
+
 
 
 
 ## cmp EMD and FoldSeek
 ifpath1 = "%s/HSapiens/distances-emd.txt" % getenv_or_die("AFDB")
 ifpath2 = "%s/HSapiens/selection/distances-foldseek.txt" % getenv_or_die("AFDB")
-cmp(ifpath1, ifpath2)
+#cmp(ifpath1, ifpath2)
+
+dpath = "%s/HSapiens/selection" % getenv_or_die("AFDB")
+compute_kpax(dpath)
