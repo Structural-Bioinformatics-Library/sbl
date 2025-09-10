@@ -66,6 +66,7 @@ def compute_kpax(dpath):
 
     pdbs = glob.glob(os.path.join(dpath, "*.pdb"))
     n = 100
+    N = n*(n-1)/2
     subset = random.sample(pdbs, n)
 
     for i in range(0, n-1):
@@ -76,7 +77,7 @@ def compute_kpax(dpath):
 
 
     logs = glob.glob(os.path.join(dpath, "*__log.txt"))
-    print(len(logs))
+    print("n N logs ", n, N, len(logs))
 
 
 
