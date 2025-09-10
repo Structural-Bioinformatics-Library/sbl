@@ -65,7 +65,7 @@ def compute_kpax(dpath):
     exe = shutil.which("sbl-kpax-iterative-alignment.exe")
 
     pdbs = glob.glob(os.path.join(dpath, "*.pdb"))
-    n = 10
+    n = 100
     subset = random.sample(pdbs, n)
 
     for i in range(0, n-1):
