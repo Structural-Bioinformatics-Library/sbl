@@ -23,8 +23,7 @@ from SBL_matplotlib import *
 from SBL import SVM_cluster_challenger
 from SVM_cluster_challenger import *
 
-from SBL import SESC
-from SESC import *
+from SBL.SESC import *
 
 from SBL import SESC_tools
 from SESC_tools import *
