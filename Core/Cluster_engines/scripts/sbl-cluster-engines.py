@@ -52,7 +52,7 @@ class Project:
         # warnings.simplefilter("ignore")
         self.m_options = options
         self.m_models = []
-        self.m_exe = shutil.which("sbl-cluster-k-means-cosinedist.exe")
+        self.m_exe = shutil.which(self.m_options.executable) # "sbl-cluster-k-means-cosinedist.exe"
         assert(self.m_exe is not None)
 
     # prepare the commands corresponding to the R repeats
@@ -86,13 +86,17 @@ class Project:
 
 
     def run_stats(self):
+        if len(self.m_options.idirs) != 1:
+            sys.exit("Provide the directory containing the xml files with option -d")
+
         # 1. collect all files in the directory passed as argument
+        print(self.m_options.idirs[0])
         where = ("%s/*__stats.xml" % self.m_options.idirs[0])
         files = glob.glob( where )
         print("Num files: ", len(files))
 
         # 2. find out: list of values of k; list of list of files with a given k
-        pattern = re.compile(r".*norm-k(\d+)-rep\d+__stats\.xml")
+        pattern = re.compile(r".*-k(\d+)-rep\d+__stats\.xml")
         groups = defaultdict(list)
         for f in files:
             match = pattern.search(f)
@@ -208,6 +212,9 @@ class Project:
 ##===============================================================================
 #options
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+
+parser.add_argument("--exe", dest="executable", default="sbl-cluster-k-means-euclid.exe", help="Executable: sbl-cluster-k-means-euclid.exe sbl-cluster-k-means-cosinedist.exe sbl-cluster-k-means-euclid-eigen.exe sbl-cluster-k-means-lrmsd.exe...")
+
 parser.add_argument("--dry", action="store_true", dest="dry", default=False, help="Dry run: print commands")
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")
 
