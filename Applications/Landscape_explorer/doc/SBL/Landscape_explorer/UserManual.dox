@@ -157,36 +157,23 @@ acceptance ratio should not fall below a prescribed value.</li>
 
 \f{algorithm}{
 \begin{algorithmic}
-\REQUIRE{$\energyP{p}$: potential energy function of a given
-    conformation $p$}
-\REQUIRE{Parameters governing the exploration, typically
-  the temperature $T$ and the step size $\delta$}
-\REQUIRE{$P:$ data structure hosting the conformations harvested}
-
-\STATE{}
-\STATE{Initialize the set $P$ with one conformation}
-\WHILE{\stopCond = False}
-
-
-\STATE{$p_{n} \leftarrow \selectConf{P}$}
-
-\STATE{}
-\STATE{//Extend, i.e. iteratively generate a new conformation until success}
-\STATE{//and possibly update the generation parameters}
-\STATE{//via a function call to $\updateMoveSetParams$}
-
-\STATE{$p_{e}\leftarrow \extendConf{p_{n}}$}
-
-\STATE{}
-\IF{$\acceptConf{p_{n}, p_{e}}$}
-\STATE{$\recordConf{p_e, P}$}
-\ENDIF
-\STATE{$\updateAcceptParams$}
-
-\ENDWHILE
+\Require{$\energyP{p}$: potential energy function of a given conformation $p$}
+\Require{Parameters governing the exploration, typically  the temperature $T$ and the step size $\delta$}
+\Require{$P:$ data structure hosting the conformations harvested}
+\State{Initialize the set $P$ with one conformation}
+\While{\stopCond = False}
+\State{$p_{n} \leftarrow \selectConf{P}$}
+\State{//Extend, i.e. iteratively generate a new conformation until success}
+\State{//and possibly update the generation parameters}
+\State{//via a function call to $\updateMoveSetParams$}
+\State{$p_{e}\leftarrow \extendConf{p_{n}}$}
+\If{$\acceptConf{p_{n}, p_{e}}$}
+\State{$\recordConf{p_e, P}$}
+\EndIf
+\State{$\updateAcceptParams$}
+\EndWhile
 \end{algorithmic}
-\caption{{\bf Algorithm \gensampler: a generic sampling algorithm for
-  potential energy landscapes.}}
+\caption{{\bf Algorithm \gensampler: a generic sampling algorithm for  potential energy landscapes.}}
 \f}
 
 <b>Parameters of the algorithm.</b>  By <b>parameters</b> of an
@@ -492,22 +479,19 @@ simply returns the last local minimum generated.</li>
 
 \f{algorithm}{
 \begin{algorithmic}
-\REQUIRE{$current\_proba$: fraction of so far accepted points\\
-         $target\_proba$: desired value for $current\_proba$\\
-         $nb\_accepts$: number of accepted points\\
-         $nb\_attempts$:  number of attempts for the previous\\
-         $nb\_temp\_check$: frequency at which  the condition on
-         $target\_proba$ is checked}
-
-
-\IF{$nb\_attempts  \%  nb\_temp\_check == 0$}
-\STATE{$current\_proba  \leftarrow nb\_accepts / nb\_attempts$}
-\IF{$current\_proba > target\_proba$}
-\STATE{$T \leftarrow T * \lambda_T$}
-\ELSE
-\STATE{$T \leftarrow T / \lambda_T$}
-\ENDIF
-\ENDIF
+\Require{$current\_proba$: fraction of so far accepted points}
+\Require{$target\_proba$: desired value for $current\_proba$}
+\Require{$nb\_accepts$: number of accepted points}
+\Require{$nb\_attempts$:  number of attempts for the previous}
+\Require{$nb\_temp\_check$: frequency at which  the condition on $target\_proba$ is checked}
+\If{$nb\_attempts  \%  nb\_temp\_check == 0$}
+\State{$current\_proba  \leftarrow nb\_accepts / nb\_attempts$}
+\If{$current\_proba > target\_proba$}
+\State{$T \leftarrow T * \lambda_T$}
+\Else
+\State{$T \leftarrow T / \lambda_T$}
+\EndIf
+\EndIf
 \end{algorithmic}
 \caption{{\bf Temperature adaptation for \algoBH.}
 The temperature $T$ is adapted in \algoBH (and also \algoHY) as to
@@ -668,21 +652,18 @@ Voronoi diagram implicitly, via nearest neighbor searches.
 
 \f{algorithm}{
 \begin{algorithmic}
-
-\REQUIRE{$E_{new}$: energy of the point to be inserted\\
-         $E_{old}$: energy of the currently processed point\\
-         $lambda$: preset parameter\\
-         $C$: the current conformational ensemble\\
-         $energyRange$: the current maximal energy variation of the conformational ensemble}
-
-
-\IF{$ E_{new} > E_{old} $}
-\IF{$p_{new}$ is accepted}
-\STATE{$T \leftarrow T / 2^{(E_{new}-E_{old})/0.1 * energyRange(C)}$}
-\ELSE
-\STATE{$T \leftarrow T * 2^{\lambda}$}
-\ENDIF
-\ENDIF
+\Require{$E_{new}$: energy of the point to be inserted}
+\Require{$E_{old}$: energy of the currently processed point}
+\Require{$lambda$: preset parameter}
+\Require{$C$: the current conformational ensemble}
+\Require{$energyRange$: the current maximal energy variation of the conformational ensemble}
+\If{$ E_{new} > E_{old} $}
+\If{$p_{new}$ is accepted}
+\State{$T \leftarrow T / 2^{(E_{new}-E_{old})/0.1 * energyRange(C)}$}
+\Else
+\State{$T \leftarrow T * 2^{\lambda}$}
+\EndIf
+\EndIf
 \end{algorithmic}
 \caption{{\bf Temperature adaptation for \algoTRRT.}
 In \algoTRRT, the adaptation takes into account the maximal energy

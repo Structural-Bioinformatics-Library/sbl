@@ -167,16 +167,13 @@ The implemented algorithms follows the generic design presented in  \cite cazals
 
 \f{algorithm}{
 \begin{algorithmic}[1]
-\REQUIRE{An intersection graph $G = (V,E,w)$, an integer $D \geq 1$,
-  a property $\Pi$, a spanning tree generator $\mathcal{R}$, and an
-  algorithm~$\mathcal{A}$.}
-\STATE $\mathcal{M} := \emptyset$, $\lambda := 0$
-\WHILE{$\neg~\Pi(\mathcal{M})$}
-\STATE $\lambda : = \lambda + 1$;  Compute the spanning tree $T^{\lambda} := \mathcal{R}(G,\lambda)$
-\STATE Compute $\mathcal{S}^{\lambda}$ by using
-Algorithm~$\mathcal{A}(G,T^{\lambda},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{\lambda}$
-\ENDWHILE
-\RETURN $\mathcal{S} \in \mathcal{M}$ of maximum score
+\Require{An intersection graph $G = (V,E,w)$, an integer $D \geq 1$,  a property $\Pi$, a spanning tree generator $\mathcal{R}$, and an  algorithm~$\mathcal{A}$.}
+\State $\mathcal{M} := \emptyset$, $\lambda := 0$
+\While{$\neg~\Pi(\mathcal{M})$}
+\State $\lambda : = \lambda + 1$;  Compute the spanning tree $T^{\lambda} := \mathcal{R}(G,\lambda)$
+\State Compute $\mathcal{S}^{\lambda}$ by using Algorithm~$\mathcal{A}(G,T^{\lambda},D)$;  $\mathcal{M} := \mathcal{M} \cup \mathcal{S}^{\lambda}$
+\EndWhile
+\Return $\mathcal{S} \in \mathcal{M}$ of maximum score
 \end{algorithmic}
 \caption{Generic algorithm for the $D$-\FM~problem.}
 \f}

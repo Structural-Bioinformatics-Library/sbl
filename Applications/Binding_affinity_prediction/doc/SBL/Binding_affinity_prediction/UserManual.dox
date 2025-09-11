@@ -811,22 +811,16 @@ based on the Kruskal-Wallis test, and can be found in \cite marillet2015affinity
 
 
 \anchor alg-p-val
-
 \f{algorithm}{
 \begin{algorithmic}
-\REQUIRE{$\calD$: dataset; $T_l$: a template; $p_{T_l}$:  a performance
+\Require{$\calD$: dataset; $T_l$: a template; $p_{T_l}$:  a performance
   criterion  for $Tx_l$; $\Nperm$: number of repetitions}
-    \FOR{ $q \in \{1 \dots \Nperm\}$}
-        \STATE{Randomly permute the dependent variable in $\calD$ (here the
-          affinity) to obtain $\calD^{perm}_q$}
-        \STATE{Perform 5-fold cross-validation of regression models using
-          the variables in $T_l$ on $\calD^{perm}_q$}
-        \STATE{Store the  performance criterion  in $p^{perm}_{T_l}$}
-      \ENDFOR
-      Report the approximate p-value for $T_l$ to be
-      $\frac{B+1}{\Nperm + 1}$, with $B$ the number of elements
-      in $p^{perm}_{T_l}$ which are   more extreme than 
-      $p_{T_l}$.
+    \For{ $q \in \{1 \dots \Nperm\}$}
+        \State{Randomly permute the dependent variable in $\calD$ (here the affinity) to obtain $\calD^{perm}_q$}
+        \State{Perform 5-fold cross-validation of regression models using the variables in $T_l$ on $\calD^{perm}_q$}
+        \State{Store the  performance criterion  in $p^{perm}_{T_l}$}
+      \EndFor
+      \State Report the approximate p-value for $T_l$ to be $\frac{B+1}{\Nperm + 1}$, with $B$ the number of elements in $p^{perm}_{T_l}$ which are   more extreme than $p_{T_l}$.
 \end{algorithmic}
 \caption{{\bf Computing a permutation p-value for a  binding affinity predictive model specified by a template $T_l$.} The p-value is based on a permutation test, which uses the prediction performances
 obtained on random datasets, each such dataset being obtained by

@@ -39,7 +39,10 @@ class Project:
         os.chdir(sbl_dir)
 
         cmd = "git diff %s..%s -- %s" % (branch_s, branch_t, fpath.rstrip())
-        lines = os.popen(cmd).readlines()
+        #lines = os.popen(cmd).readlines()
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding="latin-1")
+        lines = result.stdout.splitlines()
+
         return lines
 
     def diff_check(self, branch_s, dotm, branch_t):
@@ -51,7 +54,10 @@ class Project:
         print("Running command\t", cmd)
 
         # Core/Cycle_basis_finder/demos/Cycle_basis_finder/data/acrb-chainA.spec
-        lines = os.popen(cmd).readlines()
+        # lines = os.popen(cmd).readlines()
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding="latin-1")
+        lines = result.stdout.splitlines()
+
         packs = set()
         for fpath in lines:
             fpath = fpath.rstrip()
