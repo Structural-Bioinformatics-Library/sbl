@@ -332,6 +332,11 @@ class PALSE_xml_DB:
 
         def load_from_files(self, list_of_files):
                 xml_counter = 0
+
+                re_filter = re.compile("")
+                if self.input_file_filter_str != "":
+                        re_filter = re.compile(self.input_file_filter_str)
+
                 for fname in list_of_files:
                         #dir_fname = list_of_files[i][:-1]
                         #fname = os.path.split(dir_fname)[1]
