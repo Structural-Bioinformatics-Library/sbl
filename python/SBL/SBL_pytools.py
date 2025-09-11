@@ -153,6 +153,7 @@ class SBL_pytools_latex:
         return "\\end{document}\n\n"
 
     # figs_infos: list of pairs [("a/b/c.png", "some-comment")]
+    # incl_prefix: the prefix to use in includegraphics
     # ith-letter of the alphabet, i>=0: chr(65 + i)
     @staticmethod
     def figs_in_tabular(caption, tex_label, figs_infos, incl_prefix, num_c, with_ABCD=False):
