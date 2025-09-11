@@ -152,9 +152,14 @@ class SBL_pytools_latex:
     def latex_end():
         return "\\end{document}\n\n"
 
-    # figs_infos: list of pairs [("a/b/c.png", "some-comment")]
-    # incl_prefix: the prefix to use in includegraphics
-    # ith-letter of the alphabet, i>=0: chr(65 + i)
+"""
+caption: caption of the latex figure
+tex_label: tex label
+figs_infos: list of pairs [("a/b/c.png", "some-comment")]
+incl_prefix: the prefix to use in includegraphics
+num_c: num of figures in a row of the tabular env
+with_ABCD: add (A) (B) etc in the caption
+"""
     @staticmethod
     def figs_in_tabular(caption, tex_label, figs_infos, incl_prefix, num_c, with_ABCD=False):
 
@@ -175,6 +180,7 @@ class SBL_pytools_latex:
             for i in range(0, num_c):
 
                 prefix = ''
+                # ith-letter of the alphabet, i>=0: chr(65 + i)
                 if with_ABCD:
                     prefix = "(%c) " % chr(65 + n_figs)
 
