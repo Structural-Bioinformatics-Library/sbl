@@ -47,10 +47,29 @@ class Cluster_stats:
 
         self.pm_eps = None
 
-        self.sesc_dim = None; self.sesc_r2 = None
+        self.sesc_dim = None
+        self.sesc_center = None
+        self.sesc_r2 = None
         self.bic_fpath = None
 
+        self.sesc_center_exact = None
+
         self.gap_span_ratio = None
+
+        self.projection_plot_ofpath = None
+
+    def get_cid(self):
+        return self.cid
+
+
+    def set_projection_plot_ofpath(self, fpath):
+        self.projection_plot_ofpath = fpath
+
+    def get_projection_plot_ofpath(self):
+        return self.projection_plot_ofpath
+    def get_projection_plot_ofname(self):
+        return os.path.split(self.projection_plot_ofpath)[1]
+
 
     def  tex_tabular_begin(self):
         tex = "\\begin{center}\n\\resizebox{\\columnwidth}{!}{\n\\begin{tabular}{|ccc| c| ccc | cc|c|}\n"
@@ -86,6 +105,9 @@ class Cluster_stats:
         self.sesc_r2 = r2
         self.bic_fpath = bic_fpath
 
+    def set_sesc_exact(self, center):
+        self.sesc_center_exact = center
+
     def set_gap_span_ratio(self, ratio):
         self.gap_span_ratio = ratio
 
@@ -97,35 +119,26 @@ class Cluster_stats:
 
 
     def tex_figure_cluster(self, dname=None):
+        pairs = []
+
         dtm = self.get_fname(self.dtm_fpath)
+        pairs.append( (dtm, "DTM") )
+
         pca = self.get_fname(self.pca_fpath)
+        pairs.append( (pca, "PCA") );
+
         bic = None
         if self.bic_fpath is not None:
             bic = self.get_fname(self.fic_fpath)
+            pairs.append( (bic, "BIC") ); n += 1
 
-        # tex = SBL_pytools_latex.tex_figure_begin()
-        # tex +=  "\\begin{center}\n"
-        # tex +=  "\\begin{tabular}{cc}\n"
-        # tex += "\\includegraphics[width=0.4\\textwidth]{%s} & \\includegraphics[width=0.4\\textwidth]{%s}\n" % (dtm,pca)
-        # if bic is not None:
-        #     tex += "\\\\"
-        #     tex += "\\includegraphics[width=0.4\\textwidth]{%s}\\\\\n" % bic
-        # tex += "\\end{tabular}\n"
-        # tex += "\\end{center}\n"
-        # caption = "Cluster %d" % self.cid
-        # tex += SBL_pytools_latex.tex_figure_end(caption)
+        pairs.append( ( self.get_projection_plot_ofname(), ("Cluster %d" % self.cid)) )
 
-        pairs = []
         caption = "Cluster %d" % self.cid
         tex_label = "fig:cluster-cid%d" % self.cid
-        pairs.append( (dtm, "DTM") ); pairs.append( (pca, "PCA") ); n = 2
-        if self.bic_fpath is not None:
-            bic = self.get_fname(self.fic_fpath)
-            pairs.append( (bic, "BIC") ); n += 1
+
         incl_prefix = "."
-
-        num_cols = n
-
+        num_cols = 2
         return SBL_pytools_latex.figs_in_tabular(caption, tex_label, pairs, incl_prefix, num_cols, with_ABCD=False)
 
 
@@ -169,6 +182,7 @@ class Cluster_analysis_utils:
         plt.savefig(ofpath)
         print("* Dumped projection plot",ofpath)
         plt.clf()
+        return ofpath
 
 # Statistics collected for a cluster
 #i################################################################################
@@ -288,8 +302,15 @@ class Cluster_analysis:
         directions = pca.components_
         sqradius = np.sum(pca.explained_variance_) # was pca.explained_variance_[0]
 
-        sesc = SESC(center, directions, sqradius, "bfgs", params.sesc_mu, params.sesc_eta)
-        sesc.fit_simple(cstats.data)
+        # with BFGS
+        sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params.sesc_mu, params.sesc_eta)
+        sesc_bfgs.fit_simple(cstats.data)
+
+        # with Clarke
+        sesc_clarke = Solver_via_clarke(params.sesc_eta)
+        sesc_clarke(cstats.data) # __call__()
+        opt = sesc_clarke.get_opt()
+        cstats.set_sesc_exact(opt)
 
         # todo
         if params.sesc_bic:
@@ -297,7 +318,7 @@ class Cluster_analysis:
             bic_ofpath = bic_ana.analyse_cluster(cstats.cid, sesc, cstats.data)
         else:
             bic_ofpath = None
-        cstats.set_sesc(sesc.get_dim(), sesc.get_center(), sesc.get_sqradius(), bic_ofpath)
+        cstats.set_sesc(sesc_bfgs.get_dim(), sesc_bfgs.get_center(), sesc_bfgs.get_sqradius(), bic_ofpath)
 
     # Split challenge
     #i################################################################################
@@ -340,18 +361,12 @@ class Cluster_analysis:
         ofname += "-sescmu%.2f-sesceta%.2f" % (params.sesc_mu, params.sesc_eta)
         ofname = re.sub(r"\.", "dot", ofname)
         ofpath = "%s/%s-projection-plot.png" % (params.odname, ofname)
-        Cluster_analysis_utils.projection_plot(cstats.data, pts, pts_names, pts_colors, ofpath)
+        title = "Proj. plot for cid %d" % cstats.get_cid()
+        ofpath = Cluster_analysis_utils.projection_plot(cstats.data, pts, pts_names, pts_colors, ofpath)
 
+        cstats.set_projection_plot_ofpath(ofpath)
         return cstats
 
-        # if "dtm" in self.options.modes or "all" in self.options.modes:
-        #     self.analysis_dtm(data)
-        # if "pca" in self.options.modes  or "all" in self.options.modes:
-        #     self.analysis_pca_scree_plot(data)
-        # if "sesc" in self.options.modes  or "all" in self.options.modes:
-        #     self.analysis_sesc(data)
-        # if "cha" in self.options.modes  or "all" in self.options.modes:
-        #     self.analysis_split_challenge(data)
 
     # Main function
     # Pairwise cmp of clusters and dendogram based on the grassmann distance

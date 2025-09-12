@@ -20,7 +20,8 @@ datasets/results-iris-4D--repeats10/iris-4D-k4-rep7__clusters.txt
 # analyze the entire point cloud
 
 cd Applications/Cluster_analysis/prod
-$SBL_DIR/Applications/Cluster_analysis/scripts/sbl-cluster-analysis.py -f datasets/iris-4D.txt --cid "\d+"
+$SBL_DIR/Applications/Cluster_analysis/scripts/sbl-cluster-analysis.py -f datasets/iris-4D.txt --no-par
+nb: pdb.set_trace()
 
 cd datasets/results--var0dot9-mu0dot3-eta0dot9
 pdflatex report

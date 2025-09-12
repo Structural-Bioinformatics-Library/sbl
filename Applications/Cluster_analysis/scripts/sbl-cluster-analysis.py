@@ -121,7 +121,6 @@ class Cluster_analyzer:
             fp.write(tex)
 
         # close tex file
-        fp.write(ofname)
         fp.close()
 
         msg = "\n=== Dumped final report %s for %d clusters" % (texfname_main, len(cs_sorted))
@@ -139,7 +138,7 @@ class Cluster_analyzer:
         reg = re.compile(self.options.cid_pattern)
         m = reg.search(fname)
         if not m:
-            print(r"String  cid\d+ not found; using default cluster id 0\n")
+            print(r"String  cid\d+ not found; using default cluster id 0")
         #else:
         #    print("Found:", m.group(0))   # full match
 
@@ -198,6 +197,7 @@ class Cluster_analyzer:
             pool.join()  # Wait for all processes to finish
 
         # compile tex report
+
         if len(self.clusters_stats)>1:
             (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.options.p_Lp, self.odname)
 
