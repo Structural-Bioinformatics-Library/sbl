@@ -152,23 +152,62 @@ class SBL_pytools_latex:
     def latex_end():
         return "\\end{document}\n\n"
 
+    @staticmethod
+    def latex_input(fpath):
+        return "\\input{%s}\n" % fpath
+    @staticmethod
+
 
     @staticmethod
-    def figs_in_tabular(caption, tex_label, figs_infos, incl_prefix, num_c, with_ABCD=False):
+    def tex_figure_begin():
+        return "\\begin{figure}[htb]\n"
+
+    @staticmethod
+    def tex_figure_end(caption):
+        tex = "\\caption{{\\bf %s}}\n" % caption
+        tex += "\\label{fig:}\n"
+        tex += "\\end{figure}\n\n"
+        return tex
+
+    @staticmethod
+    def tex_figure(fpath, caption, remove_dpath=False):
+        if remove_dpath:
+            fpath = os.path.split(fpath)[1]
+
+        tex = SBL_pytools_latex.tex_figure_begin()
+        tex += "\\centerline{\\includegraphics[width=.5\\linewidth]{%s}}\n" % fpath
+        tex += SBL_pytools_latex.tex_figure_end(caption)
+        return tex
+
+    @staticmethod
+    def tex_figures_two(fpath1, fpath2, caption, remove_dpath=False):
+        if remove_dpath:
+            fpath = os.path.split(fpath)[1]
+
+        tex = SBL_pytools_latex.tex_figure_begin()
+        tex += "\\centerline{\\includegraphics[width=.5\\linewidth]{%s}\\hfill\\includegraphics[width=.5\\linewidth]{%s}}\n" % (fpath1, fpath2)
+        tex += SBL_pytools_latex.tex_figure_end(caption)
+        return tex
+
+
+    @staticmethod
+    def figs_in_tabular(caption, tex_label, figs_fpath_name, incl_prefix, num_cols, with_ABCD=False):
         """
         caption: caption of the latex figure
         tex_label: tex label
-        figs_infos: list of pairs [("a/b/c.png", "some-comment")]
+        figs_fpath_name: list of pairs [("a/b/c.png", "some-comment")]
         incl_prefix: the prefix to use in includegraphics
-        num_c: num of figures in a row of the tabular env
+        num_cols: num of figures in a row of the tabular env
         with_ABCD: add (A) (B) etc in the caption
         """
 
-        width = 1/num_c
+        if incl_prefix == "":
+            incl_prefix = "."
+        width = 1/num_cols
 
         str = r"\begin{figure}[htb]" + "\n"
         str += r"\begin{center}"  + "\n"
-        str += r"\begin{tabular}{%s}" % ('c'*num_c); str += "\n"
+        str += r"\begin{tabular}{%s}" % ('c'*num_cols); str += "\n"
 
         n_figs = 0
         while True:
@@ -178,7 +217,7 @@ class SBL_pytools_latex:
             str_labels = ""
 
             n_figs_line = 0
-            for i in range(0, num_c):
+            for i in range(0, num_cols):
 
                 prefix = ''
                 # ith-letter of the alphabet, i>=0: chr(65 + i)
@@ -186,11 +225,11 @@ class SBL_pytools_latex:
                     prefix = "(%c) " % chr(65 + n_figs)
 
                # last pict: finish line
-                if i == num_c-1 or n_figs==len(figs_infos)-1:
+                if i == num_cols-1 or n_figs==len(figs_fpath_name)-1:
                     str_incl   += r"\includegraphics[width=%.2f\textwidth]{%s/%s}\\" % \
-                        (width,incl_prefix,figs_infos[n_figs][0]); str_incl += "\n"
-                    label = re.sub("_", r"\_", figs_infos[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
-                    if n_figs==len(figs_infos)-1:
+                        (width,incl_prefix,figs_fpath_name[n_figs][0]); str_incl += "\n"
+                    label = re.sub("_", r"\_", figs_fpath_name[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
+                    if n_figs==len(figs_fpath_name)-1:
                         str_labels += prefix + r"%s" % label; str_labels += "\n"
                     else:
                         str_labels += prefix + r"%s\\" % label; str_labels += "\n"
@@ -199,16 +238,16 @@ class SBL_pytools_latex:
                     str += str_labels
                 # expand line
                 else:
-                    str_incl += r"\includegraphics[width=%.2f\textwidth]{%s/%s} & " % (width,incl_prefix,figs_infos[n_figs][0])
-                    label = re.sub("_", r"\_", figs_infos[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
+                    str_incl += r"\includegraphics[width=%.2f\textwidth]{%s/%s} & " % (width,incl_prefix,figs_fpath_name[n_figs][0])
+                    label = re.sub("_", r"\_", figs_fpath_name[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     str_labels += prefix + "%s & " % label
 
                # exit inner loop
                 n_figs += 1
-                if n_figs == len(figs_infos):
+                if n_figs == len(figs_fpath_name):
                     break
            # exit outer loop
-            if n_figs == len(figs_infos):
+            if n_figs == len(figs_fpath_name):
                     break
 
         # close latex tabular
