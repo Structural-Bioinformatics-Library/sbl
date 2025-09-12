@@ -576,7 +576,9 @@ std::string     T_Cluster_engine_k_means<KMTraits>::s_outfile = "times.txt";
 	  sum_logn += log(m_cluster_size[i]);
 
       auto BIC = sum_nlogn - m_dim*m_nb_data_points * log(pow(cost_mean,2)) / 2 - (m_dim+1) * sum_logn /2;
-      return K_means_scores(Self::s_k, cost_mean, 1/median_d12, BIC, m_num_empty_clusters);
+      // we focus on the ratio d1/d2 since d1 can be null
+      // return K_means_scores(Self::s_k, cost_mean, 1/median_d12, BIC, m_num_empty_clusters);// 1/median_d12 => median_d12 !!!
+      return K_means_scores(Self::s_k, cost_mean, median_d12, BIC, m_num_empty_clusters);
     }
 
 
