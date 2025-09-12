@@ -60,15 +60,17 @@ class Cluster_prepare:
         if not os.path.exists(self.m_options.odpath):
             cmd = "mkdir -p %s" % self.m_options.odpath
             os.system(cmd)
-        ofpath = "%s/%s-%dD.txt" % (self.m_options.odpath, self.m_options.ds_name, num_features)
 
+        ofpath = "%s/%s-%dD.pointd" % (self.m_options.odpath, self.m_options.ds_name, num_features)
         with open(ofpath, "w") as f:
             for row in self.m_X:
                 line = f"{num_features} " + " ".join(map(str, row)) + "\n"
                 f.write(line)
         print("Dumped ", ofpath)
 
-
+        ofpath = "%s/%s-%dD.nd" % (self.m_options.odpath, self.m_options.ds_name, num_features)
+        np.savetxt(ofpath, self.m_X)
+        print("Dumped ", ofpath)
 
 # options for using from the command line
 ################################################################################

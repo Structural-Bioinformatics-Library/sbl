@@ -11,37 +11,18 @@ import scipy
 import scipy.stats
 from scipy.spatial.distance import pdist, squareform
 
-from SBL import SBL_pytools
-from SBL_pytools import *
-
-from SBL import Point_cloud_DTM_filtering
-from Point_cloud_DTM_filtering import *
-
-from SBL import SBL_matplotlib
-from SBL_matplotlib import *
-
-from SBL import SVM_cluster_challenger
-from SVM_cluster_challenger import *
-
+from SBL.SBL_pytools import *
+from SBL.Point_cloud_DTM_filtering import *
+from SBL.SBL_matplotlib import *
+from SBL.SVM_cluster_challenger import *
 from SBL.SESC import *
+from SBL.SESC_tools import *
+from SBL.SESC_BIC_analysis import *
+from SBL.Principal_angles import *
+from SBL.Projection_median import *
+from SBL.Hausdorff_affine import *
+from SBL.Projection_median import *
 
-from SBL import SESC_tools
-from SESC_tools import *
-
-from SBL import SESC_BIC_analysis
-from SESC_BIC_analysis import *
-
-from SBL import Principal_angles
-from Principal_angles import *
-
-from SBL import Projection_median
-from Projection_median import *
-
-from SBL import Hausdorff_affine
-from Hausdorff_affine import *
-
-from SBL import Projection_median
-from Projection_median import *
 
 # Statistics collected for a cluster
 #i################################################################################
@@ -115,25 +96,37 @@ class Cluster_stats:
             return os.path.split(fpath)[1]
 
 
-    def tex_fig_cluster(self, dname=None):
+    def tex_figure_cluster(self, dname=None):
         dtm = self.get_fname(self.dtm_fpath)
         pca = self.get_fname(self.pca_fpath)
         bic = None
         if self.bic_fpath is not None:
             bic = self.get_fname(self.fic_fpath)
 
-        tex = SBL_pytools_latex.tex_fig_begin()
-        tex +=  "\\begin{center}\n"
-        tex +=  "\\begin{tabular}{cc}\n"
-        tex += "\\includegraphics[width=0.4\\textwidth]{%s} & \\includegraphics[width=0.4\\textwidth]{%s}\n" % (dtm,pca)
-        if bic is not None:
-            tex += "\\\\"
-            tex += "\\includegraphics[width=0.4\\textwidth]{%s}\\\\\n" % bic
-        tex += "\\end{tabular}\n"
-        tex += "\\end{center}\n"
+        # tex = SBL_pytools_latex.tex_figure_begin()
+        # tex +=  "\\begin{center}\n"
+        # tex +=  "\\begin{tabular}{cc}\n"
+        # tex += "\\includegraphics[width=0.4\\textwidth]{%s} & \\includegraphics[width=0.4\\textwidth]{%s}\n" % (dtm,pca)
+        # if bic is not None:
+        #     tex += "\\\\"
+        #     tex += "\\includegraphics[width=0.4\\textwidth]{%s}\\\\\n" % bic
+        # tex += "\\end{tabular}\n"
+        # tex += "\\end{center}\n"
+        # caption = "Cluster %d" % self.cid
+        # tex += SBL_pytools_latex.tex_figure_end(caption)
+
+        pairs = []
         caption = "Cluster %d" % self.cid
-        tex += SBL_pytools_latex.tex_fig_end(caption)
-        return tex
+        tex_label = "fig:cluster-cid%d" % self.cid
+        pairs.append( (dtm, "DTM") ); pairs.append( (pca, "PCA") ); n = 2
+        if self.bic_fpath is not None:
+            bic = self.get_fname(self.fic_fpath)
+            pairs.append( (bic, "BIC") ); n += 1
+        incl_prefix = "."
+
+        num_cols = n
+
+        return SBL_pytools_latex.figs_in_tabular(caption, tex_label, pairs, incl_prefix, num_cols, with_ABCD=False)
 
 
 class Cluster_analysis_utils:
@@ -174,7 +167,7 @@ class Cluster_analysis_utils:
         plt.grid(True)
         # plt.show()
         plt.savefig(ofpath)
-        print("Saved ",ofpath)
+        print("* Dumped projection plot",ofpath)
         plt.clf()
 
 # Statistics collected for a cluster
@@ -207,7 +200,7 @@ class Cluster_analysis:
     # DTM transform
     #i################################################################################
     @staticmethod
-    def ana_dtm(cstats, params):
+    def analysis_dtm(cstats, params):
         (n,d) = cstats.data.shape
 
         k = min(params.nng_k, int(math.sqrt(n)))
@@ -232,7 +225,7 @@ class Cluster_analysis:
     # https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
     #i################################################################################
     @staticmethod
-    def ana_pca_scree_plot(cstats, params):
+    def analysis_pca_scree_plot(cstats, params):
         (n,d) = cstats.data.shape
         pca_com = np.mean(cstats.data, axis=0)
         X_centered = cstats.data - pca_com
@@ -258,6 +251,8 @@ class Cluster_analysis:
             plt.show()
         ofpath  = "%s/%s" % (params.odname, re.sub(r"\.txt", "-pca-screeplot.png", cstats.fname));
         plt.savefig(ofpath)
+        print("=== PCA scree plot")
+        print("* Dumped ",ofpath)
         plt.close()
 
         cstats.set_pca(pca_com, pca_dim, pca, ofpath)
@@ -265,7 +260,7 @@ class Cluster_analysis:
     # Projection median
     #i################################################################################
     @staticmethod
-    def ana_projection_median(cstats, params):
+    def analysis_projection_median(cstats, params):
         if params.verbose_level:
             msg = "Computing the projection median..."
             print(msg)
@@ -276,7 +271,7 @@ class Cluster_analysis:
     # SESC
     #i################################################################################
     @staticmethod
-    def ana_sesc(cstats, params):
+    def analysis_sesc(cstats, params):
         if params.verbose_level:
             msg = "+++ SESC params are: explained variance: %.2f mu:%.2f eta:%.2f" % (params.pca_explained_var, params.sesc_mu, params.sesc_eta)
             print(msg)
@@ -307,7 +302,7 @@ class Cluster_analysis:
     # Split challenge
     #i################################################################################
     @staticmethod
-    def ana_split_challenge(cstats, params):
+    def analysis_split_challenge(cstats, params):
         (n,d) = cstats.data.shape
         cha = Cluster_challenger(cstats.data, params.SVM_C)
         cstats.set_gap_span_ratio( cha.get_gap_span_ratio() )
@@ -322,11 +317,11 @@ class Cluster_analysis:
     @staticmethod
     def stats_on_cluster(cstats, params):
 
-        Cluster_analysis.ana_dtm(cstats, params)
-        Cluster_analysis.ana_pca_scree_plot(cstats, params)
-        Cluster_analysis.ana_projection_median(cstats, params)
-        Cluster_analysis.ana_sesc(cstats, params)
-        Cluster_analysis.ana_split_challenge(cstats, params)
+        Cluster_analysis.analysis_dtm(cstats, params)
+        Cluster_analysis.analysis_pca_scree_plot(cstats, params)
+        Cluster_analysis.analysis_projection_median(cstats, params)
+        Cluster_analysis.analysis_sesc(cstats, params)
+        Cluster_analysis.analysis_split_challenge(cstats, params)
 
         pts = [cstats.pca_com, cstats.projection_median, cstats.sesc_center]
         # comparing the distances
@@ -334,7 +329,7 @@ class Cluster_analysis:
         d2 = np.linalg.norm(cstats.pca_com-cstats.sesc_center)           # COM - SESC
         d3 = np.linalg.norm(cstats.projection_median-cstats.sesc_center) # PM - SESC
 
-        msg = "\nd1 d2 d3 dtm-med r-sesc: %.2f %.2f %.2f %.2f %.2f\n" % \
+        msg = "=== Cluster analysis : d1(COM, PM) d2(COM,SESC) d3(PM,SESC) dtm-med r-sesc: %.2f %.2f %.2f %.2f %.2f" % \
             (d1, d2, d3, cstats.dtm_med, math.sqrt(cstats.sesc_r2))
         print(msg)
 
@@ -350,13 +345,13 @@ class Cluster_analysis:
         return cstats
 
         # if "dtm" in self.options.modes or "all" in self.options.modes:
-        #     self.ana_dtm(data)
+        #     self.analysis_dtm(data)
         # if "pca" in self.options.modes  or "all" in self.options.modes:
-        #     self.ana_pca_scree_plot(data)
+        #     self.analysis_pca_scree_plot(data)
         # if "sesc" in self.options.modes  or "all" in self.options.modes:
-        #     self.ana_sesc(data)
+        #     self.analysis_sesc(data)
         # if "cha" in self.options.modes  or "all" in self.options.modes:
-        #     self.ana_split_challenge(data)
+        #     self.analysis_split_challenge(data)
 
     # Main function
     # Pairwise cmp of clusters and dendogram based on the grassmann distance

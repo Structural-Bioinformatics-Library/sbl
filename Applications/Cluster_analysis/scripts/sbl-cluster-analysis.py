@@ -46,6 +46,7 @@ class Cluster_analyzer:
     def tex_report(self):
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         texfname_main = "%s/report.tex" % self.odname
+
         texfname_fig = "%s/figures.tex" % self.odname
         fp = open(texfname_main, "w")
         fp.write( SBL_pytools_latex.latex_begin() )
@@ -54,9 +55,10 @@ class Cluster_analyzer:
         fp.close()
 
         cs_sorted = sorted(self.clusters_stats, key=lambda cs: cs.cid)   # sort by clusterid
-        print("Sorted cluster ids are ", [c.cid for c in cs_sorted])
-        texfname_incl = "%s/figures.tex" % self.odname
+        #if len(cs_sorted)>0:
+        #    print("Sorted cluster ids are ", [c.cid for c in cs_sorted])
 
+        texfname_incl = "%s/figures.tex" % self.odname
         fp = open(texfname_incl, "w")
 
         # Table
@@ -68,7 +70,6 @@ class Cluster_analyzer:
 
         # Correlation plot: dtm_med vs sesc-r
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-
         xx = []; yy = []; zz = [];  # xx: DTM yy: SESC radius; zz: dist to projection median
         labels = []
         for c in cs_sorted:
@@ -87,7 +88,7 @@ class Cluster_analyzer:
 
         self.plot_scatter(xx, yy, labels, "median DTM", "SESC radius", title, ofname)
         caption = "DTM-med x SESC-radius, eta=%.2f" % self.options.sesc_eta
-        fp.write( SBL_pytools_latex.tex_fig_incl(ofname, caption, with_dir=False) )
+        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, remove_dpath=True) )
 
         # plot SESC vs dist to projected median
         (pea, pea_p) = scipy.stats.spearmanr(yy,zz)
@@ -96,31 +97,35 @@ class Cluster_analyzer:
         ofname = "%s/dtm-vs-projection-median.png" % (self.odname)
         self.plot_scatter(yy, zz, labels, "SESC radius", "Dist. to proj. median", title, ofname)
         caption = "SESC-radius vs , eta=%.2f" % self.options.sesc_eta
-        fp.write( SBL_pytools_latex.tex_fig_incl(ofname, caption, with_dir=False) )
+        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, remove_dpath = True) )
 
         # 1 Fig per cluster
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         for c in cs_sorted:
-            fp.write(c.tex_fig_cluster())
+            fp.write(c.tex_figure_cluster())
 
         # 1 Fig per cluster for eac principal angle plot
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         incl = "\\clearpage\n\\section*{Principal angles and hierarchical clustering}\n"
         fp.write(incl)
         # for pa_plot in self.principal_angles_plots:
-        #     tex = SBL_pytools_latex.tex_fig_incl(fpath=pa_plot, caption=os.path.split(pa_plot)[1])
+        #     tex = SBL_pytools_latex.tex_figure(fpath=pa_plot, caption=os.path.split(pa_plot)[1])
         #     fp.write(tex)
 
-        tex = SBL_pytools_latex.tex_figs_two_incl(self.dico_ofpaths["ofpath_premetric"], self.dico_ofpaths["ofpath_grassmann"], "Clustering for the Grassmann premetric/distance",with_dir=False)
-        fp.write(tex)
+        # self.dico_ofpaths is set in Cluster_analysis.cluster_clusters(): >1 clusters needed
+        if len(self.clusters_stats)>1:
+            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_premetric"], self.dico_ofpaths["ofpath_grassmann"], "Clustering for the Grassmann premetric/distance", remove_dpath=True)
+            fp.write(tex)
 
-        tex = SBL_pytools_latex.tex_figs_two_incl(self.dico_ofpaths["ofpath_haus_infty"], self.dico_ofpaths["ofpath_haus_Lp"], "Clustering for the Haussdorff affine infty/Lp distances",with_dir=False)
-        fp.write(tex)
+            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_haus_infty"], self.dico_ofpaths["ofpath_haus_Lp"], "Clustering for the Haussdorff affine infty/Lp distances", remove_dpath=True)
+            fp.write(tex)
 
         # close tex file
         fp.write(ofname)
         fp.close()
 
+        msg = "\n=== Dumped final report %s for %d clusters" % (texfname_main, len(cs_sorted))
+        print(msg)
 
 
     def prep_input(self, dname, fname):
@@ -129,16 +134,17 @@ class Cluster_analyzer:
         print(fpath, data.shape)
 
         # cluster id: used in filenames
+        m = re.search(r'cid\d+', fname)
         cid = 0
-        m = re.search(r'\d+', fname)
-        if m:
-            cid = int(m.group())
-        else:
-            sys.exit("cid needed in filename, exiting")
+        reg = re.compile(self.options.cid_pattern)
+        m = reg.search(fname)
+        if not m:
+            print(r"String  cid\d+ not found; using default cluster id 0\n")
+        #else:
+        #    print("Found:", m.group(0))   # full match
 
         cs = Cluster_stats(cid, fname, dname, data)
         return cs
-
 
     def prepare_odname(self, clusters_tmp):
         # prepare output directory: absolute, or relative to the dir containing the input clusters
@@ -153,7 +159,6 @@ class Cluster_analyzer:
 
     def run(self):
         clusters_tmp = [] # prepare the info on clusters: to be passed to the // execution
-
         # process one file
         if self.options.fpath:
             if os.path.exists(self.options.fpath):
@@ -225,6 +230,7 @@ parser.add_argument("--sesc-eta", dest="sesc_eta", type=float, default=0.9, help
 parser.add_argument("--sesc-bic", dest="sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")
 
 parser.add_argument("--pm-eps",  dest="pm_eps", type=float, default=0.01, help="Projection median: epsilon")
+parser.add_argument("--cid",  dest="cid_pattern", default=r"cid\d+", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+")
 
 options = parser.parse_args()
 proj   = Cluster_analyzer(options)

@@ -108,7 +108,7 @@ class Projection_median:
         distances = np.sqrt(sq_distances)
         self.m_sum_of_distances = np.sum(distances)
         #print(sq_distances, self.m_sum_of_distances)
-        msg = "Sum of distances to the median/Weber point computed with %.2e directions is %.2f" % (self.m_m, self.m_sum_of_distances)
+        msg = "* Sum of distances to the median/Weber point computed with %.2e directions is %.2f" % (self.m_m, self.m_sum_of_distances)
         print(msg)
     # the median should be the center point in the cube
     def test(self):
