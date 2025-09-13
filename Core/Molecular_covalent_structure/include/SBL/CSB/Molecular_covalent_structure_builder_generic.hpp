@@ -77,7 +77,7 @@ namespace SBL {
       // Note: PDB RNA residue naming is single letter (A, U,...), DNA is (DA, DT,...)
       // Note: Atom names obtained from https://bmrb.io/referenc/nomenclature/
       // decide: protein, DNA, RNA
-      unsigned num_chars = residue_infos[0].name.length();
+      // unsigned num_chars = residue_infos[0].name.length();
       // std::cerr << "xfc debug make_residues " << residue_infos[0].name << " " << num_chars << "\n";
       
       // IMPROVEMENT: If there is a single residue, it should be treated as a special case (first and last residue)

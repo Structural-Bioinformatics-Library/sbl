@@ -498,23 +498,22 @@ namespace SBL {
     };//end class Is_Calpha
 
 
-	// ===========================  TODO  ===========================
-	//
-	// chr: The original code pattern for a backbone atom iterator consisted of declaring
-	// the backbone angles themselves (P_phi, P_psi, and P_omega for proteins)
-	// and then declaring and defining (e.g., for P_phi)
+	// chr: The original SBL code pattern for backbone dihedral angle iterators (Phi_iterator, Psi_iterator,
+  // and Omega_iterator) consisted of declaring and defining (e.g., for Phi)
 	//
 	//     Is_Phi_angle, Phi_iterator, phi_angles_begin, and phi_angles_end
 	//
-	// This is repeated for each backbone angle Phi, Psi, and Omega.
-	// In the case of Polynucleotides it's more: there are 6 backbone dihedrals instead of 3
+	// This was repeated for each backbone angle Phi, Psi, and Omega.
+
+	// For other linear polymers that can be too heavy (e.g. in Polynucleotides there are 6 backbone dihedrals instead of 3.)
 	//
-	// This pattern can now be deprecated, and the definitions removed. The equivalent of
-	// a Phi_iterator can now be generated at compile time using
+	// A more compact approach is to write a generic dihedral angle iterator parameterized by a generalized boolean Is_Chosen_angle.
+  // The equivalent of a Phi_iterator can thus be generated at compile time using
 	//
 	//     Is_Chosen_angle, Chosen_angle_iterator, chosen_angles_begin, and chosen_angles_end
 	//
-	// which are defined only once in Linear_polymer_representation.
+	// which are defined only once in Linear_polymer_representation and Is_Chosen_angle
+  // is adapted to each of the desired dihedral angles in Polypeptide_chain_representation
 	//
 	// For example, a phi-angle iterator can be obtained using just P-Phi and the general classes and functions like this:
 	//
@@ -809,6 +808,8 @@ namespace SBL {
     }
 
 
+    // Named wrappers for get_backbone_torsion_angle(offset, res)
+    // E.g., first atom for dihedral phi is at offset -1 in backbone_trace, psi at 0, omega at 1
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polypeptide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
@@ -855,7 +856,7 @@ namespace SBL {
 
       static const Atom* find_N_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
-        for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate Calpha
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
         return &(*it);
@@ -892,7 +893,7 @@ namespace SBL {
 
       static const Atom* find_N_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
-        for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate Calpha
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
         return &(*it);

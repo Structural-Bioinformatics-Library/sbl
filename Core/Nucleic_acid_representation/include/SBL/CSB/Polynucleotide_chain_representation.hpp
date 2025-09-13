@@ -117,12 +117,6 @@ namespace SBL {
       //! Checks whether an atom is a heavy atom
       typedef typename Base::Is_Heavy                                    Is_Heavy;
 
-      // CHR I initially chose C1p for side chain chi1
-	  // Then I thought it would be better to define C3' - C2' - C1' as "sidechain"
-	  // which also directly captures the C2p-endo | C3p-endo sugar-ring puckers
-	  // Then I realized the IUPAC definitions adopted for the nucleotide chi angles would only
-	  // be consistent with the sidechain C4' - C5' - C1'
-	  //
       //! Iterators through selected atoms within the chain
       typedef boost::filter_iterator<Is_C2p, Atoms_iterator>                     C2p_iterator;
       typedef boost::filter_iterator<Is_C2p, Atoms_const_iterator>               C2p_const_iterator;
@@ -154,13 +148,12 @@ namespace SBL {
       //! To iterate on the chi dihedral angles of a residue (const)
       class Chi_const_iterator;
 
+
       //! \name Attributes
       //! @{
 
-      // Ordered list of "side-chain" atoms specifying base orientation from backbone branch point atom C4'
+      // Ordered list of atoms in side chains
       static const std::map<std::string, std::vector<std::string>> SIDE_CHAIN_ATOMS_REFERENCE_TABLE;
-      // Ordered list of heavy atoms in ribose. Atoms C3' and C4' are also backbone atoms
-      static const std::map<std::string, std::vector<std::string>> RIBOSE_ATOMS_REFERENCE_TABLE;
 
       static const std::map<std::string, unsigned> RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE;
       //! @}
@@ -180,15 +173,15 @@ namespace SBL {
 		this->m_backbone_trace.push_back("O3'");
 
 		Base::s_da_map =  {
-		  {NT_alpha, std::make_tuple("O3'", "P", "O5'", "C5'")},
-		  {NT_beta, std::make_tuple("P", "O5'", "C5'", "C4'")},
+		  {NT_alpha, std::make_tuple("O3'", "P", "O5'", "C5'")}, // O3' here is in residue i-1
+		  {NT_beta,  std::make_tuple("P", "O5'", "C5'", "C4'")},
 		  {NT_gamma, std::make_tuple("O5'", "C5'", "C4'", "C3'")},
 		  {NT_delta, std::make_tuple("C5'", "C4'", "C3'", "O3'")},
 		  {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'", "P")},
-		  {NT_zeta, std::make_tuple("C3'", "O3'", "P", "O5'")},
+		  {NT_zeta, std::make_tuple("C3'", "O3'", "P", "O5'")},  // P and O5' here are in residue i+1
 		  //The following are sidechain (base) orientation dihedrals
-		  {NT_pyr, std::make_tuple("O4'", "C1'", "N1", "C2")},
-		  {NT_pur, std::make_tuple("O4'", "C1'", "N9", "C4")}
+		  {NT_pyr,  std::make_tuple("O4'", "C1'", "N1", "C2")},
+		  {NT_pur,  std::make_tuple("O4'", "C1'", "N9", "C4")}
 		};
 	  }
 
@@ -242,23 +235,39 @@ namespace SBL {
       ////! \return (none)
       inline void set_chain_type();
 
-      // chr wrapper function for calculating a particular backbone dihedral angle
-      // But I think it would be cleaner to write using get_backbone_dihedral(res, offset)
-      //! \fn FT get_alpha_angle(const Residue& res) const 
+      //! \fn std::pair<bool, FT> get_alpha_angle(const Residue& res) const 
       //! \brief Return the alpha angle associated to a residue.
       //! \param res A const ref to the residue in question.
       //! \return Return alpha value as float type
-      inline FT get_alpha_angle(const Residue& res) const;
+      inline std::pair<bool, FT> get_alpha_angle(const Residue& res) const;
 
-      //! \fn FT get_alpha_angle(unsigned resn) const 
+      //! \fn std::pair<bool, FT> get_alpha_angle(unsigned resn) const 
       //! \brief Return the alpha angle associated to a residue.
       //! \param resn The residue sequence number of the residue in question
       //! \return Return alpha value as float type
-      inline FT get_alpha_angle(unsigned resn) const; // ...to implement
+      inline std::pair<bool, FT> get_alpha_angle(unsigned resn) const;
+
+      //! \fn std::pair<bool, FT> get_beta_angle(const Residue& res) const 
+      //! \brief Return the beta angle associated to a residue.
+      //! \param res A const ref to the residue in question.
+      //! \return Return beta value as float type
+      inline std::pair<bool, FT> get_beta_angle(const Residue& res) const;
+
+      //! \fn std::pair<bool, FT> get_beta_angle(unsigned resn) const 
+      //! \brief Return the beta angle associated to a residue.
+      //! \param resn The residue sequence number of the residue in question
+      //! \return Return beta value as float type
+      inline std::pair<bool, FT> get_beta_angle(unsigned resn) const;
  
       // - - - - - -
+      // - - - - - - dedicated functions for other desired backbone torsions as desired
       // - - - - - -
-      // - - - - - -
+
+      //! \fn bool is_residue_heavy_atoms_embedded(const Residue& res) const 
+      //! \brief Returns whether a residue's heavy atoms are all embedded
+      //! \param res A const ref to the residue in question.
+      //! \return Return true if all heavy atoms of the residue are embedded, false otherwise
+      inline bool is_residue_heavy_atoms_embedded(const Residue& res) const;
 
       //! @}
       //! \name Modifiers
@@ -329,22 +338,20 @@ namespace SBL {
     };//end class T_Polynucleotide_chain_representation
 
 
-	// chr Backbone attachment point (the equivalent of CA in an amino acid) is chosen as C4' which allows
-	// following the sequence of atoms (C4', O4', C1', N[91] depending on purine or pyrimidine, ...)) that includes the "chi" torsion angle (which gives the base orientation)
-	// defined in the IUPAC publication (Markley1998) 
-	// chr Also, here the sidechain atom list starts with first non-backbone atom (ie, equivalent of CB in a amino acid)
-	// chr TODO propagate these changes back to Polypeptide_chain_representation
-
+	// chr Backbone attachment point (the equivalent of CA in an amino acid) is chosen as C4',
+	// which allows following the atom sequence {C4', O4', C1', ... , in a path that traverses
+	// all ribose dihedrals from \nu_0 through \nu_4 and finishes with \nu_0^\circle
+	// and the \chi torsion angle (base orientation), with all but \nu_0^\circle defined
+	// in the IUPAC publication (Markley1998).
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const std::map<std::string, std::vector<std::string>> 
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
-      {"A", {"O4'", "C1'", "N9", "C4"}},
-	  {"G", {"O4'", "C1'", "N9", "C4"}},
-      {"C", {"O4'", "C1'", "N1", "C2"}},
-      {"T", {"O4'", "C1'", "N1", "C2"}},
-      {"U", {"O4'", "C1'", "N1", "C2"}},
-    };
- 
+      {"A", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N9", "C4"}},
+	    {"G", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N9", "C4"}},
+      {"C", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
+      {"T", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
+      {"U", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
+    }; 
     
 	// chr NOTE: The following map is declared and defined but not yet used in the SBL (25 Feb 2025)
 	// chr Count heavy atoms in residue i - not in i+1 or i-1
@@ -357,7 +364,7 @@ namespace SBL {
       {"C", 31},
       {"T", 32},
       {"U", 31},
-    };
+    }; // chr TODO Correct these counts, purines A,G should be bigger than pyrimidines
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -464,8 +471,8 @@ namespace SBL {
     {
       return Chi_const_iterator::make_end(this, res);
     }
+  
 
-	// chr adds
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     void
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -475,18 +482,25 @@ namespace SBL {
       else if(this->m_first_residue->residue_name().size() == 2) {this->m_chain_type = "DNA";}
     }
  
-    // chr add wrapper for Linear_polymer_rep for function get_backbone_dihedral(res, offset) which uses backbone_trace
+
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    FT
+    std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     get_alpha_angle(const Residue& res) const
     {
-      // First atom in dihedral "alpha" is at offset -1 in backbone_trace.
-      return this->get_backbone_dihedral(res, -1);
+      return this->get_backbone_torsion_angle(-1, res);
     }
-    
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_beta_angle(const Residue& res) const
+    {
+      return this->get_backbone_torsion_angle(0, res);
+    }    
  
+
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_iterator
     {
@@ -507,7 +521,7 @@ namespace SBL {
           m_current_chi_index(chi_index)
       {
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
-        for (; it != residue.atoms_end() && (*it).atom_name().compare("CA") != 0; it++){}// locate Calpha
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
 
@@ -624,7 +638,7 @@ namespace SBL {
           m_current_chi_index(chi_index)
       {
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
-        for (; it != residue.atoms_end() && (*it).atom_name().compare("CA") != 0; it++){}// locate Calpha
+        for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
 
@@ -721,21 +735,21 @@ namespace SBL {
       }
     };//end class Chi_const_iterator
  
- 
-	//// chr The following function is not yet used in SBL 
-    //template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    //bool
-    //T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    //is_residue_heavy_atoms_embedded(const Residue& res) const
-    //{
-    //  unsigned residue_size = 1;
-    //  for(Residue_atoms_const_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++){
-    //    if (Is_Heavy()(*it))
-    //      residue_size++;
-    //  }
 
-    //  return (residue_size == RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE.at(res.residue_name()));
-    //}
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    bool
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    is_residue_heavy_atoms_embedded(const Residue& res) const
+    {
+      unsigned residue_size = 1;
+
+      for(Residue_atoms_const_iterator it = this->atoms_begin(res); it != this->atoms_end(res); it++){
+        if (Is_Heavy()(*it))
+          residue_size++;
+      }
+
+      return (residue_size == RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE.at(res.residue_name()));
+    }
 
    
   }//end namespace CSB
