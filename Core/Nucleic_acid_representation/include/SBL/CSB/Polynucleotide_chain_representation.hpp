@@ -471,16 +471,6 @@ namespace SBL {
     {
       return Chi_const_iterator::make_end(this, res);
     }
-  
-
-    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    void
-    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
-    set_chain_type()
-    {
-      if(this->m_first_residue->residue_name().size() == 1) {this->m_chain_type = "RNA";}
-      else if(this->m_first_residue->residue_name().size() == 2) {this->m_chain_type = "DNA";}
-    }
  
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -498,243 +488,83 @@ namespace SBL {
     get_beta_angle(const Residue& res) const
     {
       return this->get_backbone_torsion_angle(0, res);
-    }    
- 
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_iterator
+    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_iterator : public Base::Ordered_chain_iterator
     {
+      typedef typename Base::Ordered_chain_iterator Base_iterator;
+
     private:
-      // friend class T_Linear_polymer_representation;
 
-      Self* m_P; // the chain giving the context
-      const Residue& m_residue;
-      unsigned m_current_chi_index; // 0..num_num_chi_angles
-      unsigned m_end_chi_index;     //
-      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+      Chi_iterator(Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom, int chi_index)
+        : Base_iterator(P, atoms_list, starting_atom, chi_index)
+      {}
 
-    public:
-
-      Chi_iterator(const Residue& residue, int chi_index, Self* P)
-        : m_P(P),
-          m_residue(residue),
-          m_current_chi_index(chi_index)
-      {
+      static const Atom* find_N_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
-
-
-        this->m_end_chi_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();//past the end condition
-
-      	//ALA nor GLY
-        if (this->m_end_chi_index == 0) return;
-
-        const Atom* Calpha = &(*it);
-        const Atom* N = P->get_incident_atom("N", *Calpha).second; // incident N
-        const Atom* Cbeta = P->get_incident_atom("CB", *Calpha).second;
-        
-        std::string right_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name())[0];// last in the 4-tuple
-        const Atom* right_atom = P->get_incident_atom(right_atom_name, *Cbeta).second;
-
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(N, Calpha, Cbeta, right_atom);
+        return &(*it);
       }
 
-
     public:
+
       static Chi_iterator make_begin(Self* P, const Residue& residue){
-        return Chi_iterator(residue, 0, P);
+        const Atom* starting_atom = find_N_atom(residue);
+        const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
+
+        return Chi_iterator(P, atoms_list, starting_atom, 0);
       }
 
       static Chi_iterator make_end(Self* P, const Residue& residue){
-        const int end_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();
-        Chi_iterator iter = Chi_iterator(residue, end_index, P);
-        return iter;
-      }
+        const Atom* starting_atom = find_N_atom(residue);
+        const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
-      Chi_iterator(const Chi_iterator& it)
-        : m_P(it.m_P),
-          m_residue(it.m_residue),
-          m_current_chi_index(it.m_current_chi_index),
-          m_end_chi_index(it.m_end_chi_index),
-          m_current_angle(it.m_current_angle)
-      {}
-
-      Chi_iterator& operator=(const Chi_iterator& it)
-      {
-        this->m_P = it.m_P;
-        this->m_residue = it.m_residue;
-        this->m_current_chi_index = it.m_current_chi_index;
-        this->m_end_chi_index = it.m_end_chi_index;
-        this->m_current_angle = it.m_current_angle;
-        return *this;
-      }
-
-      // same chain + same resid + same dihedral angle 
-      bool operator==(const Chi_iterator& it) const{
-        return ((this->m_P == it.m_P) && (this->m_residue.residue_sequence_number() == it.m_residue.residue_sequence_number()) && (this->m_current_chi_index == it.m_current_chi_index));
-      }
-
-      bool operator!=(const Chi_iterator& it) const {return !(*this == it);}
-      
-      Chi_iterator& operator++(){
-        if(this->m_current_chi_index == this->m_end_chi_index)
-          return *this;
-        
-        this->m_current_chi_index++;
-
-        if(this->m_current_chi_index == this->m_end_chi_index)
-          return *this;
-	
-	      // next atoms name + find in in the graph
-        std::string next_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(this->m_residue.residue_name())[this->m_current_chi_index];
-        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
-        
-      	// permutation in the 4-tuple
-        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
-        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
-        const Atom* right_atom = boost::get<3>(this->m_current_angle);
-
-      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
-        return *this;
-      }
-
-      friend Chi_iterator& operator++(Chi_iterator& it, int){
-        return ++it;
-      }
-
-      Dihedral_angle operator*() const{
-        assert(this->m_current_chi_index != this->m_end_chi_index);
-
-	      // build a dihedal angle from the atoms
-        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
-        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
-        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
-        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
-
-        //The dihedral angle is always left atom - center left atom - center right - right atom
-        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+        return Chi_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);
       }
     };//end class Chi_iterator
  
+
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_const_iterator
+    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Chi_const_iterator : public Base::Ordered_chain_iterator
     {
+      typedef typename Base::Ordered_chain_iterator Base_iterator;
+
     private:
-      // friend class T_Linear_polymer_representation;
 
-      const Self* m_P; // the chain giving the context
-      const Residue& m_residue;
-      unsigned m_current_chi_index; // 0..num_num_chi_angles
-      unsigned m_end_chi_index;     //
-      boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>  m_current_angle;
+      Chi_const_iterator(const Self* P, const std::vector<std::string>* atoms_list, const Atom* starting_atom, int chi_index)
+        : Base_iterator(P, atoms_list, starting_atom, chi_index)
+      {}
 
-    public:
-
-      Chi_const_iterator(const Residue& residue, int chi_index, const Self* P)
-        : m_P(P),
-          m_residue(residue),
-          m_current_chi_index(chi_index)
-      {
+      static const Atom* find_N_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
-
-
-        this->m_end_chi_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();//past the end condition
-
-      	//ALA nor GLY
-        if (this->m_end_chi_index == 0) return;
-
-        const Atom& Calpha = *it;
-        const Atom& N = P->get_incident_atom("N", Calpha); // incident N
-        const Atom& Cbeta = P->get_incident_atom("CB", Calpha);
-        
-        std::string right_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name())[0];// last in the 4-tuple
-        const Atom& right_atom = P->get_incident_atom(right_atom_name, Cbeta);
-
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(&N, &Calpha, &Cbeta, &right_atom);
+        return &(*it);
       }
 
-
     public:
+
       static Chi_const_iterator make_begin(const Self* P, const Residue& residue){
-        return Chi_const_iterator(residue, 0, P);
+        const Atom* starting_atom = find_N_atom(residue);
+        const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
+
+        return Chi_const_iterator(P, atoms_list, starting_atom, 0);
       }
 
       static Chi_const_iterator make_end(const Self* P, const Residue& residue){
-        const int end_index = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name()).size();
-        Chi_const_iterator iter = Chi_const_iterator(residue, end_index, P);
-        return iter;
-      }
+        const Atom* starting_atom = find_N_atom(residue);
+        const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
-      Chi_const_iterator(const Chi_const_iterator& it)
-        : m_P(it.m_P),
-          m_residue(it.m_residue),
-          m_current_chi_index(it.m_current_chi_index),
-          m_end_chi_index(it.m_end_chi_index),
-          m_current_angle(it.m_current_angle)
-      {}
-
-      Chi_const_iterator& operator=(const Chi_const_iterator& it)
-      {
-        this->m_P = it.m_P;
-        this->m_residue = it.m_residue;
-        this->m_current_chi_index = it.m_current_chi_index;
-        this->m_end_chi_index = it.m_end_chi_index;
-        this->m_current_angle = it.m_current_angle;
-        return *this;
-      }
-
-      // same chain + same resid + same dihedral angle 
-      bool operator==(const Chi_const_iterator& it) const{
-        return ((this->m_P == it.m_P) && (this->m_residue.residue_sequence_number() == it.m_residue.residue_sequence_number()) && (this->m_current_chi_index == it.m_current_chi_index));
-      }
-
-      bool operator!=(const Chi_const_iterator& it) const {return !(*this == it);}
-      
-      Chi_const_iterator& operator++(){
-        if(this->m_current_chi_index == this->m_end_chi_index)
-          return *this;
-        
-        this->m_current_chi_index++;
-
-        if(this->m_current_chi_index == this->m_end_chi_index)
-          return *this;
-	
-	      // next atoms name + find in in the graph
-        std::string next_atom_name = SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(this->m_residue.residue_name())[this->m_current_chi_index];
-        const Atom* next_atom = &this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
-        
-      	// permutation in the 4-tuple
-        const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
-        const Atom* right_center_atom  = boost::get<2>(this->m_current_angle);
-        const Atom* right_atom = boost::get<3>(this->m_current_angle);
-
-      	this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(left_center_atom, right_center_atom, right_atom, next_atom);
-        return *this;
-      }
-
-      friend Chi_const_iterator& operator++(Chi_const_iterator& it, int){
-        return ++it;
-      }
-
-      Dihedral_angle operator*() const{
-        assert(this->m_current_chi_index != this->m_end_chi_index);
-
-	      // build a dihedal angle from the atoms
-        const Atom& left_atom = *boost::get<0>(this->m_current_angle);
-        const Atom& left_center_atom = *boost::get<1>(this->m_current_angle);
-        const Atom& right_center_atom = *boost::get<2>(this->m_current_angle);
-        const Atom& right_atom = *boost::get<3>(this->m_current_angle);
-
-        //The dihedral angle is always left atom - center left atom - center right - right atom
-        return Dihedral_angle(left_atom, left_center_atom, right_center_atom, right_atom, this->m_P);
+        return Chi_const_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);
       }
     };//end class Chi_const_iterator
  
+
+
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     bool
@@ -751,6 +581,17 @@ namespace SBL {
       return (residue_size == RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE.at(res.residue_name()));
     }
 
+
+
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    void
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    set_chain_type()
+    {
+      if(this->m_first_residue->residue_name().size() == 1) {this->m_chain_type = "RNA";}
+      else if(this->m_first_residue->residue_name().size() == 2) {this->m_chain_type = "DNA";}
+    }
    
   }//end namespace CSB
 }//end namespace SBL

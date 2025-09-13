@@ -74,8 +74,8 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
   // debug
   std::cout << resid << std::endl;
   //
-  //double alpha = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_beta_angle(res).second) : -1;
-  //std::cout << "beta:" << alpha << "\n";
+  double alpha = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_beta_angle(res).second) : -1;
+  std::cout << "resid " << resid << " angle alpha:" << alpha << "\n";
 
   // sidechain
   int j = 0;
