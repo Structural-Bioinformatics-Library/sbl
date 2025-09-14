@@ -173,16 +173,18 @@ namespace SBL {
 		this->m_backbone_trace.push_back("O3'");
 
 		Base::s_da_map =  {
-		  {NT_alpha, std::make_tuple("O3'", "P", "O5'", "C5'")}, // O3' here is in residue i-1
-		  {NT_beta,  std::make_tuple("P", "O5'", "C5'", "C4'")},
-		  {NT_gamma, std::make_tuple("O5'", "C5'", "C4'", "C3'")},
-		  {NT_delta, std::make_tuple("C5'", "C4'", "C3'", "O3'")},
-		  {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'", "P")},
-		  {NT_zeta, std::make_tuple("C3'", "O3'", "P", "O5'")},  // P and O5' here are in residue i+1
+		  {NT_alpha,   std::make_tuple("O3'",   "P", "O5'", "C5'")}, // O3' here is in residue i-1
+		  {NT_beta,    std::make_tuple(  "P", "O5'", "C5'", "C4'")},
+		  {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+		  {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+		  {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
+		  {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
 		  //The following are sidechain (base) orientation dihedrals
-		  {NT_pyr,  std::make_tuple("O4'", "C1'", "N1", "C2")},
-		  {NT_pur,  std::make_tuple("O4'", "C1'", "N9", "C4")}
+		  {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1", "C2")},
+		  {NT_pur,     std::make_tuple("O4'", "C1'",  "N9", "C4")}
 		};
+    // chr assign automatically
+		this->m_backbone_trace_size = this->m_backbone_trace.size();
 	  }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -211,6 +213,8 @@ namespace SBL {
 		  {NT_pyr, std::make_tuple("O4'", "C1'", "N1", "C2")},
 		  {NT_pur, std::make_tuple("O4'", "C1'", "N9", "C4")}
 		};
+    // chr assign automatically
+		this->m_backbone_trace_size = this->m_backbone_trace.size();
 	  }
 
 
@@ -501,25 +505,27 @@ namespace SBL {
         : Base_iterator(P, atoms_list, starting_atom, chi_index)
       {}
 
-      static const Atom* find_N_atom(const Residue& residue){
+      // chr generalize the name 'find_N_atom' to 'find_root_atom' for the trace (atom names list)
+      static const Atom* find_root_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
-        assert(it != residue.atoms_end());
+        //assert(it != residue.atoms_end());
+
         return &(*it);
       }
 
     public:
 
       static Chi_iterator make_begin(Self* P, const Residue& residue){
-        const Atom* starting_atom = find_N_atom(residue);
+        const Atom* starting_atom = find_root_atom(residue);
         const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
         return Chi_iterator(P, atoms_list, starting_atom, 0);
       }
 
       static Chi_iterator make_end(Self* P, const Residue& residue){
-        const Atom* starting_atom = find_N_atom(residue);
+        const Atom* starting_atom = find_root_atom(residue);
         const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
         return Chi_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);
@@ -538,7 +544,7 @@ namespace SBL {
         : Base_iterator(P, atoms_list, starting_atom, chi_index)
       {}
 
-      static const Atom* find_N_atom(const Residue& residue){
+      static const Atom* find_root_atom(const Residue& residue){
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("C4'") != 0; it++){}// locate start atom
 
@@ -549,14 +555,14 @@ namespace SBL {
     public:
 
       static Chi_const_iterator make_begin(const Self* P, const Residue& residue){
-        const Atom* starting_atom = find_N_atom(residue);
+        const Atom* starting_atom = find_root_atom(residue);
         const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
         return Chi_const_iterator(P, atoms_list, starting_atom, 0);
       }
 
       static Chi_const_iterator make_end(const Self* P, const Residue& residue){
-        const Atom* starting_atom = find_N_atom(residue);
+        const Atom* starting_atom = find_root_atom(residue);
         const std::vector<std::string>* atoms_list = &SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at(residue.residue_name());
 
         return Chi_const_iterator(P, atoms_list, starting_atom, atoms_list->size() - 3);

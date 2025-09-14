@@ -2428,7 +2428,12 @@ public:
         }
 
         dihedral_atoms[idx] = get_atom(atom_name, *atom_residue).second;
+
+        // chr Add check that all atoms are present
+        if (!dihedral_atoms[idx])
+          return std::pair<bool, FT>(false, -999);
       }
+      
 
       Internal_coordinates ic;
       Particle_rep atom1, atom2, atom3, atom4;

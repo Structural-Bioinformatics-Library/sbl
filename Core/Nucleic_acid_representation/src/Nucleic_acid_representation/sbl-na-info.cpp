@@ -11,20 +11,20 @@
 // From Atom to Protein
 #include <SBL/CSB/Nucleic_acid_representation_instantiations.hpp>
 
-typedef SBL::CSB::Nucleic_acid_representation_HIT                                   Nucleic_acid_representation;
-typedef SBL::CSB::Nucleic_acid_loader_HIT                                           Nucleic_acid_loader;
+typedef SBL::CSB::Nucleic_acid_representation_HIT                              Nucleic_acid_representation;
+typedef SBL::CSB::Nucleic_acid_loader_HIT                                      Nucleic_acid_loader;
 
-typedef typename Nucleic_acid_representation::Molecular_system                      Molecular_system;
-typedef typename Nucleic_acid_representation::Polynucleotide_chain                     Polynucleotide_chain;
-typedef typename Nucleic_acid_representation::Conformation_type                     Conformation;
+typedef typename Nucleic_acid_representation::Molecular_system                 Molecular_system;
+typedef typename Nucleic_acid_representation::Polynucleotide_chain             Polynucleotide_chain;
+typedef typename Nucleic_acid_representation::Conformation_type                Conformation;
 
 typedef typename Molecular_system::Residue                                     Residue;
 typedef typename Molecular_system::Secondary_structure_element                 SSE;
 typedef typename Molecular_system::Model                                       Molecular_model;
 
 typedef typename Polynucleotide_chain::Residue Residue;
-typedef typename Polynucleotide_chain::Particle_traits                            Particle_traits;
-typedef typename Polynucleotide_chain::Molecular_covalent_structure               Covalent_structure;
+typedef typename Polynucleotide_chain::Particle_traits                         Particle_traits;
+typedef typename Polynucleotide_chain::Molecular_covalent_structure            Covalent_structure;
 
 typedef typename Covalent_structure::Particles_iterator                        Particles_iterator;
 
@@ -68,22 +68,28 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
     std::cout << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
   }
 
-  // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
   // backbone
-  unsigned resid = res.residue_sequence_number();
-  // debug
-  std::cout << resid << std::endl;
-  //
-  double alpha = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_beta_angle(res).second) : -1;
+  // Calculate the first two backbone dihedral angles using specific functions
+  int resid = res.residue_sequence_number();
+  double alpha = P.get_alpha_angle(res).first ? to_degrees(P.get_alpha_angle(res).second) : -999;
   std::cout << "resid " << resid << " angle alpha:" << alpha << "\n";
+  double beta = P.get_beta_angle(res).first ? to_degrees(P.get_beta_angle(res).second) : -999;
+  std::cout << "resid " << resid << " angle beta:" << beta << "\n";
+  // Calculate all backbone dihedrals by iterating through the offsets in the backbone trace
+  int n_chi = P.SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at("A").size() - 3;
+  std::cout << "Number of dihedrals in sidechain: " << n_chi << std::endl;
+  for(i = -1; i < n_chi - 1; i++){
+    double angle = P.get_backbone_torsion_angle(i, res).first ? to_degrees(P.get_backbone_torsion_angle(i, res).second) : -999;
+    std::cout << "Backbone " << i << " " << angle << std::endl;
+  }
 
   // sidechain
+  // Calculate all sidechain dihedrals using the Chi_iterator
+  Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
   int j = 0;
-  Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res); 
   for(; itb != ite; itb++)
     std::cout << "Chi " << ++j << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
   std::cout << "\n";
-
 }
 
 void stats_by_residue(Polynucleotide_chain& P){
@@ -307,10 +313,10 @@ int main(int argv, char** argc){
   if(!b)
     return -1;
 
-  Nucleic_acid_representation& prot = *(loader.get_nucleic_acid_representations()[0]);
+  Nucleic_acid_representation& na = *(loader.get_nucleic_acid_representations()[0]);
 
   for(Nucleic_acid_representation::Polynucleotide_chains_iterator
-	it = prot.chains_begin(); it != prot.chains_end(); it++)
+	it = na.chains_begin(); it != na.chains_end(); it++)
     stats_chain(it->second);
 
   return 0;
