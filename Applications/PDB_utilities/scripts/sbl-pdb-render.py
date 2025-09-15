@@ -106,15 +106,11 @@ class Project:
 #options
 parser = argparse.ArgumentParser(description='My parser')
 parser.add_argument("-i", "--idir", default=None, dest="idir", help="Input  directory with input pdb/mmcif files")
-
 parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames",  help="List of file names on the command line")
 parser.add_argument("--AFcol", action="store_true", dest="AF_tag", default=False, help="Use AlphaFold pLDDT coloring")
-
 parser.add_argument("-F", dest="files_PDB", default=None,   help="File listing the pdb filenames")
 parser.add_argument("-A", dest="files_AF", default=None, help="File listing the AF filenames. NB: requires env. variable AFDB to spot the PDB files")
-
-parser.add_argument("-R", "--range", nargs='+', dest="AF_range", default=[0,100], help="Bounds for plddt values")
-
+parser.add_argument("-R", "--range", nargs='+', type=int, dest="AF_range", default=[0,100], help="Bounds for plddt values")
 parser.add_argument("-o", "--odir", default="png", dest="odir", help="Output directory for the images")
 
 options = parser.parse_args()

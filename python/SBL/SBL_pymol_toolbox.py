@@ -74,9 +74,9 @@ class SBL_pymol_toolbox:
     def pymol_render_many_bis(fpaths_pdb, odir, AF_range, AF_coloring=False, verbose=False):
         # Start PyMOL in headless mode (without GUI)
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
-
+        #AF_range = [int(x) for x in AF_range]
         if len(AF_range)==2:
-            MIN =  AF_range[0]; MAX = AF_range[1]
+            MIN =  min(AF_range[0], AF_range[1]); MAX = max(AF_range[0], AF_range[1])
         else:
             MIN=0; MAX=100
 
