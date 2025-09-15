@@ -859,7 +859,7 @@ namespace SBL {
         for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
-        return &(*it);
+        return it == residue.atoms_end() ? nullptr : &(*it);
       }
 
     public:
@@ -896,7 +896,7 @@ namespace SBL {
         for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
         assert(it != residue.atoms_end());
-        return &(*it);
+        return it == residue.atoms_end() ? nullptr : &(*it);
       }
 
     public:
