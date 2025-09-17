@@ -9,8 +9,8 @@ if(SBL_FOUND)
   
   if(NOT SBL_MISSING_DEPENDENCIES)
     create_sbl_application(sbl-protein-info) 
-	#create_sbl_application(sbl-collect-dihedral-angle-pairs) 
-	#create_sbl_application(sbl-protein-ramachandran) 
+    create_sbl_application(sbl-collect-dihedral-angle-pairs) 
+    create_sbl_application(sbl-protein-ramachandran) 
   endif()
 endif()
 
