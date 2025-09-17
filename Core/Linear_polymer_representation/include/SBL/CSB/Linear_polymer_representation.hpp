@@ -302,7 +302,7 @@ namespace SBL {
       //! \param incident_atom_name The name of the atom
       //! \param atom The atom incident to the wanted atom
       //! \return Return a pair with (false, nullptr) if the atom is not present or (true, atom) if it is
-      inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
+      inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom* atom) const;
 
       //! \fn  std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
       //! \brief Function to get the backbone torsion angle specificied with an offset from a residue
@@ -2166,15 +2166,15 @@ public:
 
         this->m_end_angle_index = atoms_list->size() - 3;
 
-        if (num_atoms < 4){ // not enough to construct the first dihedral angle
+        if (!starting_atom || num_atoms < 4){ // not enough to construct the first dihedral angle
           this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
           return;
         }
         
         
-        auto atom2 = P->get_incident_atom((*atoms_list)[1], *starting_atom);
-        auto atom3 = P->get_incident_atom((*atoms_list)[2], *atom2.second);
-        auto atom4 = P->get_incident_atom((*atoms_list)[3], *atom3.second);
+        auto atom2 = P->get_incident_atom((*atoms_list)[1], starting_atom);
+        auto atom3 = P->get_incident_atom((*atoms_list)[2], atom2.second);
+        auto atom4 = P->get_incident_atom((*atoms_list)[3], atom3.second);
 
         if (!atom2.first || !atom3.first || !atom4.first){ //One of the atoms is not in the MCS graph
           this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
@@ -2233,7 +2233,7 @@ public:
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
-        auto next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle));
+        auto next_atom = this->m_P->get_incident_atom(next_atom_name, boost::get<3>(this->m_current_angle));
 
         if (!next_atom.first){ // next atom is not in the MCS graph
           this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
@@ -2296,19 +2296,23 @@ public:
       {
         unsigned num_atoms = m_atoms_list->size();
 
-        if (num_atoms < 4){ // not enough to construct the first dihedral angle
+        this->m_end_angle_index = atoms_list->size() - 3;
+
+        if (!starting_atom || num_atoms < 4){ // not enough to construct the first dihedral angle
           this->m_end_angle_index = 0;
           return;
         }
         
-        this->m_end_angle_index = atoms_list->size() - 3;
+        auto atom2 = P->get_incident_atom((*atoms_list)[1], starting_atom);
+        auto atom3 = P->get_incident_atom((*atoms_list)[2], atom2.second);
+        auto atom4 = P->get_incident_atom((*atoms_list)[3], atom3.second);
 
-        const Atom* atom1 = starting_atom;
-        const Atom* atom2 = P->get_incident_atom((*atoms_list)[1], *atom1).second;
-        const Atom* atom3 = P->get_incident_atom((*atoms_list)[2], *atom2).second;
-        const Atom* atom4 = P->get_incident_atom((*atoms_list)[3], *atom3).second;
+        if (!atom2.first || !atom3.first || !atom4.first){ //One of the atoms is not in the MCS graph
+          this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
+          return;
+        } 
 
-        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(atom1, atom2, atom3, atom4);
+        this->m_current_angle = boost::tuple<const Atom*, const Atom*, const Atom*, const Atom*>(starting_atom, atom2.second, atom3.second, atom4.second);
       }
 
     public:
@@ -2359,7 +2363,7 @@ public:
 	
 	      // next atoms name + find in in the graph
         std::string next_atom_name = (*m_atoms_list)[this->m_current_angle_index + 3];
-        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, *boost::get<3>(this->m_current_angle)).second;
+        const Atom* next_atom = this->m_P->get_incident_atom(next_atom_name, boost::get<3>(this->m_current_angle)).second;
         
       	// permutation in the 4-tuple
         const Atom* left_center_atom = boost::get<1>(this->m_current_angle);
@@ -2427,11 +2431,14 @@ public:
           atom_residue = &res;
         }
 
-        dihedral_atoms[idx] = get_atom(atom_name, *atom_residue).second;
+        auto atom = get_atom(atom_name, *atom_residue);
+        dihedral_atoms[idx] = atom.second;
+
+        
 
         // chr Add check that all atoms are present
         if (!dihedral_atoms[idx])
-          return std::pair<bool, FT>(false, -999);
+          return std::pair<bool, FT>(false, -1);
       }
       
 
@@ -3100,9 +3107,12 @@ public:
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     std::pair<bool, const typename T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Atom*>
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
-    get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const
+    get_incident_atom(const std::string& incident_atom_name, const Atom* atom) const
     {
-      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(atom); it != this->incident_atoms_end(atom); it++)
+      if (!atom)
+        return std::pair<bool, const Atom*>(false, nullptr);
+
+      for(Incident_atoms_const_iterator it = this->incident_atoms_begin(*atom); it != this->incident_atoms_end(*atom); it++)
         if((*it).atom_name().compare(incident_atom_name) == 0)
           return std::pair<bool, const Atom*>(true, &(*it));
       return std::pair<bool, const Atom*>(false, nullptr);

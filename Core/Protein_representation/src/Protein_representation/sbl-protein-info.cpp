@@ -70,10 +70,19 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
   // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
   // backbone
   unsigned resid = res.residue_sequence_number();
-  double phi = resid != P.get_first_residue().residue_sequence_number() ? to_degrees(P.get_phi_angle(res).second) : -1;
-  double psi = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_psi_angle(res).second) : -1;
-  double omega = resid != P.get_last_residue().residue_sequence_number() ? to_degrees(P.get_omega_angle_Cter(res).second) : -1;
-  std::cout << " phi psi omega:" << phi << " " << psi << " " << omega << "\n";
+
+
+
+  auto phi = P.get_phi_angle(res);
+  auto psi = P.get_psi_angle(res);
+  auto omega = P.get_omega_angle_Cter(res);
+
+
+  double phi_deg = phi.first ? to_degrees(phi.second) : -1;
+  double psi_deg = psi.first ? to_degrees(phi.second) : -1;
+  double omega_deg = omega.first ? to_degrees(omega.second) : -1;
+  
+  std::cout << " phi psi omega:" << phi_deg << " " << psi_deg << " " << omega_deg << "\n";
 
   // sidechain
   int j = 0;
