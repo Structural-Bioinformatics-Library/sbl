@@ -50,6 +50,10 @@
 #include <SBL/IO/Molecular_view.hpp>
 #endif
 
+#ifndef _SBL_IO_CHAIN_SELECTION_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Chain_selection_molecular_view.hpp>
+#endif
+
 namespace SBL
 {
 

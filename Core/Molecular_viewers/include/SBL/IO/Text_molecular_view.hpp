@@ -91,17 +91,21 @@ namespace SBL
     template <class Dummy, class K>
     class Molecular_view<T_PyMOL_viewer<Dummy>, std::pair<std::string, CGAL::Point_3<K> > >
     {
-
     public:
-
       inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const std::pair<std::string, CGAL::Point_3<K> >& p)
       {
-    	double x = CGAL::to_double(p.second.x());
-    	double y = CGAL::to_double(p.second.y());
-    	double z = CGAL::to_double(p.second.z());
-	viewer << "if cgolist == None:\n";
-	viewer << "   cgolist = []\n";
-	viewer << "pymol.wire_text(cgolist, plain, [" << x << ", " << y << ", " << z << "], \"" << p.first << "\", axes=[[1,0,0],[0,1,0],[0,0,1]])\n";
+        double x = CGAL::to_double(p.second.x());
+        double y = CGAL::to_double(p.second.y());
+        double z = CGAL::to_double(p.second.z());
+        
+        // Store label information for post-processing (no CGO markers)
+        static unsigned label_count = 0;
+        label_count++;
+        std::string label_var = "_text_labels_" + std::to_string(label_count);
+        
+        viewer << label_var << " = ('" << p.first << "', [" << x << ", " << y << ", " << z << "])\n";
+        viewer << "if '_all_text_labels' not in globals(): _all_text_labels = []\n";
+        viewer << "_all_text_labels.append(" << label_var << ")\n";
       }
     };
 

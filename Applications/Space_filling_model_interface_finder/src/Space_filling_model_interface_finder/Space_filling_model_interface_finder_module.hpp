@@ -112,6 +112,10 @@
 #ifndef _SBL_IO_TEXT_MOLECULAR_VIEW_HPP_
 #include <SBL/IO/Text_molecular_view.hpp>
 #endif
+
+#ifndef _SBL_IO_CHAIN_SELECTION_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Chain_selection_molecular_view.hpp>
+#endif
  
 //List of classes
 template <class ModuleTraits> 
@@ -788,27 +792,27 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
   for(InputIterator it = begin; it != end; it++)
     {
       typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-	find = identifier_to_centroid.find(this->m_identifier(*it));
+    find = identifier_to_centroid.find(this->m_identifier(*it));
       if(find == identifier_to_centroid.end())
-	find = identifier_to_centroid.insert(std::make_pair(this->m_identifier(*it),
-							    std::make_pair(typename CGAL::Cartesian<FT>::Point_3((*it).x(), (*it).y(), (*it).z()),
-									   1))).first;
+    find = identifier_to_centroid.insert(std::make_pair(this->m_identifier(*it),
+                                std::make_pair(typename CGAL::Cartesian<FT>::Point_3((*it).x(), (*it).y(), (*it).z()),
+                                       1))).first;
       else
-	{
-	  find->second.first = typename CGAL::Cartesian<FT>::Point_3(find->second.first.x() + (*it).x(), 
-								     find->second.first.y() + (*it).y(),
-								     find->second.first.z() + (*it).z());
-	  find->second.second++;
-	}
+    {
+      find->second.first = typename CGAL::Cartesian<FT>::Point_3(find->second.first.x() + (*it).x(), 
+                                     find->second.first.y() + (*it).y(),
+                                     find->second.first.z() + (*it).z());
+      find->second.second++;
+    }
     }
   
   std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > centroids;
   for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
+    it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++)
     {
       (*it).second.first = typename CGAL::Cartesian<FT>::Point_3((*it).second.first.x() / (*it).second.second,
-								 (*it).second.first.y() / (*it).second.second,
-								 (*it).second.first.z() / (*it).second.second);
+                                 (*it).second.first.y() / (*it).second.second,
+                                 (*it).second.first.z() / (*it).second.second);
       std::ostringstream oss;
       oss << (*it).first;
       centroids.push_back(std::make_pair(oss.str(), (*it).second.first));
@@ -821,45 +825,46 @@ report_interfaces_graph(InputIterator begin, InputIterator end, MolecularViewer&
   for(Interfaces_graph_edges_iterator it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
     {
       interfaces.push_back(std::make_pair(identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::source(*it, this->m_graph))].first,
-					  identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::target(*it, this->m_graph))].first));
+                      identifier_to_centroid[boost::get(boost::vertex_name, this->m_graph, boost::target(*it, this->m_graph))].first));
       std::ostringstream oss;
       oss << "(" << boost::get(boost::edge_weight, this->m_graph, *it) << ", " << boost::get(boost::edge_weight2, this->m_graph, *it) << ")";
       interfaces_info.push_back(std::make_pair(oss.str(),
-					       typename CGAL::Cartesian<FT>::Point_3((interfaces.back().first.x() + interfaces.back().second.x())/2,
-										     (interfaces.back().first.y() + interfaces.back().second.y())/2,
-										     (interfaces.back().first.z() + interfaces.back().second.z())/2)
-					       )
-				);
+                           typename CGAL::Cartesian<FT>::Point_3((interfaces.back().first.x() + interfaces.back().second.x())/2,
+                                             (interfaces.back().first.y() + interfaces.back().second.y())/2,
+                                             (interfaces.back().first.z() + interfaces.back().second.z())/2)
+                           )
+                );
     }
   
-  //Draw the centroids
+  // Create a unified collection of all geometric objects for the interaction graph
+  std::list<std::pair<std::string, typename CGAL::Cartesian<FT>::Point_3> > all_graph_objects;
+  std::list<std::pair<typename CGAL::Cartesian<FT>::Point_3, typename CGAL::Cartesian<FT>::Point_3> > all_graph_lines;
+  
+  all_graph_objects.insert(all_graph_objects.end(), centroids.begin(), centroids.end());
+  all_graph_objects.insert(all_graph_objects.end(), interfaces_info.begin(), interfaces_info.end());
+  all_graph_lines.insert(all_graph_lines.end(), interfaces.begin(), interfaces.end());
+  
+  // Send all objects to viewer as a single interaction graph
   viewer.set_graphics_color("blue");
-  viewer << std::make_pair("Identifiers", std::make_pair(centroids.begin(), centroids.end()));
-      
-  //Draw the interfaces
-  viewer.set_graphics_color("red");
-  viewer << std::make_pair("Interfaces", std::make_pair(interfaces.begin(), interfaces.end()));
+  viewer << std::make_pair("Interaction_graph", std::make_pair(all_graph_objects.begin(), all_graph_objects.end()));
+  viewer << std::make_pair(all_graph_lines.begin(), all_graph_lines.end());
+  
   viewer.finalize_molecule();
-
-  //Draw interfaces info
-  viewer.set_graphics_color("blue");
-  viewer << std::make_pair("Interfaces Info", std::make_pair(interfaces_info.begin(), interfaces_info.end()));
-  viewer.finalize_molecule();
-
 
   //For each identifier, create a selection for this identifier
   std::size_t i = 0;
   for(typename std::map<Identifier_type, std::pair<typename CGAL::Cartesian<FT>::Point_3, unsigned> >::iterator
-	it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++, i++)
+    it = identifier_to_centroid.begin(); it != identifier_to_centroid.end(); it++, i++)
     {
-      std::vector<typename Particle_traits::Particle_type> particles;
-      for(InputIterator jt = begin; jt != end; jt++)
-	if(this->m_identifier(*jt) == it->first)
-	  particles.push_back(*jt);
-      std::string id = "Selection : " + it->first;
-      viewer << std::make_pair(id.c_str(), std::make_pair(particles.begin(), particles.end()));
+      std::string id = "chain_" + it->first;
+      
+      // Create chain selection object instead of collecting particles
+      SBL::IO::Chain_selection chain_sel(it->first);
+      
+      // Use the viewer-agnostic selection object
+      viewer << std::make_pair(id.c_str(), chain_sel);
       viewer.set_color(i);
-      viewer.set_representation("NewCartoon");
+      viewer.set_representation("NewRibbons");
       viewer.finalize_molecule();
     }
   
