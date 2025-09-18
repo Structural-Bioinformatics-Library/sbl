@@ -172,6 +172,12 @@ namespace SBL {
       static const std::map<std::string, std::vector<std::string>> SIDE_CHAIN_ATOMS_REFERENCE_TABLE;
 
       static const std::map<std::string, unsigned> RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE;
+
+      // The backbone-dihedral index offset map created by the derived class
+      //static std::map<std::string, int> da_offset_map;
+      std::vector<std::string> da_names;
+      std::map<std::string, int> da_offset_map;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -190,6 +196,16 @@ namespace SBL {
           {P_phi, std::make_tuple("C", "N", "CA", "C")},
           {P_psi, std::make_tuple("N", "CA", "C", "N")},
           {P_omega,std::make_tuple("CA", "C", "N", "CA")}
+        };
+
+        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+        this->da_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
+        this->da_offset_map =  {
+          {"P_omega-", -2},
+          {"P_phi", -1},
+          {"P_psi", 0},
+          {"P_omega+", 1}
         };
 
       }
@@ -211,6 +227,16 @@ namespace SBL {
           {P_phi, std::make_tuple("C", "N", "CA", "C")},
           {P_psi, std::make_tuple("N", "CA", "C", "N")},
           {P_omega,std::make_tuple("CA", "C", "N", "CA")}
+        };
+
+        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+        this->da_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
+        this->da_offset_map =  {
+          {"P_omega-", -2},
+          {"P_phi", -1},
+          {"P_psi", 0},
+          {"P_omega+", 1}
         };
       }
       

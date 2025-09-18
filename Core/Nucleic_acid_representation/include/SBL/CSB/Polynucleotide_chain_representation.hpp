@@ -157,9 +157,9 @@ namespace SBL {
 
       static const std::map<std::string, unsigned> RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE;
 
-      // The static backbone-dihedral index offset map created by the derived class
-      //static std::map<std::string, int> s_da_offset_map;
-      std::map<std::string, int> s_da_offset_map;
+      // The backbone-dihedral index offset map created by the derived class
+      //static std::map<std::string, int> da_offset_map;
+      std::map<std::string, int> da_offset_map;
     
       //! @}
       //! \name Constructors
@@ -193,7 +193,7 @@ namespace SBL {
 
     // chr Define map that can be iterated over to easily obtain backbone dihedral info.
     // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-    this->s_da_offset_map =  {
+    this->da_offset_map =  {
       {"NT_alpha", -1},
       {"NT_beta", 0},
       {"NT_gamma", 1},
@@ -234,7 +234,7 @@ namespace SBL {
 
     // chr Define map that can be iterated over to easily obtain backbone dihedral info.
     // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-    this->s_da_offset_map =  {
+    this->da_offset_map =  {
       {"NT_alpha", -1},
       {"NT_beta", 0},
       {"NT_gamma", 1},

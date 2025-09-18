@@ -69,9 +69,7 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
 
   // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
   // backbone
-  unsigned resid = res.residue_sequence_number();
-
-
+  //unsigned resid = res.residue_sequence_number();
 
   auto phi = P.get_phi_angle(res);
   auto psi = P.get_psi_angle(res);
@@ -79,10 +77,20 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
 
 
   double phi_deg = phi.first ? to_degrees(phi.second) : -1;
-  double psi_deg = psi.first ? to_degrees(phi.second) : -1;
+  double psi_deg = psi.first ? to_degrees(psi.second) : -1;
   double omega_deg = omega.first ? to_degrees(omega.second) : -1;
   
   std::cout << " phi psi omega:" << phi_deg << " " << psi_deg << " " << omega_deg << "\n";
+
+  // Calculate by iterating through the backbone dihedral angle offset map
+  std::string angle_name;
+  int offset;
+  double angle;
+  for(auto angle_name: P.da_names){
+    offset = P.da_offset_map.at(angle_name);
+    angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
+    std::cout << angle_name << " (offset" << offset << ") : " << angle << std::endl;
+  }
 
   // sidechain
   int j = 0;

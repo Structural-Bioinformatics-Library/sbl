@@ -42,7 +42,7 @@ namespace SBL {
    template <class ParticleTraits,
               class MolecularCovalentStructure = SBL::CSB::T_Molecular_covalent_structure<SBL::CSB::T_Particle_info_biomolecules<ParticleTraits> >,
               class ConformationType = std::vector<SBL::CSB::EPIC_kernel_with_atom::FT>, 
-	     class DAMT = std::map<void, boost::tuple<std::string, std::string, std::string, std::string>> > 
+              class DAMT = std::map<void, boost::tuple<std::string, std::string, std::string, std::string>> > 
     class T_Linear_polymer_representation 
     {
       // template <class T> friend class T_Nucleic_acid_representation;
@@ -246,7 +246,6 @@ namespace SBL {
       
       // The static map created by the derived class
       static Dihedral_angles_map_type s_da_map;
- 
 
       //! @}
       //! \name Constructors
@@ -2170,7 +2169,6 @@ public:
           this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
           return;
         }
-        
         
         auto atom2 = P->get_incident_atom((*atoms_list)[1], starting_atom);
         auto atom3 = P->get_incident_atom((*atoms_list)[2], atom2.second);
