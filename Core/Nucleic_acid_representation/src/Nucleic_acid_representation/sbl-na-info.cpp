@@ -69,22 +69,27 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
   }
 
   // backbone
-  // Calculate the first two backbone dihedral angles using specific functions
-  int resid = res.residue_sequence_number();
-  double alpha = P.get_alpha_angle(res).first ? to_degrees(P.get_alpha_angle(res).second) : -999;
-  std::cout << "resid " << resid << " angle alpha:" << alpha << "\n";
-  double beta = P.get_beta_angle(res).first ? to_degrees(P.get_beta_angle(res).second) : -999;
-  std::cout << "resid " << resid << " angle beta:" << beta << "\n";
-  // Calculate all backbone dihedrals by iterating through the offsets in the backbone trace
-  int n_chi = P.SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at("A").size() - 3;
-  std::cout << "Number of dihedrals in sidechain: " << n_chi << std::endl;
-  for(i = -1; i < n_chi - 1; i++){
-    double angle = P.get_backbone_torsion_angle(i, res).first ? to_degrees(P.get_backbone_torsion_angle(i, res).second) : -999;
-    std::cout << "Backbone " << i << " " << angle << std::endl;
+  // Calculate individual backbone dihedral angles using specifically coded functions
+  double angle;
+  angle = P.get_alpha_angle(res).first ? to_degrees(P.get_alpha_angle(res).second) : -999;
+  std::cout << " angle alpha:" << angle << "\n";
+  angle = P.get_beta_angle(res).first ? to_degrees(P.get_beta_angle(res).second) : -999;
+  std::cout << "  angle beta:" << angle << "\n";
+
+  // Calculate by iterating through the na offset map
+  std::string angle_name;
+  int offset;
+  for ( auto it = P.s_da_offset_map.begin(); it != P.s_da_offset_map.end(); ++it  ){
+    angle_name = it->first;
+    offset = it->second;
+    angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
+    std::cout << angle_name << " (offset" << offset << ") : " << angle << std::endl;
   }
 
   // sidechain
-  // Calculate all sidechain dihedrals using the Chi_iterator
+  // Calculate using the Chi_iterator
+  int n_chi = P.SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at("A").size() - 3;
+  std::cout << "Number of dihedrals in sidechain: " << n_chi << std::endl;
   Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
   int j = 0;
   for(; itb != ite; itb++)
@@ -159,7 +164,7 @@ void stats_chain(Polynucleotide_chain& P){
   std::cout << "Num residues: " << P.get_number_of_residues() << "\n";
 
   /* --TO REPLACE-->
-  //Collect the CA, C and N in the backbone
+  //Collect different atoms for each residue 
   std::vector<Polypeptide_chain::Atom> cas, cs, ns;
   for(Polypeptide_chain::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
     {

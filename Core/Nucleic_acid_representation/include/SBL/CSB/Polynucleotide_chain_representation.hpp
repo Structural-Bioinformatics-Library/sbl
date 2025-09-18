@@ -156,11 +156,17 @@ namespace SBL {
       static const std::map<std::string, std::vector<std::string>> SIDE_CHAIN_ATOMS_REFERENCE_TABLE;
 
       static const std::map<std::string, unsigned> RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE;
+
+      // The static backbone-dihedral index offset map created by the derived class
+      //static std::map<std::string, int> s_da_offset_map;
+      std::map<std::string, int> s_da_offset_map;
+    
       //! @}
       //! \name Constructors
       //! @{
 
     public:
+
 
       /** \fn T_Polynucleotide_chain_representation()
       \brief Builds an empty chain*/
@@ -183,8 +189,19 @@ namespace SBL {
 		  {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1", "C2")},
 		  {NT_pur,     std::make_tuple("O4'", "C1'",  "N9", "C4")}
 		};
-    // chr assign automatically
-		this->m_backbone_trace_size = this->m_backbone_trace.size();
+		this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
+
+    // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+    // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+    this->s_da_offset_map =  {
+      {"NT_alpha", -1},
+      {"NT_beta", 0},
+      {"NT_gamma", 1},
+      {"NT_deltaa", 2},
+      {"NT_epsilon", 3},
+      {"NT_zeta", 4}
+    };
+    
 	  }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -213,10 +230,19 @@ namespace SBL {
 		  {NT_pyr, std::make_tuple("O4'", "C1'", "N1", "C2")},
 		  {NT_pur, std::make_tuple("O4'", "C1'", "N9", "C4")}
 		};
-    // chr assign automatically
-		this->m_backbone_trace_size = this->m_backbone_trace.size();
-	  }
+		this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
+    // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+    // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+    this->s_da_offset_map =  {
+      {"NT_alpha", -1},
+      {"NT_beta", 0},
+      {"NT_gamma", 1},
+      {"NT_deltaa", 2},
+      {"NT_epsilon", 3},
+      {"NT_zeta", 4}
+    };
+	  }
 
       //! @}
       //! \name Operators
@@ -350,11 +376,11 @@ namespace SBL {
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const std::map<std::string, std::vector<std::string>> 
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
-      {"A", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N9", "C4"}},
-	    {"G", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N9", "C4"}},
-      {"C", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
-      {"T", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
-      {"U", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "N1", "C2"}},
+      {"A", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
+      {"G", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
+      {"C", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
+      {"T", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
+      {"U", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
     }; 
     
 	// chr NOTE: The following map is declared and defined but not yet used in the SBL (25 Feb 2025)
@@ -475,7 +501,7 @@ namespace SBL {
     {
       return Chi_const_iterator::make_end(this, res);
     }
- 
+
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
