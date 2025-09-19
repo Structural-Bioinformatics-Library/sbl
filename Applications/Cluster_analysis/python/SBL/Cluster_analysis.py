@@ -104,9 +104,14 @@ class Cluster_stats:
         self.sesc_center = center
         self.sesc_r2 = r2
         self.bic_fpath = bic_fpath
+    def get_sesc_center(self):
+        return self.sesc_center
 
     def set_sesc_exact(self, center):
         self.sesc_center_exact = center
+    def get_sesc_center_exact(self):
+        return self.sesc_center_exact
+
 
     def set_gap_span_ratio(self, ratio):
         self.gap_span_ratio = ratio
@@ -144,7 +149,7 @@ class Cluster_stats:
 
 class Cluster_analysis_utils:
     @staticmethod
-    def projection_plot(X, q_points, q_names, q_colors, ofpath):
+    def projection_plot(X, q_points, q_names, q_colors, ofpath, view=False):
         # Step 2: Perform PCA using Singular Value Decomposition (SVD)
         # Center the data
         X_mean = np.mean(X, axis=0)
@@ -153,7 +158,7 @@ class Cluster_analysis_utils:
         # SVD to get principal components
         U, S, Vt = np.linalg.svd(X_centered)
 
-        # The first two principal components
+       # The first two principal components
         PC1 = Vt[0]
         PC2 = Vt[1]
 
@@ -169,9 +174,15 @@ class Cluster_analysis_utils:
 
         # Step 5: Plot the projected points and the projection of q
         plt.scatter(X_projected[:, 0], X_projected[:, 1], label="Projected data points")
+
+        # https://matplotlib.org/stable/api/markers_api.html
+        # nb:markerfacecolor='none' => empty shapes
+        markers = [".", "o", "s", "^", "v", "+", "x"]
+
         for i in range(0, len(q_projected)):
             qp = q_projected[i]
-            plt.scatter(qp[0], qp[1], color=q_colors[i], label=q_names[i],  marker='x', s=100)
+            marker = markers[ i % len(markers) ]
+            plt.scatter(qp[0], qp[1], color=q_colors[i], label=q_names[i],  marker=marker, facecolor='none', s=100)
 
         plt.xlabel("PC1")
         plt.ylabel("PC2")
@@ -180,33 +191,62 @@ class Cluster_analysis_utils:
         plt.grid(True)
         # plt.show()
         plt.savefig(ofpath)
-        print("* Dumped projection plot",ofpath)
+        print("* Dumped projection plot: view with\n")
+        print("\tdisplay " + ofpath)
+        if view:
+            plt.show()
         plt.clf()
         return ofpath
 
 # Statistics collected for a cluster
 #i################################################################################
 class Cluster_analysis_params:
-    def __init__(self, odname, pca_explained_var=-1, pm_eps=0.01, sesc_mu=0.3, sesc_sigma=0.9, sesc_bic=False, verbose_level=0):
+    def __init__(self, analysis, odname,  verbose_level=0, view=False):
         self.odname = odname
 
+        self.analysis  = [action.lower() for action in analysis] # todolist: dtm pca sesc spli pm all
+
         # PCA
-        self.nng_k = 40
-        self.pca_explained_var = pca_explained_var
+        self.nng_k = None
+        self.pca_explained_var = None
 
         # projection median
-        self.pm_eps = pm_eps
+        self.pm_eps = None
 
         # SESC
+        self.sesc_mu = None
+        self.sesc_eta = None
+        self.sesc_bic = None
+
+        # SVM
+        self.SVM_C = None
+
+        self.verbose_level = verbose_level
+        self.view = view
+
+        self.set_params_projection_median()
+        self.set_params_pca()
+        self.set_params_sesc()
+        self.set_params_SVM()
+
+    def get_analysis(self):
+        return self.analysis
+
+    def set_params_projection_median(self, pm_eps=0.01):
+        self.pm_eps = pm_eps
+
+    def set_params_pca(self, pca_nng_k = 20, pca_explained_var=-1):
+        self.nng_k = pca_nng_k
+        self.pca_explained_var = pca_explained_var
+
+    def set_params_sesc(self, sesc_mu=0.3, sesc_sigma=0.9, sesc_bic=False):
         self.sesc_mu = sesc_mu
         self.sesc_eta = sesc_sigma
         self.sesc_bic = sesc_bic
 
-        # SVM
-        self.SVM_C = 1000
+    def set_params_SVM(self, C=1000):
+        self.SVM_C = C
 
-        self.verbose_level = verbose_level
-        self.view = False
 # Main
 #i################################################################################
 class Cluster_analysis:
@@ -265,7 +305,7 @@ class Cluster_analysis:
             plt.show()
         ofpath  = "%s/%s" % (params.odname, re.sub(r"\.txt", "-pca-screeplot.png", cstats.fname));
         plt.savefig(ofpath)
-        print("=== PCA scree plot")
+        print("\n=== PCA scree plot")
         print("* Dumped ",ofpath)
         plt.close()
 
@@ -286,9 +326,9 @@ class Cluster_analysis:
     #i################################################################################
     @staticmethod
     def analysis_sesc(cstats, params):
-        if params.verbose_level:
-            msg = "+++ SESC params are: explained variance: %.2f mu:%.2f eta:%.2f" % (params.pca_explained_var, params.sesc_mu, params.sesc_eta)
-            print(msg)
+        msg = "\n=== SESC with params params are: explained variance: %.2f mu:%.2f eta:%.2f" % (params.pca_explained_var, params.sesc_mu, params.sesc_eta)
+        print(msg)
+
         (n,d) = cstats.data.shape
         center = np.mean(cstats.data, axis = 0)
 
@@ -338,31 +378,45 @@ class Cluster_analysis:
     @staticmethod
     def stats_on_cluster(cstats, params):
 
-        Cluster_analysis.analysis_dtm(cstats, params)
-        Cluster_analysis.analysis_pca_scree_plot(cstats, params)
-        Cluster_analysis.analysis_projection_median(cstats, params)
-        Cluster_analysis.analysis_sesc(cstats, params)
-        Cluster_analysis.analysis_split_challenge(cstats, params)
+        analysis = params.get_analysis()
 
-        pts = [cstats.pca_com, cstats.projection_median, cstats.sesc_center]
-        # comparing the distances
-        d1 = np.linalg.norm(cstats.pca_com-cstats.projection_median)     # COM - PM
-        d2 = np.linalg.norm(cstats.pca_com-cstats.sesc_center)           # COM - SESC
-        d3 = np.linalg.norm(cstats.projection_median-cstats.sesc_center) # PM - SESC
+        pts = []
+        pts_names = []
+        pts_colors = []
+        for ana in analysis:
+            if ana == "all" or ana == "dtm":
+                Cluster_analysis.analysis_dtm(cstats, params)
 
-        msg = "=== Cluster analysis : d1(COM, PM) d2(COM,SESC) d3(PM,SESC) dtm-med r-sesc: %.2f %.2f %.2f %.2f %.2f" % \
-            (d1, d2, d3, cstats.dtm_med, math.sqrt(cstats.sesc_r2))
+            if ana == "all" or ana == "pca":
+                Cluster_analysis.analysis_pca_scree_plot(cstats, params)
+                pts.append( cstats.pca_com ); pts_names.append("COM"); pts_colors.append("red")
+
+            if ana == "all" or ana == "pm":
+                Cluster_analysis.analysis_projection_median(cstats, params)
+                pts.append( cstats.projection_median ); pts_names.append("proj. median"); pts_colors.append("green")
+
+            if ana == "all" or ana == "sesc":
+                Cluster_analysis.analysis_sesc(cstats, params)
+                pts.append( cstats.sesc_center ); pts_names.append("SESC center"); pts_colors.append("cyan")
+                pts.append( cstats.sesc_center_exact ); pts_names.append("SESC center exact"); pts_colors.append("blue")
+
+            if ana == "all" or ana == "svm":
+                Cluster_analysis.analysis_split_challenge(cstats, params)
+
+        msg = ""
+        for i in range(0, len(pts)-1):
+            for j in range(i+1, len(pts)):
+                d = np.linalg.norm(pts[i] - pts[j])
+                msg +=  "d(%s,%s) = %.2f\n" % (pts_names[i], pts_names[j], d)
+        print("\n=== Stats on clusters...")
         print(msg)
-
-        pts_names = ["COM", "proj. median", "SESC center"]
-        pts_colors = ["red", "green", "blue"]
 
         ofname = re.sub(".txt", "", cstats.fname)
         ofname += "-sescmu%.2f-sesceta%.2f" % (params.sesc_mu, params.sesc_eta)
         ofname = re.sub(r"\.", "dot", ofname)
         ofpath = "%s/%s-projection-plot.png" % (params.odname, ofname)
         title = "Proj. plot for cid %d" % cstats.get_cid()
-        ofpath = Cluster_analysis_utils.projection_plot(cstats.data, pts, pts_names, pts_colors, ofpath)
+        ofpath = Cluster_analysis_utils.projection_plot(cstats.data, pts, pts_names, pts_colors, ofpath, params.view)
 
         cstats.set_projection_plot_ofpath(ofpath)
         return cstats
@@ -376,7 +430,7 @@ class Cluster_analysis:
         principal_angles_plots = []
         dico_names = {}
 
-        print("=== Comparing clusters with Grassmann distances on PCA subspaces")
+        print("\n=== Comparing clusters with Grassmann distances on PCA subspaces")
         # collect cluster ids and PCA
         cids =  [c.cid  for c in clusters_stats]
         cpcas  = [c.pca for c in clusters_stats]

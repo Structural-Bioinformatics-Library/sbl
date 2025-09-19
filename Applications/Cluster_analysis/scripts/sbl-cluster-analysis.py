@@ -84,7 +84,7 @@ class Cluster_analyzer:
             print(title)
 
         ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
-            (self.odname, dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
+            (self.odname, dec_str(self.options.pca_explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
 
         self.plot_scatter(xx, yy, labels, "median DTM", "SESC radius", title, ofname)
         caption = "DTM-med x SESC-radius, eta=%.2f" % self.options.sesc_eta
@@ -147,7 +147,7 @@ class Cluster_analyzer:
 
     def prepare_odname(self, clusters_tmp):
         # prepare output directory: absolute, or relative to the dir containing the input clusters
-        self.options.odname += "--var%s-mu%s-eta%s" % (dec_str(self.options.explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
+        self.options.odname += "--var%s-mu%s-eta%s" % (dec_str(self.options.pca_explained_var), dec_str(self.options.sesc_mu), dec_str(self.options.sesc_eta))
         if self.options.odname.startswith(r"/"):
             self.odname = self.options.odname
         else:
@@ -165,6 +165,7 @@ class Cluster_analyzer:
                 if mydir == "":
                     mydir = "./"
                 clusters_tmp.append(self.prep_input(mydir, tmp[1]))
+
         # process several files in a directory
         elif self.options.idname:
             files = os.listdir(self.options.idname)
@@ -176,11 +177,15 @@ class Cluster_analyzer:
                         continue
                 # still here : process cluster file
                 clusters_tmp.append( self.prep_input(self.options.idname, f) )
-
+            pdb.set_trace()
         self.prepare_odname(clusters_tmp)
 
         # todo: update with options
-        params = Cluster_analysis_params(self.odname, self.options.explained_var, self.options.pm_eps, self.options.sesc_mu, self.options.sesc_eta, self.options.sesc_bic, self.options.verbose_level)
+        params = Cluster_analysis_params(self.options.analysis, self.odname,  self.options.verbose_level, self.options.view)
+        params.set_params_pca(self.options.nng_k, self.options.pca_explained_var)
+        params.set_params_sesc(self.options.sesc_mu, self.options.sesc_eta, self.options.sesc_bic)
+        params.set_params_projection_median(self.options.pm_eps)
+
         # process clusters: prepare arguments for the multiprocessing pool
         cluster_params_pairs = []
         for c in clusters_tmp:
@@ -219,12 +224,14 @@ parser.add_argument("--verbose", dest="verbose_level", type=int, default=0, help
 
 parser.add_argument("--no-par", dest="no_parallelism", action="store_true", default=False, help="Turn parallel calculation off")
 
-parser.add_argument("-m", "--mode", nargs='+', dest="modes", default=["all"], help="Modes: dtm pca sesc spli all")
+parser.add_argument("-m", "--analysis", nargs='+', dest="analysis", default=["all"], help="Analysis: dtm pca sesc spli pm all")
 
 parser.add_argument("-p", "--p-Lp", dest="p_Lp", type=int, default=2, help="Exponent for Lp norm in Hausdorff-affine distance")
-parser.add_argument("-C", dest="SVM_C", type=float, default=None, help="SVM: regularization parameter C")
+parser.add_argument("-C", dest="SVM_C", type=float, default=1000, help="SVM: regularization parameter C")
 
-parser.add_argument("--exp-var", dest="explained_var", type=float, default=0.9, help="PCA screeplots: fraction of the explained variance")
+parser.add_argument("--pca-nng-k", dest="nng_k", type=int, default=20, help="Number of nearest neighbors to perform a local analysis (PCA, DTM)")
+parser.add_argument("--pca-exp-var", dest="pca_explained_var", type=float, default=0.9, help="PCA screeplots: fraction of the explained variance")
+
 parser.add_argument("--sesc-mu",  dest="sesc_mu", type=float, default=0.3, help="SESC mu")
 parser.add_argument("--sesc-eta", dest="sesc_eta", type=float, default=0.9, help="SESC eta--fraction of variance")
 parser.add_argument("--sesc-bic", dest="sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")

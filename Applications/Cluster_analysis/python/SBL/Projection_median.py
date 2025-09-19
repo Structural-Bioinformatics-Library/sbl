@@ -72,7 +72,7 @@ class Projection_median:
         (n,d) = self.m_data.shape
         self.m_m = int(min(d+np.log(n)/(self.m_eps**2), n/self.m_eps**2))
 
-        msg = "=== Projection median with eps=%.2f for data of shape %d,%d requires %.2e directions" % \
+        msg = "\n=== Projection median with eps=%.2f for data of shape %d,%d requires %.2e directions" % \
             (self.m_eps, n,d, self.m_m)
         print(msg)
 

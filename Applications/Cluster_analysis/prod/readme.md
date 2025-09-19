@@ -6,7 +6,7 @@ package: sbl/Applications/Cluster_analysis
 directory: prod
 
 # prepare one dataset
-sbl-cluster-dataset-prepare.py --dataset iris
+sbl-cluster-utils.py --dataset iris
 
 # run kmeans with 10 repeats
 sbl-cluster-engines.py -f datasets/iris-4D.txt --kspec 3 10 10 -R 10 --mode run
