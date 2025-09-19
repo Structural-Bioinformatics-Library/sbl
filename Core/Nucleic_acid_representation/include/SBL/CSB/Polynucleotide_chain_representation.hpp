@@ -159,6 +159,7 @@ namespace SBL {
 
       // The backbone-dihedral index offset map created by the derived class
       //static std::map<std::string, int> da_offset_map;
+      std::vector<std::string> da_names;
       std::map<std::string, int> da_offset_map;
     
       //! @}
@@ -171,36 +172,37 @@ namespace SBL {
       /** \fn T_Polynucleotide_chain_representation()
       \brief Builds an empty chain*/
       T_Polynucleotide_chain_representation() {
-		this->m_backbone_trace.push_back("P"); // xfc: check why this-> is mandatory here?
-		this->m_backbone_trace.push_back("O5'");
-		this->m_backbone_trace.push_back("C5'");
-		this->m_backbone_trace.push_back("C4'");
-		this->m_backbone_trace.push_back("C3'");
-		this->m_backbone_trace.push_back("O3'");
+        this->m_backbone_trace.push_back("P"); // xfc: check why this-> is mandatory here?
+        this->m_backbone_trace.push_back("O5'");
+        this->m_backbone_trace.push_back("C5'");
+        this->m_backbone_trace.push_back("C4'");
+        this->m_backbone_trace.push_back("C3'");
+        this->m_backbone_trace.push_back("O3'");
 
-		Base::s_da_map =  {
-		  {NT_alpha,   std::make_tuple("O3'",   "P", "O5'", "C5'")}, // O3' here is in residue i-1
-		  {NT_beta,    std::make_tuple(  "P", "O5'", "C5'", "C4'")},
-		  {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
-		  {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
-		  {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
-		  {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
-		  //The following are sidechain (base) orientation dihedrals
-		  {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1", "C2")},
-		  {NT_pur,     std::make_tuple("O4'", "C1'",  "N9", "C4")}
-		};
-		this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
+        Base::s_da_map =  {
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
+          {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
+          {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+          {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
+          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
+          //The following are sidechain (base) orientation dihedrals
+          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
+          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
+        };
+        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
-    // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-    // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-    this->da_offset_map =  {
-      {"NT_alpha", -1},
-      {"NT_beta", 0},
-      {"NT_gamma", 1},
-      {"NT_deltaa", 2},
-      {"NT_epsilon", 3},
-      {"NT_zeta", 4}
-    };
+        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Define angle order if needed
+        this->da_offset_map =  {
+          {"NT_alpha", -1},
+          {"NT_beta", 0},
+          {"NT_gamma", 1},
+          {"NT_delta", 2},
+          {"NT_epsilon", 3},
+          {"NT_zeta", 4}
+        };
     
 	  }
 
@@ -212,36 +214,37 @@ namespace SBL {
       */
       T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc):
 	Base(c,s,mc) {
-		this->m_backbone_trace.push_back("P");
-		this->m_backbone_trace.push_back("O5'");
-		this->m_backbone_trace.push_back("C5'");
-		this->m_backbone_trace.push_back("C4'");
-		this->m_backbone_trace.push_back("C3'");
-		this->m_backbone_trace.push_back("O3'");
+        this->m_backbone_trace.push_back("P");
+        this->m_backbone_trace.push_back("O5'");
+        this->m_backbone_trace.push_back("C5'");
+        this->m_backbone_trace.push_back("C4'");
+        this->m_backbone_trace.push_back("C3'");
+        this->m_backbone_trace.push_back("O3'");
 
-		Base::s_da_map =  {
-		  {NT_alpha, std::make_tuple("O3'", "P", "O5'", "C5'")},
-		  {NT_beta, std::make_tuple("P", "O5'", "C5'", "C4'")},
-		  {NT_gamma, std::make_tuple("O5'", "C5'", "C4'", "C3'")},
-		  {NT_delta, std::make_tuple("C5'", "C4'", "C3'", "O3'")},
-		  {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'", "P")},
-		  {NT_zeta, std::make_tuple("C3'", "O3'", "P", "O5'")},
-		  //The following are sidechain (base) orientation dihedrals
-		  {NT_pyr, std::make_tuple("O4'", "C1'", "N1", "C2")},
-		  {NT_pur, std::make_tuple("O4'", "C1'", "N9", "C4")}
-		};
-		this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
+        Base::s_da_map =  {
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
+          {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
+          {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+          {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
+          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
+          //The following are sidechain (base) orientation dihedrals
+          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
+          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
+        };
+        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
-    // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-    // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-    this->da_offset_map =  {
-      {"NT_alpha", -1},
-      {"NT_beta", 0},
-      {"NT_gamma", 1},
-      {"NT_deltaa", 2},
-      {"NT_epsilon", 3},
-      {"NT_zeta", 4}
-    };
+        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
+        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
+        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Define angle order if needed
+        this->da_offset_map =  {
+          {"NT_alpha", -1},
+          {"NT_beta", 0},
+          {"NT_gamma", 1},
+          {"NT_delta", 2},
+          {"NT_epsilon", 3},
+          {"NT_zeta", 4}
+        };
 	  }
 
       //! @}

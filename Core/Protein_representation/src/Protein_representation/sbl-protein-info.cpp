@@ -82,14 +82,14 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
   
   std::cout << " phi psi omega:" << phi_deg << " " << psi_deg << " " << omega_deg << "\n";
 
-  // Calculate by iterating through the backbone dihedral angle offset map
+  // Iterate using backbone dihedral angle offset map
   std::string angle_name;
   int offset;
   double angle;
   for(auto angle_name: P.da_names){
     offset = P.da_offset_map.at(angle_name);
     angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
-    std::cout << angle_name << " (offset" << offset << ") : " << angle << std::endl;
+    std::cout << angle_name << " (offset " << offset << ") : " << angle << std::endl;
   }
 
   // sidechain
@@ -250,8 +250,13 @@ void stats_chain(Polypeptide_chain& P){
     {
 	  Residue& res = *it;
       unsigned resid = res.residue_sequence_number();
-      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_phi_angle(res).second : 0;
-      num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
+      if(resid != P.get_first_residue().residue_sequence_number()){
+        auto angle = P.get_phi_angle(res);
+        if (angle.first) {
+          mean_angle += angle.second;
+          num_angles += 1;
+      }
+    }
     }
   std::cout << "-- -- Mean phi angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
 

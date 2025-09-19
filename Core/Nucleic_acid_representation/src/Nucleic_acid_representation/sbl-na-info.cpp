@@ -76,14 +76,13 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
   angle = P.get_beta_angle(res).first ? to_degrees(P.get_beta_angle(res).second) : -999;
   std::cout << "  angle beta:" << angle << "\n";
 
-  // Calculate by iterating through the na offset map
+  // Iterate using backbone dihedral angle offset map
   std::string angle_name;
   int offset;
-  for ( auto it = P.s_da_offset_map.begin(); it != P.s_da_offset_map.end(); ++it  ){
-    angle_name = it->first;
-    offset = it->second;
+  for( auto angle_name: P.da_names){
+    offset = P.da_offset_map.at(angle_name);
     angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
-    std::cout << angle_name << " (offset" << offset << ") : " << angle << std::endl;
+    std::cout << angle_name << " (offset " << offset << ") : " << angle << std::endl;
   }
 
   // sidechain
