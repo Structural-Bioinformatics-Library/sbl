@@ -246,17 +246,16 @@ void stats_chain(Polypeptide_chain& P){
   // Calculate mean phi angle by iterating over residues
   double mean_angle;
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
-    {
-	  Residue& res = *it;
+  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++){
+      Residue& res = *it;
       unsigned resid = res.residue_sequence_number();
       if(resid != P.get_first_residue().residue_sequence_number()){
         auto angle = P.get_phi_angle(res);
         if (angle.first) {
           mean_angle += angle.second;
           num_angles += 1;
+        }
       }
-    }
     }
   std::cout << "-- -- Mean phi angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
