@@ -72,8 +72,8 @@ namespace SBL {
     private:
 
       //Internal Classes
-      class Is_C2p;
-      class Is_C3p;
+      class Is_P;
+      class Is_C1p;
       class Is_C4p;
       class Is_Alpha_angle;
 
@@ -117,13 +117,13 @@ namespace SBL {
       //! Checks whether an atom is a heavy atom
       typedef typename Base::Is_Heavy                                    Is_Heavy;
 
-      //! Iterators through selected atoms within the chain
-      typedef boost::filter_iterator<Is_C2p, Atoms_iterator>                     C2p_iterator;
-      typedef boost::filter_iterator<Is_C2p, Atoms_const_iterator>               C2p_const_iterator;
-      typedef boost::filter_iterator<Is_C3p, Atoms_iterator>                     C3p_iterator;
-      typedef boost::filter_iterator<Is_C3p, Atoms_const_iterator>               C3p_const_iterator;
-      typedef boost::filter_iterator<Is_C4p, Atoms_iterator>                     C4p_iterator;
-      typedef boost::filter_iterator<Is_C4p, Atoms_const_iterator>               C4p_const_iterator;
+      //! Iterators through selected atoms within the polynucleotide chain (5' ==> 3')
+      typedef boost::filter_iterator<Is_P, Atoms_iterator>               P_iterator;
+      typedef boost::filter_iterator<Is_P, Atoms_const_iterator>         P_const_iterator;
+      typedef boost::filter_iterator<Is_C4p, Atoms_iterator>             C4p_iterator;
+      typedef boost::filter_iterator<Is_C4p, Atoms_const_iterator>       C4p_const_iterator;
+      typedef boost::filter_iterator<Is_C1p, Atoms_iterator>             C1p_iterator;
+      typedef boost::filter_iterator<Is_C1p, Atoms_const_iterator>       C1p_const_iterator;
 
       typedef typename Base::Incident_atoms_iterator                     Incident_atoms_iterator;
       typedef typename Base::Incident_atoms_const_iterator               Incident_atoms_const_iterator;
@@ -293,7 +293,7 @@ namespace SBL {
       inline std::pair<bool, FT> get_beta_angle(unsigned resn) const;
  
       // - - - - - -
-      // - - - - - - dedicated functions for other desired backbone torsions as desired
+      // - - - - - - add dedicated functions for other desired backbone torsions as desired
       // - - - - - -
 
       //! \fn bool is_residue_heavy_atoms_embedded(const Residue& res) const 
@@ -327,6 +327,28 @@ namespace SBL {
 
     //private:
     public:
+
+      //! \fn C4p_iterator c4ps_begin()
+      //! \brief For iterating on the c4ps of the protein.
+      //! \return Return the begin iterator for the c4ps.
+      inline C4p_iterator c4ps_begin();
+
+      //! \fn C4p_iterator c4ps_end()
+      //! \brief For iterating on the c4ps of the protein.
+      //! \return Return the end iterator for the c4ps.
+      inline C4p_iterator c4ps_end();
+
+      //! \fn C4p_const_iterator c4ps_begin() const
+      //! \brief For iterating on the c4ps of the protein.
+      //! \return Return the begin iterator for the c4ps.
+      inline C4p_const_iterator c4ps_begin() const;
+
+      //! \fn C4p_const_iterator c4ps_end() const
+      //! \brief For iterating on the c4ps of the protein.
+      //! \return Return the end iterator for the c4ps.
+      inline C4p_const_iterator c4ps_end() const;
+
+
 
       //! \fn Chi_iterator chi_angles_begin() 
       //! \brief For iterating on the chi angles of a residue.
@@ -401,19 +423,19 @@ namespace SBL {
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_C2p
+    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_P
     {
     public:
-      bool operator()(const Atom& a)const{return a.atom_name().compare("C2'") == 0;}
-    };//end class Is_C2p
+      bool operator()(const Atom& a)const{return a.atom_name().compare("P") == 0;}
+    };//end class Is_P
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_C3p
+    class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_C1p
     {
     public:
-      bool operator()(const Atom& a)const{return a.atom_name().compare("C3'") == 0;}
-    };//end class Is_C3p
+      bool operator()(const Atom& a)const{return a.atom_name().compare("C1'") == 0;}
+    };//end class Is_C1p
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -424,6 +446,7 @@ namespace SBL {
     };//end class Is_C4p
 
 
+    // Backbone dihedral angles
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     class T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::Is_Alpha_angle
     {
@@ -432,7 +455,44 @@ namespace SBL {
     };
 
 
-    // Chi
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    C4p_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    c4ps_begin()
+    {
+      return C4p_iterator(Is_C4p(), this->atoms_begin(), this->atoms_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    C4p_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    c4ps_end()
+    {
+      return C4p_iterator(Is_C4p(), this->atoms_end(), this->atoms_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    C4p_const_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    c4ps_begin() const
+    {
+      return C4p_const_iterator(Is_C4p(), this->atoms_begin(), this->atoms_end());
+    };
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    C4p_const_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    c4ps_end() const
+    {
+      return C4p_const_iterator(Is_C4p(), this->atoms_end(), this->atoms_end());
+    };
+
+
+    // Chi dihedral angles
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
     Chi_iterator
@@ -505,7 +565,7 @@ namespace SBL {
       return Chi_const_iterator::make_end(this, res);
     }
 
-
+    // Wrappers for get_backbone_torsion_angle to get specific torsion angles
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
@@ -514,6 +574,14 @@ namespace SBL {
       return this->get_backbone_torsion_angle(-1, res);
     }
 
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_alpha_angle(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_backbone_torsion_angle(-1, this->m_chain.get_residue(resn));
+    }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
@@ -521,6 +589,15 @@ namespace SBL {
     get_beta_angle(const Residue& res) const
     {
       return this->get_backbone_torsion_angle(0, res);
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    std::pair<bool, typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::FT>
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    get_beta_angle(unsigned resn) const
+    {
+      //There is only one chain
+      return this->get_backbone_torsion_angle(0, this->m_chain.get_residue(resn));
     }
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

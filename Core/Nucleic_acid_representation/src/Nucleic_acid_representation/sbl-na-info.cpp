@@ -162,45 +162,41 @@ void stats_chain(Polynucleotide_chain& P){
     std::cout << "-- -- " << it->first << " : " << it->second << std::endl;
   std::cout << "Num residues: " << P.get_number_of_residues() << "\n";
 
-  /* --TO REPLACE-->
-  //Collect different atoms for each residue 
-  std::vector<Polypeptide_chain::Atom> cas, cs, ns;
-  for(Polypeptide_chain::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
+  //Collect different atoms from the backbone of each residue
+  std::vector<Polynucleotide_chain::Atom> ps, c4ps;
+  for(Polynucleotide_chain::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
     {
       //std::cerr << "debug " << P.get_chain_id() << " " << (*it).residue_sequence_number() << " " << (*it).atom_name() << "\n";
       std::string atom_name = (*it).atom_name();
-      if(atom_name.compare("CA") == 0)    cas.push_back(*it);
-      else if(atom_name.compare("C") == 0) cs.push_back(*it); 
-      else if(atom_name.compare("N") == 0) ns.push_back(*it);
+      if(atom_name.compare("P") == 0)    ps.push_back(*it);
+      else if(atom_name.compare("C4'") == 0) c4ps.push_back(*it);
     }
-  std::cout << "-- -- Found in the backbone between resids " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+  std::cout << "-- -- Found in the backbone between resids " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << ps.size() << " P, " << c4ps.size() << " C4'." << std::endl;
   if(P.get_number_of_components() > 1)
     for(std::size_t i = 0; i < P.get_number_of_components(); i++)
       {
-	cas.clear();
-	cs.clear();
-	ns.clear();
-	for(Polypeptide_chain::Backbone_iterator it = P.backbone_begin(i); it != P.backbone_end(i); it++)
+	ps.clear();
+	c4ps.clear();
+	for(Polynucleotide_chain::Backbone_iterator it = P.backbone_begin(i); it != P.backbone_end(i); it++)
 	  {
 	    std::string atom_name = (*it).atom_name();
-	    if(atom_name.compare("CA") == 0)    cas.push_back(*it);
-	    else if(atom_name.compare("C") == 0) cs.push_back(*it); 
-	    else if(atom_name.compare("N") == 0) ns.push_back(*it);
+	    if(atom_name.compare("P") == 0)    ps.push_back(*it);
+	    else if(atom_name.compare("C4'") == 0) c4ps.push_back(*it);
 	  }
-	std::cout << "-- -- Found in the component between resids " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << cas.size() << " CA, " << cs.size() << " C, " << ns.size() << " N." << std::endl;
+	std::cout << "-- -- Found in the component between resids " << P.get_first_residue(i).residue_sequence_number() << P.get_first_residue(i).insertion_code() << " and " <<  P.get_last_residue(i).residue_sequence_number() << P.get_last_residue(i).insertion_code()<<  ": " << ps.size() << " P, " << c4ps.size() << " C4'." << std::endl;
       }
 
-  //Compute the center of mass of the CA
-  std::cout << std::endl << "-- Geometric statistics :" << std::endl;
-  double x = 0, y = 0, z = 0, num_calphas = 0;
-  for(Polypeptide_chain::Calpha_iterator it = P.calphas_begin(); it != P.calphas_end(); it++)
+  //Compute the center of mass of the C4'
+  std::cout << std::endl << "-- Geometric statistic4ps :" << std::endl;
+  double x = 0, y = 0, z = 0, num_c4ps = 0;
+  for(Polynucleotide_chain::C4p_iterator it = P.c4ps_begin(); it != P.c4ps_end(); it++)
     {
       x += P.get_x(*it); y += P.get_y(*it); z += P.get_z(*it);
-      num_calphas++;
+      num_c4ps++;
     }
-  x /= num_calphas; y /= num_calphas; z /= num_calphas;
-  Polypeptide_chain::Point_3 com = P.compute_heavy_atoms_center_of_mass();
-  std::cout << "-- -- Center of mass of CA : (" << x << ", " << y << ", " << z << ")" << std::endl;
+  x /= num_c4ps; y /= num_c4ps; z /= num_c4ps;
+  Polynucleotide_chain::Point_3 com = P.compute_heavy_atoms_center_of_mass();
+  std::cout << "-- -- Center of mass of C4' : (" << x << ", " << y << ", " << z << ")" << std::endl;
   std::cout << "-- -- Center of mass of Heavy atoms: (" << com.x() << ", " << com.y() << ", " << com.z() << ")" << std::endl;
 
   //Translate the protein two angstroms in the x direction
@@ -210,7 +206,6 @@ void stats_chain(Polynucleotide_chain& P){
   Polynucleotide_chain::Point_3 new_com = P.compute_heavy_atoms_center_of_mass();
   double distance = CGAL::sqrt(CGAL::squared_distance(com, new_com));
   std::cout << "-- -- Distance between new and old center of mass: " << distance << std::endl;
-  */ //<--TO REPLACE-- 
 
   //Compute internal coordinates using iterators over all of them :
   double mean_length = 0, num_bonds = 0;
@@ -241,11 +236,11 @@ void stats_chain(Polynucleotide_chain& P){
   // Calculate stats by residue
   stats_by_residue(P);
   
-  /* --TO REPLACE-->
+  /* --TO ADAPT-->
   // Calculate mean phi angle by iterating over residues
   double mean_angle;
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+  for(Polynucleotide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
     {
 	  Residue& res = *it;
       unsigned resid = res.residue_sequence_number();
@@ -256,7 +251,7 @@ void stats_chain(Polynucleotide_chain& P){
 
   // Calculate mean phi by using a Phi_iterator (Psi_iterator, Omega_iterator):
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
+  for(Polynucleotide_chain::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
     {
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
@@ -264,31 +259,31 @@ void stats_chain(Polynucleotide_chain& P){
   std::cout << "-- -- Mean phi angle (Phi_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
 
   // Iterate over phis by using a 'Chosen_angle_iterator' which is a Dihedral_angle_iterator filtered using P_phi as chosen_angle
-  Polypeptide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::P_phi);
+  Polynucleotide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::P_phi);
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean phi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
   
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++){
+  for(Polynucleotide_chain::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean psi angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
 
-  Polypeptide_chain::Is_Chosen_angle choose_psi(SBL::CSB::P_psi);
+  Polynucleotide_chain::Is_Chosen_angle choose_psi(SBL::CSB::P_psi);
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_psi); it != P.chosen_angles_end(choose_psi); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_psi); it != P.chosen_angles_end(choose_psi); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean psi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
   
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
+  for(Polynucleotide_chain::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
     {
       //angle = (*it).get_dihedral_angle();
       //std::cout << angle << std::endl;
@@ -298,14 +293,14 @@ void stats_chain(Polynucleotide_chain& P){
     }
   std::cout << "-- -- Mean omega angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
   
-  Polypeptide_chain::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
+  Polynucleotide_chain::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
   mean_angle = 0; num_angles = 0;
-  for(Polypeptide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_omega); it != P.chosen_angles_end(choose_omega); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_omega); it != P.chosen_angles_end(choose_omega); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
   std::cout << "-- -- Mean omega angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
-*/ // <--TO REPLACE--
+*/ // <--TO ADAPT--
 }  
 
 int main(int argv, char** argc){
