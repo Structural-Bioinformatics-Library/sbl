@@ -10,6 +10,10 @@ import random
 import numpy as np
 import warnings
 
+
+from SBL.SBL_git_utils import *
+
+
 """
 Script to each the comparison of two branches with git diff --name-only,
 1. list the files which changes
@@ -26,7 +30,7 @@ class Project:
         self.options = options
         self.file_to_chains = dict()
 
-        if self.options.dir_s is None or self.options.dir_t is None:
+        if self.options.fpath_commits is None and (self.options.dir_s is None or self.options.dir_t is None):
             sys.exit("Missing source or target branch")
 
         self.file_changes = []
@@ -99,6 +103,21 @@ class Project:
     # https://stackoverflow.com/questions/14564946/git-status-shows-changed-files-but-git-diff-doesnt
     def run(self):
 
+
+        if self.options.fpath_commits is not None and os.path.exists(self.options.fpath_commits):
+            extensions=(".py", ".cpp", ".hpp")
+            extensions_str = ' '.join(list(extensions))
+
+            commits = []
+            with open(self.options.fpath_commits, "r") as f:
+                commits = [line.strip() for line in f if line.strip()]
+
+            infos = SBL_git_utils.get_commits_name_date_lines(commits, extensions)
+
+            for commit, ndl in infos.items():
+                msg = "(%s; %s) %s added %s lines in files [%s]" % (ndl[0], ndl[1], commit, ndl[2], extensions_str)
+                print(msg)
+
         if self.options.mode_zz == "zig" or self.options.mode_zz == "zz":
             self.diff_check(self.options.dir_s, "...", self.options.dir_t)
 
@@ -118,7 +137,7 @@ parser.add_argument("-s", "--sb", dest="dir_s", help="Source branch")
 parser.add_argument("-t", "--tb", dest="dir_t", help="Target branch")
 parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package -- eg Core/Molecular_distances")
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
-
+parser.add_argument("--commits", dest="fpath_commits", default=None, help="List of commits--count num lines added per commit")
 parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
 parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout")
 
