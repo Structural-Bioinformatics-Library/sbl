@@ -773,7 +773,7 @@ namespace SBL {
                 if (m.atoms().empty()) {
                   continue;
                 }
-                typename Molecular_system::Residue& residue =  // toto
+                typename Molecular_system::Residue& residue =  // xfc upgrade to libcifpp 9.0.0
 		  // chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_auth_seq_id()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
 		  chain.get_or_create_residue(m.get_compound_id(), std::stoi(m.get_pdb_seq_num()),  m.get_pdb_ins_code() == "" ? ' ' : m.get_pdb_ins_code()[0]);
 
@@ -791,7 +791,7 @@ namespace SBL {
 	      
               // libcifpp does the following, which is incompatible with original implementation of the Molecular_system relying on ' ' for default charater, this effect is reversed (mmcif documentation states that this variable is a char, not a string anyway):
               // { "pdbx_PDB_ins_code", iCode == ' ' ? "" : std::string{ iCode } },
-              typename Molecular_system::Residue& residue = 
+              typename Molecular_system::Residue& residue =  // xfc upgrade to libcifpp 9.0.0
 		// chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_auth_seq_id()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
 		chain.get_or_create_residue(p.get_compound_id(), std::stoi(p.get_pdb_seq_num()), p.get_pdb_ins_code() == "" ? ' ' : p.get_pdb_ins_code()[0]);
 
