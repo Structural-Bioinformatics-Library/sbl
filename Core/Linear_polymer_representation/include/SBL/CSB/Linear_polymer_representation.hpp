@@ -307,7 +307,7 @@ namespace SBL {
       //! \brief Function to get the backbone torsion angle specificied with an offset from a residue
       //! \param offset_starting_atom offset describing the torsion angle
       //! \param res The residue from which the offset is applied to find the torsion angle
-      //! \return Return a pair with (false, -1) if the torsion angle is not present or (true, angle) if it is
+      //! \return Return a pair with (false, min_FT) if the torsion angle is not present or (true, angle) if it is
       inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
 
   
@@ -2398,9 +2398,11 @@ public:
     T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::
     get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const
     {
+      std::pair<bool, FT> fail_value(false, std::numeric_limits<FT>::lowest());
+      
       // Check if offset is in valid range
       if (offset_starting_atom < -2 || offset_starting_atom > ((int)this->m_backbone_trace_size) - 2)
-        return std::pair<bool, FT>(false, -1);
+        return fail_value;
 
       const Atom* dihedral_atoms[4];
 
@@ -2413,14 +2415,14 @@ public:
         if (current_offset < 0){
           // Required atom is in the previous residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() - 1))
-            return std::pair<bool, FT>(false, -1);
+            return fail_value;
 
           atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() - 1);
         }
         else if (current_offset >= (int) this->m_backbone_trace_size){
           // Required atom is in the next residue
           if (!this->m_chain.has_residue(res.residue_sequence_number() + 1))
-            return std::pair<bool, FT>(false, -1);
+            return fail_value;
 
           atom_residue = &this->m_chain.get_residue(res.residue_sequence_number() + 1);
         }
@@ -2436,7 +2438,7 @@ public:
 
         // chr Add check that all atoms are present
         if (!dihedral_atoms[idx])
-          return std::pair<bool, FT>(false, -1);
+          return fail_value;
       }
       
 
