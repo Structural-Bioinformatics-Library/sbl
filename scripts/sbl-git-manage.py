@@ -30,7 +30,7 @@ class Project:
         self.options = options
         self.file_to_chains = dict()
 
-        if self.options.fpath_commits is None and (self.options.dir_s is None or self.options.dir_t is None):
+        if self.options.fpath_commit_log is None and (self.options.dir_s is None or self.options.dir_t is None):
             sys.exit("Missing source or target branch")
 
         self.file_changes = []
@@ -104,12 +104,12 @@ class Project:
     def run(self):
 
 
-        if self.options.fpath_commits is not None and os.path.exists(self.options.fpath_commits):
+        if self.options.fpath_commit_log is not None and os.path.exists(self.options.fpath_commit_log):
             extensions=(".py", ".cpp", ".hpp")
             extensions_str = ' '.join(list(extensions))
 
             commits = []
-            with open(self.options.fpath_commits, "r") as f:
+            with open(self.options.fpath_commit_log, "r") as f:
                 commits = [line.strip() for line in f if line.strip()]
 
             infos = SBL_git_utils.get_commits_name_date_lines(commits, extensions)
@@ -137,7 +137,7 @@ parser.add_argument("-s", "--sb", dest="dir_s", help="Source branch")
 parser.add_argument("-t", "--tb", dest="dir_t", help="Target branch")
 parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package -- eg Core/Molecular_distances")
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
-parser.add_argument("--commits", dest="fpath_commits", default=None, help="List of commits--count num lines added per commit")
+parser.add_argument("--commits", dest="fpath_commit_log", default=None, help="List of commits--count num lines added per commit")
 parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
 parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout")
 

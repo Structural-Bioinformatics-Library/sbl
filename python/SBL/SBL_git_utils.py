@@ -1,5 +1,6 @@
 import re
 import subprocess
+import pdb
 
 class SBL_git_utils:
 
@@ -59,18 +60,23 @@ class SBL_git_utils:
             return None
 
     @staticmethod
-    def get_commits_name_date_lines(commit_hashes, extensions):
+    def get_commits_name_date_lines(commit_log, extensions):
         """
         Process a list of commits and return a dict {commit_hash: added_lines}.
         """
 
-
         info = {}
-        for commit in commit_hashes:
-            num_lines = SBL_git_utils.get_num_added_lines(commit, extensions)
 
-            line_summary = SBL_git_utils.get_commit_line_summary(commit)
+        for line in commit_log:
+            rem = re.search(r"^commit\s+([0-9a-f]{7,40})", line)
+            if not rem:
+                continue
+
+            hash = rem.group(1)
+            num_lines = SBL_git_utils.get_num_added_lines(hash, extensions)
+
+            line_summary = SBL_git_utils.get_commit_line_summary(hash)
             parts = re.split(r"\s+", line_summary)
 
-            info[commit] = (parts[4], parts[1], num_lines)
+            info[hash] = (parts[4], parts[1], num_lines)
         return info
