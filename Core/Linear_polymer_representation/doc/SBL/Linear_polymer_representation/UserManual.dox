@@ -19,9 +19,9 @@ The current package is used to represent the two main classes of biomolecules of
 
 \li Polypeptide chains and proteins: see the package \sbl_ref_package{Protein_representation}.
 
-\li Nucleic acids: package under development.
+\li Nucleic acids: see the package \sbl_ref_package{Nucleic_acid_representation}.
 
-The main goal is to provide a coherent interface in term of iterators, to access easily all pieces of information
+The main goal is to provide a coherent interface in term of iterators, to easily access all relevant pieces of information
 via iterators:
 
 \li residues,

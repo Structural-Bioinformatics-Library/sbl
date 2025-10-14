@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Nucleic_acid_representation, F. Cazals and C. Robert, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Nucleic_acid_representation, F. Cazals and C. Robert. A package providing classes to easily access relevant information attached to Nucleic Acid representations in the SBL.}
 */
 
 /**
@@ -11,17 +11,42 @@
 
 \tableofcontents
 
-This generic class handles a linear polymer (chain) of residues
+One of the pivotal X-ray diffraction images (<a HREF="https://digital.sciencehistory.org/works/skau3rn?_gl=1*swsfvq*_ga*MTU3NjcyOTMxLjE3NTg2MzY2ODU.*_ga_8S7JS8XGK7*czE3NTg2MzY2ODQkbzEkZzEkdDE3NTg2MzY3OTkkajYwJGwwJGgw">
+Photo 51</a>) of B-form DNA obtained by Rosalind Franklin and her graduate student,
+which permitted Francis Crick and James Watson to decipher the double-helical structure of the macromolecule. 
 
-Each residue contains in particular a backbone trace -- a path in terms of graph theory
 
-Exple: N-CA-C for proteins, and ??? for NA
+\section sec-Nucleic_acid_representation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The backbone iterator uses this trace pattern to move along the backbone
+Like proteins, nucleic acids consist of linear chains of residues, in this case polynucleotide chains.
 
-The first and last residues of the chain are stored within m_first_residue and m_last_residue
+This package focuses on specific SBL functionalities for nucleic acids (NA). The reader is referred to
+the package \sbl_ref_package{Linear_polymer_representation} for generic linear polymr chain properties.
 
-The class is paramerized by three types:
+<p><b> Functionalities offered.</b>
+The principle classes provided are:
+
+\li Class SBL::CSB::T_Polynucleotide_chain_representation : to access the aforementioned
+geometric, topological and biochemical pieces of information.
+
+\li Class SBL::CSB::T_Nucleic_acid_representation:  to access the chains of a Nucleic acid quaternary structure.
+
+\li Class SBL::IO::T_Nucleic_acid_representation_loader : to create instances of
+the previous two classes.   Recall that a PDB file
+may define several geometric models, typically if the PDB file comes
+from NMR.  If so, the loader forces the choice of one model. For this
+model, a SBL::CSB::T_Nucleic_acid_representation containing instances
+of  SBl::CSB::T_Polynucleotide_chain_representation is returned.
+
+The generic class handles a linear polymer (chain) of residues. Each residue contains in particular a backbone trace -- a path in terms of graph theory
+
+Whereas for polypeptide chains the backbone trace is specified to the atoms N-CA-C in each residue,
+for polynucleotide chains the backbone trace consists of the atoms P-O5'-C5'-C4'-C3'-O3'. The backbone iterator uses this trace pattern to move along the backbone
+
+As for polypeptide chains, the first and last residues of the nucleotide chain are stored within m_first_residue and m_last_residue
+
+The class is parameterized by three types:
 * class ParticleTraits, 
 * class MolecularCovalentStructure (MCS)
 * class ConformationType
@@ -30,7 +55,7 @@ The class is paramerized by three types:
 The MCS is typically built by the builders from the packages Molecular_covalent_structure.
 Recall that there is one general builder, which handles both proteins and nucleic acids.
 
-Also note that the representation level is the most demanding one, since one accesses
+Also note that the representation level is the most demanding one in terms of specification, since one accesses
 both the topology of the molecule and its geometry  / coordinates.
 \sbl_end{remark}
 

@@ -29,7 +29,7 @@ These two biomolecules are therefore examples of
 \sbl_ref_package{Linear_polymer_representation}.
 
 
-This package focuses on protein specific functionalities, and the reader is referred to
+This package focuses on protein specific functionalities; the reader is referred to
 the package \sbl_ref_package{Linear_polymer_representation} for generic properties.
 
 <p><b> Functionalities offered.</b>
@@ -432,7 +432,7 @@ std::pair<bool, FT>     get_psi_angle(const Residue& res) const{
 <br><p><b> Backbone torsion angles: iterators.</b>
 These are boost filter iterators using 
 a predicate
- <em>has_type()</em> indicating wither the instance's type matches
+ <em>has_type()</em> indicating whether the instance's type matches
 that if the in the aforementioned Dihedral_angles_map_type.
 
 For a \eql{\phi} angle for instance:
