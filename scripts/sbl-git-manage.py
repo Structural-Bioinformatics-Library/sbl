@@ -168,7 +168,7 @@ parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
 parser.add_argument("--commits", dest="fpath_commit_log", default=None, help="List of commits--count num lines added per commit")
 parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
-parser.add_argument('--action', dest="action", default=None, help="Action: diff ancestry checkout/replace merge-ffile merge-int(eractive)")
+parser.add_argument('--action', dest="action", default=None, help="Action: diff ancestry checkout/replace merge-file merge-int(eractive)")
 
 
 options = parser.parse_args()
