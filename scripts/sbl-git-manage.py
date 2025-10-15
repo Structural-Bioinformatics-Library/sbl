@@ -98,12 +98,26 @@ class Project:
 
         print("\nUnique packages with changes", packs)
 
+
+    def ancestry(self, A, B):
+        # A merged into B
+        cmd = ["git",  "merge-base",  A, B]
+        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        hcode = result.stdout.strip()
+        print("=== hash code of the divergent point is ", hcode)
+
+        # merges that brought commits from A into B
+        cmd = ["git", "log", B, "--merges", "--ancestry-path", f"{hcode}..{B}"]
+        log = subprocess.check_output(cmd, text=True).strip()
+        msg = "=== merge commits into %s after diverging from %s:\n\n" % (B,A)
+        print(msg, log)
+
     # mode : git config core.fileMode false
     # git add --renormalize .
     # https://stackoverflow.com/questions/14564946/git-status-shows-changed-files-but-git-diff-doesnt
     def run(self):
 
-
+        # using a list of commit hashs, count lines commited by a user
         if self.options.fpath_commit_log is not None and os.path.exists(self.options.fpath_commit_log):
             extensions=(".py", ".cpp", ".hpp")
             extensions_str = ' '.join(list(extensions))
@@ -118,14 +132,19 @@ class Project:
                 msg = "(%s; %s) %s added %s lines in files [%s]" % (ndl[0], ndl[1], commit, ndl[2], extensions_str)
                 print(msg)
 
-        if self.options.mode_zz == "zig" or self.options.mode_zz == "zz":
-            self.diff_check(self.options.dir_s, "...", self.options.dir_t)
+        elif self.options.action == "ancestry":
+            assert self.options.dir_s is not None
+            assert self.options.dir_t is not None
 
-        if self.options.mode_zz == "zag" or self.options.mode_zz == "zz":
-            self.diff_check(self.options.dir_t, "...", self.options.dir_s)
+            self.ancestry(self.options.dir_s, self.options.dir_t)
+        else:
 
-        if self.options.mode_zz == "zz":
-            self.diff_check(self.options.dir_t, "..",  self.options.dir_s)
+            if self.options.mode_zz == "zig" or self.options.mode_zz == "zz":
+                self.diff_check(self.options.dir_s, "...", self.options.dir_t)
+            if self.options.mode_zz == "zag" or self.options.mode_zz == "zz":
+                self.diff_check(self.options.dir_t, "...", self.options.dir_s)
+            if self.options.mode_zz == "zz":
+                self.diff_check(self.options.dir_t, "..",  self.options.dir_s)
 
 
 
@@ -139,7 +158,7 @@ parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
 parser.add_argument("--commits", dest="fpath_commit_log", default=None, help="List of commits--count num lines added per commit")
 parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
-parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout")
+parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout ancestry")
 
 
 options = parser.parse_args()
