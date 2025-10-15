@@ -14,6 +14,13 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::PDB_utilities::AF_null_model ,
+##  Long: this class implements the null model for filtrations
+##  Short: this class implements the null model for filtrations
+## }
+#i################################################################################
+
 class AF_null_model:
 
     @staticmethod

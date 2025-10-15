@@ -222,13 +222,13 @@ namely \eql{t_p=0.025, t_p=0.05, t_p=0.15}.
 in the filtrations using the arity and the pLDDT.
 
 Here are the first few lines of MJannaschii-afstats.csv:
-\sbl_begin{verbatim}
+\sbl_begin{example}
 #0:name,1:num_aa,2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75,8:FPCP,9:meanP,10:persH,11:t0dot025,12:PLM0dot025,13:t0dot05,14:PLM0dot05,15:t0dot15,16:PLM0dot15,17:NCC_max_arity,18:NCC_max_pLDDT
 name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
 AF-P0CL56-F1-model_v4,53,0.25,8,0.26,0.75,13,0.98,0.1698,0.3654,0.1399,0.025,5,0.05,2,0.15,1,-1,6
 AF-P0CW38-F1-model_v4,57,0.25,11,0.32,0.75,16,0.75,0.1404,0.9643,0.1267,0.025,5,0.05,2,0.15,1,-1,6
 AF-P54013-F1-model_v4,98,0.25,11,0.28,0.75,20,0.77,0.1735,0.4639,0.157,0.025,5,0.05,1,0.15,1,-1,9
-\sbl_end{verbatim}
+\sbl_end{example}
 
 <br><p><b> Database queries using filters.</b>  A filter is a test
 file such that each line contains three pieces of information: the
@@ -239,17 +239,16 @@ Each line is used to define a filter, which is then invoked to decide
 whether a given entry (protein) of the genome processed is selected or
 not.
 
-\sbl_begin{verbatim}
+\sbl_begin{example}
 #num_aa vmin:1125 vmax:1150
 #NCC_max_pLDDT vmin:230 vmax:250
 #persH vmin:0.05 vmax:0.1
 #PLM0dot025 vmin:10
 #fpcp
 #persE
-
 num_aa vmin:1560 vmax:1700
 NCC_max_pLDDT vmin:335 vmax:360
-\sbl_end{verbatim}
+\sbl_end{example}
 
 \subsection sec-pdbu-AF-plddt Analysis: pLDDT
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -286,7 +285,9 @@ Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 \li The module  SBL::Union_find provides the low level classes
 Union_find_DS Union_find_wrapper
 
-\li The module SBL::AF_null_model implements the null model using a  Union_find_wrapper
+\li The module SBL::AF_null_model
+provides the class SBL::AF_null_model::AF_null_model
+implementing  the null model using a  Union_find_wrapper.
 
 \li The module
 SBL::AF_arity provides the following classes:

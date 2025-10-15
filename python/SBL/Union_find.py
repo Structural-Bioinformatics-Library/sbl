@@ -275,9 +275,6 @@ The value, if not None is the birth date of that node and thus the persistence d
 """
 #i################################################################################
 
-
-
-
 class Union_find_wrapper:
     def __init__(self, N):
         self.m_N = N
