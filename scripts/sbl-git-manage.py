@@ -87,9 +87,19 @@ class Project:
                 if self.options.action == "diff":
                     cmd = "git diff %s%s%s -- %s" % (branch_s, dotm, branch_t, fpath)
                     self.cmds.append(cmd)
-                elif self.options.action == "checkout":
+                # git checkout replaces one file
+                elif self.options.action == "replace" or self.options.action == "checkout":
                     cmd = "git checkout %s -- %s" % (branch_t, fpath)
                     self.cmds.append(cmd)
+                # merge one file: git checkout -p exp/ksubspace -- path/to/file
+                elif self.options.action == "merge-file":
+                    cmd = "git restore --source=%s --merge %s" % (branch_t, fpath)
+                    self.cmds.append(cmd)
+                # merge interactive
+                elif self.options.action == "merge-int":
+                    cmd = "git checkout -p %s -- %s" % (branch_t, fpath)
+                    self.cmds.append(cmd)
+
 
         if len(self.cmds)>0:
             print("\n\n=== Recap of commands to inspect the details:")
@@ -158,7 +168,7 @@ parser.add_argument("-p", "--gp", dest="pack", default=None, help="Group/package
 parser.add_argument("-m", "--mode", dest="mode_zz", default="zig", help="Source vs target: zig zag zz")
 parser.add_argument("--commits", dest="fpath_commit_log", default=None, help="List of commits--count num lines added per commit")
 parser.add_argument("--ext",    dest="ext", default=None, help="File extension suffix to filter files")
-parser.add_argument('--action', dest="action", default=None, help="Action: diff checkout ancestry")
+parser.add_argument('--action', dest="action", default=None, help="Action: diff ancestry checkout/replace merge-ffile merge-int(eractive)")
 
 
 options = parser.parse_args()
