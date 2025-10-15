@@ -236,7 +236,6 @@ void stats_chain(Polynucleotide_chain& P){
   // Calculate stats by residue
   stats_by_residue(P);
   
-  /* --TO ADAPT-->
   // Calculate mean phi angle by iterating over residues
   double mean_angle;
   mean_angle = 0; num_angles = 0;
@@ -244,11 +243,12 @@ void stats_chain(Polynucleotide_chain& P){
     {
 	  Residue& res = *it;
       unsigned resid = res.residue_sequence_number();
-      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_phi_angle(res).second : 0;
+      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_alpha_angle(res).second : 0;
       num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
     }
-  std::cout << "-- -- Mean phi angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean alpha angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
+  /* --TO ADAPT-->
   // Calculate mean phi by using a Phi_iterator (Psi_iterator, Omega_iterator):
   mean_angle = 0; num_angles = 0;
   for(Polynucleotide_chain::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)

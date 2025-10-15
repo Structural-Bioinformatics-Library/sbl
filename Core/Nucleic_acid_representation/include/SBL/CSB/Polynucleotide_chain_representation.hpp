@@ -140,11 +140,14 @@ namespace SBL {
       typedef typename Base::Chosen_angle_iterator                       Chosen_angle_iterator;
       //! To iterate on dihedral angles of a certain type (const)
       typedef typename Base::Chosen_angle_const_iterator                 Chosen_angle_const_iterator;
-
+      
+      //! Iterator(s) through named backbone dihedral angles within the polypeptide chain (here alpha)
+      typedef boost::filter_iterator<Is_Alpha_angle, Dihedral_angle_iterator>           Alpha_iterator;
+      //! Iterator(s) through named backbone dihedral angles within the polypeptide chain (here alpha) (const)
+      typedef boost::filter_iterator<Is_Alpha_angle, Dihedral_angle_const_iterator>     Alpha_const_iterator;
 
       //! To iterate on the chi dihedral angles of a residue
       class Chi_iterator;
-
       //! To iterate on the chi dihedral angles of a residue (const)
       class Chi_const_iterator;
 
@@ -329,26 +332,50 @@ namespace SBL {
     public:
 
       //! \fn C4p_iterator c4ps_begin()
-      //! \brief For iterating on the c4ps of the protein.
+      //! \brief For iterating on the c4ps of the NA chain.
       //! \return Return the begin iterator for the c4ps.
       inline C4p_iterator c4ps_begin();
 
       //! \fn C4p_iterator c4ps_end()
-      //! \brief For iterating on the c4ps of the protein.
+      //! \brief For iterating on the c4ps of the NA chain.
       //! \return Return the end iterator for the c4ps.
       inline C4p_iterator c4ps_end();
 
       //! \fn C4p_const_iterator c4ps_begin() const
-      //! \brief For iterating on the c4ps of the protein.
+      //! \brief For iterating on the c4ps of the NA chain.
       //! \return Return the begin iterator for the c4ps.
       inline C4p_const_iterator c4ps_begin() const;
 
       //! \fn C4p_const_iterator c4ps_end() const
-      //! \brief For iterating on the c4ps of the protein.
+      //! \brief For iterating on the c4ps of the NA chain.
       //! \return Return the end iterator for the c4ps.
       inline C4p_const_iterator c4ps_end() const;
 
 
+      // Named backbone dihedral-angle iterators (example for alpha)
+
+      //! \fn Alpha_iterator alpha_angles_begin() 
+      //! \brief For iterating on the alpha angles of the NA chain.
+      //! \return Return the begin iterator for the alpha angles.
+      inline Alpha_iterator alpha_angles_begin();
+
+      //! \fn Alpha_iterator alpha_angles_end()
+      //! \brief For iterating on the alpha angles of the NA chain.
+      //! \return Return the end iterator for the alpha angles.
+      inline Alpha_iterator alpha_angles_end();
+
+      //! \fn Alpha_const_iterator alpha_angles_begin() const
+      //! \brief For iterating on the alpha angles of the NA chain.
+      //! \return Return the begin iterator for the alpha angles.
+      inline Alpha_const_iterator alpha_angles_begin() const;
+
+      //! \fn Alpha_const_iterator alpha_angles_end() const
+      //! \brief For iterating on the alpha angles of the NA chain.
+      //! \return Return the end iterator for the alpha angles.
+      inline Alpha_const_iterator alpha_angles_end() const;
+
+
+      // Chi iterators
 
       //! \fn Chi_iterator chi_angles_begin() 
       //! \brief For iterating on the chi angles of a residue.
@@ -490,6 +517,45 @@ namespace SBL {
     {
       return C4p_const_iterator(Is_C4p(), this->atoms_end(), this->atoms_end());
     };
+
+    // Backbone dihedral angles (Only NT_alpha for now)
+
+    // Alpha
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Alpha_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    alpha_angles_begin()
+    {
+      return Alpha_iterator(Is_Alpha_angle(), this->dihedral_angles_begin(), this->dihedral_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Alpha_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    alpha_angles_end()
+    {
+      return Alpha_iterator(Is_Alpha_angle(), this->dihedral_angles_end(), this->dihedral_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Alpha_const_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    alpha_angles_begin() const
+    {
+      return Alpha_const_iterator(Is_Alpha_angle(), this->dihedral_angles_begin(), this->dihedral_angles_end());
+    }
+
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    typename T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    Alpha_const_iterator
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::
+    alpha_angles_end() const
+    {
+      return Alpha_const_iterator(Is_Alpha_angle(), this->dihedral_angles_end(), this->dihedral_angles_end());
+    }
 
 
     // Chi dihedral angles
