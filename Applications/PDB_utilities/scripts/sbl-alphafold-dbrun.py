@@ -74,6 +74,7 @@ class Project:
             cmd = "touch %s" % fpath
             os.system(cmd)
 
+
             af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
             rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
@@ -96,7 +97,8 @@ class Project:
 
         # Work on a list of directories
         elif len(idirs)>0:
-            af_imode = AF_imode(self.m_options.verbose, self.m_options.dump_per_model, self.m_options.view_per_model)
+            # af_imode = AF_imode(self.m_options.verbose, self.m_options.dump_per_model, self.m_options.view_per_model)
+            af_imode = AF_imode(self.m_options.verbose, False, self.m_options.view_per_model)
 
             tex = ""
             for dpath in idirs:
@@ -147,7 +149,7 @@ parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantile
 
 parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
 parser.add_argument("--view", action="store_true", dest="view_per_model", default=False, help="View per model")
-parser.add_argument("--dpm", action="store_true", dest="dump_per_model", default=False, help="Dump per model")
+#parser.add_argument("--dpm", action="store_true", dest="dump_per_model", default=False, help="Dump plots per model")
 
 
 options = parser.parse_args()

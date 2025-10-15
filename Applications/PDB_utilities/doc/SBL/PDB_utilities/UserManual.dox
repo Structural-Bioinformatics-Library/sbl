@@ -151,19 +151,24 @@ analysis, dumped into the subdirectory perfile-gen-arity of the directory contai
 
 Example:
 \sbl_begin{verbatim}
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -f $afdb/tests/zebrafish-AF-A0A0G2L439-F1-model_v4.pdb -a arity
- Ray: render time: 0.17 sec. = 21533.3 frames/hour (0.17 sec. accum.).
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-struct.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-arity-r10-x-pLDDT.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--arity.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-UFpd--pLDDT.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/zebrafish-AF-A0A0G2L439-F1-model_v4-afstats-histo.png
+sbl-alphafold-dbrun.py -f $afdb/tests/human-AF-Q96MU5-F1-model_v4.pdb -a arity
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-struct.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-arity-r10-x-pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--arity-r10.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--arity.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-afstats-histo.png
 \sbl_end{verbatim}
+
+The files generated are as follows:
+\li Filtration using the arity as parameter: prefixed as --arity
+\li Filtration using the pLDDT as parameter: prefixed as --pLDDT
 
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
 \sbl_begin{verbatim}
-sbl-alphafold-dbrun.py -a null --nm-N 1000 --dpm
+sbl-alphafold-dbrun.py -a null --nm-N 1000
 \sbl_end{verbatim}
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
@@ -249,6 +254,11 @@ NCC_max_pLDDT vmin:335 vmax:360
 
 \subsection sec-pdbu-AF-plddt Analysis: pLDDT
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The pLDDT analysis aims at providing pLDDT statistics on all the AlphaFold reconstructions in a genome,
+plotting the distribution of all pLDDT values, of mean values (one mean value per protein),
+and median values (one median value per protein).
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
 sbl-alphafold-dbrun.py on the directory to be processed.  The call
