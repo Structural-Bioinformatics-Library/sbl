@@ -189,6 +189,14 @@ class AF_imode:
         self.m_dump_per_model = dpm
         self.m_view = view
 
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_finder,
+##  Long: class implementing the arity based operations
+##  Short: class implementing the arity based operations
+## }
+#i################################################################################
+
+
 class AF_arity_finder:
 
     def __init__(self, pdb_fpath, radii=None, quantiles=None, imode=None, B_factor_range=None):
@@ -579,6 +587,15 @@ class AF_arity_finder:
 #i################################################################################
 # Arity analysis for an entire directory
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_directory,
+##  Long: class implementing the arity based operations for all files in a directory
+##  Short: class implementing the arity based operations for all files in a directory
+## }
+#i################################################################################
+
+
 class AF_arity_directory:
 
     def __init__(self, dpath, af_imode):
@@ -836,6 +853,15 @@ class AF_arity_directory:
 #i################################################################################
 # Parralel version on all files of a directory
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_parallel,
+##  Long: class implementing the arity based operations for a directory in parallel mode
+##  Short: class implementing the arity based operations for a directory in parallel mode
+## }
+#i################################################################################
+
+
 class AF_arity_parallel:
 
     # Create one instance of AF_arity_finder, and return the result
