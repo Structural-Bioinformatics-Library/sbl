@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 
 project(sbl)
 
+cmake_minimum_required(VERSION 3.12)
+
 set(CMAKE_CXX_STANDARD 17)
 
 # unary_function is required by boost and seqan, but xcode does not provide it by defaults in newer versions to enable it, set this flag : _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION
@@ -78,7 +80,13 @@ if(SBL_INSTALL)
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 # Installing packages from the Core
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-  find_package(PythonInterp)
+cmake_policy(SET CMP0148 NEW)
+#find_package(PythonInterp 3 REQUIRED)
+#find_package(PythonLibs 3 REQUIRED)
+find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
+
+
+#  find_package(PythonInterp)
   # nb: std install /usr/local/lib64/python3.8/site-packages/ or /usr/lib64/python3.8/site-packages
   set(PYTHON_INSTALL_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL)
   # message("python will go into")
@@ -318,7 +326,7 @@ set(CPACK_DEBIAN_ARCHIVE_TYPE "gnutar")
 #set(CPACK_GENERATOR "RPM" "DEB" "ZIP" "TGZ")
 set(CPACK_GENERATOR "RPM")
 
-set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP) # xfc
+set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP)
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 
 include(CPack)

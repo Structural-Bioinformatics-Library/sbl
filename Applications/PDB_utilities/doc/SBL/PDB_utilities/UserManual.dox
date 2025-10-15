@@ -5,13 +5,25 @@
 /**
 \sbl_start_package_user_manual{PDB_utilities}
 
-\sbl_add_logo_legend{Alphafold_analysis}
+\sbl_add_logo_legend{PDB_utilities}
 
 \sbl_add_authors{F. Cazals}
 
 \tableofcontents
 
 
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-pdbu-goals Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides two sets of scripts:
+
+\li A first set to perform simple operations on PDB files : fetching, analyzing chains,
+aligning sequences, etc.
+
+\li A second set implementing the analysis of AlphaFold predictions,
+as explained in \cite sarti2025fold and \cite cazals2025characterizing .
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -67,23 +79,21 @@ from Bio.PDB.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-render.py.</b>  A script calling pymol to render a
-set of structures.  The options --idir ensures that all files in the
-directory are rendered.
+set of structures.  The main options are:
 
-One can also pass individual files using the options -f/--fnames, and
--F/--fname.  Finally, the option -A/--afname assumes that a text file
-is passed: all strings matching AlphaFold names are sought and
-rendered.
-
-In any case, one must provide the directory containing the png files generated
-with the option --odir.
-
+\li --idir to render all files in a directory.
+\li -f/--fnames to pass a list of files
+\li -F/--fname to pass a file containing a list of files
+\li -A to pass a text file containing filenames of AlphaFold reconstructions i.e. files prefixed with AF-*.
+\li --AFcol to exploit the temperature factors as pLDDT values and color code the residues accordingly.
+\li --odir to provide the file containing the png files generated.
+\li --R/--range to passe a range of pLDDT values and plot those amino acids only
 
 Example: the following dumps a picture for each structure in the
 input directory, with AlphaFold's pLDDT coloring scheme:
 
 \sbl_begin{verbatim}
-sbl-pdb-render.py -i ~/render-structures -o ~/render-structures --AFc
+sbl-pdb-render.py --idir ~/render-structures -o ~/render-structures --AFcol
 \sbl_end{verbatim}
 
 \subsection sec-pdbu-fetch-render Implementation
@@ -109,6 +119,8 @@ RMSD. Also rewrite the second structure in a PDB file to ease
 visualization. NB: the atoms used are N, CA, and C atoms (no
 side-chain atom).
 
+See all options with --help.
+
 \subsection sec-pdbu-align-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -124,38 +136,11 @@ Bio.PDB.Superimposer</a> module.
 \section sec-pdbu-AF Alphafold analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the analysis  \cite cazals2025alphafold.
+This section presents the analysis  \cite cazals2025characterizing .
 
-The following is assumed:
-
-\li a directory containing
-
-<a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short)
-
-
-\subsection sec-pdbu-AF-plddt Analysis: pLDDT
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<br><p><b> Calculation on a directory.</b>  Invoke the script
-sbl-alphafold-dbrun.py on the directory to be processed.  The call
-generates a summary and scatter plots for the main statistics, and
-stores them into the subdirectory DIRNAME-gen-pLDDT.
-
-\sbl_begin{verbatim}
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
-=== Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
-PDB files found
-No gz file found
-Starting // calculation
-...
-Calculation done
-All pLDDT values for  MJannaschii 1773 497291
-Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-all-histogram.png
-Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-median-histogram.png
-Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-mean-histogram.png
-Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-analysis.tex
-\sbl_end{verbatim}
-
+In the sequel, we assume the environment variable $afdb points towards
+a directory containing the
+<a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short).
 
 \subsection sec-pdbu-AF-arity Analysis: arity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -261,6 +246,29 @@ not.
 num_aa vmin:1560 vmax:1700
 NCC_max_pLDDT vmin:335 vmax:360
 \sbl_end{verbatim}
+
+\subsection sec-pdbu-AF-plddt Analysis: pLDDT
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Calculation on a directory.</b>  Invoke the script
+sbl-alphafold-dbrun.py on the directory to be processed.  The call
+generates a summary and scatter plots for the main statistics, and
+stores them into the subdirectory DIRNAME-gen-pLDDT.
+
+\code{
+ptb-04020413-fcazals> sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
+=== Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
+PDB files found
+No gz file found
+Starting // calculation
+...
+Calculation done
+All pLDDT values for  MJannaschii 1773 497291
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-all-histogram.png
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-median-histogram.png
+Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-mean-histogram.png
+Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-analysis.tex
+}
 
 
 \subsection sec-pdbu-AF-impl Implementation notes
