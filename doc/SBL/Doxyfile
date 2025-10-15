@@ -410,8 +410,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>" \
                          "wwwCHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>" \
                          "wwwParmed=<a HREF=\"http://parmed.github.io/ParmEd/html/index.html\">ParmEd</a>" \
-                         "sbl_begin{1}=<div class=\"\1\">" \
-                         "sbl_end{1}=</div><br/>" \
+                         "sbl_begin{1}=<div class=\"\1\"><pre>" \
+                         "sbl_end{1}=</pre></div><br/>" \
                          "sbl_comment{1}=" \
                          "tored{1}=<b class= tored>\1</b>" \
                          "togreen{1}=<b class= togreen>\1</b>" \

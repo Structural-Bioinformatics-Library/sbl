@@ -18,12 +18,8 @@ from Bio.PDB import PDBIO
 from Bio import SeqIO
 from Bio.PDB.Polypeptide import PPBuilder
 
-from SBL import SBL_pytools
-from SBL_pytools import *
-
-from SBL import SBL_PDB_toolbox
-from SBL_PDB_toolbox  import *
-
+from SBL.SBL_pytools import *
+from SBL.SBL_PDB_toolbox import *
 
 
 

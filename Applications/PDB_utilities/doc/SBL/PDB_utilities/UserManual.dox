@@ -57,13 +57,12 @@ reconstructed from the a.a. sequence if there is no PDB header), and
 the number of a.a. in the structure (with the min and max resids).
 
 Example: querying the three chains present in 1vfb.pdb:
-\sbl_begin{verbatim}
-/sbl-pdb-parse.py -f 1vfb.pdb
+\sbl_begin{example}
+sbl-pdb-parse.py -f 1vfb.pdb
 PDB_utils processing file 1vfb.pdb with num chains 3
-
 pdbid:1vfb.pdb model idx:0 chain_id:A aa_in_primary_seq:107 aa_in_struct:107 resid_min:1 resid_max:107 resid_span:107
 107 ; DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK
-\sbl_end{verbatim}
+\sbl_end{example}
 
 \subsection sec-pdbu-parse-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -75,7 +74,7 @@ from Bio.PDB.
 \section sec-pdbu-render Rendering PDB files
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-pdbu-fetch-render Script
+\subsection sec-pdbu-fetch-render-script Script
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> sbl-pdb-render.py.</b>  A script calling pymol to render a
@@ -92,11 +91,11 @@ set of structures.  The main options are:
 Example: the following dumps a picture for each structure in the
 input directory, with AlphaFold's pLDDT coloring scheme:
 
-\sbl_begin{verbatim}
+\sbl_begin{example}
 sbl-pdb-render.py --idir ~/render-structures -o ~/render-structures --AFcol
-\sbl_end{verbatim}
+\sbl_end{example}
 
-\subsection sec-pdbu-fetch-render Implementation
+\subsection sec-pdbu-fetch-render-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A direct use of pymol via the python module  pymol_cmd.
@@ -150,7 +149,7 @@ Invoke the script sbl-alphafold-dbrun.py on the file to be processed. The call g
 analysis, dumped into the subdirectory perfile-gen-arity of the directory containing the model processed.
 
 Example:
-\sbl_begin{verbatim}
+\sbl_begin{example}
 sbl-alphafold-dbrun.py -f $afdb/tests/human-AF-Q96MU5-F1-model_v4.pdb -a arity
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-struct.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-arity-r10-x-pLDDT.png
@@ -159,7 +158,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--pLDDT.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--pLDDT.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-afstats-histo.png
-\sbl_end{verbatim}
+\sbl_end{example}
 
 The files generated are as follows:
 \li Filtration using the arity as parameter: prefixed as --arity
@@ -167,9 +166,9 @@ The files generated are as follows:
 
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
-\sbl_begin{verbatim}
+\sbl_begin{example}
 sbl-alphafold-dbrun.py -a null --nm-N 1000
-\sbl_end{verbatim}
+\sbl_end{example}
 
 <br><p><b> Calculation on a directory.</b>  Invoke the script
 sbl-alphafold-dbrun.py on the directory to be processed.  The call
@@ -182,8 +181,8 @@ It is also possible to generate all the analysis seen above for a
 single file using the option --dpm.
 
 Example:
-\sbl_begin{verbatim}
-ptb-04020413-fcazals> ./sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
+\sbl_begin{example}
+sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
 Starting // calculation for  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
 No gz file found
@@ -196,7 +195,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-fcp-x-H-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-cpf-x-mp-hmap.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/MJannaschii-afstats-mp-x-ent-hmap.png
-\sbl_end{verbatim}
+\sbl_end{example}
 
 
 <br><p><b> Database.</b> The previous calculation on a whole directory also generates
@@ -204,7 +203,7 @@ Dumped  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-arity/
 follows:
 
 
-\li Columns 0:name,1:num_aa : model name and number of amino acids.
+\li Columns 0:name,1: num_aa : model name and number of amino acids.
 
 \li Columns 2:q25,3:ar25,4:cdf25,5:q75,6:ar75,7:cdf75 : a sequence of
 q triples, with q the number of quantiles used in the arity signature.
@@ -265,8 +264,8 @@ sbl-alphafold-dbrun.py on the directory to be processed.  The call
 generates a summary and scatter plots for the main statistics, and
 stores them into the subdirectory DIRNAME-gen-pLDDT.
 
-\code{
-ptb-04020413-fcazals> sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
+\sbl_begin{example}
+sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a plddt
 === Processing  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
 No gz file found
@@ -278,16 +277,26 @@ Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-median-histogram.png
 Dumped   /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-mean-histogram.png
 Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT/MJannaschii-pLDDT-analysis.tex
-}
+\sbl_end{example}
 
 
 \subsection sec-pdbu-AF-impl Implementation notes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+Union_find_DS:
 
+Union_find_wrapper:
+
+AF_null_model: implements the null model using a  Union_find_wrapper
+
+AF_arity_finder:
+
+AF_arity_directory:
+
+AF_arity_parallel:
 
 \section sec-Alphafold_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_end_package_user_manual{Alphafold_analysis}
+\sbl_end_package_user_manual{PDB_utilities}
 */
