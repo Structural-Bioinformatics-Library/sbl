@@ -236,7 +236,7 @@ void stats_chain(Polynucleotide_chain& P){
   // Calculate stats by residue
   stats_by_residue(P);
   
-  // Calculate mean phi angle by iterating over residues
+  // Calculate mean alpha angle by iterating over residues
   double mean_angle;
   mean_angle = 0; num_angles = 0;
   for(Polynucleotide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
@@ -246,61 +246,70 @@ void stats_chain(Polynucleotide_chain& P){
       mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_alpha_angle(res).second : 0;
       num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
     }
-  std::cout << "-- -- Mean alpha angle (iterating over residues): " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean alpha angle (using named backbone dihedral angle iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
-  /* --TO ADAPT-->
-  // Calculate mean phi by using a Phi_iterator (Psi_iterator, Omega_iterator):
-  mean_angle = 0; num_angles = 0;
-  for(Polynucleotide_chain::Phi_iterator it = P.phi_angles_begin(); it != P.phi_angles_end(); it++)
-    {
-      mean_angle +=  (*it).get_dihedral_angle();
-      num_angles++;
-    }
-  std::cout << "-- -- Mean phi angle (Phi_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
-
-  // Iterate over phis by using a 'Chosen_angle_iterator' which is a Dihedral_angle_iterator filtered using P_phi as chosen_angle
-  Polynucleotide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::P_phi);
+  // Iterate over alphas by using a Chosen_angle_iterator which is a Dihedral_angle_iterator filtered using NT_alpha as chosen_angle
+  Polynucleotide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::NT_alpha);
   mean_angle = 0; num_angles = 0;
   for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean phi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
   
+  // Iterate over beta dihedrals using a different Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_beta);
   mean_angle = 0; num_angles = 0;
-  for(Polynucleotide_chain::Psi_iterator it = P.psi_angles_begin(); it != P.psi_angles_end(); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean psi angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean beta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
-  Polynucleotide_chain::Is_Chosen_angle choose_psi(SBL::CSB::P_psi);
+  // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_gamma);
   mean_angle = 0; num_angles = 0;
-  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_psi); it != P.chosen_angles_end(choose_psi); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean psi angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
-  
+  std::cout << "-- -- Mean gamma angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+  // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_delta);
   mean_angle = 0; num_angles = 0;
-  for(Polynucleotide_chain::Omega_iterator it = P.omega_angles_begin(); it != P.omega_angles_end(); it++)
-    {
-      //angle = (*it).get_dihedral_angle();
-      //std::cout << angle << std::endl;
-      //mean_omega_angle +=  angle;
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean omega angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
-  
-  Polynucleotide_chain::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
+  std::cout << "-- -- Mean delta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+  // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_epsilon);
   mean_angle = 0; num_angles = 0;
-  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(choose_omega); it != P.chosen_angles_end(choose_omega); it++){
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean omega angle (Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
-*/ // <--TO ADAPT--
+  std::cout << "-- -- Mean epsilon angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+  // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_zeta);
+  mean_angle = 0; num_angles = 0;
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+      mean_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Mean zeta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+  // Iterate over another defined dihedral using a Chosen_angle_iterator
+  chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_pyr);
+  mean_angle = 0; num_angles = 0;
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+      mean_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
 }  
 
 int main(int argv, char** argc){
