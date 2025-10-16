@@ -32,6 +32,10 @@ class AF_null_model:
         return np.concatenate( (np.random.uniform(0, values_range/2-1, N), np.random.uniform(values_range/2, values_range, N)) )
 
     @staticmethod
+    def get_muk_seq(n):
+        return [ k*(n+1-k)/n for k in range(1,n+1)]
+
+    @staticmethod
     def get_max_Ck_muk_statistic(n, B):
         T_stats = []
         for i in range(0, B):
@@ -47,8 +51,7 @@ class AF_null_model:
             Ck_seq = uf_wrapper.get_num_ccs_seq()
 
             # expected value for each k
-            muk_seq = [ k*(n+1-k)/n for k in range(1,n+1)]
-
+            muk_seq = AF_null_model.get_muk_seq(n)
             diff = [np.abs(Ck_seq[i] - muk_seq[i]) for  i in range(0, n)]
             m = max(diff)
             T_stats.append(float(m))
@@ -78,7 +81,7 @@ class AF_null_model:
             fp = open(ofpath, "w")
             fp.write(line)
             fp.close()
-            # print("Dumped ",ofpath)
+            print("Dumped ",ofpath)
 
     @staticmethod
     def get_MC_pvalue_ofpath(n, B):
@@ -104,14 +107,17 @@ class AF_null_model:
     @staticmethod
     def get_MC_pvalue(n, Tobs, B=2000):
         sought = AF_null_model.get_MC_pvalue_ofpath(n, B)
-
         if not os.path.exists(sought):
             print("On the fly calculation of the MC p-value...")
             AF_null_model.compute_max_Ck_muk_table(n, n, B)
-
-
         pval = AF_null_model.get_MC_pvalue_from_file(Tobs, sought)
         return pval
-
-
         # https://docs.python.org/3/library/bisect.html
+
+    @staticmethod
+    def get_MC_pvalue_from_seq(Ck_seq, B=2000):
+        n = len(Ck_seq)
+        muk_seq = AF_null_model.get_muk_seq(n)
+        diff = [np.abs(Ck_seq[i] - muk_seq[i]) for  i in range(0, n)]
+        Tobs = max(diff)
+        return AF_null_model.get_MC_pvalue(n, Tobs, B)

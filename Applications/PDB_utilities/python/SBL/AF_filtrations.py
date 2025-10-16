@@ -27,8 +27,6 @@ from SBL.Union_find import *
 from SBL.Polyline_persistence_simplifier import *
 from SBL.Clustering_visu import *
 
-#from SBL import AF_null_model
-#from AF_null_model import *
 from SBL.AF_null_model import *
 
 import ot
@@ -190,13 +188,13 @@ class AF_imode:
         self.m_view = view
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_finder,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_finder,
 ##  Long: class implementing the arity based operations
 ##  Short: class implementing the arity based operations
 ## }
 #i################################################################################
 
-def group_pairs_into_ranges(pairs, min_val, max_val):
+def group_pairs_into_cc(pairs, min_val, max_val):
     # Step 1: filter by value range
     filtered = [(i, v) for i, v in pairs if min_val <= v <= max_val]
     if not filtered:
@@ -294,7 +292,6 @@ class AF_arity_finder:
         tmp = [(i, -values[i]) for i in range(0, len(values))]
         self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
         self.uf_pLDDT()
-        #self.m_imode.m_verbose = False
 
 
     def get_pLDDT_values(self):
@@ -302,14 +299,38 @@ class AF_arity_finder:
         return [p[1] for p in self.m_pLDDT_pairs]
 
     def uf_pLDDT(self):
+        # 0. possibly select contiguous indices with values in the targetted pLDDT range
+        # range passed: focus on the largest cc for that range of values
+        if self.m_B_factor_range is not None:
+            saved = self.m_pLDDT_pairs
+            ccs = group_pairs_into_cc(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
+            lengths = [len(cc) for cc in ccs]
+            msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
+                (-self.m_B_factor_range[1], -self.m_B_factor_range[0])
+            print(msg)
+            maxi = lengths.index(max(lengths))
+            tmp = ccs[maxi]
+            idx_min = tmp[0][0] # smallest index in the selected range
+            # reindex to start at 0
+            tmp2 = [(p[0]-idx_min, p[1]) for p in tmp]
+            # sort by decreasing -pLDDT
+            self.m_pLDDT_pairs = sorted(tmp2, key=lambda p: p[1])   # sort by increasing -pLDDT
 
-        saved = self.m_pLDDT_pairs
-        filtrered = group_pairs_into_ranges(self.m_pLDDT_pairs)
-        pdb.set_trace()
+            print(lengths, lengths[maxi])
+            print(len(saved), len(self.m_pLDDT_pairs))
 
-        # 1. Run UF
+
+        # 1. Run UF and possible compute pvalue
         self.m_uf_wrapper = Union_find_wrapper(self.get_N())
         self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+
+        if self.m_B_factor_range is not None:
+            nn = len(self.m_pLDDT_pairs)
+            Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
+            print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
+            pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+            print("pvalue is", pval)
+
 
         # 2. PD plot
         filetag = "pLDDT"
@@ -615,7 +636,7 @@ class AF_arity_finder:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_directory,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_directory,
 ##  Long: class implementing the arity based operations for all files in a directory
 ##  Short: class implementing the arity based operations for all files in a directory
 ## }
@@ -881,7 +902,7 @@ class AF_arity_directory:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_arity::AF_arity_parallel,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_parallel,
 ##  Long: class implementing the arity based operations for a directory in parallel mode
 ##  Short: class implementing the arity based operations for a directory in parallel mode
 ## }

@@ -17,11 +17,8 @@ import itertools
 
 import pandas as pd
 
-from SBL import AF_pLDDT
-from AF_pLDDT import *
-
-from SBL import AF_arity
-from AF_arity import *
+from SBL.AF_pLDDT import *
+from SBL.AF_filtrations import *
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -51,20 +48,8 @@ class Project:
                     continue
                 idirs.append( dpath )
 
-        # Null model: p-values
-        if self.m_options.action.lower() == "null-pvalue":
-            nmin=10; nmax=30; B=20
-            nmin=100; nmax=500; B=2000
-            # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
-            AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
-
-            # test pval retrieval
-            pval = AF_null_model.get_MC_pvalue(450, 1.9, B)
-            print("pval is ", pval)
-
         # Null model, no file needed
-        elif self.m_options.action.lower() == "null":
-
+        if self.m_options.action.lower() == "null":
             if len(self.m_options.idirs)==1:
                 odir = self.m_options.idirs[0]
             else:
@@ -73,8 +58,6 @@ class Project:
             fpath = "%s/N%s-range%d-%s.pdb" % (odir, self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
             cmd = "touch %s" % fpath
             os.system(cmd)
-
-
             af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
             rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
@@ -82,6 +65,16 @@ class Project:
 
             cmd = "rm %s" % fpath
             os.system(cmd)
+
+        # Null model: p-values
+        elif self.m_options.action.lower() == "null-pvalue":
+            nmin=10; nmax=30; B=20
+            nmin=100; nmax=500; B=2000
+            # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
+            AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
+            # test pval retrieval
+            pval = AF_null_model.get_MC_pvalue(450, 1.9, B)
+            print("pval is ", pval)
 
         # Work on a list of PDB files
         elif self.m_options.fnames:
@@ -135,7 +128,7 @@ parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help
 
 parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fnames used to restrain a directory")
 
-parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
+parser.add_argument("--BFR", nargs='+', type=float, default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
 parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null null-pvalue cluster")

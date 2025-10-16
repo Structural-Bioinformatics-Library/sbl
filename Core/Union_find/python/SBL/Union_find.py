@@ -150,7 +150,9 @@ class Union_find_DS:
     def get_merged_sizes(self):
         return self.m_merged_size
     def make_set(self, x, birth=None):
-        assert(x>=0 and x<self.m_n)
+        if not (x>=0 and x<self.m_n):
+            print("Exiting since ", x, self.m_n)
+            assert(x>=0 and x<self.m_n)
         self.m_exists[x] = 1
 
         if birth is not None:
