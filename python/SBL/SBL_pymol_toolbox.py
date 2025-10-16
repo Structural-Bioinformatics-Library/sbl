@@ -80,9 +80,13 @@ class SBL_pymol_toolbox:
         else:
             MIN=0; MAX=100
 
+        suffix = "-struct.png"
+        if AF_range is not None:
+            suffix = "-struct-pLDDT%s-%s.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
+
         ofpaths = []
         for fpath_pdb in fpaths_pdb:
-            ofname = re.sub(r"\.pdb", "-struct.png", os.path.split(fpath_pdb)[1] )
+            ofname = re.sub(r"\.pdb", suffix, os.path.split(fpath_pdb)[1] )
             ofpath = "%s/%s" % (odir, ofname)
             ofpaths.append(ofpath)
 
@@ -128,8 +132,12 @@ class SBL_pymol_toolbox:
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
 
         ofpaths = []
+        suffix = "-struct.png"
+        if B_factor_range is not None:
+            suffix = "-struct-pLDDT%s-%s.png" % (str(int(B_factor_range[0])), str(int(B_factor_range[1])))
+
         for fpath_pdb in fpaths_pdb:
-            ofname = re.sub(r"\.pdb", "-struct.png", os.path.split(fpath_pdb)[1] )
+            ofname = re.sub(r"\.pdb", suffix, os.path.split(fpath_pdb)[1])
             ofpath = "%s/%s" % (odir, ofname)
             ofpaths.append(ofpath)
 

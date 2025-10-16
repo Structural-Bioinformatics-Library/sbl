@@ -333,9 +333,10 @@ class AF_filtrations_analysis:
         return [p[1] for p in self.m_pLDDT_pairs]
 
     def filter_uf_pLDDT_pairs(self):
-        saved = self.m_pLDDT_pairs
+        pairs_all = self.m_pLDDT_pairs
         intervals = group_pairs_into_cc(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
         lengths_before = [len(cc) for cc in intervals]
+        total_before = np.sum(np.array(lengths_before))
         max_length_before = max( lengths_before )
 
         msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
@@ -343,6 +344,7 @@ class AF_filtrations_analysis:
         print(msg)
         print(lengths_before)
 
+        # merging intervals with gaps at threshold eta
         eta = 0.1
         intervals = merge_intervals(intervals, eta)
 
@@ -355,9 +357,7 @@ class AF_filtrations_analysis:
 
         msg = "Intervals max lengths before and after merge at threshold %s: %s %s" % (eta, max_length_before, max_length_after)
         print(msg)
-        print(len(saved), len(self.m_pLDDT_pairs))
-
-
+        print("Pairs, all and selected: ", len(pairs_all), len(self.m_pLDDT_pairs))
 
     def uf_pLDDT(self):
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
@@ -374,7 +374,7 @@ class AF_filtrations_analysis:
             Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
             print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
             pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-            print("pvalue is", pval)
+            print("pvalue is", pval, f"{pval:.2e}")
 
 
         # 2. PD plot
@@ -626,7 +626,9 @@ class AF_filtrations_analysis:
         # pymol picture
         if self.m_imode.m_dump_per_model:
             #ofpaths = SBL_pymol_toolbox.pymol_render_many([self.m_pdb_fpath], self.m_odir, self.m_imode.m_verbose)
-            ofpaths = SBL_pymol_toolbox.pymol_render_many_with_Xtreme_Bfactors([self.m_pdb_fpath], self.m_odir,  self.m_B_factor_range, self.m_imode.m_verbose)
+            # ofpaths = SBL_pymol_toolbox.pymol_render_many_with_Xtreme_Bfactors([self.m_pdb_fpath], self.m_odir,  self.m_B_factor_range, self.m_imode.m_verbose)
+            ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, True, self.m_imode.m_verbose)
+
             if len(ofpaths)==1:
                 print("Dumped ",ofpaths[0])
             else:
