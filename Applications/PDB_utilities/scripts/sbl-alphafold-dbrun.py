@@ -135,14 +135,14 @@ parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help
 
 parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fnames used to restrain a directory")
 
-parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to highlith in the structure")
+parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
-parser.add_argument("-a", "--action", dest="action", default='arity', help="Actions: pLDDT/plddt arity null null-pvalue cluster")
+parser.add_argument("-a", "--action", dest="action", default='arity', help="Modes offered: pLDDT/plddt arity null null-pvalue cluster")
 
-parser.add_argument("--nm-N", type=int, default=100, dest="N", help="N for null model")
-parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model: flat twins stairs")
-parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values")
+parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
+parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
+parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values to be sampled uniformly")
 
 
 parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")

@@ -111,6 +111,16 @@ Class Union_find_data_structure using  indices in 0..n-1.
 Each item can be associated by a 'birth' value, which is used to define the persistence of CCs.
 """
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{Union_find, SBL::Union_find::Union_find_DS ,
+##  Long: Union-find data structure
+##  Short: Union-find data structure
+##
+## }
+#i################################################################################
+
+
 class Union_find_DS:
     def __init__(self, n):
         self.m_n = n
@@ -274,6 +284,15 @@ The indices are the ids of the nodes of the graph processed.
 The value, if not None is the birth date of that node and thus the persistence diagram.
 """
 #i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{Union_find, SBL::Union_find::Union_find_wrapper ,
+##  Long: wrapper for the Union-find data structure
+##  Short: warpper for the Union-find data structure
+##
+## }
+#i################################################################################
+
 
 class Union_find_wrapper:
     def __init__(self, N):

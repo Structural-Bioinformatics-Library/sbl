@@ -141,6 +141,14 @@ In the sequel, we assume the environment variable $afdb points towards
 a directory containing the
 <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short).
 
+
+\subsection sec-pdbu-AF-overview Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+ offered: pLDDT/plddt arity null null-pvalue cluster")
+
+
 \subsection sec-pdbu-AF-arity Analysis: arity
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -282,12 +290,17 @@ Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 \subsection sec-pdbu-AF-impl Implementation notes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li The module  SBL::Union_find provides the low level classes
-Union_find_DS Union_find_wrapper
+\li The module SBL::Union_find provides two classes.  The class
+SBL::Union_find::Union_find_DS implements the usual Union-find algorithm, and also
+build the persistence diagram for connected components.  The class
+SBL::Union_find::Union_find_wrapper wraps the latter, taking as input a list of pairs
+(index, associated value), with value used to build the filtration.
 
 \li The module SBL::AF_null_model
 provides the class SBL::AF_null_model::AF_null_model
-implementing  the null model using a  Union_find_wrapper.
+implementing  the null model using a  Union_find_wrapper,
+and the associated permutation pvalue.
+
 
 \li The module
 SBL::AF_arity provides the following classes:
