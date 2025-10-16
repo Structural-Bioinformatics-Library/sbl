@@ -69,6 +69,13 @@ class Persistent_maximum_triple:
     def get_ncc_max(self):
         return self.m_triple[2]
 
+#i################################################################################
+##\sbl_add_package_main_class{sbl-package-name, SBL::AF_filtrations::AF_filtrations_result ,
+##  Long: Class storing all results for the pLDDT/arity analysis using filtrations
+##  Short: Class storing all results for the pLDDT/arity analysis using filtrations
+## }
+#i################################################################################
+
 
 class AF_filtrations_result:
     def __init__(self, pdb_fname, radius, num_aa, unique_arities, Ca_histo, arity_triples, plots):

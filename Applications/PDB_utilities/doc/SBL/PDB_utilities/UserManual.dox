@@ -217,16 +217,18 @@ Example:
 sbl-alphafold-dbrun.py -f $afdb/tests/human-AF-Q96MU5-F1-model_v4.pdb -a filtration
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-struct.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-arity-r10-x-pLDDT.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--arity-r10.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--arity.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--pLDDT.png
-Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--pLDDT.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--arity-r10.pdf
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--arity.pdf
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFpd--pLDDT.pdf
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--pLDDT.pdf
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-afstats-histo.png
+Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-afstats.csv
 \sbl_end{example}
 
 The files generated are as follows:
-\li Filtration using the arity as parameter: prefixed as --arity
-\li Filtration using the pLDDT as parameter: prefixed as --pLDDT
+\li Filtration using the arity as parameter: prefixed as --arity,
+\li Filtration using the pLDDT as parameter: prefixed as --pLDDT,
+\li Finally, the csv file containing all statistics for the pLDDT and arity based filtrations (format detailed below).
 
 <br><p><b> Calculation for the null model.</b> The null model associated with Union-Find can be invoked as follows:
 
@@ -359,10 +361,10 @@ and the associated permutation pvalue.
 
 
 \li The module
-SBL::AF_arity provides the following classes:
-SBL::AF_arity::AF_arity_finder uses Union-find to study the filtrations;
-SBL::AF_arity::AF_arity_directory runs the previous on a directory;
-SBL::AF_arity::AF_arity_parallel handles the parallel mode for files in a directory.
+SBL::AF_filtrations provides the following classes:
+SBL::AF_filtrations::AF_filtrations_finder uses Union-find to study the filtrations;
+SBL::AF_filtrations::AF_filtrations_directory runs the previous on a directory;
+SBL::AF_filtrations::AF_filtrations_parallel handles the parallel mode for files in a directory.
 
 \section sec-Alphafold_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
