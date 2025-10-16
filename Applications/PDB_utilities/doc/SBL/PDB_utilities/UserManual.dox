@@ -141,12 +141,28 @@ In the sequel, we assume the environment variable $afdb points towards
 a directory containing the
 <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short).
 
+We also recall that for structure predictions in the realm of AlphaFold,
+pLDDT values are stored in the B factor column.
+
 
 \subsection sec-pdbu-AF-overview Overview
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The script
+sbl-alphafold-dbrun.py
+provides the analysis described in the papers
+\cite cazals2025characterizing and \cite sarti2025fold -- see also \cite cazals2025alphafold .
 
- offered: pLDDT/plddt arity null null-pvalue cluster")
+The main analysis methods offered are:
+
+\li mode pLDDT: elementary statistics on pLDDT values of all amino acids of all predicted structures  in a directory. (NB: pLDDT values
+stored in the column of B factors.)
+
+\li mode filtrations: analysis based on the pLDDT and arity filtrations, for one structure or all structures in a directory.
+
+\li mode null: analysis based on the pLDDT filtration for a random/null model as specified in the paper.
+
+\li mode null-pvalue : permutation p-value calculation as specified in the paper, using the null model to specify H0.
 
 
 \subsection sec-pdbu-AF-arity Analysis: arity
