@@ -196,6 +196,28 @@ class AF_imode:
 ## }
 #i################################################################################
 
+def group_pairs_into_ranges(pairs, min_val, max_val):
+    # Step 1: filter by value range
+    filtered = [(i, v) for i, v in pairs if min_val <= v <= max_val]
+    if not filtered:
+        return []
+
+    # Step 2: sort by integer part (just in case input isn’t sorted)
+    filtered.sort(key=lambda x: x[0])
+
+    # Step 3: group consecutive integers
+    groups = []
+    current_group = [filtered[0]]
+
+    for (i, v) in filtered[1:]:
+        if i == current_group[-1][0] + 1:
+            current_group.append((i, v))
+        else:
+            groups.append(current_group)
+            current_group = [(i, v)]
+    groups.append(current_group)
+    return groups
+
 
 class AF_arity_finder:
 
@@ -280,6 +302,10 @@ class AF_arity_finder:
         return [p[1] for p in self.m_pLDDT_pairs]
 
     def uf_pLDDT(self):
+
+        saved = self.m_pLDDT_pairs
+        filtrered = group_pairs_into_ranges(self.m_pLDDT_pairs)
+        pdb.set_trace()
 
         # 1. Run UF
         self.m_uf_wrapper = Union_find_wrapper(self.get_N())

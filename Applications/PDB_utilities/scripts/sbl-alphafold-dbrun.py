@@ -138,7 +138,7 @@ parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fn
 parser.add_argument("--BFR", nargs='+', default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
-parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: pLDDT/plddt filtrations null null-pvalue cluster")
+parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null null-pvalue cluster")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
