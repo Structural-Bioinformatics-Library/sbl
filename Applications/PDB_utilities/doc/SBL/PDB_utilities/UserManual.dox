@@ -137,11 +137,12 @@ Bio.PDB.Superimposer</a> module.
 
 This section presents the analysis  \cite cazals2025characterizing .
 
-In the sequel, we assume the environment variable $afdb points towards
-a directory containing the
+The following is taken for granted in the sequel:
+
+\li The environment variable $afdb points towards a directory containing the
 <a HREF="https://alphafold.ebi.ac.uk"> AlphaFold Protein Structure Database</a> (AF-DB for short).
 
-We also recall that for structure predictions in the realm of AlphaFold,
+\li For a predicted structure -- in the realm of AlphaFold,
 pLDDT values are stored in the B factor column.
 
 
@@ -165,7 +166,7 @@ stored in the column of B factors.)
 \li mode null-pvalue : permutation p-value calculation as specified in the paper, using the null model to specify H0.
 
 
-\subsection sec-pdbu-AF-arity Analysis: arity
+\subsection sec-pdbu-AF-arity Analysis: filtrations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> Calculation on a single file.</b>
@@ -174,7 +175,7 @@ analysis, dumped into the subdirectory perfile-gen-arity of the directory contai
 
 Example:
 \sbl_begin{example}
-sbl-alphafold-dbrun.py -f $afdb/tests/human-AF-Q96MU5-F1-model_v4.pdb -a arity
+sbl-alphafold-dbrun.py -f $afdb/tests/human-AF-Q96MU5-F1-model_v4.pdb -a filtration
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-struct.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-arity-r10-x-pLDDT.png
 Dumped  /user/fcazals/home/mols-archives/AFDB/tests/perfile-gen-arity/human-AF-Q96MU5-F1-model_v4-UFcc--arity-r10.png
@@ -206,7 +207,7 @@ single file using the option --dpm.
 
 Example:
 \sbl_begin{example}
-sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a arity
+sbl-alphafold-dbrun.py -d $afdb/MJannaschii -a filtration
 Starting // calculation for  /user/fcazals/home/mols-archives/AFDB/MJannaschii
 PDB files found
 No gz file found
@@ -274,7 +275,7 @@ num_aa vmin:1560 vmax:1700
 NCC_max_pLDDT vmin:335 vmax:360
 \sbl_end{example}
 
-\subsection sec-pdbu-AF-plddt Analysis: pLDDT
+\subsection sec-pdbu-AF-plddt Analysis: pLDDT statistics
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 

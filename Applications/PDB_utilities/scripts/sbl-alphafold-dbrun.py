@@ -91,7 +91,7 @@ class Project:
                 if self.m_options.action.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
 
-                elif self.m_options.action.lower() == "arity":
+                elif re.search("^filt", self.m_options.action.lower()):
                     rf = AF_arity_finder(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
                     rf.run()
 
@@ -106,7 +106,7 @@ class Project:
                 if self.m_options.action.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(dpath)
 
-                elif self.m_options.action == "arity":
+                elif re.search("^filt", self.m_options.action):
                     AF_arity_parallel.AF_arity_directory_parallel(dpath, af_imode)
 
                 elif self.m_options.action == "cluster":
