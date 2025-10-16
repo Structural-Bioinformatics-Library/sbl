@@ -647,14 +647,14 @@ class AF_filtrations_analysis:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_directory,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_directory,
 ##  Long: class implementing the arity based operations for all files in a directory
 ##  Short: class implementing the arity based operations for all files in a directory
 ## }
 #i################################################################################
 
 
-class AF_arity_directory:
+class AF_filtrations_directory:
 
     def __init__(self, dpath, af_imode):
         self.m_dpath = dpath
@@ -678,7 +678,7 @@ class AF_arity_directory:
 
         # If you're using Pool.map(), try using Pool.imap() or Pool.map_async() instead,
         # as these functions allow lazy iteration and reduce memory load.
-        #results = pool.map(AF_arity_parallel.AF_arity_one_file, pdbs)
+        #results = pool.map(AF_filtrations_parallel.AF_arity_one_file, pdbs)
         #pool.close()  # Close the pool
         #pool.join()  # Wait for all processes to finish
 
@@ -686,7 +686,7 @@ class AF_arity_directory:
         with tqdm(total=len(pdbs)) as pbar:
             # Apply tasks to the pool with a callback to update the progress bar
 
-            for result in pool.imap_unordered(AF_arity_parallel.AF_arity_one_file__pool, pdbs_imode):
+            for result in pool.imap_unordered(AF_filtrations_parallel.AF_filtrations_one_file__pool, pdbs_imode):
                 if result == False:
                     continue
                 self.m_results.append(result)
@@ -913,7 +913,7 @@ class AF_arity_directory:
 #i################################################################################
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_parallel,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_parallel,
 ##  Long: class implementing the arity based operations for a directory in parallel mode
 ##  Short: class implementing the arity based operations for a directory in parallel mode
 ## }

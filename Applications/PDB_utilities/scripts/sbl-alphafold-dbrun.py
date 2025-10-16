@@ -85,7 +85,7 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
 
                 elif re.search("^filt", self.m_options.action.lower()):
-                    rf = AF_arity_finder(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
+                    rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
                     rf.run()
 
         # Work on a list of directories
@@ -100,13 +100,13 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(dpath)
 
                 elif re.search("^filt", self.m_options.action):
-                    AF_arity_parallel.AF_arity_directory_parallel(dpath, af_imode)
+                    AF_filtrations_parallel.AF_filtrations_directory_parallel(dpath, af_imode)
 
                 elif self.m_options.action == "cluster":
-                    AF_arity_parallel.AF_arity_directory_EMD_clustering(dpath, self.m_options.filtered_structures, af_imode)
+                    AF_filtrations_parallel.AF_filtrations_directory_EMD_clustering(dpath, self.m_options.filtered_structures, af_imode)
 
                 elif self.m_options.action == "sample-arity-map":
-                    AF_arity_parallel.AF_arity_directory_sample_arity_map(dpath,  af_imode)
+                    AF_filtrations_parallel.AF_filtrations_directory_sample_arity_map(dpath,  af_imode)
 
                 elif self.m_options.action == "aacount":
                     AA_count.protein_size_per_genome(dpath)
