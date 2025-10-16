@@ -70,7 +70,7 @@ class Persistent_maximum_triple:
         return self.m_triple[2]
 
 
-class AF_arity_result:
+class AF_filtrations_result:
     def __init__(self, pdb_fname, radius, num_aa, unique_arities, Ca_histo, arity_triples, plots):
         self.m_pdb_fname = pdb_fname
         self.m_radius = radius
@@ -144,9 +144,9 @@ class AF_arity_result:
         cc = 2
         # arity signature
         for p in self.m_arity_triple_list:
-            s = "q%s" % AF_arity_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
-            a = "ar%s" % AF_arity_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
-            c = "cdf%s" % AF_arity_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            s = "q%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            a = "ar%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            c = "cdf%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
 
             tokens.append(s); tokens.append(a); tokens.append(c)
             indices.append(cc); cc += 1
@@ -263,7 +263,7 @@ class AF_arity_finder:
         self.m_uf_wrapper = None
 
         self.m_figs_infos = []
-        self.m_arity_result = None
+        self.m_filtrations_result = None
 
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
@@ -334,7 +334,7 @@ class AF_arity_finder:
 
         # 2. PD plot
         filetag = "pLDDT"
-        ofname = "%s-UFpd--%s.png" % (self.m_pdb_fname, filetag)
+        ofname = "%s-UFpd--%s.pdf" % (self.m_pdb_fname, filetag)
         ofpath = "%s/%s" % (self.m_odir, ofname)
         title = "Persistence diagram using pLDDT"
         self.m_uf_wrapper.plot_PD(ofpath, title, self.m_imode.m_dump_per_model, view=False)
@@ -404,8 +404,8 @@ class AF_arity_finder:
             # is this  a tall peak wrt n/4 for a random model ?
             pm_triple = Persistent_maximum_triple(self.m_persistence_thresholds[i], num_loc_maxima, np.max(np.array(y_peaks)))
             # nb: do not record when this function is called for the null model
-            if self.m_arity_result is not None:
-                self.m_arity_result.record_persistent_maxima( pm_triple, xlabel )
+            if self.m_filtrations_result is not None:
+                self.m_filtrations_result.record_persistent_maxima( pm_triple, xlabel )
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])
             if  True: # i == len(self.m_persistence_thresholds)-1:
@@ -424,7 +424,7 @@ class AF_arity_finder:
         # arity signature: plot on the graph (quantile, arity, arity_proba)
         if with_arity_sig_tags:
             # [(0.25, 7, 0.43), (0.75, 13, 0.93)]
-            tmp = self.m_arity_result.m_arity_triple_list
+            tmp = self.m_filtrations_result.m_arity_triple_list
             xx = [p.m_triple[1] for p in tmp] # arities
             yy = [p.m_triple[2] for p in tmp] # probas associated with the arity
 
@@ -448,7 +448,7 @@ class AF_arity_finder:
 
         # Display the plot
         #plt.legend()
-        ofname = "%s-UFcc--%s.png" % (self.m_pdb_fname,filetag)
+        ofname = "%s-UFcc--%s.pdf" % (self.m_pdb_fname,filetag)
         ofpath = "%s/%s" % (self.m_odir, ofname)
 
         if self.m_imode.m_dump_per_model:
@@ -530,8 +530,8 @@ class AF_arity_finder:
         # arity signature
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         arity_triples = self.CDF_inverse(self.m_unique_arities, Ca_cdf)
-        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
-        self.m_arity_result.set_PDstats_arity(self.m_PDstats_arity)
+        self.m_filtrations_result = AF_filtrations_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result.set_PDstats_arity(self.m_PDstats_arity)
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
 
@@ -545,7 +545,7 @@ class AF_arity_finder:
         filetag = "arity"
         # xfc
         #self.plot_PD(PD_pts, title, filetag)
-        ofname = "%s-UFpd--%s.png" % (self.m_pdb_fname, filetag)
+        ofname = "%s-UFpd--%s.pdf" % (self.m_pdb_fname, filetag)
         ofpath = "%s/%s" % (self.m_odir, ofname)
         # self.plot_PD(PD_pts, title, filetag)
         Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, self.m_imode.m_dump_per_model, view=False)
@@ -554,7 +554,7 @@ class AF_arity_finder:
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_arity_result = AF_arity_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result = AF_filtrations_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
 
     def arity_pLDDT_scatter_plot(self, radius):
         ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
@@ -613,12 +613,12 @@ class AF_arity_finder:
         # run UF by increasing pLDDT ... if AF model
         if self.m_is_AF_model:
             self.uf_pLDDT()
-            self.m_arity_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
+            self.m_filtrations_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
         caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_pdb_fname), self.get_N())
-        caption += ". Quantile-arity signature " + str(self.m_arity_result.m_arity_triple_list)
+        caption += ". Quantile-arity signature " + str(self.m_filtrations_result.m_arity_triple_list)
 
         tex_label = "fig:arity-analysis-%s" % self.m_pdb_fname
         tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_infos, self.m_tex_incl_dir, 2, True)
@@ -629,7 +629,17 @@ class AF_arity_finder:
 
         if self.m_imode.m_verbose:
             print("Dumped ", tex_fpath)
-        return self.m_arity_result
+
+
+        ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_pdb_fname)
+        fp = open(ofpath, "w")
+        fp.write(self.m_filtrations_result.pretty_print_comment_and_header())
+        fp.write(self.m_filtrations_result.pretty_print())
+        fp.close()
+        print("Dumped ",ofpath)
+
+        pdb.set_trace()
+        return self.m_filtrations_result
 
 #i################################################################################
 # Arity analysis for an entire directory
