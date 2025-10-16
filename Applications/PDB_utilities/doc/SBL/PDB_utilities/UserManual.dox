@@ -95,6 +95,26 @@ input directory, with AlphaFold's pLDDT coloring scheme:
 sbl-pdb-render.py --idir ~/render-structures -o ~/render-structures --AFcol
 \sbl_end{example}
 
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr>
+<td><IMG align="LEFT" src="../fig/human-AF-P15121-F1-model_v4-struct.png" height="300"/></td>
+<td><IMG align="MIDDLE" src="../fig/droso-AF-Q9VQS4-F1-model_v4-struct.png" height="300"/></td>
+<td><IMG align="RIGHT" src="../fig/AF-Q02817-F15-model_v4-struct.png" height="300"/></td>
+</tr>
+<tr>
+<b> Figures automatically rendered, using the AlphaFold coloring scheme. </b>
+AlphaFold2 models: Homo Sapiens: AF-P15121-F1-model_v4; Drosophila melanogaster:  AF-Q9VQS4-F1-model_v4; Homo Sapiens: AF-Q02817-F15-model_v4
+</tr>
+</table>
+</center>
+
+
+
+
+
 \subsection sec-pdbu-fetch-render-impl Implementation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -165,6 +185,25 @@ stored in the column of B factors.)
 
 \li mode null-pvalue : permutation p-value calculation as specified in the paper, using the null model to specify H0.
 
+
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/filtrations-arity-pLDDT-ordered-disordered-mixed.png" height="600"/>
+</td></tr>
+<tr><td class="caption">
+<b> Filtrations using the arity and the pLDDT: example on ordered, disordered, and mixed proteins.  </b>
+For a prediction (i.e. for every column), the calculation provides:
+(i) Arity based filtration: evolution of the number of connected components in the filtration
+(ii) Arity based filtration: persistence diagram for connected components
+(iii) pLDDT based filtration: evolution of the number of connected components in the filtration
+(iv) pLDDT based filtration: persistence diagram for connected components
+See \cite cazals2025characterizing and \cite sarti2025fold  for details.
+</td></tr>
+</table>
+</center>
 
 \subsection sec-pdbu-AF-arity Analysis: filtrations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
