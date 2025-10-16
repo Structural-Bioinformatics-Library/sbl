@@ -631,14 +631,15 @@ class AF_arity_finder:
             print("Dumped ", tex_fpath)
 
 
-        ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_pdb_fname)
-        fp = open(ofpath, "w")
-        fp.write(self.m_filtrations_result.pretty_print_comment_and_header())
-        fp.write(self.m_filtrations_result.pretty_print())
-        fp.close()
-        print("Dumped ",ofpath)
+        # dump all statistics for that file
+        if self.m_imode.m_dump_per_model:
+            ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_pdb_fname)
+            fp = open(ofpath, "w")
+            fp.write(self.m_filtrations_result.pretty_print_comment_and_header())
+            fp.write(self.m_filtrations_result.pretty_print())
+            fp.close()
+            print("Dumped ",ofpath)
 
-        pdb.set_trace()
         return self.m_filtrations_result
 
 #i################################################################################
