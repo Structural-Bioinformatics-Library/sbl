@@ -59,22 +59,22 @@ class Project:
             cmd = "touch %s" % fpath
             os.system(cmd)
             af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
-            rf = AF_arity_finder(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
+            rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
             rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
 
             cmd = "rm %s" % fpath
             os.system(cmd)
 
-        # Null model: p-values
-        elif self.m_options.action.lower() == "null-pvalue":
-            nmin=10; nmax=30; B=20
-            nmin=100; nmax=500; B=2000
-            # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
-            AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
-            # test pval retrieval
-            pval = AF_null_model.get_MC_pvalue(450, 1.9, B)
-            print("pval is ", pval)
+        # # Null model: p-values
+        # elif self.m_options.action.lower() == "null-pvalue":
+        #     nmin=10; nmax=30; B=20
+        #     nmin=100; nmax=500; B=2000
+        #     # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
+        #     AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
+        #     # test pval retrieval
+        #     pval = AF_null_model.get_MC_pvalue(450, 1.9, B)
+        #     print("pval is ", pval)
 
         # Work on a list of PDB files
         elif self.m_options.fnames:

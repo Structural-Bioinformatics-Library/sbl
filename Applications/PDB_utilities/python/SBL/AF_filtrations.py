@@ -188,7 +188,7 @@ class AF_imode:
         self.m_view = view
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_arity_finder,
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_finder,
 ##  Long: class implementing the arity based operations
 ##  Short: class implementing the arity based operations
 ## }
@@ -217,7 +217,7 @@ def group_pairs_into_cc(pairs, min_val, max_val):
     return groups
 
 
-class AF_arity_finder:
+class AF_filtrations_analysis:
 
     def __init__(self, pdb_fpath, radii=None, quantiles=None, imode=None, B_factor_range=None):
 
@@ -920,34 +920,34 @@ class AF_arity_directory:
 #i################################################################################
 
 
-class AF_arity_parallel:
+class AF_filtrations_parallel:
 
-    # Create one instance of AF_arity_finder, and return the result
+    # Create one instance of AF_filtrations_analysis, and return the result
     # NB: we also pass the imode ... finally!
     @staticmethod
-    def AF_arity_one_file__pool(p): # pdb_fpath):
+    def AF_filtrations_one_file__pool(p): # pdb_fpath):
         pdb_fpath = p[0]
         af_imode = p[1]
 
         radii = [10]
         quantiles = [0.25, 0.75]
         #af_imode = AF_imode(False, False, False)
-        rf = AF_arity_finder(pdb_fpath, radii, quantiles, af_imode)
+        rf = AF_filtrations_analysis(pdb_fpath, radii, quantiles, af_imode)
         return rf.run()
 
     @staticmethod
-    def AF_arity_directory_parallel(dpath, af_imode):
-        afd = AF_arity_directory(dpath, af_imode)
+    def AF_filtrations_directory_parallel(dpath, af_imode):
+        afd = AF_filtrations_directory(dpath, af_imode)
         afd.run_directory()
 
     @staticmethod
-    def AF_arity_directory_EMD_clustering(dpath, filtered_structures, af_imode):
-        afd = AF_arity_directory(dpath, af_imode)
+    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, af_imode):
+        afd = AF_filtrations_directory(dpath, af_imode)
         afd.run_EMD_clustering(filtered_structures)
 
     @staticmethod
-    def AF_arity_directory_sample_arity_map(dpath, af_imode):
-        afd = AF_arity_directory(dpath, af_imode)
+    def AF_filtrations_directory_sample_arity_map(dpath, af_imode):
+        afd = AF_filtrations_directory(dpath, af_imode)
         afd.run_sample_arity_map()
 
 
