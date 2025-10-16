@@ -223,6 +223,33 @@ def group_pairs_into_cc(pairs, min_val, max_val):
     groups.append(current_group)
     return groups
 
+def merge_intervals(L, eta):
+    if not L:
+        return []
+
+    merged = [L[0]]
+
+    for current in L[1:]:
+        prev = merged[-1]
+
+        a1, _ = prev[0]
+        b1, _ = prev[-1]
+        a2, _ = current[0]
+        b2, _ = current[-1]
+
+        gap = a2 - b1 - 1
+        len1 = b1 - a1 + 1
+        len2 = b2 - a2 + 1
+        threshold = eta * (len1 * len2)
+
+        if gap < threshold:
+            # Merge by concatenating the lists
+            merged[-1] = prev + current
+        else:
+            merged.append(current)
+
+    return merged
+
 
 class AF_filtrations_analysis:
 
@@ -305,27 +332,38 @@ class AF_filtrations_analysis:
         assert(self.m_pLDDT_pairs is not None)
         return [p[1] for p in self.m_pLDDT_pairs]
 
+    def filter_uf_pLDDT_pairs(self):
+        saved = self.m_pLDDT_pairs
+        intervals = group_pairs_into_cc(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
+        lengths_before = [len(cc) for cc in intervals]
+        max_length_before = max( lengths_before )
+
+        msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
+            (-self.m_B_factor_range[1], -self.m_B_factor_range[0])
+        print(msg)
+        print(lengths_before)
+
+        eta = 0.1
+        intervals = merge_intervals(intervals, eta)
+
+        # choosing the larges interval
+        lengths = [len(cc) for cc in intervals]
+        max_length_after = max(lengths)
+        interval = intervals[ lengths.index(max_length_after) ]
+        interval = [(i, interval[i][1]) for i in range(len(interval))]        # reindex to start at 0
+        self.m_pLDDT_pairs = sorted(interval, key=lambda p: p[1])   # sort by increasing -pLDDT
+
+        msg = "Intervals max lengths before and after merge at threshold %s: %s %s" % (eta, max_length_before, max_length_after)
+        print(msg)
+        print(len(saved), len(self.m_pLDDT_pairs))
+
+
+
     def uf_pLDDT(self):
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
         if self.m_B_factor_range is not None:
-            saved = self.m_pLDDT_pairs
-            ccs = group_pairs_into_cc(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
-            lengths = [len(cc) for cc in ccs]
-            msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
-                (-self.m_B_factor_range[1], -self.m_B_factor_range[0])
-            print(msg)
-            maxi = lengths.index(max(lengths))
-            tmp = ccs[maxi]
-            idx_min = tmp[0][0] # smallest index in the selected range
-            # reindex to start at 0
-            tmp2 = [(p[0]-idx_min, p[1]) for p in tmp]
-            # sort by decreasing -pLDDT
-            self.m_pLDDT_pairs = sorted(tmp2, key=lambda p: p[1])   # sort by increasing -pLDDT
-
-            print(lengths, lengths[maxi])
-            print(len(saved), len(self.m_pLDDT_pairs))
-
+            self.filter_uf_pLDDT_pairs()
 
         # 1. Run UF and possible compute pvalue
         self.m_uf_wrapper = Union_find_wrapper(self.get_N())
