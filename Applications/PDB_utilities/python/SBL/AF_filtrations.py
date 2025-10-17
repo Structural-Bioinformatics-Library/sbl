@@ -372,7 +372,7 @@ class AF_filtrations_analysis:
             Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
             print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
             pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-            print("pvalue is", pval, f"{pval:.2e}")
+            print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
 
 
         # 2. PD plot

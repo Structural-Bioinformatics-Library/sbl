@@ -169,6 +169,7 @@ class Intervals_tools:
             min_in_gap = min( [p[1] for p in pairs_all if p[0]>a1 and p[0]<a2] )
             max_in_gap = max( [p[1] for p in pairs_all if p[0]>a1 and p[0]<a2] )
 
+            assert(Umin<=0 and Umax<=0)
             ok_min  = min_in_gap > (1+eta)*Umin
             ok_max = max_in_gap < (1-eta)*Umax
             print("OKs ", Umin, Umax, min_in_gap, max_in_gap, ok_min, ok_max)
