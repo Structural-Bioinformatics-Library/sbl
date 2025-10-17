@@ -1346,48 +1346,48 @@ public:
       static Backbone_iterator make_begin(Self* P, int cc = -1)
       {
         Particle_rep begin, end;
-	const Residue* res = NULL;
-	int n = P->m_components.size();
-	if(cc < 0 || cc >= n)
-	  res = P->m_first_residue;
-	else
-	  res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
-	
-	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();   a_it++)
-	  // if(a_it->atom_name().compare("N") == 0)
-	  if(a_it->atom_name().compare(P->m_backbone_trace[0]) == 0)
-	    begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
+        const Residue* res = NULL;
+        int n = P->m_components.size();
+        if(cc < 0 || cc >= n)
+          res = P->m_first_residue;
+        else
+          res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
+        
+        for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();   a_it++)
+          // if(a_it->atom_name().compare("N") == 0)
+          if(a_it->atom_name().compare(P->m_backbone_trace[0]) == 0)
+            begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
 
-	if(cc < 0 || cc >= n)
-	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
-	else
-	  {
-	    res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
-	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
-	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
-		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
-	      end++;
-	    end--;
-	  }
-	
-	return Backbone_iterator(P, begin, end, cc);
+        if(cc < 0 || cc >= n)
+          end = boost::num_vertices(P->get_covalent_structure().get_graph());
+        else
+          {
+            res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+            end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
+            while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+            Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
+              end++;
+            end--;
+          }
+        
+        return Backbone_iterator(P, begin, end, cc);
       }
 
       static Backbone_iterator make_end(Self* P, int cc = -1)
       {
-	int n = P->m_components.size();
-	Particle_rep end ;
-	if(cc < 0 || cc >= n)
-	  end =  boost::num_vertices(P->get_covalent_structure().get_graph());
-	else
-	  {
-	    const Residue* res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
-	    end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
-	    while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
-		  Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
-	      end++;
-	    end--;
-	  }
+        int n = P->m_components.size();
+        Particle_rep end ;
+        if(cc < 0 || cc >= n)
+          end =  boost::num_vertices(P->get_covalent_structure().get_graph());
+        else
+          {
+            const Residue* res = &P->m_chain.get_residue(P->m_components_resids[cc].second.first, P->m_components_resids[cc].second.second);
+            end = P->m_atomId_to_particleRep.at((*res->atoms_begin()).atom_serial_number());
+            while(end < boost::num_vertices(P->get_covalent_structure().get_graph()) &&
+            Particle_info_traits::residue_sequence_number(P->m_covalent_structure.get_graph()[end]) == res->residue_sequence_number())
+              end++;
+            end--;
+          }
 
         return Backbone_iterator(P, end, end, cc);
       }

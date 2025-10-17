@@ -181,23 +181,24 @@ namespace SBL {
         this->m_backbone_trace.push_back("C4'");
         this->m_backbone_trace.push_back("C3'");
         this->m_backbone_trace.push_back("O3'");
+        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assigns automatically
 
+        //  da_map backbone entries could be added could be constructed automatically using a (head-to-tail joined) backbone_trace
         Base::s_da_map =  {
           {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
           {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
           {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
           {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
-          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
-          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
-          //The following are sidechain (base) orientation dihedrals
+          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},  // here P is in residue i+1
+          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // here P and O5' are in residue i+1
+          //The following allow definition of particular sidechain (base) orientation dihedrals
           {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
         };
-        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
-        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Define angle order if needed
+        // chr Add a map that can be used to automatically obtain backbone dihedral info.
+        // The offset map should be generated automatically (the key is the name, the value is the vector index - 1)
+        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
         this->da_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
@@ -223,6 +224,7 @@ namespace SBL {
         this->m_backbone_trace.push_back("C4'");
         this->m_backbone_trace.push_back("C3'");
         this->m_backbone_trace.push_back("O3'");
+        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
         Base::s_da_map =  {
           {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
@@ -235,11 +237,10 @@ namespace SBL {
           {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
         };
-        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
-        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Define angle order if needed
+        // chr Add a map that can be used to automatically obtain backbone dihedral info.
+        // The offset map should be generated automatically (the key is the name, the value is the vector index - 1)
+        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
         this->da_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
@@ -441,12 +442,12 @@ namespace SBL {
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const std::map<std::string, unsigned> 
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE = {
-      {"A", 23},
-      {"G", 24},
-      {"C", 31},
-      {"T", 32},
-      {"U", 31},
-    }; // chr TODO Correct these counts, purines A,G should be bigger than pyrimidines
+      {"A", 0},
+      {"G", 0},
+      {"C", 0},
+      {"T", 0},
+      {"U", 0},
+    }; // chr TODO Correct these counts, purines A,G will be bigger than pyrimidines
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>

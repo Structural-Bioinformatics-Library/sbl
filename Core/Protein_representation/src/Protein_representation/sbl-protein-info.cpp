@@ -301,7 +301,7 @@ void stats_chain(Polypeptide_chain& P){
       mean_angle +=  (*it).get_dihedral_angle();
       num_angles++;
     }
-  std::cout << "-- -- Mean omega angle (Psi_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean omega angle (Omega_iterator) " << to_degrees((mean_angle/num_angles)) << std::endl;
   
   Polypeptide_chain::Is_Chosen_angle choose_omega(SBL::CSB::P_omega);
   mean_angle = 0; num_angles = 0;

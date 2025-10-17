@@ -305,8 +305,11 @@ void stats_chain(Polynucleotide_chain& P){
   // Iterate over another defined dihedral using a Chosen_angle_iterator
   chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_pyr);
   mean_angle = 0; num_angles = 0;
+  double angle;
   for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
-      mean_angle +=  (*it).get_dihedral_angle();
+      angle = (*it).get_dihedral_angle();
+      std::cout << "  " << to_degrees(angle) << std::endl;
+      mean_angle +=  angle;
       num_angles++;
     }
   std::cout << "-- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
