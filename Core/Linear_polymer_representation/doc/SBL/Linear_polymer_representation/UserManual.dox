@@ -71,7 +71,7 @@ and \sbl_ref_package{Landscape_explorer} .
 
 <br><p><b> Indices.</b>
 The manipulation of atoms involves three sets of indices:
-\li Atomid: the index provided in the PDB file. May not be contiguous.
+\li Atomid: the index provided in the PDB file, possibly not contiguous.
 
 \li Linear position: atom position in the structure, once gaps have
 been removed. A plain linear ordering from 0 to n-1, if there are n
@@ -83,7 +83,7 @@ the boost graph used to represent the molecular topology. This type is
 provided by the graph library used, boost graph in our case.
 
 
-Finally, recall that an atom is term <em>embeded </em> if it has
+Finally, recall that an atom is termed <em>embedded </em> if it has
 Cartesian coordinates. In particular, all missing atoms in a PDB files
 are stored in the graph representing the molecule, but are not
 embedded.
@@ -93,11 +93,10 @@ We briefly review the main concepts used in this package, and refer
 the user to the template parameters of the class
 SBL::CSB::T_Linear_polymer_representation  for precise definition. These concepts are:
 
-\li residue: the basic building block of a linear polymer, that is amino acids (proteins) or bases (nucleic acids).
+\li residue: the basic building block of a linear polymer, that is amino acids (proteins) or nucleotides (nucleic acids).
 
-\li backbone trace: the vector of atom names constituting the pattern, which when repeated, defined the backbone
+\li backbone trace: the vector of atom names constituting the pattern, which when repeated, defines the backbone
 of the biopolymer.  For proteins, the trace consists of the triple of atoms "N", "CA", "C".
-
 
 \li molecular covalent structure (MCS): the covalent structure used to store the molecular graph. See the 
 package \sbl_ref_package{Molecular_covalent_structure}.

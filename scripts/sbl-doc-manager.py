@@ -273,7 +273,8 @@ parser.add_argument("-d", "--directory_output", dest="directory_output", default
 parser.add_argument("--doxygen", dest="doxygen", help="Binary of doxygen to use")
 parser.add_argument("-b", "--browser", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_argument("-i", "--internal_docs", dest="internal_docs", default=False, action="store_true", help="Build the internal version of the doc.")
-parser.add_argument("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")
+#parser.add_argument("-p", "--package_doc", dest="package_doc", default=False,  action="store_true", help="Make the documentation of one package.")
+parser.add_argument("-p", "--package_doc", dest="package_doc", default=None, help="Make the documentation of one package.")
 parser.add_argument("-c", "--clean", dest="cleaning", default=False,  action="store_true", help="Clean the documentation before running.")
 parser.add_argument("-s", "--server_based_search", dest="server_based_search", default=None, help="Use a server based approach for search engine in the documentation at the specified url (used when the documentation is set on a server).")
 

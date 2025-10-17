@@ -29,7 +29,7 @@ These two biomolecules are therefore examples of
 \sbl_ref_package{Linear_polymer_representation}.
 
 
-This package focuses on protein specific functionalities; the reader is referred to
+This package focuses on protein-specific functionalities; the reader is referred to
 the package \sbl_ref_package{Linear_polymer_representation} for generic properties.
 
 <p><b> Functionalities offered.</b>
@@ -75,6 +75,7 @@ The following are example packages using the previous instantiations:
 \li \sbl_ref_package{Spectral_domain_explorer} 
 \sbl_end{remark}
 
+\section sec-Protein_representation- Using Polypeptide chain and protein representations
 \section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -451,7 +452,7 @@ For a \eql{\phi} angle for instance:
 <br><p><b> Side chain angles: iterators.</b> \tored{check}
 For \eql{\chi} angles of side-chains, we use the class SBL::CSB::Ordered_chain_iterator
 provided by the base class  SBL::CSB::T_Linear_polymer_representation. The following dictionary is used to form 
-the four tuples of atom names used to infer torsion angles of side chains:
+the four-tuples of atom names used to infer torsion angles of side chains:
 
 The class SBL::CSB::Chi_iterator is initialized with the N-CA-CB-x atom with x depending on the residue type.
 When incrementing, the next incident atom in the sidechain is found and the atoms in the Dihedral angle are

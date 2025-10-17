@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Nucleic_acid_representation, F. Cazals and C. Robert. A package providing classes to easily access relevant information attached to Nucleic Acid representations in the SBL.}
+\sbl_new_CSB_package{Nucleic_acid_representation, F. Cazals and C. Robert, A package providing classes to easily access relevant information attached to Nucleic Acid representations in the SBL.}
 */
 
 /**
@@ -11,53 +11,59 @@
 
 \tableofcontents
 
-One of the pivotal X-ray diffraction images (<a HREF="https://digital.sciencehistory.org/works/skau3rn?_gl=1*swsfvq*_ga*MTU3NjcyOTMxLjE3NTg2MzY2ODU.*_ga_8S7JS8XGK7*czE3NTg2MzY2ODQkbzEkZzEkdDE3NTg2MzY3OTkkajYwJGwwJGgw">
-Photo 51</a>) of B-form DNA obtained by Rosalind Franklin and her graduate student,
-which permitted Francis Crick and James Watson to decipher the double-helical structure of the macromolecule. 
+A pivotal X-ray diffraction image (<a HREF="https://digital.sciencehistory.org/works/skau3rn?_gl=1*swsfvq*_ga*MTU3NjcyOTMxLjE3NTg2MzY2ODU.*_ga_8S7JS8XGK7*czE3NTg2MzY2ODQkbzEkZzEkdDE3NTg2MzY3OTkkajYwJGwwJGgw">
+Photo 51</a>) of B-form DNA obtained by Rosalind Franklin and her graduate student in 1952,
+which permitted Francis Crick and James Watson to decipher the double-helical structure of the macromolecule.
 
 
 \section sec-Nucleic_acid_representation-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Like proteins, nucleic acids consist of linear chains of residues, in this case polynucleotide chains.
+Like proteins, nucleic acids consist of linear chains of residues. In RNA and DNA these residues are the ribo- (RNA) or deoxy-ribo- (DNA) nucleotides.
 
-This package focuses on specific SBL functionalities for nucleic acids (NA). The reader is referred to
-the package \sbl_ref_package{Linear_polymer_representation} for generic linear polymr chain properties.
+This package focuses on specific SBL functionalities for nucleic acids (NA), and, like the \sbl_ref_package{Protein_representation} package, depends on the generic linear polymer chain properties from
+the package \sbl_ref_package{Linear_polymer_representation} for much of its basic functionality.
 
-<p><b> Functionalities offered.</b>
+<p><b> Classes offered.</b>
 The principle classes provided are:
 
-\li Class SBL::CSB::T_Polynucleotide_chain_representation : to access the aforementioned
-geometric, topological and biochemical pieces of information.
+\li Class SBL::CSB::T_Polynucleotide_chain_representation : to access geometric, topological and biochemical information for a single polynucleotide chain.
 
 \li Class SBL::CSB::T_Nucleic_acid_representation:  to access the chains of a Nucleic acid quaternary structure.
 
-\li Class SBL::IO::T_Nucleic_acid_representation_loader : to create instances of
-the previous two classes.   Recall that a PDB file
-may define several geometric models, typically if the PDB file comes
-from NMR.  If so, the loader forces the choice of one model. For this
+\li Class SBL::IO::T_Nucleic_acid_representation_loader : to create instances of the previous two classes. 
+Recall that a PDB file may define several geometric models, typically if the structure is determined by NMR.  If so, the loader forces the choice of one model. For this
 model, a SBL::CSB::T_Nucleic_acid_representation containing instances
 of  SBl::CSB::T_Polynucleotide_chain_representation is returned.
 
-The generic class handles a linear polymer (chain) of residues. Each residue contains in particular a backbone trace -- a path in terms of graph theory
 
-Whereas for polypeptide chains the backbone trace is specified to the atoms N-CA-C in each residue,
-for polynucleotide chains the backbone trace consists of the atoms P-O5'-C5'-C4'-C3'-O3'. The backbone iterator uses this trace pattern to move along the backbone
+\section sec-Nucleic_acid_representation-functionality functionality
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-As for polypeptide chains, the first and last residues of the nucleotide chain are stored within m_first_residue and m_last_residue
+<b>Dihedral (torsion) angles</b>
 
-The class is parameterized by three types:
-* class ParticleTraits, 
-* class MolecularCovalentStructure (MCS)
-* class ConformationType
+The figure below shows the atom names and topology (covalent structure) of a single nucleotide (residue) in the context of the polynucleotide chain.
+The atoms of the nucleotide pyrimidine or purine base are not shown in the diagram.
 
-\sbl_begin{remark}
-The MCS is typically built by the builders from the packages Molecular_covalent_structure.
-Recall that there is one general builder, which handles both proteins and nucleic acids.
+\anchor dihedral-angles-backbone
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/nakb-dna-torsiondefs.png" height="400"/>
+</td></tr>
+<tr><td class="caption">
+<b> Dihedral angles along the backbone of a single nucleotide *i* in the polynucleotide chain.</b> [nakb.org]
+</td></tr>
+</table>
+</center>
 
-Also note that the representation level is the most demanding one in terms of specification, since one accesses
-both the topology of the molecule and its geometry  / coordinates.
-\sbl_end{remark}
+In the Polynucleotide_chain_representation the backbone trace is specified for each nucleotide as the atoms P-O5'-C5'-C4'-C3'-O3' (
+as compared to the three atoms N-CA-C for the amino aid residues in the Polypeptide_chain_representation). 
+The backbone iterator uses this trace pattern to move along the backbone.
+The Cartesian coordinates of 4-tuples of (embedded) atoms making up the backbone trace are used
+to compute the six backbone torsional angles for nucleotides \eql{\alpha, \beta, \gamma, \delta, \epsilon, \zeta} for each residue,
+while atoms from neighboring residues are provided if avqilable
+
 
 \sbl_end_package_user_manual{Nucleic_acid_representation}
 */
