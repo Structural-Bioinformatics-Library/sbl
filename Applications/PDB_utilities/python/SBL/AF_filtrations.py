@@ -294,6 +294,7 @@ class AF_filtrations_analysis:
         self.m_arity_pairs = []
 
         self.m_pLDDT_pairs = None
+        self.m_pLDDT_pairs_reindexed = None # used to run UF on a subset of a.a.
         self.m_uf_wrapper = None
 
         self.m_figs_infos = []
@@ -332,42 +333,39 @@ class AF_filtrations_analysis:
         assert(self.m_pLDDT_pairs is not None)
         return [p[1] for p in self.m_pLDDT_pairs]
 
-    def filter_uf_pLDDT_pairs(self):
-        pairs_all = self.m_pLDDT_pairs
-        intervals = group_pairs_into_cc(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
-        lengths_before = [len(cc) for cc in intervals]
-        total_before = np.sum(np.array(lengths_before))
-        max_length_before = max( lengths_before )
-
-        msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
-            (-self.m_B_factor_range[1], -self.m_B_factor_range[0])
-        print(msg)
-        print(lengths_before)
-
-        # merging intervals with gaps at threshold eta
-        eta = 0.1
-        intervals = merge_intervals(intervals, eta)
-
-        # choosing the larges interval
-        lengths = [len(cc) for cc in intervals]
-        max_length_after = max(lengths)
-        interval = intervals[ lengths.index(max_length_after) ]
-        interval = [(i, interval[i][1]) for i in range(len(interval))]        # reindex to start at 0
-        self.m_pLDDT_pairs = sorted(interval, key=lambda p: p[1])   # sort by increasing -pLDDT
-
-        msg = "Intervals max lengths before and after merge at threshold %s: %s %s" % (eta, max_length_before, max_length_after)
-        print(msg)
-        print("Pairs, all and selected: ", len(pairs_all), len(self.m_pLDDT_pairs))
 
     def uf_pLDDT(self):
+        # # 0. possibly select contiguous indices with values in the targetted pLDDT range
+        # # range passed: focus on the largest cc for that range of values
+        # if self.m_B_factor_range is not None:
+        #     self.filter_uf_pLDDT_pairs()
+
+        # # 1. Run UF and possible compute pvalue
+        # self.m_uf_wrapper = Union_find_wrapper(self.get_N())
+        # self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+
+        # if self.m_B_factor_range is not None:
+        #     nn = len(self.m_pLDDT_pairs)
+        #     Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
+        #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
+        #     pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+        #     print("pvalue is", pval, f"{pval:.2e}")
+
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
         if self.m_B_factor_range is not None:
-            self.filter_uf_pLDDT_pairs()
+            self.m_pLDDT_pairs = Intervals_tools.filter_uf_pLDDT_pairs(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
+            imin = min
+            self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
         # 1. Run UF and possible compute pvalue
         self.m_uf_wrapper = Union_find_wrapper(self.get_N())
-        self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+        if self.m_B_factor_range is None:
+            self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+        else:
+            self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs_reindexed)
+
+
 
         if self.m_B_factor_range is not None:
             nn = len(self.m_pLDDT_pairs)
@@ -620,23 +618,8 @@ class AF_filtrations_analysis:
     def run(self):
         if self.m_imode.m_view:
             print("Processing ", self.m_pdb_fpath, self.m_pdb_fname)
-        pict_fname = "%s-struct.png" % self.m_pdb_fname
-        pict_fpath = "%s/%s" % (self.m_odir, pict_fname)
 
-        # pymol picture
-        if self.m_imode.m_dump_per_model:
-            #ofpaths = SBL_pymol_toolbox.pymol_render_many([self.m_pdb_fpath], self.m_odir, self.m_imode.m_verbose)
-            # ofpaths = SBL_pymol_toolbox.pymol_render_many_with_Xtreme_Bfactors([self.m_pdb_fpath], self.m_odir,  self.m_B_factor_range, self.m_imode.m_verbose)
-            ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, True, self.m_imode.m_verbose)
-
-            if len(ofpaths)==1:
-                print("Dumped ",ofpaths[0])
-            else:
-                print("Dumped ",ofpaths)
-            self.m_figs_infos.append( (pict_fname, "3D view") )
-            if self.m_imode.m_view:
-                for p in ofpaths:
-                    os.system( ("display %s" % p) )
+        print("== Running with ", str(self.m_B_factor_range))
 
         # loading the model
         pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
@@ -687,6 +670,29 @@ class AF_filtrations_analysis:
             fp.close()
             print("Dumped ",ofpath)
 
+        # pymol picture
+        if self.m_imode.m_dump_per_model:
+            pict_fname = "%s-struct.png" % self.m_pdb_fname
+            pict_fpath = "%s/%s" % (self.m_odir, pict_fname)
+            #ofpaths = SBL_pymol_toolbox.pymol_render_many([self.m_pdb_fpath], self.m_odir, self.m_imode.m_verbose)
+            # ofpaths = SBL_pymol_toolbox.pymol_render_many_with_Xtreme_Bfactors([self.m_pdb_fpath], self.m_odir,  self.m_B_factor_range, self.m_imode.m_verbose)
+
+            if self.m_pLDDT_pairs_reindexed is not None:
+                indices = [p[0] for p in self.m_pLDDT_pairs]
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, indices, True, self.m_imode.m_verbose)
+            else:
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, None, True, self.m_imode.m_verbose)
+
+
+            if len(ofpaths)==1:
+                print("Dumped ",ofpaths[0])
+            else:
+                print("Dumped ",ofpaths)
+            self.m_figs_infos.append( (pict_fname, "3D view") )
+            if self.m_imode.m_view:
+                for p in ofpaths:
+                    os.system( ("display %s" % p) )
+            print("\n")
         return self.m_filtrations_result
 
 #i################################################################################

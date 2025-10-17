@@ -71,7 +71,7 @@ class SBL_pymol_toolbox:
     #cmd.hide("everything", "all")  # Hide all atoms initially
     # odir not provided: that containing the PDF file is used
     @staticmethod
-    def pymol_render_many_bis(fpaths_pdb, odir, AF_range, AF_coloring=False, verbose=False):
+    def pymol_render_many_bis(fpaths_pdb, odir, AF_range, resids=None, AF_coloring=False, verbose=False):
         # Start PyMOL in headless mode (without GUI)
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
         #AF_range = [int(x) for x in AF_range]
@@ -80,9 +80,14 @@ class SBL_pymol_toolbox:
         else:
             MIN=0; MAX=100
 
+        # suffix = "-struct.png"
+        # if AF_range is not None:
+        #     suffix = "-struct-pLDDT%s-%s.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
         suffix = "-struct.png"
-        if AF_range is not None:
-            suffix = "-struct-pLDDT%s-%s.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
+        if resids is not None:
+            suffix = "-struct-pLDDT-%s-%s-resids.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
+        elif AF_range is not None:
+            suffix = "-struct-pLDDT-%s-%s-values.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
 
         ofpaths = []
         for fpath_pdb in fpaths_pdb:
@@ -92,18 +97,27 @@ class SBL_pymol_toolbox:
 
             pymol_cmd.load(fpath_pdb, "structure")
             pymol_cmd.select("protein_only", "structure and polymer.protein")
-            pymol_cmd.select("b_filtered", f"protein_only and b > {MIN} and b < {MAX}")
+
+            #pymol_cmd.select("b_filtered", f"protein_only and b > {MIN} and b < {MAX}")
+            # if resids have been passed : use  them to filter
+            if resids is not None:
+                resid_str = "+".join(str(r) for r in resids)
+                pymol_cmd.select("filtered", f"protein_only and  resi {resid_str}")
+            # else: use the AF_range
+            elif AF_range is not None:
+                pymol_cmd.select("filtered", f"protein_only and b > {MIN} and b < {MAX}")
+
 
             # Hide everything, show only the filtered selection
             pymol_cmd.hide("everything", "all")
-            pymol_cmd.show("cartoon", "b_filtered")
+            pymol_cmd.show("cartoon", "filtered")
 
             # AF models: 50 70 90
             if AF_coloring:
-                pymol_cmd.color("blue", "b_filtered and b>89.999")  # Blue for B-factor < 50
-                pymol_cmd.color("cyan", "b_filtered and b>69.000 and b<90")  # Blue for B-factor < 50
-                pymol_cmd.color("yellow", "b_filtered and b>49.999 and b<70")  # Red for B-factor >= 50
-                pymol_cmd.color("orange", "b_filtered and b<50")  # Blue for B-factor < 50
+                pymol_cmd.color("blue", "filtered and b>89.999")  # Blue for B-factor < 50
+                pymol_cmd.color("cyan", "filtered and b>69.000 and b<90")  # Blue for B-factor < 50
+                pymol_cmd.color("yellow", "filtered and b>49.999 and b<70")  # Red for B-factor >= 50
+                pymol_cmd.color("orange", "filtered and b<50")  # Blue for B-factor < 50
 
             pymol_cmd.bg_color("white")  # Set background color to white
             pymol_cmd.png(ofpath, width=800, height=600, dpi=300, ray=1)  # ray=1 adds rendering

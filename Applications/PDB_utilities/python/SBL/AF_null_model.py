@@ -121,3 +121,135 @@ class AF_null_model:
         diff = [np.abs(Ck_seq[i] - muk_seq[i]) for  i in range(0, n)]
         Tobs = max(diff)
         return AF_null_model.get_MC_pvalue(n, Tobs, B)
+
+
+# Manipulations of lists for the pvalue calculation
+#i################################################################################
+
+class Intervals_tools:
+    @staticmethod
+    def group_pairs_into_cc(pairs, min_val, max_val):
+        # Step 1: filter by value range
+        filtered = [(i, v) for i, v in pairs if min_val <= v <= max_val]
+        if not filtered:
+            return []
+
+        # Step 2: sort by integer part (just in case input isn’t sorted)
+        filtered.sort(key=lambda x: x[0])
+
+        # Step 3: group consecutive integers
+        groups = []
+        current_group = [filtered[0]]
+
+        for (i, v) in filtered[1:]:
+            if i == current_group[-1][0] + 1:
+                current_group.append((i, v))
+            else:
+                groups.append(current_group)
+                current_group = [(i, v)]
+        groups.append(current_group)
+        return groups
+
+    @staticmethod
+    def merge_intervals(L, eta):
+        if not L:
+            return []
+
+        merged = [L[0]]
+
+        # current: list of values
+        for current in L[1:]:
+            prev = merged[-1] # prev is a pair
+
+            a1, v1 = prev[0]
+            b1, w1 = prev[-1]
+            a2, v2 = current[0]
+            b2, w2 = current[-1]
+
+            gap_indices = a2 - b1 - 1
+            len1 = b1 - a1 + 1
+            len2 = b2 - a2 + 1
+            threshold_indices = eta * (len1 + len2)
+
+            if gap_indices < threshold_indices:
+                # Merge by concatenating the lists
+                merged[-1] = prev + current
+            else:
+                merged.append(current)
+
+        return merged
+
+    @staticmethod
+    def regularize_interval(interval, pairs_all):
+        imin = min( [p[0] for p in interval] )
+        imax = max( [p[0] for p in interval] )
+        reg = [p for p in pairs_all if p[0]>=imin and p[0]<=imax]
+        print("Regularization: initianl and final lengths are ",len(interval), len(reg))
+        return reg
+
+    @staticmethod
+    def reindex_regularized_interval(interval):
+        imin = min( [p[0] for p in interval] )
+        reg = [ (p[0]-imin, p[1]) for p in interval]
+        return reg
+
+    @staticmethod
+    def filter_uf_pLDDT_pairs(pLDDT_pairs, Bmin, Bmax):
+        Ls = []
+        pairs_all = pLDDT_pairs
+        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Bmin, Bmax)
+        Ls.append( max( [len(cc) for cc in intervals] ) )
+
+        # merging intervals with gaps at threshold eta
+        eta = 0.1
+        intervals = Intervals_tools.merge_intervals(intervals, eta)
+        lengths = [len(cc) for cc in intervals]
+        lmax = max(lengths)
+        imax = lengths.index(lmax)
+        Ls.append( lmax )
+
+        interval = intervals[ imax ]
+        interval = Intervals_tools.regularize_interval(interval, pairs_all)
+        bmin = min( [p[1] for p in interval] )
+        bmax = max( [p[1] for p in interval] )
+        Ls.append(len(interval))
+
+        print("Lengths:", Ls)
+        print("pLDDT values after regularization:", -bmax, -bmin)
+
+        pLDDT_pairs = sorted(interval, key=lambda p: p[1])   # sort by increasing -pLDDT
+        return pLDDT_pairs
+
+
+    @staticmethod
+    def filter_uf_pLDDT_pairs__old(pLDDT_pairs, Bmin, Bmax):
+
+        pairs_all = pLDDT_pairs
+        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Bmin, Bmax)
+        lengths_before = [len(cc) for cc in intervals]
+        total_before = np.sum(np.array(lengths_before))
+        max_length_before = max( lengths_before )
+
+        msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
+            (Bmin, Bmax)
+        print(msg)
+        print(lengths_before)
+
+        # merging intervals with gaps at threshold eta
+        eta = 0.1
+        intervals = Intervals_tools.merge_intervals(intervals, eta)
+
+        # choosing the largest interval
+        lengths = [len(cc) for cc in intervals]
+        max_length_after = max(lengths)
+        interval = intervals[ lengths.index(max_length_after) ] # largest interval
+
+        interval = Intervals_tools.regularize_interval(interval, pairs_all)
+
+
+        pLDDT_pairs = sorted(interval, key=lambda p: p[1])   # sort by increasing -pLDDT
+
+        msg = "Intervals max lengths before and after merge at threshold %s: %s %s" % (eta, max_length_before, max_length_after)
+        print(msg)
+        print("Pairs, all and selected: ", len(pairs_all), len(pLDDT_pairs))
+        return pLDDT_pairs
