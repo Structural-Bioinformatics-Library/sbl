@@ -151,7 +151,7 @@ class Intervals_tools:
         return groups
 
     @staticmethod
-    def merge_intervals(L, eta):
+    def merge_intervals(L, pairs_all, Umin, Umax, eta):
         if not L:
             return []
 
@@ -159,19 +159,25 @@ class Intervals_tools:
 
         # current: list of values
         for current in L[1:]:
-            prev = merged[-1] # prev is a pair
+            prev = merged[-1] # prev is a list
 
-            a1, v1 = prev[0]
-            b1, w1 = prev[-1]
-            a2, v2 = current[0]
-            b2, w2 = current[-1]
+            a1, v1 = prev[0]  # first in list prev
+            b1, w1 = prev[-1] # last in list prev
+            a2, v2 = current[0] # first in list current
+            b2, w2 = current[-1] # last in list current
 
+            min_in_gap = min( [p[1] for p in pairs_all if p[0]>a1 and p[0]<a2] )
+            max_in_gap = max( [p[1] for p in pairs_all if p[0]>a1 and p[0]<a2] )
+
+            ok_min  = min_in_gap > (1+eta)*Umin
+            ok_max = max_in_gap < (1-eta)*Umax
+            print("OKs ", Umin, Umax, min_in_gap, max_in_gap, ok_min, ok_max)
             gap_indices = a2 - b1 - 1
             len1 = b1 - a1 + 1
             len2 = b2 - a2 + 1
             threshold_indices = eta * (len1 + len2)
 
-            if gap_indices < threshold_indices:
+            if gap_indices < threshold_indices and ok_min and ok_max:
                 # Merge by concatenating the lists
                 merged[-1] = prev + current
             else:
@@ -194,15 +200,15 @@ class Intervals_tools:
         return reg
 
     @staticmethod
-    def filter_uf_pLDDT_pairs(pLDDT_pairs, Bmin, Bmax):
+    def filter_uf_pLDDT_pairs(pLDDT_pairs, Umin, Umax):
         Ls = []
         pairs_all = pLDDT_pairs
-        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Bmin, Bmax)
+        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Umin, Umax)
         Ls.append( max( [len(cc) for cc in intervals] ) )
 
         # merging intervals with gaps at threshold eta
-        eta = 0.1
-        intervals = Intervals_tools.merge_intervals(intervals, eta)
+        eta = 0.2
+        intervals = Intervals_tools.merge_intervals(intervals, pairs_all, Umin, Umax, eta)
         lengths = [len(cc) for cc in intervals]
         lmax = max(lengths)
         imax = lengths.index(lmax)
@@ -210,28 +216,28 @@ class Intervals_tools:
 
         interval = intervals[ imax ]
         interval = Intervals_tools.regularize_interval(interval, pairs_all)
-        bmin = min( [p[1] for p in interval] )
-        bmax = max( [p[1] for p in interval] )
+        umin = min( [p[1] for p in interval] )
+        umax = max( [p[1] for p in interval] )
         Ls.append(len(interval))
 
         print("Lengths:", Ls)
-        print("pLDDT values after regularization:", -bmax, -bmin)
+        print("pLDDT values after regularization:", umin, umax, Umin, Umax)
 
         pLDDT_pairs = sorted(interval, key=lambda p: p[1])   # sort by increasing -pLDDT
         return pLDDT_pairs
 
 
     @staticmethod
-    def filter_uf_pLDDT_pairs__old(pLDDT_pairs, Bmin, Bmax):
+    def filter_uf_pLDDT_pairs__old(pLDDT_pairs, Umin, Umax):
 
         pairs_all = pLDDT_pairs
-        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Bmin, Bmax)
+        intervals = Intervals_tools.group_pairs_into_cc(pLDDT_pairs, Umin, Umax)
         lengths_before = [len(cc) for cc in intervals]
         total_before = np.sum(np.array(lengths_before))
         max_length_before = max( lengths_before )
 
         msg = "Connected components along the sequences for pLDDT values in [%s,%s] have lengths:" % \
-            (Bmin, Bmax)
+            (Umin, Umax)
         print(msg)
         print(lengths_before)
 
