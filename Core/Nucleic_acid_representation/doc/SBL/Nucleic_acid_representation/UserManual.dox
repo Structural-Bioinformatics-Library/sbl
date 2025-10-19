@@ -194,7 +194,7 @@ In general the SBL defines a `Nucleic_acid_dihedral_angles_map_type` which assoc
 with a tuple of 4 strings indicating the names of the atoms used to defined a particular dihedral angle.
 
 Polynucleotide dihedral angles of interest are then specified using enums
-\verbatimacids
+\verbatim
     enum Nucleic_acid_dihedral_angle {NT_alpha, NT_beta, NT_gamma, NT_delta, NT_epsilon, NT_zeta, NT_pyr, NT_pur};
     typedef std::map<Nucleic_acid_dihedral_angle, std::tuple<std::string,std::string,std::string,std::string>>  Nucleic_acid_dihedral_angles_map_type;
 \endverbatim
