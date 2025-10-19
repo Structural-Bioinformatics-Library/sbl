@@ -185,7 +185,7 @@ namespace SBL {
 
         //  da_map backbone entries could be added could be constructed automatically using a (head-to-tail joined) backbone_trace
         Base::s_da_map =  {
-          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
           {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
           {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
           {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
@@ -227,7 +227,7 @@ namespace SBL {
         this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
 
         Base::s_da_map =  {
-          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")}, // O3' here is in residue i-1
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
           {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
           {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
           {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},

@@ -37,10 +37,121 @@ model, a SBL::CSB::T_Nucleic_acid_representation containing instances
 of  SBl::CSB::T_Polynucleotide_chain_representation is returned.
 
 
-\section sec-Nucleic_acid_representation-functionality functionality
+\section sec-Nucleic_acid_representation-functionality Using the Nucleic_acid and Polynucleotide representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b>Dihedral (torsion) angles</b>
+The demo program `sbl-na-info.cpp` provides examples of using the different functionalities in Nucleic acid and Polynucleotide chain representations in the SBL.
+Note that many of these operations are described for Proteins and Polypeptide chains in the \sbl_ref_package{Protein_representation} User manual,
+and they will be presented more succinctly here.
+
+\subsection sec-prep-load-chains Loading nucleic acids and polynucleotide chains
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+Load a polynucleotide chain from a PDB file and access its different geometrical properties.
+
+\sbl_begin{remark} For a PDB file containing polynucleotide chains only (i.e., no proteins),
+a Nucleic acid loader can be invoked directly for that file as shown here. In the case of a PDB file continaing
+more than one type of component (e.g., proteins and nucleic acids),
+the more general loader in \sbl_ref_package{Biomolecule_representation} should be used.
+\sbl_end{remark}
+The following code loads the polynucleotide chain(s) from a PDB file specified on the command line.
+\verbatim
+  Nucleic_acid_loader loader;
+  parse_command_line(argv, argc, loader);
+  bool b = loader.load(true, std::cout);
+
+  if(!b)
+    return -1;
+
+  Nucleic_acid_representation& na = *(loader.get_nucleic_acid_representations()[0]);
+\endverbatim
+Note that the function `parse_command_line` has been employed to provide the loader with command-line arguments
+specifying the path to the pdb file to parse.
+
+As in the example for loading a protein from a PDB file (\sbl_ref_package{Protein_representation}),
+loading a nucleic acid produces a short summary of the information obtained, including the number of atoms
+whose coordinates were read (embedded atoms).
+Also, as in the protein loader example, if multiple models
+are present for a single entity in the PDB file-- a common case for NMR structures-- the lowest index model is chosen.
+
+\verbatim
+    Number of loaded PDB files: 1
+    Details for each file:
+    -- file 1 rna-chainF.pdb:
+    -- -- File exists: Yes
+    -- -- File is valid: Yes
+    -- -- Number of models: 1
+    -- -- Number of loaded atoms (of model with lowest index): 200
+    -- -- Number of loaded SS bonds: 0
+    -- -- Number of discarded atoms based on model id (all models): 0
+    -- -- Number of discarded atoms based on chain id (all models): 0
+    -- -- Number of discarded atoms based on b factor beeing too high (all models): 0
+    -- -- Number of discarded waters (all models): 0
+    -- -- Number of discarded hetatoms (all models): 0
+    -- -- Number of discarded hydrogens (all models): 0
+    -- -- Number of discarded alternate location atoms (all models): 0
+    -- -- Number of actually discarded atoms (all models): 0
+    G 1
+    Building a nucleic acid
+    G 1
+    Covalent Structure File Loader statistics: 
+    -- -- Number of molecular covalent structures: 1
+    -- Molecular covalent structure 0:
+    -- -- Number of particles: 548
+    -- -- Number of embedded particles: 200
+    -- -- Number of bonds: 587
+    -- -- Number of embedded bonds: 219
+    -- -- Number of disulfide bonds: 0
+    Nucleic_acid Representation Loader statistics: 
+    Number of loaded nucleic_acids: 1
+    Details for each nucleic acid :
+    -- structure 1:
+    -- -- Number of chains: 1
+    -- -- Number of residues: 10
+    -- -- Number of particles: 548
+    -- -- Number of embedded particles: 200
+    -- -- Number of bonds: 587
+    -- -- Number of embedded bonds: 219
+\endverbatim
+
+The output also indicates that a nucleic acid (NA) chain has read. This has been inferred through the presence of a
+1- or 2-character residue name found at the start of this chain in the PDB file, as opposed to the 3-character residue
+name used for amino acids in proteins.
+
+
+\subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Accessing information at the residue and atom level of the polynucleotide chain is done just as in the case of
+the Polypeptide chain, explained in detail in \sbl_ref_package{Protein_representation} section 2.2.
+The atom composition of the polynucleotide chain is seen of course to be distinct from the polypeptide chains,
+notably by the presence of phosphorus integrated into the phosphate group associated with each residue of the chain backbone.
+
+\verbatim
+    -- Number of atoms of each type : 
+    -- -- C : 90
+    -- -- N : 20
+    -- -- O : 80
+    -- -- P : 10
+    -- -- min / max / average of temperature factors : 35.67 68.32 43.936
+
+    -- Calculate number of residues of each type : 
+    -- -- U : 10
+    Num residues: 10
+    -- -- Found in the backbone between resids -4  and 5 : 10 P, 10 C4'.
+\endverbatim
+The RNA chain loaded in this case is for a poly-U chain, containing 10 uracil nucleotides.
+
+
+\subsection sec-prep-internal-coords Internal coordinates, focusing on dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The internal coordinates of the polynucleotide chain include bond lengths, valence angles, and dihedral angles, which
+furnish an alternative to the Cartesian coordinate representation commonly used to define the conformation of the polynucleotide
+chain. Bond lengths and valence angles are calculated exactly as in the case of proteins, and the reader is again referred
+to example code for polynucleotides provided in `sbl-na-info.cpp`.
+
+In this section we will focus on specialization of the general Linear_polymer_representation to the
+Polynucleotide_chain_representation in terms of backbone and side-chain dihedral angles.
 
 The figure below shows the atom names and topology (covalent structure) of a single nucleotide (residue) in the context of the polynucleotide chain.
 The atoms of the nucleotide pyrimidine or purine base are not shown in the diagram.
@@ -57,13 +168,61 @@ The atoms of the nucleotide pyrimidine or purine base are not shown in the diagr
 </table>
 </center>
 
-In the Polynucleotide_chain_representation the backbone trace is specified for each nucleotide as the atoms P-O5'-C5'-C4'-C3'-O3' (
-as compared to the three atoms N-CA-C for the amino aid residues in the Polypeptide_chain_representation). 
+In the Polynucleotide_chain_representation the backbone trace is specified for each nucleotide as the atoms P-O5'-C5'-C4'-C3'-O3',
+as compared to the three atoms N-CA-C for the amino aid residues in the Polypeptide_chain_representation.
+
 The backbone iterator uses this trace pattern to move along the backbone.
 The Cartesian coordinates of 4-tuples of (embedded) atoms making up the backbone trace are used
 to compute the six backbone torsional angles for nucleotides \eql{\alpha, \beta, \gamma, \delta, \epsilon, \zeta} for each residue,
-while atoms from neighboring residues are provided if avqilable
+while atoms from neighboring residues are provided when required, providing they are embedded.
 
+The backbone trace for polynucleotide chains is defined in `T_Polypeptide_chain_representation` as:
+\verbatim
+    this->m_backbone_trace.push_back("P");
+    this->m_backbone_trace.push_back("O5'");
+    this->m_backbone_trace.push_back("C5'");
+    this->m_backbone_trace.push_back("C4'");
+    this->m_backbone_trace.push_back("C3'");
+    this->m_backbone_trace.push_back("O3'");
+    this->m_backbone_trace_size = this->m_backbone_trace.size();
+\endverbatim
+
+<b> Specifying particular dihedral angles in code </b>
+
+Frequently-used dihedral angles are encoded in the SBL as enums in order to facilitate their individual use in the code.
+In general the SBL defines a `Nucleic_acid_dihedral_angles_map_type` which associates a given enum `Nucleic_acid_dihedral_angle`
+with a tuple of 4 strings indicating the names of the atoms used to defined a particular dihedral angle.
+
+Polynucleotide dihedral angles of interest are then specified using enums
+\verbatimacids
+    enum Nucleic_acid_dihedral_angle {NT_alpha, NT_beta, NT_gamma, NT_delta, NT_epsilon, NT_zeta, NT_pyr, NT_pur};
+    typedef std::map<Nucleic_acid_dihedral_angle, std::tuple<std::string,std::string,std::string,std::string>>  Nucleic_acid_dihedral_angles_map_type;
+\endverbatim
+
+The list of dihedral angles of interest for polynucleoties currently includes the 6 backbone angles \eql{\alpha ... \zeta}
+listed above, plus the \eql{\chi} dihedral angles associated with the base orientation with respect to the sugar
+(one for pyrimidine bases, one for purines).
+
+TO ADD: The \eql{\nu} angles defining the ribose sugar conformation.
+
+The corresponding dihedral angle maps are defined in `T_Polypeptide_chain_representation` as:
+\verbatim
+    Base::s_da_map =  {
+        {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
+        {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
+        {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+        {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+        {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},  // here P is in residue i+1
+        {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // here P and O5' are in residue i+1
+        {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
+        {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
+    };
+\endverbatim
+
+\sbl_begin{remark} Backbone dihedral angle maps contain redundant info and could be defined from backbone trace
+\sbl_end{remark} 
+
+IN PROGRESS
 
 \sbl_end_package_user_manual{Nucleic_acid_representation}
 */
