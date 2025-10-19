@@ -141,9 +141,11 @@ notably by the presence of phosphorus integrated into the phosphate group associ
 \endverbatim
 The RNA chain loaded in this case is for a poly-U chain, containing 10 uracil nucleotides.
 
+TO NE CONTINUED WITH ANGLE RESULTS, ETC.
 
-\subsection sec-prep-internal-coords Internal coordinates, focusing on dihedral angles
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Nucleic_acid_representation-impl Implementation and functionality
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The internal coordinates of the polynucleotide chain include bond lengths, valence angles, and dihedral angles, which
 furnish an alternative to the Cartesian coordinate representation commonly used to define the conformation of the polynucleotide
