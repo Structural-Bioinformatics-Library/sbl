@@ -442,12 +442,12 @@ namespace SBL {
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const std::map<std::string, unsigned> 
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::RESIDUE_HEAVY_ATOM_SIZE_REFERENCE_TABLE = {
-      {"A", 0},
-      {"G", 0},
-      {"C", 0},
-      {"T", 0},
-      {"U", 0},
-    }; // chr TODO Correct these counts, purines A,G will be bigger than pyrimidines
+      {"A", 19}, // 9 + 10
+      {"G", 20}, // 9 + 11
+      {"C", 17},  // 9 + 8
+      {"T", 18},  // 9 + 9
+      {"U", 17},  // 9 + 8
+    }; // chr TODO Verify these counts
 
 
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
