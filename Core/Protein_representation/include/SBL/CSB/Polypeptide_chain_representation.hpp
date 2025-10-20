@@ -134,9 +134,9 @@ namespace SBL {
       typedef typename Base::Dihedral_angle_const_iterator               Dihedral_angle_const_iterator;
 
       //! To iterate on dihedral angles of a certain type
-      typedef typename Base::Chosen_angle_iterator                     Chosen_angle_iterator;
+      typedef typename Base::Chosen_angle_iterator                       Chosen_angle_iterator;
       //! To iterate on dihedral angles of a certain type (const)
-      typedef typename Base::Chosen_angle_const_iterator               Chosen_angle_const_iterator;
+      typedef typename Base::Chosen_angle_const_iterator                 Chosen_angle_const_iterator;
       
       //! Iterator through all the phi dihedral angles within the polypeptide chain
       typedef boost::filter_iterator<Is_Phi_angle, Dihedral_angle_iterator>         Phi_iterator;
@@ -175,8 +175,8 @@ namespace SBL {
 
       // The backbone-dihedral index offset map created by the derived class
       //static std::map<std::string, int> da_offset_map;
-      std::vector<std::string> da_names;
-      std::map<std::string, int> da_offset_map;
+      std::vector<std::string> da_backbone_names;
+      std::map<std::string, int> da_backbone_offset_map;
 
       //! @}
       //! \name Constructors
@@ -200,13 +200,13 @@ namespace SBL {
 
         // chr Define map that can be iterated over to easily obtain backbone dihedral info.
         // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
-        this->da_offset_map =  {
+        this->da_backbone_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
+        this->da_backbone_offset_map =  {
           {"P_omega-", -2},
           {"P_phi", -1},
           {"P_psi", 0},
           {"P_omega+", 1}
-        };
+        };  // Offset in backbone_trace to define each backbone dihedral angle (4 atom names)
 
       }
 
@@ -231,13 +231,13 @@ namespace SBL {
 
         // chr Define map that can be iterated over to easily obtain backbone dihedral info.
         // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
-        this->da_offset_map =  {
+        this->da_backbone_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
+        this->da_backbone_offset_map =  {
           {"P_omega-", -2},
           {"P_phi", -1},
           {"P_psi", 0},
           {"P_omega+", 1}
-        };
+        };  // Offset in backbone_trace to define each backbone dihedral angle (4 atom names)
       }
       
 

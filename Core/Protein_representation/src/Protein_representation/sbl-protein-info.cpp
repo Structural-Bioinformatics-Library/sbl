@@ -67,14 +67,12 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
     std::cout << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
   }
 
-  // Calculate standard backbone and sidechain angles using predefined residue backbone and sidechain functions
   // backbone
-  //unsigned resid = res.residue_sequence_number();
 
+  // Calculate individual backbone dihedral angles using specifically coded functions
   auto phi = P.get_phi_angle(res);
   auto psi = P.get_psi_angle(res);
   auto omega = P.get_omega_angle_Cter(res);
-
 
   double phi_deg = phi.first ? to_degrees(phi.second) : -1;
   double psi_deg = psi.first ? to_degrees(psi.second) : -1;
@@ -82,17 +80,19 @@ void stats_residue(Polypeptide_chain& P, Residue& res){
   
   std::cout << " phi psi omega:" << phi_deg << " " << psi_deg << " " << omega_deg << "\n";
 
-  // Iterate using backbone dihedral angle offset map
+  // Iterate over vector of backbone dihedral angle names using backbone dihedral angle offset map
   std::string angle_name;
   int offset;
   double angle;
-  for(auto angle_name: P.da_names){
-    offset = P.da_offset_map.at(angle_name);
+  for(auto angle_name: P.da_backbone_names){
+    offset = P.da_backbone_offset_map.at(angle_name);
     angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
     std::cout << angle_name << " (offset " << offset << ") : " << angle << std::endl;
   }
 
   // sidechain
+
+  // Calculate using the Chi iterator
   int j = 0;
   Polypeptide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res); 
   for(; itb != ite; itb++)

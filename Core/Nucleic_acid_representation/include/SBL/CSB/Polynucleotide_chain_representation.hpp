@@ -162,8 +162,8 @@ namespace SBL {
 
       // The backbone-dihedral index offset map created by the derived class
       //static std::map<std::string, int> da_offset_map;
-      std::vector<std::string> da_names;
-      std::map<std::string, int> da_offset_map;
+      std::vector<std::string> da_backbone_names;
+      std::map<std::string, int> da_backbone_offset_map;
     
       //! @}
       //! \name Constructors
@@ -183,7 +183,7 @@ namespace SBL {
         this->m_backbone_trace.push_back("O3'");
         this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assigns automatically
 
-        //  da_map backbone entries could be added could be constructed automatically using a (head-to-tail joined) backbone_trace
+        //  da_map backbone entries could be added automatically using a (head-to-tail joined) backbone_trace
         Base::s_da_map =  {
           {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
           {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
@@ -196,10 +196,8 @@ namespace SBL {
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
         };
 
-        // chr Add a map that can be used to automatically obtain backbone dihedral info.
-        // The offset map should be generated automatically (the key is the name, the value is the vector index - 1)
-        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
-        this->da_offset_map =  {
+        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
+        this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
           {"NT_gamma", 1},
@@ -240,8 +238,8 @@ namespace SBL {
 
         // chr Add a map that can be used to automatically obtain backbone dihedral info.
         // The offset map should be generated automatically (the key is the name, the value is the vector index - 1)
-        this->da_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
-        this->da_offset_map =  {
+        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
+        this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
           {"NT_gamma", 1},
