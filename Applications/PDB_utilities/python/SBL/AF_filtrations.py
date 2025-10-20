@@ -361,17 +361,14 @@ class AF_filtrations_analysis:
             self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
         # 1. Run UF and possible compute pvalue
-        with_pvalue_per_cc = True
         self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N())
         if self.m_B_factor_range is None:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
         else:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
 
-
-
         if self.m_B_factor_range is not None:
-            nn = len(self.m_pLDDT_pairs)
+            nn = self.m_uf_wrapper_pLDDT.get_N()
             Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
             print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
             pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
@@ -619,13 +616,13 @@ class AF_filtrations_analysis:
         self.m_figs_infos.append( (ofname, title) )
 
     def run(self):
-        if self.m_imode.m_view:
-            print("Processing ", self.m_pdb_fpath, self.m_pdb_fname)
-
-        print("== Running with ", str(self.m_B_factor_range))
-
         # loading the model
         pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
+
+        #if self.m_imode.m_view:
+        print("=== Processing ", self.m_pdb_fpath, self.m_pdb_fname, len(pairs))
+        print("\t B factor range is ", str(self.m_B_factor_range))
+
 
         if pairs == False:
             return False

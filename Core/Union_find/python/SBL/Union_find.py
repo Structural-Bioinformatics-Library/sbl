@@ -323,6 +323,9 @@ class Union_find_wrapper:
 
         self.m_index_pval = [] # list of pairs (index triggering merce of cc
 
+    def get_N(self):
+        return self.m_N
+
     def get_max_num_ccs(self):
         return max(self.m_num_ccs_seq)
 
