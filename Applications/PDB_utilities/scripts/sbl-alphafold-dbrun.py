@@ -9,6 +9,7 @@ import subprocess
 import random
 import numpy as np
 import warnings
+import glob
 
 from multiprocess import Pool
 import multiprocessing
@@ -19,6 +20,7 @@ import pandas as pd
 
 from SBL.AF_pLDDT import *
 from SBL.AF_filtrations import *
+from SBL.Union_find_null_model import *
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -66,15 +68,24 @@ class Project:
             cmd = "rm %s" % fpath
             os.system(cmd)
 
-        # # Null model: p-values
-        # elif self.m_options.action.lower() == "null-pvalue":
-        #     nmin=10; nmax=30; B=20
-        #     nmin=100; nmax=500; B=2000
-        #     # AF_null_model.get_max_Ck_muk_statistic(nmin, B)
-        #     AF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
-        #     # test pval retrieval
-        #     pval = AF_null_model.get_MC_pvalue(450, 1.9, B)
-        #     print("pval is ", pval)
+        # Null model: p-values
+        elif re.search("^pval", self.m_options.action.lower()):
+            B=2000
+            if len(self.m_options.pval_range) != 2:
+                print("Provide the values for nmin and nmax")
+                files  = glob.glob( ("%s/pval-B%s/*" % (getenv_or_die("afdb"), B) ))
+                files_str = ' '.join(files)
+                #nums = re.findall(r"-n[\d+]\.txt", files_str)
+                nums = [int(n) for n in re.findall(r"-n(\d+)\.txt", files_str)]
+                nmin = min(nums); nmax = max(nums)
+                print("min and max values are ", nmin, nmax)
+                return
+            nmin = min(self.m_options.pval_range[0], self.m_options.pval_range[1])
+            nmax = max(self.m_options.pval_range[0], self.m_options.pval_range[1])
+
+
+            UF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
+
 
         # Work on a list of PDB files
         elif self.m_options.fnames:
@@ -131,11 +142,12 @@ parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fn
 parser.add_argument("--BFR", nargs='+', type=float, default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
-parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null null-pvalue cluster")
+parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
 parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values to be sampled uniformly")
+parser.add_argument("--pval-range", type=int, dest="pval_range", default=[], help="Range of values for which the B values of the test statistic are computed")
 
 
 parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")

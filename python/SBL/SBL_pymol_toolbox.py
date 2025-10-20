@@ -75,7 +75,7 @@ class SBL_pymol_toolbox:
         # Start PyMOL in headless mode (without GUI)
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
         #AF_range = [int(x) for x in AF_range]
-        if len(AF_range)==2:
+        if AF_range is not None and len(AF_range)==2:
             MIN =  min(AF_range[0], AF_range[1]); MAX = max(AF_range[0], AF_range[1])
         else:
             MIN=0; MAX=100
@@ -104,7 +104,7 @@ class SBL_pymol_toolbox:
                 resid_str = "+".join(str(r) for r in resids)
                 pymol_cmd.select("filtered", f"protein_only and  resi {resid_str}")
             # else: use the AF_range
-            elif AF_range is not None:
+            else:
                 pymol_cmd.select("filtered", f"protein_only and b > {MIN} and b < {MAX}")
 
 

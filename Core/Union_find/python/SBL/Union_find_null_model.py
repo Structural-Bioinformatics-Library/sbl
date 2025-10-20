@@ -67,7 +67,14 @@ class UF_null_model:
     # for each value of n in nmin..nmax
     @staticmethod
     def compute_max_Ck_muk_table(nmin, nmax, B):
-        pairs = [(n, B) for n in range(nmin, nmax+1)]
+        pairs_all = [(n, B) for n in range(nmin, nmax+1)]
+        pairs = []
+        for n in range(nmin, nmax+1):
+            sought = UF_null_model.get_MC_pvalue_ofpath(n, B)
+            if not os.path.exists(sought):
+                pairs.append( (n,B) )
+
+        print("Calculations todo: ",len(pairs), len(pairs_all))
 
         pool = multiprocessing.Pool()  # Create a multiprocessing Pool
         # Use starmap for functions with multiple arguments
