@@ -5,12 +5,23 @@
 #include <iostream>
 #include <fstream>
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>              Particle_traits;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>              Particle_traits;
+
+typedef Particle_traits::Annotator_default                                          Particle_annotator;
+typedef Particle_traits::Annotator_default                                          Particle_annotator;
+
 typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>    Molecular_geometry_loader;
-typedef Particle_traits::Annotator_default                                       Particle_annotator;
+typedef SBL::IO::T_Molecular_system_loader<Particle_traits::Molecular_system>    Molecular_system_loader;
+
+// from surface_voluem traits
+//typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>             Alpha_complex;
+
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits,
                              CGAL::Alpha_shape_vertex_base_3,
                              CGAL::Alpha_shape_cell_base_3,
                              CGAL::Alpha_shape_3>              Alpha_complex;
+
+
 typedef Alpha_complex::Triangulation                                                   Triangulation;
 typedef std::vector<double>                                                            Position;
 
@@ -26,6 +37,11 @@ const char *classification_names[] = {"EXTERIOR", "SINGULAR", "REGULAR", "INTERI
 
 int main(int argc, char *argv[]){
 
+  unsigned nv = 0;
+  unsigned ne = 0;
+  unsigned nt = 0;
+  unsigned nc = 0;
+  
 
   // command line
   //i===============================================================================
@@ -34,10 +50,11 @@ int main(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file must have .pdb suffix.")
       ("alpha,a", boost_po::value<float>()->default_value(0),  "Alpha value for alpha complex.")
+
+      ("vertices,v", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification status (ext, singular, regular, interior")
       ("edges,e", boost_po::bool_switch()->default_value(false),  "Dump edges")
       ("triangles,t", boost_po::bool_switch()->default_value(false),  "Dump triangles")
       ("cells,c", boost_po::bool_switch()->default_value(false),  "Dump cells ie tets")
-      ("vertex classification,l", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification status (ext, singular, regular, interior")
       ;
   
     boost_po::variables_map vm;        
@@ -80,58 +97,125 @@ int main(int argc, char *argv[]){
   A.set_mode(Alpha_complex::GENERAL);
   A.set_alpha(alpha);
 
-  // Dump edges
-  //i===============================================================================
-  if ( vm["edges"].as<bool>()){
-    std::string ofname_edges = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-edges.txt");
-    std::cout << boost::format("Dumping edges for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_edges;
-    std::cout << std::flush;
-    
-    std::ofstream edges_file;
-    edges_file.open( ofname_edges );  //"Alpha_complex_edges_pdb_"+pdb_code+".txt");
-  
-    for(Alpha_complex::Finite_edges_iterator  it = A.finite_edges_begin() ; it != A.finite_edges_end()   ; it++)
-      if(A.classify(*it) != Alpha_complex::EXTERIOR) {
-
-	// an edge is a triple: (cell, vertex_index, vertex_index)
-
-	typename Alpha_complex::Vertex_handle v1 = (*it).first->vertex ( (*it).second );
-	typename Alpha_complex::Vertex_handle v2 = (*it).first->vertex ( (*it).third );
-	if (v1->has_particle() && v2->has_particle()){
-          typename Particle_traits::Particle_type w1 = v1->get_particle();
-          typename Particle_traits::Particle_type w2 = v2->get_particle();
-	  int a = w1.atom_serial_number(), b  = w2.atom_serial_number();
-          edges_file << std::min(a,b) << " " << std::max(a,b) << std::endl;
-	}
-      }
-    edges_file.close();
-  }//edges
-
   // Dump Atom id and classification
   //i===============================================================================
-  if ( vm["vertex classification"].as<bool>()){
-      std::string ofname_classification = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-atom-classification.txt");
-      std::cout << boost::format("Dumping atomid with alpha shape classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname_classification;
+  if ( vm["vertices"].as<bool>()){
+
+      std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-vertex-classification.txt");
+      std::cout << boost::format("Dumping alpha shape vertex classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
       std::cout << std::flush;
 
-      std::ofstream classification_file;
-      classification_file.open( ofname_classification );  //"Alpha_complex_atom_classification_pdb_"+pdb_code+".txt");
+      std::ofstream ofile;
+      ofile.open( ofname );
 
       for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
           typename Alpha_complex::Vertex_handle v1 = it;
           if (v1->has_particle()){
                 typename Particle_traits::Particle_type w1 = v1->get_particle();
-		boost::format fm("%d %s"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
-		classification_file << fm;
+		boost::format fm("%d %s\n"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
+		ofile << fm; nv++;
 	  }
-      }
-      classification_file.close();
+      }//for
+      ofile.close();
+      std::cout << " -- " << nv << " of them\n";
   }
 
+  // Dump edges
+  //i===============================================================================
+  if ( vm["edges"].as<bool>()){
+
+    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-edges.txt");
+    std::cout << boost::format("Dumping alpha shape edge classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
+    std::cout << std::flush;
+    
+    std::ofstream ofile;
+    ofile.open( ofname );  //"Alpha_complex_edges_pdb_"+pdb_code+".txt");
   
-  if ( vm["edges"].as<bool>() ||  vm["edges"].as<bool>()){
-     {std::cerr << "Not implemented yet"; exit(EXIT_FAILURE);}
+    for(Alpha_complex::Finite_edges_iterator  it = A.finite_edges_begin() ; it != A.finite_edges_end()   ; it++){
+      if (A.classify(*it) == Alpha_complex::EXTERIOR) continue;
+    
+      // an edge is a triple: (cell, vertex_index, vertex_index)
+      typename Alpha_complex::Vertex_handle v1 = (*it).first->vertex ( (*it).second );
+      typename Alpha_complex::Vertex_handle v2 = (*it).first->vertex ( (*it).third );
+      if (v1->has_particle() && v2->has_particle()){
+	typename Particle_traits::Particle_type w1 = v1->get_particle();
+	typename Particle_traits::Particle_type w2 = v2->get_particle();
+	int a = w1.atom_serial_number(), b  = w2.atom_serial_number();
+	ofile << std::min(a,b) << " " << std::max(a,b) << " " << classification_names[A.classify(*it)] << std::endl; ne++;
+      }
+    }//for
+    ofile.close();
+    std::cout << " -- " << ne << " of them\n";
+  }//edges
+
+  // Dump triangles
+  //i===============================================================================
+  if ( vm["triangles"].as<bool>()){
+
+    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-triangles.txt");
+    std::cout << boost::format("Dumping alpha shape triangle classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
+    std::cout << std::flush;
+    
+    std::ofstream ofile;
+    ofile.open( ofname );  //"Alpha_complex_edges_pdb_"+pdb_code+".txt");
+  
+    for(auto  fit = A.finite_facets_begin() ; fit != A.finite_facets_end()   ; fit++){
+      if(A.classify(*fit) == Alpha_complex::EXTERIOR) continue;
+
+      // a Facet is represented by a cell and the opposite vertex
+      auto cell = (*fit).first;
+      auto opposite = (*fit).second;
+
+      std::array<int, 3> indices = {1,2,3};
+      if (opposite == 1)  indices = {0,2,3};
+      if (opposite == 2)  indices = {0,1,3};
+      if (opposite == 3)  indices = {0,1,2};
+
+      for (int i : indices){ 
+	typename Alpha_complex::Vertex_handle v = cell->vertex(i);  
+	if (!v->has_particle()) continue;
+	typename Particle_traits::Particle_type w = v->get_particle();
+	ofile << w.atom_serial_number() << " ";
+      }
+      ofile <<   classification_names[A.classify(*fit)] << std::endl; nt++;
+    }//for 
+    ofile.close();
+    std::cout << " -- " << nt << " of them\n";
+  }
+
+  // Dump cells
+  //i===============================================================================
+  if ( vm["cells"].as<bool>()){
+
+    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-cells.txt");
+    std::cout << boost::format("Dumping alpha shape cell classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
+    std::cout << std::flush;
+    
+    std::ofstream ofile;
+    ofile.open( ofname );  //"Alpha_complex_edges_pdb_"+pdb_code+".txt");
+  
+
+    for (auto cit = A.finite_cells_begin(); cit != A.finite_cells_end(); ++cit) {
+      if(A.classify(cit) == Alpha_complex::EXTERIOR) continue;
+
+      typename Alpha_complex::Vertex_handle v0 = cit->vertex(0); 
+      typename Alpha_complex::Vertex_handle v1 = cit->vertex(1); 
+      typename Alpha_complex::Vertex_handle v2 = cit->vertex(2); 
+      typename Alpha_complex::Vertex_handle v3 = cit->vertex(3); 
+
+      if (v0->has_particle() && v1->has_particle() && v2->has_particle() && v3->has_particle()){
+	typename Particle_traits::Particle_type w0 = v0->get_particle();
+	typename Particle_traits::Particle_type w1 = v1->get_particle();
+	typename Particle_traits::Particle_type w2 = v2->get_particle();
+	typename Particle_traits::Particle_type w3 = v3->get_particle();
+	
+	ofile <<  w0.atom_serial_number() << ' ' <<  w1.atom_serial_number() << ' ' <<  w2.atom_serial_number() << ' ' <<  w3.atom_serial_number() << " " << classification_names[A.classify(cit)] <<  std::endl; nc++;
+      }
+    }//for
+    ofile.close();
+    std::cout << " -- " << nc << " of them\n";
   }
   
+  std::cout << "Euler characteristic / alternated num nv-ne+nt-nc is " << nv-ne+nt-nc << "\n";
   return 0;
 }

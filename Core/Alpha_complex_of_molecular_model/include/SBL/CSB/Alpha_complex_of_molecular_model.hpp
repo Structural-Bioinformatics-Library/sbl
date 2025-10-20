@@ -118,22 +118,21 @@ namespace SBL
 
     //List of classes
 
-    template <class ParticleTraits, class GT, class Vb>
-    class T_Particle_vertex_base;
-    template <class Dt, class AlphaExactComparisonTag>
-    class T_Alpha_complex_base_3;
-    template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
-    class T_Alpha_complex_vertex_base_3;
-    template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-    class T_Alpha_complex_cell_base_3;
+    template <class ParticleTraits, class GT, class Vb>    class T_Particle_vertex_base;
+    template <class Dt, class AlphaExactComparisonTag>     class T_Alpha_complex_base_3;
+    template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>    class T_Alpha_complex_vertex_base_3;
+    template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>    class T_Alpha_complex_cell_base_3;
+
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     class T_Alpha_complex_of_molecular_model_traits;
+
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     class T_Triangulation_of_molecular_model;
+
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
