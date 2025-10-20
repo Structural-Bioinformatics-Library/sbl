@@ -5,6 +5,7 @@ import sys
 from collections import defaultdict
 
 
+
 """
 class PD_stats: persistence diagram stats
 class Persistence_diagram_mini: minimalistic PD
@@ -312,14 +313,14 @@ The value, if not None is the birth date of that node and thus the persistence d
 
 
 class Union_find_wrapper:
-    def __init__(self, N, with_pvalue_per_cc=False):
+    def __init__(self, N):
         self.m_N = N
         self.m_uf_ds = Union_find_DS(self.m_N)
 
         self.m_num_ccs_seq = []
         self.m_cdf = None
 
-        self.m_with_pvalue_per_cc = with_pvalue_per_cc
+
         self.m_index_pval = [] # list of pairs (index triggering merce of cc
 
     def get_max_num_ccs(self):
@@ -336,41 +337,9 @@ class Union_find_wrapper:
         assert(len(self.m_num_ccs_seq) > 0)
         return self.m_num_ccs_seq
 
-    def handle_pvalue_calculation_for_dying_cc(self, index, indices, values):
-        # point will merge 2 ccs: record the one that will die
-        cc_left = self.m_uf_ds.get_cc_of(index-1)
-        birth_left = self.m_uf_ds.get_cc_global_min(cc_left)
-
-        cc_right = self.m_uf_ds.get_cc_of(index+1)
-        birth_right = self.m_uf_ds.get_cc_global_min(cc_right)
-
-        # the most recent one dies
-        dying_cc = set(cc_left if birth_left > birth_right else cc_right)
-        dying_num  = len(dying_cc)
-
-        if len(dying_cc)<10:
-            return -1
-
-        # we collect the indices in the cc
-        indices_upto = []
-        values_upto = []
-
-        for i in range( indices.index(index) ):
-            idx = indices[i]; val = values[i]
-            if idx in dying_cc:
-                indices_upto.append(idx)
-                values_upto.append(val)
-        assert(len(indices_upto) == len(dying_cc))
-        min_idx = min(indices_upto); max_idx = max(indices_upto)
-        assert(max_idx - min_idx+1 == len(indices_upto)) # since we have a connected sequence
-        indices_upto = [idx-min_idx for idx in indices_upto]
-
-        loc_uf_for_pval = Union_find_wrapper(dying_num)
-        loc_uf_for_pval.run_UF( list(zip(indices_upto, values_upto)) )
-        Ck_seq = loc_uf_for_pval.get_num_ccs_seq()
-        print(Ck_seq)
-        pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
+    # will be redefined in a derived class
+    def pvalue_calculation_for_dying_cc(self, index, indices, values):
+        return
 
     # batch mode: we only record the num of cc upon processing all pairs
     def run_UF(self, indices_or_pairsIndexValue, batch_mode=False):
@@ -393,9 +362,8 @@ class Union_find_wrapper:
         # process pairs
         for index,value in zip(indices,values):
 
-            if self.m_with_pvalue_per_cc:
-                if index>0 and self.m_uf_ds.exists(index-1) and index<self.m_N-1 and self.m_uf_ds.exists(index+1):
-                    self.handle_pvalue_calculation_for_dying_cc(index, indices, values)
+            if index>0 and self.m_uf_ds.exists(index-1) and index<self.m_N-1 and self.m_uf_ds.exists(index+1):
+                self.pvalue_calculation_for_dying_cc(index, indices, values)
 
             self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
 

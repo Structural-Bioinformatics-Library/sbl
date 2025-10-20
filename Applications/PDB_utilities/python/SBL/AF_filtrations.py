@@ -27,7 +27,9 @@ from SBL.Union_find import *
 from SBL.Polyline_persistence_simplifier import *
 from SBL.Clustering_visu import *
 
-from SBL.AF_null_model import *
+from SBL.Union_find import *
+from SBL.Union_find_with_pvalue import *
+
 
 import ot
 import ot.plot
@@ -314,11 +316,11 @@ class AF_filtrations_analysis:
         if model == 'flat':
             #values = np.random.uniform(0, values_range, N)
             n = N
-            values = AF_null_model.flat_model(values_range, N)
+            values = UF_null_model.flat_model(values_range, N)
         elif model == 'stairs':
             #values = np.concatenate( (np.random.uniform(0, values_range/2-1, N), np.random.uniform(values_range/2, values_range, N)) )
             n = 2*N
-            values = AF_null_model.stairs_model(values_range, N)
+            values = UF_null_model.stairs_model(values_range, N)
         else:
             sys.exit("Fictitious protein model unknown, exiting")
 
@@ -348,7 +350,7 @@ class AF_filtrations_analysis:
         #     nn = len(self.m_pLDDT_pairs)
         #     Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
         #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
-        #     pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+        #     pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
         #     print("pvalue is", pval, f"{pval:.2e}")
 
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
@@ -360,7 +362,7 @@ class AF_filtrations_analysis:
 
         # 1. Run UF and possible compute pvalue
         with_pvalue_per_cc = True
-        self.m_uf_wrapper_pLDDT = Union_find_wrapper(self.get_N(), with_pvalue_per_cc)
+        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N())
         if self.m_B_factor_range is None:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
         else:
@@ -372,7 +374,7 @@ class AF_filtrations_analysis:
             nn = len(self.m_pLDDT_pairs)
             Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
             print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
-            pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+            pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
             print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
 
 

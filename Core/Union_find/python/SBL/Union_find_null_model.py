@@ -15,13 +15,13 @@ def getenv_or_die(name):
         return os.environ.get(name)
 
 #i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::PDB_utilities::AF_null_model ,
+##\sbl_add_package_main_class{PDB_utilities, SBL::PDB_utilities::UF_null_model ,
 ##  Long: this class implements the null model for filtrations
 ##  Short: this class implements the null model for filtrations
 ## }
 #i################################################################################
 
-class AF_null_model:
+class UF_null_model:
 
     @staticmethod
     def flat_model(values_range, N):
@@ -35,6 +35,8 @@ class AF_null_model:
     def get_muk_seq(n):
         return [ k*(n+1-k)/n for k in range(1,n+1)]
 
+
+    # runs B union find of the flat model and record all values of the stat of interest
     @staticmethod
     def get_max_Ck_muk_statistic(n, B):
         T_stats = []
@@ -42,7 +44,7 @@ class AF_null_model:
 
             uf_wrapper = Union_find_wrapper(n)
 
-            values = AF_null_model.flat_model(100, n)
+            values = UF_null_model.flat_model(100, n)
             pairs = [(i, values[i]) for i in range(0, len(values))]
             pairs = sorted(pairs, key=lambda p: p[1])
             uf_wrapper.run_UF(pairs)
@@ -51,7 +53,7 @@ class AF_null_model:
             Ck_seq = uf_wrapper.get_num_ccs_seq()
 
             # expected value for each k
-            muk_seq = AF_null_model.get_muk_seq(n)
+            muk_seq = UF_null_model.get_muk_seq(n)
             diff = [np.abs(Ck_seq[i] - muk_seq[i]) for  i in range(0, n)]
             m = max(diff)
             T_stats.append(float(m))
@@ -69,7 +71,7 @@ class AF_null_model:
 
         pool = multiprocessing.Pool()  # Create a multiprocessing Pool
         # Use starmap for functions with multiple arguments
-        results = pool.starmap(AF_null_model.get_max_Ck_muk_statistic, pairs)
+        results = pool.starmap(UF_null_model.get_max_Ck_muk_statistic, pairs)
         pool.close()  # Close the pool
         pool.join()  # Wait for all processes to finish
 
@@ -77,7 +79,7 @@ class AF_null_model:
         for line in results:
             aux = re.split(r"\s+", line.rstrip())
             n = aux[0]
-            ofpath = AF_null_model.get_MC_pvalue_ofpath(n, B)
+            ofpath = UF_null_model.get_MC_pvalue_ofpath(n, B)
             fp = open(ofpath, "w")
             fp.write(line)
             fp.close()
@@ -106,21 +108,21 @@ class AF_null_model:
 
     @staticmethod
     def get_MC_pvalue(n, Tobs, B=2000):
-        sought = AF_null_model.get_MC_pvalue_ofpath(n, B)
+        sought = UF_null_model.get_MC_pvalue_ofpath(n, B)
         if not os.path.exists(sought):
             print("On the fly calculation of the MC p-value...")
-            AF_null_model.compute_max_Ck_muk_table(n, n, B)
-        pval = AF_null_model.get_MC_pvalue_from_file(Tobs, sought)
+            UF_null_model.compute_max_Ck_muk_table(n, n, B)
+        pval = UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
         return pval
         # https://docs.python.org/3/library/bisect.html
 
     @staticmethod
     def get_MC_pvalue_from_seq(Ck_seq, B=2000):
         n = len(Ck_seq)
-        muk_seq = AF_null_model.get_muk_seq(n)
+        muk_seq = UF_null_model.get_muk_seq(n)
         diff = [np.abs(Ck_seq[i] - muk_seq[i]) for  i in range(0, n)]
         Tobs = max(diff)
-        return AF_null_model.get_MC_pvalue(n, Tobs, B)
+        return UF_null_model.get_MC_pvalue(n, Tobs, B)
 
 
 # Manipulations of lists for the pvalue calculation
