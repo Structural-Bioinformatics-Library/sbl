@@ -295,7 +295,7 @@ class AF_filtrations_analysis:
 
         self.m_pLDDT_pairs = None
         self.m_pLDDT_pairs_reindexed = None # used to run UF on a subset of a.a.
-        self.m_uf_wrapper = None
+        self.m_uf_wrapper_pLDDT = None
 
         self.m_figs_infos = []
         self.m_filtrations_result = None
@@ -341,12 +341,12 @@ class AF_filtrations_analysis:
         #     self.filter_uf_pLDDT_pairs()
 
         # # 1. Run UF and possible compute pvalue
-        # self.m_uf_wrapper = Union_find_wrapper(self.get_N())
-        # self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+        # self.m_uf_wrapper_pLDDT = Union_find_wrapper(self.get_N())
+        # self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
 
         # if self.m_B_factor_range is not None:
         #     nn = len(self.m_pLDDT_pairs)
-        #     Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
+        #     Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
         #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
         #     pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
         #     print("pvalue is", pval, f"{pval:.2e}")
@@ -359,17 +359,18 @@ class AF_filtrations_analysis:
             self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
         # 1. Run UF and possible compute pvalue
-        self.m_uf_wrapper = Union_find_wrapper(self.get_N())
+        with_pvalue_per_cc = True
+        self.m_uf_wrapper_pLDDT = Union_find_wrapper(self.get_N(), with_pvalue_per_cc)
         if self.m_B_factor_range is None:
-            self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs)
+            self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
         else:
-            self.m_uf_wrapper.run_UF(self.m_pLDDT_pairs_reindexed)
+            self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
 
 
 
         if self.m_B_factor_range is not None:
             nn = len(self.m_pLDDT_pairs)
-            Ck_seq = self.m_uf_wrapper.get_num_ccs_seq()
+            Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
             print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
             pval = AF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
             print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
@@ -380,12 +381,12 @@ class AF_filtrations_analysis:
         ofname = "%s-UFpd--%s.pdf" % (self.m_pdb_fname, filetag)
         ofpath = "%s/%s" % (self.m_odir, ofname)
         title = "Persistence diagram using pLDDT"
-        self.m_uf_wrapper.plot_PD(ofpath, title, self.m_imode.m_dump_per_model, view=False)
+        self.m_uf_wrapper_pLDDT.plot_PD(ofpath, title, self.m_imode.m_dump_per_model, view=False)
         self.m_figs_infos.append( (ofname, title) )
 
         # 3. arity plot
         title = "Union-Find using -pLDDT"
-        self.plot_uf_pairs_xyz_np(np.array(self.get_pLDDT_values()), np.array(self.m_uf_wrapper.get_num_ccs_seq()), self.m_uf_wrapper.get_cdf(), \
+        self.plot_uf_pairs_xyz_np(np.array(self.get_pLDDT_values()), np.array(self.m_uf_wrapper_pLDDT.get_num_ccs_seq()), self.m_uf_wrapper_pLDDT.get_cdf(), \
                                "-pLDDT", "#connected components", "fraction of a.a.", title, filetag)
         #self.plot_uf_pairs_xy(pairs, "num-cc=f(pLDDT)", "pLDDT",  "num connected components", "numCC-pLDDT")
 
@@ -395,7 +396,7 @@ class AF_filtrations_analysis:
         if self.m_imode.m_dump_per_model:
             ofname = "%s-afstats-histo.png" % self.m_pdb_fname
             ofpath = "%s/%s" % (self.m_odir, ofname)
-        self.m_PDstats_pLDDT = self.m_uf_wrapper.get_PD().entropy(ofpath, self.m_imode.m_verbose)
+        self.m_PDstats_pLDDT = self.m_uf_wrapper_pLDDT.get_PD().entropy(ofpath, self.m_imode.m_verbose)
 
 
 
@@ -539,7 +540,7 @@ class AF_filtrations_analysis:
 
         # 3. UF
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_uf_wrapper = Union_find_wrapper(self.get_N())
+        self.m_uf_wrapper_arity = Union_find_wrapper(self.get_N())
 
         num_ccs_seq = []
         Ca_histo = []
@@ -554,12 +555,12 @@ class AF_filtrations_analysis:
             Ca_cdf.append(Ca_cumsum)
 
             tmp = list(zip(indices, arities))
-            self.m_uf_wrapper.run_UF(tmp , batch_mode=True)
+            self.m_uf_wrapper_arity.run_UF(tmp , batch_mode=True)
 
 
         # Convert to numpy to ease processing
         num_ccs_seq = np.array(num_ccs_seq)
-        num_ccs_seq = np.array(self.m_uf_wrapper.get_num_ccs_seq())
+        num_ccs_seq = np.array(self.m_uf_wrapper_arity.get_num_ccs_seq())
 
 
         #cdf = np.cumsum(counts)
@@ -583,7 +584,7 @@ class AF_filtrations_analysis:
 
 
         title = r"Persistence diagram using arity at $r=%.2f$" % radius
-        PD_pts = np.array(self.m_uf_wrapper.get_PD().get_points())
+        PD_pts = np.array(self.m_uf_wrapper_arity.get_PD().get_points())
 
         filetag = "arity"
         # xfc
