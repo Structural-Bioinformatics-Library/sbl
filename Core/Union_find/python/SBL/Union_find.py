@@ -365,8 +365,8 @@ class Union_find_wrapper:
         # process pairs
         for index,value in zip(indices,values):
 
-            if index>0 and self.m_uf_ds.exists(index-1) and index<self.m_N-1 and self.m_uf_ds.exists(index+1):
-                self.pvalue_calculation_for_dying_cc(index, indices, values)
+            #if index>0 and self.m_uf_ds.exists(index-1) and index<self.m_N-1 and self.m_uf_ds.exists(index+1):
+            self.pvalue_calculation_for_dying_cc(index, indices, values)
 
             self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
 

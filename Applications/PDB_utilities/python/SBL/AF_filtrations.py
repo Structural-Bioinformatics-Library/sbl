@@ -337,22 +337,6 @@ class AF_filtrations_analysis:
 
 
     def uf_pLDDT(self):
-        # # 0. possibly select contiguous indices with values in the targetted pLDDT range
-        # # range passed: focus on the largest cc for that range of values
-        # if self.m_B_factor_range is not None:
-        #     self.filter_uf_pLDDT_pairs()
-
-        # # 1. Run UF and possible compute pvalue
-        # self.m_uf_wrapper_pLDDT = Union_find_wrapper(self.get_N())
-        # self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
-
-        # if self.m_B_factor_range is not None:
-        #     nn = len(self.m_pLDDT_pairs)
-        #     Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
-        #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
-        #     pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        #     print("pvalue is", pval, f"{pval:.2e}")
-
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
         if self.m_B_factor_range is not None:
@@ -367,7 +351,10 @@ class AF_filtrations_analysis:
         else:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
 
-        self.m_uf_wrapper_pLDDT.scatter()
+        ofname = "%s-UFpLDDT-pvalues-scatter.pdf" % self.m_pdb_fname
+        ofpath = "%s/%s" % (self.m_odir, ofname)
+        self.m_uf_wrapper_pLDDT.scatter(ofpath)
+
         if self.m_B_factor_range is not None:
             nn = self.m_uf_wrapper_pLDDT.get_N()
             Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
