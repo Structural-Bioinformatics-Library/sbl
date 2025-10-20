@@ -74,7 +74,9 @@ class UF_null_model:
             if not os.path.exists(sought):
                 pairs.append( (n,B) )
 
-        print("Calculations todo: ",len(pairs), len(pairs_all))
+        values = [p[0] for p in pairs]
+        msg = "Filling the pvalue table: %d to be computed out of %d" % (len(pairs), len(pairs_all)); print(msg)
+        msg = "nmin and nmax values: %d %d" % (min(values), max(values)); print(msg)
 
         pool = multiprocessing.Pool()  # Create a multiprocessing Pool
         # Use starmap for functions with multiple arguments

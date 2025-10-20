@@ -7,6 +7,7 @@ class Union_find_wrapper_pval(Union_find_wrapper):
     def __init__(self, N):
         super().__init__(N)
         self.m_N_threshold = 10
+        self.m_pvalues_for_cc = []
 
     def pvalue_calculation_for_dying_cc(self, index, indices, values):
         # point will merge 2 ccs: record the one that will die
@@ -43,7 +44,15 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         Ck_seq = loc_uf_for_pval.get_num_ccs_seq()
         #print(Ck_seq)
         pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        msg = "pvalue for %d residues in %d-%d with values in range [%.2f,%.2f] is %.3f (%f)" \
-            % (len(indices_upto), min_idx, max_idx, min_val, max_val, pval, pval)
+        msg = "(%d, %.3f); residues: %d-%d; Urange: [%.2f,%.2f]" \
+            % (len(indices_upto), pval, min_idx, max_idx, min_val, max_val)
         print(msg)
-        return pval
+        self.m_pvalues_for_cc.append( (max_idx - min_idx+1, pval) )
+
+    def scatter(self):
+        plt.figure(figsize=(6, 6))
+        plt.scatter([x[0] for x in self.m_pvalues_for_cc],
+                    [x[1] for x in self.m_pvalues_for_cc], s=5)
+
+        plt.axhline(y=0.05, color='r', linestyle='--', label='y = 0.05')
+        plt.show()

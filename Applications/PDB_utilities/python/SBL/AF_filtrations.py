@@ -367,6 +367,7 @@ class AF_filtrations_analysis:
         else:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
 
+        self.m_uf_wrapper_pLDDT.scatter()
         if self.m_B_factor_range is not None:
             nn = self.m_uf_wrapper_pLDDT.get_N()
             Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
