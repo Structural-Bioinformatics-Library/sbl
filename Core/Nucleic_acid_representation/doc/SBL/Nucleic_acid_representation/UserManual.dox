@@ -24,8 +24,23 @@ Like proteins, nucleic acids consist of linear chains of residues. In RNA and DN
 This package focuses on specific SBL functionalities for nucleic acids (NA), and, like the \sbl_ref_package{Protein_representation} package, depends on the generic linear polymer chain properties from
 the package \sbl_ref_package{Linear_polymer_representation} for much of its basic functionality.
 
+The figure below shows the atom names and topology (covalent structure) of a single nucleotide residue in the context of a polynucleotide chain.
+The detailed structure of the nucleotide pyrimidine (single ring) or purine (double ring) base, both essentially planar, are not shown in the diagram.
+
+\anchor dihedral-angles-backbone
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/nakb-dna-torsiondefs.png" height="400"/>
+</td></tr>
+<tr><td class="caption">
+<b> Dihedral angles along the backbone of a single nucleotide *i* in the polynucleotide chain.</b> [nakb.org]
+</td></tr>
+</table>
+</center>
+
 <p><b> Classes offered.</b>
-The principle classes provided are:
+The principle classes provided for nucleic acids are:
 
 \li Class SBL::CSB::T_Polynucleotide_chain_representation : to access geometric, topological and biochemical information for a single polynucleotide chain.
 
@@ -41,8 +56,10 @@ of  SBl::CSB::T_Polynucleotide_chain_representation is returned.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The demo program `sbl-na-info.cpp` provides examples of using the different functionalities in Nucleic acid and Polynucleotide chain representations in the SBL.
-Note that many of these operations are described for Proteins and Polypeptide chains in the \sbl_ref_package{Protein_representation} User manual,
-and they will be presented more succinctly here.
+Many of these operations are nearly identical to those presented already in the \sbl_ref_package{Protein_representation} User manual,
+and are presented more succinctly here.
+
+After this initial overview, implementation details for Polynucleotide chains are exposed in more detail in section 3.
 
 \subsection sec-prep-load-chains Loading nucleic acids and polynucleotide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -111,11 +128,16 @@ are present for a single entity in the PDB file-- a common case for NMR structur
     -- -- Number of embedded particles: 200
     -- -- Number of bonds: 587
     -- -- Number of embedded bonds: 219
+
+    Statistics over chain F
+    Chain type is RNA
+    Found 1 connected component(s) in the chain
 \endverbatim
 
-The output also indicates that a nucleic acid (NA) chain has read. This has been inferred through the presence of a
-1- or 2-character residue name found at the start of this chain in the PDB file, as opposed to the 3-character residue
-name used for amino acids in proteins.
+The output also indicates that a nucleic acid (NA) chain has been read, and which type. This is inferred
+through the presence of a 1- or 2-character residue name (RNA or DNA, respectively)
+for the first residue in the PDB file, as opposed to a 3-character amino-acid residue
+name used to assign the "Protein" type for polypeptide chains.
 
 
 \subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
@@ -123,8 +145,8 @@ name used for amino acids in proteins.
 
 Accessing information at the residue and atom level of the polynucleotide chain is done just as in the case of
 the Polypeptide chain, explained in detail in \sbl_ref_package{Protein_representation} section 2.2.
-The atom composition of the polynucleotide chain is seen of course to be distinct from the polypeptide chains,
-notably by the presence of phosphorus integrated into the phosphate group associated with each residue of the chain backbone.
+The atom composition of the polynucleotide chain is distinct from that of polypeptide chains,
+notably by the presence of phosphorus in phosphate group of each residue of the chain backbone.
 
 \verbatim
     -- Number of atoms of each type : 
@@ -139,9 +161,230 @@ notably by the presence of phosphorus integrated into the phosphate group associ
     Num residues: 10
     -- -- Found in the backbone between resids -4  and 5 : 10 P, 10 C4'.
 \endverbatim
-The RNA chain loaded in this case is for a poly-U chain, containing 10 uracil nucleotides.
+The nucleic-acid chain loaded in this case is a poly-U RNA chain, containing 10 uracil nucleotides.
 
-TO NE CONTINUED WITH ANGLE RESULTS, ETC.
+Built-in atom iterators are pre-programmed for key backbone atoms. For instance, the atom C4' in
+`Polynucleotide_chain_representation` is taken as the branch point for the nucleotide "side chain" in each nucleotide residue.
+
+The coordinates of these (embedded) atoms can be accessed and used for example to calculate their center of mass,
+as was done for the Polypeptide_chain C_alpha atoms, or for the whole biomolecule.
+
+\verbatim
+  //Compute the center of mass of the C4'
+  std::cout << std::endl << "-- Geometric statistics :" << std::endl;
+  double x = 0, y = 0, z = 0, num_c4ps = 0;
+  for(Polynucleotide_chain::C4p_iterator it = P.c4ps_begin(); it != P.c4ps_end(); it++)
+    {
+      x += P.get_x(*it); y += P.get_y(*it); z += P.get_z(*it);
+      num_c4ps++;
+    }
+  x /= num_c4ps; y /= num_c4ps; z /= num_c4ps;
+  Polynucleotide_chain::Point_3 com = P.compute_heavy_atoms_center_of_mass();
+  std::cout << "-- -- Center of mass of C4' atoms: (" << x << ", " << y << ", " << z << ")" << std::endl;
+  std::cout << "-- -- Center of mass of Heavy atoms: (" << com.x() << ", " << com.y() << ", " << com.z() << ")" << std::endl;
+
+  //Translate the protein two angstroms in the x direction
+  for(Polynucleotide_chain::Atoms_iterator it = P.atoms_begin(); it != P.atoms_end(); it++)
+    P.get_x(*it) += 2;
+
+  Polynucleotide_chain::Point_3 new_com = P.compute_heavy_atoms_center_of_mass();
+  double distance = CGAL::sqrt(CGAL::squared_distance(com, new_com));
+  std::cout << "-- -- Distance between new and old center of mass: " << distance << std::endl;
+\endverbatim
+
+With the expected results:
+\verbatim
+    -- Geometric statistics :
+    -- -- Center of mass of C4' : (-12.6902, 0.6058, 30.2021)
+    -- -- Center of mass of Heavy atoms: (-12.7661, 0.42682, 31.5416)
+    -- -- Distance between new and old center of mass: 2
+\endverbatim
+
+
+\subsection sec-prep-internal-coords Accessing internal coordinates of the polynucleotide chain.
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Bond lengths, angles and dihedral angles can be iterated over using general iterators
+inherited from Linear_polymer_representation and more generally Molecular_Covalent_structure.
+
+The following example code simply shows the result of averaging these values over the whole bioùmolecule:
+
+\verbatim
+  //Compute internal coordinates using iterators over all of them :
+  double mean_length = 0, num_bonds = 0;
+  for(Polynucleotide_chain::Bond_iterator it = P.bonds_begin(); it != P.bonds_end(); it++)
+    {
+      mean_length += (*it).get_bond_length();
+      num_bonds++;
+    }
+  std::cout << "-- -- Mean bond length: " << (mean_length/num_bonds) << std::endl;
+
+  double mean_valence_angle = 0, num_angles = 0;
+  for(Polynucleotide_chain::Bond_angle_iterator it = P.bond_angles_begin(); it != P.bond_angles_end(); it++)
+    {
+      mean_valence_angle +=  (*it).get_valence_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Mean valence angle: " << (mean_valence_angle/num_angles) << std::endl;
+
+  double mean_dihedral_angle = 0;
+  num_angles = 0;
+  for(Polynucleotide_chain::Dihedral_angle_iterator it = P.dihedral_angles_begin(); it != P.dihedral_angles_end(); it++)
+    {
+      mean_dihedral_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Mean dihedral angle: " << (mean_dihedral_angle/num_angles) << std::endl;
+\endverbatim
+
+Producing
+
+\verbatim
+-- -- Mean bond length: 1.42895
+-- -- Mean valence angle: 1.98906
+-- -- Mean dihedral angle: -0.0770362
+\endverbatim
+
+
+\subsection sec-prep-backbone-torsions Iterating over backbone, ribose, and base-orientation dihedral angles by residue.
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The conformation of a polynucleotide chain is defined by 6 backbone dihedrals (\eql{\alpha, \beta, ...}) for each nucleotide,
+as opposed to 3 for each amino-acid unit in a polypeptide chain.
+
+<b> Dedicated (named) angle iterators</b>
+
+As for polypeptide chains, named iterators may be used to calculate a given torsion angle,
+residue-by-residue, along the chain. For example, the average value of the backbone dihedral angle "alpha" over the entire chain
+is calculated using the function `get_alpha_angle()`:
+
+\verbatim
+  // Calculate mean alpha angle by iterating over residues
+  double mean_angle;
+  mean_angle = 0; num_angles = 0;
+  for(Polynucleotide_chain::Residues_iterator it = P.residues_begin(); it != P.residues_end(); it++)
+    {
+	  Residue& res = *it;
+      unsigned resid = res.residue_sequence_number();
+      mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_alpha_angle(res).second : 0;
+      num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
+    }
+  std::cout << "-- -- Mean alpha angle (using named backbone dihedral angle iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+\endverbatim
+
+with the result
+
+\verbatim
+    -- -- Mean alpha angle (using named backbone dihedral angle iterator): -61.4094
+\endverbatim
+
+<b> Chosen-angle iterator for any defined angle</b>
+
+On the other hand, it may be more convenient to be able to specify the dihedral angle using a more programmatic approach.
+One implementation of this in the SBL is through the use of a Chosen_angle_iterator with an enum (here `NT_alpha`) representing the alpha angle
+(see implementation in the following section).
+
+\verbatim
+  // Iterate over alpha dihedral angles by using a Chosen_angle_iterator which is a Dihedral_angle_iterator filtered using NT_alpha as chosen_angle
+  Polynucleotide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::NT_alpha);
+  mean_angle = 0; num_angles = 0;
+  for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+      mean_angle +=  (*it).get_dihedral_angle();
+      num_angles++;
+    }
+  std::cout << "-- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding " << to_degrees((mean_angle/num_angles)) << std::endl;
+\endverbatim
+
+
+\verbatim
+    -- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding -61.4094
+\endverbatim
+
+The result is identical, and the advantage is that a single function can be used to specify any number of dihedral angles.
+For instance, in the following code the "Chosen_angle" enum is simply modified in order to adapt the calculation to each of the 6 backbone angles.
+This code also demonstrates that the $eql{\Chi}$ angle specifying the orientation of the nucleotide base in each residue may also be used. 
+
+\verbatim
+    // Iterate over beta dihedrals using a different Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_beta);
+    mean_angle = 0; num_angles = 0;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        mean_angle +=  (*it).get_dihedral_angle();
+        num_angles++;
+        }
+    std::cout << "-- -- Mean beta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+    // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_gamma);
+    mean_angle = 0; num_angles = 0;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        mean_angle +=  (*it).get_dihedral_angle();
+        num_angles++;
+        }
+    std::cout << "-- -- Mean gamma angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+    // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_delta);
+    mean_angle = 0; num_angles = 0;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        mean_angle +=  (*it).get_dihedral_angle();
+        num_angles++;
+        }
+    std::cout << "-- -- Mean delta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+    // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_epsilon);
+    mean_angle = 0; num_angles = 0;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        mean_angle +=  (*it).get_dihedral_angle();
+        num_angles++;
+        }
+    std::cout << "-- -- Mean epsilon angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+    // Iterate over gamma dihedrals using a different Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_zeta);
+    mean_angle = 0; num_angles = 0;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        mean_angle +=  (*it).get_dihedral_angle();
+        num_angles++;
+        }
+    std::cout << "-- -- Mean zeta angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+
+    // Iterate over another defined dihedral using a Chosen_angle_iterator
+    chosen_angle = Polynucleotide_chain::Is_Chosen_angle(SBL::CSB::NT_pyr);
+    mean_angle = 0; num_angles = 0;
+    double angle;
+    for(Polynucleotide_chain::Chosen_angle_iterator it = P.chosen_angles_begin(chosen_angle); it != P.chosen_angles_end(chosen_angle); it++){
+        angle = (*it).get_dihedral_angle();
+        std::cout << "  " << to_degrees(angle) << std::endl;
+        mean_angle +=  angle;
+        num_angles++;
+        }
+    std::cout << "-- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+\endverbatim
+
+The output is shown here, in which each value of the chi angle has been printed as well as the average value.
+
+\verbatim
+    -- -- Mean beta angle (using Chosen_angle_iterator): -137.483
+    -- -- Mean gamma angle (using Chosen_angle_iterator): 56.4835
+    -- -- Mean delta angle (using Chosen_angle_iterator): 82.0646
+    -- -- Mean epsilon angle (using Chosen_angle_iterator): -142.575
+    -- -- Mean zeta angle (using Chosen_angle_iterator): -78.4815
+    -148.638
+    -131.691
+    -139.814
+    -149.354
+    -143.114
+    -140.473
+    -145.463
+    -148.243
+    -145.441
+    -158.448
+    -- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): -145.068
+\endverbatim
+
+
 
 
 \section sec-Nucleic_acid_representation-impl Implementation and functionality
@@ -155,17 +398,16 @@ to example code for polynucleotides provided in `sbl-na-info.cpp`.
 In this section we will focus on specialization of the general Linear_polymer_representation to the
 Polynucleotide_chain_representation in terms of backbone and side-chain dihedral angles.
 
-The figure below shows the atom names and topology (covalent structure) of a single nucleotide (residue) in the context of the polynucleotide chain.
-The atoms of the nucleotide pyrimidine or purine base are not shown in the diagram.
+The figure below shows the torsion angles along the backbone and in the ribose ring, as well as the glycosidic bond angle $eql{\Chi}.
 
 \anchor dihedral-angles-backbone
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/nakb-dna-torsiondefs.png" height="400"/>
+<IMG align="MIDDLE" src="../fig/Markley1998IUPAC_nucleotide.png" height="300"/>
 </td></tr>
 <tr><td class="caption">
-<b> Dihedral angles along the backbone of a single nucleotide *i* in the polynucleotide chain.</b> [nakb.org]
+<b> Relevant dihedral angles in the polynucleotide chain.</b> [Markley1998, IUPAC document]
 </td></tr>
 </table>
 </center>
@@ -195,19 +437,18 @@ Frequently-used dihedral angles are encoded in the SBL as enums in order to faci
 In general the SBL defines a `Nucleic_acid_dihedral_angles_map_type` which associates a given enum `Nucleic_acid_dihedral_angle`
 with a tuple of 4 strings indicating the names of the atoms used to defined a particular dihedral angle.
 
-Polynucleotide dihedral angles of interest are then specified using enums
+Polynucleotide dihedral angles of interest are then specified using enums for convenience in programming
 \verbatim
     enum Nucleic_acid_dihedral_angle {NT_alpha, NT_beta, NT_gamma, NT_delta, NT_epsilon, NT_zeta, NT_pyr, NT_pur};
     typedef std::map<Nucleic_acid_dihedral_angle, std::tuple<std::string,std::string,std::string,std::string>>  Nucleic_acid_dihedral_angles_map_type;
 \endverbatim
 
-The list of dihedral angles of interest for polynucleoties currently includes the 6 backbone angles \eql{\alpha ... \zeta}
-listed above, plus the \eql{\chi} dihedral angles associated with the base orientation with respect to the sugar
-(one for pyrimidine bases, one for purines).
+In the case of the polynucleotide chain, the list of dihedral angles of interest for polynucleoties currently includes the 6 backbone angles \eql{\alpha ... \zeta}
+listed above, plus the \eql{\chi} dihedral angle associated with the base orientation with respect to the sugar
+(one angle (\eql{chi_{pyr}}) for pyrimidine bases, and one (\eql{chi_{pyr}}) for purines).
 
-TO ADD: The \eql{\nu} angles defining the ribose sugar conformation.
-
-The corresponding dihedral angle maps are defined in `T_Polypeptide_chain_representation` as:
+A dihedral angle map in `T_Polypeptide_chain_representation` specifies the relation between each angle designator and the 4-tuple of atom names used
+for the dihedral angle calculation:
 \verbatim
     Base::s_da_map =  {
         {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
@@ -220,6 +461,8 @@ The corresponding dihedral angle maps are defined in `T_Polypeptide_chain_repres
         {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
     };
 \endverbatim
+
+The result is identical, but the underlying code in `Polynucleotide_chain_representation.hpp` is more compact and can be extended easily.
 
 \sbl_begin{remark} Backbone dihedral angle maps contain redundant info and could be defined from backbone trace
 \sbl_end{remark} 
