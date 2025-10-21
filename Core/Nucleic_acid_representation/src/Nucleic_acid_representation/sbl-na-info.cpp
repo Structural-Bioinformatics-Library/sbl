@@ -77,7 +77,7 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
   angle = P.get_beta_angle(res).first ? to_degrees(P.get_beta_angle(res).second) : -999;
   std::cout << "  angle beta:" << angle << "\n";
 
-  // Iterate over vector of backbone dihedral angle names using backbone dihedral angle offset map
+  // Calculate by iterating over backbone dihedral angle names with backbone dihedral angle offset map
   std::cout << "==> Iterate over backbone dihedral-angle names to get dihedral angles" << std::endl;
   std::string angle_name;
   int offset;
@@ -89,13 +89,14 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
 
   // sidechain
   
-  // Calculate using the Chi_iterator
-  int n_chi = P.SIDE_CHAIN_ATOMS_REFERENCE_TABLE.at("A").size() - 3;
-  std::cout << "Number of dihedrals in sidechain: " << n_chi << std::endl;
+  // Calculate using the standard Chi_iterator but map names (Chi...) to ribose names (Nu...)
+  std::cout << "==> Iterate over side-chain dihedral angles" << std::endl;
   Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
-  int j = 0;
-  for(; itb != ite; itb++)
-    std::cout << "Chi " << ++j << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+  int chi_num = 0;
+  for(; itb != ite; itb++){
+    angle_name = P.da_sidechain_ribose_name_map.at("Chi" + std::to_string(++chi_num));
+    std::cout << angle_name << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+  }
   std::cout << "\n";
 }
 
@@ -115,6 +116,9 @@ void stats_chain(Polynucleotide_chain& P){
 
   std::cout << std::endl << "Statistics over chain " << P.get_chain_id() << std::endl;
   
+  P.set_chain_type();
+  std::cout << "Chain type is " << P.get_chain_type() << std::endl;
+
   std::cout << "Found " << P.get_number_of_components() << " connected component(s) in the chain" << std::endl;
       
   //Count the number of elements of each type :
@@ -190,7 +194,7 @@ void stats_chain(Polynucleotide_chain& P){
       }
 
   //Compute the center of mass of the C4'
-  std::cout << std::endl << "-- Geometric statistic4ps :" << std::endl;
+  std::cout << std::endl << "-- Geometric statistics :" << std::endl;
   double x = 0, y = 0, z = 0, num_c4ps = 0;
   for(Polynucleotide_chain::C4p_iterator it = P.c4ps_begin(); it != P.c4ps_end(); it++)
     {
@@ -199,7 +203,7 @@ void stats_chain(Polynucleotide_chain& P){
     }
   x /= num_c4ps; y /= num_c4ps; z /= num_c4ps;
   Polynucleotide_chain::Point_3 com = P.compute_heavy_atoms_center_of_mass();
-  std::cout << "-- -- Center of mass of C4' : (" << x << ", " << y << ", " << z << ")" << std::endl;
+  std::cout << "-- -- Center of mass of C4' atoms: (" << x << ", " << y << ", " << z << ")" << std::endl;
   std::cout << "-- -- Center of mass of Heavy atoms: (" << com.x() << ", " << com.y() << ", " << com.z() << ")" << std::endl;
 
   //Translate the protein two angstroms in the x direction

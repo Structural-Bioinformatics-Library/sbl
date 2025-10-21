@@ -198,15 +198,14 @@ namespace SBL {
           {P_omega,std::make_tuple("CA", "C", "N", "CA")}
         };
 
-        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_backbone_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
+        // Define backbone names vector and offset map that can be used to calculate backbone dihedrals.
+        this->da_backbone_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"};
         this->da_backbone_offset_map =  {
           {"P_omega-", -2},
           {"P_phi", -1},
           {"P_psi", 0},
           {"P_omega+", 1}
-        };  // Offset in backbone_trace to define each backbone dihedral angle (4 atom names)
+        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
 
       }
 
@@ -237,7 +236,7 @@ namespace SBL {
           {"P_phi", -1},
           {"P_psi", 0},
           {"P_omega+", 1}
-        };  // Offset in backbone_trace to define each backbone dihedral angle (4 atom names)
+        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
       }
       
 

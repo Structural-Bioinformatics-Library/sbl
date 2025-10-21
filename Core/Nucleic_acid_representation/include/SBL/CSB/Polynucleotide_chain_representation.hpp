@@ -164,6 +164,7 @@ namespace SBL {
       //static std::map<std::string, int> da_offset_map;
       std::vector<std::string> da_backbone_names;
       std::map<std::string, int> da_backbone_offset_map;
+      std::map<std::string, std::string> da_sidechain_ribose_name_map;
     
       //! @}
       //! \name Constructors
@@ -191,11 +192,12 @@ namespace SBL {
           {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
           {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},  // here P is in residue i+1
           {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // here P and O5' are in residue i+1
-          //The following allow definition of particular sidechain (base) orientation dihedrals
-          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
-          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
+          //The following are the orientation dihedral "Chi" for pyrimidine/purine bases
+          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},  // same as Chi (pyrimidine base)
+          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}   // same as Chi (purine base)
         };
 
+        // Backbone names vector and corresponding offset map specifying backbone dihedrals.
         this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
         this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
@@ -204,8 +206,18 @@ namespace SBL {
           {"NT_delta", 2},
           {"NT_epsilon", 3},
           {"NT_zeta", 4}
+        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
+
+        // Map to define ribose dihedral-angle name (Nu) from default side-chain name (Chi1, Chi2, ...)
+        this->da_sidechain_ribose_name_map =  {
+          {"Chi1",  "Nu0"},
+          {"Chi2",  "Nu1"},
+          {"Chi3",  "Nu2"},
+          {"Chi4",  "Nu3"},
+          {"Chi5",  "Nu4"},
+          {"Chi6",  "Nu0b"},
+          {"Chi7",  "Chi"},
         };
-    
 	  }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -231,14 +243,13 @@ namespace SBL {
           {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
           {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
           {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
-          //The following are sidechain (base) orientation dihedrals
+          //The following are the orientation dihedral "Chi" for pyrimidine/purine bases
           {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
         };
 
-        // chr Add a map that can be used to automatically obtain backbone dihedral info.
-        // The offset map should be generated automatically (the key is the name, the value is the vector index - 1)
-        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
+        // Backbone names vector and corresponding offset map specifying backbone dihedrals.
+        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"};
         this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
@@ -246,6 +257,17 @@ namespace SBL {
           {"NT_delta", 2},
           {"NT_epsilon", 3},
           {"NT_zeta", 4}
+        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
+
+        // Map to define ribose dihedral-angle name (Nu) from default side-chain name (Chi)
+        this->da_sidechain_ribose_name_map =  {
+          {"Chi1",  "Nu0"},
+          {"Chi2",  "Nu1"},
+          {"Chi3",  "Nu2"},
+          {"Chi4",  "Nu3"},
+          {"Chi5",  "Nu4"},
+          {"Chi6",  "Nu0b"},
+          {"Chi7",  "Chi"},
         };
 	  }
 
@@ -419,11 +441,12 @@ namespace SBL {
     };//end class T_Polynucleotide_chain_representation
 
 
-	// chr Backbone attachment point (the equivalent of CA in an amino acid) is chosen as C4',
-	// which allows following the atom sequence {C4', O4', C1', ... , in a path that traverses
-	// all ribose dihedrals from \nu_0 through \nu_4 and finishes with \nu_0^\circle
-	// and the \chi torsion angle (base orientation), with all but \nu_0^\circle defined
-	// in the IUPAC publication (Markley1998).
+    // chr Side chain definition for nucleotide base
+    // Backbone attachment point (the equivalent of CA in an amino acid) is chosen as C4'.
+    // This allows following the atom sequence {C4', O4', C1', ... , in a path that traverses
+    // all ribose dihedrals from \nu_0 through \nu_4 and finishes with \nu_0^\circle
+    // and the \chi torsion angle (base orientation), with all but \nu_0^\circle defined
+    // in the IUPAC publication (Markley1998).
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
     const std::map<std::string, std::vector<std::string>> 
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
@@ -432,7 +455,7 @@ namespace SBL {
       {"C", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
       {"T", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
       {"U", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
-    }; 
+    };
     
 	// chr NOTE: The following map is declared and defined but not yet used in the SBL (25 Feb 2025)
 	// chr Count heavy atoms in residue i - not in i+1 or i-1
