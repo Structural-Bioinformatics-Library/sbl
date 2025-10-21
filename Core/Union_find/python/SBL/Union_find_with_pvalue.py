@@ -6,7 +6,7 @@ class Union_find_wrapper_pval(Union_find_wrapper):
 
     def __init__(self, N):
         super().__init__(N)
-        self.m_N_threshold = 10
+        self.m_N_threshold = 2
         self.m_pvalues_for_cc = []
 
     def pvalue_calculation_for_dying_cc(self, index, indices, values):
@@ -26,10 +26,14 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         # the most recent one dies
         if cc_left is not None and cc_right is not None:
             dying_cc = set(cc_left if birth_left > birth_right else cc_right)
-        elif cc_left is not None:
-            dying_cc = set(cc_left)
-        elif cc_right is not None:
-            dying_cc = set(cc_right)
+        # the following was also testing the non dying cc: of possible interest to study every connected
+        # region even if not defining a point of the PD
+        # elif cc_left is not None:
+        #     dying_cc = set(cc_left)
+        # elif cc_right is not None:
+        #     dying_cc = set(cc_right)
+        # else:
+        #     return
         else:
             return
 
@@ -57,10 +61,20 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         Ck_seq = loc_uf_for_pval.get_num_ccs_seq()
         #print(Ck_seq)
         pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        msg = "(%d, %.3f); residues: %d-%d; Urange: [%.2f,%.2f]" \
-            % (len(indices_upto), pval, min_idx, max_idx, min_val, max_val)
-        print(msg)
+        msg = "(%d, %.2e); residues: %d-%d; Urange: [%.2f,%.2f]" % (len(indices_upto), pval, min_idx, max_idx, min_val, max_val); print(msg)
+
         self.m_pvalues_for_cc.append( (max_idx - min_idx+1, pval) )
+
+    def pvalue_whole_sequence(self):
+        nn = self.get_N()
+        Ck_seq = self.get_num_ccs_seq()
+        pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+        min_idx = 0; max_idx = -1; min_val =0; max_val = 0
+        # msg = "(%d, %.3e); residues: %d-%d; Urange: [%.2e,%.2e]" % (nn, pval, min_idx, max_idx, min_val, max_val); print(msg)
+        msg = "(%d, %.3e); residues: 1-%d" % (nn, pval, nn); print(msg)
+
+        self.m_pvalues_for_cc.append( (nn, pval) )
+
 
     def scatter(self, ofpath):
         plt.figure(figsize=(6, 6))
@@ -79,3 +93,4 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         print("Dumped ",ofpath)
         plt.savefig(re.sub(r".pdf", ".png", ofpath))
         print("Dumped ", re.sub(r".pdf", ".png", ofpath))
+        plt.close()

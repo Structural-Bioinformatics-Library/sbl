@@ -355,12 +355,12 @@ class AF_filtrations_analysis:
         ofpath = "%s/%s" % (self.m_odir, ofname)
         self.m_uf_wrapper_pLDDT.scatter(ofpath)
 
-        if self.m_B_factor_range is not None:
-            nn = self.m_uf_wrapper_pLDDT.get_N()
-            Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
-            print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
-            pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-            print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
+        # if self.m_B_factor_range is not None:
+        #     nn = self.m_uf_wrapper_pLDDT.get_N()
+        #     Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
+        #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
+        #     pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
+        #     print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
 
 
         # 2. PD plot

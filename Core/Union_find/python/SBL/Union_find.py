@@ -344,6 +344,9 @@ class Union_find_wrapper:
     def pvalue_calculation_for_dying_cc(self, index, indices, values):
         return
 
+    def pvalue_whole_sequence(self):
+        return
+
     # batch mode: we only record the num of cc upon processing all pairs
     def run_UF(self, indices_or_pairsIndexValue, batch_mode=False):
 
@@ -391,6 +394,8 @@ class Union_find_wrapper:
 
         # arity plot
         self.m_cdf = [i/self.m_N for i in range(0,self.m_N)] # we have introduced aa one at a time
+
+        self.pvalue_whole_sequence()
 
     def plot_PD(self, ofpath, title, save, view):
         PD_pts = np.array(self.m_uf_ds.get_PD().get_points())

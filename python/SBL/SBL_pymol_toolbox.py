@@ -71,23 +71,23 @@ class SBL_pymol_toolbox:
     #cmd.hide("everything", "all")  # Hide all atoms initially
     # odir not provided: that containing the PDF file is used
     @staticmethod
-    def pymol_render_many_bis(fpaths_pdb, odir, AF_range, resids=None, AF_coloring=False, verbose=False):
+    def pymol_render_many_bis(fpaths_pdb, odir, B_factor_range, resids=None, AF_coloring=False, verbose=False):
         # Start PyMOL in headless mode (without GUI)
         pymol.finish_launching(['pymol', '-qc'])  # '-qc' means quiet and no GUI
-        #AF_range = [int(x) for x in AF_range]
-        if AF_range is not None and len(AF_range)==2:
-            MIN =  min(AF_range[0], AF_range[1]); MAX = max(AF_range[0], AF_range[1])
+        #B_factor_range = [int(x) for x in B_factor_range]
+        if B_factor_range is not None and len(B_factor_range)==2:
+            MIN =  min(B_factor_range[0], B_factor_range[1]); MAX = max(B_factor_range[0], B_factor_range[1])
         else:
             MIN=0; MAX=100
 
         # suffix = "-struct.png"
-        # if AF_range is not None:
-        #     suffix = "-struct-pLDDT%s-%s.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
+        # if B_factor_range is not None:
+        #     suffix = "-struct-pLDDT%s-%s.png" % (str(int(B_factor_range[0])), str(int(B_factor_range[1])))
         suffix = "-struct.png"
         if resids is not None:
-            suffix = "-struct-pLDDT-%s-%s-resids.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
-        elif AF_range is not None:
-            suffix = "-struct-pLDDT-%s-%s-values.png" % (str(int(AF_range[0])), str(int(AF_range[1])))
+            suffix = "-struct-pLDDT-resids-%s-%s.png" % (min(resids), max(resids))
+        elif B_factor_range is not None:
+            suffix = "-struct-pLDDT-values-%s-%s.png" % (str(int(B_factor_range[0])), str(int(B_factor_range[1])))
 
         ofpaths = []
         for fpath_pdb in fpaths_pdb:
@@ -98,12 +98,11 @@ class SBL_pymol_toolbox:
             pymol_cmd.load(fpath_pdb, "structure")
             pymol_cmd.select("protein_only", "structure and polymer.protein")
 
-            #pymol_cmd.select("b_filtered", f"protein_only and b > {MIN} and b < {MAX}")
             # if resids have been passed : use  them to filter
             if resids is not None:
                 resid_str = "+".join(str(r) for r in resids)
                 pymol_cmd.select("filtered", f"protein_only and  resi {resid_str}")
-            # else: use the AF_range
+            # else: use the B_factor_range
             else:
                 pymol_cmd.select("filtered", f"protein_only and b > {MIN} and b < {MAX}")
 
