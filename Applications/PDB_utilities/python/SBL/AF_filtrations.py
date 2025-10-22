@@ -28,7 +28,7 @@ from SBL.Polyline_persistence_simplifier import *
 from SBL.Clustering_visu import *
 
 from SBL.Union_find import *
-from SBL.Union_find_with_pvalue import *
+from SBL.Union_find_pvalue import *
 
 
 import ot

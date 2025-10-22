@@ -112,8 +112,13 @@ class UF_null_model:
         # position where we would insert Tobs
         count = bisect.bisect_left( floats[1:], Tobs)
         R = B-count # num permutations yielding a larger statistic T
-        pval = (1+R)/(1+B)
-        return pval
+
+        pval_upper = (1+R)/(1+B)
+        pval_lower = count/(1+B)
+
+        # return pval_upper # one-sided, old
+        return min(1, 2*min(pval_upper, pval_lower))
+
 
     @staticmethod
     def get_MC_pvalue(n, Tobs, B=2000):
