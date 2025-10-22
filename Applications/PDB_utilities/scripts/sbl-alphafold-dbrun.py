@@ -71,7 +71,7 @@ class Project:
         # Null model: p-values
         elif re.search("^pval", self.m_options.action.lower()):
             B=2000
-            if len(self.m_options.pval_range) != 2:
+            if len(self.m_options.pval_N_range) != 2:
                 print("Provide the values for nmin and nmax")
                 files  = glob.glob( ("%s/pval-B%s/*" % (getenv_or_die("afdb"), B) ))
                 files_str = ' '.join(files)
@@ -80,8 +80,8 @@ class Project:
                 nmin = min(nums); nmax = max(nums)
                 print("min and max values are ", nmin, nmax)
                 return
-            nmin = min(self.m_options.pval_range[0], self.m_options.pval_range[1])
-            nmax = max(self.m_options.pval_range[0], self.m_options.pval_range[1])
+            nmin = min(self.m_options.pval_N_range[0], self.m_options.pval_N_range[1])
+            nmax = max(self.m_options.pval_N_range[0], self.m_options.pval_N_range[1])
 
 
             UF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
@@ -96,7 +96,7 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
 
                 elif re.search("^filt", self.m_options.action.lower()):
-                    rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range)
+                    rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha)
                     rf.run()
 
         # Work on a list of directories
@@ -147,8 +147,8 @@ parser.add_argument("-a", "--action", dest="action", default='filtrations', help
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
 parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values to be sampled uniformly")
-parser.add_argument("--pval-range", type=int, dest="pval_range", default=[], help="Range of values for which the B values of the test statistic are computed")
-
+parser.add_argument("--pval-range", type=int, dest="pval_N_range", default=[], help="Range of values for which the B values of the test statistic are computed")
+parser.add_argument("--pval-alpha", type=float, default=0.05, dest="pval_alpha", help="pvalue alpha level")
 
 parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")
 

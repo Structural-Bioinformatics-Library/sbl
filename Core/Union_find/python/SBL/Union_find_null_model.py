@@ -116,8 +116,8 @@ class UF_null_model:
         pval_upper = (1+R)/(1+B)
         pval_lower = count/(1+B)
 
-        # return pval_upper # one-sided, old
-        return min(1, 2*min(pval_upper, pval_lower))
+        return pval_upper # one-sided, old
+        #return min(1, 2*min(pval_upper, pval_lower))
 
 
     @staticmethod

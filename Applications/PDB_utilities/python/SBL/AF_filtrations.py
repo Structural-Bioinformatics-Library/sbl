@@ -28,7 +28,7 @@ from SBL.Polyline_persistence_simplifier import *
 from SBL.Clustering_visu import *
 
 from SBL.Union_find import *
-from SBL.Union_find_pvalue import *
+from SBL.Union_find_with_pvalue import *
 
 
 import ot
@@ -255,7 +255,7 @@ def merge_intervals(L, eta):
 
 class AF_filtrations_analysis:
 
-    def __init__(self, pdb_fpath, radii=None, quantiles=None, imode=None, B_factor_range=None):
+    def __init__(self, pdb_fpath, radii=None, quantiles=None, imode=None, B_factor_range=None, pvalue_alpha=0.05):
 
         self.m_pdb_fpath = pdb_fpath
         self.m_imode = imode
@@ -305,6 +305,8 @@ class AF_filtrations_analysis:
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
 
+        self.m_pvalue_alpha = pvalue_alpha
+
     def get_N(self):
         assert(self.m_pLDDT_pairs is not None)
         return len(self.m_pLDDT_pairs)
@@ -345,7 +347,7 @@ class AF_filtrations_analysis:
             self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
         # 1. Run UF and possible compute pvalue
-        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N())
+        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N(), self.m_pvalue_alpha)
         if self.m_B_factor_range is None:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
         else:
@@ -354,14 +356,6 @@ class AF_filtrations_analysis:
         ofname = "%s-UFpLDDT-pvalues-scatter.pdf" % self.m_pdb_fname
         ofpath = "%s/%s" % (self.m_odir, ofname)
         self.m_uf_wrapper_pLDDT.scatter(ofpath)
-
-        # if self.m_B_factor_range is not None:
-        #     nn = self.m_uf_wrapper_pLDDT.get_N()
-        #     Ck_seq = self.m_uf_wrapper_pLDDT.get_num_ccs_seq()
-        #     print("Max Ck and n/4 are ", max(Ck_seq), int(nn*0.25))
-        #     pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        #     print("pvalue is", pval, f"{pval:.2e}", " for #residues ",len(self.m_pLDDT_pairs_reindexed))
-
 
         # 2. PD plot
         filetag = "pLDDT"

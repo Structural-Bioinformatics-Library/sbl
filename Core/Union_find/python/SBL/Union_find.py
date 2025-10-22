@@ -140,6 +140,13 @@ class Union_find_DS:
         self.m_PD = Persistence_diagram_mini(self.m_n)
         self.m_merged_size = []
 
+        self.m_dying_cc = None
+
+    def reset_dying_cc(self):
+        self.m_dying_cc = None
+    def get_dying_cc(self):
+        return self.m_dying_cc
+
     def get_capacity(self):
         return self.m_n
     def get_size(self):
@@ -210,9 +217,13 @@ class Union_find_DS:
             if cc_x_birth > cc_y_birth:
                 self.m_PD.append( cc_x_birth, current_date )
                 self.m_merged_size.append(size_x)
+                if len(cc_x)>2: # cc of size 2 is trivial
+                    self.m_dying_cc = cc_x
             else:
                 self.m_PD.append( cc_y_birth, current_date )
                 self.m_merged_size.append(size_y)
+                if len(cc_y)>2: # cc of size 2 is trivial
+                    self.m_dying_cc = cc_y
 
         # Union by rank: attach the smaller tree under the larger tree
         if self.m_rank[rootX] > self.m_rank[rootY]:
@@ -341,7 +352,7 @@ class Union_find_wrapper:
         return self.m_num_ccs_seq
 
     # will be redefined in a derived class
-    def pvalue_calculation_for_dying_cc(self, index, indices, values):
+    def pvalue_calculation_for_dying_cc(self, dying_cc, index, indices, values):
         return
 
     def pvalue_whole_sequence(self):
@@ -367,9 +378,8 @@ class Union_find_wrapper:
 
         # process pairs
         for index,value in zip(indices,values):
-
-            #if index>0 and self.m_uf_ds.exists(index-1) and index<self.m_N-1 and self.m_uf_ds.exists(index+1):
-            self.pvalue_calculation_for_dying_cc(index, indices, values)
+            # reset dying_cc; note that accretion will not create a dying cc
+            self.m_uf_ds.reset_dying_cc()
 
             self.m_uf_ds.make_set(index, value) # without PD : uf.make_set(index)
 
@@ -382,6 +392,10 @@ class Union_find_wrapper:
             if index<self.m_N-1:
                 if self.m_uf_ds.exists(index+1):
                     self.m_uf_ds.union(index, index+1, value)
+
+            # if non trivial cc dies
+            if self.m_uf_ds.get_dying_cc() is not None:
+                self.pvalue_calculation_for_dying_cc(self.m_uf_ds.get_dying_cc(), index, indices, values)
 
             # record every number of cc
             if batch_mode is False:

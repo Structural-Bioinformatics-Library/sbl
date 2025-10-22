@@ -4,66 +4,32 @@ from SBL.Union_find_null_model import *
 
 class Union_find_wrapper_pval(Union_find_wrapper):
 
-    def __init__(self, N):
+    def __init__(self, N, pvalue_alpha):
         super().__init__(N)
-        self.m_N_threshold = 2
+        self.m_cc_size_threshold = 20
         self.m_pvalues_for_cc = []
+        self.m_pvalue_alpha = pvalue_alpha
 
-    def pvalue_calculation_for_dying_cc(self, index, indices, values):
-        # point will merge 2 ccs: record the one that will die
-        cc_left = None
-        birth_left = None
-        if index>0 and self.m_uf_ds.exists(index-1):
-            cc_left = self.m_uf_ds.get_cc_of(index-1)
-            birth_left = self.m_uf_ds.get_cc_global_min(cc_left)
-
-        cc_right = None
-        birth_right = None
-        if index<self.m_N-1 and self.m_uf_ds.exists(index+1):
-            cc_right = self.m_uf_ds.get_cc_of(index+1)
-            birth_right = self.m_uf_ds.get_cc_global_min(cc_right)
-
-        # the most recent one dies
-        if cc_left is not None and cc_right is not None:
-            dying_cc = set(cc_left if birth_left > birth_right else cc_right)
-        # the following was also testing the non dying cc: of possible interest to study every connected
-        # region even if not defining a point of the PD
-        # elif cc_left is not None:
-        #     dying_cc = set(cc_left)
-        # elif cc_right is not None:
-        #     dying_cc = set(cc_right)
-        # else:
-        #     return
-        else:
+    def pvalue_calculation_for_dying_cc(self, dying_cc, index, indices, values):
+        if dying_cc is None:
             return
 
-        if len(dying_cc) < self.m_N_threshold:
-            return
+        min_idx = min(dying_cc); max_idx = max(dying_cc); dying_size = len(dying_cc)
+        dying_cc_shifted = [x-min_idx for x in dying_cc]
 
-        # we collect the indices in the cc
-        dying_num  = len(dying_cc)
-        indices_upto = []
-        values_upto = []
+        dying_values = [ values[indices.index(x)] for x in dying_cc ]
+        min_val = min(dying_values); max_val = max(dying_values)
 
-        for i in range( indices.index(index) ):
-            idx = indices[i]; val = values[i]
-            if idx in dying_cc:
-                indices_upto.append(idx)
-                values_upto.append(val)
-        assert(len(indices_upto) == len(dying_cc))
-        min_idx = min(indices_upto); max_idx = max(indices_upto)
-        min_val = min(values_upto); max_val = max(values_upto)
-        assert(max_idx - min_idx+1 == len(indices_upto)) # since we have a connected sequence
-        indices_upto = [idx-min_idx for idx in indices_upto]
+        pairs = list(zip(dying_cc_shifted, dying_values))
+        pairs_sorted = sorted(pairs, key=lambda p: p[1])
 
-        loc_uf_for_pval = Union_find_wrapper(dying_num)
-        loc_uf_for_pval.run_UF( list(zip(indices_upto, values_upto)) )
+        loc_uf_for_pval = Union_find_wrapper(dying_size)
+        loc_uf_for_pval.run_UF(pairs_sorted)
         Ck_seq = loc_uf_for_pval.get_num_ccs_seq()
-        #print(Ck_seq)
         pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        msg = "(%d, %.2e); residues: %d-%d; Urange: [%.2f,%.2f]" % (len(indices_upto), pval, min_idx, max_idx, min_val, max_val); print(msg)
+        msg = "(%d, %.2e); residues: %d-%d; Urange: [%.2f,%.2f]" % (dying_size, pval, min_idx, max_idx, min_val, max_val); print(msg)
 
-        self.m_pvalues_for_cc.append( (max_idx - min_idx+1, pval) )
+        self.m_pvalues_for_cc.append( (dying_size, pval) )
 
     def pvalue_whole_sequence(self):
         nn = self.get_N()
@@ -75,6 +41,11 @@ class Union_find_wrapper_pval(Union_find_wrapper):
 
         self.m_pvalues_for_cc.append( (nn, pval) )
 
+        for nn,pval in self.m_pvalues_for_cc:
+            H = "H0" if pval>self.m_pvalue_alpha else "H1"
+            if nn>= self.m_cc_size_threshold:
+                msg = "%s, (%d, %.2e)" % (H, nn, pval)
+                print(msg)
 
     def scatter(self, ofpath):
         plt.figure(figsize=(6, 6))
