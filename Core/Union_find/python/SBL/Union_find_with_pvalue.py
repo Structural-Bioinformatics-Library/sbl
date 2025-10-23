@@ -11,14 +11,14 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         self.m_pvalues_for_cc_indices_values = []
         self.m_pvalue_alpha = pvalue_alpha
 
-    def pvalue_calculation_for_dying_cc(self, dying_cc, index, indices, values):
+    def pvalue_calculation_for_dying_cc(self, dying_cc):
         if dying_cc is None:
             return
 
         min_idx = min(dying_cc); max_idx = max(dying_cc); dying_size = len(dying_cc)
         dying_cc_shifted = [x-min_idx for x in dying_cc]
 
-        dying_values = [ values[indices.index(x)] for x in dying_cc ]
+        dying_values = [ self.m_values[self.m_indices.index(x)] for x in dying_cc ]
         min_val = min(dying_values); max_val = max(dying_values)
 
         pairs = list(zip(dying_cc_shifted, dying_values))
@@ -28,7 +28,6 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         loc_uf_for_pval.run_UF(pairs_sorted)
         Ck_seq = loc_uf_for_pval.get_num_ccs_seq()
         pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        # msg = "(%d, %.2e); residues: %d-%d; Urange: [%.2f,%.2f]" % (dying_size, pval, min_idx, max_idx, min_val, max_val); print(msg)
 
         self.m_pvalues_for_cc.append( (dying_size, pval) )
         self.m_pvalues_for_cc_indices_values.append( (min_idx, max_idx, min_val, max_val) )
@@ -37,7 +36,7 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         nn = self.get_N()
         Ck_seq = self.get_num_ccs_seq()
         pval = UF_null_model.get_MC_pvalue_from_seq(Ck_seq, B=2000)
-        min_idx = 0; max_idx = nn-1; min_val =0; max_val = 0
+        min_idx = 0; max_idx = nn-1; min_val = min(self.m_values); max_val = max(self.m_values)
 
         self.m_pvalues_for_cc.append( (nn, pval) )
         self.m_pvalues_for_cc_indices_values.append( (min_idx, max_idx, min_val, max_val) )
@@ -49,8 +48,7 @@ class Union_find_wrapper_pval(Union_find_wrapper):
             H = "H0" if pval>self.m_pvalue_alpha else "H1"
             if nn>= self.m_cc_size_threshold:
                 # msg = "%s, (%d, %.2e)" % (H, nn, pval)
-                msg = "%s (%d, %.2e); indices(add 1 for resid): %d %d; Urange: [%.2f,%.2f]" % (H, nn, pval, min_idx, max_idx, min_val, max_val)
-
+                msg = "%s (%d, %.2e); indices(add 1 for resid): %d %d; values: [%.2f,%.2f]" % (H, nn, pval, min_idx, max_idx, min_val, max_val)
                 print(msg)
 
     def scatter(self, ofpath):

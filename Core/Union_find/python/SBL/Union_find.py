@@ -331,8 +331,8 @@ class Union_find_wrapper:
         self.m_num_ccs_seq = []
         self.m_cdf = None
 
-
-        self.m_index_pval = [] # list of pairs (index triggering merce of cc
+        self.m_indices = None
+        self.m_values = None
 
     def get_N(self):
         return self.m_N
@@ -352,7 +352,7 @@ class Union_find_wrapper:
         return self.m_num_ccs_seq
 
     # will be redefined in a derived class
-    def pvalue_calculation_for_dying_cc(self, dying_cc, index, indices, values):
+    def pvalue_calculation_for_dying_cc(self, dying_cc):
         return
 
     def pvalue_whole_sequence(self):
@@ -362,22 +362,22 @@ class Union_find_wrapper:
     def run_UF(self, indices_or_pairsIndexValue, batch_mode=False):
 
         # prepare the data
-        indices = [-1]*len(indices_or_pairsIndexValue)
-        values  = [None]*len(indices_or_pairsIndexValue)
+        self.m_indices = [-1]*len(indices_or_pairsIndexValue)
+        self.m_values  = [None]*len(indices_or_pairsIndexValue)
 
         for i in range(len(indices_or_pairsIndexValue)):
             p = indices_or_pairsIndexValue[i]
             if len(p)==2:
-                indices[i] = p[0]
-                values[i]  = p[1]
+                self.m_indices[i] = p[0]
+                self.m_values[i]  = p[1]
             elif len(p)==1:
-                indices[i] = p
-                values[i] = None
+                self.m_indices[i] = p
+                self.m_values[i] = None
             else:
                 assert("I expect a value or a pair. Exiting")
 
         # process pairs
-        for index,value in zip(indices,values):
+        for index,value in zip(self.m_indices, self.m_values):
             # reset dying_cc; note that accretion will not create a dying cc
             self.m_uf_ds.reset_dying_cc()
 
@@ -395,7 +395,7 @@ class Union_find_wrapper:
 
             # if non trivial cc dies
             if self.m_uf_ds.get_dying_cc() is not None:
-                self.pvalue_calculation_for_dying_cc(self.m_uf_ds.get_dying_cc(), index, indices, values)
+                self.pvalue_calculation_for_dying_cc(self.m_uf_ds.get_dying_cc())
 
             # record every number of cc
             if batch_mode is False:
