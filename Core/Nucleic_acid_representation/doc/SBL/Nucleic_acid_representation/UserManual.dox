@@ -48,7 +48,7 @@ The principle classes provided for nucleic acids are:
 
 Recall that a PDB file may define several geometric models, typically if the structure is determined by NMR.  If so, the loader forces the choice of one model. For this
 model, a SBL::CSB::T_Nucleic_acid_representation containing instances
-of  SBl::CSB::T_Polynucleotide_chain_representation is returned.
+of  SBL::CSB::T_Polynucleotide_chain_representation is returned.
 
 
 \section sec-Nucleic_acid_representation-functionality Using the Nucleic_acid and Polynucleotide representations
@@ -142,12 +142,17 @@ through the presence of a 1- or 2-character residue name (RNA or DNA, respective
 for the first residue in the PDB file, as opposed to a 3-character amino-acid residue
 name used to assign the "Protein" type for polypeptide chains.
 
+\tored{Details are provided in the section
+<em>The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</em> 
+of the package \sbl_ref_package{Biomolecule_representation}.}
 
 \subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Accessing information at the residue and atom level of the polynucleotide chain is done just as in the case of
-the Polypeptide chain, explained in detail in \sbl_ref_package{Protein_representation} section 2.2.
+the Polypeptide chain, explained in \tored{Section \ref sec-Protein_representation-using of 
+the package \sbl_ref_package{Protein_representation}.}
+
 The atom composition of the polynucleotide chain is distinct from that of polypeptide chains,
 notably by the presence of phosphorus in phosphate group of each residue of the chain backbone.
 
@@ -208,8 +213,7 @@ With the expected results:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Bond lengths, angles and dihedral angles can be iterated over using general iterators
-inherited from Linear_polymer_representation and more generally Molecular_Covalent_structure.
-
+inherited from \sbl_ref_package{Linear_polymer_representation} and more generally \sbl_ref_package{Molecular_covalent_structure}.
 The following example code simply shows the result of averaging these values over the whole bioùmolecule:
 
 \code
@@ -462,8 +466,9 @@ the generic iterator `Chosen_angle_iterator` to calculate the specified dihedral
 \sbl_begin{remark}
 The current list of enums and the s_da_map may be extended to include other dihedral angles.
 \sbl_end{remark}
-This is because the Chosen_angle_iterator, declared in `Linear_polymer_representation`, is a boost filter iterator that
-uses an instance of the class `Is_Chosen_angle` as a predicate, i.e.:
+This is because the Chosen_angle_iterator, declared in `Linear_polymer_representation`, is a 
+<a HREF="https://www.boost.org/doc/libs/1_84_0/libs/iterator/doc/filter_iterator.html"> boost filter iterator </a>
+that uses an instance of the class `Is_Chosen_angle` as a predicate, i.e.:
 \code
     //! Iterator through all dihedral angles of a chosen type within the polypeptide chain
     typedef boost::filter_iterator<Is_Chosen_angle, Dihedral_angle_iterator>         Chosen_angle_iterator;
@@ -503,7 +508,8 @@ For the polynucleotide chain type `T_Polynucleotide_chain_representation`, the b
     this->m_backbone_trace.push_back("O3'");
     this->m_backbone_trace_size = this->m_backbone_trace.size();
 \endcode
-(This can be compared to the three atoms N-CA-C used to define an amino aid residue in `T_Polypeptide_chain_representation`.)
+(This can be compared to the three atoms N-CA-C used to define an amino aid residue in 
+\tored{the class SBL::Protein_representation::T_Polypeptide_chain_representation .}
 
 The union of these atoms for all residues constitutes the backbone of the linear chain.
 The Cartesian coordinates of 4-tuples of the (embedded) atoms indicated in the backbone trace allow computing

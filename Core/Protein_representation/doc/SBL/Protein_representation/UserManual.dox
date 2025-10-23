@@ -72,7 +72,7 @@ typedef SBL::IO::T_Protein_representation_loader<Protein_representation_HIAT, MC
 Examples of these instantiations can be found in \sbl_ref_package{Molecular_distances_flexible}, \sbl_ref_package{Kpax}, and \sbl_ref_package{Spectral_domain_explorer}.
 \sbl_end{remark}
 
-\section sec-Protein_representation-tuto Using Polypeptide chain and protein representations
+\section sec-Protein_representation-using Using Polypeptide chain and protein representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The following piece of code illustrates how to access protein
@@ -511,7 +511,7 @@ appropriate methods :
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The following example is the tutorial example presented in section
-\ref sec-Protein_representation-tuto snippet by snippet :
+\ref sec-Protein_representation-using snippet by snippet :
 
 \include "Protein_representation/example_protein_representation.cpp"
 
