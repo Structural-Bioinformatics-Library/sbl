@@ -69,21 +69,20 @@ class Project:
             os.system(cmd)
 
         # Null model: p-values
-        elif re.search("^pval", self.m_options.action.lower()):
+        elif self.m_options.pval_N_range is not None:
             B=2000
-            if len(self.m_options.pval_N_range) != 2:
+            if  len(self.m_options.pval_N_range) != 2:
                 print("Provide the values for nmin and nmax")
                 files  = glob.glob( ("%s/pval-B%s/*" % (getenv_or_die("afdb"), B) ))
                 files_str = ' '.join(files)
                 #nums = re.findall(r"-n[\d+]\.txt", files_str)
                 nums = [int(n) for n in re.findall(r"-n(\d+)\.txt", files_str)]
                 nmin = min(nums); nmax = max(nums)
-                print("min and max values are ", nmin, nmax)
+                print("min and max values available in the database are ", nmin, nmax)
                 return
+
             nmin = min(self.m_options.pval_N_range[0], self.m_options.pval_N_range[1])
             nmax = max(self.m_options.pval_N_range[0], self.m_options.pval_N_range[1])
-
-
             UF_null_model.compute_max_Ck_muk_table(nmin, nmax, B)
 
 
@@ -146,8 +145,9 @@ parser.add_argument("-a", "--action", dest="action", default='filtrations', help
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
 parser.add_argument("--nm-mode", dest="nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
-parser.add_argument("--nm-range", type=int, dest="nm_range", default=100, help="Null model: range of values to be sampled uniformly")
-parser.add_argument("--pval-range", type=int, dest="pval_N_range", default=[], help="Range of values for which the B values of the test statistic are computed")
+parser.add_argument("--nm-val-range", type=int, dest="nm_range", default=100, help="Range of values sampled uniformly to define the null model")
+
+parser.add_argument("--pval-N-range", nargs='+', type=int, dest="pval_N_range", help="Range of values for which the B values of the test statistic are computed")
 parser.add_argument("--pval-alpha", type=float, default=0.05, dest="pval_alpha", help="pvalue alpha level")
 
 parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")

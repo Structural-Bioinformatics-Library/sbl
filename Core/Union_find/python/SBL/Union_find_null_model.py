@@ -75,6 +75,10 @@ class UF_null_model:
                 pairs.append( (n,B) )
 
         values = [p[0] for p in pairs]
+        if len(values)==0:
+            print("B values already available")
+            return
+
         msg = "Filling the pvalue table: %d to be computed out of %d" % (len(pairs), len(pairs_all)); print(msg)
         msg = "nmin and nmax values: %d %d" % (min(values), max(values)); print(msg)
 
@@ -114,9 +118,12 @@ class UF_null_model:
         R = B-count # num permutations yielding a larger statistic T
 
         pval_upper = (1+R)/(1+B)
-        pval_lower = count/(1+B)
+        pval_lower = (1+count)/(1+B)
 
-        return pval_upper # one-sided, old
+        # one-sided
+        return pval_upper
+
+        # two-sided
         #return min(1, 2*min(pval_upper, pval_lower))
 
 
