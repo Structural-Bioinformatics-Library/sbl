@@ -27,7 +27,7 @@ namespace SBL {
     //List of classes
 
 
-    // Enum and map defining the dihedral angles in nucleic acids
+    // Enum and map defining particular dihedral angles in nucleic acids
     enum Nucleic_acid_dihedral_angle {NT_alpha, NT_beta, NT_gamma, NT_delta, NT_epsilon, NT_zeta, NT_pyr, NT_pur};
     typedef std::map<Nucleic_acid_dihedral_angle, std::tuple<std::string,std::string,std::string,std::string>>  Nucleic_acid_dihedral_angles_map_type;
 
