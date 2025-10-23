@@ -25,8 +25,8 @@ namespace SBL {
     
     /**
        \sbl_add_package_main_class{Nucleic_acid_representation, T_Nucleic_acid_representation,
-       Representaiton of a nucleic acid with its polynucleotide chains.,
-       \details Representaiton of a nucleic acid with its polynucleotide chains.
+       Representation of a nucleic acid with its polynucleotide chains.
+       \details Representation of a nucleic acid with its polynucleotide chains.
        \tparam PolynucleotideChain Representation of a polynucleotide chain (see SBL::CSB::T_Polynucleotide_chain_representation)
               
        }

@@ -25,8 +25,8 @@ namespace SBL {
     
     /**
        \sbl_add_package_main_class{Protein_representation, T_Protein_representation,
-       Representaiton of a protein with its polypeptide chains.,
-       \details Representaiton of a protein with its polypeptide chains.
+       Representation of a protein with its polypeptide chains.,
+       \details Representation of a protein with its polypeptide chains.
        \tparam PolypeptideChain Representation of a polypeptide chain (see SBL::CSB::T_Polypeptide_chain_representation)
               
        }

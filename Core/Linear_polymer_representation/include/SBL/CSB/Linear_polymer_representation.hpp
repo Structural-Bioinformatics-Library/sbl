@@ -880,7 +880,7 @@ public:
     };//end class Bond_angle
 
 
-    // Class Dihderal_angle
+    // Class Dihedral_angle
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMapType>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType,DAMapType>::Dihedral_angle
     {
