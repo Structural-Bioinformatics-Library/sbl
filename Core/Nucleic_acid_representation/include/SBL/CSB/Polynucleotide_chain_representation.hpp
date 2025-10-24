@@ -208,7 +208,7 @@ namespace SBL {
           {"NT_zeta", 4}
         };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
 
-        // Map to define ribose dihedral-angle name (Nu) from default side-chain name (Chi1, Chi2, ...)
+         // Map to define ribose dihedral-angle names (Nu0, Nu1, ...) from default side-chain name (Chi1, Chi2, ...)
         this->da_sidechain_ribose_name_map =  {
           {"Chi1",  "Nu0"},
           {"Chi2",  "Nu1"},

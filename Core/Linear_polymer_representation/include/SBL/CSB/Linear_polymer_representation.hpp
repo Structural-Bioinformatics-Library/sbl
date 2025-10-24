@@ -61,7 +61,7 @@ namespace SBL {
       typedef typename Dihedral_angles_map_type::mapped_type DA_valueType;// 4-tuples
       
       //! The class itself
-      typedef T_Linear_polymer_representation<Particle_traits, Molecular_covalent_structure,Conformation_type,Dihedral_angles_map_type>                 Self;
+      typedef T_Linear_polymer_representation<Particle_traits, Molecular_covalent_structure,Conformation_type,Dihedral_angles_map_type>     Self;
 
     protected:
 
@@ -310,7 +310,6 @@ namespace SBL {
       //! \return Return a pair with (false, min_FT) if the torsion angle is not present or (true, angle) if it is
       inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
 
-  
       //! @}
       //! \name Accessors
       //! @{
@@ -737,14 +736,6 @@ public:
       //! \brief For iterating on the dihedral angles of the polymer.
       //! \return Return the end iterator for the dihedral angles.
       inline Dihedral_angle_const_iterator dihedral_angles_end() const; 
-
-
-	  // chr General backbone dihedral angle function using backbone_trace offset
-      //! \fn FT get_backbone_dihedral(const Residue& res) const 
-      //! \brief Return the backbone angle associated to a residue.
-      //! \param res A const ref to the residue in question and backbone_trace (atom names).
-      //! \return Return corresponding value as float type
-      inline FT get_backbone_dihedral(const Residue& res, const int offset) const;
 
     };
 

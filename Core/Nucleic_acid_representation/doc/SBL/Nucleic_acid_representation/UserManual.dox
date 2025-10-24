@@ -169,7 +169,7 @@ notably by the presence of phosphorus in phosphate group of each residue of the 
     Num residues: 10
     -- -- Found in the backbone between resids -4  and 5 : 10 P, 10 C4'.
 \endverbatim
-The nucleic-acid chain loaded in this case is a poly-U RNA chain, containing 10 uracil nucleotides.
+The nucleic-acid chain loaded in this case is a polyuracil RNA chain, containing 10 uracil (U) nucleotides.
 
 Built-in atom iterators are pre-programmed for key backbone atoms. For instance, the atom C4' in
 `Polynucleotide_chain_representation` is taken as the branch point for the nucleotide "side chain" in each nucleotide residue.
@@ -253,7 +253,7 @@ Producing
 \endverbatim
 
 
-\subsection sec-prep-backbone-torsions Iterating over backbone, ribose, and base-orientation dihedral angles by residue.
+\subsection sec-prep-backbone-torsions Iterating over backbone dihedral angles by residue.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The conformation of a polynucleotide chain backbone is defined by 6 dihedrals (\eql{\alpha, \beta, ...}) for each nucleotide,
@@ -310,7 +310,6 @@ Note that this object may be reassigned to a different angle, e.g., `NT_beta`, u
 \verbatim
     -- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding -61.4094
 \endverbatim
-
 The result is identical, with the advantage is that a single syntax can thus be used to specify any number of dihedral angles.
 
 For instance, in the following code, a simple modification of the enum assigned to "chosen_angle"
@@ -400,6 +399,89 @@ The output is shown here.
 Note that this code reports each value of the chi angle as well as the average value.
 
 
+\subsection sec-prep-residue-backbone-torsions Iterating over backbone dihedrals within a nucleotide
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The program `sbl-na-info.exe` also shows how to calculate the backbone dihedral angles in sequence
+for a given nucleotide in the polynucleotide chain.
+
+This demonstration makes use of the general function `get_backbone_torsion_angle()`, which makes use of
+the order of backbone atom names in the "backbone trace" for a nucleotide residue, as defined in `Polynucleotide_chain_representation.hpp`.
+\code
+  std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
+  ...
+  // Calculate by iterating over backbone dihedral angle names with backbone dihedral angle offset map
+  std::cout << "==> Iterate over backbone dihedral-angle names to get dihedral angles" << std::endl;
+  std::string angle_name;
+  int offset;
+  for( auto angle_name: P.da_backbone_names){
+    offset = P.da_backbone_offset_map.at(angle_name);
+    angle = P.get_backbone_torsion_angle(offset, res).first ? to_degrees(P.get_backbone_torsion_angle(offset, res).second) : -999;
+    std::cout << angle_name << " (offset " << offset << ") : " << angle << std::endl;
+  }
+\endcode
+In this example, for a given residue object `res`, the function `get_backbone_torsion_angle` is called in a loop
+over a list of backbone dihedral angle names and providing an offset value along the backbone_trace at each iteration.
+(Details of the calculation are given in the Implementation section below.)
+
+\verbatim
+    Residue U sequence number is -4
+    ==> Iterate over backbone dihedral-angle names to get dihedral angles
+    NT_alpha (offset -1) : -999
+    NT_beta (offset 0) : 159.758
+    NT_gamma (offset 1) : 68.5363
+    NT_delta (offset 2) : 80.9888
+    NT_epsilon (offset 3) : -127.003
+    NT_zeta (offset 4) : -72.9891
+\endverbatim
+In this example, Residue -4 is the first nucleotide in the polynucleotide chain, so the alpha angle cannot be defined
+as it depends on the O3' atom of the (nonexistent) preceding residue.
+
+
+\subsection sec-prep-sequential-sidechain-torsions Iterating over ribose dihedrals
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Finally, we demonstrate a particular use in the polynucleotide chain context
+of the `Ordered_chain_iterator`, declared in `Linear_polymer_representation.hpp`.
+This iterator is intended for traversing the dihedral angles along a branch (side chain) connected to
+the main-chain polymer backbone.
+
+Whereas in a polypeptide chain the `Ordered_chain_iterator` accesses the Chi dihedral angles (Chi_1, Chi_2, ...) for each amino-acid residue,
+in the polynucleotide chain it accesses the dihedral angles of the ribose ring (nu_0; nu_1, ... nu_4),
+while terminating with nu_0b (a dihedral angle coaxial with nu_0) and the single
+chi dihedral associated with the nucleotide (see Figure in next section).
+
+\code
+    // Calculate using the standard Chi_iterator but map names (Chi...) to ribose names (Nu...)
+    std::cout << "==> Iterate over side-chain dihedral angles" << std::endl;
+    Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
+    int chi_num = 0;
+    for(; itb != ite; itb++){
+        angle_name = P.da_sidechain_ribose_name_map.at("Chi" + std::to_string(++chi_num));
+        std::cout << angle_name << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+    }
+    std::cout << "\n";
+\endcode
+
+This results in the following output for nucleotide U-4:
+
+\verbatim
+    ==> Iterate over side-chain dihedral angles
+    Nu0 : -6.06431
+    Nu1 : -16.0067
+    Nu2 : 30.6061
+    Nu3 : -34.9361
+    Nu4 : 25.8763
+    Nu0b : -131.064
+    Chi : -148.638
+\endverbatim
+(It can be noted here that ribose nu_3 is coaxial with the backbone angle delta.)
+
+Unlike the polypeptide chain case, which refers to side-chain angles with a uniform naming Chi_1, Chi_2, etc., the angle names for polynucleotides
+are obtained from a specialized list for convenience.
+
+Again, implementation details are left to the following section.
+
 
 \section sec-Nucleic_acid_representation-impl Implementation and functionality
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -423,13 +505,14 @@ as well as the torsions of the ribose ring and around the glycosidic bond \eql{\
 </table>
 </center>
 
-<b> Accessing named dihedral angles in the polynucleotide chain</b>
+\subsection sec-prep-named-dihedral-angles Accessing named dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Any dihedral angle in the polymer chain can be calculated using the class `T_Linear_polymer_representation::Dihedral_angle`,
 which takes 4 embedded atom instances as arguments.
 
-One may decide to implement an iterator
-for any of these angles by explicitly coding a new function along the lines of P.get_alpha_angle() shown in the previous section.
+One may decide to access any desired angle by explicitly coding a new dedicated function
+along the lines of P.get_alpha_angle() shown in the previous section.
 
 However, the polypeptide or polynucleotide chain representation also defines
 an enumerated set of named dihedral angles of particular interest.
@@ -460,12 +543,12 @@ in `T_Polynucleotide_chain_representation` as
         {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}   // same as Chi (purine base)
     };
 \endcode
-
-Together, an enum `NT_<anglename>` and a corresponding `s_da_map` entry allow the programmer to use
-the generic iterator `Chosen_angle_iterator` to calculate the specified dihedral angle.
 \sbl_begin{remark}
 The current list of enums and the s_da_map may be extended to include other dihedral angles.
 \sbl_end{remark}
+
+Together, an enum `NT_<anglename>` and a corresponding `s_da_map` entry allow the programmer to use
+the generic iterator `Chosen_angle_iterator` to calculate the specified dihedral angle.
 This is because the Chosen_angle_iterator, declared in `Linear_polymer_representation`, is a 
 <a HREF="https://www.boost.org/doc/libs/1_84_0/libs/iterator/doc/filter_iterator.html"> boost filter iterator </a>
 that uses an instance of the class `Is_Chosen_angle` as a predicate, i.e.:
@@ -475,8 +558,8 @@ that uses an instance of the class `Is_Chosen_angle` as a predicate, i.e.:
 \endcode
 
 The predicate itself is a `T_Linear_polymer_representation::Is_Chosen_angle` class instance that returns
-a boolean indicating whether or not a dihedral angle provided by the Chosen_angle_iterator matches the chosen type;
-i.e., the 4-tuple of atom names matches that of the chosen angle.
+a boolean indicating whether or not a dihedral angle provided by the Chosen_angle_iterator has the correct "type"-- a type here
+referring to the 4-tuple of atom names, which matches or does not match that of the chosen angle.
 \code
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType, class DAMT>
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Is_Chosen_angle
@@ -491,12 +574,15 @@ i.e., the 4-tuple of atom names matches that of the chosen angle.
     };// end class Is_Chosen_angle
 
 \endcode
-This allows iterating over the desired angles in the chain.
+As demonstrated in the preceding section, this allows iterating over the desired angles in the chain.
 
 
-<b> Backbone trace </b>
+\subsection sec-prep-backbone-trace Backbone trace
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The backbone trace is an ordered list (`std::vector<std::string> m_backbone_trace;`) of atom names referring to the backbone of each residue.
+The SBL also provides a more general mechanism for systematically accessing backbone dihedral angles.
+
+The "backbone trace" is an ordered list (`std::vector<std::string> m_backbone_trace;`) of atom names referring to the backbone of each residue.
 It is declared in `Linear_polymer_representation.hpp` but defined for each polymer (chain) type.
 For the polynucleotide chain type `T_Polynucleotide_chain_representation`, the backbone trace is specified as the six atoms P-O5'-C5'-C4'-C3'-O3':
 \code
@@ -509,10 +595,10 @@ For the polynucleotide chain type `T_Polynucleotide_chain_representation`, the b
     this->m_backbone_trace_size = this->m_backbone_trace.size();
 \endcode
 (This can be compared to the three atoms N-CA-C used to define an amino aid residue in 
-\tored{the class SBL::Protein_representation::T_Polypeptide_chain_representation .}
+\tored{the class SBL::Protein_representation::T_Polypeptide_chain_representation .})
 
 The union of these atoms for all residues constitutes the backbone of the linear chain.
-The Cartesian coordinates of 4-tuples of the (embedded) atoms indicated in the backbone trace allow computing
+The Cartesian coordinates of sequential 4-tuples of the (embedded) atoms indicated in the backbone trace allow computing
 the backbone torsions \eql{\alpha, \beta, \gamma, \delta, \epsilon, \zeta}, for each residue among the chain.
 
 This dihedral-angle calculation is handled using a generic algorithm described
@@ -526,6 +612,13 @@ For example, the angle \eql{\alpha} for nucleotide i has an offset of -1, and th
 in addition to the coordinates of the atoms P and O5' from that residue,
 the coordinates of the atoms C3' and O3' from the preceding nucleotide i-1.
 
+This logic is encapsulated in the function `get_backbone_torsion_angle()`, defined in Linear_polymer_representation:
+\code
+    inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
+\endcode
+
+To facilitate using this function programmatically, a list of backbone dihedral angle names
+and a map associating the names with their corresponding offset values is provided:
 \code
         // Backbone names vector and corresponding offset map specifying backbone dihedrals.
         this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
@@ -539,10 +632,60 @@ the coordinates of the atoms C3' and O3' from the preceding nucleotide i-1.
         };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
 \endcode
 
+Iterating through the list of names allows calculating the backbone dihedral angles in sequential order along the chain,
+as shown in the preceding section.
 
-<b> Side chain trace </b>
 
-IN PROGRESS
+\subsection sec-prep-ribose-dihedrals Accessing the ribose dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Many linear polymers harbor side chains, with perhaps the most familiar examples being the diverse amino-acid side chains in a polypeptide chain.
+As opposed to backbone dihedral angles, whose definitions often involve atoms from neighboring residues,
+side chain angles are defined using atoms contained entirely within the residue itself.
+
+For such a situation the SBL provides a `T_Linear_polymer_chain::Ordered_chain_iterator`, which iterates over the dihedral angles
+implicitly defined by a vector of atom names, which starts from a specified backbone atom.
+
+Currently both the Polypeptide_chain_representation and Polynucleotide_chain_representation implement the `Ordered_chain_iterator`
+using a `Chi_iterator`, in which the name "Chi" stems from the polypeptide chain usage.
+Each chain type also declares and defines a `SIDE_CHAIN_ATOMS_REFERENCE_TABLE`, which is a map relating each
+residue name to the relevant vector of atom names.
+
+In `Polynucleotide_chain_representation.hpp`, this "side chain" vector is composed of the atoms of the ribose sugar,
+beginning with the C4' atom in the nucleotide backbone and wrapping around the ribose ring, then
+extending to include two heavy atoms in the pyrimidine or purine base. In `Polynucleotide_chain_representation.hpp` one thus sees:
+\code
+    template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
+    const std::map<std::string, std::vector<std::string>> 
+    T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
+      {"A", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
+      {"G", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
+      {"C", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
+      {"T", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
+      {"U", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N1", "C2"}},
+    };
+\endcode
+
+In the case of the polynucleotide chain, the standard ribose dihedral angle names (see Figure above) are Nu_0, Nu_1, ...
+whereas the polypeptide usage is Chi_1, Chi_2, ...
+Thus, for convenience and in order to maintain a correspondence between the two side-chain naming systems,
+a map is provided:
+\code
+    // Map to define ribose dihedral-angle names (Nu0, Nu1, ...) from default side-chain name (Chi1, Chi2, ...)
+    this->da_sidechain_ribose_name_map =  {
+        {"Chi1",  "Nu0"},
+        {"Chi2",  "Nu1"},
+        {"Chi3",  "Nu2"},
+        {"Chi4",  "Nu3"},
+        {"Chi5",  "Nu4"},
+        {"Chi6",  "Nu0b"},
+        {"Chi7",  "Chi"},
+    };
+\endcode
+
+As mentioned above, and as can be seen from the IUPAC figure shown at the top of this section,
+the ribose angle Nu_3 is coaxial with the backbone angle delta (and defined in the opposite sense), and the angle Nu_0b is coaxial
+with the standard definition Nu_0.
 
 \sbl_end_package_user_manual{Nucleic_acid_representation}
 */
