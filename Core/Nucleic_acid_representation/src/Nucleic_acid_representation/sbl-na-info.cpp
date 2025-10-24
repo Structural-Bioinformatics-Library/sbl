@@ -253,7 +253,7 @@ void stats_chain(Polynucleotide_chain& P){
       mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_alpha_angle(res).second : 0;
       num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
     }
-  std::cout << "-- -- Mean alpha angle (using named backbone dihedral angle iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean alpha angle (using dedicated backbone dihedral angle function): " << to_degrees((mean_angle/num_angles)) << std::endl;
 
   // Iterate over alphas by using a Chosen_angle_iterator which is a Dihedral_angle_iterator filtered using NT_alpha as chosen_angle
   Polynucleotide_chain::Is_Chosen_angle chosen_angle(SBL::CSB::NT_alpha);

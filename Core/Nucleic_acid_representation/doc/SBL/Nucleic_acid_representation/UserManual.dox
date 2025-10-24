@@ -276,13 +276,13 @@ may be calculated using the function `get_alpha_angle()`:
       mean_angle += resid != P.get_first_residue().residue_sequence_number() ? P.get_alpha_angle(res).second : 0;
       num_angles += resid != P.get_first_residue().residue_sequence_number() ? 1 : 0;
     }
-  std::cout << "-- -- Mean alpha angle (using named backbone dihedral angle iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean alpha angle (using dedicated dihedral angle function): " << to_degrees((mean_angle/num_angles)) << std::endl;
 \endcode
 
 with the result
 
 \verbatim
-    -- -- Mean alpha angle (using named backbone dihedral angle iterator): -61.4094
+    -- -- Mean alpha angle (using dedicated backbone dihedral angle function): -61.4094
 \endverbatim
 
 <b> Chosen-angle iterator for any enumerated angle</b>
