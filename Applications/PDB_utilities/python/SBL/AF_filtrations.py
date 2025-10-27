@@ -255,7 +255,7 @@ def merge_intervals(L, eta):
 
 class AF_filtrations_analysis:
 
-    def __init__(self, pdb_fpath, radii=None, quantiles=None, imode=None, B_factor_range=None, pvalue_alpha=0.05):
+    def __init__(self, pdb_fpath, radii, quantiles, imode, B_factor_range, pvalue_alpha, odir):
 
         self.m_pdb_fpath = pdb_fpath
         self.m_imode = imode
@@ -263,23 +263,29 @@ class AF_filtrations_analysis:
         self.m_pdb_dir = os.path.split(pdb_fpath)[0]
         self.m_pdb_fname = re.sub(r"\.pdb", "", os.path.split(pdb_fpath)[1])
 
+        if odir is not None:
+            self.m_odir = odir
+        else:
+            if self.m_pdb_dir == '':
+                self.m_odir = "./filtrations"
+            else:
+                self.m_odir = "%s/filtrations" % self.m_pdb_dir
+
+        # self.m_odir = "%s/perfile-gen-arity" % self.m_pdb_dir
+
+        if not os.path.exists(self.m_odir):
+            os.system( ("mkdir %s" % self.m_odir) )
+        self.m_tex_incl_dir = "filtrations"
+
         self.m_is_AF_model = False
         if re.search("AF-", self.m_pdb_fname) is not None:
             self.m_is_AF_model = True
 
-        self.m_odir = "%s/perfile-gen-arity" % self.m_pdb_dir
-        if not os.path.exists(self.m_odir):
-            os.system( ("mkdir %s" % self.m_odir) )
-        self.m_tex_incl_dir = "perfile-gen-arity"
-
         # radii for arity
-        if radii is None or len(radii)==0:
-            self.m_radii = [10]
-        else:
-            self.m_radii = radii
+        self.m_radii = [10] if len(radii)==0 else radii
 
         # quantiles
-        if quantiles is None or len(quantiles)==0:
+        if len(quantiles)==0:
             self.m_quantiles = [0.25, 0.75]
         else:
             self.m_quantiles = quantiles
@@ -696,8 +702,8 @@ class AF_filtrations_directory:
         self.m_af_imode = af_imode
 
         self.m_dname = os.path.basename(dpath)
-        self.m_odir = "%s/%s-gen-arity" % (self.m_dpath, self.m_dname)
-        self.m_tex_incl_dir = "%s-gen-arity" % self.m_dname
+        self.m_odir = "%s/%s-filtrations" % (self.m_dpath, self.m_dname)
+        self.m_tex_incl_dir = "%s-filtrations" % self.m_dname
         self.m_results = None
 
         if not os.path.exists(self.m_odir):

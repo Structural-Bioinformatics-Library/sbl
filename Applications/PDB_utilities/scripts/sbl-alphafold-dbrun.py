@@ -61,7 +61,7 @@ class Project:
             cmd = "touch %s" % fpath
             os.system(cmd)
             af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
-            rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles,   af_imode, self.m_options.B_factor_range)
+            rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.odir)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
             rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
 
@@ -95,7 +95,7 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
 
                 elif re.search("^filt", self.m_options.action.lower()):
-                    rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha)
+                    rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.odir)
                     rf.run()
 
         # Work on a list of directories
@@ -134,13 +134,15 @@ parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Pa
 
 parser.add_argument("-d", "--idirs", nargs='+', default=[], dest="idirs", help="input directory with input PDB/mmcif files")
 parser.add_argument("-D", "--Idir", default=None, dest="Idir", help="Directory of directories")
+parser.add_argument("--odir", default=None, dest="odir", help="Output directory")
+
 parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help="List of PDB fnames")
 
 parser.add_argument("--filter", dest="filtered_structures", help="List of PDB fnames used to restrain a directory")
 
 parser.add_argument("--BFR", nargs='+', type=float, default=None, dest="B_factor_range",  help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 
-parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[], dest="radii", help="Radii for UF based persistence analysis")
+parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[10], dest="radii", help="Radii for UF based persistence analysis")
 parser.add_argument("-a", "--action", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
 
 parser.add_argument("--nm-N", type=int, default=100, dest="N", help="Number of nodes N for the null model")
@@ -150,7 +152,7 @@ parser.add_argument("--nm-val-range", type=int, dest="nm_range", default=100, he
 parser.add_argument("--pval-N-range", nargs='+', type=int, dest="pval_N_range", help="Range of values for which the B values of the test statistic are computed")
 parser.add_argument("--pval-alpha", type=float, default=0.05, dest="pval_alpha", help="pvalue alpha level")
 
-parser.add_argument("--quant", nargs='+', default=[], type=float, dest="quantiles", help="Quantiles")
+parser.add_argument("--quant", nargs='+', default=[0.25, 0.75], type=float, dest="quantiles", help="Quantiles")
 
 parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
 parser.add_argument("--view", action="store_true", dest="view_per_model", default=False, help="View per model")
