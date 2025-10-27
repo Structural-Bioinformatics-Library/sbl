@@ -729,7 +729,7 @@ proteins  / their conformations:
 file, and parses it to deliver a variety of statistics (number of
 a.a. of each type, center of mass of the structure, calculation of
 internal coordinates and average statistics, etc.) Note that the
-corresponding code of interest for developers that wish to use this
+corresponding code is of interest for developers wishing to use this
 package to develop novel applications.
 
 \li <b> sbl-protein-ramachandran.exe</b>: computes the Ramachandran plot of a protein;

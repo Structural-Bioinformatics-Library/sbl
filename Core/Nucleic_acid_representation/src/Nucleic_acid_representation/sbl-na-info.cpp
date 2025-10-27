@@ -89,12 +89,12 @@ void stats_residue(Polynucleotide_chain& P, Residue& res){
 
   // sidechain
   
-  // Calculate using the standard Chi_iterator but map names (Chi...) to ribose names (Nu...)
+  // Calculate using the standard Chi_iterator using nucleotide-appropriate names (Nu_0, Nu_1, ...)
   std::cout << "==> Iterate over side-chain dihedral angles" << std::endl;
   Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
-  int chi_num = 0;
+  int j = 0;
   for(; itb != ite; itb++){
-    angle_name = P.da_sidechain_ribose_name_map.at("Chi" + std::to_string(++chi_num));
+    angle_name = P.da_sidechain_names[j++];
     std::cout << angle_name << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
   }
   std::cout << "\n";

@@ -279,7 +279,7 @@ namespace SBL {
      /** \fn const Atom* operator[](const Particle_rep& p) const
 	  \brief Operator for allowing access to a particle given it's index in the covalent structure.
 	  \param p Reference to the representation of the particle (or index) in the covalent structure.
-	  \return Return a pointer to the particle in question. This in terms allows access to all the particle information through it's dedicated accessors.*/
+	  \return Return a pointer to the particle in question. This in terms allows access to all the particle information through its dedicated accessors.*/
       inline const Atom* operator[](const Particle_rep& p) const;
 
       //! \fn Bond_pair get_particles(const Bond_rep& b) const

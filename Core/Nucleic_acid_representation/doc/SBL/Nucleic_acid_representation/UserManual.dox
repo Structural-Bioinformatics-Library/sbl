@@ -447,38 +447,38 @@ This iterator is intended for traversing the dihedral angles along a branch (sid
 the main-chain polymer backbone.
 
 Whereas in a polypeptide chain the `Ordered_chain_iterator` accesses the Chi dihedral angles (Chi_1, Chi_2, ...) for each amino-acid residue,
-in the polynucleotide chain it accesses the dihedral angles of the ribose ring (nu_0; nu_1, ... nu_4),
-while terminating with nu_0b (a dihedral angle coaxial with nu_0) and the single
-chi dihedral associated with the nucleotide (see Figure in next section).
+in the polynucleotide chain it accesses the dihedral angles of the ribose ring (Nu_0; Nu_1, ...),
+while terminating with Nu_0b (a dihedral angle coaxial with Nu_0) and the single
+Chi dihedral associated with the nucleotide (see Figure in next section).
+
+Unlike the polypeptide chain case, which refers to side-chain angles with a uniform naming convention Chi_1, Chi_2, etc.,
+the angle names for polynucleotides are obtained using a specialized names vector `P.da_sidechain_names` for convenience.
 
 \code
-    // Calculate using the standard Chi_iterator but map names (Chi...) to ribose names (Nu...)
-    std::cout << "==> Iterate over side-chain dihedral angles" << std::endl;
-    Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
-    int chi_num = 0;
-    for(; itb != ite; itb++){
-        angle_name = P.da_sidechain_ribose_name_map.at("Chi" + std::to_string(++chi_num));
-        std::cout << angle_name << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
-    }
-    std::cout << "\n";
+  // Calculate using the standard Chi_iterator using nucleotide-appropriate names (Nu_0, Nu_1, ...)
+  std::cout << "==> Iterate over side-chain dihedral angles" << std::endl;
+  Polynucleotide_chain::Chi_iterator itb = P.chi_angles_begin(res), ite = P.chi_angles_end(res);
+  int j = 0;
+  for(; itb != ite; itb++){
+    angle_name = P.da_sidechain_names[j++];
+    std::cout << angle_name << " : " << to_degrees( (*itb).get_dihedral_angle() ) << "\n";
+  }
+  std::cout << "\n";
 \endcode
 
 This results in the following output for nucleotide U-4:
 
 \verbatim
-    ==> Iterate over side-chain dihedral angles
-    Nu0 : -6.06431
-    Nu1 : -16.0067
-    Nu2 : 30.6061
-    Nu3 : -34.9361
-    Nu4 : 25.8763
-    Nu0b : -131.064
-    Chi : -148.638
+  ==> Iterate over side-chain dihedral angles
+  Nu_0 : -6.06431
+  Nu_1 : -16.0067
+  Nu_2 : 30.6061
+  Nu_3 : -34.9361
+  Nu_4 : 25.8763
+  Nu_0b : -131.064
+  Chi : -148.638
 \endverbatim
 (It can be noted here that ribose nu_3 is coaxial with the backbone angle delta.)
-
-Unlike the polypeptide chain case, which refers to side-chain angles with a uniform naming Chi_1, Chi_2, etc., the angle names for polynucleotides
-are obtained from a specialized list for convenience.
 
 Again, implementation details are left to the following section.
 
@@ -668,24 +668,17 @@ extending to include two heavy atoms in the pyrimidine or purine base. In `Polyn
 
 In the case of the polynucleotide chain, the standard ribose dihedral angle names (see Figure above) are Nu_0, Nu_1, ...
 whereas the polypeptide usage is Chi_1, Chi_2, ...
-Thus, for convenience and in order to maintain a correspondence between the two side-chain naming systems,
-a map is provided:
+
+The ribose ring torsion angle names along with the nucleotide base Chi dihedral angle name are specified in a simple vector of std::string
 \code
-    // Map to define ribose dihedral-angle names (Nu0, Nu1, ...) from default side-chain name (Chi1, Chi2, ...)
-    this->da_sidechain_ribose_name_map =  {
-        {"Chi1",  "Nu0"},
-        {"Chi2",  "Nu1"},
-        {"Chi3",  "Nu2"},
-        {"Chi4",  "Nu3"},
-        {"Chi5",  "Nu4"},
-        {"Chi6",  "Nu0b"},
-        {"Chi7",  "Chi"},
-    };
+    // Sidechain dihedral-angle names vector
+    this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
 \endcode
 
 As mentioned above, and as can be seen from the IUPAC figure shown at the top of this section,
-the ribose angle Nu_3 is coaxial with the backbone angle delta (and defined in the opposite sense), and the angle Nu_0b is coaxial
-with the standard definition Nu_0.
+one should keep in mind that 
+the ribose angle Nu_0b is coaxial with the standard definition Nu_0, and the ribose ring
+angle Nu_3 is coaxial with (and anti-parallel to) the backbone angle delta.
 
 
 \section sec-prep-code-examples Example
@@ -699,14 +692,12 @@ with the standard definition Nu_0.
 This package also offers several useful programs to inspect properties of
 nucleic acids  / their conformations:
 
-\tored{Charles: revamp}
-
 \li <b>sbl-na-info.exe</b>:  loads nucleic acid chain(s) form a PDB
-file, and parses it to deliver a variety of statistics (number of
-a.a. of each type, center of mass of the structure, calculation of
+file, and delivers a variety of statistics (number of
+nucleotides of each type, center of mass of the structure, calculation of
 internal coordinates and average statistics, etc.) Note that the
-corresponding code of interest for developers that wish to use this
-package to develop novel applications.
+corresponding code is intended to provide examples for developers
+who wish to use this package to develop novel applications.
 
 \sbl_end_package_user_manual{Nucleic_acid_representation}
 */

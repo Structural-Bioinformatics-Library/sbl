@@ -164,7 +164,7 @@ namespace SBL {
       //static std::map<std::string, int> da_offset_map;
       std::vector<std::string> da_backbone_names;
       std::map<std::string, int> da_backbone_offset_map;
-      std::map<std::string, std::string> da_sidechain_ribose_name_map;
+      std::vector<std::string> da_sidechain_names;
     
       //! @}
       //! \name Constructors
@@ -197,7 +197,7 @@ namespace SBL {
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}   // same as Chi (purine base)
         };
 
-        // Backbone names vector and corresponding offset map specifying backbone dihedrals.
+        // Backbone diheral-angle names vector and corresponding offset map specifying backbone dihedrals.
         this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
         this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
@@ -208,16 +208,8 @@ namespace SBL {
           {"NT_zeta", 4}
         };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
 
-         // Map to define ribose dihedral-angle names (Nu0, Nu1, ...) from default side-chain name (Chi1, Chi2, ...)
-        this->da_sidechain_ribose_name_map =  {
-          {"Chi1",  "Nu0"},
-          {"Chi2",  "Nu1"},
-          {"Chi3",  "Nu2"},
-          {"Chi4",  "Nu3"},
-          {"Chi5",  "Nu4"},
-          {"Chi6",  "Nu0b"},
-          {"Chi7",  "Chi"},
-        };
+        // Sidechain dihedral-angle names vector
+        this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
 	  }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -248,8 +240,8 @@ namespace SBL {
           {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
         };
 
-        // Backbone names vector and corresponding offset map specifying backbone dihedrals.
-        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"};
+        // Backbone diheral-angle names vector and corresponding offset map specifying backbone dihedrals.
+        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
         this->da_backbone_offset_map =  {
           {"NT_alpha", -1},
           {"NT_beta", 0},
@@ -259,16 +251,8 @@ namespace SBL {
           {"NT_zeta", 4}
         };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
 
-        // Map to define ribose dihedral-angle name (Nu) from default side-chain name (Chi)
-        this->da_sidechain_ribose_name_map =  {
-          {"Chi1",  "Nu0"},
-          {"Chi2",  "Nu1"},
-          {"Chi3",  "Nu2"},
-          {"Chi4",  "Nu3"},
-          {"Chi5",  "Nu4"},
-          {"Chi6",  "Nu0b"},
-          {"Chi7",  "Chi"},
-        };
+        // Sidechain dihedral-angle names vector
+        this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
 	  }
 
       //! @}
