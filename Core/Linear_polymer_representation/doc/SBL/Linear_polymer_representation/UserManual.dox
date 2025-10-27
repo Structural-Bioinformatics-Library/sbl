@@ -88,7 +88,7 @@ Cartesian coordinates. In particular, all missing atoms in a PDB files
 are stored in the graph representing the molecule, but are not
 embedded.
 
-<br><p><b> Concepts.</b> 
+<br><p><b> Concepts.</b>
 We briefly review the main concepts used in this package, and refer
 the user to the template parameters of the class
 SBL::CSB::T_Linear_polymer_representation  for precise definition. These concepts are:
@@ -98,12 +98,12 @@ SBL::CSB::T_Linear_polymer_representation  for precise definition. These concept
 \li backbone trace: the vector of atom names constituting the pattern, which when repeated, defines the backbone
 of the biopolymer.  For proteins, the trace consists of the triple of atoms "N", "CA", "C".
 
-\li molecular covalent structure (MCS): the covalent structure used to store the molecular graph. See the 
+\li molecular covalent structure (MCS): the covalent structure used to store the molecular graph. See the
 package \sbl_ref_package{Molecular_covalent_structure}.
 
 \li chain:  instance(s) of  (MCS)
 
-\li conformation: the data structure used to access coordinates, see the package 
+\li conformation: the data structure used to access coordinates, see the package
 \sbl_ref_package{Molecular_conformation}.
 
 
@@ -122,8 +122,8 @@ For proteins, one has:
 \sbl_end{example}
 
 
-<br><p><b> Iterators.</b> 
-Iterators used to access a <em> named</em> piece of information are implemented using 
+<br><p><b> Iterators.</b>
+Iterators used to access a <em> named</em> piece of information are implemented using
 <a HREF="https://www.boost.org/doc/libs/1_88_0/libs/iterator/doc/filter_iterator.html"> boost filtered iterators</a>.
 
 Let us take two examples:
@@ -133,7 +133,7 @@ Let us take two examples:
  typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
 \endverbatim
 
-\li Iterator providing torsion angles of a given type (cf types given in the map Dihedral_angles_map_type): 
+\li Iterator providing torsion angles of a given type (cf types given in the map Dihedral_angles_map_type):
 the filter iterator uses a predicate
  <em>has_type()</em> indicating wither the instance's type matches
 that if the in the aforementioned Dihedral_angles_map_type
@@ -150,7 +150,7 @@ typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator> 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <br><p><b> Notations.</b>
-Since we deal with branched polymers, we assume the following quantities are 
+Since we deal with branched polymers, we assume the following quantities are
 well defined:
 
 \li \latex{\traceBB}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
@@ -171,11 +171,11 @@ Indexing the atoms of the backbone trace with \eql{s\in [0,s-1]}, these
 torsion angles are as follows:
 
 \li The first one uses rotates around the covalent bond connecting
-the residue to the previous one. 
+the residue to the previous one.
 Its first atom has offset -2.
 
 \li The last one rotates around
-the covalent bond connecting the residue to the next one. 
+the covalent bond connecting the residue to the next one.
 Its first atom has offset \eql{s-2}
 
 In total, we therefore get \eql{s-2+2+1=s+1} angles.  Note that for
@@ -205,7 +205,7 @@ Therefore it suffices to provide 3 functions:
 <tr><td>
 <IMG align="MIDDLE" src="../fig/backbone-torsion-angles.png" height="300"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> Backbone torsion angles with a backbone trace of size \eql{s}: \eql{s+1} angles.  </b>
 Application: 4 torsion angles for a protein since its backbone trace is \eql{[N, CA, C]}
 </td></tr>
@@ -230,19 +230,17 @@ In that case, we assume that the table
 \subsection sec-Linear_polymer_representation-generic Generic functions and accessors
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<br><p><b> (Important) accessors.</b> 
+<br><p><b> (Important) accessors.</b>
 The implementation of the generic functions presented in the previous section  use the following generic accessors:
 
-\tored{new/check}
-
 The following comments are in order:
-\li Atoms iterators return const references, as one should not be able to modify atoms from 
+\li Atoms iterators return const references, as one should not be able to modify atoms from
 Molecular_system.
 
 \li Residue_atoms_iterator sanity checks that atoms are present in the covalent structure
 by fetching their corresponding nodes using their serial atom number
 
-\li Getting atoms using atom names through get_atom() and get_incident_atom() return a <bool, Atom *> 
+\li Getting atoms using atom names through get_atom() and get_incident_atom() return a <bool, Atom *>
 pair to cover the case where the atom is not found.
 
 
@@ -274,19 +272,23 @@ This process stops when the next atom in the list is not embedded or the end of 
 at which point all available dihedral angles of the side chain have been covered and an iterator end is returned.
 
 
-The reader is referred to  the  class SBL::CSB::T_Polypeptide_chain_representation of the 
-package \sbl_ref_package{Protein_representation} for more details.
+The reader is referred to  the  following classes for more details:
+\li class SBL::CSB::T_Polypeptide_chain_representation of the package \sbl_ref_package{Protein_representation},
+\li class SBL::CSB::T_Nucleic_acid_representation of the package \sbl_ref_package{Nucleic_acid_representation}.
 
 
 \subsection sec-Linear_polymer_representation-cons Construction
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{mention builders and loaders}
+The reader is referred to the following resources for the construction of linear polymers:
+
+\li package  \sbl_ref_package{Molecular_covalent_structure} , section \ref mcs-inst of the package,
+\li package \sbl_ref_package{Biomolecule_representation}
 
 \subsection sec-Linear_polymer_representation-advanced Advanced
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The xyz coordinates are accessible in two guises:
+The \eql{xyz} coordinates are accessible in two guises:
 
 \li Coordinates from the atom of the molecular system. These coordinates are static are do not change over time in the course
 of a simulation.
@@ -313,10 +315,10 @@ This explains the following design:
 Two examples are provided in the SBL:
 
 \li For proteins, see \sbl_ref_package{Protein_representation} : the class SBL::CSB::T_Polypeptide_chain_representation   inherits
-from SBL::CSB::T_Linear_polymer_representation
+from SBL::CSB::T_Linear_polymer_representation.
 
-\li For nucleic acids: package to be released soon -- summer/fall 2025.
-
+\li For nucleic acids: see \sbl_ref_package{Nucleic_acid_representation} : SBL::CSB::T_Nucleic_acid_representation
+ inherits from SBL::CSB::T_Linear_polymer_representation.
 
 \sbl_end_package_user_manual{Linear_polymer_representation}
 */

@@ -65,7 +65,7 @@ int main(int argv, char** argc){
   for(auto na : nas)
     for(Nucleic_acid_representation::Polynucleotide_chains_iterator  it = na->chains_begin(); it != na->chains_end(); it++)
       stats_polynucleotide_chain(it->second);
-  
+
   return 0;
 
 }
@@ -77,7 +77,7 @@ int main(int argv, char** argc){
 This section presents the architecture for handling biomolecules.
 
 To facilitate reading, recall that a
-<em>builder </em> builds a data structure, while a 
+<em>builder </em> builds a data structure, while a
 <em>loader </em> loads a PDB/mmCIF file and calls a builder.
 
 \subsection sec-Biomolecule_representation-archi Architecture
@@ -88,7 +88,7 @@ In short, the construction of biomolecules from a PDB/mmCIF file is handled  as 
 <ul>
 <li> Step 0. The molecular system is loaded from the PDB/mmCIF file.</li>
 
-<li> Step 1. 
+<li> Step 1.
 <ol>
 <li> A unique molecular covalent structure is built, in two steps:
 first, the residues of the molecular systems are linked into polymer chains of amino acids or nucleotides;
@@ -97,7 +97,7 @@ second, each polymer chain is added to the MCS.
 In general, polypeptide and polynucleotide chains are
 disconnected. Which means that upon building all polymers, the number
 of connected components of the MCS is exactly the number of
-chains. 
+chains.
 
 </li>
 
@@ -116,8 +116,6 @@ connecting a protein and a nucleic acid.
 \sbl_end{remark}
 
 We now detail these steps and the associated classes.
-
-\fc{algorithm not properly formatted}
 
 \f{algorithm}{
 \begin{algorithmic}[1]
@@ -146,8 +144,8 @@ common functionalities -- Fig.  \ref fig-builders-diamond.
 We have seen in the
 \sbl_ref_package{Molecular_covalent_structure} package that various
 instantiations of MCS are available, corresponding to the pieces of
-information associated with an atom.  As detailed in section \ref
-mcs-inst , the corresponding suffixes are FIT, FIAT, HIT, and HIAT.
+information associated with an atom.  As detailed in section
+\ref mcs-inst, the corresponding suffixes are FIT, FIAT, HIT, and HIAT.
 
 \anchor fig-builders-diamond
 <center>
@@ -155,9 +153,9 @@ mcs-inst , the corresponding suffixes are FIT, FIAT, HIT, and HIAT.
 <tr><td>
 <IMG align="MIDDLE" src="../fig/builders-diamond-pattern.png" style="width:75%;"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> Molecular covalent structure builders: the diamond pattern used for biomolecules.</b>
-The generic builder handles operations common to all linear polymers. The two derived classes 
+The generic builder handles operations common to all linear polymers. The two derived classes
 handle chains of amino acids and nucleotides, respectively.
 Finally, the builder for biomolecules uses the previous two as template parameters,
 to convert connected stretches of residues into a molecular covalent structure.
@@ -166,7 +164,7 @@ to convert connected stretches of residues into a molecular covalent structure.
 </center>
 
 
-<br><p><b> The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</b> 
+<br><p><b> The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</b>
 A MCS builder for  biomolecules requires template parameters specifying a builder for proteins and one for nucleic acids.
 Given these template parameters, the sketch of the construction, using
 a switch to distinguish proteins from nucleic acids, is as follows:
@@ -185,7 +183,7 @@ File: Molecular_covalent_structure_builder_biomolecules.hpp
 	  {m_build_type = BUILD_PROTEIN; S.record_type(chainid, BUILD_PROTEIN); std::cerr << "Building a protein\n"; }
 	else if (is_sequence_of_nucleotides(residue_info))
 	  {m_build_type = BUILD_NA; S.record_type(chainid, BUILD_NA);  std::cerr << "Building a nucleic acid\n"; }
-	
+
 }
 
 }
@@ -208,7 +206,7 @@ File: Molecular_covalent_structure_loader.hpp
     void T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
     load_molecular_covalent_structures(void) {
 
-    // Step 1: building the global MCS 
+    // Step 1: building the global MCS
     for (auto& fp : Base::m_loaded_file_paths) {
 
 	  // Residues associated to a given chain: map the chain name to its residues
@@ -231,7 +229,7 @@ File: Molecular_covalent_structure_loader.hpp
 \li The code shown here is generic. When the builder passed is a builder for biomolecules, it can create
 subgraphs corresponding to polypeptide or polynucleotide chains. But it can also be passed a builder for proteins only (package \sbl_ref_package{Protein_representation}), or for nucleic acids only (package \sbl_ref_package{Nucleic_acid_representation}).
 
-<br><p><b> Step 2: building the protein and nucleic acid representations with the Biomolecule representation loader.</b> 
+<br><p><b> Step 2: building the protein and nucleic acid representations with the Biomolecule representation loader.</b>
 
 The biomolecule representation loader is parameterized by the two returned types
 (ProteinRepresentation and NucleicAcidRepresentation), and the class used to perform Step 1 (the MCSLoader).

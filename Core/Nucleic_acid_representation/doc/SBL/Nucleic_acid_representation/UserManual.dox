@@ -44,7 +44,7 @@ The principle classes provided for nucleic acids are:
 
 \li Class SBL::CSB::T_Polynucleotide_chain_representation : to access geometric, topological and biochemical information for a single polynucleotide chain.
 \li Class SBL::CSB::T_Nucleic_acid_representation:  to access the chains of a Nucleic acid quaternary structure.
-\li Class SBL::IO::T_Nucleic_acid_representation_loader : to create instances of the previous two classes. 
+\li Class SBL::IO::T_Nucleic_acid_representation_loader : to create instances of the previous two classes.
 
 Recall that a PDB file may define several geometric models, typically if the structure is determined by NMR.  If so, the loader forces the choice of one model. For this
 model, a SBL::CSB::T_Nucleic_acid_representation containing instances
@@ -113,7 +113,7 @@ are present for a single entity in the PDB file-- a common case for NMR structur
     G 1
     Building a nucleic acid
     G 1
-    Covalent Structure File Loader statistics: 
+    Covalent Structure File Loader statistics:
     -- -- Number of molecular covalent structures: 1
     -- Molecular covalent structure 0:
     -- -- Number of particles: 548
@@ -121,7 +121,7 @@ are present for a single entity in the PDB file-- a common case for NMR structur
     -- -- Number of bonds: 587
     -- -- Number of embedded bonds: 219
     -- -- Number of disulfide bonds: 0
-    Nucleic_acid Representation Loader statistics: 
+    Nucleic_acid Representation Loader statistics:
     Number of loaded nucleic_acids: 1
     Details for each nucleic acid :
     -- structure 1:
@@ -142,29 +142,29 @@ through the presence of a 1- or 2-character residue name (RNA or DNA, respective
 for the first residue in the PDB file, as opposed to a 3-character amino-acid residue
 name used to assign the "Protein" type for polypeptide chains.
 
-\tored{Details are provided in the section
-<em>The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</em> 
-of the package \sbl_ref_package{Biomolecule_representation}.}
+Details are provided in the section
+<em>The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</em>
+of the package \sbl_ref_package{Biomolecule_representation}.
 
 \subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Accessing information at the residue and atom level of the polynucleotide chain is done just as in the case of
-the Polypeptide chain, explained in \tored{Section \ref sec-Protein_representation-using of 
-the package \sbl_ref_package{Protein_representation}.}
+the Polypeptide chain, explained in Section \ref sec-Protein_representation-using of
+the package \sbl_ref_package{Protein_representation}.
 
 The atom composition of the polynucleotide chain is distinct from that of polypeptide chains,
 notably by the presence of phosphorus in phosphate group of each residue of the chain backbone.
 
 \verbatim
-    -- Number of atoms of each type : 
+    -- Number of atoms of each type :
     -- -- C : 90
     -- -- N : 20
     -- -- O : 80
     -- -- P : 10
     -- -- min / max / average of temperature factors : 35.67 68.32 43.936
 
-    -- Calculate number of residues of each type : 
+    -- Calculate number of residues of each type :
     -- -- U : 10
     Num residues: 10
     -- -- Found in the backbone between resids -4  and 5 : 10 P, 10 C4'.
@@ -315,7 +315,7 @@ The result is identical, with the advantage is that a single syntax can thus be 
 For instance, in the following code, a simple modification of the enum assigned to "chosen_angle"
 adapts the iterator to each of the 6 backbone angles in turn.
 Finally, at the end of this code block, the non-backbone dihedral angle enum `NT_pyr` (referring to the nucleotide \eql{\chi} angle)
-allows calculating the orientation of the pyrimidine base Uracil with respect to the ribose sugar in each residue. 
+allows calculating the orientation of the pyrimidine base Uracil with respect to the ribose sugar in each residue.
 
 \code
     // Iterate over beta dihedrals using a different Chosen_angle_iterator
@@ -549,7 +549,7 @@ The current list of enums and the s_da_map may be extended to include other dihe
 
 Together, an enum `NT_<anglename>` and a corresponding `s_da_map` entry allow the programmer to use
 the generic iterator `Chosen_angle_iterator` to calculate the specified dihedral angle.
-This is because the Chosen_angle_iterator, declared in `Linear_polymer_representation`, is a 
+This is because the Chosen_angle_iterator, declared in `Linear_polymer_representation`, is a
 <a HREF="https://www.boost.org/doc/libs/1_84_0/libs/iterator/doc/filter_iterator.html"> boost filter iterator </a>
 that uses an instance of the class `Is_Chosen_angle` as a predicate, i.e.:
 \code
@@ -565,9 +565,9 @@ referring to the 4-tuple of atom names, which matches or does not match that of 
     class T_Linear_polymer_representation<ParticleTraits, MolecularCovalentStructure, ConformationType, DAMT>::Is_Chosen_angle
     {
     private:
-      typedef typename DAMT::key_type    DA_key_type; 
+      typedef typename DAMT::key_type    DA_key_type;
       DA_key_type chosen_angle;
-      
+
     public:
       Is_Chosen_angle(DA_key_type angle) : chosen_angle(angle) {}
       bool operator()(const Dihedral_angle& t)const{ return t.has_type(chosen_angle);}
@@ -594,8 +594,8 @@ For the polynucleotide chain type `T_Polynucleotide_chain_representation`, the b
     this->m_backbone_trace.push_back("O3'");
     this->m_backbone_trace_size = this->m_backbone_trace.size();
 \endcode
-(This can be compared to the three atoms N-CA-C used to define an amino aid residue in 
-\tored{the class SBL::Protein_representation::T_Polypeptide_chain_representation .})
+(This can be compared to the three atoms N-CA-C used to define an amino aid residue in
+the class SBL::CSB::T_Polypeptide_chain_representation .)
 
 The union of these atoms for all residues constitutes the backbone of the linear chain.
 The Cartesian coordinates of sequential 4-tuples of the (embedded) atoms indicated in the backbone trace allow computing
@@ -656,7 +656,7 @@ beginning with the C4' atom in the nucleotide backbone and wrapping around the r
 extending to include two heavy atoms in the pyrimidine or purine base. In `Polynucleotide_chain_representation.hpp` one thus sees:
 \code
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
-    const std::map<std::string, std::vector<std::string>> 
+    const std::map<std::string, std::vector<std::string>>
     T_Polynucleotide_chain_representation<ParticleTraits, MolecularCovalentStructure, ConformationType>::SIDE_CHAIN_ATOMS_REFERENCE_TABLE = {
       {"A", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
       {"G", {"C4'", "O4'", "C1'", "C2'", "C3'", "C4'", "O4'", "C1'", "N9", "C4"}},
@@ -686,6 +686,27 @@ a map is provided:
 As mentioned above, and as can be seen from the IUPAC figure shown at the top of this section,
 the ribose angle Nu_3 is coaxial with the backbone angle delta (and defined in the opposite sense), and the angle Nu_0b is coaxial
 with the standard definition Nu_0.
+
+
+\section sec-prep-code-examples Example
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{snippet, as for proteins}
+
+\section sec-prot-reps-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers several useful programs to inspect properties of
+nucleic acids  / their conformations:
+
+\tored{Charles: revamp}
+
+\li <b>sbl-na-info.exe</b>:  loads nucleic acid chain(s) form a PDB
+file, and parses it to deliver a variety of statistics (number of
+a.a. of each type, center of mass of the structure, calculation of
+internal coordinates and average statistics, etc.) Note that the
+corresponding code of interest for developers that wish to use this
+package to develop novel applications.
 
 \sbl_end_package_user_manual{Nucleic_acid_representation}
 */
