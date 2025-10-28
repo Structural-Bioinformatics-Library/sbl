@@ -62,7 +62,7 @@ double to_degrees(double angle){
 void stats_residue(Polynucleotide_chain& P, Residue& res){
 
   int i = 0;
-  std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
+  std::cout << "Residue " << res.residue_name() << " chain " << P.get_chain_id() << " sequence number is "  << res.residue_sequence_number() << "\n";
   for (Polynucleotide_chain::Residue_atoms_iterator it = P.atoms_begin(res); it != P.atoms_end(res); it++){
     auto at = *it;
     std::cout << "Atom-in-residue: " << i++ << " " << at.atom_serial_number()  << " " << at.atom_name() << std::endl;
@@ -319,7 +319,7 @@ void stats_chain(Polynucleotide_chain& P){
       mean_angle +=  angle;
       num_angles++;
     }
-  std::cout << "-- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
+  std::cout << "-- -- Mean base chi angle (using Chosen_angle_iterator): " << to_degrees((mean_angle/num_angles)) << std::endl;
 }  
 
 int main(int argv, char** argc){

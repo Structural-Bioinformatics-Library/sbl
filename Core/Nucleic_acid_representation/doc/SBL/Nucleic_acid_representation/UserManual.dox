@@ -51,7 +51,7 @@ model, a SBL::CSB::T_Nucleic_acid_representation containing instances
 of  SBL::CSB::T_Polynucleotide_chain_representation is returned.
 
 
-\section sec-Nucleic_acid_representation-functionality Using the Nucleic_acid and Polynucleotide representations
+\section sec-Nucleic_acid_representation-using Using the Nucleic_acid and Polynucleotide representations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The demo program `sbl-na-info.cpp` provides examples of using the different functionalities in Nucleic acid and Polynucleotide chain representations in the SBL.
@@ -408,7 +408,7 @@ for a given nucleotide in the polynucleotide chain.
 This demonstration makes use of the general function `get_backbone_torsion_angle()`, which makes use of
 the order of backbone atom names in the "backbone trace" for a nucleotide residue, as defined in `Polynucleotide_chain_representation.hpp`.
 \code
-  std::cout << "Residue " << res.residue_name() << " sequence number is "  << res.residue_sequence_number() << "\n";
+  std::cout << "Residue " << res.residue_name() << " chain " << P.get_chain_id() << " sequence number is "  << res.residue_sequence_number() << "\n";
   ...
   // Calculate by iterating over backbone dihedral angle names with backbone dihedral angle offset map
   std::cout << "==> Iterate over backbone dihedral-angle names to get dihedral angles" << std::endl;
@@ -425,7 +425,7 @@ over a list of backbone dihedral angle names and providing an offset value along
 (Details of the calculation are given in the Implementation section below.)
 
 \verbatim
-    Residue U sequence number is -4
+    Residue U chain F sequence number is -4
     ==> Iterate over backbone dihedral-angle names to get dihedral angles
     NT_alpha (offset -1) : -999
     NT_beta (offset 0) : 159.758
@@ -681,10 +681,14 @@ the ribose angle Nu_0b is coaxial with the standard definition Nu_0, and the rib
 angle Nu_3 is coaxial with (and anti-parallel to) the backbone angle delta.
 
 
-\section sec-prep-code-examples Example
+\section sec-prep-code-examples Example code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{snippet, as for proteins}
+The following example is the tutorial example presented in section
+\ref sec-Nucleic_acid_representation-using snippet by snippet :
+
+\include "Nucleic_acid_representation/example_nucleic_acid_representation.cpp"
+
 
 \section sec-prot-reps-applis Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
