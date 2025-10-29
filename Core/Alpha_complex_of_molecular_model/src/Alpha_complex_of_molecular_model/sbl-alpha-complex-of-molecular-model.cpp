@@ -102,21 +102,29 @@ int main(int argc, char *argv[]){
   if ( vm["vertices"].as<bool>()){
 
       std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-vertex-classification.txt");
-      std::cout << boost::format("Dumping alpha shape vertex classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
+      std::string ofname_xyz = boost::regex_replace(ifname, re_dot_pdb, "-xyz.txt");
+      
+      std::cout << boost::format("Dumping alpha shape vertex classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname;
+      std::cout << boost::format("Dumping xyz coords into output file %s\n") % ofname_xyz;
       std::cout << std::flush;
-
-      std::ofstream ofile;
-      ofile.open( ofname );
-
+      
+      std::ofstream ofile;     ofile.open( ofname );
+      std::ofstream ofile_xyz; ofile_xyz.open( ofname_xyz );
+      
       for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
           typename Alpha_complex::Vertex_handle v1 = it;
           if (v1->has_particle()){
                 typename Particle_traits::Particle_type w1 = v1->get_particle();
+		unsigned tmp = w1.atom_serial_number();
 		boost::format fm("%d %s\n"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
 		ofile << fm; nv++;
+		
+		boost::format fm2("%d %.6f %.6f %.6f\n"); fm2 % w1.atom_serial_number() % w1.x() % w1.y() % w1.z();
+		ofile_xyz << fm2;
 	  }
       }//for
       ofile.close();
+      ofile_xyz.close();
       std::cout << " -- " << nv << " of them\n";
   }
 
