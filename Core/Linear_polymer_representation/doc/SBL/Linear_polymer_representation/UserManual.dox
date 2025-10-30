@@ -35,7 +35,7 @@ via iterators:
 \section sec-Linear_polymer_representation-concepts Concepts and prerequisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-Linear_polymer_representation-one One
+\subsection sec-Linear_polymer_representation-reps Representations for polymers and their atoms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b> Biomolecules: a mix of geometry, topology, biophysics, and biology.</b>
@@ -70,8 +70,16 @@ and \sbl_ref_package{Landscape_explorer} .
 
 
 <br><p><b> Indices.</b>
-The manipulation of atoms involves three sets of indices:
-\li Atomid: the index provided in the PDB file, possibly not contiguous.
+The manipulation of atoms involves the following sets of indices:
+
+\li Serial number. The integer used to index the ATOM. Note that
+<a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html"> entities with a serial number</a> are:
+ATOM, HETATM, ANISOU, and TER.
+
+\li Atomid: the index assigned to the atom generally by the parser loading the PDB/cif file.
+May not coincide with the serial number, due in particular
+to <a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html">
+serial numbers of TER tags</a> used to separate chains.
 
 \li Linear position: atom position in the structure, once gaps have
 been removed. A plain linear ordering from 0 to n-1, if there are n
@@ -87,6 +95,21 @@ Finally, recall that an atom is termed <em>embedded </em> if it has
 Cartesian coordinates. In particular, all missing atoms in a PDB files
 are stored in the graph representing the molecule, but are not
 embedded.
+
+
+\sbl_begin{remark}
+As detailed in 
+\sbl_ref_package{Molecular_system}, we use the library
+<a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> to parse PDB/mmCIF files. 
+Doing so, atom ids are set as follows:
+\verbatim
+Member counter defined on the PDBFileParser class:
+src/pdb/pdb2cif.cpp: int mAtomID = 0; (class member)
+Incremented per atom in PDBFileParser::ParseCoordinate and written into atom_site.id:
+src/pdb/pdb2cif.cpp: inside ParseCoordinate(int modelNr)
+++mAtomID;
+\endverbatim
+\sbl_end{remark}
 
 <br><p><b> Concepts.</b>
 We briefly review the main concepts used in this package, and refer

@@ -37,6 +37,11 @@ Molecular system > Molecular model > Molecular chain > Molecular residue > Molec
 
 \li   Molecular atoms represent individual atoms within the biomolecule, such as carbon, nitrogen, oxygen, etc in the most classical sense. Nonetheless, they can represent larger components (assembly of atoms, or particles in alternative computational models). They possess properties like Cartesian coordinates, which define their positions in three-dimensional space.
 
+<br><p><b> Atoms and indices.</b>
+As detailed in section \ref sec-Linear_polymer_representation-reps, the manipulation of atoms
+involves several sets of indices which depend of the particular data structure used for the application at hand.
+
+
 
 \subsection sec-Molecular_system-atom-filtering Input files and filtering of atoms
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
