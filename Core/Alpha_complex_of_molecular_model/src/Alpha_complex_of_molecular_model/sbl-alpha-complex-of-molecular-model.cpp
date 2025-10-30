@@ -114,13 +114,14 @@ int main(int argc, char *argv[]){
       for(Alpha_complex::Finite_vertices_iterator  it = A.finite_vertices_begin() ; it != A.finite_vertices_end()   ; it++) {
           typename Alpha_complex::Vertex_handle v1 = it;
           if (v1->has_particle()){
-                typename Particle_traits::Particle_type w1 = v1->get_particle();
-		unsigned tmp = w1.atom_serial_number();
-		boost::format fm("%d %s\n"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
-		ofile << fm; nv++;
+	    //std::cerr << "radius " << sqrt(v1->point().weight()) << " " << v1->point().point() << "\n";
+	    typename Particle_traits::Particle_type w1 = v1->get_particle();
+	    //unsigned asn = w1.atom_serial_number();
+	    boost::format fm("%d %s\n"); fm %  w1.atom_serial_number() % classification_names[A.classify(v1)] ;
+	    ofile << fm; nv++;
 		
-		boost::format fm2("%d %.6f %.6f %.6f\n"); fm2 % w1.atom_serial_number() % w1.x() % w1.y() % w1.z();
-		ofile_xyz << fm2;
+	    boost::format fm2("%d %.6f %.6f %.6f\n"); fm2 % w1.atom_serial_number() % w1.x() % w1.y() % w1.z();
+	    ofile_xyz << fm2;
 	  }
       }//for
       ofile.close();
