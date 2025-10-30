@@ -210,7 +210,7 @@ namespace SBL {
 
         // Sidechain dihedral-angle names vector
         this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
-	  }
+      }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
       \brief Builds a chain based on the biophysical information from the input model, the topology from the input covalent structure, and the geometry from the input conformation

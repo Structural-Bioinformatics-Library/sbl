@@ -97,17 +97,11 @@ are stored in the graph representing the molecule, but are not
 embedded.
 
 
-\sbl_begin{remark}
-As detailed in 
-\sbl_ref_package{Molecular_system}, we use the library
-<a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> to parse PDB/mmCIF files. 
-Doing so, atom ids are set as follows:
+\sbl_begin{remark} As detailed in the package \sbl_ref_package{Molecular_system}, we use the library
+<a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> to parse PDB/mmCIF files.  Doing so, atom ids are set as follows:
 \verbatim
-Member counter defined on the PDBFileParser class:
-src/pdb/pdb2cif.cpp: int mAtomID = 0; (class member)
-Incremented per atom in PDBFileParser::ParseCoordinate and written into atom_site.id:
-src/pdb/pdb2cif.cpp: inside ParseCoordinate(int modelNr)
-++mAtomID;
+class PDBFileParser : defines  int mAtomID = 0; (class member)
+Function PDBFileParser::ParseCoordinate(int modelNr) performs the increment: ++mAtomID;
 \endverbatim
 \sbl_end{remark}
 
@@ -140,6 +134,20 @@ For proteins, one has:
           {P_phi, std::make_tuple("C", "N", "CA", "C")},
           {P_psi, std::make_tuple("N", "CA", "C", "N")},
           {P_omega,std::make_tuple("CA", "C", "N", "CA")}
+        };
+\endverbatim
+And for nucleic acids:
+\verbatim
+        Base::s_da_map =  {
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
+          {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
+          {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+          {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},  // here P is in residue i+1
+          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // here P and O5' are in residue i+1
+          //The following are the orientation dihedral "Chi" for pyrimidine/purine bases
+          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},  // same as Chi (pyrimidine base)
+          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}   // same as Chi (purine base)
         };
 \endverbatim
 \sbl_end{example}
