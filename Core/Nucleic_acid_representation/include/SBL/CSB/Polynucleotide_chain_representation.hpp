@@ -217,6 +217,7 @@ namespace SBL {
 	init();
       }
 
+
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
       \brief Builds a chain based on the biophysical information from the input model, the topology from the input covalent structure, and the geometry from the input conformation
 	  \param m input chain from a biophysical  model
