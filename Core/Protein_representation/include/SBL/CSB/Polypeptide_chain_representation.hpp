@@ -183,14 +183,11 @@ namespace SBL {
       //! @{
 
     public:
-
-      /** \fn T_Polypeptide_chain_representation()
-      \brief Builds an empty polypeptide chain*/
-      T_Polypeptide_chain_representation() {
+      void init(){
         this->m_backbone_trace.push_back("N"); // xfc: check why this-> is mandatory here?
         this->m_backbone_trace.push_back("CA");
         this->m_backbone_trace.push_back("C");
-	    	this->m_backbone_trace_size = 3;
+	this->m_backbone_trace_size = 3;
 
         Base::s_da_map =  {
           {P_phi, std::make_tuple("C", "N", "CA", "C")},
@@ -206,7 +203,12 @@ namespace SBL {
           {"P_psi", 0},
           {"P_omega+", 1}
         };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
+      }
 
+      /** \fn T_Polypeptide_chain_representation()
+      \brief Builds an empty polypeptide chain*/
+      T_Polypeptide_chain_representation() {
+	init();
       }
 
       /** \fn T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -215,28 +217,8 @@ namespace SBL {
       \param s input covalent structure
       \param c input geometrical conformation
       */
-      T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc):
-    Base(c,s,mc) {
-        this->m_backbone_trace.push_back("N");
-        this->m_backbone_trace.push_back("CA");
-        this->m_backbone_trace.push_back("C");
-       	this->m_backbone_trace_size = 3;
-    
-        Base::s_da_map =  {
-          {P_phi, std::make_tuple("C", "N", "CA", "C")},
-          {P_psi, std::make_tuple("N", "CA", "C", "N")},
-          {P_omega,std::make_tuple("CA", "C", "N", "CA")}
-        };
-
-        // chr Define map that can be iterated over to easily obtain backbone dihedral info.
-        // But an alternative would be to create a Backbone_dihedral_iterator in Linear_polymer_chain
-        this->da_backbone_names = {"P_omega-", "P_phi", "P_psi", "P_omega+"}; // Define angle order if needed
-        this->da_backbone_offset_map =  {
-          {"P_omega-", -2},
-          {"P_phi", -1},
-          {"P_psi", 0},
-          {"P_omega+", 1}
-        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
+      T_Polypeptide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc):   Base(c,s,mc) {
+	init(); 
       }
       
 
