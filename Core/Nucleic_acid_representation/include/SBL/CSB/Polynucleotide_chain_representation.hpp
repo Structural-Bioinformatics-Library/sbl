@@ -224,8 +224,7 @@ namespace SBL {
 	  \param s input covalent structure
 	  \param c input geometrical conformation
       */
-      T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc):
-	Base(c,s,mc) {
+      T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc): Base(c,s,mc) {
 	init();
       }
 
