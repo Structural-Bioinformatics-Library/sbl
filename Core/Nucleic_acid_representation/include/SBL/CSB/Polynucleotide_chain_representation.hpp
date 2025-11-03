@@ -175,7 +175,7 @@ namespace SBL {
 
       /** \fn T_Polynucleotide_chain_representation()
       \brief Builds an empty chain*/
-      T_Polynucleotide_chain_representation() {
+      void init(){
         this->m_backbone_trace.push_back("P"); // xfc: check why this-> is mandatory here?
         this->m_backbone_trace.push_back("O5'");
         this->m_backbone_trace.push_back("C5'");
@@ -210,6 +210,11 @@ namespace SBL {
 
         // Sidechain dihedral-angle names vector
         this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
+
+      }
+
+      T_Polynucleotide_chain_representation() {
+	init();
       }
 
       /** \fn T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& c)
@@ -220,40 +225,8 @@ namespace SBL {
       */
       T_Polynucleotide_chain_representation(Chain& c, Molecular_covalent_structure& s, const Conformation_type& mc):
 	Base(c,s,mc) {
-        this->m_backbone_trace.push_back("P");
-        this->m_backbone_trace.push_back("O5'");
-        this->m_backbone_trace.push_back("C5'");
-        this->m_backbone_trace.push_back("C4'");
-        this->m_backbone_trace.push_back("C3'");
-        this->m_backbone_trace.push_back("O3'");
-        this->m_backbone_trace_size = this->m_backbone_trace.size(); // chr assign automatically
-
-        Base::s_da_map =  {
-          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
-          {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
-          {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
-          {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
-          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},
-          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // P and O5' here are in residue i+1
-          //The following are the orientation dihedral "Chi" for pyrimidine/purine bases
-          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},
-          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}
-        };
-
-        // Backbone diheral-angle names vector and corresponding offset map specifying backbone dihedrals.
-        this->da_backbone_names = {"NT_alpha", "NT_beta", "NT_gamma", "NT_delta", "NT_epsilon", "NT_zeta"}; // Defines angle order
-        this->da_backbone_offset_map =  {
-          {"NT_alpha", -1},
-          {"NT_beta", 0},
-          {"NT_gamma", 1},
-          {"NT_delta", 2},
-          {"NT_epsilon", 3},
-          {"NT_zeta", 4}
-        };  // Offset in backbone_trace specifying first atom of backbone dihedral 4-tuple
-
-        // Sidechain dihedral-angle names vector
-        this->da_sidechain_names = {"Nu_0", "Nu_1", "Nu_2", "Nu_3", "Nu_4", "Nu_0b", "Chi"};
-	  }
+	init();
+      }
 
       //! @}
       //! \name Operators
