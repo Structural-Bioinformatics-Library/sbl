@@ -1,0 +1,6 @@
+-f
+-P
+-P
+--water
+--hetatoms
+-d

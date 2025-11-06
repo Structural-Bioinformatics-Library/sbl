@@ -90,20 +90,20 @@ class MISA_preprocessor:
                 sys.exit()
             for line in lines:
                 if not re.search("^#", line): # Comment
-                    re_window = re.compile("\[([\w, -._]+)\]")
+                    re_window = re.compile(r"\[([\w, -._]+)\]")
                     rem = re_window.search(line)
                     if rem:
                         if self.verbose in [1,3]:
                             print('window found ', rem.group(1))
                         window_spec     = rem.group(1) # 'MISA_id (begin_idx_1, end_idx_1) (begin_idx_2, end_idx_2)...'
-                        MISA_id_window  = re.findall("^[\w\.\-\_\/]+", window_spec)[0] # MISA_id associated to the window
-                        list_subwindows = re.findall("\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...]
-                        re_subwindow    = re.compile("(\d+)[\s\-\,]+(\d+)")
+                        MISA_id_window  = re.findall(r"^[\w\.\-\_\/]+", window_spec)[0] # MISA_id associated to the window
+                        list_subwindows = re.findall(r"\((\s*[\d]+[\s,-]+[\d]+\s*)\)", window_spec) # [ 'begin_idx_1, end_idx_1', 'begin_idx_2, end_idx_2', ...]
+                        re_subwindow    = re.compile(r"(\d+)[\s\-\,]+(\d+)")
                         for subwindows in list_subwindows: # 'begin_idx_1, end_idx_1'
                             (begin_idx, end_idx) = (int(re_subwindow.search(subwindows).group(1)), int(re_subwindow.search(subwindows).group(2)))
                             windows[MISA_id_window].append(((' ', begin_idx, ' ') , (' ', end_idx, ' ')))
                     else: # Either a window spec, or an intervor spec on a line
-                        pdbfile_match = re.findall("^[\w\/\.\-\_]+", line) # Handle blank lines
+                        pdbfile_match = re.findall(r"^[\w\/\.\-\_]+", line) # Handle blank lines
                         if len(pdbfile_match) > 0:
                             if self.verbose in [1,3]:
                                 print('file spec found in ',line)
@@ -121,12 +121,12 @@ class MISA_preprocessor:
             print('Processing :', pdbfile_match)
         pdbfile         = pdbfile_match[0]
         pdbid           = pdbfile.split('/')[-1].split('.pdb')[0]
-        list_tuples     = re.findall("\(\s*([\w\s,\-\_]+)\s*\)", line)
+        list_tuples     = re.findall(r"\(\s*([\w\s,\-\_]+)\s*\)", line)
         new_pdb_complex = defaultdict(list)
         misa_chain_ids  = {} # misa_chain_ids[chain_name] = misa_chain_id
         for i,tple_str in enumerate(list_tuples):
             # splitted_tuple = tple_str.split(', ')
-            splitted_tuple = re.findall('[\w\-\.\_]+', tple_str) # [intervor_partner_id, chain_name, MISA_id, tag]
+            splitted_tuple = re.findall(r'[\w\-\.\_]+', tple_str) # [intervor_partner_id, chain_name, MISA_id, tag]
             new_pdb_complex[splitted_tuple[2]].append(splitted_tuple[1])
             misa_chain_ids[splitted_tuple[1]] = splitted_tuple[2] + "_" + str(new_pdb_complex[splitted_tuple[2]].index(splitted_tuple[1])) # antibody_0
         bound_status = 'u' # Default is unbound
@@ -134,7 +134,7 @@ class MISA_preprocessor:
             bound_status = 'b'
         for i,tple_str in enumerate(list_tuples):
             # splitted_tuple = tple_str.split(', ') # [intervor_partner_id, chain_name, MISA_id, tag]
-            splitted_tuple = re.findall('[\w\-\.\_]+', tple_str) # [intervor_partner_id, chain_name, MISA_id, tag]
+            splitted_tuple = re.findall(r'[\w\-\.\_]+', tple_str) # [intervor_partner_id, chain_name, MISA_id, tag]
             splitted_tuple.append(misa_chain_ids[splitted_tuple[1]]) # We add the more specific MISA_id
             file_specs[(pdbid,bound_status)].append(tuple(splitted_tuple))
         for key,val in new_pdb_complex.items():
@@ -164,18 +164,19 @@ class MISA_preprocessor:
                 self._run_intervor_calculation(pdb_id2path[pdbid], pdb_complex[intervor_partners[0]], pdb_complex[intervor_partners[1]], pymol_export=pymol_export)
 
     ## Call to intervor
+    # pymol_export is not used here, both viewers are called
     def _run_intervor_calculation(self, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, pymol_export=False):
         exe = shutil.which('sbl-intervor-ABW-atomic.exe')
         try:
             assert exe != None
         except:
             print('sbl-intervor-ABW-atomic.exe not in PATH')
-        cmd = "%s -f %s -P %s -P %s --water --output-prefix -p %s --directory %s --verbose %s --bsa" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
-        if pymol_export :
-            cmd += " --interface-viewer pymol"
-        if self.verbose in [1,3]:
-            print(cmd)
-        os.system(cmd)
+        for viewer in ['pymol', 'vmd']:
+            cmd = "%s -f %s -P %s -P %s --water --output-prefix -p %s --directory %s --verbose %s --bsa" % (exe, pdbfile, chain_intervor_partner_A, chain_intervor_partner_B, self.p, self.idir, str(self.verbose))
+            cmd += " --interface-viewer %s" % viewer
+            if self.verbose in [1,3]:
+                print(cmd)
+            os.system(cmd)
 
 
     ## Run vorlume on all PDB files
@@ -508,19 +509,55 @@ class Interface_oneside:
     ## Extract the interface of one chain
     def extract_interface(self, pdbid, chain):
         with open("%s/%s_%s_interface_code.txt" %(self.pdir, pdbid, chain), 'r') as icfile:
-            sequence           = icfile.readline()
-            interface_sequence = re.sub("-","",sequence)
-            res_names          = list(interface_sequence)
-            res_names          = [res_name for res_name in res_names if res_name.isalpha()]
+            lines = icfile.readlines()
+            
+            # Parse the new format
+            interface_sequence = ""
+            res_index = []
+            
+            for line in lines:
+                line = line.strip()
+                
+                # Skip header line and empty lines
+                if line.startswith('|') or not line or line.startswith('('):
+                    continue
+                    
+                # Parse lines with format: "start_num sequence end_num"
+                parts = line.split()
+                if len(parts) >= 3:
+                    try:
+                        start_num = int(parts[0])
+                        sequence_part = parts[1]
+                        end_num = int(parts[2])
+                        
+                        # Add sequence part to overall sequence
+                        interface_sequence += sequence_part
+                        
+                        # Generate residue indices for this line
+                        current_pos = start_num
+                        for char in sequence_part:
+                            if char != '-':  # Only record positions with actual residues
+                                res_index.append((' ', current_pos, ' '))
+                            current_pos += 1
+                            
+                    except (ValueError, IndexError):
+                        continue
+            
+            # Clean up the sequence and extract residue names
+            interface_sequence = re.sub("-", "", interface_sequence)
+            res_names = list(interface_sequence)
+            res_names = [res_name for res_name in res_names if res_name.isalpha()]
 
-        with open("%s/%s_%s_interface_resids.txt" %(self.pdir, pdbid, chain), 'r') as irfile:
-                res_index = irfile.readline().split(" ")
-        res_index = [(' ', int(res_id), ' ') for res_id in res_index]
+        # Ensure we have matching lengths
         try:
             assert len(res_index) == len(res_names)
         except:
             print('The parsing of the intervor output has failed : len(res_index) = %i, len(res_names) = %i' % (len(res_index), len(res_names)))
+            print('Interface sequence:', interface_sequence)
+            print('First few res_index:', res_index[:10] if res_index else 'Empty')
+            print('First few res_names:', res_names[:10] if res_names else 'Empty')
             sys.exit()
+        
         return res_index, res_names
 
 
@@ -733,7 +770,6 @@ class MISA:
                 dic_of_chains.pop(chain_name)
             except:
                 pdb.set_trace()
-
 
     ## Compute what character to display at each position of each Istring
     def create_one_istring(self, chain_name):

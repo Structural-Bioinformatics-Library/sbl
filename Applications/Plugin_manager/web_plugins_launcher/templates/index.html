@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>🧪 SBL Plugins Launcher</h1>
+      <div class="badge">{{ plugins|length }} plugins detected</div>
+    </header>
+    <div class="container">
+      <div class="plugins">
+        {% for p in plugins %}
+        <div class="plugin-row" id="row-{{ p.name }}">
+          <img src="/plugin-icon/{{ p.name }}" alt="{{ p.name }} icon" />
+          <div>
+            <div class="plugin-name">{{ p.name }}</div>
+            <div class="badge">{{ p.path }}</div>
+          </div>
+          <div class="plugin-actions">
+            <button class="btn btn-primary" onclick="openPlugin('{{ p.name }}')">Open</button>
+            <button class="btn btn-secondary" onclick="stopPlugin('{{ p.name }}')">Stop</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="footer">Close an opened plugin tab to auto-stop its server. You can also stop it manually here.</div>
+    </div>
+
+    <script>
+      const openedWindows = new Map(); // id -> window
+
+      async function openPlugin(name) {
+        try {
+          const res = await fetch(`/api/start?name=${encodeURIComponent(name)}`, { method: 'POST' });
+          if (!res.ok) {
+            const msg = await res.text();
+            alert(`Failed to start ${name}: ${msg}`);
+            return;
+          }
+          const data = await res.json();
+          const url = data.url;
+          const id = data.id;
+          const win = window.open(url, '_blank');
+          if (!win) {
+            alert('Please allow popups for this site to open the plugin in a new tab.');
+            return;
+          }
+          openedWindows.set(id, win);
+          // Poll for window close to auto-stop the server
+          const interval = setInterval(async () => {
+            const w = openedWindows.get(id);
+            if (!w) { clearInterval(interval); return; }
+            if (w.closed) {
+              clearInterval(interval);
+              openedWindows.delete(id);
+              try {
+                await fetch(`/api/stop?id=${encodeURIComponent(id)}`, { method: 'POST' });
+              } catch (e) { /* ignore */ }
+            }
+          }, 1000);
+        } catch (e) {
+          console.error(e);
+          alert('Unexpected error starting plugin: ' + e);
+        }
+      }
+
+      async function stopPlugin(name) {
+        try {
+          await fetch(`/api/stop?name=${encodeURIComponent(name)}`, { method: 'POST' });
+        } catch (e) { /* ignore */ }
+      }
+
+      // Cleanup on launcher page unload: stop all processes (best effort)
+      window.addEventListener('beforeunload', async () => {
+        for (const [id, w] of openedWindows.entries()) {
+          try { if (!w.closed) w.close(); } catch (_) {}
+          try { await fetch(`/api/stop?id=${encodeURIComponent(id)}`, { method: 'POST', keepalive: true }); } catch (_) {}
+        }
+      });
+    </script>
+  </body>
+</html>

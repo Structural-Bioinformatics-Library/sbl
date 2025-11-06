@@ -16,8 +16,8 @@
 
 Surface areas and volumes of molecular models are fundamental
 quantities in structural bioinformatics.  Two widely used models are
-the van der Waals model and the \sbl_ref{def-SAS-model, solvent
-accessible models}.  The programs of \vorlumepack compute the surface
+the van der Waals model and the \sbl_ref{def-SAS-model, solvent accessible models}. 
+The programs of \vorlumepack compute the surface
 area and the volume of a model defined by a union of balls, following
 the two aforementioned models. The underlying algorithm partitions the
 volume into the restrictions of the balls to their respective Voronoi

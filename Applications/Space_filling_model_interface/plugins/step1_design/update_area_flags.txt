@@ -1,0 +1,1 @@
+-w, Wrap width, The wrpped width for interface string each line

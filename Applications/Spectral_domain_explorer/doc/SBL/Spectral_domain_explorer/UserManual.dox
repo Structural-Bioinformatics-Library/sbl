@@ -525,6 +525,27 @@ for random points on a sphere of various dimension, and generates a csv file con
 \li sbl-spectraldom-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
 which is used to compile \latex{\sblspectraldom}.
 
+\section sec-spectraldom-plugin   Plugins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+We developed VMD, PyMOL, and Web plugins to run \latex{\spectraldom}. To use the MSA mode for these plugins,
+the user needs to prepare the input file as below.
+
+\code{.python}
+import os, subprocess
+
+
+py = subprocess.run("which python3", 
+	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
+pdb_align_exe = subprocess.run("which sbl-pdb-align.py", 
+	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
+
+cmd = "%s %s -f 1ake.pdb 4ake.pdb --chains A A --output-dir ." % (py, pdb_align_exe)
+print(cmd)
+os.system(cmd)
+\endcode
+
+
+
 \section sec-spectraldom-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

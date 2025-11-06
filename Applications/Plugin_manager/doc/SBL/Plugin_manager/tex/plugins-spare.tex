@@ -1,0 +1,254 @@
+\clearpage
+
+
+\tored
+\subsection{Usage}
+This section outlines a minimal, reproducible setup to build the SBL, provision Python dependencies, and install GUI plugins (VMD, PyMOL, Web).
+
+\subsubsection{Clone the repository}
+\begin{lstlisting}[language=bash]
+git clone https://gitlab.inria.fr/abs/sbl.git
+\end{lstlisting}
+
+\subsubsection{Define install and source locations}
+Add the following to your shell profile (\texttt{~/.bashrc} or \texttt{~/.zshrc}) and reload the shell:
+\begin{lstlisting}[language=bash]
+export SBL_DIR=/path/to/sbl
+export SBL_DIR_INSTALL=/path/to/sbl_install
+# location of libcifpp CMake package config
+export cifpp_DIR=/path/to/libcifpp_install/lib/cmake/cifpp
+\end{lstlisting}
+
+\subsubsection{Install libcifpp (required by SBL)}
+If you don't already have \texttt{libcifpp} installed, build and install it once:
+\begin{lstlisting}[language=bash]
+git clone https://github.com/PDB-REDO/libcifpp.git
+cd libcifpp
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/path/to/libcifpp_install
+cmake --build build --target install -j
+\end{lstlisting}
+
+\subsubsection{Configure, build and install SBL}
+Use an out-of-source build and set the install prefix. If \texttt{cifpp\_DIR} is defined, add it to \texttt{CMAKE\_PREFIX\_PATH} so CMake can find it.
+\begin{lstlisting}[language=bash]
+cd "$SBL_DIR"
+mkdir -p build && cd build
+export CMAKE_PREFIX_PATH="$SBL_DIR:${CMAKE_PREFIX_PATH}"
+if [ -n "$cifpp_DIR" ]; then export CMAKE_PREFIX_PATH="$cifpp_DIR:${CMAKE_PREFIX_PATH}"; fi
+cmake .. -DCMAKE_BUILD_TYPE=Release \
+                 -DCMAKE_INSTALL_PREFIX="$SBL_DIR_INSTALL" \
+                 -DSBL_APPLICATIONS=ON
+cmake --build . -j
+cmake --build . --target install
+\end{lstlisting}
+
+\subsubsection{Create a Python environment and install runtime dependencies}
+We recommend a fresh \texttt{mamba/conda} environment for the GUI tools and viewers:
+\begin{lstlisting}[language=bash]
+mamba create -n sbl -c conda-forge \
+    python=3.13 multiprocess matplotlib pandas tqdm biopython scipy \
+    requests scikit-learn jsonschema weasyprint
+mamba activate sbl
+pip install --upgrade pymupdf PyQt6 PyQt6-WebEngine Pillow numpy lxml \
+    seaborn panel plotly tkinterweb
+\end{lstlisting}
+
+\subsubsection{Install the SBL VMD plugins}
+\begin{lstlisting}[language=bash]
+cd "$SBL_DIR"
+mkdir -p build-vmd-plugins && cd build-vmd-plugins
+cmake .. -DSBL_VMD_PLUGINS=ON
+cmake --build . --target install
+\end{lstlisting}
+This installs VMD plugins into \texttt{\textasciitilde/sblvmdplugins} and updates \texttt{~/.vmdrc} to add them under the ``SBL'' category in the VMD Plugins menu.
+
+\subsubsection{Install the SBL PyMOL plugins}
+\begin{lstlisting}[language=bash]
+cd "$SBL_DIR"
+mkdir -p build-pymol-plugins && cd build-pymol-plugins
+cmake .. -DSBL_PYMOL_PLUGINS=ON
+cmake --build . --target install
+\end{lstlisting}
+This installs PyMOL plugins into \texttt{\textasciitilde/sblpymolplugins} and updates \texttt{~/.pymolrc}. Type \texttt{sbl\_help} in PyMOL to list the available launch commands.
+
+\subsubsection{Install the SBL Web plugins}
+\begin{lstlisting}[language=bash]
+cd "$SBL_DIR"
+mkdir -p build-web-plugins && cd build-web-plugins
+cmake .. -DSBL_WEB_PLUGINS=ON
+cmake --build . --target install
+\end{lstlisting}
+This installs web plugins into \texttt{\textasciitilde/sblwebplugins} and copies a launcher homepage there. To start the launcher locally:
+\begin{lstlisting}[language=bash]
+cd ~/sblwebplugins
+pip install -r requirements.txt
+uvicorn launcher:app --host 127.0.0.1 --port 8700 --reload
+\end{lstlisting}
+Then open your browser at \texttt{http://127.0.0.1:8700}. The homepage lists all installed web plugins and buttons to launch each of them.
+
+\subsection{Plugins gallery}
+Fig.~\ref{fig:plugin-web-launcher} shows the SBL Web plugins launcher, which includes all the plugins we have developed so far for the SBL.
+
+\begin{figure}[htb]% or !htb or H
+\centerline{\includegraphics[width=.85\linewidth]{fig/plugin-web-launcher.pdf}}
+\caption{{\bf The SBL Web plugins launcher.} A local web page lists all installed web plugins with buttons to launch each of them in a new browser tab.}
+\label{fig:plugin-web-launcher} 
+\end{figure}
+
+Fig.~\ref{fig:plugin-web-example} shows an example web plugin with multiple panels and an embedded NGL viewer.
+
+\begin{figure}[htb]% or !htb or H
+\centerline{\includegraphics[width=.85\linewidth]{fig/plugin-web-example.pdf}}
+\caption{{\bf The SBL Web plugin example.}}
+\label{fig:plugin-web-example} 
+\end{figure}
+
+\paragraph{Plugins overview.}
+\noindent The following plugins are available.
+
+\begin{description}
+    \item[\texttt{sbl\_vorlume\_pdb}] Computes molecular surfaces, volumes, and packing properties.
+
+    \item[\texttt{sbl\_intervor\_ABW\_atomic}] Detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
+
+    \item[\texttt{sbl\_bif\_chainsW\_atomic}] Analyzes interfaces and interactions within macromolecular complexes.
+
+    \item[\texttt{sbl\_kpax}] The Kpax algorithm is a reference structural aligner; this plugin provides a generic implementation.
+
+    \item[\texttt{sbl\_spectraldom}] Identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
+
+    \item[\texttt{sbl\_misa}] Combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
+
+    \item[\texttt{sbl\_tripeptide\_loop\_closure}] Generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
+
+    \item[\texttt{sbl\_alphafold\_dbrun}] Characterizes the fragmentation of AlphaFold predictions.
+\end{description}
+
+
+
+\clearpage
+\section{Details}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The run level}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Executables from the SBL.}
+We make the following assumptions:
+\begin{itemize}
+\item (exe) Each  plugin uses a specific sbl executable, which is visible from one's PATH.
+That is, the user can run this executable from its command line.
+\begin{itemize}
+\item Rmk: in  python: {\em which()} returns the file path to its argument.
+\end{itemize}
+
+\item (input) The executable comes with a command line parser; some options are
+mandatory (or the execution cannot take place), others have default values (that can be modified).
+
+\item (output) The output of the run consists of files stored in a directory.
+This directory can be passed as option, set by concatenating the main options
+of the command line, or set automatically (e.g. to the number of microseconds at runtime).
+\begin{itemize}
+\item Most if not all executables of the SBL enable the setting of the output directory
+with --output-directory or --odir.
+\item So-called modules, when used, make it possible to compute a unique id (uid).
+\end{itemize}
+\end{itemize}
+
+\paragraph{Python scripts.}
+Let Appli1/sbl-appli1.exe be the executable targeted. We assume:
+
+\begin{itemize}
+\item There exist a script  sbl-appli1.py   running sbl-appli1.exe  and offering the same options
+as  Appli1/sbl-appli1.exe.
+
+\item This script uses python modules dedicated to the Application.
+{\bf In particular}, one class represents the options corresponding to the command line.
+\end{itemize} 
+
+\subsection{The analysis level}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The analysis level consists of  parsing and exploiting the results, preparing plots.
+
+
+\begin{itemize}
+\item The analysis level generates (i) text files/csv files, (ii) plots/figures, (iii) graphical content,
+in particular 3D molecular content for molecular viewers.
+
+\item The analysis level is taken care of by specific python modules/scripts
+that can also be used by  sbl-appli1.py and notebooks.
+\end{itemize}
+
+
+
+\begin{sidewaysfigure}[ht]
+\centerline{\includegraphics[angle=90,width=\linewidth]{fig/design-sketch.png}}
+\caption{{\bf Design sketch}} 
+\label{fig:design-sketch} 
+\end{sidewaysfigure}
+
+
+\subsection{Dynamic layout problem}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+As above, except that:
+\begin{itemize}
+\item The domain of  a node is given as an {\em interval rectangle}, namely a {\em small} and a {\em large} rectangles.
+
+\item 
+\end{itemize}
+The generation consists of finding sizes and positions for all domain, maximizing certain criteria:
+\begin{itemize}
+\item Minimizing the size of the empty space is a domain
+\item Respecting alignment constraints
+\item \dots
+\end{itemize}
+
+\fc{For now: let us work on the static problem; I am checking the bibliography for the dynamic one}
+
+
+\section{The layout problem: formal statement}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\NewDocumentCommand\domainsta{G{i} g}{ \text{Domain}^{(s)}\IfNoValueTF{#2}{_{#1}}{_{#1,#2}} }
+\NewDocumentCommand\domaindyn{G{i} g}{ \text{Domain}^{(d)}\IfNoValueTF{#2}{_{#1}}{_{#1,#2}} }
+
+
+
+We envision two formal problems for the relative placements of the widgets.
+
+\subsection{Static problem.} 
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{GUI Specification.}
+The spec is given as a tree with the following properties:
+\begin{itemize}
+\item Each node of the tree is associated with a rectangle in the GUI. This rectangle is called its {\em domain}.
+ The root node is the global window.
+
+\item The children of a node decompose the rectangle of their parent, with two constraints:
+\begin{itemize}
+\item (i) the domains of the children do not overlap $\domainsta{i}{j} \cap \domainsta{i}{k} = \emptyset$
+\item (ii) they are strictly enclosed in the domain of the parent: $\cup_j \domainsta{i}{j} \subset \domainsta{i}$
+\end{itemize}
+\end{itemize}
+The generation consists of checking that the constraints are fulfilled.
+
+\paragraph{Tasks.}
+A GUI has  a frontend (interaction with the user) and a backend (interaction with the system).
+
+\begin{itemize}
+\item {\bf Layout of inputs.}
+The designer selects a set of options from the command line of the application.
+The selected options are listed in a text file, and ordered according to their importance.
+
+Then, a script generates the Input part of the GUI.
+
+\item {\bf Layout of outputs.}
+We use QtDEsigner or a similar
+tool to obtain a JSON file (or equivalent) specifying the layout for text and figures.
+
+\item {\bf Layout for the 3D.} The 3D viewer of  vmd and pymol is imposed. For the web
+servers, the 3D viewer is placed in the window also hosting the input and output.
+\end{itemize}

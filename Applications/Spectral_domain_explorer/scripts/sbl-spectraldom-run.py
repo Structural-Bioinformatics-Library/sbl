@@ -1,4 +1,4 @@
-#! /usr/bin/python3 -W ignore
+#!/usr/bin/env python3
 
 import pdb
 import re  #regular expressions
@@ -43,7 +43,7 @@ class Project:
 
     # create a list of tuple [(a/b/c/toto.pdb, toto, chain_id),...]
     def get_pdbPath_pdbId_chain_list(self):
-        pdb_chain_re = re.compile("^([/a-zA-Z0-9_-]+.pdb)\s+(\w)")
+        pdb_chain_re = re.compile(r"^([/a-zA-Z0-9_-]+\.pdb)\s+(\w)")
 
 
         if self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
@@ -169,7 +169,7 @@ parser.add_argument("--kmax",  dest="kmax", type=int, default=10, help="Max num 
 parser.add_argument("--output-dir", dest="output_dir", help="Output directory -- created from options if void")
 
 parser.add_argument("--run-mode",  default="all",    dest="run_mode",     help="Run mode: run stats all")
-parser.add_argument("-v,view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
+parser.add_argument("-v", "--view-qp", action="store_true", default=False, dest="view_qp",     help="View quality plot")
 
 parser.add_argument("--post", action="store_true", default=False, dest="postprocess",   help="Apply postprocessing to reduce fragmentation")
 

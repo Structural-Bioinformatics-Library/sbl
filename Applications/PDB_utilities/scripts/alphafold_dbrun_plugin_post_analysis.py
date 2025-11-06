@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+from pathlib import Path
+from typing import Optional
+import argparse
+import os
+
+from alphafold_dbrun_post_analysis_services import (
+	AFStats, StatsParser, TextWriter, TableWriter, AssetCopier
+)
+
+
+class AlphaFoldPostRunner:
+	"""Post-analysis runner for AlphaFold DB run, mirroring Vorlume's architecture.
+
+	Responsibilities:
+	- Parse afstats.csv to build a summary table
+	- Copy required artifacts (struct.png and several PDFs) into post directory with expected names
+	"""
+
+	def __init__(self, output_dir: Path, post_dir: Path, viewer: Optional[str] = None):
+		self.output_dir = output_dir
+		self.post_dir = post_dir
+		self.viewer = viewer
+
+		# Expected outputs consumed by GUI
+		self.output_text1_path = post_dir / "outputText1.txt"
+		self.output_table1_path = post_dir / "outputTable1.csv"
+		self.output_fig1_path = post_dir / "outputFigure1.png"
+		self.output_pdf1_path = post_dir / "outputPDF1.pdf"
+		self.output_pdf2_path = post_dir / "outputPDF2.pdf"
+		self.output_pdf3_path = post_dir / "outputPDF3.pdf"
+		self.output_pdf4_path = post_dir / "outputPDF4.pdf"
+		self.output_pdf5_path = post_dir / "outputPDF5.pdf"
+
+		# services
+		self.stats = StatsParser()
+		self.text = TextWriter()
+		self.table = TableWriter()
+		self.assets = AssetCopier()
+
+	def run(self) -> None:
+		# Determine source directory: prefer perfile-gen-arity/ if it exists
+		src_dir = self.output_dir / "perfile-gen-arity"
+		if not src_dir.exists() or not src_dir.is_dir():
+			src_dir = self.output_dir
+
+		# Parse stats (best-effort)
+		data: Optional[AFStats] = self.stats.parse(src_dir)
+
+		# Ensure post dir exists
+		self.post_dir.mkdir(parents=True, exist_ok=True)
+
+		# Write text report
+		self.text.write(self.output_text1_path, data)
+
+		# Write table (fallback to minimal if data is None)
+		self.table.write(self.output_table1_path, data)
+
+		# Copy artifacts into expected names (search in src_dir)
+		self.assets.copy_first_match(src_dir, "*struct.png", self.output_fig1_path)
+		self.assets.copy_first_match(src_dir, "*UFcc--pLDDT.pdf", self.output_pdf1_path)
+		self.assets.copy_first_match(src_dir, "*UFpd--pLDDT.pdf", self.output_pdf2_path)
+		self.assets.copy_first_match(src_dir, "*UFcc--arity*.pdf", self.output_pdf3_path)
+		self.assets.copy_first_match(src_dir, "*UFpd--arity*.pdf", self.output_pdf4_path)
+		self.assets.copy_first_match(src_dir, "*UFpLDDT-pvalues-scatter.pdf", self.output_pdf5_path)
+
+		# Write PDF titles mapping for GUI viewers
+		try:
+			pdftitles_path = self.post_dir / "pdftitles.txt"
+			titles = []
+			if self.output_pdf1_path.exists():
+				titles.append(f"{self.output_pdf1_path.name}: UFcc - pLDDT")
+			if self.output_pdf2_path.exists():
+				titles.append(f"{self.output_pdf2_path.name}: UFpd - pLDDT")
+			if self.output_pdf3_path.exists():
+				titles.append(f"{self.output_pdf3_path.name}: UFcc - arity")
+			if self.output_pdf4_path.exists():
+				titles.append(f"{self.output_pdf4_path.name}: UFpd - arity")
+			if self.output_pdf5_path.exists():
+				titles.append(f"{self.output_pdf5_path.name}: Pvalue of Connected Components")
+			if titles:
+				pdftitles_path.write_text("\n".join(titles) + "\n", encoding="utf-8")
+		except Exception as e:
+			print(f"Warning: failed to write pdftitles.txt: {e}")
+
+
+def main() -> int:
+	parser = argparse.ArgumentParser(description="Post-analysis for AlphaFold DB run outputs")
+	parser.add_argument("-d", "--output-dir", required=True, help="Directory containing AlphaFold DB run outputs")
+	parser.add_argument("-p", "--post-dir", required=True, help="Directory to store post-analysis outputs")
+	parser.add_argument("--viewer", choices=["vmd", "pymol", "ngl"], help="Viewer type for visualization files (vmd, pymol, or ngl)")
+
+	args = parser.parse_args()
+	if not os.path.exists(args.output_dir):
+		print(f"Error: Output directory does not exist: {args.output_dir}")
+		return 1
+
+	post_dir = Path(args.post_dir)
+	post_dir.mkdir(parents=True, exist_ok=True)
+	runner = AlphaFoldPostRunner(Path(args.output_dir), post_dir, args.viewer)
+	runner.run()
+	return 0
+
+
+if __name__ == "__main__":
+	raise SystemExit(main())
+

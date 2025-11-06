@@ -141,8 +141,7 @@ class MISA_mix:
             if self.verbose in [2, 3]:
                 print("created %s/%s.html" % (self.odir, title))
         except:
-            #pdb.set_trace()
-            pass
+            pdb.set_trace()
 
     ## @}
 

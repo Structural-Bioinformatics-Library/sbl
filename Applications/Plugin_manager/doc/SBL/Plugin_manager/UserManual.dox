@@ -1,0 +1,642 @@
+/**
+\sbl_new_DataM_package{Plugin_manager, S. Guo and E. Sarti and F. Cazals, Automatically generate cross-platform GUI plugins for CLI applications}
+*/
+
+/**
+\sbl_start_package_user_manual{Plugin_manager}
+
+\sbl_add_authors{S. Guo and E. Sarti and F. Cazals}
+\sbl_add_logo_legend{Plugin_manager}
+
+\tableofcontents
+
+\section sec-Plugin_manager-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Plugin_manager-overview-main Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \c Plugin_manager package enables the automatic creation of cross‑platform
+graphical user‑interface (GUI) plugins for command‑line applications, from a single specification.
+Its objectives are to:
+- Simplify GUI plugin generation for existing command line interface (CLI) tools.
+- Facilitate interactive use of command‑line applications.
+- Provide extensibility for integration with molecular viewers such as \PyMOL, \VMD, and \NGLViewer.
+- Extend to general scientific applications beyond structural biology, such as general geometric data analysis and visualization using Three.js viewer.
+
+\subsection sec-Plugin_manager-overview-architecture Architecture overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In theory, developing  GUI for \eql{$n$} applications targeting \eql{$m$} viewers/platforms require , \eql{$n\times m$} specific developments. In structural bioinformatics, typical platforms are are \VMD, \PyMOL, or web servers.
+
+We instead propose a solution requiring in \eql{$n+m$} developments
+(Fig. \sbl_ref{fig-plugin-generation, Plugin generation}). Our solution, detailed
+below,  hinges on (i) one
+formal specification per application, and (ii) code generate modules
+which are platform specific.
+
+\anchor fig-plugin-generation
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/plugin-generation.png" width="400"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Plugin generation using one specification file per application. </b>
+For each application \eql{$A_i$}, one provides a GUI specification \eql{$S_i$}.
+Each targeted platform is handled by a dedicated code generator \eql{$C_j$}:
+\eql{$C_j(A_i)$} generates the code of i-th application for the j-th platform.
+Platforms are supported by various rendering engines.
+</td></tr>
+</table>
+</center>
+
+
+
+\subsection sec-Plugin_manager-terminology Terminology
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+- \b CLI: Command Line Interface tool (compiled executable, executable script)
+- \b GUI library: The rendering toolkit used to instantiate widgets and connect them with the backend (e.g., \pyqt6, \tkinter, \panel).
+- \b Frontend: The set of UI widgets (labels, entries, checkboxes, buttons, output panels).
+- \b Backend: The logic that converts frontend inputs into a CLI command, executes it, maps results back to output panels, and updates the output panels and molecular viewer.
+- \b Platform: The hosting environment where the generated GUI runs (e.g., a \VMD plugin, a \PyMOL plugin, or a web application).
+- \b Plugin: A software component embedded within a Platform.
+- \b panel: An area within the GUI that displays input/update controls or output results.
+
+
+\section sec-Plugin_manager-existing-plugins Using existing plugins for the Structural Bioinformatics Library
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Plugin_manager-existing-plugins-list Existing plugins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Below is a brief overview of the available plugins and their purpose:
+
+\b sbl_vorlume_pdb, package \sbl_ref_package{Space_filling_model_surface_volume} : computes molecular surfaces, volumes, and packing properties.
+
+\b sbl_intervor_ABW_atomic, package \sbl_ref_package{Space_filling_model_interface} : detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
+
+\b sbl_bif_chainsW_atomic, package \sbl_ref_package{Space_filling_model_interface_finder} : analyzes interfaces and interactions within macromolecular complexes.
+
+\b sbl_kpax, package \sbl_ref_package{Kpax} :  provides a generic implementation of the Kpax algorithm, a reference structural aligner.
+
+\b sbl_spectraldom, package \sbl_ref_package{Spectral_domain_explorer} : identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
+
+
+\b sbl_misa, package \sbl_ref_package{Multiple_interface_string_alignment} : combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
+
+\b sbl_tripeptide_loop_closure, package \sbl_ref_package{Tripeptide_loop_closure} : generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
+
+
+\b sbl_alpha_complex_of_molecular_model, package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
+
+\b sbl_alphafold_dbrun, package \sbl_ref_package{PDB_utilities} : characterizes the fragmentation of AlphaFold predictions.
+
+To regenerate the GUIs for all of the above at once, run the orchestration script (this is not needed to run because we have already generated them):
+\code{.bash}
+cd Applications/Plugin_manager
+bash run_generator.sh
+\endcode
+
+\sbl_begin{remark}
+We pair \tkinter with \VMD and \pyqt6 with \PyMOL because each host application is built around a different GUI stack.
+VMD’s UI is Tcl/Tk-based and its Python plugin hooks are designed to create Tk windows; using Tkinter keeps us 
+inside the same event loop, matches VMD’s native look-and-feel, and avoids bundling an extra toolkit.
+\PyMOL, in contrast, runs a Qt UI and exposes pymol.Qt/addmenuitemqt for plugins; building the plugin in 
+\pyqt6 integrates cleanly with PyMOL’s Qt event loop, docking behavior, and styling.
+\pyqt6 in \VMD is only practical as a separate external window (launched as another process). 
+Embedding Qt inside VMD’s Tk application risks event-loop conflicts and complicates distribution. 
+\tkinter in \PyMOL is theoretically possible if the embedded Python ships with _tkinter, but modern 
+\PyMOL builds often omit Tk, and mixing Tk with a Qt application is fragile.
+\sbl_end{remark}
+
+\subsection sec-Plugin_manager-existing-plugins-install And their installation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Plugin_manager-existing-plugins-install-conda Conda based installation
+
+\toblue{Planned conda packaging (no CMake required): distribute plugins as three packages 
+\c sbl-web-plugins, \c sbl-pymol-plugins, and \c sbl-vmd-plugins. These install ready-to-run files 
+under \c $CONDA_PREFIX/share/sbl/{webplugins,pymolplugins,vmdplugins}. Environment activation 
+exports \c SBL_WEB_PLUGINS, \c SBL_PYMOL_PLUGINS, and \c SBL_VMD_PLUGINS. Helper CLIs will be 
+provided: \c sbl-web-launcher (serve the web launcher/viewers), 
+\c sbl-setup-pymol (prints how to load the PyMOL loader script), 
+and \c sbl-setup-vmd (prints the \c vmd -e command for the init snippet). 
+User dotfiles (\c ~/.pymolrc, \c ~/.vmdrc) are not modified automatically; users opt in by running the helpers. 
+Until these packages are published, use the manual installation below.}
+
+\subsubsection sec-Plugin_manager-existing-plugins-install-manual Manual installation
+
+<br><p><b> Prerequisite: cloning the SBL.</b>
+In the following, we assume the SBL has been cloned:
+\code{.bash}
+git clone https://gitlab.inria.fr/abs/sbl.git
+\endcode
+
+<br><p><b> Install dependencies.</b>
+\code{.bash}
+mamba install multiprocess matplotlib pandas tqdm biopython scipy \
+  requests scikit-learn jsonschema weasyprint
+pip install --upgrade pymupdf PyQt6 PyQt6-WebEngine Pillow numpy lxml \
+  seaborn panel plotly tkinterweb PyMuPDF pot
+\endcode
+
+<br><p><b> Installing the SBL \VMD plugins.</b>
+\code{.bash}
+cd "$SBL_DIR"
+mkdir -p build-vmd-plugins && cd build-vmd-plugins
+cmake .. -DSBL_VMD_PLUGINS=ON
+cmake --build . --target install
+\endcode
+The previous command installs into \c ~/sblvmdplugins and updates \c ~/.vmdrc (\“SBL\” category in the VMD Plugins menu).
+
+<br><p><b> Installing the SBL \PyMOL plugins.</b>
+\code{.bash}
+cd "$SBL_DIR"
+mkdir -p build-pymol-plugins && cd build-pymol-plugins
+cmake .. -DSBL_PYMOL_PLUGINS=ON
+cmake --build . --target install
+\endcode
+The previous command installs into \c ~/sblpymolplugins and updates \c ~/.pymolrc. In \PyMOL, type \c sbl_help to list launch commands.
+
+\note If encountering issues with package missing in \PyMOL, follow these steps.
+First, inside a running \PyMOL session, print the Python executable path:
+\code{.python}
+import sys; print(sys.executable)
+\endcode
+Then, in a terminal, use that interpreter to install the required packages:
+\code{.bash}
+"<path-from-pymol>" -m pip install <package1> <package2> ...
+\endcode
+
+
+<br><p><b> Installing the SBL Web plugins and start the launcher.</b>
+\code{.bash}
+cd "$SBL_DIR"
+mkdir -p build-web-plugins && cd build-web-plugins
+cmake .. -DSBL_WEB_PLUGINS=ON
+cmake --build . --target install
+\endcode
+Installs into \c ~/sblwebplugins and copies a launcher homepage. Start it locally:
+\code{.bash}
+cd ~/sblwebplugins
+pip install -r requirements.txt
+uvicorn launcher:app --host 127.0.0.1 --port 8700 --reload
+\endcode
+Open \c http://127.0.0.1:8700 — the homepage lists installed web plugins with launch buttons.
+
+
+\section sec-Plugin_manager-gen Generating new plugins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Plugin_manager-gen-workflow Plugin layout
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Plugin: structure.</b>
+A generated plugin is organized into four areas (Fig. \sbl_ref{fig-plugin-arch, GUI architecture}):
+\li 1) \b Input area — receives options and file paths.
+\li 2) \b Output area — displays results produced by the executable (text, tables, figures, pdfs, htmls).
+\li 3) \b 3D molecular graphics area — displays structure/graphics outputs.
+\li 4) \b Update area - contains widgets to refresh outputs and 3D graphics.
+
+We adopt the Model–View–Presenter (MVP) pattern for both the generator and the generated plugins:
+\li Model: data and state — the formal JSON specification and runtime metadata.
+\li View: the concrete widget layout rendered by the target toolkit.
+\li Presenter: generated glue that binds Model and View, handles user events, builds and executes the CLI, runs post‑analysis, and refreshes outputs and viewers.
+
+
+<br><p><b> Plugin at work: data flow.</b>
+\li 1) User options are collected in the input area and translated into a CLI command.
+\li 2) After execution, an optional post‑analysis script extracts and formats results for the output area.
+\li 3) Two callbacks are then triggered: one populates output panels; the other drives 3D visualization.
+\li 4) The update area allows users to manually refresh outputs and 3D graphics.
+
+On desktop platforms, \VMD and \PyMOL execute the viewer scripts (\c .vmd or \c .py) produced by the post analysis script
+and render them in their display windows.
+In the web platform, a \panel application embeds or links to an \NGLViewer / Three.js viewer page served on a standalone port. The viewer is 
+refreshed based on the json file generated by the post‑analysis script.
+
+\sbl_begin_fig{plugin-archi-overview.png, GUI: generic architecture, fig-plugin-arch, 400}
+A plugin consists of four main areas: (1) the Input area enabling the specification of input data,
+(2) The output are to display statistics and figures, (3) The 3D molecular graphics area, and (4) The update area for refreshing outputs.
+\sbl_end_fig
+
+\subsection sec-Plugin_manager-gen-steps The three steps
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Plugin design: the three steps.</b>
+A typical workflow comprises three phases:
+\li Step 1) \b Design — choose input options, desired outputs, update options, and the arrangement of input/output/update areas.
+\li Step 2) \b Formal specification — automatically generate a JSON specification of the plugin layout and behavior.
+\li Step 3) \b Code generation — produce concrete plugin code for the selected platform(s).
+
+The user designed associated files are as follows:
+
+- \c layout.ui — Qt Designer file defining geometry for input/output/update areas.
+- \c selected_flags.txt — plain‑text list of CLI flags to expose in the input area.
+- \c update_area_flags.txt — optional plain‑text list of flags for the post‑analysis script.
+- \c post_analysis.py — Python script that converts raw CLI outputs into panel‑ready and viewer-ready files.
+
+<br><p><b> The script run_generator.sh </b> 
+A convenience script (\c run_generator.sh) 
+in \c Applications/<AppName>/plugins automates code generation.
+The command: `bash run_generator.sh`, which run in the plugins folder will produce the three GUIs: 
+Tkinter for \VMD, PyQt6 for \PyMOL, and Panel for the web under the folder \c Applications/<AppName>/plugins/step3_generated_code.
+Fig. \sbl_ref{fig-plugin-example, GUI design workflow} shows the design workflow of SBL GUI plugins using an example.
+
+<br><p><b> Files generated.</b>
+For each application, say SBL\_DIR/Application\_XXX,
+the \latex{\texttt{plugins}}  directory contains exactly three subfolders hosting
+the generated files:
+
+\li \latex{\texttt{step1\_design/}}: inputs for the generator, including 
+\latex{\texttt{layout.ui}}, \latex{\texttt{selected\_flags.txt}}, and optional \latex{\texttt{update\_area\_flags.txt}}.
+
+\li \latex{\texttt{step2\_formal\_spec/}}: the auto–generated formal specification in JSON format.
+
+\li \latex{\texttt{step3\_generated\_code/}}: the auto–generated plugin code, packaged as \latex{\texttt{vmd.tar.gz}}, \latex{\texttt{pymol.tar.gz}}, and \latex{\texttt{web.tar.gz}}.
+
+
+
+
+\sbl_begin_fig{plugin-workflow-example.png, GUI: design example, fig-plugin-example, 800}
+An example of using the \c sbl-gui-generator.py to automatic create cross‑platform 
+graphical user‑interface (GUI) plugins for command‑line applications.
+\sbl_end_fig
+
+
+\subsection sec-Plugin_manager-using-uifile  Example - 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-Plugin_manager-using-exple Preparing the input files
+
+<br><p><b> Step 1: Preparing \c layout.ui.</b>
+Requirements:
+- Each area (input, output, optional update) must have a geometry rectangle \c (x, y, width, height).
+- The input area must be named \c inputPanel. The update area is optional and must be named \c updatePanel.
+- Output widgets must be named by type and index:
+  \c outputText\d*, \c outputFigure\d*, \c outputPDF\d*, \c outputTable\d*, \c outputHtml\d*, or \c outputHtmlTabs.
+
+This \c .ui file is created using Qt Designer and saved as \c layout.ui.
+
+The following is the layout file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_layout.ui all
+
+<br><p><b> Step 1: Preparing  \c selected_flags.txt.</b> This file lists the options to expose in the \c inputPanel.
+
+The following is the \c selected_flags.txt file
+for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_selected_flags.txt all
+
+
+Mapping to widgets:
+- Options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
+- Boolean flags → a \c Checkbox plus a tooltip \c Label.
+- Each flag’s controls are grouped in a \c Frame.
+- An additional free‑form \c Entry accepts extra CLI options.
+- A \c Run \c Button is appended, with a tooltip displaying the CLI header.
+
+<br><p><b> Step1: Preparing \c post_analysis.py.</b>
+To align with widget names, the post‑analysis script must produce files using the following conventions:
+- \c outputFigure1 → \c outputFigure1.png (static image) and/or \c outputFigure1.dat (data for interactive figures)
+- \c outputPDF1 → \c outputPDF1.pdf (PDF)
+- \c outputTable1 → \c outputTable1.csv (table)
+- \c outputText1 → \c outputText1.txt (text)
+- \c outputHtml1 → \c outputHtml1.html (standalone HTML)
+- \c 1.vmd / \c 1.py / \c 1.json → viewer script or json for molecular graphics area
+
+Reference script for the SBL Intervor plugin:
+\c $SBL_DIR/Applications/Space_filling_model_interface/scripts/intervor_abw_atomic_plugin_post_analysis.py
+
+Example call:
+\code{.bash}
+intervor_abw_atomic_plugin_post_analysis.py \
+  -d /path/to/sbl_output \
+  -p /path/to/post_analysis_output \
+  -w 80 \
+  --viewer vmd/pymol/ngl
+\endcode
+
+\note The generated plugin invokes the post‑analysis script with
+\c -d (executable output directory), \c -p (post‑analysis output directory),
+\c --post-flag \c <value from Update area, if present>, and
+\c --viewer \c <vmd|pymol|ngl> depending on the target platform.
+The plugin then refreshes its Output area and the molecular viewer based on the files produced by the post‑analysis script.
+
+The following is the  \c plugin_post_analysis.py file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_plugin_post_analysis.py all
+
+<br><p><b> Step1: Preparing \c update_area_flags.txt file.</b>
+This optional file lists flags to expose in the \c updatePanel, which parameterize the post‑analysis step to update the outputs.
+
+The following is the \c update_area_flags.txt file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_update_area_flags.txt all
+
+\subsubsection sec-Plugin_manager-using-gen Generating the plugin code
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<br><p><b> Step 2: Generating the plugin formal specification JSON file.</b>
+Once \c layout.ui, \c intervor_abw_atomic_plugin_post_analysis.py, \c selected_flags.txt, and \c update_area_flags.txt are ready, generate platform‑specific code
+via running the bash script \c run_generator.sh in the plugins folder:
+
+\code{.bash}
+./run_generator.sh --compress all
+\endcode
+
+The above process call the main generator script \c sbl-gui-generator.py,
+\code{.python}
+sbl-gui-generator.py \
+    --ui layout.ui \
+    --exe sbl-intervor-abw-atomic.exe \
+    --flags selected_flags.txt \
+    --post-script intervor_abw_atomic_plugin_post_analysis.py \
+    --update-flags update_area_flags.txt \
+    --format pyqt tkinter panel-ngljs \
+    --gui-output step3_generated_code/
+\endcode
+
+This first produces the formal specification JSON file \c intervor-ABW-atomic_gui.json, which will finally located in the folder \c Applications/<AppName>/plugins/step2_formal_spec.
+
+<br><p><b> Step 3: Generating the plugin code.</b>
+Then it produces the platform-specific plugin code based on the formal specification JSON file.
+This creates the three GUIs: \VMD, \PyMOL, and Web. The generated code is located under the folder \c Applications/<AppName>/plugins/step3_generated_code as vmd.tar.gz, pymol.tar.gz, and web.tar.gz.
+
+
+\section sec-Plugin_manager-spec-details (Advanced) Formal specifications: details
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The used defined files \c layout.ui and \c selected_flags.txt and \c update_area_flags.txt
+are converted to a JSON specification that records widget types, geometry, and metadata.
+
+In the following, we present the types and syntax used for this conversion.
+
+\subsection sec-Plugin_manager-spec-types Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The  following widget types in JSON currently includes:
+\li Input widgets (5): "Label", "Frame", "Entry", "Button", "Checkbox".
+\li Output widgets (4): "TextArea", "ImageView", "TableView", "HtmlView".
+
+The JSON file consists of four sections--the first three being derived from the ui file:
+
+<br><p><b> Input panel section.</b>
+Based on \c selected\_flags.txt, we populate the children of \c inputPanel:
+flags with parameters from the CLI become an \c Entry (file/directory entries are paired with 
+a \c Button to open a selector) followed by a tooltip \c Label that shows 
+the help text on hover; boolean flags become a \c Checkbox plus a 
+tooltip \c Label. Each flag’s controls are grouped in a \c Frame. 
+An additional free–form \c Entry accepts extra CLI options. Finally, 
+a \c Run \c Button is added with a tooltip showing the CLI header.
+
+<br><p><b> Output panel section.</b>
+This section declares the widgets that present artifacts produced by the post-analysis 
+step after the CLI finishes. Concretely, output panels are a set of typed widgets:
+\c TextArea, \c ImageView, \c TableView,
+each with a file pattern and refresh policy. After a run, the generator calls 
+refresh_output_panel method: it scans output\_dir for the newest files 
+matching the source glob of each widget and updates the views accordingly.
+
+- TextArea: shows parsed text information from the CLI log and outputs.
+- ImageView: shows figures written by the post script (e.g., \c .png). (If a sidecar data file \c .dat exists with the same basename, the generator upgrades 
+the view to an interactive plot (matplotlib in Tkinter/PyQt; Plotly in Panel) with pan/zoom and save-as.)
+- TableView: loads tabular outputs (\c .csv) into a sortable, filterable table 
+(QTableWidget in PyQt, ttk/Tabulator in Tkinter/Panel).
+- HtmlView: renders standalone HTML outputs (\c .html) in an embedded browser
+(QWebEngineView in PyQt6, tkinterweb in Tkinter, native Panel HTML pane).
+
+<br><p><b> Update panel section.</b>
+This optional section declares widgets that control the post-analysis step.
+Based on \c post\_analysis\_flags.txt, these controls mirror input widgets but are not passed to the CLI; instead, 
+they parameterize the post‑analysis. Changing any of these parameters and clicking 
+the Update button triggers a re‑run of the post‑analysis and selectively refreshes 
+the affected output widgets and/or the 3D view.
+
+All output widgets are read‑only and refresh automatically after a successful run or 
+when the Update area triggers a refresh.
+
+<br><p><b>Metadata section.</b>
+Includes a \c metadata block (e.g., \c exe\_name, \c post\_script).
+
+\subsection sec-Plugin_manager-spec-mapping Mapping JSON to backends
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As already discussed, we automatically generated code for the targeted platform from the formal specification (Fig. \ref fig-plugin-generation). The mapping between formal types and those used by the platforms is as follows:
+
+\anchor fig-json-to-backend
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/JSON-to-targets-table.png"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Mapping between JSON widget types to types used by the backends.</b>
+</td></tr>
+</table>
+</center>
+
+
+\section sec-Plugin_manager-technical-details (Advanced) Workflow and associated modules
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We detail the implement of the sbl-gui-generator method here.
+
+\subsection sec-Plugin_manager-details-workflow  Workflow
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main entry point is
+\latex{\texttt{\$SBL\_DIR/Applications/Plugin\_manager/scripts/sbl-gui-generator.py}}. 
+
+A convenience script, \latex{\texttt{run\_generator.sh}}, in the same directory orchestrates the generation of all plugins; 
+it delegates to each application’s own \latex{\texttt{plugins/run\_generator.sh}}.
+
+To generate a concrete plugin for an application, the generator copies the appropriate 
+templates and injects application–specific pieces into \latex{\texttt{mvp/config.py}} 
+and \latex{\texttt{mvp/ui/widget\_builders.py}}.
+
+
+\anchor fig-plugin-manager-modules
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/plugin-manager-modules.png" height="400"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>  Plugin manager modules. </b>
+(A) Design phase. Using a layout editor, the designer (i) arranges the relative positions and sizes of 
+widgets for the Input and Output areas; (ii) selects the CLI options (flags and arguments) to expose in the Input area; 
+and (iii) specifies post–analysis parameters to surface in the optional Update area, whose changes selectively refresh 
+the Output area and/or the 3D display.
+ (B)Generation of the formal specification.
+A formal specification of the layout for the Input and Output areas is automatically generated.
+Plugin generation.  (C) The python code of plugins is automatically generated.
+From the JSON, we synthesize frontend and backend code for the GUI
+libraries targeted (\pyqt6, \tkinter, or \panel).  Widget types are mapped
+to their platform–specific counterparts and the generated backend logic
+constructs the CLI command, executes it, runs the post–analysis (if
+any), refreshes outputs, and displays results in the molecule viewer.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-Plugin_manager-details-modules Modules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The previously described workflow is implemented by the following modules (Fig. \sbl_ref{fig-plugin-manager-modules, Code modules}); each has a clear responsibility and can be combined to target different GUI frameworks:
+
+<ol>
+<li> \latex{\texttt{scripts/sbl-gui-generator.py}}: entry point that invokes SBL::gui_generator_manager::GUIGeneratorManager.</li>
+<li> SBL::gui_generator_manager::GUIGeneratorManager (\latex{\texttt{python/SBL/gui\_generator\_manager.py}}): orchestrates the pipeline:
+  <ul>
+  <li> SBL::gui_ui2json::UItoJsonConverter (\latex{\texttt{python/SBL/gui\_ui2json.py}}): parse \latex{\texttt{layout.ui}} into a JSON layout.</li>
+  <li> SBL::gui_ui2json_input_panel::GUIInputPanelJsonGenerator (\latex{\texttt{python/SBL/gui\_ui2json\_input\_panel.py}}): add input–panel controls.</li>
+  <li> SBL::gui_ui2json_update_panel::GUIUpdatePanelJsonGenerator (\latex{\texttt{python/SBL/gui\_ui2json\_update\_panel.py}}): add optional update–panel controls.</li>
+  <li> SBL::gui_codegen::CodeGenerator (\latex{\texttt{python/SBL/gui\_codegen.py}}): emit framework‑specific plugin code from the formal spec.</li>
+  </ul>
+  </li>
+<li> \latex{\texttt{python/SBL/gui\_json\_schema.py}}: JSON schema, dataclasses, and validation helpers.</li>
+<li> \latex{\texttt{python/SBL/gui\_ui2json.py}} and \latex{\texttt{gui\_ui2json\_*.py}}: UI parsing and helpers for building the formal specification.</li>
+<li> \latex{\texttt{python/SBL/gui\_codegen.py}}: dispatch to backends. Backends include:
+  <ul>
+  <li> SBL::gui_codegen_PyQt6::GeneratorPyQt6 (\latex{\texttt{python/SBL/gui\_codegen\_PyQt6.py}})</li>
+  <li> SBL::gui_codegen_Tkinter::GeneratorTkinter (\latex{\texttt{python/SBL/gui\_codegen\_Tkinter.py}})</li>
+  <li> SBL::gui_codegen_panel::GeneratorPanel (\latex{\texttt{python/SBL/gui\_codegen\_panel.py}})</li>
+  </ul>
+  </li>
+<li> \latex{\texttt{gui\_panels\_generator\_*.py}} and \latex{\texttt{gui\_widgets\_generator\_*.py}}: code‑emission helpers per framework.</li>
+<li> \latex{\texttt{gui\_codegen\_utils.py}}: shared utilities for code generation.</li>
+</ol>
+
+
+\subsection sec-Plugin_manager-geom Layout geometry
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+For PyQt6 and Tkinter, absolute positions and sizes from 
+the \latex{\texttt{.ui}} file are stored in JSON for codes generation.
+
+For Panel, which is row/column–based, we quantize absolute widget coordinates onto a fixed
+\eql{5\,px \times 5\,px} logical grid. Coordinates are translated so that the minimum top‑left corner
+defines the origin \eql{(\min x, \min y)}.  
+
+The grid size is  \eql{\lceil(\max x -\min x)/5 \rceil} columns by \eql{\lceil(\max y -\min y)/5 \rceil} rows.
+
+A widget with bounding box \eql{(x, y, \text{width}, \text{height})} is mapped to 1‑based, inclusive indices:
+col_start = floor((x − min_x)/5) + 1; col_end = floor((x + width − 1 − min_x)/5) + 1;
+row_start = floor((y − min_y)/5) + 1; row_end = floor((y + height − 1 − min_y)/5) + 1.
+
+Indices are clamped to the grid bounds. An optional overlap resolver relocates later widgets
+(row‑major scan) to the first free slot that accommodates their span; if no slot exists,
+new rows are appended at the bottom. The final indices are stored in JSON for Panel code generation.
+Widths/heights smaller than one pixel are treated as \eql{1\,px} to ensure each widget occupies at least one grid cell.
+
+
+For \pyqt6 and \tkinter, absolute positions and sizes from
+the \c .ui file are used directly. For Panel, which is row/column–based, we assign grid coordinates from the
+absolute widget positions.
+
+
+
+\subsection sec-Plugin_manager-templates  Templates and MVP layout (VMD, PyMOL, Web)
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\b Templates root.
+Target–agnostic templates live under \c $SBL_DIR/Applications/Plugin_manager/template_files/ with three subfolders: \c vmd/, \c pymol/, and \c web-ngljs/, \c web-threejs.
+
+\b VMD (Tkinter).
+Each VMD plugin template provides \c gui.py, \c pkgIndex.tcl, and \c sbl_pluginname.tcl, plus an \c mvp/ subtree with: \c config.py, \c presenter.py, \c services/, and \c ui/.
+
+\b PyMOL (PyQt6).
+Same \c mvp/ structure as VMD (no Tcl files), with PyQt6–based UI code.
+
+\b Web-NGL (Panel).
+Mirrors the same \c mvp/ layout and includes an \c ngl_viewer/ directory for NGL static assets.
+
+\b Web-Three.js (Panel).
+Mirrors the same \c mvp/ layout and includes a \c threejs_viewer/ directory for Three.js static assets.
+
+\b NGL viewer assets.
+The NGL static assets are developed in \c $SBL_DIR/Applications/Plugin_manager/viewer_app/ (TypeScript). Build them with:
+\code{.bash}
+cd $SBL_DIR/Applications/Plugin_manager/viewer_app/
+npm install
+npm run build
+\endcode
+The build outputs to \c $SBL_DIR/Applications/Plugin_manager/template_files/web/ngl_viewer/.
+
+\section sec-Plugin_manager-panel (Advanced) Web apps and Panel
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-plugins-panel The PANEL framework
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<a HREF="https://panel.holoviz.org/"> PANEL</a> provides a unified
+ framework to build dashboards and interactive applications in Python,
+ leveraging the PyData ecosystem (e.g., Pandas, Matplotlib, Plotly).
+ In our workflow, GUI-generation outputs are translated into Panel
+ widgets and layout primitives. A typical launch command is:
+
+\code{.bash}
+panel serve app.py
+\endcode
+
+While suitable for prototyping, this mode lacks production features
+such as HTTPS, traffic routing, process supervision and standard web
+port exposure. These limitations are addressed via our deployment
+stack.
+
+\subsection sec-plugins-panel-ngl NGL viewer integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Our Panel-based web GUIs embed advanced 3D viewers - for example NGL
+Viewer (molecular structures) or Three.js (geometry) — via
+iframes. Data (PDB/JSON) are exported by the post-analysis routine,
+the viewer is re-loaded with a cache-busting query parameter, and the
+rendering is handled entirely client-side. This separation of
+execution (server) and rendering (browser) simplifies deployment under
+web security policies. A schematic is shown in
+Fig. \ref fig-panel-nglviewer-workflow .
+
+
+\anchor fig-panel-nglviewer-workflow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/panel-nglviewer.png"  width="600"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Panel–NGL/Three.js integration workflow. </b>
+The Panel-based web GUI embeds a dedicated viewer via an <iframe>; structural and geometric data are exported to JSON and PDB files, and the viewer is reloaded with a cache-busting query string to fetch updated content.
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-plugins-panel-stack Deployment Stack
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Since the default panel serve app.py mode is intended for development rather than production, our deployment uses a robust production stack (Fig. \ref fig-panel-deployment: the Panel app (via Bokeh server) is managed by the OS service manager (e.g., systemd), and sits behind Nginx which handles TLS termination and proxies HTTP/WebSocket traffic. Multiple apps can be hosted via URL prefixes.
+
+
+\anchor fig-panel-deployment
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/panel_deployment_overview.png" width="600"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Production deployment architecture for Panel apps. </b>
+The Panel‐based web application (Bokeh server) listens on a local port (e.g., 5006) and is managed via systemd, while Nginx handles public access (ports 80/443), TLS termination, and forwards HTTP/WebSocket traffic to the app.
+</td></tr>
+</table>
+</center>
+
+
+\sbl_end_package_user_manual{Plugin_manager}
+*/

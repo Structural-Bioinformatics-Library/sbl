@@ -32,9 +32,9 @@ class Spectraldom_dataset :
         pdb_fpath = ""
         with open(self.structures_fpath, "r") as fp :
             line = fp.readline().rstrip()
-            aux = re.split("\s+", line)
+            aux = re.split(r"\s+", line)
             assert(len(aux)==2) # expected: filepath chainid
-            (pdbfpath, chain) = re.split("\s+", line)
+            (pdbfpath, chain) = re.split(r"\s+", line)
 
             #pdb_path = path.join(self.options["dataset"].get_pdb_fpath_prefix(),pdb_path)
         return (pdbfpath, chain)

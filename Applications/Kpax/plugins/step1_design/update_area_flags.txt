@@ -1,0 +1,1 @@
+-g, Gap Threshold, Gap threshold controls residue connectivity. Lower values create more fragments. Higher values merge nearby residues.

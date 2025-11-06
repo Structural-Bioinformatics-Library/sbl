@@ -1,0 +1,182 @@
+\clearpage
+\if0
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Steps 1-2-3}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{(Step 3) JSON to targets: widgets mappings}
+\label{sec:widgets-mappings}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{llll}
+\textbf{JSON widget} & \textbf{PyQt6} & \textbf{Tkinter} & \textbf{Panel (web)} \\
+Frame     & \texttt{QVBoxLayout} & \texttt{ttk.Frame} & \texttt{pn.GridSpec} \\
+Label     & \texttt{QLabel} & \texttt{ttk.Label} & \texttt{pn.pane.Markdown} \\
+Entry     & \texttt{QLineEdit} & \texttt{ttk.Entry} & \texttt{pn.widgets.TextInput}\,* \\
+Button    & \texttt{QPushButton} & \texttt{ttk.Button} & \texttt{pn.widgets.Button} \\
+Checkbox  & \texttt{QCheckBox} & \texttt{ttk.Checkbutton} & \texttt{pn.widgets.Checkbox} \\
+TextArea  & \texttt{QTextEdit} & \texttt{tk.Text} & \texttt{pn.widgets.TextAreaInput} \\
+ImageView & \texttt{QPixmap or FigureCanvas} & \texttt{ImageTk.PhotoImage or FigureCanvasTkAgg} & \texttt{pn.pane.PNG or pn.pane.Plotly} \\
+TableView & \texttt{QTableWidget} & \texttt{ttk.Treeview} & \texttt{pn.widgets.Tabulator} \\
+HtmlView  & \texttt{QWebEngineView} & \texttt{tkinterweb.HtmlFrame} & \texttt{pn.pane.HTML} \\
+\end{tabular}
+\caption{Mapping from JSON widget types to concrete components in each backend.}
+\label{tab:widget-mapping}
+\end{table}
+
+\vspace{-0.5em}
+\footnotesize
+\noindent * File and directory selection are implemented using:
+in PyQt6, \texttt{QFileDialog} (\texttt{getOpenFileName} and \texttt{getExistingDirectory});
+in Tkinter, \texttt{tkinter.filedialog} (\texttt{askopenfilename} and \texttt{askdirectory});
+and in Panel, \texttt{pn.widgets.TextInput} for directory paths and \texttt{pn.widgets.FileInput} for file uploads.\\
+\fi
+
+
+\if0
+\subsection{Mapping the formal specification to the targeted environments}
+\label{sec:mappings}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\paragraph{Mapping the eight widgets to PyQt6.}
+
+\begin{lstlisting}[language=Python]
+"TextArea"   -> QTextEdit()
+"ImageView"  -> QLabel()
+"TableView"  -> QTableWidget()
+"Label"      -> QLabel()
+"Entry"      -> QLineEdit()
+"Checkbox"   -> QCheckBox()
+"Button"     -> QPushButton()
+"Frame"      -> QWidget()  # container
+\end{lstlisting}
+
+\paragraph{Mapping the eight widgets to Tkinter}
+
+\begin{lstlisting}[language=Python]
+"Label"      -> ttk.Label
+"Frame"      -> ttk.Frame with horizontal layout
+"Entry"      -> ttk.Entry
+"Button"     -> ttk.Button
+"Checkbox"   -> ttk.Checkbutton
+
+"TextArea"   -> ttk.Frame with tk.Text and ttk.Scrollbar
+"ImageView"  -> ttk.Frame with ttk.Label
+"TableView"  -> ttk.Frame with ttk.Treeview and Scrollbar
+\end{lstlisting}
+
+\subsection*{Web Support with Panel (Planned)}
+
+For future web-based GUI generation using Panel, 
+widget mappings may include:
+
+\begin{lstlisting}[language=Python]
+"Label"      -> pn.pane.Markdown or pn.widgets.StaticText
+"Entry"      -> pn.widgets.TextInput
+"Checkbox"   -> pn.widgets.Checkbox
+"Button"     -> pn.widgets.Button
+"TextArea"   -> pn.widgets.TextAreaInput or pn.pane.Str
+"ImageView"  -> pn.pane.PNG or pn.pane.Image
+"TableView"  -> pn.widgets.Tabulator or pn.widgets.DataFrame
+"Frame"      -> pn.Column or pn.Row
+\end{lstlisting}
+
+
+\subsection{Structural bioinformatics: integrating plugins}
+
+\fc{this may go to the user manual only}
+
+To integrate the generated GUI code with the host platforms:
+
+\paragraph{VMD.}
+Each plugin ships two template Tcl files under \texttt{step3\_generated\_code/vmd/}.  
+Automatic installation into the \vmd menu is handled by the CMake option \texttt{INSTALL\_VMD\_PLUGINS}:
+\begin{verbatim}
+cmake /path/to/SBL-cmakefile -DINSTALL_VMD_PLUGINS=ON
+make install
+\end{verbatim}
+
+\paragraph{PyMOL.}
+The generated \texttt{gui.py} is auto‑loaded at \pymol startup when installed with:
+\begin{verbatim}
+cmake /path/to/SBL-cmakefile -DINSTALL_PYMOL_PLUGINS=ON
+make install
+\end{verbatim}
+At runtime, \texttt{sbl\_help} lists available plugins and \texttt{sbl\_<pluginname>} launches a plugin GUI.
+
+\paragraph{Web.}
+A standalone NGL viewer is bundled under \texttt{step3\_generated\_code/web/ngl\_viewer/}.  
+The Panel \texttt{gui.py} starts/stops the viewer and refreshes it after updates. Launch the web app with:
+\begin{verbatim}
+panel serve --show gui.py
+\end{verbatim}
+\fi
+
+
+\if0
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{Code: architecture}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{The Plugin\_manager package}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Web (Panel).}
+Web templates mirror the same \texttt{mvp/} layout and include an \texttt{ngl\_viewer/} directory for 
+the NGL static assets in \texttt{web-ngljs/}, and a \texttt{threejs\_viewer/} directory for the 
+Three.js static assets in \texttt{web-threejs/}.
+
+\paragraph{NGL viewer assets.}
+The NGL viewer static assets are developed in \texttt{\$SBL\_DIR/Applications/Plugin\_manager/viewer\_app/} (using TypeScript). 
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Web - Panel}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Panel framework}
+\label{sec:panel}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\panelhref \ provides a unified framework to build dashboards and interactive applications in Python, leveraging the PyData ecosystem (e.g., Pandas, Matplotlib, Plotly). 
+In our workflow, GUI-generation outputs are translated into Panel widgets and layout primitives. A typical launch command is:
+
+\begin{lstlisting}[language=bash]
+panel serve app.py
+\end{lstlisting}
+
+While suitable for prototyping, this mode lacks production features such as HTTPS, traffic routing, process supervision and standard web port exposure. These limitations are addressed via our deployment stack.
+
+\subsection{Viewer Integration}
+\label{sec:ngl}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Our Panel-based web GUIs embed advanced 3D viewers - for example NGL Viewer (molecular structures) or Three.js (geometry) — via iframes. Data (PDB/JSON) are exported by the post-analysis routine, the viewer is re-loaded with a cache-busting query parameter, and the rendering is handled entirely client-side. This separation of execution (server) and rendering (browser) simplifies deployment under web security policies. A schematic is shown in Fig. \ref{fig:panel-nglviewer-workflow}.
+
+
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=.6\linewidth]{fig/panel-nglviewer.pdf}
+	\caption[Panel–NGL/Three.js integration workflow]{\textbf{Integration of Panel with NGL Viewer and Three.js.} The Panel-based web GUI embeds a dedicated viewer via an <iframe>; structural and geometric data are exported to JSON and PDB files, and the viewer is reloaded with a cache-busting query string to fetch updated content.}
+	\label{fig:panel-nglviewer-workflow}
+\end{figure}
+
+\subsection{Deployment Stack}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Since the default panel serve app.py mode is intended for development rather than production, our deployment uses a robust production stack (Fig. \ref{fig:panel-deployment}): the Panel app (via Bokeh server) is managed by the OS service manager (e.g., systemd), and sits behind Nginx which handles TLS termination and proxies HTTP/WebSocket traffic. Multiple apps can be hosted via URL prefixes.
+
+
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/panel_deployment_overview.pdf}
+	\caption{\textbf{Production deployment architecture for Panel apps.} The Panel‐based web application (Bokeh server) listens on a local port (e.g., 5006) and is managed via systemd, while Nginx handles public access (ports 80/443), TLS termination, and forwards HTTP/WebSocket traffic to the app.}
+	\label{fig:panel-deployment}
+\end{figure}
+
+Note: Implementation-specific directives (systemd unit files, Nginx configurations, static asset server setup) are included in the User Manual.
+\fi

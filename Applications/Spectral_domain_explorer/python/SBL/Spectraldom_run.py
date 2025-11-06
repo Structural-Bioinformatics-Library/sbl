@@ -56,7 +56,7 @@ class Spectraldom_run :
                 sys.exit( (self.options["pdb_fpath"] + " does not exist") )
         # ff = os.path.basename(entry)
         spec_name = os.path.basename(os.path.basename(entry)) # /a/b/toto.txt : b
-        spec_name = re.sub("\.\w{3}$", "", spec_name)
+        spec_name = re.sub(r"\.\w{3}$", "", spec_name)
 
         # Dataset DS
         ds =   Spectraldom_dataset(
@@ -101,12 +101,6 @@ class Spectraldom_run :
 
         # Stiffness mode
         if self.options["mode"] == "DM":
-
-            if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
-                 self.command += ["--stiffness-mode", self.options["stiffness_mode"]]
-            # if self.options["ncov_mode"] != None and self.options["ncov_mode"] != "soft":
-            #     self.command += ["--ncov-mode", self.options["ncov_mode"]]
-
             # Values of stiffnesses: COV, NCOV, HBONDs
             if self.options["stiffness_cov"] != None:
                 self.command += ["--stiffness-cov",  str(self.options["stiffness_cov"])]
@@ -119,10 +113,13 @@ class Spectraldom_run :
                 self.command += ["--dzero",  str(self.options["dzero"])]
                 self.odir_info.append( ("dzero%.2f" % self.options["dzero"]) )
 
-            # hbonds used
+            # FIXED: Determine stiffness mode based on hbonds usage
+            stiffness_mode = None
+            
+            # Check if hbonds are used
             if self.options["dssp_fpath"] or self.options["sse"]:
                 self.odir_info.append("SSE")
-                self.command += ["--stiffness-mode", "sum"]
+                stiffness_mode = "sum"  # Force sum mode when using hbonds
                 self.command += ["--stiffness-hbond",  str(self.options["stiffness_hbond"])]
                 self.odir_info.append( ("HB%.2f" % self.options["stiffness_hbond"]) )
 
@@ -130,6 +127,14 @@ class Spectraldom_run :
                     self.command += ["--sse"]
                 if self.options["dssp_fpath"]:
                     self.command += ["--dssp-fpath", self.options["dssp_fpath"]]
+            else:
+                # Use user-specified stiffness mode or default
+                if self.options["stiffness_mode"] != None and self.options["stiffness_mode"] != "max":
+                    stiffness_mode = self.options["stiffness_mode"]
+            
+            # Add stiffness mode only once
+            if stiffness_mode != None:
+                self.command += ["--stiffness-mode", stiffness_mode]
 
         # MSA
         msa_fpath = self.options["dataset"].get_msa_fpath()

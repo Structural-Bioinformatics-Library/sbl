@@ -5,8 +5,8 @@ import matplotlib.colors as cls
 import panel as pn
 import re
 
-from supporting_functions import *
-from nglwrp import *
+from SBL.supporting_functions import *
+from SBL.nglwrp import *
 
 data_dir = os.path.dirname(__file__) + "/data/"
 support_dir = os.path.dirname(__file__) + "/support/"

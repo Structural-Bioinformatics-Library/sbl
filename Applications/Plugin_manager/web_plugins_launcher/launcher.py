@@ -1,0 +1,256 @@
+import os
+import sys
+import signal
+import socket
+import subprocess
+import threading
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ROOT = Path(__file__).resolve().parent
+
+# Jinja2 environment
+jinja_env = Environment(
+    loader=FileSystemLoader(str(ROOT / "templates")),
+    autoescape=select_autoescape(["html", "xml"]),
+)
+
+app = FastAPI(title="SBL Plugins Launcher")
+
+# Serve static files
+app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
+
+
+@dataclass
+class PluginInfo:
+    name: str
+    path: Path
+    icon: Optional[Path]
+
+
+@dataclass
+class PluginProcess:
+    id: str
+    name: str
+    port: int
+    process: subprocess.Popen
+    started_at: datetime
+    cwd: Path
+
+
+RUNNING: Dict[str, PluginProcess] = {}
+RUNNING_BY_PLUGIN: Dict[str, str] = {}
+LOCK = threading.Lock()
+
+
+def find_plugins() -> List[PluginInfo]:
+    plugins: List[PluginInfo] = []
+    for entry in ROOT.iterdir():
+        if not entry.is_dir():
+            continue
+        # Skip typical non-plugin folders
+        if entry.name.startswith(".") or entry.name in {"templates", "static", "__pycache__"}:
+            continue
+        gui_file = entry / "gui.py"
+        if gui_file.exists():
+            # Look for optional icon files
+            icon = None
+            for icon_name in ("icon.png", "icon.jpg", "icon.jpeg", "icon.svg"):
+                candidate = entry / icon_name
+                if candidate.exists():
+                    icon = candidate
+                    break
+            plugins.append(PluginInfo(name=entry.name, path=entry, icon=icon))
+    # Sort alphabetically
+    plugins.sort(key=lambda p: p.name.lower())
+    return plugins
+
+
+def get_free_port(preferred: Optional[int] = None) -> int:
+    if preferred:
+        s = socket.socket()
+        try:
+            s.bind(("127.0.0.1", preferred))
+            return preferred
+        except OSError:
+            pass
+        finally:
+            s.close()
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
+    port = get_free_port()
+    # Ensure process runs in its own process group so we can terminate children
+    cmd = [
+        "panel",
+        "serve",
+        "gui.py",
+        "--dev",
+        "--port",
+        str(port),
+        "--allow-websocket-origin",
+        f"localhost:{port}",
+    ]
+    print(f"cmd: {' '.join(cmd)}")
+    # For macOS/Linux use setsid to start new process group
+    preexec = os.setsid if hasattr(os, "setsid") else None
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(plugin.path),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        preexec_fn=preexec,
+    )
+    pp = PluginProcess(
+        id=str(uuid.uuid4()),
+        name=plugin.name,
+        port=port,
+        process=proc,
+        started_at=datetime.utcnow(),
+        cwd=plugin.path,
+    )
+    return pp
+
+
+def _kill_process_tree(proc: subprocess.Popen, timeout: float = 5.0) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        # Kill the whole process group if possible
+        if hasattr(os, "getpgid"):
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+        else:
+            proc.terminate()
+    except ProcessLookupError:
+        return
+    # Wait a bit
+    t0 = time.time()
+    while proc.poll() is None and time.time() - t0 < timeout:
+        time.sleep(0.1)
+    if proc.poll() is None:
+        try:
+            if hasattr(os, "getpgid"):
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            else:
+                proc.kill()
+        except ProcessLookupError:
+            pass
+
+
+@app.on_event("shutdown")
+def _shutdown_cleanup():
+    with LOCK:
+        for pid, pp in list(RUNNING.items()):
+            _kill_process_tree(pp.process)
+        RUNNING.clear()
+        RUNNING_BY_PLUGIN.clear()
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request):
+    plugins = find_plugins()
+    tmpl = jinja_env.get_template("index.html")
+    return HTMLResponse(
+        tmpl.render(
+            request=request,
+            plugins=plugins,
+            running_by_plugin=RUNNING_BY_PLUGIN,
+            title="SBL Plugins Launcher",
+        )
+    )
+
+
+@app.get("/plugin-icon/{name}")
+async def plugin_icon(name: str):
+    for p in find_plugins():
+        if p.name == name and p.icon and p.icon.exists():
+            return FileResponse(str(p.icon))
+    # Fallback default icon
+    default_icon = ROOT / "static" / "default-plugin.svg"
+    if default_icon.exists():
+        return FileResponse(str(default_icon))
+    raise HTTPException(status_code=404, detail="Icon not found")
+
+
+@app.post("/api/start")
+async def api_start(name: str):
+    plugins = {p.name: p for p in find_plugins()}
+    if name not in plugins:
+        raise HTTPException(status_code=404, detail=f"Plugin '{name}' not found")
+    with LOCK:
+        # Reuse if running
+        if name in RUNNING_BY_PLUGIN:
+            pid = RUNNING_BY_PLUGIN[name]
+            pp = RUNNING.get(pid)
+            if pp and pp.process.poll() is None:
+                return JSONResponse({
+                    "id": pp.id,
+                    "url": f"http://localhost:{pp.port}",
+                    "port": pp.port,
+                    "name": pp.name,
+                    "already_running": True,
+                })
+            # Clean stale mapping
+            RUNNING_BY_PLUGIN.pop(name, None)
+        # Start new process
+        pp = _start_panel_process(plugins[name])
+        RUNNING[pp.id] = pp
+        RUNNING_BY_PLUGIN[name] = pp.id
+    # Optionally, wait briefly for server to start listening
+    deadline = time.time() + 8.0
+    while time.time() < deadline:
+        with socket.socket() as s:
+            try:
+                s.settimeout(0.2)
+                s.connect(("127.0.0.1", pp.port))
+                break
+            except OSError:
+                time.sleep(0.2)
+    return JSONResponse({
+        "id": pp.id,
+        "url": f"http://localhost:{pp.port}",
+        "port": pp.port,
+        "name": pp.name,
+        "already_running": False,
+    })
+
+
+@app.post("/api/stop")
+async def api_stop(id: Optional[str] = None, name: Optional[str] = None):
+    with LOCK:
+        target_id = id
+        if not target_id and name:
+            target_id = RUNNING_BY_PLUGIN.get(name)
+        if not target_id or target_id not in RUNNING:
+            return JSONResponse({"stopped": False, "reason": "not-running"})
+        pp = RUNNING.pop(target_id)
+        RUNNING_BY_PLUGIN.pop(pp.name, None)
+    _kill_process_tree(pp.process)
+    return JSONResponse({"stopped": True, "name": pp.name})
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"ok": True, "running": len(RUNNING)}
+
+
+if __name__ == "__main__":
+    # Allow running via `python launcher.py` for convenience
+    try:
+        import uvicorn  # type: ignore
+    except Exception:
+        print("Please install uvicorn: pip install uvicorn[standard]", file=sys.stderr)
+        sys.exit(1)
+    uvicorn.run("launcher:app", host="127.0.0.1", port=8700, reload=True)

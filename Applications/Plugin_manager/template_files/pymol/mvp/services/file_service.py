@@ -1,0 +1,16 @@
+"""File service for PyMol plugin."""
+
+from PyQt6.QtWidgets import QFileDialog, QWidget
+from typing import Optional
+
+
+class FileService:
+    def select_file(self, parent: Optional[QWidget] = None) -> Optional[str]:
+        """Open file dialog and return selected path."""
+        fname, _ = QFileDialog.getOpenFileName(parent, 'Select PDB file', '', 'PDB Files (*.pdb);;All Files (*)')
+        return fname if fname else None
+    
+    def select_directory(self, parent: Optional[QWidget] = None) -> Optional[str]:
+        """Open directory dialog and return selected path."""
+        dirname = QFileDialog.getExistingDirectory(parent, 'Select Directory')
+        return dirname if dirname else None

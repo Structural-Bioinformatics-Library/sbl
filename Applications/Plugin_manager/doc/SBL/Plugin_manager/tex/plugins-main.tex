@@ -1,0 +1,700 @@
+
+
+\begin{abstract}
+We present a workflow and associated toolkit to automate the creation
+of graphical user interfaces (GUI) for executables run from command
+line interfaces (CLI).
+%%
+The workflow consists of three phases, namely (Step 1) the plugin
+design, (Step 2) the formal (platform independent) specification of
+the GUI, and (Step 3) the plugin code generation for the targeted
+platforms.
+%%
+Our architecture is aligned with the \emph{Model–View–Presenter} (MVP) 
+pattern: Steps one and two build the Model and View description, while 
+step three implements the Presenter layer that binds inputs, invokes the CLI, 
+and updates outputs.\toblack
+%%
+Once Step one has been (manually) completed, steps two and three are fully automated.
+%%
+This workflow eases the generation of coherent GUI for various
+interfaces and platforms.
+
+We primarily use our workflow to generate GUI in structural
+bioinformatics for CLI executables from the \sbllong, targeting three
+platforms: \vmd~\cite{humphrey1996vmd}, \pymol~\cite{delano2002pymol}, and Web servers.
+%%
+To illustrate its versatility, we also generate plugins for a geometry processing
+application, based on the JavaScript 3D library three.js.
+
+The framework is available in the package \codecx{Plugin\_manager} 
+from the \sbllong.
+\end{abstract}
+
+\noindent{\bf Acronyms:} CLI: command line interface; GUI: graphical user interface,
+MVP: Model–View–Presenter.
+
+\noindent{\bf Keywords:} \textbf{plugin}, \pyqtsix, \tkinter, \textbf{\vmd}, \textbf{\pymol}, \textbf{three.js}.
+
+%% unique formal specification -- platform independent automatic code generation language coherence: python
+
+%% question: responsiveness
+
+
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tored
+Graphical user interface (GUI) plays a crucial role in making command line interface (CLI) accessible to a broader range of users, especially in scientific domains where complex analyses often rely on scripts and terminal workflows~\cite{Myers2000past, Deelman2018future}. However, creating consistent GUIs for multiple platforms (desktop applications, molecular-visualization environments, web interfaces) is often laborious, requiring separate development efforts for each (executable, platform) pair. In this work, we present a workflow and associated toolkit designed to automate the creation of GUI plugins for CLI.
+\toblack
+
+\subsection{Plugins}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{CLIs, platforms, and plugins.}
+Given an executable run from the\tored CLI\toblack, we
+introduce a toolkit to automate the generation of {\em plugins},
+namely\tored GUIs\toblack embedded in predefined {\em platforms}.
+%% 
+By  automating the generation of GUIs for several platforms, our toolkit
+avoids specific developments for pairs (executable, platform), and
+promotes consistency in interface design.
+\medskip
+
+We assume that a plugin generically consists of three or four main areas
+(Fig.~\ref{fig:plugin-archi}):
+\begin{enumerate}
+\item  An \emph{input area}, where the user
+specifies options and selects input files passed to the CLI executable.
+
+\item The \emph{output area} presenting 
+artifacts (plots, images, and tables)
+prepared by a callback call to a post-analysis  script 
+ upon the termination of the CLI run.
+
+\item The \emph{3D rendering engine} visualizing  structures, 
+selections, and geometric overlays, also triggered by a callback function.
+
+\item An optional \emph{update area} enabling 
+additional controls to re-run post–analysis steps and selectively refresh 
+the output area and/or the 3D display.
+\end{enumerate}
+%%
+A plugin also relies on a GUI library, for example \emph{PyQt6},
+\emph{Tkinter}, and \emph{Panel}, and the choice of the GUI library
+naturally depends on the targeted platform.
+
+\begin{figure}[htb]% or !htb or H
+  \centerline{\includegraphics[width=.75\linewidth]{fig/plugin-archi-overview-v4}}
+  \caption{{\bf GUI: generic architecture.}  A plugin consists of four
+    main areas: (1) the Input area enabling the specification of input
+    data for the SBL executable, (2) The output are to display
+    statistics and figures, (3) The 3D graphics area, and (4) the
+    optional update area to re-run post-analysis and refresh outputs
+    and/or the 3D view.
+		%%
+The illustration uses CLI program computing molecular interfaces, and the targeted platforms are \vmd, \pymol, and a web	application.  
+		%%
+The overall architecture follows the Model–View–Presenter (MVP) pattern: 
+the {\em Model} encapsulates data and state, the {\em View} renders the GUI and handles user events, 
+and the {\em Presenter} orchestrates communication, command execution and update logic.
+  }
+  \label{fig:plugin-archi} 
+\end{figure}
+
+
+
+\paragraph{Design factoring.}
+As just noticed, a difficulty in developing plugins is to release
+coherent versions for different platforms.  In our context, these
+platforms include 3D molecular visualization applications such as
+\href{https://www.ks.uiuc.edu/Research/vmd/}{\vmd}~\cite{humphrey1996vmd} and
+\href{https://www.pymol.org/}{\pymol}~\cite{delano2002pymol}, a web environment using
+\href{https://nglviewer.org}{NGL Viewer}~\cite{rose2015ngl,rose2018ngl} for molecular visualization,
+and the JavaScript 3D library \href{https://threejs.org/}{three.js}
+for geometric rendering and processing.  In theory, for $n$
+applications and $m$ targets, $n\times m$ specific developments are
+required.
+%%
+We instead propose a solution requiring in $n+m$ developments
+(Fig. \ref{fig:plugin-generation}).  Our solution hinges on (i) one
+formal specification per application, and (ii) code generator modules
+which are platform specific.
+
+\begin{figure}[htb]% or !htb or H
+	\centerline{\includegraphics[width=.5\linewidth]{fig/plugin-generation}}
+	\caption{{\bf Plugin generation using one specification file per application and one
+			code generator per targeted platform.} 
+		For each application $A_i$, one provides a GUI specification $S_i$.
+		Each targeted platform is handled by a dedicated {\em code generator} $C_j$:
+		$C_j(A_i)$ generates the code of i-th application for the j-th platform.
+		%%
+		Platforms are supported by various rendering engines.
+	} 
+	\label{fig:plugin-generation} 
+\end{figure} 
+
+\paragraph{The Model–View–Presenter (MVP) framework.}
+The automatically generated GUI is structured according to the 
+\emph{Model–View–Presenter} (MVP) architecture~\cite{potel1996mvp}:
+the {\em Model} manages the application’s state and core logic, 
+the {\em View} handles user interaction and renders the interface, 
+and the {\em Presenter} mediates between them: it listens to user 
+events from the View, updates the Model, and refreshes the View accordingly.
+This separation of concerns keeps the user-interface layer light and focused 
+on presentation, while the business logic and command-execution logic remain 
+independent—thus enabling easier testing, maintenance and cross-platform 
+portability across our supported environments (Tkinter/\vmd, PyQt6/\pymol, and Panel/Web).
+Each component has a clearly defined responsibility:
+\begin{itemize}
+\item \textbf{Model} — Holds all persistent states such as selected CLI options, file paths, execution status and post-analysis parameters
+\item \textbf{View} — Generated from the JSON layout, defines widgets (labels, entries, buttons, output panels) and emits user events; contains no command-building or business logic.
+\item \textbf{Presenter} — Implements the glue logic: handles View events, orchestrates CLI command construction and execution, interprets results and updates both the Model and the View (including 3D viewer refreshes).
+\end{itemize}
+
+
+\paragraph{Examples.}
+We illustrate the design of plugins in structural bioinformatics and geometry processing.
+%%
+The \sbllong is a comprehensive software environment providing reference tools
+solving various problems in computational structural biology / molecular modeling--see 
+\cite{cazals2017structural} and \sblweb.
+%%
+Since these tools are available from the CLI, a must to foster their dissemination
+is to embed them in reference platforms, such as \vmd and \pymol.
+%%
+Consider a particular executable, for example detecting pairs of interface particles, 
+either between partners in a complex or via mediators (e.g., interfacial water molecules)~\cite{cazals2010modeling}.\toblack
+Our tool enables the 
+ deployment of the corresponding GUIs as a \emph{VMD
+ plugin} (via Tkinter), a \emph{PyMOL plugin} (via PyQt6), or as a
+ standalone \emph{web application} (via Panel, with molecular
+ visualization supported through the \emph{NGL Viewer}). 
+
+% \fc{MVP or MVC ??? see \cite{potel1996mvp}}
+
+%% \begin{figure}[htb]% or !htb or H
+%% \centerline{\includegraphics[width=.75\linewidth]{fig/plugin-archi-overview-v3}}
+%% \caption{{\bf GUI: generic architecture.}
+%% A plugin consists of four main areas: (1) the Input area enabling the specification of input data
+%% for the SBL executable, (2) The output are to display statistics and figures, (3) The 3D graphics area,
+%% and (4) the optional update area to re-run post-analysis and refresh outputs and/or the 3D view.
+%% %%
+%% The illustration uses CLI program computing molecular interfaces, and the targeted platforms are \vmd, \pymol, and a web
+%% application.  
+%% %%
+%% The overall architecture follows the Model–View–Presenter (MVP) pattern: 
+%% the {\em Model} encapsulates data and state, the {\em View} renders the GUI and handles user events, 
+%% and the {\em Presenter} orchestrates communication, command execution and update logic.
+%% }
+%% \toblack
+%% \label{fig:plugin-archi} 
+%% \end{figure} 
+
+\subsection{Designing plugins: autonomous platforms versus web services}
+\label{sec:plugins-sbl}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\paragraph{Bioinformatics.} Our first targeted application is
+ structural bioinformatics.
+%%
+Over the past decade, we have developed the \sbl, a comprehensive
+library whose architecture encompasses optimized low level generic
+algorithms, as well as a number of specific applications in structural
+bioinformatics--\cite{cazals2017structural} and \sblweb.
+
+We therefore use our framework to provide various plugins for CLI applications from the
+\sbl for \vmd, \pymol, which are 
+reference molecular modeling environments enabling the visualization
+of biomolecules -- for an example see
+Fig. \ref{fig:plugin-example-intervor} and
+\href{https://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}{Intervor}.
+These plugins are developed with \tkinter and \pyqtsix, which are
+specific GUI libraries. In practice, the \vmd plugins use a Tk/Tkinter
+stack, the \pymol plugins uses \pyqtsix -- details in Section
+\ref{sec:platform-gui-stack}.  
+
+We also use our framework to provide the same apps as 
+web-based plugins are implemented using \panelhref and \nglhref, 
+enabling a fully Python-driven development workflow coupled with GPU-accelerated 
+molecular rendering in the browser. This combination demonstrates that complex 
+scientific visualization pipelines-traditionally tied to desktop tools such as 
+\vmd and \pymol can be generated automatically and deployed seamlessly to the 
+web, without manual JavaScript development.
+
+
+\begin{remark}
+We pair Tkinter with \vmd and PyQt6 with \pymol because each host application is built around a different GUI stack.
+\vmd’s UI is Tcl/Tk-based and its Python plugin hooks are designed to create Tk windows; using Tkinter keeps us 
+inside the same event loop, matches \vmd’s native look-and-feel, and avoids bundling an extra toolkit.
+\pymol, in contrast, runs a Qt UI and exposes pymol.Qt/addmenuitemqt for plugins; building the plugin in 
+PyQt6 integrates cleanly with \pymol’s Qt event loop, docking behavior, and styling.
+PyQt6 in \vmd is only practical as a separate external window (launched as another process). 
+Embedding Qt inside \vmd’s Tk application risks event-loop conflicts and complicates distribution. 
+Tkinter in \pymol is theoretically possible if the embedded Python ships with \_tkinter, but modern 
+\pymol builds often omit Tk, and mixing Tk with a Qt application is fragile.  
+\end{remark}
+
+\paragraph{Geometry processing.}
+To emphasize that our approach is not limited to biomolecular data, we further 
+apply it to a geometry-processing use case, generating an interactive viewer 
+for geometric primitives (edges, triangles) built on three.js. 
+
+This cross-domain demonstration highlights the architectural
+generality of our system: the same metadata specification and code
+generation pipeline produces functional GUIs across disparate
+scientific fields, programming languages, and visualization back
+ends. In particular, the decoupled MVP design and platform-specific
+generator modules enable reuse of logic, portability across
+ecosystems, and significant reductions in engineering effort for
+complex interactive applications.
+
+\begin{comment}
+\subsection{Designing plugins for web services}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Bioinformatics.}
+We first evaluate our framework in the context of molecular modeling and 
+visualization, where interactive exploration of structural data is essential. 
+The generated web-based plugins are implemented using \panellib and NGL Viewer, 
+enabling a fully Python-driven development workflow coupled with GPU-accelerated 
+molecular rendering in the browser. This combination demonstrates that complex 
+scientific visualization pipelines-traditionally tied to desktop tools such as 
+\vmd and \pymol can be generated automatically and deployed seamlessly to the 
+web, without manual JavaScript development.
+
+\paragraph{Geometry processing.}
+To emphasize that our approach is not limited to biomolecular data, we further 
+apply it to a geometry-processing use case, generating an interactive viewer 
+for geometric primitives (edges, triangles) built on three.js. This cross-domain 
+demonstration highlights the architectural generality of our system: the same 
+metadata specification and code generation pipeline produces functional GUIs 
+across disparate scientific fields, programming languages, and visualization 
+back ends. In particular, the decoupled MVP design and platform-specific 
+generator modules enable reuse of logic, portability across ecosystems, and 
+significant reductions in engineering effort for complex interactive applications.
+\end{comment}
+
+
+\section{GUI: architecture and code generation}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{Terminology and code generation overview}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+We use the following terminology:
+\begin{itemize}
+  \item \textbf{Frontend:} The set of widgets that compose the user interface, such 
+  as labels, entries, checkboxes, buttons, and output panels. These widgets are 
+  defined in a JSON specification and represent how the user interacts with the GUI.  
+  \item \textbf{Backend:} The logic that converts frontend inputs into CLI commands, 
+  executes the underlying executable, maps the results back to output widgets 
+  (e.g., text, images, tables, pdfs, htmls), and update control of the outputs. In other words, 
+  it is the execution and result-handling layer of the GUI.  
+  \item \textbf{GUI library:} The rendering engine used to instantiate the frontend 
+  widgets and connect them with backend logic. Supported libraries are 
+  \emph{PyQt6}, \emph{Tkinter}, and \emph{Panel}, allowing cross-platform GUI generation 
+  from the same JSON specification.  
+  \item \textbf{Platform:} The hosting environment in which the generated GUI runs. 
+  This can be a \emph{\vmd plugin}, a \emph{\pymol plugin}, or a \emph{web application} 
+  served from a local or remote server.  
+\end{itemize}
+\medskip
+
+The workflow involves three phases (Fig.~\ref{fig:plugin-workflow}):
+\begin{enumerate}
+\item (Step 1) Plugin design: choice of the options exposed, of the
+  statistics displayed, and of the GUI layout--\ie arrangement of the
+  input area, output areas, and/or update area.
+\item (Step 2) Formal specification: automatic generation of a formal specification of the plugin using the JSON format.
+\item (Step 3) Plugin code generation: automatic code generation for the targeted GUI library.
+\end{enumerate}
+%%
+In terms of the MVP architecture, Steps 1 and 2 build the Model and the View 
+(i.e., the data/logic specification and the widget layout), while Step 3 
+implements the Presenter (the generated code that binds the Model and View, 
+handles user events, orchestrates CLI execution and updates). This clear 
+separation supports modularity, maintainability and portability across multiple GUI platforms.
+
+These steps are implemented by Python modules and one executable python
+script (\sblguigen), each with a clearly separated responsibility
+(Fig.~\ref{fig:plugin-workflow}). This design enables modularity,
+reusability, and extensibility for integrating new GUI frameworks or
+adapting different command-line applications. 
+
+We now review these phases in detail.
+
+
+\begin{figure}[htb]% or !htb or H
+\centerline{\includegraphics[width=.85\linewidth]{fig/plugin-workflow-v3.pdf}}
+\caption{{\bf Plugin workflow generation with the three phases, and
+    execution. Color conventions: light green: design phase. Light
+    cyan: files prepared by the designer; light blue: files
+    automatically generated; red: python modules provided in the
+    package.}  {\bf (A)} Design phase. Using a layout editor, the
+  designer (i) arranges the relative positions and sizes of widgets
+  for the Input, Output, and/or Update areas; (ii) selects the CLI
+  options (flags and arguments) to expose in the Input area; and (iii)
+  specifies post–analysis parameters to expose in the optional Update
+  area, whose changes selectively refresh the Output area and/or the
+  3D display.
+%%
+{\bf (B)} Generation of the formal specification.
+A formal specification of the layout for the Input and Output areas is automatically generated.
+%%
+{\bf (C)} Plugin generation. The python code of plugins is automatically generated.
+%%
+{\bf (D)} Execution. The statistics and graphical contents are generated, and the 
+GUI updated using them via callbacks.
+} 
+\label{fig:plugin-workflow} 
+\end{figure} 
+
+
+\subsection{Step 1: plugin design}
+\label{sec:step1}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%\fc{Qt Designer or Qt Creator?}
+%%\sikaos{We used Qt Designer, which is simpler. Qt Creator is more powerful (Full development environment) but more complex. We only need  UI editor here.}
+
+This step uses two or three files (Fig. \ref{fig:plugin-example-intervor}), namely
+\begin{enumerate}
+\item \texttt{layout.ui}: a Qt Designer file defining the full layout for the Input and Output areas;
+\item \texttt{selected\_flags.txt}: a plain–text list of CLI flags to expose (e.g., \texttt{-f}, \texttt{----water});
+\item (optionally) \texttt{update\_area\_flags.txt}: a plain text list of post–analysis parameters exposed in 
+the Update area.
+\end{enumerate}
+
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=0.95\textwidth]{fig/gui-example-v3.pdf}
+	\caption{{\bf Plugin design illustrated for an application modeling the interface of a biomolecular complex.}
+		%%
+		Plugins for the CLI executable 
+		\texttt{sbl-intervor-ABW-atomic.exe}
+		from the SBL, see \cite{cazals2010modeling}.
+		%%
+		An example of using the \sblguigen \ to automatically create cross‑platform
+		graphical user‑interface (GUI) plugins for command‑line applications.
+		See also Fig. \ref{fig:plugin-workflow}.}
+	\label{fig:plugin-example-intervor}
+\end{figure}
+
+\paragraph{Requirements for the widgets in the \texttt{layout.ui} file.}
+The requirements are as follows:
+\begin{enumerate}
+\item Each widget (input area, update area, or output areas) stores a \texttt{geometry} object with \texttt{x}, \texttt{y}, \texttt{width}, \texttt{height}.
+\item The Input area widget is named \texttt{inputPanel}. The optional Update area widget is named \texttt{updatePanel}.
+\item Output widgets are named \texttt{outputText\textbackslash d+}, \texttt{outputFigure\textbackslash d+}, \texttt{outputPDF\textbackslash d+}, 
+\texttt{outputHtml\textbackslash d+}, \newline
+\texttt{outputHtmlTabs}, or \texttt{outputTable\textbackslash d+} according to their type.
+\end{enumerate}
+
+Consequently, to ensure consistency with widget names, the naming
+conventions for the files produced by the post-analysis script are as
+follows:
+%%
+\texttt{outputText1} expects a text file (e.g., \texttt{outputText1.txt});
+\texttt{outputFigure1} expects \texttt{outputFigure1.png} for images
+or \texttt{outputFigure1.dat} for the raw data plotted in interactive figures in GUI; 
+\texttt{outputPDF1} expects a PDF file (e.g., \texttt{outputPDF1.pdf});
+\texttt{outputHtml1} expects an HTML file (e.g., \texttt{outputHtml1.html});
+\texttt{outputHtmlTabs} expects multiple HTML files;
+\texttt{outputTable1} expects a CSV file (e.g., \texttt{outputTable1.csv}).
+\toblack
+
+
+\subsection{Step 2: formal specification}
+\label{sec:step2}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Specification.}
+The \sblguigen \ first converts the files \texttt{layout.ui}, \texttt{selected\_flags.txt}, 
+and the optional \texttt{update\_area\_flags.txt}
+to a JSON specification that records widget types, geometry, and metadata.
+
+The  following widget types in JSON currently includes:
+%%, which are efficient for the GUI construction from the CLI.
+\begin{itemize}
+\item \textbf{Five Input widgets in input area or update area}: \texttt{"Label"}, \texttt{"Frame"}, \texttt{"Entry"}, \texttt{"Button"}, \texttt{"Checkbox"}. \texttt{"Frame"} groups related controls; \texttt{"Entry"} accepts text input (string, integer, float, file path, directory path); \texttt{"Button"} triggers actions (file/directory selection dialog, load structure into viewer, run CLI); \texttt{"Checkbox"} toggles boolean flags.
+\item \textbf{Four Output widgets}: \texttt{"TextArea"} (plain/parsed text), \texttt{"ImageView"} (static images and interactive plots; PDF rendering), \texttt{"TableView"} (tabular CSV/TSV), \texttt{"HtmlView"} (standalone HTML content).
+\end{itemize}
+\medskip
+
+The JSON specification comprises three or four sections; the first two 
+(or three, if an Update area is present) are derived from \texttt{layout.ui}:
+\begin{enumerate}
+\item {\bf (Input area section)} 
+Based on \texttt{selected\_flags.txt}, we populate the children of \texttt{inputPanel}.  
+Flags with parameters become an \texttt{Entry} 
+(file and directory entries are paired with a \texttt{Button} that opens a selector; 
+file entries also provide a \texttt{Load} \texttt{Button}—for \texttt{.pdb} or \texttt{.cif}/\texttt{.mmcif} 
+files it loads the structure into the viewer.)
+\toblack, followed by a tooltip \texttt{Label} showing the 
+help text on hover; boolean flags become a \texttt{Checkbox} with a tooltip \texttt{Label}.  
+Each flag’s controls are grouped in a \texttt{Frame}. An additional free‑form \texttt{Entry} 
+accepts extra CLI options. Finally, a \texttt{Run} \texttt{Button} is added with a tooltip 
+showing the CLI header.
+
+\item {\bf (Output area section)} Declares the widgets that present artifacts produced by the 
+post‑analysis after the CLI finishes. Concretely, output areas contain typed widgets 
+(\texttt{TextArea}, \texttt{ImageView}, \texttt{TableView}, \texttt{HtmlView}), each with a 
+source pattern and refresh policy. After a run, the generator calls \newline \texttt{refresh\_output\_panel}: 
+it scans \texttt{output\_dir} for the newest files matching each widget’s \texttt{source} glob and updates the views.
+
+
+\begin{itemize}
+\item \textbf{TextArea}: displays parsed text from the CLI log/outputs.
+\item \textbf{ImageView}: displays figures written by the post script 
+(e.g., \texttt{.png}); if a sidecar \texttt{.dat} with the same basename exists, 
+the view is upgraded to an interactive plot (matplotlib in Tkinter/PyQt; Plotly in Panel) 
+with pan/zoom and save‑as. PDF files are also supported (support zooming for PDF files).
+\item \textbf{TableView}: loads tabular outputs (\texttt{.csv}) into a sortable, 
+filterable table (QTableWidget in PyQt; ttk/Tabulator in Tkinter/Panel).
+\item \textbf{HtmlView}: renders standalone HTML content.
+\end{itemize}
+
+\item {\bf (Update area section, optional)} Declares widgets in the optional 
+\texttt{updatePanel}, based on \newline \texttt{update\_area\_flags.txt}.  
+These controls mirror input widgets but are not passed to the CLI; instead, 
+they parameterize the post‑analysis. Changing any of these parameters and clicking 
+the Update button triggers a re‑run of the post‑analysis and selectively refreshes 
+the affected output widgets and/or the 3D view.
+
+\medskip
+All output widgets are read‑only and refresh automatically after a successful run or 
+when the Update area triggers a refresh.
+
+\item {\bf (Metadata section)} 
+Includes a \texttt{metadata} block (e.g., \texttt{exe\_name}, \texttt{post\_script}).
+\end{enumerate}
+
+\paragraph{Codes implementation.}
+
+\begin{enumerate}
+\item The module \texttt{gui\_json\_schema.py} defines a JSON schema, dataclasses, and 
+helper functions to parse and validate GUI specifications. This module is used to
+define the formal specification.
+
+\item  The module  \texttt{gui\_ui2json.py} converts Qt Designer \texttt{layout.ui} files into JSON skeletons,
+and merges command-line tool flags into a structured input panel, and optional update-area flags into
+a structured update panel. 
+\end{enumerate}
+
+
+\subsection{Step 3: plugin code generation}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Starting from the JSON GUI description, we automatically synthesize 
+application code organized according to the \emph{Model–View–Presenter} (MVP) 
+pattern for the target toolkit (PyQt6, Tkinter, or Panel):
+Widget specifications 
+are mapped to toolkit-specific implementations in the View layer (Section~\ref{sec:widgets-mappings}). 
+The Presenter and Model layers—shared across all plugins—build and execute the CLI command, 
+initiate optional post-analysis, and propagate updates to output widgets and the associated 3D molecular viewer.
+\toblack
+
+Three modules are responsible for the generation of the GUI specific
+code: \texttt{gui\_codegen\_PyQt6.py},
+\texttt{gui\_codegen\_Tkinter.py}, and
+\texttt{gui\_codegen\_panel.py}.
+
+%% The module \texttt{gui\_codegen.py} generates runnable source code for the selected
+%% target framework (PyQt6, Tkinter, or Panel) based on the validated JSON layout. It delegates
+%% the framework–specific code generation to \texttt{gui\_codegen\_PyQt6.py},
+%% \texttt{gui\_codegen\_Tkinter.py}, and \texttt{gui\_codegen\_panel.py}.
+
+\begin{remark}
+\textbf{Web visualization (NGL Viewer / three.js).}
+For Panel targets, the generated interface embeds an NGL Viewer iframe for molecular structures 
+or a three.js iframe for geometric primitives. The iframe is reloaded after each execution to 
+present the updated molecular model or geometry output.
+\end{remark}
+
+\subsection{Application specific generated files}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+For each application, say \texttt{\$SBL\_DIR/Application\_XXX},
+the \texttt{plugins/} directory contains exactly three subfolders in
+addition to the driver script:
+\begin{itemize}
+    \item \texttt{step1\_design/}: inputs for the generator, including \texttt{layout.ui}, \texttt{selected\_flags.txt}, and optional \texttt{update\_area\_flags.txt}.
+    \item \texttt{step2\_formal\_spec/}: the auto–generated formal specification in JSON format.
+    \item \texttt{step3\_generated\_code/}: the auto–generated plugin code, packaged as \texttt{vmd.tar.gz}, \texttt{pymol.tar.gz}, and \texttt{web.tar.gz}.
+\end{itemize}
+
+\subsection{Post-analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+As already noticed (Fig. \ref{fig:plugin-archi}), a plugin also
+requires a script parsing the raw results generated by the executable,
+so as to convert the outputs to the required figures, tables, or texts
+for the GUI Output areas, and molecular / geometric viewer files for display.
+We assume this task is accomplished by the
+script \texttt{post\_analysis.py}, which is platform independent.
+
+
+\section{Examples}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Example 1: structural bioinformatics}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% \fc{I liked the fact to have one command line showing how simple it is to generate the plugins. may be put it back into a remark env?}
+\paragraph{Application.} We show how to generate plugins for the
+the CLI executable is \texttt{sbl-intervor-ABW-atomic.exe} from the
+\sbl, which implements a model for biomolecular interfaces based on
+Vornoi/power diagrams (Fig. \ref{fig:plugin-example-intervor},
+\cite{cazals2010modeling} and
+\href{https://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html}{Intervor}).
+
+\paragraph{Generation.}
+The \texttt{----format} option selects the GUI backend for code generation
+(Fig.~\ref{fig:plugin-generation}):
+\begin{itemize}
+\item \texttt{pyqt} generates a \pymol{} plugin (PyQt6),
+\item \texttt{tkinter} emits a \vmd{} plugin (Tk/Tkinter),
+\item \texttt{panel--ngljs} builds a Panel + NGL Viewer web application.
+\end{itemize}
+The companion \texttt{----gui-output} option specifies the directory in which 
+the generated source code is written, with a sensible default that depends on the selected backend.
+The \texttt{----format} option accepts multiple values, allowing users to produce several GUI backends 
+in a single command.
+
+Across all targets, the same \texttt{layout.ui}, \texttt{selected\_flags.txt}, \texttt{update\_area\_flags.txt}, 
+and post-analysis script are reused; only the generated GUI code and the corresponding loading mechanism 
+differ between environments.
+
+\paragraph{Usage.}
+For convenience, we provide a wrapper script
+\texttt{run\_generator.sh}
+in\\ 
+%%
+\texttt{\$SBL\_DIR/Applications/Space\_filling\_model\_interface/plugins/},
+which automatically runs the appropriate code-generation pipeline for
+\texttt{sbl-intervor-ABW-atomic.exe}
+(Fig. \ref{fig:plugin-example-intervor}.  The script generates all
+three GUI backends, places them in their respective output
+directories, and prepares the auxiliary files required by each
+platform.
+
+\begin{remark}
+  \textbf{Plugin generation command.}  
+  The command below creates the three GUI back-ends for the executable \texttt{sbl-intervor-ABW-atomic.exe}:
+
+\begin{verbatim}
+sbl-gui-generator.py --ui layout.ui --exe sbl-intervor-ABW-atomic.exe \
+    --flags selected_flags.txt --post-script intervor_abw_atomic_plugin_post_analysis.py \
+    --update-flags update_area_flags.txt --format pyqt tkinter panel-ngljs\
+    --gui-output generated_plugins/
+\end{verbatim}
+%%
+After execution, the directory \texttt{generated\_plugins/} contains separate native GUI implementations 
+for VMD, PyMOL and Web platforms.
+\end{remark}
+
+
+\subsection{Example 2: geometry processing}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+As an elementary geometry processing application we show how to
+generate plugins displaying simplices of the celebrated
+$\alpha$-complex, a simplicial complex subset of the Delaunay
+triangulation-- \cite{edelsbrunner1992weighted} and
+\href{https://doc.cgal.org/latest/Alpha_shapes_3/group__PkgAlphaShapes3Ref.html}{CGAL
+  3D alpha shapes}.
+%%
+This construction is also relevant in structural bioinformatics since
+selected simplices of the $\alpha$-complex code the combinatorial
+structure of the boundary of a union of balls -- say atoms.
+
+\paragraph{Generation.}
+For \texttt{----format} option, there is another supported target:
+\begin{itemize}
+\item \texttt{panel--threejs} builds a Panel + Three.js web application.
+\end{itemize}
+
+\paragraph{Usage.}
+For convenience, we provide a wrapper script \texttt{run\_generator.sh} in\\
+\texttt{\$SBL\_DIR/Core/Alpha\_complex\_of\_molecular\_model/plugins/}, 
+which automatically runs the appropriate code-generation pipeline for \texttt{sbl-alpha-complex-of-molecular-model.exe}.
+The script generates the Panel + Three.js web application.
+
+\begin{remark}
+\tored To generate a standalone application in addition to the web app, one
+may proceed as follows.
+Assume that the CLI generates a 3D output, \eg 
+ .ply or .obj or .py file.  The post-analysis script processes it,
+generating  a .py file visualized by say the
+\href{https://vedo.embl.es/}{V$\ni$do} viewer in the output area.
+\end{remark}
+
+\begin{comment}
+\begin{itemize}
+\item Singular: the simplex $\sigma$ does not have any coface
+\item Interior: the simplex $\sigma$ has all its cofaces from the Delaunay triangulation
+\item Regular otherwise.
+\end{itemize}
+
+This app offers the possible options:
+* choice of alpha
+* choice of the type of sipmlex displayed: edges, triangles, cells
+
+* choice of the tag for simplices: singular, regular, interior. (post-analysis)
+./sbl-alpha-complex-of-molecular-model.exe -f 1ycr.pdb -e -t -c --alpha 10
+\end{comment}
+
+
+
+\subsection{Specific features for different platforms and applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Integration with molecular graphics environments.} 
+The GUIs support seamless communication with three widely used molecular
+graphics platforms: \vmd, \pymol, and Panel (via NGL Viewer / Three.js). 
+The integration design distinguishes between (i) generic communication 
+mechanisms (e.g., sockets, APIs, or file exchange) and (ii) specific 
+functionalities for molecular and geometric visualization.  
+\medskip
+
+For \vmd, communication relies on a lightweight socket server. The GUI script
+opens a TCP connection to the port specified by \texttt{VMDSOCK} (default 5555)
+and sends visualization commands (e.g., \texttt{vmd\_visualize\_sbl\_plugin <post\_analysis\_output\_dir>}).
+On the VMD side, a Tcl socket server listens, then executes the VMD commands
+defined in the \texttt{.vmd} scripts produced by the post–analysis script.
+
+\medskip
+For \pymol, communication is performed via the \texttt{pymol.cmd} API.
+The GUI loads the \texttt{.py} command files generated by the post–analysis script (e.g., using \texttt{cmd.do()})
+to reproduce predefined molecular selections and representations inside PyMOL.
+
+\medskip
+For the \textbf{Panel web plugin}, communication uses an embedded NGL viewer for molecular modeling plugins
+or Three.js for general 3D visualization.
+The post–analysis script generates PDB and JSON descriptors (structures, selections, geometry);
+the Panel app reloads the NGL / Three.js iframe (with cache‑busting) so the viewer reconstructs the 3D scene.
+
+\medskip
+This architecture yields consistent structural and surface visualization across
+all environments while adapting to each platform’s communication mechanism
+and rendering capabilities. It is easy to extend to support additional visualization platforms
+by implementing the corresponding communication layer and viewer integration.
+
+
+\section{Outlook}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\tored
+Looking forward, we envision several directions to further enhance the capabilities of our framework and streamline the development of scientific GUI.
+
+\paragraph{AI-assisted GUI design.}
+While our current workflow provides a fully automatic pipeline once a Qt .ui layout and flag selection file are defined, an emerging opportunity is to leverage large language models (LLMs)~\cite{Brown2020NEURIPS} to assitant in the design phase. A second avenue is automating the preparation of the post-analysis scripts that convert raw outputs into structured GUI artifacts. In the future, we anticipate program synthesis mechanisms - again driven by LLMs - to infer post-processing steps from examplar outputs or informal task descriptions. Such a capability would elevate our pipeline from automated GUI generation to automated analysis-UI co-design, reducing developer burden while improving reproducibility.
+
+\paragraph{Support for additional platforms and 3D engines}
+Our current code generators target three environments - Tkinter / \vmd, PyQt6 / \pymol, and Panel / NGL Viewer or Three.js. The decoupled architecture opens the door to new front-ends and visualization engines, including but not limited to: Mol* ~\cite{sehnal2021molstar} for advanced web-scale molecular visualization; Unity or Unreal Engine for VR/AR scientific visualization~\cite{p2025ascribexr}; Blender for geometry processing or simulation animation; Jupyter-based widgets.
+
+\paragraph{Toward autonomous scientific assistants}
+Ultimately, the combination of AI-augmented specification, platfrom-independent GUI generation, and automated analysis scripts suggestes a broader paradigm: an autonomous assistants for scientific UI construction, capable of taking a CLI tool, understanding its interface and output, and producing interactive applications across multiple enviroments with minimal human guidance. Such assitants would accelerate dissemination of scientific software, reduce onboarding friction, and strengthen reproducibility standards.
+
+\toblack
+
+

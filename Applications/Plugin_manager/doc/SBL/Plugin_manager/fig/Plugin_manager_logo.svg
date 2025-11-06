@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1200"
+   height="500"
+   viewBox="0 0 1200 500"
+   version="1.1"
+   id="svg20"
+   sodipodi:docname="Plugin_manager_logo.svg"
+   inkscape:version="1.4.2 (ebf0e940, 2025-05-08)"
+   inkscape:export-filename="Plugin_manager_logo.jpg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview20"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.5"
+     inkscape:cx="596"
+     inkscape:cy="241"
+     inkscape:window-width="1512"
+     inkscape:window-height="916"
+     inkscape:window-x="0"
+     inkscape:window-y="38"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg20" />
+  <defs
+     id="defs10">
+    <rect
+       x="970"
+       y="82"
+       width="198"
+       height="328"
+       id="rect21" />
+    <!-- Shadows -->
+    <filter
+       id="shadow"
+       x="-0.16"
+       y="-0.12"
+       width="1.32"
+       height="1.29">
+      <feGaussianBlur
+         in="SourceAlpha"
+         stdDeviation="6"
+         result="blur"
+         id="feGaussianBlur1" />
+      <feOffset
+         in="blur"
+         dx="0"
+         dy="6"
+         result="offsetBlur"
+         id="feOffset1" />
+      <feComponentTransfer
+         id="feComponentTransfer1">
+        <feFuncA
+           type="linear"
+           slope="0.35"
+           id="feFuncA1" />
+      </feComponentTransfer>
+      <feMerge
+         id="feMerge2">
+        <feMergeNode
+           in="offsetBlur"
+           id="feMergeNode1" />
+        <feMergeNode
+           in="SourceGraphic"
+           id="feMergeNode2" />
+      </feMerge>
+    </filter>
+    <!-- Glossy highlight -->
+    <linearGradient
+       id="gloss"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0%"
+         stop-color="white"
+         stop-opacity="0.55"
+         id="stop2" />
+      <stop
+         offset="35%"
+         stop-color="white"
+         stop-opacity="0.18"
+         id="stop3" />
+      <stop
+         offset="100%"
+         stop-color="white"
+         stop-opacity="0"
+         id="stop4" />
+    </linearGradient>
+    <!-- Terminal gradient -->
+    <linearGradient
+       id="termGrad"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0%"
+         stop-color="#30343b"
+         id="stop5" />
+      <stop
+         offset="100%"
+         stop-color="#1f2328"
+         id="stop6" />
+    </linearGradient>
+    <!-- GUI gradient -->
+    <linearGradient
+       id="guiGrad"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0%"
+         stop-color="#3b82f6"
+         id="stop7" />
+      <stop
+         offset="100%"
+         stop-color="#2563eb"
+         id="stop8" />
+    </linearGradient>
+    <!-- Inner card gradient -->
+    <linearGradient
+       id="cardGrad"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0%"
+         stop-color="#ffffff"
+         stop-opacity="0.98"
+         id="stop9" />
+      <stop
+         offset="100%"
+         stop-color="#e9eefb"
+         stop-opacity="0.98"
+         id="stop10" />
+    </linearGradient>
+  </defs>
+  <!-- Terminal window -->
+  <g
+     filter="url(#shadow)"
+     id="g13">
+    <rect
+       x="40"
+       y="120"
+       rx="34"
+       ry="34"
+       width="360"
+       height="260"
+       fill="url(#termGrad)"
+       id="rect10" />
+    <!-- title bar -->
+    <rect
+       x="64"
+       y="138"
+       rx="10"
+       ry="10"
+       width="312"
+       height="28"
+       fill="#ffffff"
+       opacity="0.25"
+       id="rect11" />
+    <!-- gloss -->
+    <rect
+       x="40"
+       y="120"
+       rx="34"
+       ry="34"
+       width="360"
+       height="130.0"
+       fill="url(#gloss)"
+       id="rect12" />
+    <!-- prompt -->
+    <g
+       transform="translate(110,240) scale(3.2)"
+       id="g12">
+      <path
+         d="M4 6 L14 12 L4 18"
+         fill="none"
+         stroke="#e5e7eb"
+         stroke-width="2.2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         id="path12" />
+      <line
+         x1="18"
+         y1="12"
+         x2="28"
+         y2="12"
+         stroke="#7dd3fc"
+         stroke-width="2.2"
+         stroke-linecap="round"
+         id="line12" />
+    </g>
+  </g>
+  <!-- Arrow -->
+  <g
+     opacity="0.95"
+     filter="url(#shadow)"
+     id="g14">
+    <path
+       d="M 440 224              L 470 224              L 470 190              L 530 250              L 470 310              L 470 276              L 440 276 Z"
+       fill="#1f2937"
+       id="path13" />
+  </g>
+  <!-- GUI window -->
+  <g
+     filter="url(#shadow)"
+     id="g20">
+    <rect
+       x="570"
+       y="120"
+       rx="34"
+       ry="34"
+       width="360"
+       height="260"
+       fill="url(#guiGrad)"
+       id="rect14" />
+    <!-- top pill -->
+    <rect
+       x="604"
+       y="142"
+       rx="12"
+       ry="12"
+       width="292"
+       height="28"
+       fill="#ffffff"
+       opacity="0.28"
+       id="rect15" />
+    <!-- inner card -->
+    <rect
+       x="602"
+       y="190"
+       rx="20"
+       ry="20"
+       width="296"
+       height="150"
+       fill="url(#cardGrad)"
+       stroke="#d6d9e7"
+       id="rect16" />
+    <!-- slider -->
+    <rect
+       x="634"
+       y="242"
+       rx="10"
+       ry="10"
+       width="180"
+       height="16"
+       fill="#cbd5e1"
+       id="rect17" />
+    <circle
+       cx="738.4"
+       cy="250"
+       r="22"
+       fill="#ffffff"
+       stroke="#b6c2d9"
+       id="circle17" />
+    <circle
+       cx="734.4"
+       cy="246"
+       r="6"
+       fill="#e2e8f0"
+       id="circle18" />
+    <!-- checkbox -->
+    <rect
+       x="634"
+       y="290"
+       rx="8"
+       ry="8"
+       width="34"
+       height="34"
+       fill="#ffffff"
+       stroke="#b6c2d9"
+       id="rect18" />
+    <path
+       d="M 641 308 L 650 317 L 666 298"
+       stroke="#16a34a"
+       stroke-width="6"
+       fill="none"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       id="path18" />
+    <!-- button -->
+    <rect
+       x="690"
+       y="286"
+       rx="16"
+       ry="16"
+       width="140"
+       height="42"
+       fill="#2563eb"
+       stroke="#1d4ed8"
+       id="rect19" />
+    <text
+       x="760.0"
+       y="315"
+       text-anchor="middle"
+       font-family="Inter, Helvetica, Arial, sans-serif"
+       font-size="26"
+       fill="#ffffff"
+       id="text19">Run</text>
+    <!-- gloss -->
+    <rect
+       x="570"
+       y="120"
+       rx="34"
+       ry="34"
+       width="360"
+       height="130.0"
+       fill="url(#gloss)"
+       id="rect20" />
+  </g>
+  <text
+     xml:space="preserve"
+     id="text20"
+     style="text-align:start;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect21);display:inline;fill:#000000" />
+  <text
+     xml:space="preserve"
+     style="font-size:48px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:#000000"
+     x="968"
+     y="208"
+     id="text22"><tspan
+       sodipodi:role="line"
+       id="tspan22"
+       x="968"
+       y="208"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:48px;font-family:sans-serif;-inkscape-font-specification:sans-serif">VMD</tspan><tspan
+       sodipodi:role="line"
+       x="968"
+       y="268"
+       id="tspan23"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:48px;font-family:sans-serif;-inkscape-font-specification:sans-serif">PyMol</tspan><tspan
+       sodipodi:role="line"
+       x="968"
+       y="328"
+       id="tspan24"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:48px;font-family:sans-serif;-inkscape-font-specification:sans-serif">Web APP</tspan></text>
+</svg>

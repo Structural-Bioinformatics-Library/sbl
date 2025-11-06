@@ -1,0 +1,377 @@
+{
+  "window": {
+    "title": "spectraldom-run GUI",
+    "width": 1332,
+    "height": 738,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 611,
+        "height": 701,
+        "col_start": 1,
+        "col_end": 123,
+        "row_start": 1,
+        "row_end": 141,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--mode",
+                "flag": "--mode",
+                "widgetvariable": "mode_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Mode: ENM DM MSA"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--pdb-fpath",
+                "flag": "--pdb-fpath",
+                "widgetvariable": "pdb_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "pdb_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "pdb_fpath_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "PDB/mmCIF filepath"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--load-chains",
+                "flag": "--load-chains",
+                "widgetvariable": "load_chains_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Chain of the PDB or mmCIF file to be processed"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--msa-fpath",
+                "flag": "--msa-fpath",
+                "widgetvariable": "msa_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "msa_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "msa_fpath_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Filepath for the multiple sequence alignment in fasta format"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--structures-fpath",
+                "flag": "--structures-fpath",
+                "widgetvariable": "structures_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "structures_fpath_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "structures_fpath_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Filepath of the file containing a list of pairs filepath of PDB/mmCIF file + associated chain"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--kmin",
+                "flag": "--kmin",
+                "widgetvariable": "kmin_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Min num of clusters"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--kmax",
+                "flag": "--kmax",
+                "widgetvariable": "kmax_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Max num of clusters"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--dmax-contacts",
+                "flag": "--dmax-contacts",
+                "widgetvariable": "dmax_contacts_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Dmax distance for non covalent contacts"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--stiffness-cov",
+                "flag": "--stiffness-cov",
+                "widgetvariable": "stiffness_cov_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Stiffness for covalent contacts"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--stiffness-ncov",
+                "flag": "--stiffness-ncov",
+                "widgetvariable": "stiffness_ncov_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Stiffness for non-covalent covalent contacts"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--stiffness-hbond",
+                "flag": "--stiffness-hbond",
+                "widgetvariable": "stiffness_hbond_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Stiffness for hydrogen bonds"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--stiffness-mode",
+                "flag": "--stiffness-mode",
+                "widgetvariable": "stiffness_mode_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Stiffness mode: sum max"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--post",
+                "flag": "--post"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Apply postprocessing to reduce fragmentation"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--output-dir",
+                "flag": "--output-dir",
+                "widgetvariable": "output_dir_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "output_dir_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Output directory -- created from options if void"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run spectraldom-run \u24d8",
+            "action": "run_command",
+            "hint": "usage: sbl-spectraldom-run.py [-h] [--dssp-fpath DSSP_FPATH] [--sse]                               [-f PDB_FPATH] [-c CHAIN] [--mode MODE]                               [--msa-fpath MSA_FPATH]                               [--structures-fpath STRUCTURES_FPATH]                               [--dmax-contacts DMAX_CONTACTS]                               [--stiffness-cov STIFFNESS_COV]                               [--stiffness-ncov STIFFNESS_NCOV]                               [--stiffness-hbond STIFFNESS_HBOND]                               [--stiffness-mode STIFFNESS_MODE]                               [--dzero DZERO] [--kmin KMIN] [--kmax KMAX]                               [--output-dir OUTPUT_DIR] [--run-mode RUN_MODE]                               [-v] [--post]  My parser"
+          }
+        ]
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF1.pdf",
+        "x": 680,
+        "y": 110,
+        "width": 631,
+        "height": 611,
+        "col_start": 133,
+        "col_end": 259,
+        "row_start": 19,
+        "row_end": 141
+      },
+      {
+        "type": "Frame",
+        "label": "Update Panel",
+        "x": 680,
+        "y": 20,
+        "width": 631,
+        "height": 81,
+        "col_start": 133,
+        "col_end": 259,
+        "row_start": 1,
+        "row_end": 17,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "K Value",
+                "flag": "-k",
+                "widgetvariable": "update_k_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "K Value corresponds to different clustering results."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Update Results",
+            "action": "update_analysis",
+            "hint": "Update post-analysis results with the specified parameters"
+          }
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-spectraldom-run.py",
+    "post_script": "spectraldom_plugin_post_analysis.py"
+  }
+}

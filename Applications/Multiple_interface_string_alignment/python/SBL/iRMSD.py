@@ -190,7 +190,7 @@ class Extract_shared_PDB_interface:
             for line in lines:
                 # line = ATOM      1  N   GLY C 403     148.315 173.138 120.761  1.00212.11           N
                 try:
-                    parsed_line = re.findall("(^ATOM\s+\d+\s+\w+\s+\w+\s+\w\s+)(\d+)([\w\s])(\s+[\d\.\s\w\-]+)", line)
+                    parsed_line = re.findall(r"(^ATOM\s+\d+\s+\w+\s+\w+\s+\w\s+)(\d+)([\w\s])(\s+[\d\.\s\w\-]+)", line)
                     if parsed_line: # If it's a valid line, and for example not a terminaison line, beginning by TER
                         new_resid   = self.MISA.residue_mapping.old2new[chain_name][(' ', int(parsed_line[0][1]), parsed_line[0][2])]
                         new_line    = parsed_line[0][0] + str(new_resid[1]) + str(new_resid[2]) + parsed_line[0][3]
@@ -310,7 +310,7 @@ class Compute_interface_lRMSD:
             # https://www.regular-expressions.info/refcapture.html
 
             # note that we are using non capturing groups (?: to define the hierarchy
-            numeric_const_string = "(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+?)?"
+            numeric_const_string = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+?)?"
 
             # first attempt: worked...but fooled when the output contained > 2 floating pointnumbers
             #rx = re.compile(numeric_const_string, re.VERBOSE)
@@ -318,7 +318,7 @@ class Compute_interface_lRMSD:
 
             # second attempt: build regex with explicit prefixes lRMSD: and #atoms:
             # note that the string uses two capturing groupes now
-            re_str = "lRMSD:(%s)\s+\\#atoms:(%s)" % (numeric_const_string,"\d+")
+            re_str = r"lRMSD:(%s)\s+\#atoms:(%s)" % (numeric_const_string, r"\d+")
             res_re = re.compile(re_str, re.VERBOSE)
             res_rem = res_re.search(result)
             if res_rem:

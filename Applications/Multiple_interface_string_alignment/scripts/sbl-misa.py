@@ -71,7 +71,7 @@ class MISA_project:
         cMISA_recorder.run()
 
         # Compute the iRMSD from the MISA_id_group_processor
-        self.compute_irmsd()
+        # self.compute_irmsd()
     ## @}
 ####################################################################
 
@@ -86,27 +86,27 @@ class MISA_project:
 #
 # It creates one i-string alignment per MISA_id, and compute the iRMSD between all the structures having the same MISA_id (as well as the associated hierarchical clustering).
 """
-print('Running sbl-misa.py')
+# print('Running sbl-misa.py')
 parser = ArgumentParser()
-parser.add_argument('-odir', default='/MISA', help="Where to create the new MISA file. Default is ./[prefix_dir]/MISA ")
-parser.add_argument('-pdir', default='/input-data/intervor/parsing-intervor', help='Where to store the files created by the parsing of intervor. Default is ./[prefix_dir]/input-data/intervor/parsing-intervor')
-parser.add_argument('-rdir', default='/iRMSD', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is ./[prefix_dir]/iRMSD')
-parser.add_argument('-ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
-parser.add_argument('-prefix', default='""', help="(str) prefix for the output filenames. Default is empty string")
-parser.add_argument('--no_intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intervor.')
+parser.add_argument('-odir', '--odir', default='/MISA', help="Where to create the new MISA file. Default is ./[prefix_dir]/MISA ")
+parser.add_argument('-pdir', '--pdir', default='/input-data/intervor/parsing-intervor', help='Where to store the files created by the parsing of intervor. Default is ./[prefix_dir]/input-data/intervor/parsing-intervor')
+parser.add_argument('-rdir', '--rdir', default='/iRMSD', help='RMSD directory : where to create the files associated to the computing from the i-RMSD. Default is ./[prefix_dir]/iRMSD')
+parser.add_argument('-ifile', '--ifile', required=True, help="Input .txt file which each line organized as follows : \n path_to_pdb_file (intervor_partner_id, chain_of_interest, MISA_id, tag_for_this_chain) (...) ... etc \n (for example a line could be './data/6m17.pdb (A, E, rbd, bound) (B, B, ace2, bound). See the paper for more details.")
+parser.add_argument('-prefix', '--prefix', default='""', help="(str) prefix for the output filenames. Default is empty string")
+parser.add_argument('--no_intervor', '--no-intervor', dest='run_intervor', default=True, action='store_false',help= 'Do not run intervor. Default is run intervor.')
 #parser.set_defaults(run_intervor=True)
-parser.add_argument('-prefix_dir', default='.', help='Prefix path to append to every output directory (-odir, -pdir, -rdir, -idir, -vdir, -adir. Default is . ')
-parser.add_argument('--no_vorlume', dest='run_vorlume', default=True, action='store_false', help='Do not run vorlume. Default is run vorlume.')
-parser.add_argument('-idir', default='/input-data/intervor',help="If --no_intervor, where the intervor output files (run with --output-prefix) should be located. Otherwise, where to create the intervor ouput files. Default is ./[prefix_dir]/input-data/intervor")
-parser.add_argument('-vdir', default='/input-data/vorlume',help="If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is ./[prefix_dir]/input-data/vorlume")
+parser.add_argument('-prefix_dir', '--prefix-dir', default='.', help='Prefix path to append to every output directory (-odir, -pdir, -rdir, -idir, -vdir, -adir. Default is . ')
+parser.add_argument('--no_vorlume', '--no-vorlume', dest='run_vorlume', default=True, action='store_false', help='Do not run vorlume. Default is run vorlume.')
+parser.add_argument('-idir', '--idir', default='/input-data/intervor',help="If --no_intervor, where the intervor output files (run with --output-prefix) should be located. Otherwise, where to create the intervor ouput files. Default is ./[prefix_dir]/input-data/intervor")
+parser.add_argument('-vdir', '--vdir', default='/input-data/vorlume',help="If --no_vorlume, where the vorlume output files (run with --output-prefix) should be located. Otherwise, where to create the vorlume ouput files. Default is ./[prefix_dir]/input-data/vorlume")
 parser.add_argument('--verbose', dest='verbose', nargs='?', metavar='0..3', type=int, choices=range(0, 4), default=0, help='Dump high level statistics : \n 0 (default) : no output get printed \n 1 (run level) : the program prints intermediate statistics on the task performed. \n 2 (final statistics) : the program prints the final statistics. \n 3 (all, implicit behavior if -v is used) : run level + final statistics.')
-parser.add_argument('-v', dest='max_verbose', default=False, action='store_true')
-parser.add_argument('--no_legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
-parser.add_argument('-p', type=int, choices=range(1,6), default=4, help=' Selection policy in intervor and lRMSD for atoms with no alternate location and occupancy not equal to 1. Allowed values are: \n -p 1 (all) \n -p 2 (forbbiden, default) \n -p 3 (none) \n -p 4 (max) \n -p 5 (min)')
-parser.add_argument('-to_align', nargs='*', help="MISA_id that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
-parser.add_argument('-provided_alignment', nargs='*', help= 'The MISA_id(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same MISA_id (one line for each chain)). For the other MISA_id in -to_align, a MSA will be computed thanks to ClustalO.')
-parser.add_argument('-adir',default='/input-data/MSA', help="Where to store / read the MSA (Multiple Sequence Alignment) files, either created or provided. Default is ./[prefix_dir]/input-data/MSA")
-parser.add_argument('-normalize_b_factor', nargs='?', metavar='0..2', dest='normalize_b_factor', type=int, choices=range(0,3), default=1, help='Normalization (centering + standardization of the variance) of the B-factor : \n 0 (default) No normalization \n 1 Normalization with respect to the displayed residues \n 2 Normalization with respect to all the residues of the chain')
+parser.add_argument('-v', '--v', dest='max_verbose', default=False, action='store_true')
+parser.add_argument('--no_legend', '--no-legend', dest='legend', default='True', action='store_false',help='If --no_legend, the legend will not be displayed. By default, the legend is displayed at the beginning')
+parser.add_argument('-p', '--p', type=int, choices=range(1,6), default=4, help=' Selection policy in intervor and lRMSD for atoms with no alternate location and occupancy not equal to 1. Allowed values are: \n -p 1 (all) \n -p 2 (forbbiden, default) \n -p 3 (none) \n -p 4 (max) \n -p 5 (min)')
+parser.add_argument('-to_align', '--to-align', nargs='*', help="MISA_id that require a renumbering of the residues (based on an alignment with the homologous chains), as some homologous chains do not share the same numbering of the residues.")
+parser.add_argument('-provided_alignment', '--provided-alignment', nargs='*', help= 'The MISA_id(s) for which you already provide an Multiple Sequence Alignment (MSA) in adir, in the .aln format with the chain identifier in the format pdbid-chain_name (ex: 6lzg-B). (WARNING : the provided MSA has to match exactly the chains sharing the same MISA_id (one line for each chain)). For the other MISA_id in -to_align, a MSA will be computed thanks to ClustalO.')
+parser.add_argument('-adir', '--adir', default='/input-data/MSA', help="Where to store / read the MSA (Multiple Sequence Alignment) files, either created or provided. Default is ./[prefix_dir]/input-data/MSA")
+parser.add_argument('-normalize_b_factor', '--normalize-b-factor', nargs='?', metavar='0..2', dest='normalize_b_factor', type=int, choices=range(0,3), default=1, help='Normalization (centering + standardization of the variance) of the B-factor : \n 0 (default) No normalization \n 1 Normalization with respect to the displayed residues \n 2 Normalization with respect to all the residues of the chain')
 
 
 args = parser.parse_args()
