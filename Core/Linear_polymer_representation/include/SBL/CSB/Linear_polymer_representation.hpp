@@ -1344,10 +1344,35 @@ public:
         else
           res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
 
-        for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();   a_it++)
-          // if(a_it->atom_name().compare("N") == 0)
-          if(a_it->atom_name().compare(P->m_backbone_trace[0]) == 0)
-            begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
+        // chr:    ==>  sbl-na-info.exe fails on test.pdb file
+        //
+        //    % grep "ATOM  .* P " test.pdb | wc -l
+        //    11
+        //    % grep "ATOM  .* C4' " test.pdb | wc -l
+        //    12
+        //    % ./sbl-na-info.exe -f test.pdb | grep Found
+        //    -- -- Found in the backbone between resids 1  and 12 : 10 P, 11 C4'.
+        //
+        //                                             ==> should be 11 P, 12 C4'
+        //
+        
+        // Cycle through backbone_trace atoms to identify first backbone atom in residue
+        int i = 0;
+        while(i < P->m_backbone_trace.size()){
+          for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();   a_it++)
+          {
+            std::cout << i << " " << P->m_backbone_trace[i] << " : " << a_it->atom_name()
+              << " comparison is " << a_it->atom_name().compare(P->m_backbone_trace[i]) << std::endl;  
+            if(a_it->atom_name().compare(P->m_backbone_trace[i]) == 0)
+            {
+              std::cout << "OK found backbone_trace atom" << std::endl;
+              begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
+              i = P->m_backbone_trace.size(); // cancel the while loop
+            }
+            break;
+          }
+          i++;
+        }
 
         if(cc < 0 || cc >= n)
           end = boost::num_vertices(P->get_covalent_structure().get_graph());
