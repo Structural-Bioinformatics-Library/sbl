@@ -27,3 +27,13 @@ Applications/Genetrank/python/MINT.ppin
 
 #macos
 *.DS_Store
+
+# Node / npm (frontend viewer)
+node_modules/
+.npm/
+.vite/
+.parcel-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
