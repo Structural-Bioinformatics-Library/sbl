@@ -1,15 +1,13 @@
 // The biomols builder, which handles both proteins and NA
-//#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
-// The loader parameterized by the builder
-//#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 #include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
 
 #include <boost/graph/graphviz.hpp>
 #include <fstream>
 
-//typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
-//typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
-typedef SBL::CSB::MCS_loader_biomols_FIAT MCS_loader;
+// Recall that the MCS_loader inherits from the Molecular_system_loader
+typedef SBL::CSB::MCS_loader_biomols_HIT MCS_loader;
+
+
 unsigned verbose = 3;
 
 int test_ala5(std::string data_dir)  {
