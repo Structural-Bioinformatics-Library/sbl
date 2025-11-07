@@ -55,10 +55,17 @@ of  SBL::CSB::T_Polynucleotide_chain_representation is returned.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The demo program `sbl-na-info.cpp` provides examples of using the different functionalities in Nucleic acid and Polynucleotide chain representations in the SBL.
-Many of these operations are nearly identical to those presented already in the \sbl_ref_package{Protein_representation} User manual,
-and are presented more succinctly here.
+Many of these operations are nearly identical to those presented already in the \sbl_ref_package{Protein_representation} User manual.
 
-After this initial overview, implementation details for Polynucleotide chains are exposed in more detail in section 3.
+The executable for this program can be run in the terminal using the following command to provide an overview of the PDB file 280D:
+
+\code
+  ./sbl-na-info.exe -f 280D.pdb
+\endcode
+This PDB entry contains the structures of four RNA chains resolved by X-ray crystallography, for 2 double helices making up the aymmetric unit.
+The different types of information output by this program are excerpted and discussed briefly in the next few subsections.
+
+After this initial overview, implementation details for Polynucleotide chains will be exposed in more detail in section 3.
 
 \subsection sec-prep-load-chains Loading nucleic acids and polynucleotide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -87,6 +94,8 @@ The following code loads the polynucleotide chain(s) from a PDB file specified o
 Note that the function `parse_command_line` has been employed to provide the loader with command-line arguments
 specifying the path to the pdb file to parse.
 
+
+
 As in the example for loading a protein from a PDB file (\sbl_ref_package{Protein_representation}),
 loading a nucleic acid produces a short summary of the information obtained, including the number of atoms
 whose coordinates were read (embedded atoms).
@@ -96,48 +105,49 @@ are present for a single entity in the PDB file-- a common case for NMR structur
 \verbatim
     Number of loaded PDB files: 1
     Details for each file:
-    -- file 1 rna-chainF.pdb:
+    -- file 1 280D.pdb: 
     -- -- File exists: Yes
     -- -- File is valid: Yes
     -- -- Number of models: 1
-    -- -- Number of loaded atoms (of model with lowest index): 200
+    -- -- Number of loaded atoms (of model with lowest index): 1008
     -- -- Number of loaded SS bonds: 0
     -- -- Number of discarded atoms based on model id (all models): 0
     -- -- Number of discarded atoms based on chain id (all models): 0
     -- -- Number of discarded atoms based on b factor beeing too high (all models): 0
-    -- -- Number of discarded waters (all models): 0
-    -- -- Number of discarded hetatoms (all models): 0
+    -- -- Number of discarded waters (all models): 158
+    -- -- Number of discarded hetatoms (all models): 158
     -- -- Number of discarded hydrogens (all models): 0
     -- -- Number of discarded alternate location atoms (all models): 0
-    -- -- Number of actually discarded atoms (all models): 0
-    G 1
-    Building a nucleic acid
-    G 1
+    -- -- Number of actually discarded atoms (all models): 158
     Covalent Structure File Loader statistics:
     -- -- Number of molecular covalent structures: 1
     -- Molecular covalent structure 0:
-    -- -- Number of particles: 548
-    -- -- Number of embedded particles: 200
-    -- -- Number of bonds: 587
-    -- -- Number of embedded bonds: 219
+    -- -- Number of particles: 1512
+    -- -- Number of embedded particles: 1008
+    -- -- Number of bonds: 1624
+    -- -- Number of embedded bonds: 1120
     -- -- Number of disulfide bonds: 0
     Nucleic_acid Representation Loader statistics:
     Number of loaded nucleic_acids: 1
     Details for each nucleic acid :
     -- structure 1:
-    -- -- Number of chains: 1
-    -- -- Number of residues: 10
-    -- -- Number of particles: 548
-    -- -- Number of embedded particles: 200
-    -- -- Number of bonds: 587
-    -- -- Number of embedded bonds: 219
+    -- -- Number of chains: 4
+    -- -- Number of residues: 48
+    -- -- Number of particles: 1512
+    -- -- Number of embedded particles: 1008
+    -- -- Number of bonds: 1624
+    -- -- Number of embedded bonds: 1120
 
-    Statistics over chain F
+    Statistics over chain D
     Chain type is RNA
     Found 1 connected component(s) in the chain
+
+     [...]
 \endverbatim
 
-The output also indicates that a nucleic acid (NA) chain has been read, and which type. This is inferred
+Each chain in the PDB file is analyzed in turn. Note that the chains are analyzed in the stored "stack" order: last in (chain D) first out (LIFO).
+
+The output indicates that a nucleic acid (NA) chain has been read, and the chain type. This is inferred
 through the presence of a 1- or 2-character residue name (RNA or DNA, respectively)
 for the first residue in the PDB file, as opposed to a 3-character amino-acid residue
 name used to assign the "Protein" type for polypeptide chains.
@@ -145,6 +155,7 @@ name used to assign the "Protein" type for polypeptide chains.
 Details are provided in the section
 <em>The MCS builder for biomolecules and the switch Protein vs Nucleic Acid.</em>
 of the package \sbl_ref_package{Biomolecule_representation}.
+
 
 \subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -157,19 +168,20 @@ The atom composition of the polynucleotide chain is distinct from that of polype
 notably by the presence of phosphorus in phosphate group of each residue of the chain backbone.
 
 \verbatim
-    -- Number of atoms of each type :
-    -- -- C : 90
-    -- -- N : 20
-    -- -- O : 80
-    -- -- P : 10
-    -- -- min / max / average of temperature factors : 35.67 68.32 43.936
+    --- Number of atoms of each type :
+    -- -- C : 113
+    -- -- N : 43
+    -- -- O : 85
+    -- -- P : 11
+    -- -- min / max / average of temperature factors : 13.85 39 26.1742
 
     -- Calculate number of residues of each type :
-    -- -- U : 10
-    Num residues: 10
-    -- -- Found in the backbone between resids -4  and 5 : 10 P, 10 C4'.
+    -- -- C : 4
+    -- -- G : 5
+    -- -- U : 3
+    Num residues: 12
+    -- -- Found in the backbone between resids 37  and 48 :  P:11 C4':12
 \endverbatim
-The nucleic-acid chain loaded in this case is a polyuracil RNA chain, containing 10 uracil (U) nucleotides.
 
 Built-in atom iterators are pre-programmed for key backbone atoms. For instance, the atom C4' in
 `Polynucleotide_chain_representation` is taken as the branch point for the nucleotide "side chain" in each nucleotide residue.
@@ -203,8 +215,8 @@ as was done for the Polypeptide_chain C_alpha atoms, or for the whole biomolecul
 With the expected results:
 \verbatim
     -- Geometric statistics :
-    -- -- Center of mass of C4' : (-12.6902, 0.6058, 30.2021)
-    -- -- Center of mass of Heavy atoms: (-12.7661, 0.42682, 31.5416)
+    -- -- Center of mass of C4' atoms: (0.48075, -7.49417, 2.1645)
+    -- -- Center of mass of Heavy atoms: (0.385365, -6.87031, 1.74067)
     -- -- Distance between new and old center of mass: 2
 \endverbatim
 
@@ -247,9 +259,9 @@ The following example code simply shows the result of averaging these values ove
 Producing
 
 \verbatim
--- -- Mean bond length: 1.42895
--- -- Mean valence angle: 1.98906
--- -- Mean dihedral angle: -0.0770362
+    -- -- Mean bond length: 1.42829
+    -- -- Mean valence angle: 1.98472
+    -- -- Mean dihedral angle: -0.0553868
 \endverbatim
 
 
@@ -282,7 +294,7 @@ may be calculated using the function `get_alpha_angle()`:
 with the result
 
 \verbatim
-    -- -- Mean alpha angle (using dedicated backbone dihedral angle function): -61.4094
+    -- -- Mean alpha angle (using dedicated backbone dihedral angle function): -67.4058
 \endverbatim
 
 <b> Chosen-angle iterator for any enumerated angle</b>
@@ -308,14 +320,14 @@ Note that this object may be reassigned to a different angle, e.g., `NT_beta`, u
 \sbl_end{remark}
 
 \verbatim
-    -- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding -61.4094
+    -- -- Mean alpha angle (using Chosen_angle_iterator): should match preceding -67.4058
 \endverbatim
 The result is identical, with the advantage is that a single syntax can thus be used to specify any number of dihedral angles.
 
 For instance, in the following code, a simple modification of the enum assigned to "chosen_angle"
 adapts the iterator to each of the 6 backbone angles in turn.
 Finally, at the end of this code block, the non-backbone dihedral angle enum `NT_pyr` (referring to the nucleotide \eql{\chi} angle)
-allows calculating the orientation of the pyrimidine base Uracil with respect to the ribose sugar in each residue.
+allows calculating the orientation of the pyrimidine bases C T or U with respect to the ribose sugar in each residue.
 
 \code
     // Iterate over beta dihedrals using a different Chosen_angle_iterator
@@ -379,24 +391,21 @@ allows calculating the orientation of the pyrimidine base Uracil with respect to
 The output is shown here.
 
 \verbatim
-    -- -- Mean beta angle (using Chosen_angle_iterator): -137.483
-    -- -- Mean gamma angle (using Chosen_angle_iterator): 56.4835
-    -- -- Mean delta angle (using Chosen_angle_iterator): 82.0646
-    -- -- Mean epsilon angle (using Chosen_angle_iterator): -142.575
-    -- -- Mean zeta angle (using Chosen_angle_iterator): -78.4815
-    -148.638
-    -131.691
-    -139.814
-    -149.354
-    -143.114
-    -140.473
-    -145.463
-    -148.243
-    -145.441
-    -158.448
-    -- -- Mean pyrimidine chi angle (using Chosen_angle_iterator): -145.068
+    -- -- Mean beta angle (using Chosen_angle_iterator): -17.4165
+    -- -- Mean gamma angle (using Chosen_angle_iterator): 51.3045
+    -- -- Mean delta angle (using Chosen_angle_iterator): 82.058
+    -- -- Mean epsilon angle (using Chosen_angle_iterator): -154.506
+    -- -- Mean zeta angle (using Chosen_angle_iterator): -70.8185
+      -153.58
+      -158.475
+      -166.811
+      -159.013
+      -144.791
+      -160.379
+      -143.059
+    -- -- Mean base chi angle (using Chosen_angle_iterator): -155.158
 \endverbatim
-Note that this code reports each value of the chi angle as well as the average value.
+Note that the program reports each value of the chi angle as well as the average value.
 
 
 \subsection sec-prep-residue-backbone-torsions Iterating over backbone dihedrals within a nucleotide
@@ -425,17 +434,40 @@ over a list of backbone dihedral angle names and providing an offset value along
 (Details of the calculation are given in the Implementation section below.)
 
 \verbatim
-    Residue U chain F sequence number is -4
+    Residue G chain D sequence number is 37
+    Atom-in-residue: 0 757 O5'
+    Atom-in-residue: 1 758 C5'
+    Atom-in-residue: 2 759 C4'
+    Atom-in-residue: 3 760 O4'
+    Atom-in-residue: 4 761 C3'
+    Atom-in-residue: 5 762 O3'
+    Atom-in-residue: 6 763 C2'
+    Atom-in-residue: 7 764 O2'
+    Atom-in-residue: 8 765 C1'
+    Atom-in-residue: 9 766 N9
+    Atom-in-residue: 10 767 C8
+    Atom-in-residue: 11 768 N7
+    Atom-in-residue: 12 769 C5
+    Atom-in-residue: 13 770 C6
+    Atom-in-residue: 14 771 O6
+    Atom-in-residue: 15 772 N1
+    Atom-in-residue: 16 773 C2
+    Atom-in-residue: 17 774 N2
+    Atom-in-residue: 18 775 N3
+    Atom-in-residue: 19 776 C4
+    angle alpha:-999
+      angle beta:-999
     ==> Iterate over backbone dihedral-angle names to get dihedral angles
     NT_alpha (offset -1) : -999
-    NT_beta (offset 0) : 159.758
-    NT_gamma (offset 1) : 68.5363
-    NT_delta (offset 2) : 80.9888
-    NT_epsilon (offset 3) : -127.003
-    NT_zeta (offset 4) : -72.9891
+    NT_beta (offset 0) : -999
+    NT_gamma (offset 1) : 55.2773
+    NT_delta (offset 2) : 84.6034
+    NT_epsilon (offset 3) : -148.633
+    NT_zeta (offset 4) : -75.0411
 \endverbatim
-In this example, Residue -4 is the first nucleotide in the polynucleotide chain, so the alpha angle cannot be defined
-as it depends on the O3' atom of the (nonexistent) preceding residue.
+In this example, G 37 is the first nucleotide in the polynucleotide chain D. Both the alpha and beta angles are undefined;
+alpha as it depends on the O3' atom of the (nonexistent) preceding residue, and beta because this crystal structure
+is also missing the 5' phosphate atom.
 
 
 \subsection sec-prep-sequential-sidechain-torsions Iterating over ribose dihedrals
@@ -466,17 +498,17 @@ the angle names for polynucleotides are obtained using a specialized names vecto
   std::cout << "\n";
 \endcode
 
-This results in the following output for nucleotide U-4:
+This results in the following output for nucleotide G 37:
 
 \verbatim
-  ==> Iterate over side-chain dihedral angles
-  Nu_0 : -6.06431
-  Nu_1 : -16.0067
-  Nu_2 : 30.6061
-  Nu_3 : -34.9361
-  Nu_4 : 25.8763
-  Nu_0b : -131.064
-  Chi : -148.638
+    ==> Iterate over side-chain dihedral angles
+    Nu_0 : 12.3616
+    Nu_1 : -35.5998
+    Nu_2 : 44.1901
+    Nu_3 : -38.0158
+    Nu_4 : 16.2145
+    Nu_0b : -105.053
+    Chi : 179.877
 \endverbatim
 (It can be noted here that ribose nu_3 is coaxial with the backbone angle delta.)
 
