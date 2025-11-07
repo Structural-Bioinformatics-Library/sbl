@@ -473,15 +473,22 @@ namespace SBL {
       //unsigned n = std::distance(it, ite);
       //std::cerr << "debug mapping num atoms " << n << "\n";//was:debug
       
+      // nb: atom_serial_number: 1 to n
       for( ; it != ite; it++) {
+	// auto tmp = *it; std::cerr << "checking atom serial number/atomid " << it->atom_serial_number() << " " << tmp << "\n";
         index_to_atom.insert(std::make_pair(it->atom_serial_number(), &*it));
       }
 
       int i = 0;
       for (typename std::map<int, const typename Molecular_system::Atom*> ::const_iterator it = index_to_atom.begin(); it != index_to_atom.end(); it++, i++) {
+	/* NB, see doc:
+	int diff = it->second->atom_serial_number()-i;
+	parsing with libcifpp: atom serial numbers are contiguous
+	parsing with esbtl: atom serial numbers may have jumps e.g. if TER items have been assigned serial numbers
+	*/
+	
         // Find the atom in the mcs.
         // IMPROVEMENT : check for H insteand of H1 H2 H3 ?
-	// xfc debug
 	auto s1 = it->second->residue().chain().chain_identifier();
 	auto s2 = it->second->residue().residue_sequence_number();
 	auto s3 = it->second->residue().insertion_code();
@@ -492,7 +499,7 @@ namespace SBL {
           mcs.set_particle_linear_position(p.second, i);
           mcs.set_atom_serial_number_particle(it->first, p.second);
           mcs.get_graph()[p.second].atom = it->second;
-	  // std::cerr << "xfc debug set position for " << it->second->atom_name() << " " << it->second->atom_serial_number() << "\n";
+	  // std::cerr << "checking serial number/position for " << it->second->atom_name() << " " << it->first << " " << it->second->atom_serial_number() << " " << i << " " << diff << "\n";
         } else {
           // If H3 is not found, it means that the residue is ionised
           // Since the creation of the Molecular structure from res_id only could not provide such information, it's time to add it.

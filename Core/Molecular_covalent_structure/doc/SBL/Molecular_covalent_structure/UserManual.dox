@@ -79,33 +79,44 @@ Three important data structures are provided by this package :
 </ul>
 \sbl_end{comment}
 
-\subsection mcs-creation-atoms-indices Atoms and indices
+\subsection mcs-creation-atoms-indices (Advanced/critical) Atoms and indices
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The manipulation of atoms involves the following sets of indices:
 
-\li Serial number. The integer used to index the ATOM. Note that
+<ul>
+<li>
+PDB serial number. The integer used to index the ATOM in a PDB file. Note that
 <a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html"> entities with a serial number</a> are:
-ATOM, HETATM, ANISOU, and TER.
+ATOM, HETATM, ANISOU, and TER.</li>
 
-\li Atom id / atomid: the index assigned to the atom generally by the parser loading the PDB/cif file.
-May not coincide with the serial number, due in particular
+<li> Atom serial number/atomid. The index assigned to the atom generally by the <b>parser </b> loading the PDB/cif file.
+May not coincide with the PDB serial number, due in particular
 to <a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html">
 serial numbers of TER tags</a> used to separate chains.
 
-\li Linear position: atom position in the structure, once gaps have
+<ul>
+<li> Vanilla parser exploiting directly the PDB line: atom serial numbers may not be consecutive (TER tags, missing atoms, etc)</li>
+<li> Parsing files with <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>, see below:
+atom serial numbers are consecutive and start at 1. </li>
+</ul>
+</li>
+
+<li> Atom  linear position: atom position in the structure, once gaps have
 been removed. A plain linear ordering from 0 to n-1, if there are n
 atoms. This index is used to access the position i.e. the Cartesian coordinates of the
 atom in the conformation of the molecule -- see below.
+In using <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>, the linear position
+is the atom serial number minus 1.
+</li>
 
-\tored{Two questions: (1) are atomids and linear positions identical??? they should be so
-(2) In Molecular_covalent_structure_loader.hpp: is the following
- mcs.set_atom_serial_number_particle(it->first, p.second);
-using the atomid from cifpp? if so, I will rename all functions bla_serial_number() to bla_atomid()}
 
-\li Particle representation, aka Vertex id: vertex id of the atom in
+<li> Particle representation, aka Vertex id: vertex id of the atom in
 the boost graph used to represent the molecular topology. This type is
-provided by the graph library used, boost graph in our case.
+provided by the graph library used, boost graph in our case.</li> 
+
+<li> Particle info: the pieces of information associated to an atom.</li>
+</ul>
 
 \sbl_begin{remark}
 The understand the distinction between 
@@ -124,6 +135,25 @@ getCategory("atom_site")->emplace({ ..., { "id", mAtomID }, ... });
 Which shows that the atom_site.id is assigned from an internal counter, not from the PDB serial number.
 \sbl_end{remark}
 
+\tored{Comment on this}
+\code
+// Mapping particleInfo to graph vertexId/particleRep
+ParticleInfo_to_particleRep_map_type m_particleInfo_to_particleRep;
+\endcode
+
+
+the order in which particles are created while building the graphs does not in general 
+correspond to the ordering of atoms in the file. Whence:
+\code
+// Mapping the vertexId/particleRep (an int, actually), to the linear position used in the conformation
+std::vector<int>                     m_particleRep_to_linearPosition;
+\endcode
+
+\code      
+// Mapping the atom serial number from the molecular  system to the particleRep
+AtomSerialNumber_to_particleRep_map_type  m_atomSerialNumber_to_particleRep;
+//std::map<int, Particle_rep>             m_atomSerialNumber_to_particleRep;
+\endcode
 
 \subsection mcs-creation MCS: creation and post-processing
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
