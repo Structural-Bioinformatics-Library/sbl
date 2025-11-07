@@ -146,8 +146,7 @@ it possible to connect the molecular graph with coordinates.  Atom ids
 consecutive version of atomids as follows:
 
 \sbl_begin{definition} 
-The <b> sorted_atom_serial_number_index</b> is
-the index of an atom in the sorted list of atom serial numbers.
+The <b> sorted_atom_serial_number_index</b> is the index of an atom in the sorted list of atom serial numbers.
 \sbl_end{definition}
 
 The maps of interest are created in two steps:
@@ -178,11 +177,11 @@ For convenience, the particular case SBL::CSB::T_Molecular_covalent_structure::g
 \sbl_end{definition}
 
 
-\sbl_begin{remark}
+\sbl_begin{comment}
 An important piece of information for certain tasks is the enumeration of loops in the MCS. 
 This is e.g. the case when sampling conformations of multiloop structures \cite coutsias2016exhaustive .
 This task is taken care of by the package  \tored{Graph_cycles_basis}.
-\sbl_end{remark}
+\sbl_end{comment}
 
 
 <p><b> Other accessors.</b></p> The MCS data structure offers a panel of iterators, including:
@@ -238,11 +237,9 @@ typedef SBL::CSB::T_Molecular_covalent_structure< SBL::CSB::T_Particle_info_biom
 
 \sbl_begin{remark}
 The following are example packages using the previous instantiations:
-<ul>
-<li> \sbl_ref_package{Molecular_potential_energy}</li>
-<li> \sbl_ref_package{Protein_representation}</li>
-<li> \sbl_ref_package{Landscape_explorer}</li>
-</ul>
+- \sbl_ref_package{Molecular_potential_energy}
+- \sbl_ref_package{Protein_representation}
+- \sbl_ref_package{Landscape_explorer}
 \sbl_end{remark}
 
 
@@ -302,10 +299,7 @@ void operator()(std::ostream& out, const Particle_info& info)const;
 </ul>
 </li>
 
-\sbl_begin{example} <br><p><b> Dummy case with strings.</b>
-As a simple structure, a std::string can be used for representing
-the information of a particle; this can be done by including the file
-"SBL/CSB/Particle_info_string.hpp"
+\sbl_begin{example} <br><p><b> Dummy case with strings.</b> As a simple structure, a std::string can be used for representing the information of a particle; this can be done by including the file "SBL/CSB/Particle_info_string.hpp" .
 \sbl_end{example}
 
 \subsection covalent-pi-biomols ParticleInfo for biomolecules
