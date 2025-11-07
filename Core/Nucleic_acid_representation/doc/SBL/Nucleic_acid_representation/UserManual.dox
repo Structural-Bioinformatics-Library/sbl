@@ -59,6 +59,18 @@ Many of these operations are nearly identical to those presented already in the 
 
 The executable for this program can be run in the terminal using the following command to provide an overview of the PDB file 280D:
 
+\anchor demo-pdbfile
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/280D_brass.png" height="400"/>
+</td></tr>
+<tr><td class="caption">
+<b>Rendering of the RNA double helix (chains C-D) in PDB structure 280D.</b>
+</td></tr>
+</table>
+</center>
+
 \code
   ./sbl-na-info.exe -f 280D.pdb
 \endcode
@@ -77,7 +89,7 @@ more than one type of component (e.g., proteins and nucleic acids),
 the more general loader in \sbl_ref_package{Biomolecule_representation} should be used.
 \sbl_end{remark}
 
-The following code loads the polynucleotide chain(s) from a PDB file specified on the command line.
+The following code loads the polynucleotide chain(s) from the PDB file specified on the command line.
 
 \code{.cpp}
   Nucleic_acid_loader loader;
