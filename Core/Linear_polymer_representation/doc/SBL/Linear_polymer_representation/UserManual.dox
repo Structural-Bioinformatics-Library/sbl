@@ -70,21 +70,12 @@ and \sbl_ref_package{Landscape_explorer} .
 
 
 <br><p><b> Indices.</b>
-The manipulation of atoms involves the following sets of indices:
+As detailed in Section \ref mcs-creation-atoms-indices, 
+the manipulation of atoms involves the following sets of indices:
 
-\li Serial number. The integer used to index the ATOM. Note that
-<a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html"> entities with a serial number</a> are:
-ATOM, HETATM, ANISOU, and TER.
-
-\li Atomid: the index assigned to the atom generally by the parser loading the PDB/cif file.
-May not coincide with the serial number, due in particular
-to <a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html">
-serial numbers of TER tags</a> used to separate chains.
-
-\li Linear position: atom position in the structure, once gaps have
-been removed. A plain linear ordering from 0 to n-1, if there are n
-atoms. This index is used to access the position i.e. the Cartesian coordinates of the
-atom in the conformation of the molecule -- see below.
+\li Serial number: from the PDB/cif file,
+\li Atomid: consecutive indices assigned by the file reader/molecular system loader,
+\li Linear position: atom position in the structure, once gaps havebeen removed.
 
 \li Particle representation, aka Vertex id: vertex id of the atom in
 the boost graph used to represent the molecular topology. This type is

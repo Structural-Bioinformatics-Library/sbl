@@ -79,6 +79,51 @@ Three important data structures are provided by this package :
 </ul>
 \sbl_end{comment}
 
+\subsection mcs-creation-atoms-indices Atoms and indices
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The manipulation of atoms involves the following sets of indices:
+
+\li Serial number. The integer used to index the ATOM. Note that
+<a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html"> entities with a serial number</a> are:
+ATOM, HETATM, ANISOU, and TER.
+
+\li Atom id / atomid: the index assigned to the atom generally by the parser loading the PDB/cif file.
+May not coincide with the serial number, due in particular
+to <a HREF="https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html">
+serial numbers of TER tags</a> used to separate chains.
+
+\li Linear position: atom position in the structure, once gaps have
+been removed. A plain linear ordering from 0 to n-1, if there are n
+atoms. This index is used to access the position i.e. the Cartesian coordinates of the
+atom in the conformation of the molecule -- see below.
+
+\tored{Two questions: (1) are atomids and linear positions identical??? they should be so
+(2) In Molecular_covalent_structure_loader.hpp: is the following
+ mcs.set_atom_serial_number_particle(it->first, p.second);
+using the atomid from cifpp? if so, I will rename all functions bla_serial_number() to bla_atomid()}
+
+\li Particle representation, aka Vertex id: vertex id of the atom in
+the boost graph used to represent the molecular topology. This type is
+provided by the graph library used, boost graph in our case.
+
+\sbl_begin{remark}
+The understand the distinction between 
+serial number an atomid, consider <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a>.
+One finds in  src/pdb/pdb2cif.cpp:
+\code
+class PDBFileParser:
+int mAtomID = 0; (class member)
+\endcode
+which is incremented per atom in PDBFileParser::ParseCoordinate, and written into atom_site.id:
+\code
+src/pdb/pdb2cif.cpp: inside ParseCoordinate(int modelNr)
+++mAtomID;
+getCategory("atom_site")->emplace({ ..., { "id", mAtomID }, ... });
+\endcode
+Which shows that the atom_site.id is assigned from an internal counter, not from the PDB serial number.
+\sbl_end{remark}
+
 
 \subsection mcs-creation MCS: creation and post-processing
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -133,31 +178,28 @@ Once created the MCS undergoes the following editing steps:
 of connected components, while SS within a chain increase the cycle basis size.
 
 \sbl_begin{remark}
-SS bonds can also be found geometrically, using the
-SBL::IO::T_Molecular_covalent_structure_loader::set_ss_bond_search(bool) method. This inference step
-computes the distances between pairs of S atoms using their
-coordinates in the PDB/mmCIF file.
+SS bonds can also be found geometrically, using the SBL::IO::T_Molecular_covalent_structure_loader::set_ss_bond_search(bool) method. This inference step computes the distances between pairs of S atoms using their coordinates in the PDB/mmCIF file.
 \sbl_end{remark}
 
-<p><b> Creating maps.</b></p>
-\tored{The following maps are then set to make}
-it possible to connect the molecular graph with coordinates.  Atom ids
-(aka atom serial numbers) may not be consecutive. To ease the processing, we define a
+<p><b> Creating maps.</b></p>  The following maps are then set to make
+it possible to connect the molecular graph with coordinates.  Atomids
+may not be consecutive. To ease the processing, we define a
 consecutive version of atomids as follows:
 
-\sbl_begin{definition} 
+\sbl_begin{comment} 
 The <b> sorted_atom_serial_number_index</b> is the index of an atom in the sorted list of atom serial numbers.
-\sbl_end{definition}
+\sbl_end{comment}
 
 The maps of interest are created in two steps:
 
 \li Iterate on all atoms of the molecular system (first model), and 
-create the map containing the  atom_serial_number  (which are the atom id).
-Note that iterating on the latter map yields a consecutive indexing 
-which is precisely the sorted_atom_serial_number_index.
+create the map containing the  atomids. 
+\sbl_begin{comment}
+Note that iterating on the latter map yields a consecutive indexing  which is precisely the sorted_atom_serial_number_index.
+\sbl_end{comment}
 
 \li Iterate on all atoms of the molecular system; retrive the particle representation \eql{p};
-then, map \eql{p} to the sorted_atom_serial_number_index
+then, map \eql{p} to the atomid.
 
 \subsection mcs-accessors  MCS: accessors
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -171,9 +213,7 @@ Broadly, there are two main settings:
 given  as a container of particle reps. Note that this set of atoms may belong to one or several chains.
 
 
-\sbl_begin{definition} 
-In the induced subgraph case, indices (particle reps) of the vertices belong to the range 0..num_vertices of the subgraph.
-For convenience, the particular case SBL::CSB::T_Molecular_covalent_structure::get_chain is also provided.
+\sbl_begin{definition} In the induced subgraph case, indices (particle reps) of the vertices belong to the range 0..num_vertices of the subgraph.For convenience, the particular case SBL::CSB::T_Molecular_covalent_structure::get_chain is also provided.
 \sbl_end{definition}
 
 
@@ -299,7 +339,8 @@ void operator()(std::ostream& out, const Particle_info& info)const;
 </ul>
 </li>
 
-\sbl_begin{example} <br><p><b> Dummy case with strings.</b> As a simple structure, a std::string can be used for representing the information of a particle; this can be done by including the file "SBL/CSB/Particle_info_string.hpp" .
+\sbl_begin{example} 
+<b> Dummy case with strings.</b> As a simple structure, a std::string can be used for representing the information of a particle; this can be done by including the file "SBL/CSB/Particle_info_string.hpp" .
 \sbl_end{example}
 
 \subsection covalent-pi-biomols ParticleInfo for biomolecules
@@ -485,12 +526,11 @@ make_covalent_structure_conformation_mapping(const typename Molecular_system::Mo
 }
 \endcode
 
-\sbl_begin{remark}
-The  other way is easy since 
-each covalent structure node is shipped
-with a pointer to a Molecular_system::Atom. get_sub_structure() is
-also modified to construct the atomSerialNumber_to_particleRep map of
-the substructure's particle rep to the molecular system.
+\sbl_begin{remark} The other way is easy since each covalent structure
+node is shipped with a pointer to a
+Molecular_system::Atom. get_sub_structure() is also modified to
+construct the atomSerialNumber_to_particleRep map of the
+substructure's particle rep to the molecular system.  
 \sbl_end{remark}
 
 

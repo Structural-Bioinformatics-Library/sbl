@@ -410,8 +410,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "wwwMartini=<a HREF=\"http://cgmartini.nl/\">Martini</a>" \
                          "wwwCHARMM=<a HREF=\"http://www.charmm.org/\">CHARMM</a>" \
                          "wwwParmed=<a HREF=\"http://parmed.github.io/ParmEd/html/index.html\">ParmEd</a>" \
-                         "sbl_begin{1}=<div class=\"\1\"><pre>" \
-                         "sbl_end{1}=</pre></div><br/>" \
+                         "sbl_begin{1}=<div class=\"\1\">" \
+                         "sbl_end{1}=</div><br/>" \
                          "sbl_comment{1}=" \
                          "tored{1}=<b class= tored>\1</b>" \
                          "togreen{1}=<b class= togreen>\1</b>" \
@@ -447,6 +447,8 @@ ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 ^^ @{ \brie
                          "sbl_tparam{1}=<b><em> \1 </em></b>" \
                          "sbl_include{2}=<div id=\"\" style=\"overflow:auto; height:\2px;\">\include \1</div>" \
                          "sbl_include{1}=\sbl_include{\1, 300}"
+#"sbl_begin{1}=<div class=\"\1\"><pre>" \
+#                         "sbl_end{1}=</pre></div><br/>" \
 
 # Set the OPTIMIZE_OUTPUT_FOR_C tag to YES if your project consists of C sources
 # only. Doxygen will then generate output that is more tailored for C. For
