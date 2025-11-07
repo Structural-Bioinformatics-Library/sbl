@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <boost/iterator/filter_iterator.hpp>
 
 #include <CGAL/Cartesian_d.h>
@@ -482,7 +483,6 @@ public:
       //! \name Internal modifiers
       //! @{
 
-      /// xfc to chr: should host  build_model_to_covalent_structure_mapping(); ind_N_and_C_terminal_residues()
       //! @}
       //! \name Iterators
       //! @{
@@ -1303,7 +1303,7 @@ public:
       Self* m_P; // the chain giving the context
       Particle_rep m_current;
       Particle_rep m_end;
-      unsigned m_next_bb_atom_index;
+      //unsigned m_next_bb_atom_index;//disabled since init was not correct in the absence of the (few) first atoms in the backbone_trace
       int  m_cc;
 
     public:
@@ -1312,7 +1312,7 @@ public:
         : m_P(P),
           m_current(current),
           m_end(end),
-	  m_next_bb_atom_index(0),
+	  //m_next_bb_atom_index(0),
 	  m_cc(cc)
       {}
 
@@ -1320,7 +1320,7 @@ public:
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end),
-	  m_next_bb_atom_index(0),
+	  //m_next_bb_atom_index(0),
 	  m_cc(it.m_cc)
       {}
 
@@ -1329,7 +1329,7 @@ public:
         this->m_P = it.m_P;
         this->m_current = it.m_current;
         this->m_end = it.m_end;
-	this->m_next_bb_atom_index = it.m_next_bb_atom_index;
+	//this->m_next_bb_atom_index = it.m_next_bb_atom_index;
         this->m_cc = it.m_cc;
         return *this;
       }
@@ -1343,11 +1343,22 @@ public:
           res = P->m_first_residue;
         else
           res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
-
+	/* // Not complete as the (few) first atoms may be absent
         for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();   a_it++)
-          // if(a_it->atom_name().compare("N") == 0)
+          // if(a_it->atom_name().compare("N") == 0) // for proteins only: check against the N of N-CA-C
           if(a_it->atom_name().compare(P->m_backbone_trace[0]) == 0)
             begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
+	*/
+	// find the first bb atom present in the residue, exit asap
+	bool found=false;
+	for(unsigned ii=0; ii < P->m_backbone_trace_size; ii++){
+	  for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end()&& !found;   a_it++){
+	    if(a_it->atom_name().compare(P->m_backbone_trace[ii]) == 0){
+	      begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number()); found=true;
+	    }
+	  }//atoms
+	  if (found) break;
+	}//backbone
 
         if(cc < 0 || cc >= n)
           end = boost::num_vertices(P->get_covalent_structure().get_graph());
@@ -1402,18 +1413,15 @@ public:
         std::string next_atom_name, next_atom_name_ori;
 
 	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
-	/* xfc to chr: I simplified this
-	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
-	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
-	if (i_next >= this->m_P->m_backbone_trace.size())
-	  next_atom_name_ori = this->m_P->m_backbone_trace[0];
-	else
-	  next_atom_name_ori = this->m_P->m_backbone_trace[i_next];
+	// m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
+	// position of current_atom_name in the bb trace
+	unsigned pos=0;	for(; pos<m_P->m_backbone_trace_size; pos++) if (current_atom_name == m_P->m_backbone_trace[pos]) break;
+	next_atom_name = m_P->m_backbone_trace[ (pos+1)% m_P->m_backbone_trace.size() ];
+	/* NB: equivalent pedantic solution
+	unsigned pos = std::distance(m_P->m_backbone_trace.begin(), 
+				     std::find(m_P->m_backbone_trace.begin(), m_P->m_backbone_trace.end(), current_atom_name));
 	*/
-
-	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
-	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
-
+	
         // Locate this atom in the graph
         bool increment = false; // check if there was an increment
         for(Incident_atoms_iterator a_it = this->m_P->incident_atoms_begin(m_current); a_it != this->m_P->incident_atoms_end(m_current); a_it++){
@@ -1475,14 +1483,14 @@ public:
       const Self* m_P; // the chain giving the context
       Particle_rep m_current;
       Particle_rep m_end;
-      unsigned m_next_bb_atom_index;
+      //unsigned m_next_bb_atom_index;
       int  m_cc;
 
       Backbone_const_iterator(const Self* P, Particle_rep current, Particle_rep end, int cc = -1)
         : m_P(P),
           m_current(current),
           m_end(end),
-	  m_next_bb_atom_index(0),
+	  //m_next_bb_atom_index(0),
 	  m_cc(cc)
       {}
 
@@ -1492,7 +1500,7 @@ public:
         : m_P(it.m_P),
           m_current(it.m_current),
           m_end(it.m_end),
-	  m_next_bb_atom_index(0),
+	  //m_next_bb_atom_index(0),
 	  m_cc(it.m_cc)
       {}
 
@@ -1501,7 +1509,7 @@ public:
         this->m_P = it.m_P;
         this->m_current = it.m_current;
         this->m_end = it.m_end;
-	this->m_next_bb_atom_index = it.m_next_bb_atom_index;
+	//this->m_next_bb_atom_index = it.m_next_bb_atom_index;
         this->m_cc = it.m_cc;
         return *this;
       }
@@ -1516,10 +1524,22 @@ public:
 	else
 	  res = &P->m_chain.get_residue(P->m_components_resids[cc].first.first, P->m_components_resids[cc].first.second);
 
-	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();  a_it++)
-	  //if(a_it->atom_name().compare("N") == 0)
+	/* // Not complete as the (few) first atoms may be absent
+	for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end();  a_it++) 
+	  //if(a_it->atom_name().compare("N") == 0) // for proteins only: check against the N of N-CA-C
 	  if(a_it->atom_name().compare(P->m_backbone_trace[0]) == 0)
 	    begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number());
+	*/
+	// find the first bb atom present in the residue, exit asap
+	bool found=false;
+	for(unsigned ii=0; ii < P->m_backbone_trace_size; ii++){
+	  for(typename Residue::Atoms_const_iterator a_it = res->atoms_begin();  a_it != res->atoms_end()&& !found;   a_it++){
+	    if(a_it->atom_name().compare(P->m_backbone_trace[ii]) == 0){
+	      begin = P->m_atomId_to_particleRep.at(a_it->atom_serial_number()); found=true;
+	    }
+	  }//atoms
+	  if (found) break;
+	}//backbone
 
 	if(cc < 0 || cc >= n)
 	  end = boost::num_vertices(P->get_covalent_structure().get_graph());
@@ -1574,18 +1594,11 @@ public:
         std::string next_atom_name;
 
 	// Find the next atom name: essentially (current+1) mod num_atoms_in_backbone_trace
-	/* xfc to chr: I simplified this
-	auto it_trace = std::find(this->m_P->m_backbone_trace.begin(), this->m_P->m_backbone_trace.end(), current_atom_name);
-	auto i_next = it_trace - this->m_P->m_backbone_trace.begin() + 1;
-	if (i_next >= this->m_P->m_backbone_trace.size())
-	  next_atom_name = this->m_P->m_backbone_trace[0];
-	else
-	  next_atom_name = this->m_P->m_backbone_trace[i_next];
-	*/
-
-	m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
-	next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
-
+	// m_next_bb_atom_index = (m_next_bb_atom_index+1) % m_P->m_backbone_trace.size();
+	// next_atom_name = m_P->m_backbone_trace[m_next_bb_atom_index];
+	unsigned pos=0;	for(; pos<m_P->m_backbone_trace_size; pos++) if (current_atom_name == m_P->m_backbone_trace[pos]) break;
+	next_atom_name = m_P->m_backbone_trace[ (pos+1)% m_P->m_backbone_trace.size() ];
+	
         // Locate this atom in the graph
         bool increment = false; // check if there was an increment
         for(Incident_atoms_iterator a_it = this->m_P->incident_atoms_begin(m_current); a_it != this->m_P->incident_atoms_end(m_current); a_it++){

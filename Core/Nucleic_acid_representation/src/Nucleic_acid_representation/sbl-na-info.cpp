@@ -171,14 +171,21 @@ void stats_chain(Polynucleotide_chain& P){
 
   //Collect different atoms from the backbone of each residue
   std::vector<Polynucleotide_chain::Atom> ps, c4ps;
-  for(Polynucleotide_chain::Backbone_iterator it = P.backbone_begin(); it != P.backbone_end(); it++)
+  Polynucleotide_chain::Backbone_iterator 
+    itb = P.backbone_begin(), 
+    ite = P.backbone_end();
+  for(; itb != ite; itb++)
     {
-      //std::cerr << "debug " << P.get_chain_id() << " " << (*it).residue_sequence_number() << " " << (*it).atom_name() << "\n";
-      std::string atom_name = (*it).atom_name();
-      if(atom_name.compare("P") == 0)    ps.push_back(*it);
-      else if(atom_name.compare("C4'") == 0) c4ps.push_back(*it);
+      // std::cerr << "debugging " << P.get_chain_id() << " " << (*itb).residue_sequence_number() << " " << (*itb).atom_name() << "\n";
+      std::string atom_name = (*itb).atom_name();
+      if(atom_name.compare("P") == 0)    ps.push_back(*itb);
+      else if(atom_name.compare("C4'") == 0) c4ps.push_back(*itb);
     }
-  std::cout << "-- -- Found in the backbone between resids " << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " << ps.size() << " P, " << c4ps.size() << " C4'." << std::endl;
+  std::cout << "-- -- Found in the backbone between resids " 
+	    << P.get_first_residue().residue_sequence_number() << P.get_first_residue().insertion_code() << " and " 
+	    <<  P.get_last_residue().residue_sequence_number() << P.get_last_residue().insertion_code()<<  ": " 
+	    << " P:" << ps.size()  << " C4':" << c4ps.size()  << std::endl;
+
   if(P.get_number_of_components() > 1)
     for(std::size_t i = 0; i < P.get_number_of_components(); i++)
       {
