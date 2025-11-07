@@ -1,21 +1,25 @@
 // The biomols builder, which handles both proteins and NA
-#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
+//#include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
 // The loader parameterized by the builder
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+//#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
 
 #include <boost/graph/graphviz.hpp>
 #include <fstream>
 
-typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
 //typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+//typedef SBL::IO::T_Molecular_covalent_structure_loader<SBL::CSB::Default_molecular_covalent_structure_builder> Molecular_covalent_structure_loader;
+typedef SBL::CSB::MCS_loader_biomols_FIAT MCS_loader;
 unsigned verbose = 3;
 
 int test_ala5(std::string data_dir)  {
+  
     // Test opening a simple and repetitive pdb file with very small header
-
     std::string sysname = "ala5";
 
-    Molecular_covalent_structure_loader mcsl;
+    //MCS_loader mcsl;
+    MCS_loader mcsl; 
+
     mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(true);
@@ -29,7 +33,7 @@ int test_ala5(std::string data_dir)  {
 
     auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-    std::size_t exp_nb_connected_components =1;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+    std::size_t exp_nb_connected_components =1;        std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
     mcs.get_molecules(std::back_inserter(ps));
     std::size_t nb_connected_components = ps.size();
 
@@ -41,7 +45,7 @@ int test_ala5(std::string data_dir)  {
     if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     return 1;
     /*
-    typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_X;
+    typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_X;
     mcs.get_chain('X', mcs_X);
     std::size_t exp_nb_embedded_particles_X = 53;
     std::size_t nb_embedded_particles_X = mcs_X.get_number_of_embedded_particles();
@@ -60,7 +64,7 @@ int test_1vfb(std::string data_dir)
 
 	std::cout << "\nHO HO HO start! test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
 
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "1vfb.cif.gz"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
@@ -76,13 +80,13 @@ int test_1vfb(std::string data_dir)
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
       std::size_t exp_nb_connected_components = 3;
-      std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
       if (nb_connected_components != exp_nb_connected_components) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
       mcs.get_chain('A', mcs_A);
       std::size_t exp_nb_embedded_particles_A = 1020;
       std::size_t nb_embedded_particles_A = mcs_A.get_number_of_embedded_particles();
@@ -90,7 +94,7 @@ int test_1vfb(std::string data_dir)
       std::cerr << "Mismatch num particles embedded and expected in chain A " << nb_embedded_particles_A << " " << exp_nb_embedded_particles_A << "\n";
       std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
       mcs.get_chain('B', mcs_B);
       std::size_t exp_nb_embedded_particles_B = 1123;
       std::size_t nb_embedded_particles_B = mcs_B.get_number_of_embedded_particles();
@@ -98,7 +102,7 @@ int test_1vfb(std::string data_dir)
       std::cerr << "Mismatch num particles embedded and expected in chain B " << nb_embedded_particles_B << " " << exp_nb_embedded_particles_B << "\n";
       std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_C;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_C;
       mcs.get_chain('C', mcs_C);
       std::size_t exp_nb_embedded_particles_C = 1265;
       std::size_t nb_embedded_particles_C = mcs_C.get_number_of_embedded_particles();
@@ -110,7 +114,7 @@ int test_1vfb(std::string data_dir)
       std::size_t exp_nb_embedded_particles = nb_embedded_particles_A + nb_embedded_particles_B + nb_embedded_particles_C;
       if (nb_embedded_particles != exp_nb_embedded_particles) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
 
-      auto n = typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info_traits::Finder()(mcs, 'B', 99, "N");
+      auto n = typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info_traits::Finder()(mcs, 'B', 99, "N");
 
       if (n.first == false) { std::cerr << "Exiting at source file line " << __LINE__  << std::endl; return -1; }
     }
@@ -128,7 +132,7 @@ int test_1vfb(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      std::size_t exp_nb_connected_components = 51;        std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::size_t exp_nb_connected_components = 51;        std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
@@ -146,7 +150,7 @@ int test_data2(std::string data_dir)
     // It is an interesting case on that regard, since the seqnum (residue numbering originally from the pdb) indicate a possible deletion, and seqid (residue numbering ignoring insertions) is absent.
     // The reconstruction of seqid by the libcifpp loader is ignorant of geometry, and therefore assumes a deletion leading to seqids of : 1 and 2
     // Ultimately, the aminoacids ids are not contiguous requiring to allow for incomplete chains to build a molecular covalent structure
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "test_data_2.pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
@@ -181,7 +185,7 @@ int test_data2(std::string data_dir)
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
       std::size_t exp_nb_connected_components = 3;
-      std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
@@ -212,7 +216,7 @@ int  test_1bbi(std::string data_dir)
     // Actually, there are variation in number of bonds because of cycles, cycles in AA (10) and created by disulfide bridges (total of (-1x8) : (+1x8) for new bonds and (-2x8) for previous bonds to hydrogens) = 1036 + 10 + (8 - 16) = 1046 - 8 = 1038 bonds
     // One such SSBOND (no 7 of original file) is clearly a mistake of reporting, the distance is too large for such a bond to occur, and forcefully connect serveral SS bonds together. It was manually removed from the file.
     // Another bond (no 8 of originial file) was removed so that it could be unveiled by the additional search.
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "1bbi.pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
@@ -226,7 +230,7 @@ int  test_1bbi(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      std::size_t exp_nb_connected_components = 1; std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::size_t exp_nb_connected_components = 1; std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
@@ -248,7 +252,7 @@ int  test_1bbi(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      std::size_t exp_nb_connected_components = 1; std::vector<Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
+      std::size_t exp_nb_connected_components = 1; std::vector<MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_rep> ps;
       mcs.get_molecules(std::back_inserter(ps));
       std::size_t nb_connected_components = ps.size();
 
@@ -267,7 +271,7 @@ int test_2wfu(std::string data_dir)
   {
     // 2wfu has two chains (A and B), and 3 disulfide bridges (2 between A and B, and 1 in A)
 
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + "2wfu.cif.gz"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
@@ -282,12 +286,12 @@ int test_2wfu(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_A;
       mcs.get_chain('A', mcs_A);
       unsigned nb_particles_A = mcs_A.get_number_of_particles();
       unsigned nb_bonds_A = mcs_A.get_number_of_bonds();
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_B;
       mcs.get_chain('B', mcs_B);
       unsigned nb_particles_B = mcs_B.get_number_of_particles();
       unsigned nb_bonds_B = mcs_B.get_number_of_bonds();
@@ -317,11 +321,11 @@ int test_bmrb_rna(std::string data_dir)
   {
     // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
 
-    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+    std::cout << "\n==> test_MCS_loader.cpp instantiates mscl \n" << std::endl;
 
     std::string sysname = "bmrb_rna";
 
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     std::cout << data_dir << sysname << ".pdb" << std::endl;
     mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
     mcsl.set_loaded_hydrogens(true);
@@ -337,7 +341,7 @@ int test_bmrb_rna(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
       mcs.get_chain('N', mcsc);
       int nb_particles_F = mcsc.get_number_of_particles();
       int nb_bonds_F = mcsc.get_number_of_bonds();
@@ -363,11 +367,11 @@ int test_bmrb_dna(std::string data_dir)
   {
     // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
 
-    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+    std::cout << "\n==> test_MCS_loader.cpp instantiates mscl \n" << std::endl;
 
     std::string sysname = "bmrb_dna";
 
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     std::cout << data_dir << sysname << ".pdb" << std::endl;
     mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
     mcsl.set_loaded_hydrogens(true);
@@ -383,7 +387,7 @@ int test_bmrb_dna(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcsc;
       mcs.get_chain('N', mcsc);
       int nb_particles_F = mcsc.get_number_of_particles();
       int nb_bonds_F = mcsc.get_number_of_bonds();
@@ -409,11 +413,11 @@ int test_5i9f_rna(std::string data_dir)
   {
     // CHR feb2024 test file derived from 5i9f containing just nucleic acid strand
 
-    std::cout << "\n==> test_Molecular_covalent_structure_loader.cpp instantiates mscl \n" << std::endl;
+    std::cout << "\n==> test_MCS_loader.cpp instantiates mscl \n" << std::endl;
 
     std::string sysname = "5i9f_rna";
 
-    Molecular_covalent_structure_loader mcsl;
+    MCS_loader mcsl;
     mcsl.set_loaded_file_paths({data_dir + sysname + ".pdb"});
     mcsl.set_loaded_hydrogens(true);
     mcsl.set_loaded_water(false);
@@ -428,7 +432,7 @@ int test_5i9f_rna(std::string data_dir)
 
       auto& mcs = mcsl.get_molecular_covalent_structures()[0];
 
-      typename Molecular_covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_F;
+      typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure mcs_F;
       mcs.get_chain('F', mcs_F);
       int nb_particles_F = mcs_F.get_number_of_particles();
       int nb_bonds_F = mcs_F.get_number_of_bonds();

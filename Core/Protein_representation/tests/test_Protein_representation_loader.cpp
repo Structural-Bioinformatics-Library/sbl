@@ -1,4 +1,5 @@
-#include <SBL/IO/Protein_representation_loader.hpp>
+// #include <SBL/IO/Protein_representation_loader.hpp>
+#include <SBL/CSB/Protein_representation_instantiations.hpp>
 
 int main(int argc, char *argv[]) {
 
@@ -7,8 +8,13 @@ int main(int argc, char *argv[]) {
   }
 
   std::string data_dir = argv[1];
-
+  
+  /*
   typedef SBL::IO::T_Protein_representation_loader<SBL::IO::Default_protein_representation> Protein_representation_loader;
+  typedef typename Protein_representation_loader::Molecular_covalent_structure_loader Molecular_covalent_structure_loader;
+*/
+  typedef SBL::CSB::Protein_representation_HIT                                   Protein_representation;
+  typedef SBL::CSB::Protein_loader_HIT                                           Protein_representation_loader;
   typedef typename Protein_representation_loader::Molecular_covalent_structure_loader Molecular_covalent_structure_loader;
 
   unsigned verbose = 3;
