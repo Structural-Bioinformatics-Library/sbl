@@ -6,7 +6,7 @@
 
 // Recall that the MCS_loader inherits from the Molecular_system_loader
 typedef SBL::CSB::MCS_loader_biomols_HIT MCS_loader;
-
+typedef typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 
 unsigned verbose = 3;
 
