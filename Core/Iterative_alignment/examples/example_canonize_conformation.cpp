@@ -19,13 +19,12 @@
 
 // Recall that the MCS_loader inherits from the Molecular_system_loader
 typedef SBL::CSB::MCS_loader_biomols_HIT MCS_loader;
+typedef typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 //typedef MCS_loader Covalent_structure_loader;
 // old typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
 
 typedef std::vector<double> Conformation;
 typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
-
-typedef typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
 
 typedef typename Covalent_structure::Particle_info Particle_info;

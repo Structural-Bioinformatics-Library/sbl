@@ -1,24 +1,23 @@
 #include <iostream>
 
+#include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
+
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/Molecular_cartesian_coordinates.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
-#include <SBL/CSB/Molecular_covalent_structure_builder_for_proteins.hpp>
 #include <SBL/CSB/Molecular_primitive_internal_coordinates.hpp>
-#include <SBL/CSB/Particle_info_proteins.hpp>
 
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 #include <SBL/IO/Conformation_loader.h>
-
 #include <SBL/CSB/Conformation_traits_vector.hpp>
+
+//Covalent Structure definition
+//typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
+//typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
+typedef SBL::CSB::MCS_loader_biomols_HIT MCS_loader;
+typedef typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 
 //Conformation definition
 typedef std::vector<double> Conformation;
 typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
-
-//Covalent Structure definition
-typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
-typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 
 //Internal Coordinates
 typedef SBL::CSB::T_Molecular_primitive_internal_coordinates
@@ -42,12 +41,12 @@ int main(int argc, char *argv[])
   conformation_loader.load(true, std::cout);
 
   //Loads a covalent structure from the same PDB file.
-  Covalent_structure_loader structure_loader;
-  structure_loader.set_loaded_hydrogens(true);
-  structure_loader.set_loaded_file_paths({argv[1]});
-  structure_loader.load(true, std::cout);
+  MCS_loader mcsl;
+  mcsl.set_loaded_hydrogens(true);
+  mcsl.set_loaded_file_paths({argv[1]});
+  mcsl.load(true, std::cout);
 
-  auto& mcss = structure_loader.get_molecular_covalent_structures();
+  auto& mcss = mcsl.get_molecular_covalent_structures();
   auto& cs = conformation_loader.get_conformations();
 
   // Ensure that at least one covalent structure and one conformation are available
