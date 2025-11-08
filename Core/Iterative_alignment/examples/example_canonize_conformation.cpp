@@ -3,26 +3,29 @@
 
 #include <CGAL/Cartesian.h>
 
-#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
+//#include <SBL/CSB/Default_system_items.hpp>
+// #include <SBL/CSB/Particle_info_proteins.hpp>
+#include <SBL/CSB/Molecular_covalent_structure_instantiations.hpp>
+
 #include <SBL/CSB/Conformation_traits_vector.hpp>
+#include <SBL/IO/Conformation_loader.h>
 
 #include <SBL/CSB/Canonize_conformation.hpp>
-#include <SBL/CSB/Default_system_items.hpp>
-#include <SBL/CSB/Particle_info_proteins.hpp>
-#include <SBL/CSB/Molecular_covalent_structure.hpp>
 
-#include <SBL/IO/Conformation_loader.h>
-#include <SBL/IO/Molecular_covalent_structure_loader.hpp>
 #include <SBL/IO/PyMOL_viewer.hpp>
 #include <SBL/IO/Sphere_3_molecular_view.hpp>
 #include <SBL/IO/VMD_viewer.hpp>
 
-typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
+
+// Recall that the MCS_loader inherits from the Molecular_system_loader
+typedef SBL::CSB::MCS_loader_biomols_HIT MCS_loader;
+//typedef MCS_loader Covalent_structure_loader;
+// old typedef SBL::IO::Default_molecular_covalent_structure_loader Covalent_structure_loader;
 
 typedef std::vector<double> Conformation;
 typedef SBL::IO::T_Conformation_loader<SBL::CSB::T_Conformation_builder_cartesian_default<Conformation>> Conformation_loader;
 
-typedef typename Covalent_structure_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
+typedef typename MCS_loader::Molecular_covalent_structure_builder::Molecular_covalent_structure Covalent_structure;
 typedef SBL::CSB::T_Canonize_conformation<Covalent_structure, Conformation> Canonize_conformation;
 
 typedef typename Covalent_structure::Particle_info Particle_info;
@@ -68,11 +71,11 @@ int main(int argc, char *argv[])
     return -1;
   }
 
-  Covalent_structure_loader structure_loader;
-  structure_loader.set_loaded_file_paths({argv[1]});
-  structure_loader.set_coarse_level(0);
-  structure_loader.set_allow_incomplete_chains(true);
-  structure_loader.load(true, std::cout);
+  MCS_loader mcsl;
+  mcsl.set_loaded_file_paths({argv[1]});
+  mcsl.set_coarse_level(0);
+  mcsl.set_allow_incomplete_chains(true);
+  mcsl.load(true, std::cout);
   
   Conformation_loader conformation_loader;
   auto& msl = conformation_loader.get_molecular_system_loader();
@@ -80,7 +83,7 @@ int main(int argc, char *argv[])
   msl.set_loaded_file_paths({argv[1]});
   conformation_loader.load(true, std::cout);
 
-  auto& mcss = structure_loader.get_molecular_covalent_structures();
+  auto& mcss = mcsl.get_molecular_covalent_structures();
   auto& cs = conformation_loader.get_conformations();
 
   // Ensure that at least one covalent structure and one conformation are available
