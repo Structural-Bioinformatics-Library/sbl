@@ -27,7 +27,7 @@ the package \sbl_ref_package{Linear_polymer_representation} for much of its basi
 The figure below shows the atom names and topology (covalent structure) of a single nucleotide residue in the context of a polynucleotide chain.
 The detailed structure of the nucleotide pyrimidine (single ring) or purine (double ring) base, both essentially planar, are not shown in the diagram.
 
-\anchor dihedral-angles-backbone
+\anchor dihedral-angles-backbone-na
 <center>
 <table  border="1" class="image">
 <tr><td>
@@ -63,7 +63,7 @@ The executable for this program can be run in the terminal using the following c
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/280D_brass.png" height="400"/>
+<IMG align="MIDDLE" src=../fig/280D_brass.png height="400"/>
 </td></tr>
 <tr><td class="caption">
 <b>Rendering of the RNA double helix (chains C-D) in PDB structure 280D.</b>
@@ -79,7 +79,7 @@ The different types of information output by this program are excerpted and disc
 
 After this initial overview, implementation details for Polynucleotide chains will be exposed in more detail in section 3.
 
-\subsection sec-prep-load-chains Loading nucleic acids and polynucleotide chains
+\subsection sec-prep-load-chains-na Loading nucleic acids and polynucleotide chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 Load a polynucleotide chain from a PDB file and access its different geometrical properties.
 
@@ -169,7 +169,7 @@ Details are provided in the section
 of the package \sbl_ref_package{Biomolecule_representation}.
 
 
-\subsection sec-prep-enum-atoms Chain composition, residue and atom enumeration.
+\subsection sec-prep-enum-atoms-na Chain composition, residue and atom enumeration.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Accessing information at the residue and atom level of the polynucleotide chain is done just as in the case of
@@ -233,8 +233,8 @@ With the expected results:
 \endverbatim
 
 
-\subsection sec-prep-internal-coords Accessing internal coordinates of the polynucleotide chain.
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-prep-internal-coords-na Accessing internal coordinates of the polynucleotide chain.
+\sbl_comment{%%vi-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Bond lengths, angles and dihedral angles can be iterated over using general iterators
 inherited from \sbl_ref_package{Linear_polymer_representation} and more generally \sbl_ref_package{Molecular_covalent_structure}.
@@ -278,7 +278,7 @@ Producing
 
 
 \subsection sec-prep-backbone-torsions Iterating over backbone dihedral angles by residue.
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%vii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The conformation of a polynucleotide chain backbone is defined by 6 dihedrals (\eql{\alpha, \beta, ...}) for each nucleotide,
 as opposed to 3 (\eql{\phi, \psi, \omega}) for each amino-acid unit in a polypeptide chain.
@@ -421,7 +421,7 @@ Note that the program reports each value of the chi angle as well as the average
 
 
 \subsection sec-prep-residue-backbone-torsions Iterating over backbone dihedrals within a nucleotide
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%viii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The program `sbl-na-info.exe` also shows how to calculate the backbone dihedral angles in sequence
 for a given nucleotide in the polynucleotide chain.
@@ -483,7 +483,7 @@ is also missing the 5' phosphate atom.
 
 
 \subsection sec-prep-sequential-sidechain-torsions Iterating over ribose dihedrals
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ix-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Finally, we demonstrate a particular use in the polynucleotide chain context
 of the `Ordered_chain_iterator`, declared in `Linear_polymer_representation.hpp`.
@@ -537,7 +537,7 @@ For reference, the figure below shows the nucleotide chemical structure together
 already depicted at the top of this document,
 as well as the torsions of the ribose ring and around the glycosidic bond \eql{\chi}.
 
-\anchor dihedral-angles-backbone
+\anchor dihedral-angles
 <center>
 <table  border="1" class="image">
 <tr><td>
@@ -725,7 +725,7 @@ the ribose angle Nu_0b is coaxial with the standard definition Nu_0, and the rib
 angle Nu_3 is coaxial with (and anti-parallel to) the backbone angle delta.
 
 
-\section sec-prep-code-examples Example code
+\section sec-prep-code-examples-na Example code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The following example is the tutorial example presented in section
@@ -734,7 +734,7 @@ The following example is the tutorial example presented in section
 \include "Nucleic_acid_representation/example_nucleic_acid_representation.cpp"
 
 
-\section sec-prot-reps-applis Applications
+\section sec-prot-reps-applis-na Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package also offers several useful programs to inspect properties of

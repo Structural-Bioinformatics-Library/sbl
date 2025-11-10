@@ -294,13 +294,13 @@ namespace SBL {
     private:
 
       // todo chr: find_first_and_last_residues() +  rename m_first_residue and m_last_residue
-      // then, these 2 functions will be generic
+      // then, this function will be generic
       
 
-      //! \fn void find_N_and_C_terminal_residues()
-      //! \brief Find the N and C terminal residues for later computations
-      //inline void find_N_and_C_terminal_residues() {find_N_and_C_terminal_residues();}
-      // chr? Unused so far in any SBL .hpp and .cpp files
+      // //! \fn void find_N_and_C_terminal_residues()
+      // //! \brief Find the N and C terminal residues for later computations
+      // inline void find_N_and_C_terminal_residues() {find_N_and_C_terminal_residues();}
+      // // chr? Unused so far in any SBL .hpp and .cpp files
       
       //! @}
       //! \name Iterators
