@@ -12,11 +12,35 @@ from sklearn import svm
 from sklearn.cluster import KMeans
 from sklearn.inspection import DecisionBoundaryDisplay
 
+from SBL.Params_cmdl_handler import *
 
 # SVM
 # https://scikit-learn.org/stable/auto_examples/svm/plot_separating_hyperplane.html
 # X: points: y: labels
 #i################################################################################
+class Params_SVM(Params_IO):
+    def __init__(self, fpath, iodir):
+        super().__init__(fpath, iodir)
+
+        self.SVM_C = None
+        self.m_params_int = None
+
+    def set_params_SVM(self, C=1000):
+        self.SVM_C = C
+    def set_params_interaction(self, params_int):
+        self.m_params_int = params_int
+    def get_params_interaction(self):
+        return self.m_params_int
+
+class SVM_split_stats:
+    def __init__(self):
+        self.gap_span_ratio = None
+
+    def set_gap_span_ratio(self, ratio):
+        self.gap_span_ratio = ratio
+    def get_gap_span_ratio(self):
+        return self.gap_span_ratio
+
 class SVM_cluster_challenger:
 
     def __init__(self, X, y, C=None, verbose_level=0):
@@ -271,3 +295,25 @@ class Cluster_challenger_two:
         self._svm.plot_svm_separator()
     def plot_svm_separator(self):
         self._svm.plot_svm_separator()
+
+
+    # Split challenge
+    #i################################################################################
+    @staticmethod
+    def analysis_split_challenge(params_run):
+        params_int = params_run.get_params_interaction()
+
+        data =   np.loadtxt(params_run.get_ifpath())
+
+        (n,d) = data.shape
+        cha = Cluster_challenger(data, params_run.SVM_C)
+
+        stats = SVM_split_stats()
+        stats.set_gap_span_ratio( cha.get_gap_span_ratio() )
+
+        #params_int.write("Is valid:", cha.is_valid())
+        #params_int.write("Msg:", cha.get_msg())
+        if params_int.get_viewflag():
+            cha.plot_svm_separator()
+
+        return stats

@@ -3,14 +3,19 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 import pdb
+from sklearn.decomposition import PCA as SklearnPCA
 
 class Principal_angles:
-    def __init__(self, cid1, pca1, cid2, pca2, dname, view=False):
+    def __init__(self, cid1, pca1: SklearnPCA, cid2, pca2: SklearnPCA, dname, view=False):
+        assert(isinstance(pca1, SklearnPCA)); assert(isinstance(pca2, SklearnPCA))
+
         self.grassmann_distance = -1
         self.plot = self.compute_principal_angles(cid1, cid2, pca1, pca2, dname, view)
 
     # NB: the transpose of the PCA matrices are supposed to define orthonormal bases. See Golub's book
     def compute_principal_angles(self, cid1, cid2, pca1, pca2, dname, view):
+        assert(isinstance(pca1, SklearnPCA)); assert(isinstance(pca2, SklearnPCA))
+
         (n1,d1) = pca1.components_.shape # ppal directions as rows
         (n2,d2) = pca2.components_.shape # ppal directions as rows
         assert(d1==d2)
@@ -19,6 +24,7 @@ class Principal_angles:
 
         # formt he n1 x n2 matrix and compute SVD
         p = np.matmul(pca1.components_ , np.transpose(pca2.components_))
+        p = np.clip(p, -1, 1) # handle numerical errors: enries is -1..1
         U, S, Vh = np.linalg.svd(p)
         # make sure values are in descending  order
         assert( np.all(S[:-1] >= S[1:]) )# S[:-1]: all values but last; S[1:] : all but first

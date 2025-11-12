@@ -1,0 +1,118 @@
+import pdb
+import sys
+import re
+import os
+
+# class Params_IO
+# This class is the base classe to store the params of a program to be executed
+# It primarily handles the input and output
+# Params_app and Stats_app are expected to inherit from this class
+#i################################################################################
+
+class Params_IO:
+    def __init__(self, ifpath, odpath):
+        """
+        ifpath: input file path
+        odpath: outpout directory path
+        """
+        assert(os.path.exists(ifpath))
+        self.m_ifpath = ifpath
+
+        self.m_idpath = os.path.dirname(ifpath)
+        if self.m_idpath == '':
+            self.m_idpath = '.'
+
+        self.m_ifname = os.path.basename(ifpath)
+        self.m_ifname_nosuffix = re.sub(r"\.\w+", "", self.m_ifname)
+
+        self.m_odbasename = None
+        self.m_odpath = None
+
+        # setup output directory
+        # case 1: input directory + "/results"
+        if odpath is None:
+            self.m_odbasename = "results"
+            self.m_odpath = self.m_idpath + "/results"
+        # case 2: if absolute path provided, use it
+        elif re.match("^/", odpath):
+            self.m_odbasename = os.path.basename(odpath)
+            self.m_odpath = odpath
+        # case 3: cas case 1 but with specific name
+        else:  # plain string
+            self.m_odbasename = odpath
+            self.m_odpath = self.m_idpath + "/" + odpath
+
+    def get_odpath(self):
+        return self.m_odpath
+    def get_odbasename(self):
+        return self.m_odbasename
+
+    def get_params_init(self):
+        return (self.m_ifpath, self.m_odpath)
+    def get_init_params(self):
+        return (self.m_ifpath, self.m_odpath)
+
+    def get_ifpath(self):
+        return self.m_ifpath
+    def get_idpath(self):
+        return self.m_idpath
+    def get_ifname_nosuffix(self):
+        return self.m_ifname_nosuffix
+    def get_ifname(self):
+        return self.m_ifname
+
+
+    def _get_ofpath(self, params_signature, suffix):
+        """
+        Compose the output file from the four tuple (odpath, ofname, params_sig, suffix).
+        Note that params_sig is typically assembled by a derived class
+        """
+        # output directory
+        if not os.path.exists(self.m_odpath):
+            os.system( f"mkdir {self.m_odpath}" )
+
+        # input params
+        params_sig = re.sub(r"\.", "dot", params_signature)
+
+        # finally ofpath
+        ofpath = "%s/%s-%s-%s" % (self.m_odpath, self.m_ifname_nosuffix, params_sig, suffix)
+        return ofpath
+
+# class Params_interaction
+#i################################################################################
+class Params_interaction(Params_IO):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        super().__init__(fpath, odpath)
+
+        self.m_verbose_level = verbose_level
+        self.m_viewflag = viewflag
+        self.m_logflag = logflag
+        # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
+        self.m_logfile = None
+
+    def open(self):
+        if self.m_logflag:
+            ofpath = "%s/log.txt" % self.get_odpath()
+            self.m_logfile = open(ofpath, "a")
+
+    def dump(self):
+        msg = "verbose_level:%d; viewflag:%s; logflag:%s" % (self.m_verbose_level,self.m_viewflag,  self.m_logflag)
+        print(msg)
+    def get_viewflag(self):
+        return self.m_viewflag
+    def view(self):
+        return self.m_viewflag
+
+
+    def get_vb(self):
+        return self.m_verbose_level
+
+    # write on sys.stdout or into file
+    # nb: file handle TextIOWrapper will be closed automatically
+    def write(self, msg):
+        if self.m_logflag is False:
+            print(msg)
+        else:
+            if self.m_logfile is None:
+                self.open()
+            self.m_logfile.write(msg + "\n")

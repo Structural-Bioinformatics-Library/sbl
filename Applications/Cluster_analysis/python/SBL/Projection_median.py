@@ -1,10 +1,10 @@
+import sys
 import numpy as np
 import pdb
 from multiprocess import Pool
 import multiprocessing
 
-from SBL import Parallel_execute as PE
-#from Parallel_execute import *
+from SBL.Params_cmdl_handler import *
 
 # Utils
 #i################################################################################
@@ -46,9 +46,42 @@ class PM_utils:
 # The projection median as a weighted average.
 # Journal of Computational Geometry, 8(1), 78-104.
 #i################################################################################
-class Projection_median:
+# class Projection_median_params(Cluster_id):
+class Params_projection_median(Params_IO):
 
-    def __init__(self, X, eps):
+    def __init__(self, fpath, iodir):
+        super().__init__(fpath, iodir)
+        self.m_params_int = None
+
+    def set_params_projection_median(self, pm_eps=0.01):
+        self.pm_eps = pm_eps
+
+    def set_params_interaction(self, params_int):
+        self.m_params_int = params_int
+    def get_params_interaction(self):
+        return self.m_params_int
+
+#class Projection_median_stats(Cluster_id):
+class Stats_projection_median:
+
+    def __init__(self):
+        self.projection_median = None
+        self.projection_median_sum_dists = None
+
+    def get_projection_median(self):
+        return self.projection_median
+    def set_projection_median(self, median, sum_dists):
+        self.projection_median = median
+        self.projection_median_sum_dists = sum_dists
+    def get_projection_median_sum_dists(self):
+        return self.projection_median_sum_dists
+
+#
+#i################################################################################
+class Projection_median:
+    def __init__(self, X, eps, out=sys.stdout):
+        self.m_out = out
+
         self.m_data = X
         self.m_eps = eps
         self.m_m = 0
@@ -74,7 +107,8 @@ class Projection_median:
 
         msg = "\n=== Projection median with eps=%.2f for data of shape %d,%d requires %.2e directions" % \
             (self.m_eps, n,d, self.m_m)
-        print(msg)
+        msg = msg if self.m_out is sys.stdout else msg+"\n"
+        self.m_out.write(msg)
 
         counts = np.zeros(n) # number of times a sample point is the median
 
@@ -101,18 +135,39 @@ class Projection_median:
 
         # add up weighted points
         self.m_proj_median = np.sum(result, axis = 0)
-        #print("Projection median is ", self.m_proj_median)
+        #self.m_out.write("Projection median is ", self.m_proj_median)
 
         # finally, compute the sum of distances to the data points
         sq_distances = np.sum(np.square(self.m_data - self.m_proj_median), axis=1)
         distances = np.sqrt(sq_distances)
         self.m_sum_of_distances = np.sum(distances)
-        #print(sq_distances, self.m_sum_of_distances)
+        #self.m_out.write(sq_distances, self.m_sum_of_distances)
         msg = "* Sum of distances to the median/Weber point computed with %.2e directions is %.2f" % (self.m_m, self.m_sum_of_distances)
-        print(msg)
+        msg = msg if self.m_out is sys.stdout else msg+"\n"
+        self.m_out.write(msg)
     # the median should be the center point in the cube
     def test(self):
        self.m_data = np.array([[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1],
                              [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1],
                                [0.5, 0.5, 0.5]])
        self.weighted_sum__algo2()
+
+
+    # Projection median
+    #i################################################################################
+    @staticmethod
+    def analysis_projection_median(params_run):
+        params_int = params_run.get_params_interaction()
+        if params_int.get_vb():
+            msg = "Computing the projection median..."
+            params_int.write(msg)
+
+        params_int = params_run.get_params_interaction()
+        data =   np.loadtxt(params_run.get_ifpath())
+
+        pm = Projection_median(data, params_run.pm_eps, params_int)
+        pm.run(False)
+
+        stats = Stats_projection_median()
+        stats.set_projection_median( pm.get_projection_median(), pm.get_sum_of_distances() )
+        return stats

@@ -4,10 +4,12 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 import pdb
+from sklearn.decomposition import PCA as SklearnPCA
 
 class Hausdorff_affine:
-    def __init__(self, cid1, X1, pca1, cid2, X2, pca2, p=2, mode="vector"):
-        print(mode)
+    def __init__(self, cid1, X1, pca1: SklearnPCA, cid2, X2, pca2: SklearnPCA, p=2, mode="vector"):
+        assert(isinstance(pca1, SklearnPCA)); assert(isinstance(pca2, SklearnPCA))
+
         assert(mode == "vector" or mode == "affine")
         self.mode = mode
         self.p_Lp = p # for Lp

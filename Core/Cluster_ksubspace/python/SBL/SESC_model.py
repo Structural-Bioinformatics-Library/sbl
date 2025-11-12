@@ -1,0 +1,388 @@
+import pdb
+import math
+import re
+import sys
+import numpy as np
+import xml.etree.ElementTree as ET
+
+from SBL.Params_cmdl_handler import *
+from SBL.Clustering_tools import *
+from SBL.SESC_solver_bfgs import *
+from SBL.SESC_solver_via_clarke import *
+from SBL.SESC_solver_approx_linspace import *
+from SBL.Projection_median import *
+
+# def counter_to_xml(data: Counter, root_tag="traj"):
+#     pdb.set_trace()
+#     root = ET.Element(root_tag)
+#     for key,value in data.items():
+#         child = ET.SubElement(root, key.name) # key.name, key.value
+#         child.text = str(value)
+#     #return root
+#     return ET.tostring(root, encoding="unicode", method="xml") + "\n"
+def counter_to_xml(data: Counter, root_tag):
+    root = ET.Element(root_tag)
+    for key, value in data.items():
+        # Handle different key types
+        if hasattr(key, "name"):   # Enum-like object
+            tag = key.name
+        else:
+            tag = str(key)
+        child = ET.SubElement(root, tag)
+        child.text = str(value)
+
+    return ET.tostring(root, encoding="unicode", method="xml") + "\n"
+
+
+def write_xml_nvp(out, nvp):
+    msg = "<" + str(nvp[0]) + ">" + str(nvp[1]) + "</" + str(nvp[0]) + ">\n"
+    out.write(msg)
+
+# pair (name, vector) pair: nvp
+def write_xml_nVp(out, nVp):
+
+    out.write("<" + str(nVp[0]) + ">")
+    vec = nVp[1]
+    for i in range(0, len(vec)):
+        out.write( str(vec[i]) )
+        if i<len(vec)-1:
+            out.write(", ")
+    out.write("</" + str(nVp[0]) + ">\n")
+
+def center_certifier(data, eta, center):
+    n,d = data.shape
+
+    sigma2 = 0
+    for i in range(n):
+        sigma2 += np.linalg.norm(data[i]-center)**2
+    sigma2 = sigma2 / (n - 1) # variance estimator
+
+    res=0
+    for i in range(n):
+        res += max(0, np.linalg.norm(data[i]-center)**2 - eta*sigma2)
+    return res
+
+# SESC params and stats
+#i################################################################################
+#class SESC_params(Cluster_id):
+class Params_run_SESC(Params_IO):
+
+    def __init__(self, fpath, odpath, scan_cells):
+        super().__init__(fpath, odpath)
+
+        self.m_n = None
+        self.m_d = None
+
+        # SC
+        self.m_sesc_mu = None
+        self.m_sesc_eta = None
+        # self.m_sesc_bic = None
+
+        # SESC
+        self.m_pca_explained_var = -1
+
+        # grid
+        self.m_grid_num_pts = None
+
+        # interaction params
+        self.m_params_int = None
+
+        # stats
+        self.m_scan_cells = scan_cells
+
+    def get_scan_cells(self):
+        return self.m_scan_cells
+
+    def set_shape(self, n,d):
+        self.m_n = n
+        self.m_d = d
+    def get_shape(self):
+        return (self.m_n, self.m_d)
+
+    def set_params_interaction(self, params_int):
+        self.m_params_int = params_int
+    def get_params_interaction(self):
+        return self.m_params_int
+
+    def get_params_signature(self):
+        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
+    def get_ofpath(self, suffix):
+        return self._get_ofpath(self.get_params_signature(), suffix)
+
+    def get_mu(self):
+        return self.m_sesc_mu
+    def get_eta(self):
+        return self.m_sesc_eta
+    def get_pca_explained_var(self):
+        return self.m_pca_explained_var
+
+
+    def set_params_SESC_grid(self, num_pts):
+        self.m_grid_num_pts = num_pts
+    def get_grid_num_pts(self):
+        return self.m_grid_num_pts
+
+    def set_params_SESC(self, sesc_mu=0.3, sesc_sigma=0.9): # , sesc_bic=False):
+        self.m_sesc_mu = sesc_mu
+        self.m_sesc_eta = sesc_sigma
+        # self.m_sesc_bic = sesc_bic
+
+
+#
+#i################################################################################
+#class SESC_stats_meta(Cluster_id):
+class Stats_SESC(Params_IO):
+
+    def __init__(self, fpath, odpath):
+        super().__init__(fpath, odpath)
+
+        #super().__init__(fpath)
+        # self.m_sesc_dim = None
+
+        self.m_n = None
+        self.m_d = None
+        self.m_stats_bfgs = None
+        self.m_stats_exact = None
+        self.m_stats_approx = None
+
+        self.m_projection_plot_ofpath = None
+
+    def get_sesc_exact_R2(self):
+        assert(self.m_stats_exact is not None)
+        return self.m_stats_exact.get_R2()
+
+    def get_ofpath(self, run_signature, suffix):
+        return self._get_ofpath(run_signature, suffix)
+
+    def set_shape(self, n,d):
+        self.m_n = n
+        self.m_d = d
+    def get_n(self):
+        return self.m_n
+    def get_d(self):
+        return self.m_d
+    def get_shape(self):
+        return (self.m_n, self.m_d)
+
+    # stats PM
+    def set_stats_PM(self, stats):
+        self.m_stats_pm = stats
+
+    # using BFGS
+    def set_stats_bfgs(self, stats):
+        self.m_stats_bfgs = stats
+    def get_stats_bfgs(self):
+        return self.m_stats_bfgs
+
+    # Exact calculation
+    def set_stats_exact(self, stats):
+        self.m_stats_exact = stats
+    def get_stats_exact(self):
+        return self.m_stats_exact
+
+    def get_value_exact(self):
+        return self.m_stats_exact.get_value()
+    def get_value_bfgs(self):
+        return self.m_stats_bfgs.get_value()
+
+    # Grid based calculation
+    def set_stats_approx(self, stats):
+        self.m_stats_approx = stats
+    def get_stats_exact(self):
+        return self.m_stats_approx
+
+    def set_projection_plot_ofpath(self, fpath):
+        self.m_projection_plot_ofpath = fpath
+    def get_projection_plot_ofpath(self):
+        return self.m_projection_plot_ofpath
+    def get_projection_plot_ofname(self):
+        return os.path.split(self.m_projection_plot_ofpath)[1]
+
+
+    def dump_xml(self, params_run):
+
+        ofpath = self.get_ofpath(params_run.get_params_signature(), r"-stats.xml")
+
+        fp = open(ofpath, "w")
+        fp.write("<statistics>\n")
+
+        (n,d) = params_run.get_shape()
+
+        write_xml_nvp(fp, ("n", n))
+        write_xml_nvp(fp, ("d", d))
+
+        write_xml_nvp(fp, ("mu", params_run.get_mu()))
+        write_xml_nvp(fp, ("eta", params_run.get_eta()))
+        write_xml_nvp(fp, ("Exact-converged", self.m_stats_exact.has_converged()))
+        write_xml_nvp(fp, ("Exact-sanity", self.m_stats_exact.is_sane()))
+        write_xml_nvp(fp, ("Exact-value", self.m_stats_exact.get_value()))
+        write_xml_nvp(fp, ("Exact-R2", self.m_stats_exact.get_R2()))
+        write_xml_nvp(fp, ("Exact-time", self.m_stats_exact.get_time()))
+
+        write_xml_nvp(fp, ("BFGS-value", self.m_stats_bfgs.get_value()))
+        write_xml_nvp(fp, ("BFGS-R2", self.m_stats_bfgs.get_R2()))
+        write_xml_nvp(fp, ("BFGS-time", self.m_stats_bfgs.get_time()))
+
+        write_xml_nvp(fp, ("Ratio-values-exact-bfgs", self.m_stats_exact.get_value()/self.m_stats_bfgs.get_value()))
+        write_xml_nvp(fp, ("Ratio-time-exact-bfgs", self.m_stats_exact.get_time()/self.m_stats_bfgs.get_time()))
+
+        opt_exact = self.m_stats_exact.get_center()
+        opt_bfgs = self.m_stats_bfgs.get_center()
+        pm = self.m_stats_pm.get_projection_median()
+
+        distance = np.linalg.norm(opt_exact - opt_bfgs)
+        write_xml_nvp(fp, ("Distance-exact-bfgs", distance))
+
+        distance = np.linalg.norm(opt_exact - pm)
+        write_xml_nvp(fp, ("Distance-exact-PM", distance))
+
+        fp.write( counter_to_xml(self.m_stats_exact.get_traj_counts(), "traj-segments") )
+        if  self.m_stats_exact.get_cells_multiplicity_counts() is not None:
+            fp.write( counter_to_xml( self.m_stats_exact.get_cells_multiplicity_counts(), "cells-multiplicities") )
+
+            max_multiplicity = max( self.m_stats_exact.get_cells_multiplicity_counts().keys() )
+            write_xml_nvp(fp, ("max-multiplicity", max_multiplicity) )
+
+        fp.write("</statistics>\n")
+        return ofpath
+
+
+# SESC model
+#i################################################################################
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_ksubspace, SBL::Cluster_ksubspace::SESC_model ,
+##  Long: Class implementing the spherical cluster model
+##  Short: Class implementing the spherical cluster model
+##
+## }
+#i################################################################################
+
+
+class SESC_model:
+
+    @staticmethod
+    def analysis_SESC_PCA(data, params_run, params_int):
+        # removed while working on the SC model
+        #pca = PCA(n_components=params_run.pca_explained_var, svd_solver='full') # 'mle')
+        if params_run.get_pca_explained_var()>0 and params_run.get_pca_explained_var()<1:
+            pca = PCA(n_components=params_run.pca_explained_var, svd_solver='full') # 'mle')
+        else:
+            pca = PCA(svd_solver='full') # 'mle')
+
+        pca.fit(data)
+        directions = pca.components_
+        sqradius = np.sum(pca.explained_variance_) # was pca.explained_variance_[0]
+
+    @staticmethod
+    def analysis_SESC(params_run):
+
+        params_int = params_run.get_params_interaction()
+        # cstats = Stats_SESC(params_run.get_ifpath())
+        cstats = Stats_SESC(*params_run.get_init_params())
+
+        data =   np.loadtxt(params_run.get_ifpath())
+        (n,d) = data.shape
+        params_run.set_shape(n,d)
+        cstats.set_shape(n,d)
+
+        msg = "\n=== SESC with params are: explained variance: %.2f mu:%.2f eta:%.2f" % \
+            (params_run.get_pca_explained_var(), params_run.get_mu(), params_run.get_eta())
+
+        params_int.write(msg)
+
+        # removed while working on the SESC model
+        #SESC_model.analysis_sesc_pca(data, params_run, params_int):
+
+        pts = []
+        pts_names = []
+        pts_colors = []
+
+        # dataset and COM
+        (n,d) = data.shape
+        msg = "Processing data with shape %d x %d" %(n,d); params_int.write(msg)
+        COM = np.mean(data, axis = 0)
+        pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
+
+        # with BFGS: create SESC class instance and call the solver
+        #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
+        solver_bfgs =  Solver_bfgs(params_run.get_eta())
+        solver_bfgs(data)
+        stats_bfgs = solver_bfgs.get_stats()
+        cstats.set_stats_bfgs(stats_bfgs)
+
+        pts.append(stats_bfgs.get_center() );  pts_names.append("BFGS center"); pts_colors.append("cyan")
+
+        # with Clarke: call the solver directly
+        # solver_exact = Solver_via_clarke(params_run.get_eta(), params_run.get_scan_cells(), params_int)
+        solver_exact = Solver_via_clarke(params_run)
+        solver_exact(data) # __call__() also computes the value of the function at the min
+        stats_exact = solver_exact.get_stats()
+        labels_exact = [solver_exact.label_point(row) for row in data]
+        #print(labels_exact)
+        cstats.set_stats_exact(stats_exact)
+
+        pts.append(stats_exact.get_center() ); pts_names.append("Exact center"); pts_colors.append("blue")
+
+        # with grid approx
+        approx = False
+        if approx:
+            solver_approx = Solver_approx_linspace(params_run.get_eta(),  params_int, params_run.get_grid_num_pts())
+            solver_approx(data) # __call__() also computes the value of the function at the min
+            stats_approx = solver_approx.get_stats()
+
+        check_bfgs   = center_certifier(data, params_run.get_eta(),  solver_bfgs.get_center())
+        check_exact  = center_certifier(data, params_run.get_eta(),  stats_exact.get_center())
+        if approx:
+            check_approx = center_certifier(data, params_run.get_eta(),  stats_approx.get_center())
+            pts.append( stats_approx.get_center() ); pts_names.append("Grid approx"); pts_colors.append("purple")
+
+        value_bfgs   = stats_bfgs.get_value();   R2_bfgs   = stats_bfgs.get_R2()
+        value_exact  = stats_exact.get_value();  R2_exact  = stats_exact.get_R2()
+        value_approx = -1; R2_approx = -1 # not computed
+
+        msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx);
+        params_int.write(msg)
+
+        msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs)
+        params_int.write(msg)
+
+        msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx)
+        params_int.write(msg)
+
+        msg = ""
+        for i in range(0, len(pts)-1):
+            for j in range(i+1, len(pts)):
+                d = np.linalg.norm(pts[i] - pts[j])
+                msg +=  "d(%s,%s) = %.2f\n" % (pts_names[i], pts_names[j], d)
+        params_int.write("\n=== Stats on clusters...")
+        params_int.write(msg)
+
+        # verrue projection median
+        params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath())
+        params_pm.set_params_projection_median(pm_eps=0.01)
+        params_pm.set_params_interaction(params_int)
+        stats_pm = Projection_median.analysis_projection_median(params_pm)
+        pm = stats_pm.get_projection_median()
+        pts.append(pm); pts_names.append("Projection median"); pts_colors.append("purple")
+        cstats.set_stats_PM(stats_pm)
+
+        # projection plot
+        ofpath = params_run.get_ofpath(r"projection-plot.png")
+        tag = "; eta = %.2f" % params_run.get_eta()
+        ofpath = Cluster_tools.projection_plot(data, pts, pts_names, pts_colors, ofpath, params_int, tag, labels_exact)
+        cstats.set_projection_plot_ofpath(ofpath)
+        msg = "Dumped %s" % ofpath; params_int.write(msg)
+
+        # xml file
+        ofpath = cstats.dump_xml(params_run)
+        msg = "Dumped %s" % ofpath; params_int.write(msg)
+
+        return cstats
+
+        # todo
+        # if params_run.sesc_bic:
+        #     bic_ana = BIC_analysis(odir=params_run.odname, verbose_level=params_int.get_vb())
+        #     bic_ofpath = bic_ana.analyse_cluster(cstats.cid, sesc, data)
+        # else:
+        #     bic_ofpath = None
+        # cstats.set_sesc(sesc_bfgs.get_dim(), sesc_bfgs.get_center(), sesc_bfgs.get_sqradius(), sesc_bfgs.get_function_value(), bic_ofpath)
