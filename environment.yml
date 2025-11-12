@@ -2,10 +2,56 @@ name: sbl
 channels:
   - sbl
   - conda-forge
-  - biobuilds
 dependencies:
-  - python=3.9     # [linux]
-  - sbl
-  - jupyterlab
-  - matplotlib
-  - imagemagick
+  # Core build and toolchain
+  - cmake >=3.16.0
+  - clang >=19,<20
+  - python =3.12.*
+  - libboost-headers >=1.86,<1.88
+  - gmp
+  - mpfr
+  - mpfi
+  - eigen
+  - cgal >=6.0.1,<7
+  - rapidxml
+  - doxygen
+  - graphviz >=13.1.2,<14
+  - lp_solve
+  - gromacs
+  - seqan-library
+  - flann
+  - lbfgspp
+  - hmmer
+  - clustalomega
+  - muscle
+  - ipopt
+  - r-base
+  - jupyter
+  - gnuplot
+  - matplotlib >=3.10.7,<4
+  - lxml >=6.0.2,<7
+  - scipy >=1.15.2,<2
+  - biopython >=1.86,<2
+  - pillow >=12.0.0,<13
+  - pandas >=2.3.3,<3
+  - seaborn >=0.13.2,<0.14
+  - weasyprint >=66.0,<67
+  - jsonschema >=4.25.1,<5
+  - multiprocess >=0.70.18,<0.71
+  - tqdm >=4.67.1,<5
+  - requests >=2.32.5,<3
+  - scikit-learn >=1.7.2,<2
+  - numpy >=2.2.6,<3
+  - panel >=1.8.2,<2
+  - plotly >=6.4.0,<7
+  - pot >=0.9.6.post1,<0.10
+  - pymol-open-source >=3.1.0,<4
+  - pytest >=9.0.0,<10
+
+  # PyPI dependencies — install through pip
+  - pip
+  - pip:
+      - pymupdf>=1.26.6,<2
+      - tkinterweb>=4.8.1,<5
+      - pyqt6>=6.10.0,<7
+      - pyqt6-webengine>=6.10.0,<7
