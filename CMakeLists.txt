@@ -25,32 +25,15 @@ if(NOT SBL_DIR)
 endif()
 
 #i################################################################################
-# Checking if there is something specific to install
+# Defaults: install mode and plugins
 #i################################################################################
+option(SBL_INSTALL "Install library headers/docs/apps into CMAKE_INSTALL_PREFIX" ON)
+option(SBL_SPECIFIC_INSTALL "Only perform specific/plugin installs; skip library install" OFF)
+option(SBL_VMD_PLUGINS "Install VMD plugins" ON)
+option(SBL_PYMOL_PLUGINS "Install PyMOL plugins" ON)
+option(SBL_WEB_PLUGINS "Install Web plugins" ON)
 
-if(NOT SBL_INSTALL)
-  if(SBL_VMD_PLUGINS)
-    set(SBL_INSTALL OFF)
-    set(SBL_SPECIFIC_INSTALL ON)
-  endif()
-  if(SBL_PYMOL_PLUGINS)
-    set(SBL_INSTALL OFF)
-    set(SBL_SPECIFIC_INSTALL ON)
-  endif()
-  if(SBL_DOWNLOAD_PROGRAMS_LINUX)
-    set(SBL_INSTALL OFF)
-    set(SBL_SPECIFIC_INSTALL ON)
-  endif()
-  if(SBL_DOWNLOAD_PROGRAMS_MACOS)
-    set(SBL_INSTALL OFF)
-    set(SBL_SPECIFIC_INSTALL ON)
-  endif()
-endif()
-
-if(NOT SBL_SPECIFIC_INSTALL)
-  set(SBL_INSTALL ON)
-endif()
-
+# Keep full install enabled by default; packaging always forces it on
 if(SBL_PACKAGING)
   set(SBL_INSTALL ON)
 endif()
@@ -88,7 +71,12 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
 
 #  find_package(PythonInterp)
   # nb: std install /usr/local/lib64/python3.8/site-packages/ or /usr/lib64/python3.8/site-packages
-  set(PYTHON_INSTALL_PREFIX lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/SBL)
+  if(DEFINED Python_VERSION_MAJOR AND DEFINED Python_VERSION_MINOR)
+    set(PYTHON_INSTALL_PREFIX lib/python${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}/site-packages/SBL)
+  else()
+    # Fallback: assume Python 3 if version components are somehow missing
+    set(PYTHON_INSTALL_PREFIX lib/python3/site-packages/SBL)
+  endif()
   # message("python will go into")
   # message(${PYTHON_INSTALL_PREFIX})
 
@@ -245,6 +233,15 @@ if ( SBL_PYMOL_PLUGINS )
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallPymolPlugins.cmake)" COMPONENT pymol-plugins)
 endif()
 
+if ( SBL_WEB_PLUGINS )
+  install(CODE "execute_process(COMMAND ${CMAKE_COMMAND}
+        -DWIN32=${WIN32}
+        -DWIN64=${WIN64}
+        -DSBL_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+        -DSBL_WEB_PLUGINS=${SBL_WEB_PLUGINS}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/SBL_InstallWebPlugins.cmake)" COMPONENT web-plugins)
+endif()
+
 
 
 
@@ -343,7 +340,7 @@ include(CPack)
 # string XXX
 # Nb: ON adds all directories containing src/*cpp files
 #i################################################################################
-set(SBL_APPLICATIONS "OFF" CACHE STRING "Describes which type of applications will be compiled. Possible options are: CORE SFM CA DM TEST. If anything else that those or OFF is set, everything is compiled.")
+set(SBL_APPLICATIONS "ON" CACHE STRING "Describes which type of applications will be compiled. Possible options are: CORE SFM CA DM TEST. If anything else that those or OFF is set, everything is compiled.")
 
 if (NOT SBL_APPLICATIONS STREQUAL "OFF")
   if(SBL_APPLICATIONS STREQUAL "CORE")
@@ -386,6 +383,7 @@ endif()
 
 set(SBL_UNIT_TESTS "OFF" CACHE BOOL "Describes whether the unit tests are compiled (ON) or not (OFF).")
 set(SBL_INTEGRATION_TESTS "OFF" CACHE BOOL "Describes whether the integration tests are compiled (ON) or not (OFF). These integration tests execute the examples.")
+set(SBL_PYTHON_TESTS "OFF" CACHE BOOL "Enable discovery and execution of Python pytest suites under Core/*/python/tests and Applications/*/python/tests.")
 
 if(SBL_UNIT_TESTS)
   include(CTest)
@@ -426,3 +424,54 @@ configure_file(
 
 add_custom_target(uninstall
     COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/SBLUninstall.cmake)
+
+#-------------------------------------------------------#
+#                Python (pytest) tests toggle           #
+#-------------------------------------------------------#
+if(SBL_PYTHON_TESTS)
+  include(CTest)
+  enable_testing()
+
+  # Ensure a Python interpreter is available for running pytest
+  find_package(Python 3 REQUIRED COMPONENTS Interpreter)
+
+  # Core python tests
+  file(GLOB SBL_CORE_PKGS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
+  foreach(core_pkg ${SBL_CORE_PKGS})
+    set(_core_pytest_dir "${CMAKE_CURRENT_SOURCE_DIR}/Core/${core_pkg}/python/tests")
+    if (IS_DIRECTORY "${_core_pytest_dir}")
+      file(GLOB _core_pytests "${_core_pytest_dir}/test_*.py")
+      if(_core_pytests)
+        set(_tname "py-core-${core_pkg}")
+        add_test(NAME ${_tname}
+                 COMMAND ${Python_EXECUTABLE} -m pytest -q "${_core_pytest_dir}")
+        # Add source python paths so tests can import SBL modules from source tree
+        set_tests_properties(${_tname} PROPERTIES
+          WORKING_DIRECTORY "${_core_pytest_dir}"
+          ENVIRONMENT "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1;PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/python:${CMAKE_CURRENT_SOURCE_DIR}/Core/${core_pkg}/python:$ENV{PYTHONPATH}")
+      endif()
+    endif()
+  endforeach()
+
+  # Applications python tests
+  file(GLOB SBL_APP_PKGS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
+  foreach(app_pkg ${SBL_APP_PKGS})
+    set(_app_pytest_dir "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${app_pkg}/python/tests")
+    if (IS_DIRECTORY "${_app_pytest_dir}")
+      file(GLOB _app_pytests "${_app_pytest_dir}/test_*.py")
+      if(_app_pytests)
+        set(_tname "py-app-${app_pkg}")
+        add_test(NAME ${_tname}
+                 COMMAND ${Python_EXECUTABLE} -m pytest -q "${_app_pytest_dir}")
+        set_tests_properties(${_tname} PROPERTIES
+          WORKING_DIRECTORY "${_app_pytest_dir}"
+          ENVIRONMENT "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1;PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/python:${CMAKE_CURRENT_SOURCE_DIR}/Applications/${app_pkg}/python:$ENV{PYTHONPATH}")
+      endif()
+    endif()
+  endforeach()
+
+  # Convenience target to run only Python tests via: cmake --build . --target python-tests
+  add_custom_target(python-tests
+    COMMAND ${CMAKE_CTEST_COMMAND} -R "^py-(core|app)-" --output-on-failure
+    USES_TERMINAL)
+endif()
