@@ -55,6 +55,15 @@ All \SBL binaries will be installed in the environment binary folder
 \sbl_end{remark}
 
 \sbl_begin{remark}
+To use the SBL plugins, add the following to the .bashrc or .zshrc file (this will ensure the plugin scripts and post analysis scripts are run with the correct Python environment):
+\verbatim 
+export PYTHONPATH="<conda_path>/envs/<my_sbl_env>/lib/<python3.X>/site-packages:$PYTHONPATH"
+export PYTHONPATH="<conda_path>/envs/<my_sbl_env>/lib/<python3.X>/site-packages/SBL:$PYTHONPATH"
+export PATH="<conda_path>/envs/<my_sbl_env>/bin:$PATH"
+\endverbatim
+\sbl_end{remark}
+
+\sbl_begin{remark}
 To ensure the installation is complete, check that you can run the sbl-vorlume-pdb.exe from anywhere when the \verbatim <my_sbl_env> \endverbatim is activated.
 \sbl_end{remark}
 
