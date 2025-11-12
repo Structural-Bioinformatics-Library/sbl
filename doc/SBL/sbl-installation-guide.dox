@@ -399,42 +399,35 @@ to the directory containing the source code.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> To compile and install the library from this source code, \CMake
-is used. The version 2.6 or latter of \CMake is recommended.  Note
+is used. The version 3.16 or later of \CMake is recommended.  Note
 that the following installation requires root privileges: if you do
 not have them, refer to section \ref install-advanced-directory.
 
 <p>   The installation runs through four steps:
 
-\li 1) Creating the build directory. From the directory containing
-the source code:
+\li 1) Configure in a separate build directory. From the directory containing the source code:
 
 \verbatim
-> mkdir build_sbl; cd build_sbl
+> cmake -S . -B build_sbl -DCMAKE_BUILD_TYPE=Release
 \endverbatim
 
-\li 2) Running cmake. To compile the programs,
-you can set the SBL_APPLICATIONS tag to ON. It is also possible to
-compile only part of the programs by specifying a value for
-SBL_APPLICATIONS (<em>Core</em> for all applications in Core,
-<em>SFM</em> for all Space Filling Model applications, <em>CA</em> for
-Conformational Analysis applications, <em>DM</em> for Data Managment
-applications)
+By default, SBL applications and plugins are enabled and the install step is available.
+
+\li 2) Optional: restrict the build. You can compile only a subset by setting SBL_APPLICATIONS to one of: <em>Core</em>, <em>SFM</em> (Space Filling Models), <em>CA</em> (Conformational Analysis), or <em>DM</em> (Data Management):
 
 \verbatim
-> cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
+> cmake -S . -B build_sbl -DSBL_APPLICATIONS=<Core|SFM|CA|DM> -DCMAKE_BUILD_TYPE=Release
 \endverbatim
 
-\li 3) Running the compilation and the installation (note that the
-compilation of the programs may take up to about twenty minutes) :
+\li 3) Build, then install (note the build may take some time):
 
 \verbatim
-> make; make install
+> cmake --build build_sbl --parallel
+> cmake --install build_sbl
 \endverbatim
 
-This last step will compile the programs (if SBL_APPLICATIONS is
-set to ON). It will also copy files around, into the standard  locations
-indicated below (or into the directory pointed at by
-the  CMAKE_INSTALL_PREFIX, see below):
+This last step compiles programs and copies files into standard locations
+under the chosen prefix (or into the directory pointed at by CMAKE_INSTALL_PREFIX; see below):
 
 \li the include directory of each package is copied in the
     /usr/include directory,
@@ -471,10 +464,9 @@ use the \SBL library as a header-only library.
 \sbl_end{remark}
 
 
-\sbl_begin{remark} To uninstall the library i.e. remove all the
-installed files, proceed as follows:
+\sbl_begin{remark} To uninstall the library, i.e. remove all installed files:
 \verbatim
-> make; make uninstall
+> cmake --build build_sbl --target uninstall
 \endverbatim
 \sbl_end{remark}
 
@@ -494,15 +486,13 @@ When installing the \SBL library, one may not have the root
     cmake:
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DCMAKE_INSTALL_PREFIX=\</path/to/local/install/directory\>
-> make
-> make install
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\</path/to/local/install/directory\>
+> cmake --build build_sbl --parallel
+> cmake --install build_sbl
 \endverbatim
 
-Given this target directory, executables are
-installed in the <em>bin</em> sub-folder of the target install
-directory while Python modules are installed in the <em>python</em>
-sub-folder.
+Given this target directory, executables are installed in the <em>bin</em> sub-folder of the install
+prefix, while Python modules are installed in <em>lib/pythonX.Y/site-packages/SBL</em> under that prefix.
 
 \sbl_begin{remark}
 Note that executables and Python modules installed in
@@ -533,14 +523,14 @@ export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
 <p> In addition, unit tests can be used in such packages, by compiling and running short test programs checking various functionalities of the packages. For compiling all the tests of the \SBL library, just turn ON the tags SBL_UNIT_TESTS when running cmake </p>
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON
-> make
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON
+> cmake --build build_sbl --parallel
 \endverbatim
 
 Then, to exectue all tests (UNIT and INTEGRATION) for all the packages from \SBLC, just run the them with the following command:
 
 \verbatim
-> make test
+> ctest --test-dir build_sbl --output-on-failure
 \endverbatim
 
 Note that the previous step does not require any installation step since the examples and tests are only compiled locally and only the sources of the examples are installed for documentation (in /usr/share/doc).
@@ -551,8 +541,8 @@ Note that the previous step does not require any installation step since the exa
 It is possible to compile the programs in Debug or in Release mode using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL library is only made of headers and programs, we recommend the Debug mode only for the developers. For compiling in Debug mode, one can run the following command:
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DCMAKE_BUILD_TYPE=Debug
-> make
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DCMAKE_BUILD_TYPE=Debug
+> cmake --build build_sbl --parallel
 \endverbatim
 
 Note that by default, the Release mode is used. Note also that to debug symbols from other libraries, if these are not header-only, compiling them in Debug mode is mandatory.
@@ -563,8 +553,8 @@ Note that by default, the Release mode is used. Note also that to debug symbols 
 It is possible to create static versions of the programs by setting to ON the cmake variable BUILD_STATIC_SBL:
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DBUILD_STATIC_SBL=ON
-> make
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DBUILD_STATIC_SBL=ON
+> cmake --build build_sbl --parallel
 \endverbatim
 
 \sbl_begin{remark}
@@ -617,8 +607,9 @@ one's home directory -- that is $HOME/sblvmdplugins.
  as follows with cmake:
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DSBL_VMD_PLUGINS=ON
-> make ; make install
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DSBL_VMD_PLUGINS=ON
+> cmake --build build_sbl --parallel
+> cmake --install build_sbl
 \endverbatim
 
 
@@ -641,8 +632,9 @@ For \PyMOL, plugins can be installed in two ways.
 The \SBL library provides also \PyMOL plugins (details in section \ref end-user-tuto-applis-post-pymol). The installation works as for the \VMD plugins, but using instead the cmake variable SBL_PYMOL_PLUGINS :
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DSBL_PYMOL_PLUGINS=ON
-> make ; make install
+> cmake -S \</path/to/sbl/directory\> -B build_sbl -DSBL_PYMOL_PLUGINS=ON
+> cmake --build build_sbl --parallel
+> cmake --install build_sbl
 \endverbatim
 
 The previous command looks for a folder .pymol in one's home directory, creates it if necessary, and installs the plugins. It manages the directory architecture used by \PyMOL and creates or updates initialization files if necessary.
