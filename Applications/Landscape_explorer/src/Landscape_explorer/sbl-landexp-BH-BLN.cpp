@@ -5,7 +5,15 @@
 #define IS_SAMPLE_MOLECULE
 
 //BLN69 Model
-#include <rapidxml.hpp>
+//#include <rapidxml.hpp>
+#if __has_include(<rapidxml.hpp>)
+    #include <rapidxml.hpp>
+#elif __has_include(<rapidxml.h>)
+    #include <rapidxml.h>
+#else
+    #error "Cannot find RapidXML header"
+#endif
+
 #include "BLN69_traits.hpp"
 
 //Geometry

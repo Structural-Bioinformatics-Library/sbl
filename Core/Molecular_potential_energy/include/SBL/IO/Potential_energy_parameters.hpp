@@ -63,33 +63,14 @@
 #include <boost/regex.hpp>
 #endif
 
-#ifdef RAPIDXML_EXT_H
-#ifndef _RAPIDXML_H_
-#define _RAPIDXML_H_
-#include <rapidxml.h>
-#endif
-
-#ifndef _RAPIDXML_UTILS_H_
-#define _RAPIDXML_UTILS_H_
-#include <rapidxml_utils.h>
-#endif
-
-#else
-
-#ifdef RAPIDXML_EXT_HPP
-
-#ifndef _RAPIDXML_HPP_
-#define _RAPIDXML_HPP_
+#if __has_include(<rapidxml.hpp>)
 #include <rapidxml.hpp>
-#endif
-
-#ifndef _RAPIDXML_UTILS_HPP_
-#define _RAPIDXML_UTILS_HPP_
 #include <rapidxml_utils.hpp>
-#endif
-
-#endif
-
+#elif __has_include(<rapidxml.h>)
+#include <rapidxml.h>
+#include <rapidxml_utils.h>
+#else
+#error "Cannot find RapidXML header"
 #endif
 
 //Used for reading rational numbers from file
