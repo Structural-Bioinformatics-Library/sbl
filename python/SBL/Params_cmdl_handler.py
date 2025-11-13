@@ -10,37 +10,47 @@ import os
 #i################################################################################
 
 class Params_IO:
-    def __init__(self, ifpath, odpath):
+    def __init__(self, ifpath,  odpath):
         """
         ifpath: input file path
         odpath: outpout directory path
         """
-        assert(os.path.exists(ifpath))
-        self.m_ifpath = ifpath
+        print("debugging odpath ", ifpath, odpath)
 
-        self.m_idpath = os.path.dirname(ifpath)
-        if self.m_idpath == '':
-            self.m_idpath = '.'
+        # info about the file, if any
+        if ifpath is not None:
+            self.m_ifname = os.path.basename(ifpath)
+            self.m_ifname_nosuffix = re.sub(r"\.\w+", "", self.m_ifname)
 
-        self.m_ifname = os.path.basename(ifpath)
-        self.m_ifname_nosuffix = re.sub(r"\.\w+", "", self.m_ifname)
+            self.m_ifpath = ifpath
+            self.m_idpath = os.path.dirname(ifpath)
+            if self.m_idpath == '':
+                self.m_idpath = '.'
+        else:
+            self.m_ifpath = None
+            self.m_idpath = None
+            self.m_ifname = None
+            self.m_ifname_nosuffix = None
 
+        # we need to set
         self.m_odbasename = None
         self.m_odpath = None
 
-        # setup output directory
-        # case 1: input directory + "/results"
-        if odpath is None:
-            self.m_odbasename = "results"
-            self.m_odpath = self.m_idpath + "/results"
-        # case 2: if absolute path provided, use it
-        elif re.match("^/", odpath):
-            self.m_odbasename = os.path.basename(odpath)
-            self.m_odpath = odpath
-        # case 3: cas case 1 but with specific name
-        else:  # plain string
-            self.m_odbasename = odpath
-            self.m_odpath = self.m_idpath + "/" + odpath
+        # do it all with odname, which must be an absolute path
+        if odpath is not None:
+            # case 1: passed and absolute: use it
+            if re.match("^/", odpath):
+                self.m_odpath = odpath
+            # case 2: passed and relative
+            else:
+                assert(ifpath is not None)
+                self.m_odpath = self.m_idpath + "/" + odpath
+        else:
+             self.m_odpath = self.m_idpath + "/results"
+
+        # finally
+        self.m_odbasename = os.path.basename(self.m_odpath)
+
 
     def get_odpath(self):
         return self.m_odpath
@@ -79,6 +89,7 @@ class Params_IO:
         return ofpath
 
 # class Params_interaction
+# fpath: input; odpath: output
 #i################################################################################
 class Params_interaction(Params_IO):
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):

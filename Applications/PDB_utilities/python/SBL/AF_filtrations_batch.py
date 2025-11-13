@@ -1,0 +1,356 @@
+from SBL.AF_filatrations import *
+
+#i################################################################################
+# Arity analysis for an entire directory
+#i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_directory,
+##  Long: class implementing the arity based operations for all files in a directory
+##  Short: class implementing the arity based operations for all files in a directory
+## }
+#i################################################################################
+
+
+class AF_filtrations_directory:
+
+    def __init__(self, dpath, params_int):
+        self.m_dpath = dpath
+        self.m_params_int = params_int
+
+        self.m_dname = os.path.basename(dpath)
+        self.m_odir = "%s/%s-filtrations" % (self.m_dpath, self.m_dname)
+        self.m_tex_incl_dir = "%s-filtrations" % self.m_dname
+        self.m_results = None
+
+        if not os.path.exists(self.m_odir):
+            cmd = "mkdir -p %s" % self.m_odir
+            os.system( cmd )
+
+    def _run(self, pdbs):
+        pdbs_imode = [ [p, self.m_params_int] for p in pdbs ]
+        #print(len(pdbs_imode), pdbs_imode[0], pdbs_imode[0][1].m_view); sys.exit()
+        # Create a multiprocessing Pool but save 2 processors
+        total_cpus = multiprocessing.cpu_count()
+        pool = multiprocessing.Pool(total_cpus-2)
+
+        # If you're using Pool.map(), try using Pool.imap() or Pool.map_async() instead,
+        # as these functions allow lazy iteration and reduce memory load.
+        #results = pool.map(AF_filtrations_parallel.AF_arity_one_file, pdbs)
+        #pool.close()  # Close the pool
+        #pool.join()  # Wait for all processes to finish
+
+        self.m_results = []
+        with tqdm(total=len(pdbs)) as pbar:
+            # Apply tasks to the pool with a callback to update the progress bar
+
+            for result in pool.imap_unordered(AF_filtrations_parallel.AF_filtrations_one_file__pool, pdbs_imode):
+                if result == False:
+                    continue
+                self.m_results.append(result)
+                #print(sys.getsizeof(result))
+                pbar.update(1)  # Update the progress bar as each task completes
+
+
+    def dump_results_into_csv(self):
+        ## output file: pLDDT entropy
+        #ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_dname)
+        ofpath = self.m_params_run.get_ofpath("afstats.csv")
+
+        fp = open(ofpath, "w")
+        fp.write(self.m_results[0].pretty_print_comment_and_header())
+        for res in self.m_results:
+            fp.write(res.pretty_print())
+        fp.close()
+        print("Dumped ",ofpath)
+
+    def process_results_entropies(self):
+        # entropies for all models in the directory
+        entropies = np.array([res.m_PDstats_pLDDT for res in self.m_results])
+        dat_cpf = np.array([round(e.m_fpcp,2) for e in entropies])
+        dat_mpe  = np.array([round(e.m_persE,2) for e in entropies])
+        dat_ent = np.array([round(e.m_persH,2) for e in entropies])
+
+        dat_cpf_ent = np.array( [[round(e.m_fpcp,2), round(e.m_persH,2)] for e in entropies    ])
+        dat_cpf_mpe = np.array( [[round(e.m_fpcp,2), round(e.m_persE,2)] for e in entropies    ])
+        dat_mpe_ent = np.array( [[round(e.m_persE, 2), round(e.m_persH,2)] for e in entropies    ])
+
+        # print("cp", dat_cpf); print("mp", dat_mp); print("en", dat_ent)
+        #ofname = "%s-afstats-fcp-x-H-hmap.png" % self.m_dname
+        #ofpath = "%s/%s" % (self.m_odir,ofname)
+        ofpath = self.m_params_run.get_ofpath("afstats-fcp-x-H-hmap.png")
+
+        SBL_plots.density_estimate_2D_heatmap(dat_cpf_ent, 0.05, "Fraction of positive critical points", "Persistence norm. entropy", "", ofpath, True, False, True)
+
+        #ofname = "%s-afstats-cpf-x-mp-hmap.png" % self.m_dname
+        #ofpath = "%s/%s" % (self.m_odir,ofname)
+        ofpath = self.m_params_run.get_ofpath("afstats-cpf-x-mp-hmap.png")
+
+        SBL_plots.density_estimate_2D_heatmap(dat_cpf_mpe, 0.05, "Fraction of positive critical points", "Mean. persistence", "", ofpath, True, False, True)
+
+        #ofname = "%s-afstats-mp-x-ent-hmap.png" % self.m_dname
+        #ofpath = "%s/%s" % (self.m_odir,ofname)
+        ofpath = self.m_params_run.get_ofpath("afstats-mp-x-ent-hmap.png")
+        SBL_plots.density_estimate_2D_heatmap(dat_mpe_ent, 0.05, "Mean persistence", "Persistence norm. entropy", "", ofpath, True, False, True)
+
+
+
+    def process_results_arity(self):
+
+        # check: all experiments with the same radius
+        radii = list(set([res.m_radius for res in self.m_results]))
+        assert(len(radii)==1)
+        radius = radii[0]
+
+        ## plots
+        figs_infos = []
+        # [ [(0.25, 6), (0.5, 7), (0.75, 8)],          [(0.25, 7), (0.5, 8), (0.75, 11)], ...]
+        sigs = [res.m_arity_triple_list for res in self.m_results]
+        xx = []; yy = []
+        # nb: we use here the 1st and last entries in the list
+        for triples in sigs:
+            xx.append(triples[0].get_arity()); assert(triples[0].get_quantile() == 0.25)
+            yy.append(triples[-1].get_arity()); assert(triples[-1].get_quantile() == 0.75)
+
+        plt.scatter(xx,yy)
+        # line y=x
+        plt.plot([0, max(xx)], [0, max(xx)], color='red', linestyle='--', label="y = x")
+
+        plt.xlabel("arity for CDF>=0.25")
+        plt.ylabel("arity for CDF>=0.75")
+        title = "%s: arity of Calphas for the 0.25 and 0.75 percentiles" % self.m_dname
+        plt.legend()
+        plt.title(title)
+        #ofname = "%s-arity-r%d-scatter.png" % (self.m_dname, int(radius))
+        #ofpath = "%s/%s" % (self.m_odir,ofname)
+        ofpath = self.m_params_run.get_ofpath( ("arity-r%d-scatter.png" % int(radius)) )
+
+        plt.savefig(ofpath)
+        print("Dumped ",ofpath)
+        figs_infos.append( (ofname, "Arity signatures") )
+        plt.close()
+        # plt.show()
+
+        points = np.column_stack((xx,yy))
+
+        # KDE
+        #ofname = "%s-arity-hmul-r%d.png" % (self.m_dname, int(radius))
+        #ofpath = "%s/%s" % (self.m_odir,ofname)
+        ofpath self.m_params_run.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
+        SBL_plots.histogram_2D_multiplicities(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
+        #SBL_plots.histogram_2D_multiplicities_and_diagonal(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
+        figs_infos.append( (ofname, "Arity signatures: histogram") )
+
+        # print(figs_infos)
+        caption = "Arity analysis for %s" % self.m_dname
+        tex_label = "fig:arity-analysis-%s" % self.m_dname
+        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, figs_infos, self.m_tex_incl_dir, 2, True)
+        #tex_fpath = "%s/%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius))
+        tex_fpath = self.m_params_run.get_ofpath( "%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius)))
+
+        fp = open(tex_fpath, "w")
+        fp.write(tex); fp.close()
+        print("Dumped ",tex_fpath)
+
+    def run_directory(self):
+        print("Starting // calculation for ",self.m_dpath)
+
+        # untar / gunzip if necessary and gather PDB files
+        AF_toolbox.prepare_directory(self.m_dpath)
+        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+        self._run(pdbs)
+
+        self.dump_results_into_csv()
+        self.process_results_arity()
+        self.process_results_entropies()
+        # self.process_results_UFcc_locmax()
+
+
+
+    # NB: used on sbl-alphafold-dbquery
+    def run_EMD_clustering(self, filtered_structures):
+        pdbs = []
+        # process only structures in the file passed as argument
+        if filtered_structures is not None:
+            with open(filtered_structures, "r") as f:
+                for line in f:
+                    matches = re.findall(r'\S+\.pdb', line)
+                    for m in matches:
+                        fpath = "%s/%s" % (self.m_dpath, m)
+                        assert( os.path.exists(fpath) )
+                        pdbs.append( fpath )
+        # process all structures from the directory
+        else:
+            # print("Starting // calculation for selection of size", len(selection_set))
+            pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+
+        self._run(pdbs)
+
+        # https://pythonot.github.io/auto_examples/plot_OT_1D.html#sphx-glr-auto-examples-plot-ot-1d-py
+        # compue pairwise distances and dendogram
+        N = len(self.m_results)
+
+        # fnames = [chr(65+i) for i in range(0,N)]
+        #fnames = [re.sub("-model_v4", "", res.m_pdb_fname) for res in self.m_results]
+        fnames = [res.m_pdb_fname for res in self.m_results]
+
+        matrix_dists = np.zeros( (N,N) )
+        five_tuples = []
+        for i in range(0, N-1):
+            for j in range(i+1, N):
+                res_i = self.m_results[i]; Xi = res_i.m_unique_arities; Yi = res_i.m_Ca_histo # normalized histo of Ca counts for i
+                res_j = self.m_results[j]; Xj = res_j.m_unique_arities; Yj = res_j.m_Ca_histo # normalized histo of Ca counts for j
+
+                max_arity = int(max(Xi.max(), Xj.max())) + 1  # +1 to include the largest index
+
+                # The 2 histograms must have the same num of bins
+                Yi_prime = np.zeros(max_arity)
+                Yj_prime = np.zeros(max_arity)
+                # Assign values to Y1prime and Y2prime at the specified indices
+                Yi_prime[Xi] = Yi
+                Yj_prime[Xj] = Yj
+
+                #g0 = ot.emd_1d(bins, bins, np_i, np_j)
+                five_tuples.append( (max_arity, i,j, Yi_prime, Yj_prime) )
+
+
+        # parallel calculation
+        pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+        results = pool.map(emd, five_tuples)  # Use starmap for functions with multiple arguments
+        pool.close()  # Close the pool
+        pool.join()
+
+        dists_emd = {}
+        for r in results:
+            i,j,d=r
+            matrix_dists[i, j] = d
+            matrix_dists[j, i] = d
+            f_i = self.m_results[i].get_fname(); f_i = re.sub(r"\.pdb", "", f_i)
+            f_j = self.m_results[j].get_fname(); f_j = re.sub(r"\.pdb", "", f_j)
+            dists_emd[ (min(f_i,f_j), max(f_i,f_j)) ] = d
+
+        # print(matrix_dists)
+        clust_method = "ward"
+
+        with_labels=False; view=False
+        sel_tag = "clustering"
+        Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
+
+        # ofpath = "%s/distances-emd.txt" % self.m_dpath
+        ofpath = self.m_params_run.get_ofpath( "distances-emd.txt" )
+        fp = open(ofpath, "w")
+        for k,v in dists_emd.items():
+            fp.write( ("%s %s %.3f\n" % (k[0], k[1], v)) )
+        fp.close()
+        print("Dumped ",ofpath)
+
+    def run_sample_arity_map(self, nmax=5):
+        # print("Starting // calculation for selection of size", len(selection_set))
+        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+
+        pdbs_sel = pdbs
+        print("Sizes: ", len(pdbs), len(pdbs_sel))
+        self._run(pdbs_sel)
+        print("Results", len(self.m_results))
+
+        selection = defaultdict(list)
+        for r in self.m_results:
+            (ar_min, ar_max) = r.get_extreme_arities()
+            if len(selection[ (ar_min, ar_max) ]) < nmax:
+                selection[ (ar_min, ar_max) ].append(r.get_fname())
+
+        ofpath = "%s/arity-based-selection.txt" % self.m_dpath
+
+        fp = open(ofpath, "w")
+        num_cells=0; num_structs=0
+        for k,v in selection.items():
+            # print(k, len(v))
+            num_cells += 1; num_structs += len(v)
+            fp.write( ("%s %s"  % (k[0], k[1])) )
+            for f in v:
+                fp.write(" " + f+".pdb")
+            fp.write("\n")
+        print("Num cells and num structs:", num_cells, num_structs, (1.0*num_cells)/num_structs, (1.0*num_structs)/len(pdbs))
+        fp.close()
+        print("Dumped ", ofpath)
+
+
+#i################################################################################
+# Parralel version on all files of a directory
+#i################################################################################
+
+#i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_parallel,
+##  Long: class implementing the arity based operations for a directory in parallel mode
+##  Short: class implementing the arity based operations for a directory in parallel mode
+## }
+#i################################################################################
+
+
+class AF_filtrations_parallel:
+
+    # Create one instance of AF_filtrations_analysis, and return the result
+    # NB: we also pass the imode ... finally!
+    @staticmethod
+    def AF_filtrations_one_file__pool(p): # pdb_fpath):
+        pdb_fpath = p[0]
+        params_int = p[1]
+
+        radii = [10]
+        quantiles = [0.25, 0.75]
+        #params_int = params_int(False, False, False)
+        rf = AF_filtrations_analysis(pdb_fpath, radii, quantiles, params_int)
+        return rf.run()
+
+    @staticmethod
+    def AF_filtrations_directory_parallel(dpath, params_int):
+        afd = AF_filtrations_directory(dpath, params_int)
+        afd.run_directory()
+
+    @staticmethod
+    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_int):
+        afd = AF_filtrations_directory(dpath, params_int)
+        afd.run_EMD_clustering(filtered_structures)
+
+    @staticmethod
+    def AF_filtrations_directory_sample_arity_map(dpath, params_int):
+        afd = AF_filtrations_directory(dpath, params_int)
+        afd.run_sample_arity_map()
+
+
+
+#i################################################################################
+# Simple statistics: protein size per genome
+#i################################################################################
+class AA_count:
+        @staticmethod
+        def protein_size_per_genome(dpath):
+            bn = os.path.basename(dpath)
+
+            # files = glob.glob('/user/fcazals/home/mols-archives/AFDB/tests/*.pdb')
+            files = glob.glob( dpath + "/*.pdb" )
+            command = ["ack", "--no-color", "^TER"] + files
+
+            ofpath = "/tmp/%s-result.txt" % bn # '/tmp/result.txt'
+            with open(ofpath, 'w') as output_file:
+                subprocess.run(command, stdout=output_file, stderr=output_file)#subprocess.PIPE)
+                #result = subprocess.run(command, capture_output=True, text=True,  shell=True)
+                #print("STDOUT:", result.stdout)
+                #print("STDERR:", result.stderr)
+                print("Command executed. Output written to ",ofpath)
+
+            num_re = re.compile(r"\s+[A-Z]\s*(\d+)$")
+            lines = open(ofpath, "r")
+            values = []
+            for line in lines:
+                rem = num_re.search(line.rstrip())
+                if rem:
+                    values.append(int(rem.group(1)))
+
+            unique, counts = np.unique(values, return_counts=True)
+            plt.hist(values, bins=100)
+            title = "%s: protein sizes" % bn
+            plt.title(title)
+            ofpath = "/tmp/%s-aacount.png" % bn
+            plt.savefig(ofpath)
+            print("Dumped ",ofpath)
