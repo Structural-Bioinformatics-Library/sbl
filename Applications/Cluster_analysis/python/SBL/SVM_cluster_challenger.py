@@ -18,19 +18,14 @@ from SBL.Params_cmdl_handler import *
 # https://scikit-learn.org/stable/auto_examples/svm/plot_separating_hyperplane.html
 # X: points: y: labels
 #i################################################################################
-class Params_SVM(Params_IO):
-    def __init__(self, fpath, iodir):
-        super().__init__(fpath, iodir)
+class Params_SVM(Params_base):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
         self.SVM_C = None
-        self.m_params_int = None
 
     def set_params_SVM(self, C=1000):
         self.SVM_C = C
-    def set_params_interaction(self, params_int):
-        self.m_params_int = params_int
-    def get_params_interaction(self):
-        return self.m_params_int
 
 class SVM_split_stats:
     def __init__(self):
@@ -301,8 +296,6 @@ class Cluster_challenger_two:
     #i################################################################################
     @staticmethod
     def analysis_split_challenge(params_run):
-        params_int = params_run.get_params_interaction()
-
         data =   np.loadtxt(params_run.get_ifpath())
 
         (n,d) = data.shape
@@ -313,7 +306,7 @@ class Cluster_challenger_two:
 
         #params_int.write("Is valid:", cha.is_valid())
         #params_int.write("Msg:", cha.get_msg())
-        if params_int.get_viewflag():
+        if params_run.get_viewflag():
             cha.plot_svm_separator()
 
         return stats

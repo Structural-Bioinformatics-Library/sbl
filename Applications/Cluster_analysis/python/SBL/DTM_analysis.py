@@ -27,18 +27,13 @@ def get_rgb(minimum, maximum, value):
 
 
 #i################################################################################
-class Params_DTM(Params_IO):
-    def __init__(self,fpath, odpath):
-        super().__init__(fpath, odpath)
-        self.m_params_int = None
+class Params_DTM(Params_base):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
     def set_params_DTM(self, nng_k, dtm_rel_threshold):
         self.nng_k = nng_k
         self.DTM_rel_threshold = dtm_rel_threshold
-    def set_params_interaction(self, params_int):
-        self.m_params_int = params_int
-    def get_params_interaction(self):
-        return self.m_params_int
 
 class Stats_DTM:
     def __init__(self, dtm_min, dtm_med, dtm_max, dtm_fpath):
@@ -173,7 +168,6 @@ class DTM_analysis:
 
     @staticmethod
     def analysis_DTM(params_run):
-        params_int = params_run.get_params_interaction()
         data =   np.loadtxt(params_run.get_ifpath())
         (n,d) = data.shape
 
@@ -188,7 +182,7 @@ class DTM_analysis:
         plt.hist(distances, bins='auto')
         msg = "DTM transform, cluster %s, n=%d, k=%d" % (params_run.get_ifname(), n, params_run.nng_k);   plt.title(msg)
         ofpath  = "%s/%s" % (params_run.get_odpath(), re.sub(r"\.txt", "-dtm.png", params_run.get_ifname())); plt.savefig(ofpath)
-        if params_int.get_viewflag():
+        if params_run.get_viewflag():
             plt.show()
         plt.close()
 

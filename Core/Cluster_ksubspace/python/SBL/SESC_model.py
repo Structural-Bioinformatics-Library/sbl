@@ -65,10 +65,10 @@ def center_certifier(data, eta, center):
 # SESC params and stats
 #i################################################################################
 #class SESC_params(Cluster_id):
-class Params_run_SESC(Params_IO):
+class Params_run_SESC(Params_base):
 
-    def __init__(self, fpath, odpath, scan_cells):
-        super().__init__(fpath, odpath)
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
         self.m_n = None
         self.m_d = None
@@ -84,11 +84,8 @@ class Params_run_SESC(Params_IO):
         # grid
         self.m_grid_num_pts = None
 
-        # interaction params
-        self.m_params_int = None
-
         # stats
-        self.m_scan_cells = scan_cells
+        self.m_scan_cells = False
 
     def get_scan_cells(self):
         return self.m_scan_cells
@@ -98,11 +95,6 @@ class Params_run_SESC(Params_IO):
         self.m_d = d
     def get_shape(self):
         return (self.m_n, self.m_d)
-
-    def set_params_interaction(self, params_int):
-        self.m_params_int = params_int
-    def get_params_interaction(self):
-        return self.m_params_int
 
     def get_params_signature(self):
         return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
@@ -122,10 +114,10 @@ class Params_run_SESC(Params_IO):
     def get_grid_num_pts(self):
         return self.m_grid_num_pts
 
-    def set_params_SESC(self, sesc_mu=0.3, sesc_sigma=0.9): # , sesc_bic=False):
+    def set_params_SESC(self, sesc_mu=0.3, sesc_sigma=0.9, scan_cells=False): # , sesc_bic=False):
         self.m_sesc_mu = sesc_mu
         self.m_sesc_eta = sesc_sigma
-        # self.m_sesc_bic = sesc_bic
+        self.m_scan_cells = scan_cells
 
 
 #
@@ -261,7 +253,7 @@ class Stats_SESC(Params_IO):
 class SESC_model:
 
     @staticmethod
-    def analysis_SESC_PCA(data, params_run, params_int):
+    def analysis_SESC_PCA(data, params_run):
         # removed while working on the SC model
         #pca = PCA(n_components=params_run.pca_explained_var, svd_solver='full') # 'mle')
         if params_run.get_pca_explained_var()>0 and params_run.get_pca_explained_var()<1:
@@ -276,7 +268,6 @@ class SESC_model:
     @staticmethod
     def analysis_SESC(params_run):
 
-        params_int = params_run.get_params_interaction()
         # cstats = Stats_SESC(params_run.get_ifpath())
         cstats = Stats_SESC(*params_run.get_init_params())
 
@@ -287,8 +278,7 @@ class SESC_model:
 
         msg = "\n=== SESC with params are: explained variance: %.2f mu:%.2f eta:%.2f" % \
             (params_run.get_pca_explained_var(), params_run.get_mu(), params_run.get_eta())
-
-        params_int.write(msg)
+        params_run.write(msg)
 
         # removed while working on the SESC model
         #SESC_model.analysis_sesc_pca(data, params_run, params_int):
@@ -299,7 +289,7 @@ class SESC_model:
 
         # dataset and COM
         (n,d) = data.shape
-        msg = "Processing data with shape %d x %d" %(n,d); params_int.write(msg)
+        msg = "Processing data with shape %d x %d" %(n,d); params_run.write(msg)
         COM = np.mean(data, axis = 0)
         pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
 
@@ -341,26 +331,27 @@ class SESC_model:
         value_approx = -1; R2_approx = -1 # not computed
 
         msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx);
-        params_int.write(msg)
+        params_run.write(msg)
 
         msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs)
-        params_int.write(msg)
+        params_run.write(msg)
 
         msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx)
-        params_int.write(msg)
+        params_run.write(msg)
 
         msg = ""
         for i in range(0, len(pts)-1):
             for j in range(i+1, len(pts)):
                 d = np.linalg.norm(pts[i] - pts[j])
                 msg +=  "d(%s,%s) = %.2f\n" % (pts_names[i], pts_names[j], d)
-        params_int.write("\n=== Stats on clusters...")
-        params_int.write(msg)
+        params_run.write("\n=== Stats on clusters...")
+        params_run.write(msg)
 
         # verrue projection median
-        params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath())
+        params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(),\
+                                             *params_run.get_interaction_triple())
         params_pm.set_params_projection_median(pm_eps=0.01)
-        params_pm.set_params_interaction(params_int)
+
         stats_pm = Projection_median.analysis_projection_median(params_pm)
         pm = stats_pm.get_projection_median()
         pts.append(pm); pts_names.append("Projection median"); pts_colors.append("purple")
@@ -369,13 +360,13 @@ class SESC_model:
         # projection plot
         ofpath = params_run.get_ofpath(r"projection-plot.png")
         tag = "; eta = %.2f" % params_run.get_eta()
-        ofpath = Cluster_tools.projection_plot(data, pts, pts_names, pts_colors, ofpath, params_int, tag, labels_exact)
+        ofpath = Cluster_tools.projection_plot(data, pts, pts_names, pts_colors, ofpath, params_run, tag, labels_exact)
         cstats.set_projection_plot_ofpath(ofpath)
-        msg = "Dumped %s" % ofpath; params_int.write(msg)
+        msg = "Dumped %s" % ofpath; params_run.write(msg)
 
         # xml file
         ofpath = cstats.dump_xml(params_run)
-        msg = "Dumped %s" % ofpath; params_int.write(msg)
+        msg = "Dumped %s" % ofpath; params_run.write(msg)
 
         return cstats
 

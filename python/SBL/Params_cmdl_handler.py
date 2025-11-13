@@ -3,6 +3,7 @@ import sys
 import re
 import os
 
+#i################################################################################
 # class Params_IO
 # This class is the base classe to store the params of a program to be executed
 # It primarily handles the input and output
@@ -41,7 +42,7 @@ class Params_IO:
             # case 1: passed and absolute: use it
             if re.match("^/", odpath):
                 self.m_odpath = odpath
-            # case 2: passed and relative
+            # case 2: passed and relative path ie does not start with /
             else:
                 assert(ifpath is not None)
                 self.m_odpath = self.m_idpath + "/" + odpath
@@ -88,13 +89,13 @@ class Params_IO:
         ofpath = "%s/%s-%s-%s" % (self.m_odpath, self.m_ifname_nosuffix, params_sig, suffix)
         return ofpath
 
+#i################################################################################
 # class Params_interaction
 # fpath: input; odpath: output
 #i################################################################################
-class Params_interaction(Params_IO):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        super().__init__(fpath, odpath)
-
+class Params_interaction:
+    def __init__(self, odpath, verbose_level, viewflag, logflag):
+        self.m_odpath = odpath
         self.m_verbose_level = verbose_level
         self.m_viewflag = viewflag
         self.m_logflag = logflag
@@ -103,20 +104,23 @@ class Params_interaction(Params_IO):
 
     def open(self):
         if self.m_logflag:
-            ofpath = "%s/log.txt" % self.get_odpath()
+            ofpath = "%s/log.txt" % self.m_odpath
             self.m_logfile = open(ofpath, "a")
 
     def dump(self):
         msg = "verbose_level:%d; viewflag:%s; logflag:%s" % (self.m_verbose_level,self.m_viewflag,  self.m_logflag)
         print(msg)
-    def get_viewflag(self):
-        return self.m_viewflag
+
     def view(self):
         return self.m_viewflag
-
-
-    def get_vb(self):
+    def get_vbl(self):
         return self.m_verbose_level
+    def get_viewflag(self):
+        return self.m_viewflag
+    def get_logflag(self):
+        return self.m_logflag
+    def get_interaction_triple(self):
+        return (self.m_verbose_level, self.m_viewflag, self.m_logflag)
 
     # write on sys.stdout or into file
     # nb: file handle TextIOWrapper will be closed automatically
@@ -127,3 +131,12 @@ class Params_interaction(Params_IO):
             if self.m_logfile is None:
                 self.open()
             self.m_logfile.write(msg + "\n")
+#i################################################################################
+# class Params_base
+#i################################################################################
+class Params_base(Params_IO, Params_interaction):
+
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_IO.__init__(self, fpath, odpath)
+        print(self.m_odpath)
+        Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)

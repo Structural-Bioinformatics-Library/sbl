@@ -9,22 +9,19 @@ from sklearn.decomposition import PCA as SklearnPCA
 
 from SBL.Params_cmdl_handler import *
 
-class Params_PCA(Params_IO):
-    def __init__(self, fpath, odpath):
-        super().__init__(fpath, odpath)
+class Params_PCA(Params_base):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
         # PCA
         self.nng_k = None
         self.pca_explained_var = None
-        self.m_params_int = None
+
 
     def set_params_PCA(self, pca_nng_k = 20, pca_explained_var=-1):
         self.nng_k = pca_nng_k
         self.pca_explained_var = pca_explained_var
-    def set_params_interaction(self, params_int):
-        self.m_params_int = params_int
-    def get_params_interaction(self):
-        return self.m_params_int
+
 
 class Stats_PCA:
     def __init__(self):
@@ -58,7 +55,7 @@ class PCA_scree:
     #i################################################################################
     @staticmethod
     def analysis_PCA_scree_plot(params_run):
-        params_int = params_run.get_params_interaction()
+
         data =   np.loadtxt(params_run.get_ifpath())
         (n,d) = data.shape
         pca_com = np.mean(data, axis=0)
@@ -80,7 +77,7 @@ class PCA_scree:
         plt.xticks(np.arange(1, len(explained_variance_ratio) + 1))
         plt.grid()
 
-        if params_int.get_viewflag():
+        if params_run.get_viewflag():
             plt.show()
         if re.match(r".txt$", params_run.get_ifname()):
             ofpath  = "%s/%s" % (params_run.get_odpath(), re.sub(r"\.txt", "-pca-screeplot.png", params_run.get_ifname()))
@@ -88,8 +85,8 @@ class PCA_scree:
              ofpath  = "%s/%s-pca-screeplot.png" % (params_run.get_odpath(), params_run.get_ifname())
         plt.savefig(ofpath)
 
-        msg = "\n=== PCA scree plot"; params_int.write(msg)
-        msg = "* Dumped " + ofpath;   params_int.write(msg)
+        msg = "\n=== PCA scree plot"; params_run.write(msg)
+        msg = "* Dumped " + ofpath;   params_run.write(msg)
 
         plt.close()
 

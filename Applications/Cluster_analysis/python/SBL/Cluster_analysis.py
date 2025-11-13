@@ -26,9 +26,9 @@ from SBL.SESC_model import *
 
 # Statistics collected for a cluster
 #i################################################################################
-class Params_run_cluster_analysis(Params_IO):
-    def __init__(self, fpath, iodir, analysis_list):
-        super().__init__(fpath, iodir)
+class Params_run_cluster_analysis(Params_base):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, analysis_list):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
         self.m_analysis_list  = [action.lower() for action in analysis_list] # todolist: dtm pca sesc spli pm all
 
@@ -220,7 +220,6 @@ class Cluster_analysis:
     #i################################################################################
     @staticmethod
     def cluster_clusters(clusters_stats, p_Lp, params_run):
-        params_int = params_run.get_params_int()
         odpath = params_run.get_odpath()
 
         data =   np.loadtxt(params_run.get_ifpath())
@@ -229,7 +228,7 @@ class Cluster_analysis:
         principal_angles_plots = []
         dico_names = {}
 
-        params_int.write("\n=== Comparing clusters with Grassmann distances on PCA subspaces")
+        params_run.write("\n=== Comparing clusters with Grassmann distances on PCA subspaces")
         # collect cluster ids and PCA
 
         cids =  [c.cid  for c in clusters_stats]

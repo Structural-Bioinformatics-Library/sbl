@@ -112,7 +112,6 @@ class Solver_via_clarke:
         # self.m_scan_cells = scan_cells
         # self.m_eta = eta
         self.m_params_run = params_run
-        self.m_params_int = params_run.get_params_interaction()
         self.m_eta        = params_run.get_eta()
         self.m_scan_cells = params_run.get_scan_cells()
 
@@ -145,23 +144,23 @@ class Solver_via_clarke:
 
         text = ""
         num_steps = 0
-        msg = "* Trajectory status " + str(self.m_sc_stats.m_converged); self.m_params_int.write(msg)
+        msg = "* Trajectory status " + str(self.m_sc_stats.m_converged); self.m_params_run.write(msg)
 
         msg ="* Trajectory summary: "
         for traj_type in Traj_type:
             msg += "%s:%s " % (traj_type.name, self.m_sc_stats.m_traj_counts[traj_type])
             num_steps += self.m_sc_stats.m_traj_counts[traj_type]
-        self.m_params_int.write(msg)
+        self.m_params_run.write(msg)
 
         if num_steps==0:
             msg = "Algo was initialized at the COM which is a trivial minimum\n"
-            self.m_params_int.write(msg)
+            self.m_params_run.write(msg)
 
         if self.m_scan_cells:
             self.m_sc_stats.m_cells_multiplicity_counts = Counter(self.m_sc_stats.m_multiset_zerominus.values())
             output = "* Cell multiplicity x num cells: "
             output += ", ".join(f"{mult}: {count}" for mult, count in sorted(self.m_sc_stats.m_cells_multiplicity_counts.items())) + "\n"
-            self.m_params_int.write(output)
+            self.m_params_run.write(output)
 
     def __call__   (self,  projected_data):
         """BFGS minmization technique is used to optimize the cluster parameters
@@ -179,7 +178,7 @@ class Solver_via_clarke:
         self.m_C,self.m_R = SESC_tools.transform_points(X = self.m_data, eta = self.m_eta)
 
         msg = "\n* Solver via Clarke: running the exact method..."
-        self.m_params_int.write(msg)
+        self.m_params_run.write(msg)
 
         self.stratified_descent()
         self.traj_summary()
@@ -957,7 +956,7 @@ class Solver_via_clarke:
         # Solve
         prob.solve()
         coeff = lmbda.value
-        if self.m_params_int.get_vb() >1:
+        if self.m_params_run.get_vbl() >1:
             print("Norme carré gradient =", facteur_norme*facteur_norme*4*prob.value,"lmbda.value =", lmbda.value, "d'indice sortant, égal, entrant",[v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol],[v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ], [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol])
         if prob.status != "optimal":
             print("Computation of the generalized gradient is unstable")
@@ -967,7 +966,7 @@ class Solver_via_clarke:
         self.m_indices.m_I_plus_new = self.m_indices.m_I_plus + NewI_plus
         NewI_minus = [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol]
         self.m_indices.m_I_minus_new = self.m_indices.m_I_minus + NewI_minus
-        if self.m_params_int.get_vb() > 2:
+        if self.m_params_run.get_vbl() > 2:
             self.m_indices.lengths()
         #print("I_zero", self.m_indices.m_I_zero)
         #print("I_zero_new", self.m_indices.m_I_zero_new)
@@ -1134,11 +1133,11 @@ class Solver_via_clarke:
                             if self.m_scan_cells:
                                 # nb: frozenset is hashable
                                 sig  = (frozenset(self.m_indices.m_I_zero),frozenset(self.m_indices.m_I_minus))
-                            if self.m_params_int.get_vb():
+                            if self.m_params_run.get_vbl():
                                 print("SphereDescent téléport")
                         else:
                             y = self.SphereDescent(c_S, R_S,x,y)
-                            if self.m_params_int.get_vb():
+                            if self.m_params_run.get_vbl():
                                 print("SphereDescent Classique")
                             self.m_sc_stats.m_stepsize_traj.append(np.linalg.norm(x-y))
                             x = y

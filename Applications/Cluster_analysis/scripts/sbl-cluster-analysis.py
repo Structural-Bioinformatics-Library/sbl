@@ -25,7 +25,7 @@ def dec_str(a):
     return re.sub(r"\.", "dot", str(a))
 
 def run_one_calculation(params):
-    return SESC_model.analysis_sesc(params, params.get_params_interaction())
+    return SESC_model.analysis_sesc(params)
 
 # Statistics collected for a cluster
 #i################################################################################
@@ -139,42 +139,34 @@ class Cluster_analyzer:
 
         params_run_list = []
         for fpath in ifpaths:
-            params_int = Params_interaction(fpath, self.m_options.odpath, \
-                                            self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-            params_run = Params_run_cluster_analysis(fpath, self.m_options.odpath, self.m_options.analysis)
-            params_run.set_params_interaction(params_int)
+
+            params_run = Params_run_cluster_analysis(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log, \
+                                                     self.m_options.analysis_list)
 
             # PCA
-            params_pca = Params_PCA(fpath, self.m_options.odpath)
+            params_pca = Params_PCA(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_pca.set_params_PCA(self.m_options.nng_k, self.m_options.pca_explained_var)
-            params_pca.set_params_interaction(params_int)
-
             params_run.set_params_PCA(params_pca)
 
             # DTM
-            params_dtm = Params_DTM(fpath, self.m_options.odpath)
+            params_dtm = Params_DTM(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_dtm.set_params_DTM(self.m_options.nng_k, dtm_rel_threshold=0.5) # xfc: fix dtm_rel_threshold
-            params_dtm.set_params_interaction(params_int)
-
             params_run.set_params_DTM(params_dtm)
 
             # SESC
-            params_sesc = Params_run_SESC(fpath, self.m_options.odpath, scan_cells=False)
-            params_sesc.set_params_SESC(self.m_options.sesc_mu, self.m_options.sesc_eta)
+            params_sesc = Params_run_SESC(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            params_sesc.set_params_SESC(self.m_options.sesc_mu, self.m_options.sesc_eta, scan_cells=False)
             #params_sesc.set_params_grid(self.m_options.grid_num_pts)# xfc: passed to Solver_approx_linspace ?
-            params_sesc.set_params_interaction(params_int)
             params_run.set_params_SESC(params_sesc)
 
             # Projection median
-            params_pm = Params_projection_median(fpath, self.m_options.odpath)
+            params_pm = Params_projection_median(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_pm.set_params_projection_median(self.m_options.pm_eps)
-            params_pm.set_params_interaction(params_int)
             params_run.set_params_PM(params_pm)
 
             # SVM
-            params_svm = Params_SVM(fpath, self.m_options.odpath)
+            params_svm = Params_SVM(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_svm.set_params_SVM(C=1000)
-            params_svm.set_params_interaction(params_int)
             params_run.set_params_SVM(params_svm)
 
             params_run_list.append(params_run)
@@ -218,7 +210,7 @@ base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 parser.add_argument("--ftag", dest="ftag", default=None, help="File tag to identify the files processed, e.g. MyCluster ")
-parser.add_argument("--analysis", nargs='+', dest="analysis", default=["all"], help="Analysis: dtm pca sesc spli pm all")
+parser.add_argument("--analysis", nargs='+', dest="analysis_list", default=["all"], help="Analysis: dtm pca sesc spli pm all")
 
 parser.add_argument("-p", "--p-Lp", dest="p_Lp", type=int, default=2, help="Exponent for Lp norm in Hausdorff-affine distance")
 

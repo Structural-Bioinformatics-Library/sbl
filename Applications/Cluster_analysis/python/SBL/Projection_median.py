@@ -47,19 +47,15 @@ class PM_utils:
 # Journal of Computational Geometry, 8(1), 78-104.
 #i################################################################################
 # class Projection_median_params(Cluster_id):
-class Params_projection_median(Params_IO):
+class Params_projection_median(Params_base):
 
-    def __init__(self, fpath, iodir):
-        super().__init__(fpath, iodir)
-        self.m_params_int = None
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
     def set_params_projection_median(self, pm_eps=0.01):
         self.pm_eps = pm_eps
 
-    def set_params_interaction(self, params_int):
-        self.m_params_int = params_int
-    def get_params_interaction(self):
-        return self.m_params_int
+
 
 #class Projection_median_stats(Cluster_id):
 class Stats_projection_median:
@@ -157,15 +153,14 @@ class Projection_median:
     #i################################################################################
     @staticmethod
     def analysis_projection_median(params_run):
-        params_int = params_run.get_params_interaction()
-        if params_int.get_vb():
-            msg = "Computing the projection median..."
-            params_int.write(msg)
 
-        params_int = params_run.get_params_interaction()
+        if params_run.get_vbl():
+            msg = "Computing the projection median..."
+            params_run.write(msg)
+
         data =   np.loadtxt(params_run.get_ifpath())
 
-        pm = Projection_median(data, params_run.pm_eps, params_int)
+        pm = Projection_median(data, params_run.pm_eps, params_run)
         pm.run(False)
 
         stats = Stats_projection_median()

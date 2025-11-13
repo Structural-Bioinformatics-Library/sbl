@@ -56,8 +56,10 @@ class Params_run_AF(Params_IO):
         self.m_pval_alpha = pval_alpha
         self.m_dump_per_model = dpm
 
+    # no params of real interest to add them to the ofnames
     def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
+        return ""
+
     def get_ofpath(self, suffix):
         return self._get_ofpath(self.get_params_signature(), suffix)
 

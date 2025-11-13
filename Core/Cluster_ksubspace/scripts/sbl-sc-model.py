@@ -40,8 +40,7 @@ class Project:
     def stats_mode(self, dpath, pattern):
         print("here")
 
-        params_int = Params_interaction(self.m_options.odpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-
+        params_int = Params_interaction(self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
 
         # ATT: glob uses the shell filetering mechanisms
         # nb: glob.glob() does not accept a regex
@@ -117,15 +116,14 @@ class Project:
                 ifpaths = glob.glob( ("%s/*.txt" % self.m_options.idpath) )
 
 
-            params_int = Params_interaction(ifpaths[0], self.m_options.odpath, \
-                                            self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            #params_int = Params_interaction(ifpaths[0], self.m_options.odpath, \
+            #                                self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_run_list = []
             for eta in self.m_options.etas:
                 assert(eta>0 and eta<1)
                 for ifpath in ifpaths:
-                    params_run = Params_run_SESC(ifpath, self.m_options.odpath, self.m_options.scan_cells)
-                    params_run.set_params_SESC(1, eta)
-                    params_run.set_params_interaction(params_int)
+                    params_run = Params_run_SESC(ifpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+                    params_run.set_params_SESC(1, eta, self.m_options.scan_cells)
                     params_run_list.append( params_run )
 
             if self.m_options.no_parallelism is False:
