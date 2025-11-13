@@ -3,11 +3,11 @@ name = "sbl"
 version = "1.7.1"
 description = "Structural Bioinformatics Library"
 authors = ["SBL Team"]
-channels = ["sbl", "conda-forge"]
+channels = ["sbl", "conda-forge", "bioconda"]
 platforms = ["osx-arm64"]
 
 [tasks]
-configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL"
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON"
 build = "cmake --build build --parallel"
 test = "cd build && ctest --output-on-failure"
 clean = "rm -rf build"
@@ -18,6 +18,7 @@ doxygen = "cd scripts && ./sbl-doc-manager.py --doxygen $dox"
 cmake = ">=3.16.0"
 clang = ">=19,<20"
 python = "3.12.*"
+libcifpp = "9.0.*"
 libboost-headers = ">=1.86,<1.88"
 gmp = "*"
 mpfr = "*"
@@ -26,7 +27,7 @@ eigen = "*"
 cgal = ">=6.0.1,<7"
 rapidxml = "*"
 doxygen = "*"
-graphviz = ">=13.1.2,<14"
+graphviz = ">=9.0,<13"
 lp_solve = "*"
 gromacs = "*"
 seqan-library = "*"
@@ -58,6 +59,7 @@ plotly = ">=6.4.0,<7"
 pot = ">=0.9.6.post1,<0.10"
 pymol-open-source = ">=3.1.0,<4"
 pytest = ">=9.0.0,<10"
+fast_float = ">=8.1.0,<9"
 
 [pypi-dependencies]
 pymupdf = ">=1.26.6, <2"
