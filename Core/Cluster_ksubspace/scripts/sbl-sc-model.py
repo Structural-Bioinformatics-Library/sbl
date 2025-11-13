@@ -24,6 +24,7 @@ import itertools
 
 from SBL.SESC_model import *
 from SBL.Params_cmdl_parser import *
+from SBL.PALSE import *
 
 # prepare the commands corresponding to the R repeats
 def run_one_calculation(params_run):
@@ -56,7 +57,7 @@ class Project:
         where = "%s/*%s*.xml" % (dpath, pattern)
         files3 = glob.glob(where)
         print(len(files3))
-
+        pdb.set_trace()
         database = PALSE_xml_DB()
         database.load_from_files(files3)
 
@@ -115,9 +116,6 @@ class Project:
             elif self.m_options.idpath:
                 ifpaths = glob.glob( ("%s/*.txt" % self.m_options.idpath) )
 
-
-            #params_int = Params_interaction(ifpaths[0], self.m_options.odpath, \
-            #                                self.m_options.verbose_level, self.m_options.view, self.m_options.log)
             params_run_list = []
             for eta in self.m_options.etas:
                 assert(eta>0 and eta<1)
@@ -153,9 +151,9 @@ class Project:
         elif self.m_options.mode == "stats":
             if self.m_options.pattern is None:
                 sys.exit("I need a pattern to locate the xml files")
-            self.stats_mode(self.m_options.odpath, self.m_options.pattern)
+            self.stats_mode(self.m_options.idpath, self.m_options.pattern)
         elif self.m_options.mode == "glob":
-            Prod_SESC.glob_analysis(self.m_options.odpath)
+            Prod_SESC.glob_analysis(self.m_iptions.odpath)
         elif self.m_options.mode == "visu":
             assert(len(self.m_options.etas)>0)
             assert(len(self.m_options.ifpaths)>0)
@@ -175,7 +173,7 @@ base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 parser.add_argument("--mode",  default = "run", dest="mode", help="Mode: run stats glob visu")
 parser.add_argument("-t", "--traj", default=None, dest="trajectory", help="Trajectory")
-parser.add_argument("--sesc-eta", type=float, nargs="+", default=[0.1, 0.9], dest="etas", help="Eta values")
+parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="etas", help="Eta values")
 parser.add_argument("--pattern",  default = None, dest="pattern", help="Stats mode: pattern to locate the xml files")
 parser.add_argument("--cells",  action="store_true", dest="scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
 

@@ -140,7 +140,7 @@ class Cluster_analyzer:
         params_run_list = []
         for fpath in ifpaths:
 
-            params_run = Params_run_cluster_analysis(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log, \
+            params_run = Params_run_cluster_analysis(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log,\
                                                      self.m_options.analysis_list)
 
             # PCA

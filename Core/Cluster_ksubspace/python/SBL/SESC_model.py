@@ -28,6 +28,11 @@ def counter_to_xml(data: Counter, root_tag):
             tag = key.name
         else:
             tag = str(key)
+
+        # XML tag names cannot start with digits, so fix them
+        if tag[0].isdigit():
+            tag = f"mul_{tag}"
+
         child = ET.SubElement(root, tag)
         child.text = str(value)
 

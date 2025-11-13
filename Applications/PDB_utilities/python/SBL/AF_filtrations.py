@@ -46,10 +46,22 @@ def emd(args):
 #i################################################################################
 # class Params_run_AF
 #i################################################################################
-class Params_run_AF(Params_IO):
-    def __init__(self, fpath, odpath, radii, options.quantiles, B_factor_range, pval_alpha, dmp):
-        super().__init__(fpath, odpath)
+# class AF_imode:
+#     def __init__(self, verb, dpm, view):
+#         self.m_verbose = verb
+#         self.m_dump_per_model = dpm
+#         self.m_view = view
 
+class Params_run_AF(Params_base):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+        self.m_radii = None
+        self.m_quantiles = None
+        self.m_B_factor_range = None
+        self.m_pval_alpha = None
+        self.m_dump_per_model = None
+
+    def set_params(radii, options.quantiles, B_factor_range, pval_alpha, dmp):
         self.m_radii = radii
         self.m_quantiles = quantiles
         self.m_B_factor_range = B_factor_range
@@ -78,7 +90,6 @@ class Arity_triple:
     def get_str(self):
         a,b,c=self.m_triple
         return "quantile arity cdf_value: %.2f %d %.2f" % (a,b,c)
-
 
 class Persistent_maximum_triple:
     def __init__(self, persistence_threshold, num_loc_maxima, max_nlm):
@@ -206,12 +217,6 @@ class AF_filtrations_result:
 
 
 
-# class AF_imode:
-#     def __init__(self, verb, dpm, view):
-#         self.m_verbose = verb
-#         self.m_dump_per_model = dpm
-#         self.m_view = view
-
 #i################################################################################
 ##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_finder,
 ##  Long: class implementing the arity based operations
@@ -273,21 +278,6 @@ def merge_intervals(L, eta):
 #i################################################################################
 
 class AF_filtrations_analysis:
-
-    #def __init__(self, pdb_fpath, radii, quantiles, imode, B_factor_range, pvalue_alpha, odir):
-        # self.m_pdb_fpath = pdb_fpath
-        # self.m_imode = imode
-        # self.m_pdb_dir = os.path.split(pdb_fpath)[0]
-        # self.m_pdb_fname = re.sub(r"\.pdb", "", os.path.split(pdb_fpath)[1])
-        # if odir is not None:
-        #     self.m_odir = odir
-        # else:
-        #     if self.m_pdb_dir == '':
-        #         self.m_odir = "./filtrations"
-        #     else:
-        #         self.m_odir = "%s/filtrations" % self.m_pdb_dir
-        # if not os.path.exists(self.m_odir):
-        #     os.system( ("mkdir %s" % self.m_odir) )
 
     def __init__(self, params_run):
         self.m_params_run = params_run

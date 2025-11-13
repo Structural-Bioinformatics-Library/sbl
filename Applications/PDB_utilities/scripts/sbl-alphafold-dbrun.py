@@ -81,9 +81,9 @@ class Project:
             #params_run = Params_run_AF(fpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.dump_per_model)
             #params_run.set_params_int(params_int)
             # old rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.odpath)
-            params_int = Params_interaction(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
-            params_run = Params_run_AF(fname, odpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
-            params_run.set_params_int(params_int)
+            params_run = Params_run_AF(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+            params_run.set_params(elf.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
+
             rf = AF_filtrations_analysis(params_run)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
             rf.UF_null_model(self.m_options.N, self.m_options.nm_range, self.m_options.nm_mode)
@@ -119,9 +119,12 @@ class Project:
 
                 elif re.search("^filt", self.m_options.mode.lower()):
                     # old rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.odpath)
-                    params_int = Params_interaction(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
-                    params_run = Params_run_AF(fname, odpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
-                    params_run.set_params_int(params_int)
+                    #params_int = Params_interaction(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+                    #params_run = Params_run_AF(fname, odpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
+
+                    params_run = Params_run_AF(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+                    params_run.set_params(elf.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
+
                     rf = AF_filtrations_analysis(params_run)
                     rf.run()
 
