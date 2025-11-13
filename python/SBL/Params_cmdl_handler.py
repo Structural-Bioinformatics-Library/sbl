@@ -102,6 +102,11 @@ class Params_interaction:
         # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
         self.m_logfile = None
 
+    def get_init_triple(self):
+        return (self.m_verbose_level, self.m_viewflag, self.m_logflag)
+    def get_init_fourtuple(self):
+        return (self.m_odpath, self.m_verbose_level, self.m_viewflag, self.m_logflag)
+
     def open(self):
         if self.m_logflag:
             ofpath = "%s/log.txt" % self.m_odpath
@@ -119,8 +124,8 @@ class Params_interaction:
         return self.m_viewflag
     def get_logflag(self):
         return self.m_logflag
-    def get_interaction_triple(self):
-        return (self.m_verbose_level, self.m_viewflag, self.m_logflag)
+
+
 
     # write on sys.stdout or into file
     # nb: file handle TextIOWrapper will be closed automatically

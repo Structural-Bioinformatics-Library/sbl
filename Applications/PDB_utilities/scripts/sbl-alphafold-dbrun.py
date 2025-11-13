@@ -81,8 +81,8 @@ class Project:
             #params_run = Params_run_AF(fpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.dump_per_model)
             #params_run.set_params_int(params_int)
             # old rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.odpath)
-            params_run = Params_run_AF(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
-            params_run.set_params(elf.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
+            params_run = Params_run_AF(None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+            params_run.set_params(self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
 
             rf = AF_filtrations_analysis(params_run)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
@@ -110,29 +110,23 @@ class Project:
 
 
         # Work on a list of PDB files
-        elif self.m_options.fnames:
+        elif self.m_options.ifpaths:
             # af_imode = AF_imode(self.m_options.verbose, True, self.m_options.view_per_model)
 
-            for fname in self.m_options.fnames:
+            for fpath in self.m_options.ifpaths:
                 if self.m_options.mode.lower() == "plddt":
-                    AF_pLDDT_parallel.AF_pLDDT_one_file(fname, True, True)
+                    AF_pLDDT_parallel.AF_pLDDT_one_file(fpath, True, True)
 
                 elif re.search("^filt", self.m_options.mode.lower()):
-                    # old rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.odpath)
-                    #params_int = Params_interaction(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
-                    #params_run = Params_run_AF(fname, odpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
-
-                    params_run = Params_run_AF(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+                    params_run = Params_run_AF(fpath, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
                     params_run.set_params(elf.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
-
                     rf = AF_filtrations_analysis(params_run)
                     rf.run()
 
         # Work on a list of directories
         elif len(idirs)>0:
-            # af_imode = AF_imode(self.m_options.verbose, self.m_options.dump_per_model, self.m_options.view_per_model)
-            # af_imode = AF_imode(self.m_options.verbose, False, self.m_options.view_per_model)
-            params_int = Params_interaction(fpath=None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.logflag)
+            # used to pass the interaction params to be used to create the params_run
+            params_interaction = Params_interaction(odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
 
             tex = ""
             for idpath in idirs:
@@ -141,13 +135,13 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(idpath)
 
                 elif re.search("^filt", self.m_options.mode):
-                    AF_filtrations_parallel.AF_filtrations_directory_parallel(idpath, params_int)
+                    AF_filtrations_static.AF_filtrations_directory(idpath, params_interaction)
 
                 elif self.m_options.mode == "cluster":
-                    AF_filtrations_parallel.AF_filtrations_directory_EMD_clustering(idpath, self.m_options.filtered_structures, params_int)
+                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options.filtered_structures, params_interaction)
 
                 elif self.m_options.mode == "sample-arity-map":
-                    AF_filtrations_parallel.AF_filtrations_directory_sample_arity_map(idpath,  params_int)
+                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  params_interaction)
 
                 elif self.m_options.mode == "aacount":
                     AA_count.protein_size_per_genome(idpath)
@@ -164,8 +158,12 @@ class Project:
 # parser.add_argument("-d", "--idirs", nargs='+', default=[], dest="idirs", help="Input directory with input PDB/mmcif files")
 # parser.add_argument("--odpath", default=None, dest="odpath", help="Output directory")
 # parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
-
 # parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Parallel mode: map, imap, map_async")
+#parser.add_argument("--idpaths", nargs='+', default=[], dest="idpaths", help="Input directory with input PDB/mmcif files")
+#parser.add_argument("--view", action="store_true", dest="dump_per_model", default=False, help="View per model")
+
+base_parser = SBL_base_parser.get_base_parser()
+parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser",  formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -177,7 +175,6 @@ for action in base_parser._actions:
     parser._add_action(action)
 
 parser.add_argument("--idpaths", nargs='+', default=[], dest="idpaths", help="Input directory with input PDB/mmcif files")
-parser.add_argument("--view", action="store_true", dest="dump_per_model", default=False, help="View per model")
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[10], dest="radii", help="Radii for UF based persistence analysis")
 parser.add_argument("--quant", nargs='+', default=[0.25, 0.75], type=float, dest="quantiles", help="Quantiles")
 parser.add_argument("-D", "--Idir", default=None, dest="Idir", help="Directory of directories")
@@ -193,7 +190,7 @@ parser.add_argument("--pval-N-range", nargs='+', type=int, dest="pval_N_range", 
 parser.add_argument("--pval-alpha", type=float, default=0.05, dest="pval_alpha", help="pvalue alpha level")
 
 
-parser.add_argument("--mode", dest="action", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
+parser.add_argument("--mode", dest="mode", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
 
 
 

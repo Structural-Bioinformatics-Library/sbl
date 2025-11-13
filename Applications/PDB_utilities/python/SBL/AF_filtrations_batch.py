@@ -5,6 +5,47 @@ from SBL.AF_filatrations import *
 #i################################################################################
 
 #i################################################################################
+##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_parallel,
+##  Long: class implementing the arity based operations for a directory in parallel mode
+##  Short: class implementing the arity based operations for a directory in parallel mode
+## }
+#i################################################################################
+
+
+class AF_filtrations_static:
+
+    # Create one instance of AF_filtrations_analysis, and return the result
+    @staticmethod
+    def AF_filtrations_one_file__pool(params_run):
+
+        radii = [10]
+        quantiles = [0.25, 0.75]
+
+        params_run.set_params(radii, B_factor_range=None, pval_alpha=None, dump_per_model=None)
+        rf = AF_filtrations_analysis(params_run)
+        return rf.run()
+
+    @staticmethod
+    def AF_filtrations_directory(dpath, params_interaction):
+        afd = AF_filtrations_directory(dpath, params_interaction)
+        afd.run_directory()
+
+    @staticmethod
+    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_interaction):
+        afd = AF_filtrations_directory(dpath, params_interaction)
+        afd.run_EMD_clustering(filtered_structures)
+
+    @staticmethod
+    def AF_filtrations_directory_sample_arity_map(dpath, params_interaction):
+        afd = AF_filtrations_directory(dpath, params_interaction)
+        afd.run_sample_arity_map()
+
+
+
+
+
+
+#i################################################################################
 ##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_directory,
 ##  Long: class implementing the arity based operations for all files in a directory
 ##  Short: class implementing the arity based operations for all files in a directory
@@ -14,22 +55,25 @@ from SBL.AF_filatrations import *
 
 class AF_filtrations_directory:
 
-    def __init__(self, dpath, params_int):
+    def __init__(self), dpath, params_interaction):
         self.m_dpath = dpath
-        self.m_params_int = params_int
+        self.m_params_interaction = params_interaction
 
-        self.m_dname = os.path.basename(dpath)
-        self.m_odir = "%s/%s-filtrations" % (self.m_dpath, self.m_dname)
-        self.m_tex_incl_dir = "%s-filtrations" % self.m_dname
-        self.m_results = None
+        # self.m_dname = os.path.basename(dpath)
+        # self.m_odir = "%s/%s-filtrations" % (self.m_dpath, self.m_dname)
+        # self.m_tex_incl_dir = "%s-filtrations" % self.m_dname
+        # self.m_results = None
+        # if not os.path.exists(self.m_odir):
+        #     cmd = "mkdir -p %s" % self.m_odir
+        #     os.system( cmd )
 
-        if not os.path.exists(self.m_odir):
-            cmd = "mkdir -p %s" % self.m_odir
-            os.system( cmd )
-
+    # Main // function
+    # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     def _run(self, pdbs):
-        pdbs_imode = [ [p, self.m_params_int] for p in pdbs ]
-        #print(len(pdbs_imode), pdbs_imode[0], pdbs_imode[0][1].m_view); sys.exit()
+        runs_list = [Params_run_AF(p, *self.m_params_interaction.get_intit_fourtuple()) for p in pdbs]
+        for r in runs_list:
+            r.set_params(self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
+
         # Create a multiprocessing Pool but save 2 processors
         total_cpus = multiprocessing.cpu_count()
         pool = multiprocessing.Pool(total_cpus-2)
@@ -44,13 +88,28 @@ class AF_filtrations_directory:
         with tqdm(total=len(pdbs)) as pbar:
             # Apply tasks to the pool with a callback to update the progress bar
 
-            for result in pool.imap_unordered(AF_filtrations_parallel.AF_filtrations_one_file__pool, pdbs_imode):
+            for result in pool.imap_unordered(AF_filtrations_parallel.AF_filtrations_one_file__pool, runs_list):
                 if result == False:
                     continue
                 self.m_results.append(result)
                 #print(sys.getsizeof(result))
                 pbar.update(1)  # Update the progress bar as each task completes
 
+    # def run_directory(self)
+    # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+    def run_directory(self):
+        print("Starting // calculation for ",self.m_dpath)
+
+        # untar / gunzip if necessary and gather PDB files
+        AF_toolbox.prepare_directory(self.m_dpath)
+        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
+
+        self._run(pdbs)
+
+        self.dump_results_into_csv()
+        self.process_results_arity()
+        self.process_results_entropies()
+        # self.process_results_UFcc_locmax()
 
     def dump_results_into_csv(self):
         ## output file: pLDDT entropy
@@ -152,21 +211,9 @@ class AF_filtrations_directory:
         fp.write(tex); fp.close()
         print("Dumped ",tex_fpath)
 
-    def run_directory(self):
-        print("Starting // calculation for ",self.m_dpath)
 
-        # untar / gunzip if necessary and gather PDB files
-        AF_toolbox.prepare_directory(self.m_dpath)
-        pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
-        self._run(pdbs)
-
-        self.dump_results_into_csv()
-        self.process_results_arity()
-        self.process_results_entropies()
-        # self.process_results_UFcc_locmax()
-
-
-
+    # def run_EMD_clustering()
+    #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     # NB: used on sbl-alphafold-dbquery
     def run_EMD_clustering(self, filtered_structures):
         pdbs = []
@@ -244,6 +291,8 @@ class AF_filtrations_directory:
         fp.close()
         print("Dumped ",ofpath)
 
+    # run_sample_arity_map()
+    #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     def run_sample_arity_map(self, nmax=5):
         # print("Starting // calculation for selection of size", len(selection_set))
         pdbs = glob.glob(os.path.join(self.m_dpath, "*.pdb"))
@@ -278,46 +327,6 @@ class AF_filtrations_directory:
 #i################################################################################
 # Parralel version on all files of a directory
 #i################################################################################
-
-#i################################################################################
-##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_parallel,
-##  Long: class implementing the arity based operations for a directory in parallel mode
-##  Short: class implementing the arity based operations for a directory in parallel mode
-## }
-#i################################################################################
-
-
-class AF_filtrations_parallel:
-
-    # Create one instance of AF_filtrations_analysis, and return the result
-    # NB: we also pass the imode ... finally!
-    @staticmethod
-    def AF_filtrations_one_file__pool(p): # pdb_fpath):
-        pdb_fpath = p[0]
-        params_int = p[1]
-
-        radii = [10]
-        quantiles = [0.25, 0.75]
-        #params_int = params_int(False, False, False)
-        rf = AF_filtrations_analysis(pdb_fpath, radii, quantiles, params_int)
-        return rf.run()
-
-    @staticmethod
-    def AF_filtrations_directory_parallel(dpath, params_int):
-        afd = AF_filtrations_directory(dpath, params_int)
-        afd.run_directory()
-
-    @staticmethod
-    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_int):
-        afd = AF_filtrations_directory(dpath, params_int)
-        afd.run_EMD_clustering(filtered_structures)
-
-    @staticmethod
-    def AF_filtrations_directory_sample_arity_map(dpath, params_int):
-        afd = AF_filtrations_directory(dpath, params_int)
-        afd.run_sample_arity_map()
-
-
 
 #i################################################################################
 # Simple statistics: protein size per genome

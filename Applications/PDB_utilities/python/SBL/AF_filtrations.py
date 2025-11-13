@@ -30,6 +30,7 @@ from SBL.Clustering_visu import *
 from SBL.Union_find import *
 from SBL.Union_find_with_pvalue import *
 
+from SBL.Params_cmdl_handler import *
 
 import ot
 import ot.plot
@@ -61,7 +62,7 @@ class Params_run_AF(Params_base):
         self.m_pval_alpha = None
         self.m_dump_per_model = None
 
-    def set_params(radii, options.quantiles, B_factor_range, pval_alpha, dmp):
+    def set_params(radii, quantiles, B_factor_range, pval_alpha, dmp):
         self.m_radii = radii
         self.m_quantiles = quantiles
         self.m_B_factor_range = B_factor_range

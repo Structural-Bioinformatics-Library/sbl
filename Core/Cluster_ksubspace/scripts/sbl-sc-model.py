@@ -124,12 +124,11 @@ class Project:
                     params_run.set_params_SESC(1, eta, self.m_options.scan_cells)
                     params_run_list.append( params_run )
 
+            # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
+            #clusters_stats = pool.map(run_one_calculation, params_run_list)
             if self.m_options.no_parallelism is False:
                 pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-                # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
-                #clusters_stats = pool.map(run_one_calculation, params_run_list)
                 clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
-
                 pool.close()  # Close the pool
                 pool.join()  # Wait for all processes to finish
                 print("Num results", len(clusters_stats))
@@ -153,7 +152,7 @@ class Project:
                 sys.exit("I need a pattern to locate the xml files")
             self.stats_mode(self.m_options.idpath, self.m_options.pattern)
         elif self.m_options.mode == "glob":
-            Prod_SESC.glob_analysis(self.m_iptions.odpath)
+            Prod_SESC.glob_analysis(self.m_options.odpath)
         elif self.m_options.mode == "visu":
             assert(len(self.m_options.etas)>0)
             assert(len(self.m_options.ifpaths)>0)

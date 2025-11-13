@@ -354,7 +354,7 @@ class SESC_model:
 
         # verrue projection median
         params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(),\
-                                             *params_run.get_interaction_triple())
+                                             *params_run.get_init_triple())
         params_pm.set_params_projection_median(pm_eps=0.01)
 
         stats_pm = Projection_median.analysis_projection_median(params_pm)
