@@ -3,13 +3,26 @@ import sys
 import re
 import os
 
+class Params_zero:
+    def configure(self, allowed, **kwargs):
+        for key, value in kwargs.items():
+            if key in allowed:
+                setattr(self, key, value)
+
+        # create with None if absent from **kwargs
+        for k in allowed:
+            if self.getattr(k) is None:
+                setattr(self, key, None)
+                pdb.set_trace()
+
+    def getattr(self, aname):
+        return getattr(self, aname, None)
 #i################################################################################
 # class Params_IO
 # This class is the base classe to store the params of a program to be executed
 # It primarily handles the input and output
 # Params_app and Stats_app are expected to inherit from this class
 #i################################################################################
-
 class Params_IO:
     def __init__(self, ifpath,  odpath):
         """
@@ -68,6 +81,8 @@ class Params_IO:
         return self.m_idpath
     def get_ifname_nosuffix(self):
         return self.m_ifname_nosuffix
+    def get_ifname_ns(self):
+        return self.m_ifname_nosuffix
     def get_ifname(self):
         return self.m_ifname
 
@@ -123,7 +138,8 @@ class Params_interaction:
         return self.m_viewflag
     def get_logflag(self):
         return self.m_logflag
-
+    def getattr(self, aname):
+        return getattr(self, aname, None)
 
 
     # write on sys.stdout or into file
@@ -142,5 +158,4 @@ class Params_base(Params_IO, Params_interaction):
 
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
         Params_IO.__init__(self, fpath, odpath)
-        print(self.m_odpath)
         Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)

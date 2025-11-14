@@ -42,17 +42,12 @@ class AF_filtrations_static:
 
 
 
-
-
-
 #i################################################################################
 ##\sbl_add_package_main_class{PDB_utilities, SBL::AF_filtrations::AF_filtrations_directory,
 ##  Long: class implementing the arity based operations for all files in a directory
 ##  Short: class implementing the arity based operations for all files in a directory
 ## }
 #i################################################################################
-
-
 class AF_filtrations_directory:
 
     def __init__(self, dpath, params_run, no_par=False):
@@ -109,7 +104,7 @@ class AF_filtrations_directory:
     def dump_results_into_csv(self):
         ## output file: pLDDT entropy
         #ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_dname)
-        ofpath = self.m_params_run.get_ofpath("afstats.csv")
+        ofpath = self.m_params_template.get_ofpath("afstats.csv")
 
         fp = open(ofpath, "w")
         fp.write(self.m_results[0].pretty_print_comment_and_header())
@@ -132,19 +127,19 @@ class AF_filtrations_directory:
         # print("cp", dat_cpf); print("mp", dat_mp); print("en", dat_ent)
         #ofname = "%s-afstats-fcp-x-H-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_run.get_ofpath("afstats-fcp-x-H-hmap.png")
+        ofpath = self.m_params_template.get_ofpath("afstats-fcp-x-H-hmap.png")
 
         SBL_plots.density_estimate_2D_heatmap(dat_cpf_ent, 0.05, "Fraction of positive critical points", "Persistence norm. entropy", "", ofpath, True, False, True)
 
         #ofname = "%s-afstats-cpf-x-mp-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_run.get_ofpath("afstats-cpf-x-mp-hmap.png")
+        ofpath = self.m_params_template.get_ofpath("afstats-cpf-x-mp-hmap.png")
 
         SBL_plots.density_estimate_2D_heatmap(dat_cpf_mpe, 0.05, "Fraction of positive critical points", "Mean. persistence", "", ofpath, True, False, True)
 
         #ofname = "%s-afstats-mp-x-ent-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_run.get_ofpath("afstats-mp-x-ent-hmap.png")
+        ofpath = self.m_params_template.get_ofpath("afstats-mp-x-ent-hmap.png")
         SBL_plots.density_estimate_2D_heatmap(dat_mpe_ent, 0.05, "Mean persistence", "Persistence norm. entropy", "", ofpath, True, False, True)
 
 
@@ -172,16 +167,16 @@ class AF_filtrations_directory:
 
         plt.xlabel("arity for CDF>=0.25")
         plt.ylabel("arity for CDF>=0.75")
-        title = "%s: arity of Calphas for the 0.25 and 0.75 percentiles" % self.m_dname
+        title = "%s: arity of Calphas for the 0.25 and 0.75 percentiles" % self.m_params_template.get_odbasename()
         plt.legend()
         plt.title(title)
         #ofname = "%s-arity-r%d-scatter.png" % (self.m_dname, int(radius))
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_run.get_ofpath( ("arity-r%d-scatter.png" % int(radius)) )
+        ofpath = self.m_params_template.get_ofpath( ("arity-r%d-scatter.png" % int(radius)) )
 
         plt.savefig(ofpath)
         print("Dumped ",ofpath)
-        figs_infos.append( (ofname, "Arity signatures") )
+        figs_infos.append( (os.path.basename(ofpath), "Arity signatures") )
         plt.close()
         # plt.show()
 
@@ -190,17 +185,18 @@ class AF_filtrations_directory:
         # KDE
         #ofname = "%s-arity-hmul-r%d.png" % (self.m_dname, int(radius))
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_run.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
+        ofpath = self.m_params_template.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
         SBL_plots.histogram_2D_multiplicities(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
         #SBL_plots.histogram_2D_multiplicities_and_diagonal(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
-        figs_infos.append( (ofname, "Arity signatures: histogram") )
+        figs_infos.append( (os.path.basename(ofpath), "Arity signatures: histogram") )
 
         # print(figs_infos)
-        caption = "Arity analysis for %s" % self.m_dname
-        tex_label = "fig:arity-analysis-%s" % self.m_dname
-        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, figs_infos, self.m_tex_incl_dir, 2, True)
+        caption = "Arity analysis for %s" % self.m_params_template.get_odbasename()
+        tex_label = "fig:arity-analysis-%s" % self.m_params_template.get_odbasename()
+        pdb.set_trace()
+        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, figs_infos, self.m_params_template.m_inclfig, 2, True)
         #tex_fpath = "%s/%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius))
-        tex_fpath = self.m_params_run.get_ofpath( "%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius)))
+        tex_fpath = self.m_params_template.get_ofpath( "%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius)))
 
         fp = open(tex_fpath, "w")
         fp.write(tex); fp.close()
@@ -279,7 +275,7 @@ class AF_filtrations_directory:
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
         # ofpath = "%s/distances-emd.txt" % self.m_dpath
-        ofpath = self.m_params_run.get_ofpath( "distances-emd.txt" )
+        ofpath = self.m_params_template.get_ofpath( "distances-emd.txt" )
         fp = open(ofpath, "w")
         for k,v in dists_emd.items():
             fp.write( ("%s %s %.3f\n" % (k[0], k[1], v)) )

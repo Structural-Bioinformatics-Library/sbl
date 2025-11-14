@@ -47,29 +47,29 @@ def emd(args):
 #i################################################################################
 # class Params_run_AF
 #i################################################################################
-# class AF_imode:
-#     def __init__(self, verb, dpm, view):
-#         self.m_verbose = verb
-#         self.m_dump_per_model = dpm
-#         self.m_view = view
-
-class Params_run_AF(Params_base):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+class Params_run_AF(Params_base, Params_zero):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
+        # set manually the options for IO and interaction
         Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
-        self.m_radii = None
-        self.m_quantiles = None
-        self.m_B_factor_range = None
-        self.m_pvalue_alpha = None
-        self.m_dump_per_model = None
+
+        # set automatically the remaining options
+        # self.m_radii = None
+        # self.m_quantiles = None
+        # self.m_B_factor_range = None
+        # self.m_pvalue_alpha = None
+        # self.m_dump_per_model = None
+        allowed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode"]
+        self.configure(allowed, **vars(options))
+
 
     def get_params(self):
         return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
-    def set_params(self, radii, quantiles, B_factor_range, pval_alpha, dpm):
-        self.m_radii = radii
-        self.m_quantiles = quantiles
-        self.m_B_factor_range = B_factor_range
-        self.m_pvalue_alpha = pval_alpha
-        self.m_dump_per_model = dpm
+    # def set_params(self, radii, quantiles, B_factor_range, pval_alpha, dpm):
+    #     self.m_radii = radii
+    #     self.m_quantiles = quantiles
+    #     self.m_B_factor_range = B_factor_range
+    #     self.m_pvalue_alpha = pval_alpha
+    #     self.m_dump_per_model = dpm
 
     # no params of real interest to add them to the ofnames
     def get_params_signature(self):
@@ -374,7 +374,7 @@ class AF_filtrations_analysis:
 
         title = "Persistence diagram using pLDDT"
         self.m_uf_wrapper_pLDDT.plot_PD(ofpath, title, self.m_params_run.m_dump_per_model, view=False)
-        self.m_figs_infos.append( (ofname, title) )
+        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
 
         # 3. arity plot
         title = "Union-Find using -pLDDT"
@@ -493,7 +493,7 @@ class AF_filtrations_analysis:
         if self.m_params_run.m_dump_per_model:
             plt.savefig(ofpath)
             print("Dumped ",ofpath)
-        self.m_figs_infos.append( (ofname, title) )
+        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
 
         if self.m_params_run.view():
             plt.show()
@@ -590,7 +590,7 @@ class AF_filtrations_analysis:
 
         # self.plot_PD(PD_pts, title, filetag)
         Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, self.m_params_run.m_dump_per_model, view=False)
-        self.m_figs_infos.append( (ofname, title) )
+        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
 
 
         # Final result
@@ -612,7 +612,7 @@ class AF_filtrations_analysis:
         plt.savefig(ofpath)
         plt.close()
         print("Dumped ",ofpath)
-        self.m_figs_infos.append( (ofname, title) )
+        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
 
     def run(self):
         # loading the model
@@ -645,12 +645,15 @@ class AF_filtrations_analysis:
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
-        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.get_ifname()), self.get_N())
+        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.get_ifname_ns()), self.get_N())
         caption += ". Quantile-arity signature " + str(self.m_filtrations_result.m_arity_triple_list)
+        caption = "pipo"
+        tex_label = "fig:arity-analysis-%s" % self.m_params_run.get_ifname_ns()
 
-        tex_label = "fig:arity-analysis-%s" % self.m_params_run.get_ifname()
-        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_infos, self.m_tex_incl_dir, 2, True)
-        tex_fpath = "%s/%s-figs.tex" % (self.m_odir, self.m_params_run.get_ifname())
+        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_infos, 2, self.m_tex_incl_dir, True)
+        # tex_fpath = "%s/%s-figs.tex" % (self.m_odir, self.m_params_run.get_ifname_ns())
+        tex_fpath = self.m_params_run.get_ofpath("-figs.tex")
+
         if self.m_params_run.m_dump_per_model:
             fp = open(tex_fpath, "w")
             fp.write(tex); fp.close()

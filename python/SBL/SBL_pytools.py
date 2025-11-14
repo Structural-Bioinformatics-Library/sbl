@@ -201,6 +201,7 @@ class SBL_pytools_latex:
         num_cols: num of figures in a row of the tabular env
         with_ABCD: add (A) (B) etc in the caption
         """
+        assert(isinstance(num_cols, int))# since num_cols was moved in the list of arguments
 
         width = 1/num_cols
 
