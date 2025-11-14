@@ -16,8 +16,7 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
-        print("debugging odpath ", ifpath, odpath)
-
+        #print("debugging odpath ", ifpath, odpath)
         # info about the file, if any
         if ifpath is not None:
             self.m_ifname = os.path.basename(ifpath)

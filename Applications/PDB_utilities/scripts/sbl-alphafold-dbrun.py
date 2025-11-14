@@ -23,6 +23,7 @@ from SBL.AF_filtrations import *
 from SBL.Union_find_null_model import *
 
 from SBL.Params_cmdl_parser import *
+from SBL.AF_filtrations_batch import *
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -57,7 +58,7 @@ class Project:
         idirs = []
         if len(self.m_options.idpaths)>0:
             idirs = self.m_options.idpaths
-            odpath = os.path.split(idirs[0])[0]
+            odpath = os.path.split(idirs[0])[0]# os.path.dirname(idirs[0])
         elif self.m_options.Idir is not None:
             odpath = self.m_options.Idir
             for fd in os.listdir(self.m_options.Idir):
@@ -126,22 +127,24 @@ class Project:
         # Work on a list of directories
         elif len(idirs)>0:
             # used to pass the interaction params to be used to create the params_run
-            params_interaction = Params_interaction(odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            #params_interaction = Params_interaction(odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            params_run = Params_run_AF(None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            params_run.set_params(self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
 
             tex = ""
             for idpath in idirs:
-                idpath = re.sub("/$", "", dpath) #remove last /, if any
+                idpath = re.sub("/$", "", idpath) #remove last /, if any
                 if self.m_options.mode.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(idpath)
 
                 elif re.search("^filt", self.m_options.mode):
-                    AF_filtrations_static.AF_filtrations_directory(idpath, params_interaction)
+                    AF_filtrations_static.AF_filtrations_directory(idpath, params_run, self.m_options.no_parallelism)
 
                 elif self.m_options.mode == "cluster":
-                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options.filtered_structures, params_interaction)
+                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options.filtered_structures, params_run)
 
                 elif self.m_options.mode == "sample-arity-map":
-                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  params_interaction)
+                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  params_run, self.m_options.no_parallelism)
 
                 elif self.m_options.mode == "aacount":
                     AA_count.protein_size_per_genome(idpath)
@@ -160,7 +163,7 @@ class Project:
 # parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
 # parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Parallel mode: map, imap, map_async")
 #parser.add_argument("--idpaths", nargs='+', default=[], dest="idpaths", help="Input directory with input PDB/mmcif files")
-#parser.add_argument("--view", action="store_true", dest="dump_per_model", default=False, help="View per model")
+
 
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -174,6 +177,7 @@ for action in base_parser._actions:
         continue
     parser._add_action(action)
 
+parser.add_argument("--dpm", action="store_true", dest="dump_per_model", default=False, help="View per model")
 parser.add_argument("--idpaths", nargs='+', default=[], dest="idpaths", help="Input directory with input PDB/mmcif files")
 parser.add_argument("-r", "--radii", nargs='*',  type=int, default=[10], dest="radii", help="Radii for UF based persistence analysis")
 parser.add_argument("--quant", nargs='+', default=[0.25, 0.75], type=float, dest="quantiles", help="Quantiles")

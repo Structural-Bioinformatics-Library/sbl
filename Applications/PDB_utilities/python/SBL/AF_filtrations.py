@@ -59,14 +59,16 @@ class Params_run_AF(Params_base):
         self.m_radii = None
         self.m_quantiles = None
         self.m_B_factor_range = None
-        self.m_pval_alpha = None
+        self.m_pvalue_alpha = None
         self.m_dump_per_model = None
 
-    def set_params(radii, quantiles, B_factor_range, pval_alpha, dmp):
+    def get_params(self):
+        return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
+    def set_params(self, radii, quantiles, B_factor_range, pval_alpha, dpm):
         self.m_radii = radii
         self.m_quantiles = quantiles
         self.m_B_factor_range = B_factor_range
-        self.m_pval_alpha = pval_alpha
+        self.m_pvalue_alpha = pval_alpha
         self.m_dump_per_model = dpm
 
     # no params of real interest to add them to the ofnames
@@ -285,20 +287,15 @@ class AF_filtrations_analysis:
         self.m_tex_incl_dir = "filtrations"
 
         self.m_is_AF_model = False
-        if re.search("AF-", self.m_pdb_fname) is not None:
+        if re.search("AF-", params_run.get_ifname()) is not None:
             self.m_is_AF_model = True
 
         # radii for arity
-        self.m_radii = [10] if len(radii)==0 else radii
-
+        if len(params_run.m_radii)==0:
+            self.m_params_run.m_radii = [10]
         # quantiles
-        if len(quantiles)==0:
-            self.m_quantiles = [0.25, 0.75]
-        else:
-            self.m_quantiles = quantiles
-
-        # to highlit certains regions
-        self.m_B_factor_range = B_factor_range
+        if len(params_run.m_quantiles)==0:
+            self.m_params_run.m_quantiles = [0.25, 0.75]
 
         # persistence values for find_peaks()
         self.m_persistence_thresholds = [0.025, 0.05, 0.15]
@@ -318,7 +315,7 @@ class AF_filtrations_analysis:
         self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
 
-        self.m_pvalue_alpha = pvalue_alpha
+
 
     def get_N(self):
         assert(self.m_pLDDT_pairs is not None)
@@ -352,14 +349,14 @@ class AF_filtrations_analysis:
     def uf_pLDDT(self):
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
-        if self.m_B_factor_range is not None:
-            self.m_pLDDT_pairs = Intervals_tools.filter_uf_pLDDT_pairs(self.m_pLDDT_pairs, -self.m_B_factor_range[1], -self.m_B_factor_range[0])
+        if self.m_params_run.m_B_factor_range is not None:
+            self.m_pLDDT_pairs = Intervals_tools.filter_uf_pLDDT_pairs(self.m_pLDDT_pairs, -self.m_params_run.m_B_factor_range[1], -self.m_params_run.m_B_factor_range[0])
             imin = min
             self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
         # 1. Run UF and possible compute pvalue
-        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N(), self.m_pvalue_alpha)
-        if self.m_B_factor_range is None:
+        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N(), self.m_params_run.m_pvalue_alpha)
+        if self.m_params_run.m_B_factor_range is None:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
         else:
             self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
@@ -393,7 +390,7 @@ class AF_filtrations_analysis:
             #ofpath = "%s/%s" % (self.m_odir, ofname)
             ofpath = self.m_params_run.get_ofpath("afstats-histo.png")
 
-        self.m_PDstats_pLDDT = self.m_uf_wrapper_pLDDT.get_PD().entropy(ofpath, self.m_params_int.m_verbose)
+        self.m_PDstats_pLDDT = self.m_uf_wrapper_pLDDT.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
 
 
 
@@ -415,7 +412,7 @@ class AF_filtrations_analysis:
         #cdf = np.cumsum(counts)
         #cdf = cdf / cdf[-1]  # Normalize the CDF
         arity_triples = []
-        for q in self.m_quantiles:
+        for q in self.m_params_run.m_quantiles:
             for i in range(0,n):
                 if cdf[i]>q:
                     break
@@ -436,7 +433,7 @@ class AF_filtrations_analysis:
         for i in range(0, len(self.m_persistence_thresholds)):
             pers_value = int(self.m_persistence_thresholds[i] * self.get_N())
             # x_peaks,y_peaks = self.uf_find_persistent_peaks(x, y_num, pers_value)
-            ps = PL_simplify_np(x, y_num, pers_value, self.m_params_int.m_verbose, self.m_params_int.m_view)
+            ps = PL_simplify_np(x, y_num, pers_value, self.m_params_run.get_vbl(), self.m_params_run.view())
             peaks = ps.simplify(None) # indices of the critical points
             num_loc_maxima = int((len(peaks)-1)/2)
             #print(self.m_persistence_thresholds[i], pers_value, num_loc_maxima)
@@ -498,7 +495,7 @@ class AF_filtrations_analysis:
             print("Dumped ",ofpath)
         self.m_figs_infos.append( (ofname, title) )
 
-        if self.m_params_int.m_view:
+        if self.m_params_run.view():
             plt.show()
         plt.close()
 
@@ -523,7 +520,7 @@ class AF_filtrations_analysis:
         plt.hist(num_nns, bins=np.arange(num_nns_min, num_nns_max + 2) - 0.5, edgecolor='black')
         title = "Histo. of the num of neighbors, r=%.2f" % radius
         plt.title(title)
-        if self.m_params_int.m_view:
+        if self.m_params_run.view():
             plt.show()
         plt.close()
 
@@ -533,7 +530,7 @@ class AF_filtrations_analysis:
         # Then, add these into Union-Find
         self.m_unique_arities = np.array(sorted(list(set(num_nns))))
         msg = "num neighbors within %.2f ang. are " % radius
-        if self.m_params_int.m_verbose:
+        if self.m_params_run.get_vbl():
             print(msg, self.m_unique_arities)
 
         # 3. UF
@@ -572,7 +569,7 @@ class AF_filtrations_analysis:
         # arity signature
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         arity_triples = self.CDF_inverse(self.m_unique_arities, Ca_cdf)
-        self.m_filtrations_result = AF_filtrations_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
         self.m_filtrations_result.set_PDstats_arity(self.m_PDstats_arity)
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
@@ -598,7 +595,7 @@ class AF_filtrations_analysis:
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_filtrations_result = AF_filtrations_result(self.m_pdb_fname, radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
 
     def arity_pLDDT_scatter_plot(self, radius):
         #ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
@@ -619,11 +616,10 @@ class AF_filtrations_analysis:
 
     def run(self):
         # loading the model
-        pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_pdb_fpath)
+        pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_params_run.get_ifpath())
 
-        #if self.m_params_int.m_view:
-        print("=== Processing ", self.m_pdb_fpath, self.m_pdb_fname, len(pairs))
-        print("\t B factor range is ", str(self.m_B_factor_range))
+        print("=== Processing ", self.m_params_run.get_ifpath(), self.m_params_run.get_ifname(), len(pairs))
+        print("\t B factor range is ", str(self.m_params_run.m_B_factor_range))
 
 
         if pairs == False:
@@ -633,7 +629,7 @@ class AF_filtrations_analysis:
         self.m_pLDDT_pairs = sorted(pairs_neg, key=lambda p: p[1])   # sort by increasing -pLDDT
 
         # run UF using the num of neighbors
-        for r in self.m_radii:
+        for r in self.m_params_run.m_radii:
             self.compute_arity_per_Calpha(r)
 
             # do not plot if this is not an AF model
@@ -649,17 +645,17 @@ class AF_filtrations_analysis:
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
-        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_pdb_fname), self.get_N())
+        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.get_ifname()), self.get_N())
         caption += ". Quantile-arity signature " + str(self.m_filtrations_result.m_arity_triple_list)
 
-        tex_label = "fig:arity-analysis-%s" % self.m_pdb_fname
+        tex_label = "fig:arity-analysis-%s" % self.m_params_run.get_ifname()
         tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_infos, self.m_tex_incl_dir, 2, True)
-        tex_fpath = "%s/%s-figs.tex" % (self.m_odir, self.m_pdb_fname)
+        tex_fpath = "%s/%s-figs.tex" % (self.m_odir, self.m_params_run.get_ifname())
         if self.m_params_run.m_dump_per_model:
             fp = open(tex_fpath, "w")
             fp.write(tex); fp.close()
 
-        if self.m_params_int.m_verbose:
+        if self.m_params_run.get_vbl():
             print("Dumped ", tex_fpath)
 
 
@@ -682,9 +678,9 @@ class AF_filtrations_analysis:
 
             if self.m_pLDDT_pairs_reindexed is not None:
                 indices = [p[0] for p in self.m_pLDDT_pairs]
-                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, indices, True, self.m_params_int.m_verbose)
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_odir, self.m_params_run.m_B_factor_range, indices, True, self.m_params_run.get_vbl())
             else:
-                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_pdb_fpath],  self.m_odir, self.m_B_factor_range, None, True, self.m_params_int.m_verbose)
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_odir, self.m_params_run.m_B_factor_range, None, True, self.m_params_run.get_vbl())
 
 
             if len(ofpaths)==1:
@@ -692,7 +688,7 @@ class AF_filtrations_analysis:
             else:
                 print("Dumped ",ofpaths)
             self.m_figs_infos.append( (pict_fname, "3D view") )
-            if self.m_params_int.m_view:
+            if self.m_params_run.view():
                 for p in ofpaths:
                     os.system( ("display %s" % p) )
             print("\n")

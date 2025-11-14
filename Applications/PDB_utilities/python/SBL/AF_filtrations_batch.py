@@ -1,4 +1,4 @@
-from SBL.AF_filatrations import *
+from SBL.AF_filtrations import *
 
 #i################################################################################
 # Arity analysis for an entire directory
@@ -20,24 +20,24 @@ class AF_filtrations_static:
 
         radii = [10]
         quantiles = [0.25, 0.75]
-
-        params_run.set_params(radii, B_factor_range=None, pval_alpha=None, dump_per_model=None)
+        B_factor_range=None;  pval_alpha=None;  dump_per_model=None
+        params_run.set_params(radii, quantiles, B_factor_range, pval_alpha, dump_per_model)
         rf = AF_filtrations_analysis(params_run)
         return rf.run()
 
     @staticmethod
-    def AF_filtrations_directory(dpath, params_interaction):
-        afd = AF_filtrations_directory(dpath, params_interaction)
+    def AF_filtrations_directory(dpath, params_interaction, no_parallelism):
+        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
         afd.run_directory()
 
     @staticmethod
-    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_interaction):
-        afd = AF_filtrations_directory(dpath, params_interaction)
+    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_interaction, no_parallelism):
+        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
         afd.run_EMD_clustering(filtered_structures)
 
     @staticmethod
-    def AF_filtrations_directory_sample_arity_map(dpath, params_interaction):
-        afd = AF_filtrations_directory(dpath, params_interaction)
+    def AF_filtrations_directory_sample_arity_map(dpath, params_interaction, no_parallelism):
+        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
         afd.run_sample_arity_map()
 
 
@@ -55,28 +55,17 @@ class AF_filtrations_static:
 
 class AF_filtrations_directory:
 
-    def __init__(self), dpath, params_interaction):
+    def __init__(self, dpath, params_run, no_par=False):
         self.m_dpath = dpath
-        self.m_params_interaction = params_interaction
-
-        # self.m_dname = os.path.basename(dpath)
-        # self.m_odir = "%s/%s-filtrations" % (self.m_dpath, self.m_dname)
-        # self.m_tex_incl_dir = "%s-filtrations" % self.m_dname
-        # self.m_results = None
-        # if not os.path.exists(self.m_odir):
-        #     cmd = "mkdir -p %s" % self.m_odir
-        #     os.system( cmd )
+        self.m_params_template = params_run # will be updated/copied/complemented for every single run
+        self.m_no_parallelism = no_par
 
     # Main // function
     # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     def _run(self, pdbs):
-        runs_list = [Params_run_AF(p, *self.m_params_interaction.get_intit_fourtuple()) for p in pdbs]
-        for r in runs_list:
-            r.set_params(self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.dump_per_model)
-
-        # Create a multiprocessing Pool but save 2 processors
-        total_cpus = multiprocessing.cpu_count()
-        pool = multiprocessing.Pool(total_cpus-2)
+        params_run_list = [Params_run_AF(p, *self.m_params_template.get_init_fourtuple()) for p in pdbs]
+        for r in params_run_list:
+            r.set_params(*self.m_params_template.get_params())
 
         # If you're using Pool.map(), try using Pool.imap() or Pool.map_async() instead,
         # as these functions allow lazy iteration and reduce memory load.
@@ -85,15 +74,21 @@ class AF_filtrations_directory:
         #pool.join()  # Wait for all processes to finish
 
         self.m_results = []
-        with tqdm(total=len(pdbs)) as pbar:
-            # Apply tasks to the pool with a callback to update the progress bar
-
-            for result in pool.imap_unordered(AF_filtrations_parallel.AF_filtrations_one_file__pool, runs_list):
-                if result == False:
-                    continue
-                self.m_results.append(result)
-                #print(sys.getsizeof(result))
-                pbar.update(1)  # Update the progress bar as each task completes
+        if self.m_no_parallelism:
+            for p in params_run_list:
+                self.m_results.append( AF_filtrations_static.AF_filtrations_one_file__pool(p) )
+        else:
+            # Create a multiprocessing Pool but save 2 processors
+            total_cpus = multiprocessing.cpu_count()
+            pool = multiprocessing.Pool(total_cpus-2)
+            with tqdm(total=len(pdbs)) as pbar:
+                # Apply tasks to the pool with a callback to update the progress bar
+                for result in pool.imap_unordered(AF_filtrations_static.AF_filtrations_one_file__pool, params_run_list):
+                    if result == False:
+                        continue
+                    self.m_results.append(result)
+                    #print(sys.getsizeof(result))
+                    pbar.update(1)  # Update the progress bar as each task completes
 
     # def run_directory(self)
     # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -195,7 +190,7 @@ class AF_filtrations_directory:
         # KDE
         #ofname = "%s-arity-hmul-r%d.png" % (self.m_dname, int(radius))
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath self.m_params_run.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
+        ofpath = self.m_params_run.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
         SBL_plots.histogram_2D_multiplicities(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
         #SBL_plots.histogram_2D_multiplicities_and_diagonal(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
         figs_infos.append( (ofname, "Arity signatures: histogram") )
