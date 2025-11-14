@@ -46,6 +46,12 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
+        self.m_ifpath = None
+        self.m_idpath = None
+        self.m_ifname = None
+        self.m_ifname_nosuffix = None
+        self.m_odbasename = None
+        self.m_odpath = None
         self.configure(ifpath, odpath)
 
     def configure(self, ifpath, odpath):
@@ -71,40 +77,19 @@ class Params_IO:
 
         # do it all with odname, which must be an absolute path
         if odpath is not None:
-            # case 1: passed and absolute: use it
+            # case 1: absolute output directory passed: use it
             if re.match("^/", odpath):
                 self.m_odpath = odpath
-            # case 2: passed and relative path ie does not start with /
+            # case 2: relative output directory path passed: use as subdir of self.m_odpath
             else:
                 assert(ifpath is not None)
                 self.m_odpath = self.m_idpath + "/" + odpath
+        # case 3: output directory is self.m_idpath + "/results"
         else:
              self.m_odpath = self.m_idpath + "/results"
 
         # finally
         self.m_odbasename = os.path.basename(self.m_odpath)
-
-
-    def get_odpath(self):
-        return self.m_odpath
-    def get_odbasename(self):
-        return self.m_odbasename
-
-    def get_params_init(self):
-        return (self.m_ifpath, self.m_odpath)
-    def get_init_params(self):
-        return (self.m_ifpath, self.m_odpath)
-
-    def get_ifpath(self):
-        return self.m_ifpath
-    def get_idpath(self):
-        return self.m_idpath
-    def get_ifname_nosuffix(self):
-        return self.m_ifname_nosuffix
-    def get_ifname_ns(self):
-        return self.m_ifname_nosuffix
-    def get_ifname(self):
-        return self.m_ifname
 
 
     def _get_ofpath(self, params_signature, suffix):
@@ -122,6 +107,29 @@ class Params_IO:
         # finally ofpath
         ofpath = "%s/%s-%s-%s" % (self.m_odpath, self.m_ifname_nosuffix, params_sig, suffix)
         return ofpath
+
+
+    def get_odpath(self):
+        return self.m_odpath
+    def get_odbasename(self):
+        return self.m_odbasename
+    def get_params_init(self):
+        return (self.m_ifpath, self.m_odpath)
+    def get_init_params(self):
+        return (self.m_ifpath, self.m_odpath)
+    def get_ifpath(self):
+        return self.m_ifpath
+    def get_idpath(self):
+        return self.m_idpath
+    def get_ifname_nosuffix(self):
+        return self.m_ifname_nosuffix
+    def get_ifname_ns(self):
+        return self.m_ifname_nosuffix
+    def get_ifname(self):
+        return self.m_ifname
+
+
+
 
 #i################################################################################
 ##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_interaction,

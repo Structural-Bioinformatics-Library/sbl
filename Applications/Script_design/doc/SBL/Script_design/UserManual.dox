@@ -22,11 +22,12 @@ Here, you should provide the User Manual of your package.
 \section sec-Script_design-goals  Python scripting for computer experiments
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This package provides guidelines and simple classes to 
+<b>Goals.</b>
+This package provides guidelines and simple classes to
 write python scripts which are simple, effective, versatile, maintainable, and elegant.
 As suggested by the package logo, it  proposes a coherent framework for:
 
-\li <b> CLI options:</b> provide a well document set of command line options, 
+\li <b> CLI options:</b> provide a well document set of command line options,
 enabling calculations in a variety of situations ranging
 from a unique file to an entire directory.
 
@@ -39,8 +40,11 @@ in a log file--even if the parallel mode is activated.
 
 \li <b>Statistical analysis: </b> provide a statistical analysis mode exploiting the computed XML files.
 
-\li <b>Tex report:</b> possibly provide  a report mode delivering 
+\li <b>Tex report:</b> possibly provide  a report mode delivering
 a tex report containing statistics, tables and figures, ready for compilation.
+
+<b>One run.</b> Pivotal in the following is the execution of a given algorithm
+on one piece of data, with suitable arguments. This execution is simply termed <em>one run</em>.
 
 \section sec-Script_design-des Overall design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -49,77 +53,54 @@ a tex report containing statistics, tables and figures, ready for compilation.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
+Our solution hinges on a careful management  of the options passed to the script, and the way
+they are stored/used by the script.
 
+The solution uses multiple inheritance, and two types of class initialization provided by python:
+\li an explicit initialization with __init__(), taking a list of explicit arguments.
 
+\li an automatic initialization using a variable number of arguments passes via the **kwargs
+mechanism. Importantly, the dictionary converted to  **kwargs is the one returned
+by the command line parser.
 
-The main python classes provided are :
+This said, the main python classes provided are :
 
-\li Script_design, SBL::Params_base::Params_zero :
+\li SBL::Params_base::Params_zero :  a base class to automatically setup data members from kwargs.
 
-\li Script_design, SBL::Params_base::Params_IO :
+\li SBL::Params_base::Params_IO : a base class handling paths and filenames for outputs.
 
-\li Script_design, SBL::Params_base::Params_interaction :
+\li SBL::Params_base::Params_interaction : a base class handling all interaction parameters ie verbose/view/logfile.
 
-\li Script_design, SBL::Params_base::Params_base :
+\li SBL::Params_base::Params_base : the base class to inherit from to enjoy automatic handling of output and interaction modes
 
-\li Script_design, SBL::Params_base::SBL_base_parser :
+\li SBL::Params_base::SBL_base_parser : a base parser providing default ubiquitous options.
 
+\li Params_application_for_one_run(Params_base, Params_zero):
+\toblue{the class used to store all the parameters used for one run. It inherits
+from Params_base, Params_zero, which are properly initialized as detailed below.}
 
-\anchor fig-anchor
+\anchor fig-params-hierarchy
 <center>
 <table  border="1" class="image">
 <tr><td>
 <IMG align="MIDDLE" src="../fig/params-classes-hierarchy.png" height="300"/>
 </td></tr>
 <tr><td class="caption">
-<b> The hierarchy of classes used to handle parameters of an application </b>
+<b> Options of an application, and the hierarchy of classes used to handle parameters of an application.</b>
 </td></tr>
 </table>
 </center>
 
 
-
-
-
-
 \subsection sec-Script_design-example Example
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{update}
 Consider a class performing a non trivial processing / implementing a specific algorithm -- we use
 the class SBL::Cluster_ksubspace::SESC_model from the package \sbl_ref_package{Cluster_ksubspace}.
 
 We recommend to define one class for the (hyper-)parameters of the algorithm,
 and one class for the statistics, as follows:
-
-\code
-# Run parameters
-class Params_run_SESC(Params_IO):
-
-    def __init__(self, fpath, iodir, scan_cells):
-        super().__init__(fpath, iodir)
-
-    def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
-    def get_ofpath(self, suffix):
-        return self._get_ofpath(self.get_params_signature(), suffix)
-
-# Statistics
-class Stats_SESC(Params_IO):
-
-    def __init__(self, fpath, iodir):
-        super().__init__(fpath, iodir)
-
-   def get_ofpath(self, run_signature, suffix):
-        return self._get_ofpath(run_signature, suffix)
-
-   def dump_xml(self, params_run):
-        ofpath = self.get_ofpath(params_run.get_params_signature(), r"-stats.xml")
-
-\endcode
-
-Note that both classes inherit from SBL::Params_handler::Params_IO, so that they handle coherently
-the filenames for dumps.
-
 
 \section sec-Script_design-par Parallelism
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -142,43 +123,43 @@ which is invoked with:
 \section sec-Script_design-cli Output files
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+<br><p><b> Input-Outputs.</b>  The class
+SBL::Params_handler::Params_IO manages the input filename information
+and the output file path. These pieces of information are used to
+provide a unified and consistent mechanism to infer the filenames into
+which dumps are performed.
 
+As evidenced by the code below, two important mechanisms are:
 
-<br><p><b> Input-Outputs.</b>
-The class SBL::Params_handler::Params_IO
-manages the input filename information and the output file path. These pieces of information
-are used to provide a unified and consistent mechanism to
-infer the filenames into which dumps are performed, as evidenced by the following snippet:
+<b>Output directory self.m_odpath.</b> Set from three modalities:
+
+\li case 1: absolute output directory passed: use it
+\li case 2: relative output directory path passed: use as subdir of self.m_odpath
+\li case 3: output directory is self.m_idpath + "/results"
+
+<b> Function get_ofpath() to obtain an output file path.</b>
+This important function is used to obtain the filepath i.e. directory + filename
+for a given output. This functions combines four pieces of information:
+
+\li the output directory just discussed,
+\li the input filename,
+\li the parameters of the run,
+\li the specific suffix used for this dump, for exaple -stat.txt --diagram.png --features.csv --graph.odt, etc.
 
 \code
 class Params_IO:
-    def __init__(self, ifpath, odpath=None):
+    def __init__(self, ifpath,  odpath):
         """
         ifpath: input file path
         odpath: outpout directory path
         """
-        assert(os.path.exists(ifpath))
-        self.m_ifpath = ifpath; tmp = os.path.split(ifpath)[0]
-        self.m_idpath = "." if tmp == '' else tmp
-        self.m_ifname = os.path.split(ifpath)[1]
-        self.m_ifname_nosuffix = re.sub(r"\.\w+", "", self.m_ifname)
-
+        self.m_ifpath = None
+        self.m_idpath = None
+        self.m_ifname = None
+        self.m_ifname_nosuffix = None
         self.m_odbasename = None
         self.m_odpath = None
-
-        # setup output directory
-        # case 1: input directory + "/results"
-        if odpath is None:
-            self.m_odbasename = "results"
-            self.m_odpath = self.m_idpath + "/results"
-        # case 2: if absolute path provided, use it
-        elif re.match("^/", odpath):
-            self.m_odbasename = os.path.basename(odpath)
-            self.m_odpath = odpath
-        # case 3: cas case 1 but with specific name
-        else:  # plain string
-            self.m_odbasename = odpath
-            self.m_odpath = self.m_idpath + "/" + odpath
+        self.configure(ifpath, odpath)
 
     def _get_ofpath(self, params_signature, suffix):
         """
@@ -197,21 +178,19 @@ class Params_IO:
         return ofpath
 \endcode
 
-Important facts about odpath:
-\li if string not starting with "/": idpath/string used
-\li string starting with "/": absolute path
-\li nothing: idpath/results is used
-
-Note that the <em>_get_ofpath </em> function combines four pieces of information:
-
-\li the directory hosting outputs -- input-directory/results or user defined directory,
-\li the input filename,
-\li the parameters of the run,
-\li the specific suffix used for this dump, for exaple -stat.txt --diagram.png --features.csv --graph.odt, etc.
-
 
 \section sec-Script_design-use User interaction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\ref fig-params-hierarchy :
+
+\li Inherit from Params_IO since it has to set properly the output directory for the log file;
+\li verbose_level : from 0 to 3 (no information dumped, maximum information dumped);
+\li view : to indicate whether interactive displays should be activated;
+\li logflag : to indicate whether the information dumped should be so
+in the terminal or in a log file.  This latter functionality is
+implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
+
 
 <br><p><b> Parameters: interaction versus run.</b>
 
@@ -227,6 +206,11 @@ params_run = Cluster_analysis_params(fpath, self.m_options.iodpath, self.m_optio
 params_run.set_params_interaction(params_int)
 \endcode
 
+
+\section sec-Script_design-ass Assembling the final class
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{synthesis here???}
 
 
 \section sec-Script_design-sta Statistical analysis
@@ -247,12 +231,6 @@ As illustrations, the reader may consult:
 to investigate properties of AlphaFold predictions.
 
 
-\li Inherit from Params_IO since it has to set properly the output directory for the log file;
-\li verbose_level : from 0 to 3 (no information dumped, maximum information dumped);
-\li view : to indicate whether interactive displays should be activated;
-\li logflag : to indicate whether the information dumped should be so
-in the terminal or in a log file.  This latter functionality is
-implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
 
 For an executable python script, the
 instance of this class is typically created from parameters passed to the command line parser:
