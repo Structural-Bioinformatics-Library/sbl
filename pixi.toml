@@ -3,8 +3,8 @@ name = "sbl"
 version = "1.7.1"
 description = "Structural Bioinformatics Library"
 authors = ["SBL Team"]
-channels = ["sbl", "conda-forge", "bioconda"]
-platforms = ["osx-arm64"]
+channels = ["sbl", "conda-forge", "biobuilds", "bioconda"]
+platforms = ["linux-64", "osx-64", "osx-arm64"]
 
 [tasks]
 configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON"
