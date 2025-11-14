@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 # A class to record various pieces of info about a cluster
 # Use in cluster analysis and related calculations

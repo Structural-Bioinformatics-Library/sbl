@@ -7,7 +7,7 @@ import time
 from tqdm import tqdm
 from scipy.optimize import minimize
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 class Stats_SESC_approx:
     def __init__(self):

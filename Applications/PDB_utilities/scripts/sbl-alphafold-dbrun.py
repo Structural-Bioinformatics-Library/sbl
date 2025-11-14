@@ -22,7 +22,7 @@ from SBL.AF_pLDDT import *
 from SBL.AF_filtrations import *
 from SBL.Union_find_null_model import *
 
-from SBL.Params_cmdl_parser import *
+from SBL.Params_base import *
 from SBL.AF_filtrations_batch import *
 
 def getenv_or_die(name):

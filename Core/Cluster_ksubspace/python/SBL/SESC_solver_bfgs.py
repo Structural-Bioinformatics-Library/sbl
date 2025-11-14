@@ -3,7 +3,7 @@ import numpy as np
 import time
 from scipy.optimize import minimize
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 class Stats_SESC_bfgs:
     def __init__(self):

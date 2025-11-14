@@ -14,6 +14,45 @@
 Here, you should provide the User Manual of your package.
 
 
+
+\anchor fig-anchor
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/params-classes-hierarch.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> The hierarchy of classes used to handle parameters of an application </b>
+</td></tr>
+</table>
+</center>
+
+
+\code
+class Params_run_AF(Params_base, Params_zero):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
+        # set manually the options for IO and interaction
+        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+
+        # set automatically the options for the AF analysis application
+        needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
+        Params_zero.configure(self, needed, **vars(options))
+
+    # no params of real interest to add them to the ofnames
+    def get_params_signature(self):
+        return ""
+
+\endcode
+
+
+\code
+class AF_filtrations_analysis:
+
+    def __init__(self, params_run):
+    ...
+\endcode
+
+
 \section enduser-params Running experiments in python
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

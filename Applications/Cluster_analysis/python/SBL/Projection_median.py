@@ -4,7 +4,7 @@ import pdb
 from multiprocess import Pool
 import multiprocessing
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 # Utils
 #i################################################################################

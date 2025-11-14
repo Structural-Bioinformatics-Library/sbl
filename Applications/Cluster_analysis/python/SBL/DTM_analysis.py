@@ -11,7 +11,7 @@ from gudhi import AlphaComplex
 from gudhi import point_cloud
 from gudhi.point_cloud.dtm import DistanceToMeasure, DTMDensity
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 def get_rgb(minimum, maximum, value):
     minimum, maximum = float(minimum), float(maximum)

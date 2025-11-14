@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 from sklearn.decomposition import PCA as SklearnPCA
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 class Params_PCA(Params_base):
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):

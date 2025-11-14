@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import xml.etree.ElementTree as ET
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 from SBL.Clustering_tools import *
 from SBL.SESC_solver_bfgs import *
 from SBL.SESC_solver_via_clarke import *

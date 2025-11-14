@@ -12,7 +12,7 @@ from sklearn import svm
 from sklearn.cluster import KMeans
 from sklearn.inspection import DecisionBoundaryDisplay
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 # SVM
 # https://scikit-learn.org/stable/auto_examples/svm/plot_separating_hyperplane.html

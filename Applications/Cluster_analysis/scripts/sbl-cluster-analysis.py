@@ -18,8 +18,7 @@ import math
 import multiprocessing
 
 from SBL.Cluster_analysis import *
-from SBL.Params_cmdl_handler import *
-from SBL.Params_cmdl_parser import *
+from SBL.Params_base import *
 
 def dec_str(a):
     return re.sub(r"\.", "dot", str(a))

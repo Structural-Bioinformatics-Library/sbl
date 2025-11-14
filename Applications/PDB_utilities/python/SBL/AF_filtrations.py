@@ -30,7 +30,7 @@ from SBL.Clustering_visu import *
 from SBL.Union_find import *
 from SBL.Union_find_with_pvalue import *
 
-from SBL.Params_cmdl_handler import *
+from SBL.Params_base import *
 
 import ot
 import ot.plot
@@ -54,24 +54,12 @@ class Params_run_AF(Params_base, Params_zero):
         # set manually the options for IO and interaction
         Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
 
-        # set automatically the remaining options
-        # self.m_radii = None
-        # self.m_quantiles = None
-        # self.m_B_factor_range = None
-        # self.m_pvalue_alpha = None
-        # self.m_dump_per_model = None
+        # set automatically the options for the AF analysis application
         needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
         Params_zero.configure(self, needed, **vars(options))
 
-
     def get_params(self):
         return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
-    # def set_params(self, radii, quantiles, B_factor_range, pval_alpha, dpm):
-    #     self.m_radii = radii
-    #     self.m_quantiles = quantiles
-    #     self.m_B_factor_range = B_factor_range
-    #     self.m_pvalue_alpha = pval_alpha
-    #     self.m_dump_per_model = dpm
 
     # no params of real interest to add them to the ofnames
     def get_params_signature(self):
@@ -79,8 +67,8 @@ class Params_run_AF(Params_base, Params_zero):
 
     # def get_ofpath(self, suffix):
     #     return self._get_ofpath(self.get_params_signature(), suffix)
-    def set_ifpath(self, ifpath):
-        self.m_ifpath = ifpath
+    #def set_ifpath(self, ifpath):
+    #    self.m_ifpath = ifpath
 
 #i################################################################################
 # class Arity_triple
@@ -288,7 +276,7 @@ class AF_filtrations_analysis:
 
     def __init__(self, params_run):
         self.m_params_run = params_run
-        self.m_tex_incl_dir = "filtrations"
+        self.m_tex_incl_dir = "filtrations" # todo: remove
 
         self.m_is_AF_model = False
         if re.search("AF-", params_run.get_attr("m_ifpath")) is not None:

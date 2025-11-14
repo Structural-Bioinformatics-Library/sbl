@@ -3,9 +3,20 @@ import sys
 import re
 import os
 
+"""
+class Params_zero: A base class to automatically setup data members from kwargs
+class Params_IO: A base class handling paths and filenames for outputs
+class Params_interaction: A base class handling all interaction parameters ie verbose/view/logfile
+class Params_base(Params_IO, Params_interaction): The base class to inherit from to enjoy automatic handling of output and interaction modes
+class SBL_base_parser: A base parser providing default ubiquitous options
+"""
+
 
 #i################################################################################
-# A base class to setup data members automatically
+##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##  Long: A base class to automatically setup data members from kwargs
+##  Short: A base class to automatically setup data members from kwargs
+## }
 #i################################################################################
 class Params_zero:
     def configure(self, needed, **kwargs):
@@ -24,10 +35,10 @@ class Params_zero:
         return getattr(self, aname, None)
 
 #i################################################################################
-# class Params_IO
-# This class is the base classe to store the params of a program to be executed
-# It primarily handles the input and output
-# Params_app and Stats_app are expected to inherit from this class
+##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##  Long: A base class handling paths and filenames for outputs
+##  Short: A base class handling paths and filenames for outputs
+## }
 #i################################################################################
 class Params_IO:
     def __init__(self, ifpath,  odpath):
@@ -113,9 +124,13 @@ class Params_IO:
         return ofpath
 
 #i################################################################################
-# class Params_interaction
-# fpath: input; odpath: output
+##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##  Long: A base class handling all interaction parameters ie verbose/view/logfile
+##  Short: A base class handling all interaction parameters ie verbose/view/logfile
+## }
 #i################################################################################
+
+
 class Params_interaction:
     def __init__(self, odpath, verbose_level, viewflag, logflag):
         self.m_odpath = odpath
@@ -160,8 +175,12 @@ class Params_interaction:
             if self.m_logfile is None:
                 self.open()
             self.m_logfile.write(msg + "\n")
+
 #i################################################################################
-# class Params_base
+##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##  Long: The base class to inherit from to enjoy automatic handling of output and interaction modes
+##  Short: The base class to inherit from to enjoy automatic handling of output and interaction modes
+## }
 #i################################################################################
 class Params_base(Params_IO, Params_interaction):
 
@@ -172,9 +191,13 @@ class Params_base(Params_IO, Params_interaction):
     def get_ofpath(self, suffix):
         return self._get_ofpath(self.get_params_signature(), suffix)
 
-
-# class SBL_base_parser
 #i################################################################################
+##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##  Long: A base parser providing default ubiquitous options
+##  Short: A base parser providing default ubiquitous options
+## }
+#i################################################################################
+
 class SBL_base_parser:
     @staticmethod
     def get_base_parser():
