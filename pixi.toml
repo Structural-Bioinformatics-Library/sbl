@@ -8,7 +8,7 @@ platforms = ["osx-arm64"]
 
 [tasks]
 configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON"
-build = "cmake --build build --parallel"
+build = "cmake --build build --parallel 6"
 test = "cd build && ctest --output-on-failure"
 clean = "rm -rf build"
 install = "cmake --install build"

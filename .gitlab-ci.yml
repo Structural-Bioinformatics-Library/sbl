@@ -1,3 +1,41 @@
+variables:
+  PIXI_HOME: $HOME/.pixi
+
+before_script:
+  - |
+    if ! which pixi > /dev/null 2>&1; then
+      echo "Installing pixi to $PIXI_HOME..."
+      curl -fsSL https://pixi.sh/install.sh | bash
+    fi
+    export PATH="${PIXI_HOME}/bin:${PATH}"
+
+build-linux-merge-requests:
+  stage: build
+  tags:
+      - linux
+  only:
+      - merge_requests
+  script:
+      - pixi run build
+
+build-osx-64-merge-requests:
+  stage: build
+  tags:
+      - osx-64
+  only:
+      - merge_requests
+  script:
+      - pixi run build
+
+build-osx-arm64-merge-requests:
+  stage: build
+  tags:
+      - osx-arm64
+  only:
+      - merge_requests
+  script:
+      - pixi run build
+
 build-linux-master:
   stage: build
   tags: 
@@ -43,7 +81,6 @@ build-linux-develop:
       - linux
   only:
       - develop
-      - merge_requests
   script:
       - conda build purge
       - export SBL_VERSION=`cat VERSION`.dev
@@ -64,7 +101,6 @@ build-osx-64-develop:
       - osx-64
   only:
       - develop
-      - merge_requests
   script:
       - export SBL_VERSION=`cat VERSION`.dev
       - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
@@ -84,7 +120,6 @@ build-osx-arm64-develop:
       - osx-arm64
   only:
       - develop
-      - merge_requests
   script:
       - export SBL_VERSION=`cat VERSION`.dev
       - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
