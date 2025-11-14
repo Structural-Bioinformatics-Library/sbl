@@ -1,5 +1,5 @@
 variables:
-  PIXI_HOME: $HOME/.pixi
+  PIXI_HOME: $CI_BUILDS_DIR/.pixi
 
 before_script:
   - |
