@@ -16,6 +16,7 @@ build-linux-merge-requests:
   only:
       - merge_requests
   script:
+      - pixi run configure
       - pixi run build
 
 build-osx-64-merge-requests:
@@ -25,6 +26,7 @@ build-osx-64-merge-requests:
   only:
       - merge_requests
   script:
+      - pixi run configure
       - pixi run build
 
 build-osx-arm64-merge-requests:
@@ -34,6 +36,7 @@ build-osx-arm64-merge-requests:
   only:
       - merge_requests
   script:
+      - pixi run configure
       - pixi run build
 
 build-linux-master:
