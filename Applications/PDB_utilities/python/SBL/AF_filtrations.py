@@ -46,6 +46,8 @@ def emd(args):
 
 #i################################################################################
 # class Params_run_AF
+# options passed explicitely: for classes with explicit __init__()
+# options passed via kwargs: for classes with members dynamically initialized with setattr()
 #i################################################################################
 class Params_run_AF(Params_base, Params_zero):
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
@@ -58,8 +60,8 @@ class Params_run_AF(Params_base, Params_zero):
         # self.m_B_factor_range = None
         # self.m_pvalue_alpha = None
         # self.m_dump_per_model = None
-        allowed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode"]
-        self.configure(allowed, **vars(options))
+        needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
+        Params_zero.configure(self, needed, **vars(options))
 
 
     def get_params(self):
@@ -75,8 +77,10 @@ class Params_run_AF(Params_base, Params_zero):
     def get_params_signature(self):
         return ""
 
-    def get_ofpath(self, suffix):
-        return self._get_ofpath(self.get_params_signature(), suffix)
+    # def get_ofpath(self, suffix):
+    #     return self._get_ofpath(self.get_params_signature(), suffix)
+    def set_ifpath(self, ifpath):
+        self.m_ifpath = ifpath
 
 #i################################################################################
 # class Arity_triple
@@ -287,7 +291,7 @@ class AF_filtrations_analysis:
         self.m_tex_incl_dir = "filtrations"
 
         self.m_is_AF_model = False
-        if re.search("AF-", params_run.get_ifname()) is not None:
+        if re.search("AF-", params_run.get_attr("m_ifpath")) is not None:
             self.m_is_AF_model = True
 
         # radii for arity
@@ -645,7 +649,7 @@ class AF_filtrations_analysis:
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_infos)
-        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.get_ifname_ns()), self.get_N())
+        caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.getattr("m_ifname")), self.get_N())
         caption += ". Quantile-arity signature " + str(self.m_filtrations_result.m_arity_triple_list)
         caption = "pipo"
         tex_label = "fig:arity-analysis-%s" % self.m_params_run.get_ifname_ns()

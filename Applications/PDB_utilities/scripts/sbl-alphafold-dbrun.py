@@ -31,17 +31,6 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)
 
-# tmp
-#i################################################################################
-
-# class AF_imode:
-#     def __init__(self, verb, dpm, view):
-#         self.m_verbose = verb
-#         self.m_dump_per_model = dpm
-#         self.m_viewflag = view
-
-#  rf = AF_filtrations_analysis(fname, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.pval_alpha, self.m_options.odir)
-
 # main
 #i################################################################################
 
@@ -138,13 +127,13 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(idpath)
 
                 elif re.search("^filt", self.m_options.m_mode):
-                    AF_filtrations_static.AF_filtrations_directory(idpath, params_run, self.m_options.m_no_parallelism)
+                    AF_filtrations_static.AF_filtrations_directory(idpath, self.m_options)
 
                 elif self.m_options.m_mode == "cluster":
-                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options.m_filtered_structures, params_run)
+                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options, self.m_options.m_filtered_structures)
 
                 elif self.m_options.m_mode == "sample-arity-map":
-                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  params_run, self.m_options.m_no_parallelism)
+                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  self.m_options)
 
                 elif self.m_options.m_mode == "aacount":
                     AA_count.protein_size_per_genome(idpath)

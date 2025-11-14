@@ -4,19 +4,21 @@ import re
 import os
 
 class Params_zero:
-    def configure(self, allowed, **kwargs):
+    def configure(self, needed, **kwargs):
         for key, value in kwargs.items():
-            if key in allowed:
+            if key in needed:
                 setattr(self, key, value)
 
         # create with None if absent from **kwargs
-        for k in allowed:
+        for k in needed:
             if self.getattr(k) is None:
                 setattr(self, key, None)
-                pdb.set_trace()
 
     def getattr(self, aname):
         return getattr(self, aname, None)
+    def get_attr(self, aname):
+        return getattr(self, aname, None)
+
 #i################################################################################
 # class Params_IO
 # This class is the base classe to store the params of a program to be executed
@@ -29,6 +31,9 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
+        self.configure(ifpath, odpath)
+
+    def configure(self, ifpath, odpath):
         #print("debugging odpath ", ifpath, odpath)
         # info about the file, if any
         if ifpath is not None:
@@ -159,3 +164,6 @@ class Params_base(Params_IO, Params_interaction):
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
         Params_IO.__init__(self, fpath, odpath)
         Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
+
+    def get_ofpath(self, suffix):
+        return self._get_ofpath(self.get_params_signature(), suffix)

@@ -1,3 +1,4 @@
+import copy
 from SBL.AF_filtrations import *
 
 #i################################################################################
@@ -18,26 +19,28 @@ class AF_filtrations_static:
     @staticmethod
     def AF_filtrations_one_file__pool(params_run):
 
-        radii = [10]
-        quantiles = [0.25, 0.75]
-        B_factor_range=None;  pval_alpha=None;  dump_per_model=None
-        params_run.set_params(radii, quantiles, B_factor_range, pval_alpha, dump_per_model)
+        params_run.m_radii = [10]
+        params_run.m_quantiles = [0.25, 0.75]
+        params_run.m_B_factor_range=None
+        params_run.m_pvalue_alpha=None
+        params_run.m_dump_per_model=None
+        #params_run.set_params(radii, quantiles, B_factor_range, pval_alpha, dump_per_model)
         rf = AF_filtrations_analysis(params_run)
         return rf.run()
 
     @staticmethod
-    def AF_filtrations_directory(dpath, params_interaction, no_parallelism):
-        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
+    def AF_filtrations_directory(dpath, options):
+        afd = AF_filtrations_directory(dpath, options)
         afd.run_directory()
 
     @staticmethod
-    def AF_filtrations_directory_EMD_clustering(dpath, filtered_structures, params_interaction, no_parallelism):
-        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
+    def AF_filtrations_directory_EMD_clustering(dpath, options, filtered_structures):
+        afd = AF_filtrations_directory(dpath, options)
         afd.run_EMD_clustering(filtered_structures)
 
     @staticmethod
-    def AF_filtrations_directory_sample_arity_map(dpath, params_interaction, no_parallelism):
-        afd = AF_filtrations_directory(dpath, params_interaction, no_parallelism)
+    def AF_filtrations_directory_sample_arity_map(dpath, options):
+        afd = AF_filtrations_directory(dpath, options)
         afd.run_sample_arity_map()
 
 
@@ -50,17 +53,20 @@ class AF_filtrations_static:
 #i################################################################################
 class AF_filtrations_directory:
 
-    def __init__(self, dpath, params_run, no_par=False):
-        self.m_dpath = dpath
-        self.m_params_template = params_run # will be updated/copied/complemented for every single run
-        self.m_no_parallelism = no_par
+    def __init__(self, odpath, options):
+        self.m_dpath = odpath
+        self.m_options = options
+        self.m_params_one = None # used to graph paths
 
     # Main // function
     # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     def _run(self, pdbs):
-        params_run_list = [Params_run_AF(p, *self.m_params_template.get_init_fourtuple()) for p in pdbs]
-        for r in params_run_list:
-            r.set_params(*self.m_params_template.get_params())
+        # we need to specify the correct ifpath for each run
+        # params_run_list = [copy.copy(self.m_params_one) for p in pdbs] # does not work: constructor must be called
+        params_run_list = []
+        for i in range(0, len(pdbs)):
+            params_run_list.append( Params_run_AF(pdbs[i], self.m_dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options) )
+        self.m_params_one = params_run_list[0]
 
         # If you're using Pool.map(), try using Pool.imap() or Pool.map_async() instead,
         # as these functions allow lazy iteration and reduce memory load.
@@ -69,7 +75,7 @@ class AF_filtrations_directory:
         #pool.join()  # Wait for all processes to finish
 
         self.m_results = []
-        if self.m_no_parallelism:
+        if self.m_options.m_noparflag:
             for p in params_run_list:
                 self.m_results.append( AF_filtrations_static.AF_filtrations_one_file__pool(p) )
         else:
@@ -104,7 +110,7 @@ class AF_filtrations_directory:
     def dump_results_into_csv(self):
         ## output file: pLDDT entropy
         #ofpath = "%s/%s-afstats.csv"  % (self.m_odir, self.m_dname)
-        ofpath = self.m_params_template.get_ofpath("afstats.csv")
+        ofpath = self.m_params_one.get_ofpath("afstats.csv")
 
         fp = open(ofpath, "w")
         fp.write(self.m_results[0].pretty_print_comment_and_header())
@@ -127,19 +133,19 @@ class AF_filtrations_directory:
         # print("cp", dat_cpf); print("mp", dat_mp); print("en", dat_ent)
         #ofname = "%s-afstats-fcp-x-H-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_template.get_ofpath("afstats-fcp-x-H-hmap.png")
+        ofpath = self.m_params_one.get_ofpath("afstats-fcp-x-H-hmap.png")
 
         SBL_plots.density_estimate_2D_heatmap(dat_cpf_ent, 0.05, "Fraction of positive critical points", "Persistence norm. entropy", "", ofpath, True, False, True)
 
         #ofname = "%s-afstats-cpf-x-mp-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_template.get_ofpath("afstats-cpf-x-mp-hmap.png")
+        ofpath = self.m_params_one.get_ofpath("afstats-cpf-x-mp-hmap.png")
 
         SBL_plots.density_estimate_2D_heatmap(dat_cpf_mpe, 0.05, "Fraction of positive critical points", "Mean. persistence", "", ofpath, True, False, True)
 
         #ofname = "%s-afstats-mp-x-ent-hmap.png" % self.m_dname
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_template.get_ofpath("afstats-mp-x-ent-hmap.png")
+        ofpath = self.m_params_one.get_ofpath("afstats-mp-x-ent-hmap.png")
         SBL_plots.density_estimate_2D_heatmap(dat_mpe_ent, 0.05, "Mean persistence", "Persistence norm. entropy", "", ofpath, True, False, True)
 
 
@@ -167,12 +173,12 @@ class AF_filtrations_directory:
 
         plt.xlabel("arity for CDF>=0.25")
         plt.ylabel("arity for CDF>=0.75")
-        title = "%s: arity of Calphas for the 0.25 and 0.75 percentiles" % self.m_params_template.get_odbasename()
+        title = "%s: arity of Calphas for the 0.25 and 0.75 percentiles" % self.m_params_one.get_odbasename()
         plt.legend()
         plt.title(title)
         #ofname = "%s-arity-r%d-scatter.png" % (self.m_dname, int(radius))
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_template.get_ofpath( ("arity-r%d-scatter.png" % int(radius)) )
+        ofpath = self.m_params_one.get_ofpath( ("arity-r%d-scatter.png" % int(radius)) )
 
         plt.savefig(ofpath)
         print("Dumped ",ofpath)
@@ -185,18 +191,18 @@ class AF_filtrations_directory:
         # KDE
         #ofname = "%s-arity-hmul-r%d.png" % (self.m_dname, int(radius))
         #ofpath = "%s/%s" % (self.m_odir,ofname)
-        ofpath = self.m_params_template.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
+        ofpath = self.m_params_one.get_ofpath( ("arity-hmul-r%d.png" % int(radius)) )
         SBL_plots.histogram_2D_multiplicities(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
         #SBL_plots.histogram_2D_multiplicities_and_diagonal(points, "arity at q=0.25", "arity at q=0.75", "", ofpath, True, False)
         figs_infos.append( (os.path.basename(ofpath), "Arity signatures: histogram") )
 
         # print(figs_infos)
-        caption = "Arity analysis for %s" % self.m_params_template.get_odbasename()
-        tex_label = "fig:arity-analysis-%s" % self.m_params_template.get_odbasename()
-        pdb.set_trace()
-        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, figs_infos, self.m_params_template.m_inclfig, 2, True)
+        caption = "Arity analysis for %s" % self.m_params_one.get_odbasename()
+        tex_label = "fig:arity-analysis-%s" % self.m_params_one.get_odbasename()
+
+        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, figs_infos, 2, self.m_params_one.m_inclfig, True)
         #tex_fpath = "%s/%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius))
-        tex_fpath = self.m_params_template.get_ofpath( "%s-arity-analysis-r%d.tex" % (self.m_odir,self.m_dname, int(radius)))
+        tex_fpath = self.m_params_one.get_ofpath("arity-analysis") + ("-r%d.tex" % int(radius))
 
         fp = open(tex_fpath, "w")
         fp.write(tex); fp.close()
@@ -275,7 +281,7 @@ class AF_filtrations_directory:
         Dendograms.dendrogram_and_clusters(fnames, "OT distance", matrix_dists, clust_method, self.m_odir, sel_tag, with_labels, view)
 
         # ofpath = "%s/distances-emd.txt" % self.m_dpath
-        ofpath = self.m_params_template.get_ofpath( "distances-emd.txt" )
+        ofpath = self.m_params_one.get_ofpath( "distances-emd.txt" )
         fp = open(ofpath, "w")
         for k,v in dists_emd.items():
             fp.write( ("%s %s %.3f\n" % (k[0], k[1], v)) )

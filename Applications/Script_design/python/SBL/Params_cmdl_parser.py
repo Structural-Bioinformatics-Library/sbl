@@ -26,6 +26,6 @@ class SBL_base_parser:
         base.add_argument("--view", dest="m_viewflag", action="store_true", default=False, help="View plots")
         base.add_argument("--verbose", dest="m_verbose_level", type=int, default=0, help="Verbose level")
         base.add_argument("--log", dest="m_logflag", action="store_true", default=False, help="Log file")
-        base.add_argument("--no-par", dest="m_no_parallelism", action="store_true", default=False, help="Turn parallel calculation off")
+        base.add_argument("--no-par", dest="m_noparflag", action="store_true", default=False, help="Turn parallel calculation off")
 
         return base
