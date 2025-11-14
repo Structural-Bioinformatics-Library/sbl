@@ -13,7 +13,7 @@ class SBL_base_parser: A base parser providing default ubiquitous options
 
 
 #i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_zero,
 ##  Long: A base class to automatically setup data members from kwargs
 ##  Short: A base class to automatically setup data members from kwargs
 ## }
@@ -35,7 +35,7 @@ class Params_zero:
         return getattr(self, aname, None)
 
 #i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_IO,
 ##  Long: A base class handling paths and filenames for outputs
 ##  Short: A base class handling paths and filenames for outputs
 ## }
@@ -124,13 +124,11 @@ class Params_IO:
         return ofpath
 
 #i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_interaction,
 ##  Long: A base class handling all interaction parameters ie verbose/view/logfile
 ##  Short: A base class handling all interaction parameters ie verbose/view/logfile
 ## }
 #i################################################################################
-
-
 class Params_interaction:
     def __init__(self, odpath, verbose_level, viewflag, logflag):
         self.m_odpath = odpath
@@ -177,7 +175,7 @@ class Params_interaction:
             self.m_logfile.write(msg + "\n")
 
 #i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_base,
 ##  Long: The base class to inherit from to enjoy automatic handling of output and interaction modes
 ##  Short: The base class to inherit from to enjoy automatic handling of output and interaction modes
 ## }
@@ -192,7 +190,7 @@ class Params_base(Params_IO, Params_interaction):
         return self._get_ofpath(self.get_params_signature(), suffix)
 
 #i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base:: ,
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::SBL_base_parser,
 ##  Long: A base parser providing default ubiquitous options
 ##  Short: A base parser providing default ubiquitous options
 ## }

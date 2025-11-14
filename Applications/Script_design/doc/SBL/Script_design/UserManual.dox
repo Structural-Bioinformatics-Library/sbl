@@ -15,11 +15,61 @@ Here, you should provide the User Manual of your package.
 
 
 
+
+
+
+
+\section sec-Script_design-goals  Python scripting for computer experiments
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides guidelines and simple classes to 
+write python scripts which are simple, effective, versatile, maintainable, and elegant.
+As suggested by the package logo, it  proposes a coherent framework for:
+
+\li <b> CLI options:</b> provide a well document set of command line options, 
+enabling calculations in a variety of situations ranging
+from a unique file to an entire directory.
+
+\li <b> Parallelism:</b> enable calculations in parallel to exploit all cores of a machine.
+
+\li <b> Output files: </b> Deliver property named serialized files / XML files
+
+\li <b> User interaction: </b> enable user interactions and suitable feedback mode--possibly logged
+in a log file--even if the parallel mode is activated.
+
+\li <b>Statistical analysis: </b> provide a statistical analysis mode exploiting the computed XML files.
+
+\li <b>Tex report:</b> possibly provide  a report mode delivering 
+a tex report containing statistics, tables and figures, ready for compilation.
+
+\section sec-Script_design-des Overall design
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Script_design-classes Classes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+
+The main python classes provided are :
+
+\li Script_design, SBL::Params_base::Params_zero :
+
+\li Script_design, SBL::Params_base::Params_IO :
+
+\li Script_design, SBL::Params_base::Params_interaction :
+
+\li Script_design, SBL::Params_base::Params_base :
+
+\li Script_design, SBL::Params_base::SBL_base_parser :
+
+
 \anchor fig-anchor
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/params-classes-hierarch.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/params-classes-hierarchy.png" height="300"/>
 </td></tr>
 <tr><td class="caption">
 <b> The hierarchy of classes used to handle parameters of an application </b>
@@ -28,67 +78,70 @@ Here, you should provide the User Manual of your package.
 </center>
 
 
+
+
+
+
+\subsection sec-Script_design-example Example
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider a class performing a non trivial processing / implementing a specific algorithm -- we use
+the class SBL::Cluster_ksubspace::SESC_model from the package \sbl_ref_package{Cluster_ksubspace}.
+
+We recommend to define one class for the (hyper-)parameters of the algorithm,
+and one class for the statistics, as follows:
+
 \code
-class Params_run_AF(Params_base, Params_zero):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
-        # set manually the options for IO and interaction
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+# Run parameters
+class Params_run_SESC(Params_IO):
 
-        # set automatically the options for the AF analysis application
-        needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
-        Params_zero.configure(self, needed, **vars(options))
+    def __init__(self, fpath, iodir, scan_cells):
+        super().__init__(fpath, iodir)
 
-    # no params of real interest to add them to the ofnames
     def get_params_signature(self):
-        return ""
+        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
+    def get_ofpath(self, suffix):
+        return self._get_ofpath(self.get_params_signature(), suffix)
+
+# Statistics
+class Stats_SESC(Params_IO):
+
+    def __init__(self, fpath, iodir):
+        super().__init__(fpath, iodir)
+
+   def get_ofpath(self, run_signature, suffix):
+        return self._get_ofpath(run_signature, suffix)
+
+   def dump_xml(self, params_run):
+        ofpath = self.get_ofpath(params_run.get_params_signature(), r"-stats.xml")
 
 \endcode
 
+Note that both classes inherit from SBL::Params_handler::Params_IO, so that they handle coherently
+the filenames for dumps.
+
+
+\section sec-Script_design-par Parallelism
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Parallelism or not.</b>
+Assuming that the main class provides a static function, running a  batch of calculations
+in parallel is easily done as follows:
 
 \code
-class AF_filtrations_analysis:
-
-    def __init__(self, params_run):
-    ...
+def run_one_calculation(params_run):
+    return SESC_model.analysis_SESC(params_run)
 \endcode
-
-
-\section enduser-params Running experiments in python
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The following suggest a simple, effective and rigorous way to perform experiments in python,
-so as to manager coherently the input/outputs, and also handle parallel calculations.
-It proposes a coherent management of:
-
-\li command line options,
-\li the interaction parameters,
-\li the input directories,
-\li parallel calculations.
-
-\subsection enduser-params-interaction Runs and interaction
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The class SBL::Params_handler::Params_interaction(Params_IO)
-is a simple class primarily recording three pieces of information:
-
-\li Inherit from Params_IO since it has to set properly the output directory for the log file;
-
-\li verbose_level : from 0 to 3 (no information dumped, maximum information dumped);
-
-\li view : to indicate whether interactive displays should be activated;
-
-\li logflag : to indicate whether the information dumped should be so
-in the terminal or in a log file.  This latter functionality is
-implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
-
-For an executable python script, the
-instance of this class is typically created from parameters passed to the command line parser:
+which is invoked with:
 \code
- params_int = Params_interaction(self.m_options.iodir, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+    pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+    clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
 \endcode
 
-\subsection enduser-params-IO Runs and IO
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Script_design-cli Output files
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 
 <br><p><b> Input-Outputs.</b>
@@ -147,99 +200,18 @@ class Params_IO:
 Important facts about odpath:
 \li if string not starting with "/": idpath/string used
 \li string starting with "/": absolute path
-\li nothing: idpath/results is used"
+\li nothing: idpath/results is used
 
-Note that the <em>_get_ofpath() </em> function combines four pieces of information:
+Note that the <em>_get_ofpath </em> function combines four pieces of information:
 
 \li the directory hosting outputs -- input-directory/results or user defined directory,
 \li the input filename,
 \li the parameters of the run,
 \li the specific suffix used for this dump, for exaple -stat.txt --diagram.png --features.csv --graph.odt, etc.
 
-<br><p><b> Associated command line parser.</b>
-The class SBL::Params_parser::SBL_base_parser
-defines std options to be reused in most if not all python scripts:
-\code
-    @staticmethod
-    def get_base_parser():
-        """
-        A base parser for the following options:
-        * input/output: input file paths + idpath (if whole dir to be processed) + odpath
-        * interaction params: view + verbose + log
-        * calculation in parallel or not
-        * repeats of the calculation
-        """
-        base = argparse.ArgumentParser(add_help=False)  # <-- important!
-        base.add_argument("-f", "--ifpaths", dest="ifpaths", nargs='+', default=[], help="File path for the cluster to be analyzed -- matrix n x d format")
-        base.add_argument("--idpath", dest="idpath", default=".",  help="Input directory path")
-        base.add_argument("--odpath", dest="odpath", default=None, help="Output directory path --relative or absolute")
-        base.add_argument("--inclfig", dest="inclfig", default=None, help="Include figure prefix--e.g. fig")
-        base.add_argument("--view", dest="view", action="store_true", default=False, help="View plots")
-        base.add_argument("--verbose", dest="verbose_level", type=int, default=1, help="Verbose level")
-        base.add_argument("--log", dest="log", action="store_true", default=False, help="Log file")
-        base.add_argument("--no-par", dest="no_parallelism", action="store_true", default=False, help="Turn parallel calculation off")
-        base.add_argument("--repeats", type=int, default=3, dest="R", help="Number of repeats")
-        return base
-\endcode
 
-Using it, one easily define a specific parser providing new command line options.
-Here is a snippet from sbl-cluster-analysis.py, from the package \sbl_ref_package{Cluster_analysis}:
-
-\code
-from SBL.Params_parser import *
-
-base_parser = SBL_base_parser.get_base_parser()
-parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-...
-parser.add_argument("--analysis", nargs='+', dest="analysis", default=["all"], help="Analysis: dtm pca sesc spli pm all")
-...
-options = parser.parse_args()
-proj   = Cluster_analyzer(options)
-proj.run()
-
-\endcode
-
-
-\subsection enduser-params-appli The algorithm/main class level: run params and statistics
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Consider a class performing a non trivial processing / implementing a specific algorithm -- we use
-the class SBL::Cluster_ksubspace::SESC_model from the package \sbl_ref_package{Cluster_ksubspace}.
-
-We recommend to define one class for the (hyper-)parameters of the algorithm,
-and one class for the statistics, as follows:
-
-\code
-# Run parameters
-class Params_run_SESC(Params_IO):
-
-    def __init__(self, fpath, iodir, scan_cells):
-        super().__init__(fpath, iodir)
-
-    def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
-    def get_ofpath(self, suffix):
-        return self._get_ofpath(self.get_params_signature(), suffix)
-
-# Statistics
-class Stats_SESC(Params_IO):
-
-    def __init__(self, fpath, iodir):
-        super().__init__(fpath, iodir)
-
-   def get_ofpath(self, run_signature, suffix):
-        return self._get_ofpath(run_signature, suffix)
-
-   def dump_xml(self, params_run):
-        ofpath = self.get_ofpath(params_run.get_params_signature(), r"-stats.xml")
-
-\endcode
-
-Note that both classes inherit from SBL::Params_handler::Params_IO, so that they handle coherently
-the filenames for dumps.
-
-\subsection enduser-params-script The application/script level
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\section sec-Script_design-use User interaction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <br><p><b> Parameters: interaction versus run.</b>
 
@@ -255,19 +227,17 @@ params_run = Cluster_analysis_params(fpath, self.m_options.iodpath, self.m_optio
 params_run.set_params_interaction(params_int)
 \endcode
 
-<br><p><b> Parallelism or not.</b>
-Assuming that the main class provides a static function, running a  batch of calculations
-in parallel is easily done as follows:
 
-\code
-def run_one_calculation(params_run):
-    return SESC_model.analysis_SESC(params_run)
-\endcode
-which is invoked with:
-\code
-    pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-    clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
-\endcode
+
+\section sec-Script_design-sta Statistical analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Script_design-tex Tex reporting
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Script_design-exa Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 As illustrations, the reader may consult:
 
@@ -277,33 +247,16 @@ As illustrations, the reader may consult:
 to investigate properties of AlphaFold predictions.
 
 
+\li Inherit from Params_IO since it has to set properly the output directory for the log file;
+\li verbose_level : from 0 to 3 (no information dumped, maximum information dumped);
+\li view : to indicate whether interactive displays should be activated;
+\li logflag : to indicate whether the information dumped should be so
+in the terminal or in a log file.  This latter functionality is
+implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
 
-\section sec-Script_design-goals  Goals: bla bla
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+For an executable python script, the
+instance of this class is typically created from parameters passed to the command line parser:
 
-\section sec-Script_design-using  Using Script_design
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-Script_design-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-Script_design-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-Script_design-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\section sec-Script_design-plugins  Visualization, Plugins, GUIs
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-Script_design-algos   Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-Script_design-code  Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\section sec-Script_design-depend  External dependencies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{Script_design}
 */

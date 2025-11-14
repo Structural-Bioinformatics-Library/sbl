@@ -38,7 +38,6 @@ import ot.plot
 
 def emd(args):
     max_arity, i, j, Yi_prime, Yj_prime = args
-
     bins = np.arange(max_arity, dtype=np.float64) # bin positions:range 0..n-1
     M = ot.dist(bins.reshape((max_arity, 1)), bins.reshape((max_arity, 1)))
     d = ot.emd2(Yi_prime, Yj_prime, M)  # cost since emd() returns the matrix
