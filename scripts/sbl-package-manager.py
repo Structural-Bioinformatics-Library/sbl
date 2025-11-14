@@ -588,7 +588,7 @@ class SBL_package_creator:
 parser = OptionParser()
 parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
 parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (Core::CADS, Core::GT, Core::CSB, Models, Applications)")
-parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
+parser.add_option("-g", dest="application_group", type="string",  help="For applications only, group: Data Management/Data Analysis/pace Filling Model/Conformational Analysis/Assemblies/Integrated Analysis")
 parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages with their executables if any (excluding examples and tests)")
