@@ -62,7 +62,7 @@ pytest = ">=9.0.0,<10"
 fast_float = ">=8.1.0,<9"
 
 [pypi-dependencies]
-pymupdf = ">=1.26.6, <2"
-tkinterweb = ">=4.8.1, <5"
-pyqt6 = ">=6.10.0, <7"
-pyqt6-webengine = ">=6.10.0, <7"
+pymupdf = "*"
+tkinterweb = "*"
+pyqt6 = "*"
+pyqt6-webengine = "*"
