@@ -278,7 +278,8 @@ class AF_filtrations_analysis:
         self.m_tex_incl_dir = "filtrations" # todo: remove
 
         self.m_is_AF_model = False
-        if re.search("AF-", params_run.get_attr("m_ifpath")) is not None:
+        ifpath = params_run.get_attr("m_ifpath")
+        if ifpath is None or re.search("AF-", ifpath) is not None:
             self.m_is_AF_model = True
 
         # radii for arity
@@ -338,6 +339,7 @@ class AF_filtrations_analysis:
 
 
     def uf_pLDDT(self):
+
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
         if self.m_params_run.m_B_factor_range is not None:

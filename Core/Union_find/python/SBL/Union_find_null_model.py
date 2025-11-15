@@ -8,9 +8,12 @@ import bisect
 
 from SBL.Union_find import *
 
-def getenv_or_die(name):
+def getenv_or_die(name, msg=None):
     if not(name in os.environ.keys()):
-        sys.exit(("The env. %s must be defined. exiting." % name))
+        err = "The env. %s must be defined. exiting." % name
+        if msg is not None:
+           err += msg
+        sys.exit(err)
     else:
         return os.environ.get(name)
 
@@ -100,7 +103,7 @@ class UF_null_model:
 
     @staticmethod
     def get_MC_pvalue_ofpath(n, B):
-        odir = getenv_or_die("afdb") + "/pval-B%d" % B
+        odir = getenv_or_die("AFDB", "From get_MC_pvalue_ofpath") + "/pval-B%d" % B
         if not os.path.exists(odir):
             cmd = "mkdir %s" % odir
             os.system(cmd)

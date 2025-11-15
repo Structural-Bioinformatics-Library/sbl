@@ -67,13 +67,7 @@ class Project:
             cmd = "touch %s" % fpath
             os.system(cmd)
 
-            # old
-            #params_run = Params_run_AF(fpath, self.m_options.radii, self.m_options.quantiles, self.m_options.B_factor_range, self.m_options.dump_per_model)
-            #params_run.set_params_int(params_int)
-            # old rf = AF_filtrations_analysis(fpath, self.m_options.radii, self.m_options.quantiles, af_imode, self.m_options.B_factor_range, self.m_options.odpath)
-            params_run = Params_run_AF(None, odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log, self.m_options)
-            #params_run.set_params(self.m_options.m_radii, self.m_options.m_quantiles, self.m_options.m_B_factor_range, self.m_options.m_pval_alpha, self.m_options.m_dump_per_model)
-
+            params_run = Params_run_AF("nullModel", odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
             rf = AF_filtrations_analysis(params_run)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
             rf.UF_null_model(self.m_options.m_N, self.m_options.m_nm_range, self.m_options.m_nm_mode)
@@ -86,7 +80,7 @@ class Project:
             B=2000
             if  len(self.m_options.m_pval_N_range) != 2:
                 print("Provide the values for nmin and nmax")
-                files  = glob.glob( ("%s/pval-B%s/*" % (getenv_or_die("afdb"), B) ))
+                files  = glob.glob( ("%s/pval-B%s/*" % (getenv_or_die("AFDB"), B) ))
                 files_str = ' '.join(files)
                 #nums = re.findall(r"-n[\d+]\.txt", files_str)
                 nums = [int(n) for n in re.findall(r"-n(\d+)\.txt", files_str)]
