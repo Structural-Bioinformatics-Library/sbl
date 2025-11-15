@@ -610,10 +610,9 @@ class AF_filtrations_analysis:
     def run(self):
         # loading the model
         pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_params_run.get_ifpath())
-        msg = "=== Processing " + str(self.m_params_run.get_ifpath()) + str(self.m_params_run.get_ifname()) + str(len(pairs))
+        msg = "=== Processing " + str(self.m_params_run.get_ifpath()) + str(self.m_params_run.get_ifname()) + ", #a.a. " + str(len(pairs))
         self.m_params_run.write(msg)
-        self.m_params_run.write(("\t B factor range is " + str(self.m_params_run.m_B_factor_range)))
-
+        #self.m_params_run.write(("\t B factor range is " + str(self.m_params_run.m_B_factor_range)))
 
         if pairs == False:
             return False
