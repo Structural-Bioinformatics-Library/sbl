@@ -82,11 +82,11 @@ class PL_encoding:
 # Main class
 #i################################################################################
 class PL_simplify_np:
-    def __init__(self, xvalues, yvalues, threshold, verbose=False, view=False):
+    def __init__(self, xvalues, yvalues, threshold, verbose_level=0, view=False):
         self.m_xvalues = xvalues
         self.m_yvalues  = yvalues
         self.m_t = threshold
-        self.m_verbose = verbose
+        self.m_verbose_level = verbose_level
         self.m_view = view
 
         self.m_N = len(self.m_yvalues)
@@ -147,7 +147,7 @@ class PL_simplify_np:
         #code = [self.m_active[i].pp() for i in range(0, len(self.m_active))]
         code = [self.m_active[i].pp() for i in range(0, len(self.m_active))]
         #code = ''.join([self.m_active[i].get_status() for i in range(0, len(self.m_active))])
-        if self.m_verbose:
+        if self.m_verbose_level>=3:
             print("Seq encoding:", code)
 
     def active_pair_diff(self, i, j):
@@ -177,7 +177,7 @@ class PL_simplify_np:
                 pq.push( PQ_item(ple_l, ple_i, diff_l) )
             elif diff_r < self.m_t:
                 pq.push( PQ_item(ple_i, ple_r, diff_r) )
-        if self.m_verbose:
+        if self.m_verbose_level>=3:
             print("PQ size: ", pq.size())
         return pq
 
@@ -203,7 +203,7 @@ class PL_simplify_np:
         assert(len(cancelled)+len(alive) == len(self.m_active))
 
         msg = [r.pp() for r in alive_sorted]; # print(msg)
-        if self.m_verbose:
+        if self.m_verbose_level>=3:
             msg = "Simplif iteration completed, stats on nodes: all dead alive: %d %d %d" % \
                 (len(self.m_active), len(cancelled), len(alive));
             print(msg)
@@ -216,17 +216,17 @@ class PL_simplify_np:
         while True:
             pq = self.init_pairs_in_active()
             if pq.size() == 0:
-                if self.m_verbose:
+                if self.m_verbose_level>=3:
                     print("No pair to cancel")
                 break
             msg  = "\n=== Simplif iteration %d with %d pairs i.e. %d nodes" % (i, pq.size(), 2*pq.size())
-            if self.m_verbose:
+            if self.m_verbose_level>=3:
                 print(msg);
             i += 1
             self._simplify(pq)
 
         peaks = [r.m_index for r in self.m_active]
-        if self.m_verbose:
+        if self.m_verbose_level>=3:
             print(peaks, len(peaks))
 
         # plt.plot(range(0, self.m_N), self.m_yvalues, marker='o', linestyle='-', color='b')#, label="Polyline")
