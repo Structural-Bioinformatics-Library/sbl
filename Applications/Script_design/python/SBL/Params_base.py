@@ -46,12 +46,12 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
-        self.m_ifpath = None
-        self.m_idpath = None
-        self.m_ifname = None
-        self.m_ifname_nosuffix = None
-        self.m_odbasename = None
-        self.m_odpath = None
+        self.m_ifpath = None   # input file path
+        self.m_idpath = None   # directory of the previous
+        self.m_ifname = None   # input file name
+        self.m_ifname_nosuffix = None # input file name without suffix
+        self.m_odbasename = None      # output directory basename
+        self.m_odpath = None          # output directory path
         self.configure(ifpath, odpath)
 
     def configure(self, ifpath, odpath):
@@ -139,10 +139,10 @@ class Params_IO:
 #i################################################################################
 class Params_interaction:
     def __init__(self, odpath, verbose_level, viewflag, logflag):
-        self.m_odpath = odpath
-        self.m_verbose_level = verbose_level
-        self.m_viewflag = viewflag
-        self.m_logflag = logflag
+        self.m_odpath = odpath                # output directory path
+        self.m_verbose_level = verbose_level  # verbose level
+        self.m_viewflag = viewflag            # pop up windows during execution
+        self.m_logflag = logflag              # log file flag
         # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
         self.m_logfile = None
 

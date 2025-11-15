@@ -12,7 +12,6 @@
 \tableofcontents
 
 
-
 \section sec-Script_design-goals  Python scripting for computer experiments
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -27,11 +26,7 @@ for all files contained in a directory, and to store the results coherently.
 As examples, one may consider the processing of set of PDB files, of a set of txt/csv files
 representing \eql{n\times d} input matrices for numpy, etc.
 
-A single execution is simply termed  <em>one run</em>, and will be managed via  a specification
-encoded in a class instance called  <em>params_one run</em>.
-
-
-<p><b>To be accomodated.</b>
+<p><b>Wishlist. </b>
 As suggested by its logo, this package proposes a coherent framework to handle:
 
 \li <b> command line options (CLI options):</b> provide a well document set of command line options,
@@ -50,6 +45,17 @@ in a log file--even if the parallel mode is activated.
 \li <b>Tex report:</b> possibly provide  a report mode delivering
 a tex report containing statistics, tables and figures, ready for compilation.
 
+<p><b>Terminology.</b> The following terms are used in the sequel:
+
+\li One run and the class <b> Params_my_application</b>:
+a  single execution be managed via  a specification
+encoded in an instance of the class  <b>Params_my_application</b>.
+
+\li <b>My_algorithm </b>: the class implementing the algorithm at hand, whose execution if fully determined
+by the parameters available in one instance of Params_my_application.
+
+\li <b>My_application</b>: the class tying all pieces together, in particular the execution
+and the statistics.
 
 \section sec-Script_design-des Overall design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -66,7 +72,7 @@ The design of this class -- Fig. \ref fig-params-hierarchy, uses
  list of explicit arguments.
 
 \li an automatic initialization using a variable number of arguments passes via the **kwargs
-mechanism. Importantly, the dictionary converted to  <b>**kwargs</bf> is the one returned
+mechanism. Importantly, the dictionary converted to  <b>**kwargs</b> is the one returned
 by the command line parser.
 
 <p> This said, the main python classes provided are :
@@ -81,9 +87,9 @@ by the command line parser.
 
 \li SBL::Params_base::SBL_base_parser : a base parser providing default ubiquitous options.
 
-\li Params_application_for_one_run(Params_base, Params_zero):
-\toblue{the class used to store all the parameters used for one run. It inherits
-from Params_base, Params_zero, which are properly initialized as detailed below.}
+\li Params_my_application(Params_base, Params_zero):
+the class used to store all the parameters used for one run. It inherits
+from Params_base, Params_zero, which are properly initialized as detailed below.
 
 \anchor fig-params-hierarchy
 <center>
@@ -99,27 +105,6 @@ from Params_base, Params_zero, which are properly initialized as detailed below.
 
 
 
-
-\section sec-Script_design-par Parallelism
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-To enable parallel calculations, we require:
-
-\li a list params_all_runs of instances of the class Params_my_application, each corresponding to one run;
-\li a static function performing one run, say run_one_calculation(), returning the result of the execution.
-
-With this the code is as simple as:
-
-\code
-def run_one_calculation(params_one_run):
-    my_class = My_class(params_one_run)
-    return my_class.run() # or return my_class() if __call__ is available
-\endcode
-which is invoked with:
-\code
-    pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-    results = pool.map(run_one_calculation, params_all_runs)
-\endcode
 
 
 \section sec-Script_design-cli Output files
@@ -140,11 +125,13 @@ which dumps are performed.
 
 As evidenced by the code below, two important mechanisms are:
 
-<b>Output directory self.m_odpath.</b> Set from three modalities:
+<b>Output directory path stored in self.m_odpath.</b>
+Instantiating the class requires an input file (via ifpath) or an explicit (absolute/relative) output
+directory. The output directory path is set from three options:
 
-\li case 1: absolute output directory passed: use it
-\li case 2: relative output directory path passed: use as subdir of self.m_odpath
-\li case 3: output directory is self.m_idpath + "/results"
+\li case 1: absolute output directory passed: use it,
+\li case 2: relative output directory path passed: use as subdir of self.m_odpath,
+\li case 3: output directory is self.m_idpath + "/results".
 
 <b> Function get_ofpath() to obtain an output file path.</b>
 This important function is used to obtain the filepath i.e. directory + filename
@@ -162,12 +149,12 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
-        self.m_ifpath = None
-        self.m_idpath = None
-        self.m_ifname = None
-        self.m_ifname_nosuffix = None
-        self.m_odbasename = None
-        self.m_odpath = None
+        self.m_ifpath = None   # input file path
+        self.m_idpath = None   # directory of the previous
+        self.m_ifname = None   # input file name
+        self.m_ifname_nosuffix = None # input file name without suffix
+        self.m_odbasename = None      # output directory basename
+        self.m_odpath = None          # output directory path
         self.configure(ifpath, odpath)
 
     def _get_ofpath(self, params_signature, suffix):
@@ -187,54 +174,100 @@ class Params_IO:
         return ofpath
 \endcode
 
+\tored{Examples:}
+\li one for a file
+\li one for global stats
 
 \section sec-Script_design-use User interaction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\ref fig-params-hierarchy :
 
-\li Inherit from Params_IO since it has to set properly the output directory for the log file;
-\li verbose_level : from 0 to 3 (no information dumped, maximum information dumped);
-\li view : to indicate whether interactive displays should be activated;
-\li logflag : to indicate whether the information dumped should be so
-in the terminal or in a log file.  This latter functionality is
+We assume the user interaction is specified as follows:
+
+\li verbose_level : an integer from 0 (no information dumped) to 3 (maximum information dumped);
+
+\li view : a boolean flag stating whether interactive displays should be activated -- e.g. 3D graphics or plots;
+
+\li logflag : to indicate whether the information dumped according to the verbose level
+should be so in the terminal or in a log file.  This latter functionality is
 implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
 
-
-<br><p><b> Parameters: interaction versus run.</b>
-
-Using the command line parser, one creates in turn the instance of
-the class for the interaction params and the run params:
+These data members are explicitly initialized from the constructor, see below.
 
 \code
-from SBL.Params_handler import *
-
-params_int = Params_interaction(self.m_options.iodpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-
-params_run = Cluster_analysis_params(fpath, self.m_options.iodpath, self.m_options.analysis)
-params_run.set_params_interaction(params_int)
+class Params_interaction:
+    def __init__(self, odpath, verbose_level, viewflag, logflag):
+        self.m_odpath = odpath                # output directory path
+        self.m_verbose_level = verbose_level  # verbose level
+        self.m_viewflag = viewflag            # pop up windows during execution
+        self.m_logflag = logflag              # log file flag
+        # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
+        self.m_logfile = None
 \endcode
 
 
 \section sec-Script_design-ass Assembling the final class
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{synthesis here???}
+Let us recap how these pieces are glued together -- see snippet below:
 
-Let us recap how the class Params_my_application is assembled:
+<ol>
+<li> Write an options parser and pass the options parsed to the constructor of <b>My_application.</b>.
+</li>
 
-\li 1. Write an options parser
-\li 2. Create an instance of My_application by passing
-(i) explicitly the arguments
-(ii) the remaining arguments via options \tored{My_algorithm}
-\li 3. Collect the files to be processed from the CLI, and create
-one instance of Params_one_run
-\li 4. Run the individual calculations.
+<li>
+In the function <em>run() </em> of that class,
+collect the files to be processed from the CLI.
+Then, create
+one instance of Params_my_application by passing the arguments as follows:
+
+<ol>
+<li> (i) explicitly the arguments to handle input/output (class Params_IO) and interaction (class Params_interaction)</li>
+<li> (ii) the remaining arguments via options (class Params_my_application)</li>
+</ol>
+
+<li>
+Run the individual calculations from the class My_application.
+</li
+</ol>
 
 
+\code
+parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+parser.add_argument("--ifpaths", nargs='*', default=[], dest="ifpaths", help="Input file paths")
+...
 
-\section sec-Script_design-sta Statistical analysis
+options = parser.parse_args()
+proj   = My_application(options)
+proj.run()
+\endcode
+
+
+\section sec-Script_design-par Parallel execution
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+To enable parallel calculations, we require:
+
+\li a list params_all_runs of instances of the class Params_my_application, each corresponding to one run;
+\li a static function performing one run, say run_one_calculation(), returning the result of the execution.
+
+With this the code is as simple as:
+
+\code
+def run_one_calculation(params_one_run):
+    my_algo = My_algorithm(params_one_run)
+    return my_algo.run() # or return my_class() if __call__() is implemented
+\endcode
+which is invoked with:
+\code
+    pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+    results = pool.map(run_one_calculation, params_all_runs)
+\endcode
+
+\section sec-Script_design-sta Statistical analysis and latex reporting
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Statistical analysis.</b>
 
 We assume the results of all execution are available as:
 \li Case 1: a list of instances of a class Results, see Section \ref sec-Script_design-par,
@@ -248,9 +281,9 @@ In both cases, it is straightforward to compute statistics, plots, etc, and dump
 them property into files whose paths are provided by any instance of params_one_run --
 via inheritance from the class Params_IO.
 
+<br><p><b> Tex reporting.</b>
 
-\section sec-Script_design-tex Tex reporting
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \section sec-Script_design-exa Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
