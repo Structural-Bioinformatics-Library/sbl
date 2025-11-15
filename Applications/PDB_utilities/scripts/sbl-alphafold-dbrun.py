@@ -67,7 +67,8 @@ class Project:
             cmd = "touch %s" % fpath
             os.system(cmd)
 
-            params_run = Params_run_AF("nullModel", odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
+            ofname = "nullModel-N%d" % self.m_options.m_N
+            params_run = Params_run_AF(ofname, odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
             rf = AF_filtrations_analysis(params_run)
             rf.set_persistence_thresholds([0.5]) # do not plot persistent points for the null model simulation
             rf.UF_null_model(self.m_options.m_N, self.m_options.m_nm_range, self.m_options.m_nm_mode)

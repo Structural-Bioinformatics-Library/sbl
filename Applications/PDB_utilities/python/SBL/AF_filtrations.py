@@ -610,9 +610,9 @@ class AF_filtrations_analysis:
     def run(self):
         # loading the model
         pairs, self.m_points = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_params_run.get_ifpath())
-
-        print("=== Processing ", self.m_params_run.get_ifpath(), self.m_params_run.get_ifname(), len(pairs))
-        print("\t B factor range is ", str(self.m_params_run.m_B_factor_range))
+        msg = "=== Processing " + str(self.m_params_run.get_ifpath()) + str(self.m_params_run.get_ifname()) + str(len(pairs))
+        self.m_params_run.write(msg)
+        self.m_params_run.write(("\t B factor range is " + str(self.m_params_run.m_B_factor_range)))
 
 
         if pairs == False:
@@ -652,7 +652,7 @@ class AF_filtrations_analysis:
             fp.write(tex); fp.close()
 
         if self.m_params_run.get_vbl():
-            print("Dumped ", tex_fpath)
+            self.m_params_run.write("Dumped " + tex_fpath)
 
 
         # dump all statistics for that file
@@ -664,7 +664,7 @@ class AF_filtrations_analysis:
             fp.write(self.m_filtrations_result.pretty_print_comment_and_header())
             fp.write(self.m_filtrations_result.pretty_print())
             fp.close()
-            print("Dumped ",ofpath)
+            self.m_params_run.write("Dumped " + ofpath)
 
         # pymol picture
         if self.m_params_run.m_dump_per_model:
@@ -680,9 +680,9 @@ class AF_filtrations_analysis:
 
 
             if len(ofpaths)==1:
-                print("Dumped ",ofpaths[0])
+                self.m_params_run.write("Dumped " + ofpaths[0])
             else:
-                print("Dumped ",ofpaths)
+                self.m_params_run.write("Dumped " + ofpaths)
             self.m_figs_infos.append( (pict_fname, "3D view") )
             if self.m_params_run.view():
                 for p in ofpaths:
