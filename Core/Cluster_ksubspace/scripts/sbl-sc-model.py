@@ -42,7 +42,7 @@ class Project:
     def stats_mode(self, dpath, pattern):
         print("here")
 
-        params_int = Params_interaction(self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+        params_base = Params_base(None, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.view, self.m_options.log)
 
         # ATT: glob uses the shell filetering mechanisms
         # nb: glob.glob() does not accept a regex
@@ -81,7 +81,7 @@ class Project:
         # Comparison of BFGS and exact
         title = f"Spherical cluster model for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
-        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_int, title, ofpath)
+        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_io, title, ofpath)
 
         # stacked barplot
         title = f"Num steps by type for {pattern}"
@@ -93,40 +93,40 @@ class Project:
             traj = [line for line in lines if re.search(r"^<traj>", line.rstrip())]
             assert(len(traj)==1)
             xml_data_list.append(traj[0])
-        Prod_SESC.eta_to_stacked_barplot(etas, xml_data_list, params_int, title, ofpath)
+        Prod_SESC.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
 
         title = f"Time ratio Exact/BFGS for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
-        Prod_SESC.eta_to_scatter(etas, time_ratios, params_int, "eta", "Time ratio", title, ofpath)
+        Prod_SESC.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
         # ofpath = f"{dpath}/{pattern}-SC-Feta-ratios.png"
-        # Prod_SESC.eta_to_scatter(etas, values_ratios, params_int, "eta", "Value ratio", title, ofpath)
+        # Prod_SESC.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
 
         title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-dist-comparisons.png"
-        Prod_SESC.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_int, title, ofpath)
+        Prod_SESC.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
         Prod_SESC.tex_report(dpath, pattern)
 
     def run_mode(self):
-        if self.m_options.mode == "run":
+        if self.m_options.m_mode == "run":
             ifpaths = []
-            if len(self.m_options.ifpaths)>0:
-                ifpaths = [f for f in self.m_options.ifpaths if os.path.exists(f)]
-            elif self.m_options.idpath:
-                ifpaths = glob.glob( ("%s/*.txt" % self.m_options.idpath) )
+            if len(self.m_options.m_ifpaths)>0:
+                ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
+            elif self.m_options.m_idpath:
+                ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
             params_run_list = []
-            for eta in self.m_options.etas:
+            for eta in self.m_options.m_etas:
                 assert(eta>0 and eta<1)
                 for ifpath in ifpaths:
-                    params_run = Params_run_SESC(ifpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log, eta, self.m_options)
+                    params_run = Params_run_SESC(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, eta, self.m_options)
                     params_run_list.append( params_run )
 
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
             #clusters_stats = pool.map(run_one_calculation, params_run_list)
-            if self.m_options.no_parallelism is False:
+            if self.m_options.m_noparflag is False:
                 pool = multiprocessing.Pool()  # Create a multiprocessing Pool
                 clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
                 pool.close()  # Close the pool
@@ -138,27 +138,27 @@ class Project:
                     SESC_model.analysis_SESC(p)
 
 
-        elif self.m_options.mode == "stats":
+        elif self.m_options.m_mode == "stats":
             sys.exit("Not implemented yet")
         else:
             sys.exit("Specify mode:run stats")
 
 
     def run(self):
-        if self.m_options.mode == "run":
+        if self.m_options.m_mode == "run":
             self.run_mode()
-        elif self.m_options.mode == "stats":
+        elif self.m_options.m_mode == "stats":
             if self.m_options.pattern is None:
                 sys.exit("I need a pattern to locate the xml files")
-            self.stats_mode(self.m_options.idpath, self.m_options.pattern)
-        elif self.m_options.mode == "glob":
-            Prod_SESC.glob_analysis(self.m_options.odpath)
-        elif self.m_options.mode == "visu":
-            assert(len(self.m_options.etas)>0)
-            assert(len(self.m_options.ifpaths)>0)
+            self.stats_mode(self.m_options.m_idpath, self.m_options.m_pattern)
+        elif self.m_options.m_mode == "glob":
+            Prod_SESC.glob_analysis(self.m_options.m_odpath)
+        elif self.m_options.m_mode == "visu":
+            assert(len(self.m_options.m_etas)>0)
+            assert(len(self.m_options.m_ifpaths)>0)
 
             visu = SESC_visu()
-            visu(self.m_options.ifpaths, self.m_options.etas, self.m_options.trajectory)
+            visu(self.m_options.m_ifpaths, self.m_options.m_etas, self.m_options.m_trajectory)
 
 ##===============================================================================
 # options
