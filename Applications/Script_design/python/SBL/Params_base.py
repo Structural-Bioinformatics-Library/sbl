@@ -154,6 +154,8 @@ class Params_interaction:
 
     def open(self):
         if self.m_logflag:
+            if not os.path.exists(self.m_odpath):
+                os.system( "mkdir " + self.m_odpath )
             ofpath = "%s/log.txt" % self.m_odpath
             self.m_logfile = open(ofpath, "a")
 
@@ -193,6 +195,7 @@ class Params_base(Params_IO, Params_interaction):
 
     def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
         Params_IO.__init__(self, fpath, odpath)
+        # NB: use self.m_odpath set in  Params_IO.__init__
         Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
 
     def get_ofpath(self, suffix):
