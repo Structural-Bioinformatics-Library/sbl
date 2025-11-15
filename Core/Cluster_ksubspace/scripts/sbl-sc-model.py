@@ -23,8 +23,9 @@ import matplotlib.pyplot as plt
 import itertools
 
 from SBL.SESC_model import *
-from SBL.Params_cmdl_parser import *
 from SBL.PALSE import *
+
+from SBL.Params_base import *
 
 # prepare the commands corresponding to the R repeats
 def run_one_calculation(params_run):
@@ -120,8 +121,7 @@ class Project:
             for eta in self.m_options.etas:
                 assert(eta>0 and eta<1)
                 for ifpath in ifpaths:
-                    params_run = Params_run_SESC(ifpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-                    params_run.set_params_SESC(1, eta, self.m_options.scan_cells)
+                    params_run = Params_run_SESC(ifpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log, eta, self.m_options)
                     params_run_list.append( params_run )
 
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
@@ -170,11 +170,14 @@ class Project:
 
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-parser.add_argument("--mode",  default = "run", dest="mode", help="Mode: run stats glob visu")
-parser.add_argument("-t", "--traj", default=None, dest="trajectory", help="Trajectory")
-parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="etas", help="Eta values")
-parser.add_argument("--pattern",  default = None, dest="pattern", help="Stats mode: pattern to locate the xml files")
-parser.add_argument("--cells",  action="store_true", dest="scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
+
+parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="m_etas", help="Eta values")
+parser.add_argument("--traj", default=None, dest="m_trajectory", help="Trajectory")
+parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
+
+parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
+parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
+
 
 options = parser.parse_args()
 proj = Project(options)

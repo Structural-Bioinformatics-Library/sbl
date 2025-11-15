@@ -12,14 +12,8 @@ from SBL.SESC_solver_via_clarke import *
 from SBL.SESC_solver_approx_linspace import *
 from SBL.Projection_median import *
 
-# def counter_to_xml(data: Counter, root_tag="traj"):
-#     pdb.set_trace()
-#     root = ET.Element(root_tag)
-#     for key,value in data.items():
-#         child = ET.SubElement(root, key.name) # key.name, key.value
-#         child.text = str(value)
-#     #return root
-#     return ET.tostring(root, encoding="unicode", method="xml") + "\n"
+from SBL.Params_base import *
+
 def counter_to_xml(data: Counter, root_tag):
     root = ET.Element(root_tag)
     for key, value in data.items():
@@ -70,17 +64,22 @@ def center_certifier(data, eta, center):
 # SESC params and stats
 #i################################################################################
 #class SESC_params(Cluster_id):
-class Params_run_SESC(Params_base):
+class Params_run_SESC(Params_base, Params_zero):
 
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, eta, options):
+       # set manually the options for IO and interaction
         Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+
+        # set automatically the options for the AF analysis application
+        needed = ["m_eta", "m_trajectory", "m_scan_cells"]
+        Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
         self.m_d = None
 
         # SC
-        self.m_sesc_mu = None
-        self.m_sesc_eta = None
+        self.m_sesc_mu = 1
+        self.m_sesc_eta = eta
         # self.m_sesc_bic = None
 
         # SESC
@@ -89,22 +88,17 @@ class Params_run_SESC(Params_base):
         # grid
         self.m_grid_num_pts = None
 
-        # stats
-        self.m_scan_cells = False
+    def get_params_signature(self):
+        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
+
 
     def get_scan_cells(self):
         return self.m_scan_cells
-
     def set_shape(self, n,d):
         self.m_n = n
         self.m_d = d
     def get_shape(self):
         return (self.m_n, self.m_d)
-
-    def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
-    def get_ofpath(self, suffix):
-        return self._get_ofpath(self.get_params_signature(), suffix)
 
     def get_mu(self):
         return self.m_sesc_mu
@@ -112,18 +106,15 @@ class Params_run_SESC(Params_base):
         return self.m_sesc_eta
     def get_pca_explained_var(self):
         return self.m_pca_explained_var
-
-
     def set_params_SESC_grid(self, num_pts):
         self.m_grid_num_pts = num_pts
     def get_grid_num_pts(self):
         return self.m_grid_num_pts
 
-    def set_params_SESC(self, sesc_mu=0.3, sesc_sigma=0.9, scan_cells=False): # , sesc_bic=False):
-        self.m_sesc_mu = sesc_mu
-        self.m_sesc_eta = sesc_sigma
-        self.m_scan_cells = scan_cells
-
+    # def set_params_SESC(self, sesc_mu=0.3, sesc_sigma=0.9, scan_cells=False): # , sesc_bic=False):
+    #     self.m_sesc_mu = sesc_mu
+    #     self.m_sesc_eta = sesc_sigma
+    #     self.m_scan_cells = scan_cells
 
 #
 #i################################################################################

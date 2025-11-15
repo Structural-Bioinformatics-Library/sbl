@@ -50,17 +50,10 @@ class Params_run_AF(Params_base, Params_zero):
         needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
         Params_zero.configure(self, needed, **vars(options))
 
-    # def get_params(self):
-    #     return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
-
     # no params of real interest to add them to the ofnames
     def get_params_signature(self):
         return ""
 
-    # def get_ofpath(self, suffix):
-    #     return self._get_ofpath(self.get_params_signature(), suffix)
-    #def set_ifpath(self, ifpath):
-    #    self.m_ifpath = ifpath
 
 #i################################################################################
 # class Arity_triple
