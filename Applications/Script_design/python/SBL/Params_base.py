@@ -198,6 +198,10 @@ class Params_base(Params_IO, Params_interaction):
         # NB: use self.m_odpath set in  Params_IO.__init__
         Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
 
+    # redefined in derived classes
+    def get_params_signature(self):
+        return ""
+
     def get_ofpath(self, suffix):
         return self._get_ofpath(self.get_params_signature(), suffix)
 

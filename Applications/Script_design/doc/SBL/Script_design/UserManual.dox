@@ -91,13 +91,12 @@ the class used to store all the parameters used for one run. It inherits
 from Params_base, Params_zero, which are properly initialized as detailed below.
 
 
-\sbl_begin{remark}
 The rationale to use two different init mechanisms for the classes from Fig. \ref fig-params-hierarchy
 is as follows:
 \li __init__() is used when a small number of arguments is involved.
 \li <b>**kwargs</b> is used when a potentially larger number of arguments is provided.
 It also setting and accessing the data members with the functions
-\sbl_end{remark}
+
 
 \code
 setattr(self, key, value)
@@ -185,9 +184,42 @@ class Params_IO:
         return ofpath
 \endcode
 
-\tored{Examples:}
-\li one for a file
-\li one for global stats
+\code
+class Params_base(Params_IO, Params_interaction):
+
+    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
+        Params_IO.__init__(self, fpath, odpath)
+        # NB: use self.m_odpath set in  Params_IO.__init__
+        Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
+
+    # redefined in derived classes
+    def get_params_signature(self):
+        return ""
+
+    def get_ofpath(self, suffix):
+        return self._get_ofpath(self.get_params_signature(), suffix)
+\endcode
+
+
+\code
+class Params_zero:
+    def configure(self, needed, **kwargs):
+        for key, value in kwargs.items():
+            if key in needed:
+                setattr(self, key, value)
+
+        # create with None if absent from **kwargs
+        for k in needed:
+            if self.getattr(k) is None:
+                setattr(self, key, None)
+
+    def getattr(self, aname):
+        return getattr(self, aname, None)
+    def get_attr(self, aname):
+        return getattr(self, aname, None)
+\endcode
+
+
 
 \section sec-Script_design-use User interaction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

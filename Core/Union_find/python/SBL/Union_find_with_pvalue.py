@@ -11,6 +11,7 @@ class Union_find_wrapper_pval(Union_find_wrapper):
         self.m_pvalues_for_cc_indices_values = []
         self.m_pvalue_alpha = pvalue_alpha
 
+    @override
     def pvalue_calculation_for_dying_cc(self, dying_cc):
         if dying_cc is None:
             return

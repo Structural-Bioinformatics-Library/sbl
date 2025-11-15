@@ -51,6 +51,7 @@ class Params_run_AF(Params_base, Params_zero):
         Params_zero.configure(self, needed, **vars(options))
 
     # no params of real interest to add them to the ofnames
+    @override
     def get_params_signature(self):
         return ""
 
