@@ -183,13 +183,25 @@ class Params_IO:
 
 We assume the user interaction is specified as follows:
 
-\li verbose_level : an integer from 0 (no information dumped) to 3 (maximum information dumped);
+<ul>
+<li> verbose_level : an integer from 0 to 3:
+<ul>
+<li>0: non information dumped whatsoever</li>
+<li>1: main steps</li>
+<li>2: with intermediate info </li>
+<li> 3:with full details</li>
+</ul>
+The specification of what is high level or not is left at the discretion of the developer.
+</li>
 
-\li view : a boolean flag stating whether interactive displays should be activated -- e.g. 3D graphics or plots;
+<li> view : a boolean flag stating whether interactive displays should be activated -- e.g. 3D graphics or plots</li>
 
-\li logflag : to indicate whether the information dumped according to the verbose level
+<li>
+logflag : to indicate whether the information dumped according to the verbose level
 should be so in the terminal or in a log file.  This latter functionality is
 implemented bu the <em>write() </em> function -- which is compatible with multiprocessing.
+</li>
+</ul>
 
 These data members are explicitly initialized from the constructor, see below.
 
