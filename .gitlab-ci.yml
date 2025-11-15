@@ -16,8 +16,8 @@ build-linux-merge-requests:
   only:
       - merge_requests
   script:
-      - CONDA_OVERRIDE_GLIBC=2.17 pixi list
-      - CONDA_OVERRIDE_GLIBC=2.17 pixi run build-tests
+      - pixi list
+      - pixi run build-tests
 
 build-osx-64-merge-requests:
   stage: build
