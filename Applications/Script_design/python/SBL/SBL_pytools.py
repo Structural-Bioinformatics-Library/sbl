@@ -128,19 +128,6 @@ class SBL_pytools:
     def show_txt_file(file_suffix, odir):
         SBL_pytools.show_text_file(file_suffix, odir)
 
-    #@staticmethod
-    # def show_text_file(dnf):
-    #     try:
-    #         print( ("\n++Showing file %s" % dnf) )
-    #         lines = open(dnf).readlines()
-    #         for line in lines:         print(line.rstrip())
-    #         print( "--Done\n\n")
-    #     except ValueError:
-    #         print( ("File %s not found  in directory %s" % (file_suffix, odir)) )
-    # @staticmethod
-    # def show_txt_file(dnf):
-    #     SBL_pytools.show_text_file(dnf)
-
     @staticmethod
     def show_log_file(odir):
         SBL_pytools.show_text_file("log.txt", odir)
