@@ -5,18 +5,13 @@ import glob
 from tqdm import tqdm
 from collections import defaultdict
 import math
-import subprocess
-import multiprocessing
 
-import matplotlib.pyplot as plt
 
 import scipy.stats
 from scipy.signal import find_peaks
-
-
-
 import numpy as np
 from sklearn.neighbors import BallTree
+import matplotlib.pyplot as plt
 
 from SBL.SBL_pytools import *
 from SBL.SBL_PDB_toolbox import *
@@ -27,9 +22,7 @@ from SBL.Union_find import *
 from SBL.Polyline_persistence_simplifier import *
 from SBL.Clustering_visu import *
 
-from SBL.Union_find import *
 from SBL.Union_find_with_pvalue import *
-
 from SBL.Params_base import *
 
 import ot
@@ -57,8 +50,8 @@ class Params_run_AF(Params_base, Params_zero):
         needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
         Params_zero.configure(self, needed, **vars(options))
 
-    def get_params(self):
-        return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
+    # def get_params(self):
+    #     return (self.m_radii, self.m_quantiles, self.m_B_factor_range, self.m_pvalue_alpha, self.m_dump_per_model)
 
     # no params of real interest to add them to the ofnames
     def get_params_signature(self):
@@ -673,16 +666,17 @@ class AF_filtrations_analysis:
 
             if self.m_pLDDT_pairs_reindexed is not None:
                 indices = [p[0] for p in self.m_pLDDT_pairs]
-                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_odir, self.m_params_run.m_B_factor_range, indices, True, self.m_params_run.get_vbl())
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_params_run.get_odpath(), self.m_params_run.m_B_factor_range, indices, True, self.m_params_run.get_vbl())
             else:
-                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_odir, self.m_params_run.m_B_factor_range, None, True, self.m_params_run.get_vbl())
+                ofpaths = SBL_pymol_toolbox.pymol_render_many_bis([self.m_params_run.get_ifpath()],  self.m_params_run.get_odpath(), self.m_params_run.m_B_factor_range, None, True, self.m_params_run.get_vbl())
 
 
             if len(ofpaths)==1:
                 self.m_params_run.write("Dumped " + ofpaths[0])
+                self.m_figs_infos.append( (os.path.basename(ofpaths[0]), "3D view") )
             else:
                 self.m_params_run.write("Dumped " + ofpaths)
-            self.m_figs_infos.append( (pict_fname, "3D view") )
+
             if self.m_params_run.view():
                 for p in ofpaths:
                     os.system( ("display %s" % p) )

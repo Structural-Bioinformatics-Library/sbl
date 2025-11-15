@@ -41,20 +41,21 @@ class Project:
         self.m_file_to_chains = dict()
 
     def run(self):
-        odpath = None
+        # odpath = None
+        # # Preparation: collect directories
+        # idirs = []
+        # if len(self.m_options.m_idpaths)>0:
+        #     idirs = self.m_options.m_idpaths
+        #     odpath = os.path.split(idirs[0])[0]# os.path.dirname(idirs[0])
+        # elif self.m_options.m_Idir is not None:
+        #     odpath = self.m_options.m_Idir
+        #     for fd in os.listdir(self.m_options.m_Idir):
+        #         dpath = self.m_options.m_Idir + "/" + fd
+        #         if not os.path.isdir(dpath):
+        #             continue
+        #         idirs.append( dpath )
 
-        # Preparation: collect directories
-        idirs = []
-        if len(self.m_options.m_idpaths)>0:
-            idirs = self.m_options.m_idpaths
-            odpath = os.path.split(idirs[0])[0]# os.path.dirname(idirs[0])
-        elif self.m_options.m_Idir is not None:
-            odpath = self.m_options.m_Idir
-            for fd in os.listdir(self.m_options.m_Idir):
-                dpath = self.m_options.m_Idir + "/" + fd
-                if not os.path.isdir(dpath):
-                    continue
-                idirs.append( dpath )
+
 
         # Null model, no file needed
         if self.m_options.m_mode.lower() == "null":
@@ -62,7 +63,6 @@ class Project:
                 odpath = self.m_options.m_idpaths[0]
             else:
                 odpath = "/tmp"
-
             fpath = "%s/N%s-range%d-%s.pdb" % (odpath, self.m_options.m_N, self.m_options.m_nm_range, self.m_options.m_nm_mode)
             cmd = "touch %s" % fpath
             os.system(cmd)
@@ -96,27 +96,28 @@ class Project:
 
         # Work on a list of PDB files
         elif self.m_options.m_ifpaths:
-            # af_imode = AF_imode(self.m_options.m_verbose, True, self.m_options.m_view_per_model)
+            # force per file dump for each file passed
+            if self.m_options.m_dump_per_model is None:
+                self.m_options.m_dump_per_model = True
 
             for fpath in self.m_options.m_ifpaths:
                 if self.m_options.m_mode.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fpath, True, True)
 
                 elif re.search("^filt", self.m_options.m_mode.lower()):
-                    params_run = Params_run_AF(fpath, odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
-                    #params_run.set_params(self.m_options.m_radii, self.m_options.m_quantiles, self.m_options.m_B_factor_range, self.m_options.m_pval_alpha, self.m_options.m_dump_per_model)
+                    params_run = Params_run_AF(fpath, None, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
                     rf = AF_filtrations_analysis(params_run)
                     rf.run()
 
         # Work on a list of directories
-        elif len(idirs)>0:
-            # used to pass the interaction params to be used to create the params_run
-            #params_interaction = Params_interaction(odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-            params_run = Params_run_AF(None, odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
-            #params_run.set_params(self.m_options.m_radii, self.m_options.m_quantiles, self.m_options.m_B_factor_range, self.m_options.m_pval_alpha, self.m_options.m_dump_per_model)
+        elif len(self.m_options.m_idpaths)>0:
+            for idpath in  self.m_options.m_idpaths:
+                params_run = Params_run_AF(None, idpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
 
-            tex = ""
-            for idpath in idirs:
+                # default here is no dump per file
+                if self.m_options.m_dump_per_model is None:
+                    self.m_options.m_dump_per_model = False
+
                 idpath = re.sub("/$", "", idpath) #remove last /, if any
                 if self.m_options.m_mode.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(idpath)
@@ -139,19 +140,6 @@ class Project:
 
 
 ##================================================================================
-#options
-# parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
-# parser.add_argument("-f", "--fnames", nargs='*', default=[], dest="fnames", help="List of PDB fnames")
-# parser.add_argument("-d", "--idirs", nargs='+', default=[], dest="idirs", help="Input directory with input PDB/mmcif files")
-# parser.add_argument("--odpath", default=None, dest="odpath", help="Output directory")
-# parser.add_argument("-v", action="store_true", dest="verbose", default=False, help="Verbose")
-# parser.add_argument("-pm", "--parallel-mode", default="map", dest="pm", help="Parallel mode: map, imap, map_async")
-#parser.add_argument("--idpaths", nargs='+', default=[], dest="idpaths", help="Input directory with input PDB/mmcif files")
-
-
-base_parser = SBL_base_parser.get_base_parser()
-parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser",  formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 # pickup options of interest
@@ -166,9 +154,9 @@ for action in base_parser._actions:
 
 
 parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
-parser.add_argument("-r", "--radii", nargs='*',  dest="m_radii", type=int, default=[10],  help="Radii for UF based persistence analysis")
-parser.add_argument("--quant", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
-parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=False, help="View per model")
+parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10],  help="Radii for UF based persistence analysis")
+parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
+parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=None, help="View per model")
 parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 parser.add_argument("--pval-alpha", dest="m_pvalue_alpha", type=float, default=0.05,  help="pvalue alpha level")
 

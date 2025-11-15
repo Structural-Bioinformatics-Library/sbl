@@ -1,4 +1,7 @@
 import copy
+import subprocess
+import multiprocessing
+
 from SBL.AF_filtrations import *
 
 #i################################################################################
@@ -22,7 +25,7 @@ class AF_filtrations_static:
         params_run.m_radii = [10]
         params_run.m_quantiles = [0.25, 0.75]
         params_run.m_B_factor_range=None
-        params_run.m_pvalue_alpha=None
+        params_run.m_pvalue_alpha=params_run.m_pvalue_alpha
         params_run.m_dump_per_model=None
         #params_run.set_params(radii, quantiles, B_factor_range, pval_alpha, dump_per_model)
         rf = AF_filtrations_analysis(params_run)
