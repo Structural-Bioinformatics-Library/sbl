@@ -16,6 +16,10 @@ test = "cd build && ctest --output-on-failure"
 clean = "rm -rf build"
 install = "cmake --install build"
 doxygen = "cd scripts && ./sbl-doc-manager.py --doxygen $dox"
+install-plugins = "python scripts/sbl_install_plugins.py --all"
+install-vmd-plugins = "python scripts/sbl_install_plugins.py --vmd"
+install-pymol-plugins = "python scripts/sbl_install_plugins.py --pymol"
+install-web-plugins = "python scripts/sbl_install_plugins.py --web"
 
 [dependencies]
 cmake = ">=3.16.0"

@@ -132,6 +132,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
                 COMPONENT scripts)
       endforeach()
     endif()
+
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins
+              DESTINATION share/SBL/Core/${dir}
+              COMPONENT doc
+              REGEX "/build" EXCLUDE
+              REGEX "/CMakeFiles" EXCLUDE)
+    endif()
   endforeach()
 
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -196,6 +204,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
       install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin    PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
     endforeach()
 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins
+              DESTINATION share/SBL/Applications/${dir}
+              COMPONENT doc
+              REGEX "/build" EXCLUDE
+              REGEX "/CMakeFiles" EXCLUDE)
+    endif()
+
     # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
     # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
     if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
@@ -207,6 +223,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
     endif()
   endforeach() # Application packages
 
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher
+            DESTINATION share/SBL/Applications/Plugin_manager
+            COMPONENT doc
+            REGEX "/build" EXCLUDE
+            REGEX "/CMakeFiles" EXCLUDE)
+  endif()
+
   # Install general python modules
   # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
@@ -214,6 +238,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
     # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
     file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
     install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
+  endif()
+
+  # Helper CLI to install plugins after binary distribution install
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py)
+    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py
+            DESTINATION bin
+            RENAME sbl-install-plugins
+            COMPONENT scripts)
   endif()
 
 # Installing CMake files for developers
