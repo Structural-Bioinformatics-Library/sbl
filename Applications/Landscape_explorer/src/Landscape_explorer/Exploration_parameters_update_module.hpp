@@ -73,7 +73,7 @@ namespace SBL
     template <class ModuleTraits>
     class T_Exploration_parameters_update_module;
 
-    enum Temperature_tuning_mode
+    enum Temperature_tuning_mode : unsigned 
       {
 	TEMPERATURE_TUNING,
 	TEMPERATURE_TUNING_PROBA,

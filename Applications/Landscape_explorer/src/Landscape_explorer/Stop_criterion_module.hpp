@@ -91,7 +91,7 @@ namespace SBL
     template <class ModuleTraits>
     class T_Stop_criterion_module;
 
-    enum Stop_criterion_mode
+    enum Stop_criterion_mode : unsigned
       {
 	STOP_CRITERION_NUMBER_OF_SAMPLES,
 	STOP_CRITERION_LANDMARKS,

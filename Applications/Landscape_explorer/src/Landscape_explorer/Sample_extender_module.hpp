@@ -80,7 +80,7 @@ namespace SBL
     template <class ModuleTraits>
     class T_Sample_extender_module;
     
-    enum Moveset_mode
+    enum Moveset_mode : unsigned
       {
 #ifdef IS_SAMPLE_MOLECULE
 	MOVESET_ATOMIC,

@@ -62,19 +62,19 @@ namespace SBL
     template<class VerticesAccessor, class DistanceFunctor>
     class T_Earth_mover_distance_with_connectivity_constraints;
 
-    enum EMD_algorithm_type
+    enum EMD_algorithm_type : unsigned
       {
 	EMD_regular,
 	EMD_star
       };
       
-    enum EMD_edge_selection_strategy
+    enum EMD_edge_selection_strategy : unsigned
       {
 	EMD_min_cost,
 	EMD_first_found
       };
       
-    enum EMD_recursion_mode
+    enum EMD_recursion_mode : unsigned
       {
 	EMD_no_recursion,
 	EMD_coarse,
