@@ -10,8 +10,8 @@ preview = ["pixi-build"]
 [tasks]
 configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL -DCMAKE_PREFIX_PATH=$CONDA_PREFIX"
 configure-tests = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$SBL_DIR_INSTALL -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON"
-build = "pixi run configure && cmake --build build --parallel 6"
-build-tests = "pixi run configure-tests && cmake --build build --parallel 6"
+build = { cmd = "pixi run configure && cmake --build build --parallel {{threads_number}}", args = [{arg = "threads_number", "default" = "6"}] }
+build-tests = { cmd = "pixi run configure-tests && cmake --build build --parallel {{threads_number}}", args = [{arg = "threads_number", "default" = "6"}] }
 test = "cd build && ctest --output-on-failure"
 clean = "rm -rf build"
 install = "cmake --install build"

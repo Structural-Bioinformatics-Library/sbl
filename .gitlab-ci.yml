@@ -17,7 +17,7 @@ build-linux-merge-requests:
       - merge_requests
   script:
       - pixi list
-      - pixi run build-tests
+      - pixi run build-tests 2
 
 build-osx-64-merge-requests:
   stage: build
