@@ -136,6 +136,7 @@ pytest = ">=9.0.0,<10"
 fast_float = ">=8.1.0,<9"
 
 [package.run-dependencies]
+cmake = ">=3.16.0"
 python = "3.12.*"
 libcifpp = "9.0.*"
 libboost-headers = ">=1.86,<1.88"

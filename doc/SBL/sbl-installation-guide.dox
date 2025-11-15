@@ -21,54 +21,45 @@ There are three main options to use the \SBL:
 \li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
 
 
-\section install-quick-conda Conda based installation (Linux 64, OSX 64, OSX ARM64)
+\section install-quick-conda Pixi based installation (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-SBL binaries are made available publicly through the sbl channel of the anaconda.org repository: <a HREF="https://anaconda.org/sbl/">sbl channel</a>.
+SBL binaries are published on the \c sbl channel of anaconda.org (<a HREF="https://anaconda.org/sbl/">sbl channel</a>). Pixi can consume these packages directly without cloning the SBL repository or maintaining a custom \c pixi.toml. The workflow below works on Linux, macOS (Intel/ARM), and any shell supported by pixi.
 
-1. Make sure mamba is installed (if not, follow these instructions: \ref sbl-mamba-add-on).
-
-2. Create a fresh environment
-\verbatim mamba create -n <my_sbl_env> \endverbatim
-or consider using an already existing one (beware of potential dependencies mismatch during installation).
-
-3. Activate that environment of choice
-\verbatim mamba activate <my_sbl_env> \endverbatim
-
-3. Install the sbl package (automatically alongside all of its dependencies):
-- Linux 64 :
-\verbatim mamba install sbl -c sbl -c biobuilds -c bioconda -c conda-forge -c anaconda \endverbatim
-
-- OSX 64 :
-\verbatim mamba install sbl -c sbl -c biobuilds -c conda-forge -c anaconda \endverbatim
-
-- OSX ARM 64 :
-\verbatim mamba install sbl -c sbl -c conda-forge -c anaconda \endverbatim
-
-\sbl_begin{remark}
-NB: the biobuilds and bioconda channels add some required dependencies, including \hmmer, \muscle, and \clustalomega.
-\sbl_end{remark}
-
-\sbl_begin{remark}
-All \SBL binaries will be installed in the environment binary folder
-\verbatim <conda_path>/envs/<my_sbl_env>/bin/\endverbatim.
-\sbl_end{remark}
-
-\sbl_begin{remark}
-To use the SBL plugins, add the following to the .bashrc or .zshrc file (this will ensure the plugin scripts and post analysis scripts are run with the correct Python environment):
-\verbatim 
-export PYTHONPATH="<conda_path>/envs/<my_sbl_env>/lib/<python3.X>/site-packages:$PYTHONPATH"
-export PYTHONPATH="<conda_path>/envs/<my_sbl_env>/lib/<python3.X>/site-packages/SBL:$PYTHONPATH"
-export PATH="<conda_path>/envs/<my_sbl_env>/bin:$PATH"
+1. Install pixi if needed (see <a HREF="https://pixi.sh/latest/install/">pixi install docs</a>), then create an empty workspace and initialize it without dependencies:
+\verbatim
+mkdir -p ~/envs/sbl-pixi && cd ~/envs/sbl-pixi
+pixi init --no-install .
 \endverbatim
+
+2. Add the required conda channels (order matters) and declare \c sbl as a dependency:
+\verbatim
+pixi project channel add sbl
+pixi project channel add conda-forge
+pixi project channel add bioconda
+pixi add sbl
+\endverbatim
+Pixi records these settings in \c pixi.toml / \c pixi.lock inside the current folder.
+
+3. Resolve and download all artifacts, then enter a shell whose \c PATH points to the managed environment:
+\verbatim
+pixi install
+pixi shell
+\endverbatim
+All \SBL binaries are now located under \verbatim $PIXI_ENV/bin \endverbatim and Python modules reside in \verbatim $PIXI_ENV/lib/python3.X/site-packages \endverbatim.
+
+4. (Optional but recommended) Install the GUI plugins into the user home directories with the helper CLI shipped inside the package:
+\verbatim
+sbl-install-plugins --all
+\endverbatim
+Use \c sbl-install-plugins --help for selective installs (\c --vmd / \c --pymol / \c --web) or alternate destinations (\c --vmd-prefix, etc.).
+
+\sbl_begin{remark}
+Verify the installation by running \verbatim sbl-vorlume-pdb.exe --help \endverbatim (or any other CLI) while inside \c pixi shell. The binary should be resolved from \verbatim $PIXI_ENV/bin \endverbatim
 \sbl_end{remark}
 
 \sbl_begin{remark}
-To ensure the installation is complete, check that you can run the sbl-vorlume-pdb.exe from anywhere when the \verbatim <my_sbl_env> \endverbatim is activated.
-\sbl_end{remark}
-
-\sbl_begin{remark}
-Example location of some files : \verbatim <conda_path>/envs/<my_sbl_env>/lib/python3.X/site-packages/SBL/PALSE.py, <conda_path>/envs/<my_sbl_env>/bin/sbl-vorlume-pdb.exe, <conda_path>/envs/<my_sbl_env>/include/SBL/CSB/Protein_representation.hpp.\endverbatim
+Example file locations: \verbatim $PIXI_ENV/lib/python3.X/site-packages/SBL/PALSE.py, $PIXI_ENV/bin/sbl-vorlume-pdb.exe, $PIXI_ENV/include/SBL/CSB/Protein_representation.hpp.\endverbatim
 \sbl_end{remark}
 
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)

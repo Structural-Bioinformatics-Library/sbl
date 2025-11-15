@@ -114,77 +114,40 @@ Embedding Qt inside VMD’s Tk application risks event-loop conflicts and compli
 \subsection sec-Plugin_manager-existing-plugins-install And their installation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection sec-Plugin_manager-existing-plugins-install-conda Conda based installation
+\subsubsection sec-Plugin_manager-existing-plugins-install-conda Pixi installation from the Anaconda sbl channel
 
-\toblue{Planned conda packaging (no CMake required): distribute plugins as three packages 
-\c sbl-web-plugins, \c sbl-pymol-plugins, and \c sbl-vmd-plugins. These install ready-to-run files 
-under \c $CONDA_PREFIX/share/sbl/{webplugins,pymolplugins,vmdplugins}. Environment activation 
-exports \c SBL_WEB_PLUGINS, \c SBL_PYMOL_PLUGINS, and \c SBL_VMD_PLUGINS. Helper CLIs will be 
-provided: \c sbl-web-launcher (serve the web launcher/viewers), 
-\c sbl-setup-pymol (prints how to load the PyMOL loader script), 
-and \c sbl-setup-vmd (prints the \c vmd -e command for the init snippet). 
-User dotfiles (\c ~/.pymolrc, \c ~/.vmdrc) are not modified automatically; users opt in by running the helpers. 
-Until these packages are published, use the manual installation below.}
+<br><p><b>Overview.</b> The \c sbl package is published on the \c sbl Anaconda channel and already contains
+every generated plugin plus the \c sbl-install-plugins helper CLI. You do not need to clone the SBL
+repository or reuse its \c pixi.toml. Instead, create an empty directory anywhere, let pixi generate
+a minimal manifest, add the \c sbl channel, and pull the binary package.</p>
 
-\subsubsection sec-Plugin_manager-existing-plugins-install-manual Manual installation
-
-<br><p><b> Prerequisite: cloning the SBL.</b>
-In the following, we assume the SBL has been cloned:
+<br><p><b>Quick start (no source checkout).</b>
 \code{.bash}
-git clone https://gitlab.inria.fr/abs/sbl.git
+mkdir -p ~/envs/sbl-pixi && cd ~/envs/sbl-pixi
+pixi init --no-install .
+pixi project channel add sbl
+pixi project channel add conda-forge
+pixi add sbl
+pixi install
+pixi run sbl-install-plugins --all
 \endcode
+The last command copies the VMD, PyMOL, and Web bundles into \c ~/sblvmdplugins, \c ~/sblpymolplugins,
+and \c ~/sblwebplugins, updating \c ~/.vmdrc and \c ~/.pymolrc exactly like the historical CMake flow.
+Because pixi resolves everything from the published package, the local directory only hosts the
+auto-generated manifest (created by \c pixi init) and \c pixi.lock.
 
-<br><p><b> Install dependencies.</b>
-\code{.bash}
-mamba install multiprocess matplotlib pandas tqdm biopython scipy \
-  requests scikit-learn jsonschema weasyprint
-pip install --upgrade pymupdf PyQt6 PyQt6-WebEngine Pillow numpy lxml \
-  seaborn panel plotly tkinterweb PyMuPDF pot
-\endcode
+<br><p><b>Selective installs.</b> To limit the operation to a single viewer, call, for example,
+\c pixi run sbl-install-plugins -- --vmd or \c --pymol / \c --web. Re-running the helper is safe; it
+overwrites outdated files and appends missing init snippets.</p>
 
-<br><p><b> Installing the SBL \VMD plugins.</b>
-\code{.bash}
-cd "$SBL_DIR"
-mkdir -p build-vmd-plugins && cd build-vmd-plugins
-cmake .. -DSBL_VMD_PLUGINS=ON
-cmake --build . --target install
-\endcode
-The previous command installs into \c ~/sblvmdplugins and updates \c ~/.vmdrc (\“SBL\” category in the VMD Plugins menu).
+<br><p><b>Custom destinations and dry-runs.</b> Forward extra flags after \c --. For instance,
+\c pixi run sbl-install-plugins -- --vmd-prefix ~/scratch/vmd stores the Tk/VMD bundle elsewhere, and
+\c --dry-run prints the underlying \c cmake -P command without touching the filesystem. Paths are
+expanded before use.</p>
 
-<br><p><b> Installing the SBL \PyMOL plugins.</b>
-\code{.bash}
-cd "$SBL_DIR"
-mkdir -p build-pymol-plugins && cd build-pymol-plugins
-cmake .. -DSBL_PYMOL_PLUGINS=ON
-cmake --build . --target install
-\endcode
-The previous command installs into \c ~/sblpymolplugins and updates \c ~/.pymolrc. In \PyMOL, type \c sbl_help to list launch commands.
-
-\note If encountering issues with package missing in \PyMOL, follow these steps.
-First, inside a running \PyMOL session, print the Python executable path:
-\code{.python}
-import sys; print(sys.executable)
-\endcode
-Then, in a terminal, use that interpreter to install the required packages:
-\code{.bash}
-"<path-from-pymol>" -m pip install <package1> <package2> ...
-\endcode
-
-
-<br><p><b> Installing the SBL Web plugins and start the launcher.</b>
-\code{.bash}
-cd "$SBL_DIR"
-mkdir -p build-web-plugins && cd build-web-plugins
-cmake .. -DSBL_WEB_PLUGINS=ON
-cmake --build . --target install
-\endcode
-Installs into \c ~/sblwebplugins and copies a launcher homepage. Start it locally:
-\code{.bash}
-cd ~/sblwebplugins
-pip install -r requirements.txt
-uvicorn launcher:app --host 127.0.0.1 --port 8700 --reload
-\endcode
-Open \c http://127.0.0.1:8700 — the homepage lists installed web plugins with launch buttons.
+<br><p><b>Troubleshooting.</b> If the helper cannot discover the installation
+tree, export \c SBL_DIR=$PIXI_ENV/share/SBL before re-running the command so the installed CMake
+modules can be located explicitly.</p>
 
 
 \section sec-Plugin_manager-gen Generating new plugins
