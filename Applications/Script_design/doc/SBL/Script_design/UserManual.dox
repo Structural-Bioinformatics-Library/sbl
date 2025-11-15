@@ -17,8 +17,7 @@
 
 <p><b>Goals.</b>
 This package provides guidelines and simple classes to
-write python scripts which are simple, effective, versatile, maintainable, and elegant.
-
+write python scripts which are simple, effective, versatile and maintainable.
 
 The typical setup is to handle calculations  for individual files located in a given directory,
 for all files contained in a directory, and to store the results coherently.
@@ -268,7 +267,6 @@ which is invoked with:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <br><p><b> Statistical analysis.</b>
-
 We assume the results of all execution are available as:
 \li Case 1: a list of instances of a class Results, see Section \ref sec-Script_design-par,
 
@@ -282,8 +280,12 @@ them property into files whose paths are provided by any instance of params_one_
 via inheritance from the class Params_IO.
 
 <br><p><b> Tex reporting.</b>
-
-
+Assume the execution of My_application has generated a list of tex files.
+On can simply invoke the function
+<em>figs_in_tabular()</em>
+from the class
+SBL::SBL_pytools::SBL_pytools_latex to generated
+complex inclusion of figures within tabular environments for example.
 
 \section sec-Script_design-exa Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

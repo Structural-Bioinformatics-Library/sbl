@@ -14,9 +14,13 @@ import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
 
-
+#i################################################################################
+##\sbl_add_package_main_class{Script_design, SBL::SBL_pytools::SBL_pytools,
+##  Long: class providing utilities to handles files and directories
+##  Short: class providing utilities to handles files and directories
+## }
+#i################################################################################
 class SBL_pytools:
-
     @staticmethod
     def find_file_in_output_directory(suffix, odir):
 
@@ -141,7 +145,12 @@ class SBL_pytools:
     def show_log_file(odir):
         SBL_pytools.show_text_file("log.txt", odir)
 
-
+#i################################################################################
+##\sbl_add_package_main_class{Script_design, SBL::SBL_pytools::SBL_pytools_latex,
+##  Long: class providing utilities to generated latex reports
+##  Short: class providing utilities to generated latex reports
+## }
+#i################################################################################
 class SBL_pytools_latex:
 
     # I do not use a raw string here since \n does not work inside
