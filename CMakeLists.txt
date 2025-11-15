@@ -118,6 +118,20 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
       file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL/*.py")
       install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
     endif()
+
+    # Install python scripts from Core/<dir>/scripts (if present) into bin
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts)
+      file(GLOB SBL_CORE_PY_SCRIPTS RELATIVE
+           "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts"
+           "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/*py")
+      foreach(f ${SBL_CORE_PY_SCRIPTS})
+        install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/${f}
+                DESTINATION bin
+                PERMISSIONS OWNER_READ GROUP_READ WORLD_READ
+                            OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE
+                COMPONENT scripts)
+      endforeach()
+    endif()
   endforeach()
 
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
