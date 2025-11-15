@@ -81,7 +81,7 @@ class Project:
         # Comparison of BFGS and exact
         title = f"Spherical cluster model for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
-        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_io, title, ofpath)
+        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
 
         # stacked barplot
         title = f"Num steps by type for {pattern}"
