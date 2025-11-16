@@ -376,15 +376,26 @@ complex inclusion of figures within tabular environments for example.
 
 As illustrations, the reader may consult:
 
-\li SBL_DIR/Core/Cluster_ksubspace/scripts/sbl-sc-model.py : a script to fit so-called spherical clusters.
 
-\li SBL_DIR/Applications/PDB_utilities/scripts/sbl-alphafold-dbrun.py : a script
-to investigate properties of AlphaFold predictions.
+<ul>
 
+<li>
+$SBL_DIR/Applications/Script_design/scripts/sbl-scriptdesign-test.py a simple script illustrating the previous machinery. Does the following:
+<ul>
+<li></li> Takes as input a list of patterns, e.g. "class" "import" "static"
+and searched them in a list of files with suffixes in {".txt", ".hpp", ".cpp", ".py"}.
+<li> Stores the number of occurrences of each pattern in each file in a dictionary. </li>
+<li> Serializes the dictionary as xml.
+</ul>
+</li>
 
+<li>
+$SBL_DIR/Core/Cluster_ksubspace/scripts/sbl-sc-model.py : a script to fit so-called spherical clusters.
+</li>
 
-For an executable python script, the
-instance of this class is typically created from parameters passed to the command line parser:
+<li> $SBL_DIR/Applications/PDB_utilities/scripts/sbl-alphafold-dbrun.py : a script to investigate properties of AlphaFold predictions.
+</li>
+</ul>
 
 
 \sbl_end_package_user_manual{Script_design}
