@@ -17,7 +17,7 @@ build-linux-merge-requests:
       - merge_requests
   script:
       - pixi list
-      - pixi run build-tests 2
+      - pixi run build-tests 1
 
 build-osx-64-merge-requests:
   stage: build
@@ -26,8 +26,6 @@ build-osx-64-merge-requests:
   only:
       - merge_requests
   script:
-      - export CFLAGS="$(echo $CFLAGS | sed 's/-pg//g')"
-      - export CXXFLAGS="$(echo $CXXFLAGS | sed 's/-pg//g')"
       - pixi list
       - pixi run build-tests
 
