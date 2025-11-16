@@ -377,18 +377,28 @@ complex inclusion of figures within tabular environments for example.
 As illustrations, the reader may consult:
 
 
-<ul>
-
-<li>
-$SBL_DIR/Applications/Script_design/scripts/sbl-scriptdesign-test.py a simple script illustrating the previous machinery. Does the following:
+<b>This package.</b>
+The script $SBL_DIR/Applications/Script_design/scripts/sbl-scriptdesign-test.py a simple script illustrating the previous machinery. Does the following:
 <ul>
 <li></li> Takes as input a list of patterns, e.g. "class" "import" "static"
 and searched them in a list of files with suffixes in {".txt", ".hpp", ".cpp", ".py"}.
 <li> Stores the number of occurrences of each pattern in each file in a dictionary. </li>
 <li> Serializes the dictionary as xml.
 </ul>
-</li>
 
+Here is the self-execution and its output
+
+\code
+sbl-scriptdesign-test.py --idpath SBL_DIR/Applications/Script_design --patterns class import elif
+\endcode
+
+\verbatim
+Stats analysis for  sbl-scriptdesign-test.py {'class': 4, 'import': 8, 'elif': 1}
+...
+Stats analysis for  Params_base.py {'class': 29, 'import': 7, 'elif': 0}
+\endverbatim
+
+<b>Other packages.</b>
 <li>
 $SBL_DIR/Core/Cluster_ksubspace/scripts/sbl-sc-model.py : a script to fit so-called spherical clusters.
 </li>
