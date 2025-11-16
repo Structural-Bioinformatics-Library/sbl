@@ -26,7 +26,7 @@ There are three main options to use the \SBL:
 
 SBL binaries are published on the \c sbl channel of anaconda.org (<a HREF="https://anaconda.org/sbl/">sbl channel</a>). Pixi can consume these packages directly without cloning the SBL repository or maintaining a custom \c pixi.toml. The workflow below works on Linux, macOS (Intel/ARM), and any shell supported by pixi.
 
-1. Install pixi if needed (see <a HREF="https://pixi.sh/latest/install/">pixi install docs</a>), then create an empty workspace and initialize it without dependencies:
+1. Install pixi if needed (see <a HREF="https://pixi.sh/latest/installation/">pixi install docs</a>), then create an empty workspace and initialize it without dependencies:
 \verbatim
 mkdir -p ~/envs/sbl-pixi && cd ~/envs/sbl-pixi
 pixi init --no-install .
@@ -386,7 +386,26 @@ In the sequel, we assume that the environment variable SBL_DIR points
 to the directory containing the source code.
 
 
-\subsection install-quick-compile-source Compiling the library from the source code
+\subsection install-quick-compile-via-pixi Compiling the library from the source code via Pixi
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> We provide a Pixi configuration file to compile and install the SBL library from the source code:
+
+\li 1) Install Pixi if needed (see <a HREF="https://pixi.sh/latest/installation/">pixi install docs</a>), then navigate to the SBL source code directory.
+
+\li 2) Run the below command to compile and install the library:
+\verbatim
+pixi install
+pixi run build
+pixi run install
+pixi run setup-plugins
+\endverbatim
+This will create a build directory, compile the library and install it in .pixi/envs/default. 
+The last command adds the necessary exports to shell configuration files. This also installs 
+the GUI plugins into the user home directories and registers them in the molecular visualization software (VMD and PyMOL).
+
+
+\subsection install-quick-compile-source Compiling the library from the source code via cmake
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p> To compile and install the library from this source code, \CMake
