@@ -28,7 +28,7 @@ representing \eql{n\times d} input matrices for numpy, etc.
 <p><b>Wishlist. </b>
 As suggested by its logo, this package proposes a coherent framework to handle:
 
-\li <b> command line options (CLI options):</b> provide a well document set of command line options,
+\li <b> Command line options (CLI options):</b> provide a well document set of command line options,
 enabling calculations in a variety of situations ranging
 from a unique file to an entire directory.
 

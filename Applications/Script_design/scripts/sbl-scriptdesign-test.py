@@ -23,7 +23,7 @@ class Params_run(Params_base, Params_zero):
     # no params of real interest to add them to the ofnames
     @override
     def get_params_signature(self):
-        return ""
+        return "--" + self.get_ifname_nosuffix()
 
 # Static function executed for one run
 #i################################################################################
@@ -37,9 +37,10 @@ def one_run(params_one_run):
     for pat in patterns:
         found = re.findall(pat, open(ifpath). read())
         if params_one_run.get_verbose_level()>0:
-            print("Diagnosis file/pattenr/count: ", os.path.basename(ifpath), pat, len(found))
+            print("Diagnosis file/pattern/count: ", os.path.basename(ifpath), pat, len(found))
+            print("\tOutput file should be:", params_one_run.get_ofpath("-counts.txt"))
         counts[pat] = len(found)
-    return counts
+    return (params_one_run, counts)
 
 #i################################################################################
 class Project:
@@ -65,10 +66,11 @@ class Project:
 
 
             # 3. wrie an xml file containing all results
-            print(results[1])
-            xml_bytes = dicttoxml(results[1], custom_root="root", attr_type=False)
-            xml = xml_bytes.decode()
-            print(xml)
+            for params_one_run,r in results:
+                print("Stats analysis for ", params_one_run.get_ifname(), r)
+                xml_bytes = dicttoxml(r, custom_root="root", attr_type=False)
+                xml = xml_bytes.decode()
+                #print(xml)
 
     def run(self):
         ifpaths = []
@@ -86,12 +88,12 @@ class Project:
 
 #i################################################################################
 # Select the specific arguments of interest by specifying the set of discarded options
-discarded = {"--inclfig", "--ifpath", "--odpath", "--repeats"}
+discarded = {"--inclfig", "--repeats"}
 base_parser = SBL_base_parser.get_base_parser( discarded )
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 # create the application specific parser with the new options
-parser.add_argument("--patterns", nargs='+', dest="m_patterns", default=["class"], help="Patterns sought in text file(s)")
+parser.add_argument("--patterns", nargs='+', dest="m_patterns", default=["class", "import"], help="Patterns sought in text file(s)")
 
 # run
 options = parser.parse_args()

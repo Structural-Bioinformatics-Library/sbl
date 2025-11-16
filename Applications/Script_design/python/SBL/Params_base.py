@@ -102,7 +102,7 @@ class Params_IO:
         """
         # output directory
         if not os.path.exists(self.m_odpath):
-            os.system( f"mkdir {self.m_odpath}" )
+            os.system( f"mkdir -p {self.m_odpath}" ) # -p in case it already exists
 
         # input params
         params_sig = re.sub(r"\.", "dot", params_signature)
