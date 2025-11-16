@@ -12,6 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Sequence
 
+try:  # Python 3.11+
+    import tomllib  # type: ignore[attr-defined]
+except ModuleNotFoundError:  # pragma: no cover - fallback for older interpreters
+    import tomli as tomllib  # type: ignore[no-redef]
+
 MODULE_NAMES = {
     "vmd": "SBL_InstallVMDPlugins.cmake",
     "pymol": "SBL_InstallPymolPlugins.cmake",
@@ -23,6 +28,13 @@ DEFINE_NAMES = {
     "pymol": "SBL_PYMOL_PLUGINS",
     "web": "SBL_WEB_PLUGINS",
 }
+
+PYPI_RUNTIME_DEPENDENCIES = (
+    "pymupdf",
+    "tkinterweb",
+    "pyqt6",
+    "pyqt6-webengine",
+)
 
 
 def _debug(message: str) -> None:
@@ -52,6 +64,9 @@ class PluginInstaller:
     def install(self) -> None:
         _debug(f"Using SBL_DIR={self.sbl_root}")
 
+        if not self.args.dry_run:
+            self._install_pypi_dependencies()
+
         if self.args.configure_shell_only:
             _debug("Shell-only mode requested; skipping plugin installation.")
             if self.args.dry_run:
@@ -80,6 +95,57 @@ class PluginInstaller:
         self._configure_shell_profiles()
         self._refresh_graphviz_cache()
         _debug("All requested plugins installed.")
+
+    def _install_pypi_dependencies(self) -> None:
+        project_root = self._find_pixi_project_root()
+        if not project_root:
+            _debug(
+                "Unable to locate pixi project root (pixi.toml); skipping PyPI dependency installation.",
+            )
+            return
+
+        manifest_path = project_root / "pixi.toml"
+        manifest = self._load_pixi_manifest(manifest_path)
+        if manifest is None:
+            _debug("Failed to parse pixi.toml; skipping PyPI dependency installation.")
+            return
+
+        for package in PYPI_RUNTIME_DEPENDENCIES:
+            if self._pypi_dependency_present(manifest, package):
+                continue
+            cmd = ["pixi", "add", package, "--pypi"]
+            printable = " ".join(shlex.quote(part) for part in cmd)
+            _debug(f"Installing PyPI dependency via {printable} (cwd={project_root})")
+            try:
+                subprocess.run(cmd, check=True, cwd=project_root)
+            except FileNotFoundError:
+                _debug("pixi executable not found; skipping PyPI dependency installation")
+                return
+            except subprocess.CalledProcessError as exc:
+                raise SystemExit(exc.returncode) from exc
+            manifest = self._load_pixi_manifest(manifest_path) or manifest
+
+    @staticmethod
+    def _find_pixi_project_root(start_dir: Path | None = None) -> Path | None:
+        path = start_dir or Path.cwd()
+        for candidate in [path, *path.parents]:
+            if (candidate / "pixi.toml").exists():
+                return candidate
+        return None
+
+    @staticmethod
+    def _load_pixi_manifest(manifest_path: Path) -> Dict[str, object] | None:
+        try:
+            return tomllib.loads(manifest_path.read_text())
+        except (OSError, tomllib.TOMLDecodeError):  # type: ignore[attr-defined]
+            return None
+
+    @staticmethod
+    def _pypi_dependency_present(manifest: Dict[str, object], package: str) -> bool:
+        section = manifest.get("pypi-dependencies")
+        if isinstance(section, dict):
+            return package in section
+        return False
 
     def _resolve_targets(self) -> Sequence[PluginTarget]:
         requested = self._requested_target_names()
