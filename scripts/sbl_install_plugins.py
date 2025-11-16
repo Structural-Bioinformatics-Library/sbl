@@ -51,6 +51,18 @@ class PluginInstaller:
 
     def install(self) -> None:
         _debug(f"Using SBL_DIR={self.sbl_root}")
+
+        if self.args.configure_shell_only:
+            _debug("Shell-only mode requested; skipping plugin installation.")
+            if self.args.dry_run:
+                _debug(
+                    "Dry-run requested; shell profiles would be updated in shell-only mode.",
+                )
+                return
+            self._configure_shell_profiles()
+            _debug("Shell profile configuration complete.")
+            return
+
         for target in self.targets:
             _debug(f"Installing {target.name.upper()} plugins...")
             defines: Dict[str, str] = {}
@@ -291,6 +303,11 @@ def _parse_args() -> argparse.Namespace:
         "--dry-run",
         action="store_true",
         help="Print the cmake commands without executing them.",
+    )
+    parser.add_argument(
+        "--configure-shell-only",
+        action="store_true",
+        help="Skip plugin installation and only configure shell profiles for the pixi environment.",
     )
     parser.add_argument(
         "--all",
