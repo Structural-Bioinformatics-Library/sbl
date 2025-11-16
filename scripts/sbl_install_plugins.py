@@ -60,6 +60,7 @@ class PluginInstaller:
                 )
                 return
             self._configure_shell_profiles()
+            self._refresh_graphviz_cache()
             _debug("Shell profile configuration complete.")
             return
 
