@@ -45,8 +45,10 @@ Pixi records these settings in \c pixi.toml / \c pixi.lock inside the current fo
 \verbatim
 pixi install
 pixi shell
+pixi run sbl-install-plugins --configure-shell-only
 \endverbatim
 All \SBL binaries are now located under \verbatim $PIXI_ENV/bin \endverbatim and Python modules reside in \verbatim $PIXI_ENV/lib/python3.X/site-packages \endverbatim.
+The last command adds the necessary exports to shell configuration files, so that the excutables and SBL modules are available in any new shell.
 
 4. (Optional but recommended) Install the GUI plugins into the user home directories with the helper CLI shipped inside the package:
 \verbatim
