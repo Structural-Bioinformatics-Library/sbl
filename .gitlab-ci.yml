@@ -46,11 +46,20 @@ build-linux-master:
   only:
       -  master
   script:
-      - export SBL_VERSION=`cat VERSION`
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
+      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform linux-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+          done
   variables:
       GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/linux-64/
 
 build-osx-64-master:
   stage: build
@@ -59,11 +68,20 @@ build-osx-64-master:
   only:
       -  master
   script:
-      - export SBL_VERSION=`cat VERSION`
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
+      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform osx-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+          done
   variables:
       GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/osx-64/
 
 build-osx-arm64-master:
   stage: build
@@ -72,11 +90,20 @@ build-osx-arm64-master:
   only:
       -  master
   script:
-      - export SBL_VERSION=`cat VERSION`
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl --token $CONDA_TOKEN
-      - conda mambabuild --no-force-upload --user sbl -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol --token $CONDA_TOKEN
+      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform osx-arm64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+          done
   variables:
       GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/osx-arm64/
 
 build-linux-develop:
   stage: build
@@ -85,16 +112,13 @@ build-linux-develop:
   only:
       - develop
   script:
-      - conda build purge
-      - export SBL_VERSION=`cat VERSION`.dev
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
-      - mkdir linux-64
-      - cp `ls -t /builds/miniforge3/conda-bld/linux-64/sbl-[0-9]*.tar.bz2*| head -n1` ./linux-64/
-      - cp `ls -t /builds/miniforge3/conda-bld/linux-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./linux-64/
+      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform linux-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
-      - linux-64/
+      - artifacts/linux-64/
   variables:
     GIT_STRATEGY: clone
 
@@ -105,15 +129,13 @@ build-osx-64-develop:
   only:
       - develop
   script:
-      - export SBL_VERSION=`cat VERSION`.dev
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge -c biobuilds pkg/recipes/sbl-pymol
-      - mkdir osx-64
-      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-64/
-      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-64/
+      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform osx-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
-      - osx-64/
+      - artifacts/osx-64/
   variables:
       GIT_STRATEGY: clone
 
@@ -124,15 +146,13 @@ build-osx-arm64-develop:
   only:
       - develop
   script:
-      - export SBL_VERSION=`cat VERSION`.dev
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl
-      - conda mambabuild --no-anaconda-upload -c sbl -c conda-forge pkg/recipes/sbl-pymol
-      - mkdir osx-arm64
-      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-arm64/sbl-[0-9]*.tar.bz2*| head -n1` ./osx-arm64/
-      - cp `ls -t /Users/ci/miniconda3/conda-bld/osx-arm64/sbl-pymol-[0-9]*.tar.bz2*| head -n1` ./osx-arm64/
+      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build --platform osx-arm64 --out-dir "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
-      - osx-arm64/
+      - artifacts/osx-arm64/
   variables:
       GIT_STRATEGY: clone
 
@@ -140,11 +160,19 @@ deploy-all:
   stage: deploy
   tags:
       - deploy
-      - conda
   only:
       - develop
+  needs:
+      - build-linux-develop
+      - build-osx-64-develop
+      - build-osx-arm64-develop
   script:
-      - /home/conda/conda-tools/bin/deploy-conda -d sbl-dev
+      - find artifacts -name "*.conda" -print
+      - |
+        for pkg in artifacts/**/*.conda; do
+          [ -f "$pkg" ] || continue
+          pixi upload anaconda "$pkg" --channel sbl --label dev --token "$CONDA_TOKEN"
+        done
 
 documentation:
     tags:
