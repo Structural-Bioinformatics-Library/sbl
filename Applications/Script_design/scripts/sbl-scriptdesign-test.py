@@ -85,12 +85,15 @@ class Project:
         self.process_files(ifpaths)
 
 #i################################################################################
-base_parser = SBL_base_parser.get_base_parser()
+# Select the specific arguments of interest by specifying the set of discarded options
+discarded = {"--inclfig", "--ifpath", "--odpath", "--repeats"}
+base_parser = SBL_base_parser.get_base_parser( discarded )
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
+# create the application specific parser with the new options
 parser.add_argument("--patterns", nargs='+', dest="m_patterns", default=["class"], help="Patterns sought in text file(s)")
 
-
+# run
 options = parser.parse_args()
 proj = Project(options)
 proj.run()
