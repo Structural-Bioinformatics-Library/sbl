@@ -40,8 +40,6 @@ class Project:
         self.m_options = options
 
     def stats_mode(self, dpath, pattern):
-        print("here")
-
         params_base = Params_base(None, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.view, self.m_options.log)
 
         # ATT: glob uses the shell filetering mechanisms

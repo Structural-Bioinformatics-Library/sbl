@@ -59,7 +59,7 @@ by the parameters available in one instance of Params_my_application.
 \li <b>My_application</b>: the class tying all pieces together, in particular the execution
 and the statistics.
 
-\section sec-Script_design-des Overall design
+\section sec-Script_design-des Design
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-Script_design-overview Overview

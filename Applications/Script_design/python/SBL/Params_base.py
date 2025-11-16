@@ -3,6 +3,7 @@ import sys
 import re
 import os
 import argparse
+from typing import override
 
 """
 class Params_zero: A base class to automatically setup data members from kwargs
@@ -47,6 +48,7 @@ class Params_IO:
         ifpath: input file path
         odpath: outpout directory path
         """
+        assert(ifpath is not None or odpath is not None)
         self.m_ifpath = None   # input file path
         self.m_idpath = None   # directory of the previous
         self.m_ifname = None   # input file name
@@ -166,6 +168,8 @@ class Params_interaction:
     def view(self):
         return self.m_viewflag
     def get_vbl(self):
+        return self.m_verbose_level
+    def get_verbose_level(self):
         return self.m_verbose_level
     def get_viewflag(self):
         return self.m_viewflag
