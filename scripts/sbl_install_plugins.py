@@ -8,8 +8,8 @@ import os
 import shlex
 import subprocess
 import sys
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Dict, List, Sequence
 
 MODULE_NAMES = {
@@ -46,6 +46,8 @@ class PluginInstaller:
         self.args = args
         self.targets: Sequence[PluginTarget] = self._resolve_targets()
         self.sbl_root = self._find_sbl_root()
+        self.env_root = self._detect_env_root()
+        self.python_site_packages = self._locate_sbl_site_packages(self.env_root)
 
     def install(self) -> None:
         _debug(f"Using SBL_DIR={self.sbl_root}")
@@ -58,6 +60,12 @@ class PluginInstaller:
                 )
             self._run_cmake_module(target.module, defines)
 
+        if self.args.dry_run:
+            _debug("Dry-run requested; skipping shell profile configuration and dot -c")
+            return
+
+        self._configure_shell_profiles()
+        self._refresh_graphviz_cache()
         _debug("All requested plugins installed.")
 
     def _resolve_targets(self) -> Sequence[PluginTarget]:
@@ -124,6 +132,24 @@ class PluginInstaller:
             "Unable to locate the SBL installation tree. Set SBL_DIR explicitly.",
         )
 
+    @staticmethod
+    def _detect_env_root() -> Path:
+        env_dir = os.environ.get("PIXI_ENV_DIR")
+        if env_dir:
+            return Path(env_dir).expanduser()
+        return Path(sys.prefix).expanduser()
+
+    @staticmethod
+    def _locate_sbl_site_packages(env_root: Path) -> Path | None:
+        lib_dir = env_root / "lib"
+        if not lib_dir.exists():
+            return None
+        for candidate in sorted(lib_dir.glob("python*")):
+            site_packages = candidate / "site-packages"
+            if (site_packages / "SBL").exists():
+                return site_packages
+        return None
+
     def _run_cmake_module(self, module: str, extra_defines: Dict[str, str]) -> None:
         module_path = self.sbl_root / "cmake" / "Modules" / module
         if not module_path.exists():
@@ -146,6 +172,88 @@ class PluginInstaller:
             subprocess.run(cmd, check=True)
         except subprocess.CalledProcessError as exc:
             raise SystemExit(exc.returncode) from exc
+
+    def _configure_shell_profiles(self) -> None:
+        if not self.python_site_packages:
+            _debug(
+                "Unable to locate SBL site-packages directory; skipping shell profile update.",
+            )
+            return
+
+        python_dir = self.python_site_packages.parent.name
+        env_dir = self.env_root
+        site_packages = self.python_site_packages
+        libcifpp_dir = env_dir / "share" / "libcifpp"
+
+        snippet = "\n".join(
+            [
+                "# >>> SBL pixi environment >>>",
+                f"export PIXI_ENV_DIR=\"{env_dir}\"",
+                f"export PATH=\"$PIXI_ENV_DIR/bin:$PATH\"",
+                f"export PYTHONPATH=\"$PIXI_ENV_DIR/lib/{python_dir}/site-packages:$PYTHONPATH\"",
+                f"export PYTHONPATH=\"$PIXI_ENV_DIR/lib/{python_dir}/site-packages/SBL:$PYTHONPATH\"",
+                f"export LIBCIFPP_DATA_DIR=\"{libcifpp_dir}\"",
+                "# <<< SBL pixi environment <<<",
+            ],
+        )
+
+        rc_path = self._determine_shell_rc()
+        _debug(f"Updating {rc_path} with PIXI environment exports...")
+        self._write_shell_snippet(rc_path, snippet)
+
+    @staticmethod
+    def _determine_shell_rc() -> Path:
+        shell = os.environ.get("SHELL", "")
+        preferred = ".zshrc" if "zsh" in shell else ".bashrc"
+        rc_path = Path.home() / preferred
+        if not rc_path.exists():
+            rc_path.touch()
+        return rc_path
+
+    @staticmethod
+    def _write_shell_snippet(rc_path: Path, snippet: str) -> None:
+        start_marker = "# >>> SBL pixi environment >>>"
+        end_marker = "# <<< SBL pixi environment <<<"
+        existing = rc_path.read_text() if rc_path.exists() else ""
+
+        cleaned = PluginInstaller._remove_existing_snippet(
+            existing,
+            start_marker,
+            end_marker,
+        )
+
+        if cleaned and not cleaned.endswith("\n"):
+            cleaned += "\n"
+
+        new_content = f"{cleaned}{snippet}\n"
+        rc_path.write_text(new_content)
+
+    @staticmethod
+    def _remove_existing_snippet(text: str, start: str, end: str) -> str:
+        start_idx = text.find(start)
+        if start_idx == -1:
+            return text
+        end_idx = text.find(end, start_idx)
+        if end_idx == -1:
+            return text
+        end_idx += len(end)
+        before = text[:start_idx].rstrip()
+        after = text[end_idx:].lstrip("\n")
+        if before and after:
+            return f"{before}\n\n{after}"
+        if before:
+            return before + "\n"
+        return after
+
+    @staticmethod
+    def _refresh_graphviz_cache() -> None:
+        try:
+            subprocess.run(["dot", "-c"], check=True)
+            _debug("Graphviz font cache refreshed (dot -c)")
+        except FileNotFoundError:
+            _debug("dot executable not found; skipping Graphviz cache refresh")
+        except subprocess.CalledProcessError as exc:
+            _debug(f"dot -c failed with exit code {exc.returncode}")
 
 
 def _parse_args() -> argparse.Namespace:
