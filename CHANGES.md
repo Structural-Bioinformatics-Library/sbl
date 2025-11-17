@@ -1,3 +1,19 @@
+# 2.0.0
+- Introduce the Plugin Manager application to generate cross-platform GUI bundles (VMD, PyMOL, Web) from a single specification. Newly generated plugins include:
+  - Applications/Space_filling_model_surface_volume/plugins
+  - Applications/Space_filling_model_interface/plugins
+  - Applications/Space_filling_model_interface_finder/plugins
+  - Applications/Kpax/plugins
+  - Applications/Spectral_domain_explorer/plugins
+  - Applications/Multiple_interface_string_alignment/plugins
+  - Applications/PDB_utilities/plugins
+  - Core/Tripeptide_loop_closure/plugins
+  - Core/Alpha_complex_of_molecular_model/plugins (Web only)
+- Adopt a pixi-based build and packaging workflow for all supported platforms.
+- Dependency updates:
+  - Require libcifpp 9.0.* to build and run.
+  - Ship seqan 1.4.2 inside Third_party_libraries.
+
 # 1.7.1
  - Reanmes Spectrus application to Spectral_domain_explorer
  
