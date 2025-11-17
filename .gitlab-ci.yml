@@ -44,7 +44,7 @@ build-linux-master:
   tags: 
       - linux
   only:
-      -  master
+      -  develop
   script:
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
@@ -67,7 +67,7 @@ build-osx-64-master:
   tags: 
       - osx-64
   only:
-      -  master
+      -  develop
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
@@ -90,7 +90,7 @@ build-osx-arm64-master:
   tags:
       - osx-arm64
   only:
-      -  master
+      -  develop
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
@@ -108,56 +108,56 @@ build-osx-arm64-master:
     paths:
       - artifacts/osx-arm64/
 
-build-linux-develop:
-  stage: build
-  tags:
-      - linux
-  only:
-      - develop
-  script:
-      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-  artifacts:
-    paths:
-      - artifacts/linux-64/
-  variables:
-    GIT_STRATEGY: clone
+# build-linux-develop:
+#   stage: build
+#   tags:
+#       - linux
+#   only:
+#       - develop
+#   script:
+#       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#   artifacts:
+#     paths:
+#       - artifacts/linux-64/
+#   variables:
+#     GIT_STRATEGY: clone
 
-build-osx-64-develop:
-  stage: build
-  tags:
-      - osx-64
-  only:
-      - develop
-  script:
-      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-  artifacts:
-    paths:
-      - artifacts/osx-64/
-  variables:
-      GIT_STRATEGY: clone
+# build-osx-64-develop:
+#   stage: build
+#   tags:
+#       - osx-64
+#   only:
+#       - develop
+#   script:
+#       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#   artifacts:
+#     paths:
+#       - artifacts/osx-64/
+#   variables:
+#       GIT_STRATEGY: clone
 
-build-osx-arm64-develop:
-  stage: build
-  tags:
-      - osx-arm64
-  only:
-      - develop
-  script:
-      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-  artifacts:
-    paths:
-      - artifacts/osx-arm64/
-  variables:
-      GIT_STRATEGY: clone
+# build-osx-arm64-develop:
+#   stage: build
+#   tags:
+#       - osx-arm64
+#   only:
+#       - develop
+#   script:
+#       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#   artifacts:
+#     paths:
+#       - artifacts/osx-arm64/
+#   variables:
+#       GIT_STRATEGY: clone
 
 deploy-all:
   stage: deploy
