@@ -64,6 +64,16 @@ Verify the installation by running \verbatim sbl-vorlume-pdb.exe --help \endverb
 Example file locations: \verbatim $PIXI_ENV/lib/python3.X/site-packages/SBL/PALSE.py, $PIXI_ENV/bin/sbl-vorlume-pdb.exe, $PIXI_ENV/include/SBL/CSB/Protein_representation.hpp.\endverbatim
 \sbl_end{remark}
 
+\sbl_begin{remark}
+The Web plugins include a FastAPI-based launcher dashboard. After installing them, launch the catalog with
+\verbatim
+pixi run sbl-web-plugins-launcher
+\endverbatim
+or simply \c sbl-web-plugins-launcher from inside \c pixi shell. The helper verifies that \c fastapi,
+\c uvicorn, and \c jinja2 are present in the pixi project (adding them if missing) and then starts
+\c launcher.py under \c ~/sblwebplugins on \c http://127.0.0.1:8700/.
+\sbl_end{remark}
+
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

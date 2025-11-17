@@ -248,6 +248,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
             COMPONENT scripts)
   endif()
 
+  # Helper CLI to bootstrap and launch the web plugins dashboard
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py)
+    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py
+            DESTINATION bin
+            RENAME sbl-web-plugins-launcher
+            COMPONENT scripts)
+  endif()
+
 # Installing CMake files for developers
 # Nb: share/SBL imposes  "../../SBL/cmake/Modules" in Doxyfile / EXAMPLE_PATH
 # Since the directories are

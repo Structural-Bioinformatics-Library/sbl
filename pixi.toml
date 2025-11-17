@@ -21,6 +21,7 @@ install-vmd-plugins = "sbl-install-plugins --vmd"
 install-pymol-plugins = "sbl-install-plugins --pymol"
 install-web-plugins = "sbl-install-plugins --web"
 setup-plugins = "sbl-install-plugins --configure-shell-only"
+launch-web-plugins = "sbl-web-plugins-launcher"
 
 [dependencies]
 cmake = ">=3.16.0"
@@ -68,6 +69,9 @@ pot = ">=0.9.6.post1,<0.10"
 pymol-open-source = ">=3.1.0,<4"
 pytest = ">=9.0.0,<10"
 fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
 
 [pypi-dependencies]
 pymupdf = "*"

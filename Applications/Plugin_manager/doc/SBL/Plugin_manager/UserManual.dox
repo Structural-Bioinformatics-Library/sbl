@@ -149,6 +149,17 @@ expanded before use.</p>
 tree, export \c SBL_DIR=$PIXI_ENV/share/SBL before re-running the command so the installed CMake
 modules can be located explicitly.</p>
 
+<br><p><b>Launching the web dashboard.</b> Installing the Web plugins copies every generated Panel app
+into \c ~/sblwebplugins alongside a FastAPI-based launcher. Start it with either</p>
+\code{.bash}
+pixi run sbl-web-plugins-launcher
+\endcode
+or, once the pixi environment is active, simply \c sbl-web-plugins-launcher. On first run the
+utility verifies that \c fastapi, \c uvicorn, and \c jinja2 are present in the pixi project (adding
+them when necessary), then executes \c python launcher.py from \c ~/sblwebplugins.
+Point a browser to \c http://127.0.0.1:8700/ to see the catalog of generated web plugins; each entry
+spawns its Panel server on a free port by calling \c panel serve gui.py under the corresponding
+plugin directory.</p>
 
 \section sec-Plugin_manager-gen Generating new plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
