@@ -48,7 +48,7 @@ build-linux-master:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform linux-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
@@ -70,7 +70,7 @@ build-osx-64-master:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform osx-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
@@ -92,7 +92,7 @@ build-osx-arm64-master:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform osx-arm64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
@@ -114,7 +114,7 @@ build-linux-develop:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform linux-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
@@ -131,7 +131,7 @@ build-osx-64-develop:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform osx-64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
@@ -148,7 +148,7 @@ build-osx-arm64-develop:
   script:
       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build --platform osx-arm64 --out-dir "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
       - ls -lh "$PIXI_OUTPUT_DIR"
   artifacts:
     paths:
