@@ -53,7 +53,8 @@ build-linux-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
+              pixi upload https://api.anaconda.org/sbl/main "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -75,7 +76,8 @@ build-osx-64-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
+              pixi upload https://api.anaconda.org/sbl/main "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -97,7 +99,8 @@ build-osx-arm64-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi upload anaconda "$pkg" --channel sbl --label main --token "$CONDA_TOKEN"
+              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
+              pixi upload https://api.anaconda.org/sbl/main "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -171,7 +174,8 @@ deploy-all:
       - |
         for pkg in artifacts/**/*.conda; do
           [ -f "$pkg" ] || continue
-          pixi upload anaconda "$pkg" --channel sbl --label dev --token "$CONDA_TOKEN"
+          pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
+          pixi upload https://api.anaconda.org/sbl/dev "$pkg"
         done
 
 documentation:
