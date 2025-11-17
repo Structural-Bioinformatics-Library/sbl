@@ -666,6 +666,9 @@ Note that the \PyMOL plugins do not require any compilation. That is, the aforem
 These plugins call executables from the SBL, found from one's PATH environment variable.
 \sbl_end{remark}
 
+\sbl_begin{remark}
+Note that the PyMOL is required to built with PyQt6 support for the SBL PyMOL plugins to work correctly. PyMOL with PyQt5 is not supported.
+\sbl_end{remark}
 
 <br><p><b>Installation using PyMOL's  plugin manager.</b>
 The graphical user interface of \PyMOL 

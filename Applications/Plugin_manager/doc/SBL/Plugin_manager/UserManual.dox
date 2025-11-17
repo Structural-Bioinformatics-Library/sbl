@@ -161,6 +161,10 @@ Point a browser to \c http://127.0.0.1:8700/ to see the catalog of generated web
 spawns its Panel server on a free port by calling \c panel serve gui.py under the corresponding
 plugin directory.</p>
 
+\sbl_begin{remark}
+Note that the PyMOL is required to built with PyQt6 support for the SBL PyMOL plugins to work correctly. PyMOL with PyQt5 is not supported.
+\sbl_end{remark}
+
 \section sec-Plugin_manager-gen Generating new plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
