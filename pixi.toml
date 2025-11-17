@@ -1,6 +1,6 @@
 [workspace]
 name = "sbl"
-version = "1.7.1"
+version = "2.0.0"
 description = "Structural Bioinformatics Library"
 authors = ["SBL Team"]
 channels = ["sbl", "conda-forge", "bioconda"]
@@ -81,7 +81,7 @@ pyqt6-webengine = "*"
 
 [package]
 name = "sbl"
-version = "1.7.1"
+version = "2.0.0"
 description = "Structural Bioinformatics Library"
 
 [package.build]
