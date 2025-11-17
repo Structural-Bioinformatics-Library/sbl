@@ -1,6 +1,6 @@
 project(Structural_motifs)
 set(CMAKE_CXX_STANDARD 20)
-set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp Seqan)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp SeqAn)
 
 set(GRAPH_BOOST_FLAG "-lboost_iostreams")
 set(RANDOM_DEVICE_BOOST_FLAG "-lboost_random")

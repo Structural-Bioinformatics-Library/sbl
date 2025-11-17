@@ -1,4 +1,4 @@
-set(SBL_USE_LIBS CGAL MPFR GMP Boost Seqan cifpp)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost cifpp SeqAn)
 
 find_package(SBL)
 

@@ -1,8 +1,6 @@
 project(SUBDOMAIN)
 
-set(SBL_USE_LIBS CGAL Boost MPFR GMP cifpp Seqan)
-
-find_package(cifpp)
+set(SBL_USE_LIBS CGAL Boost MPFR GMP cifpp SeqAn)
 
 find_package(SBL)
 
