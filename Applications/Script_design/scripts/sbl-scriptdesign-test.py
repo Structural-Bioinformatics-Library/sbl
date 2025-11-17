@@ -27,7 +27,7 @@ class Params_run(Params_base, Params_zero):
 
 # Static function executed for one run
 #i################################################################################
-def one_run(params_one_run):
+def function_executed_one_run(params_one_run: Params_run):
     patterns = params_one_run.m_patterns
     ifpath = params_one_run.get_ifpath()
     assert(len(patterns)>0 and ifpath is not None)
@@ -56,12 +56,12 @@ class Project:
             results = []
             if self.m_options.m_noparflag is False:
                 pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-                results = pool.map(one_run, params_run_list)
+                results = pool.map(function_executed_one_run, params_run_list)
                 pool.close() # Close the pool
                 pool.join()  # Wait for all processes to finish
             else:
                 for p in params_run_list:
-                    results.append( one_run(p) )
+                    results.append( function_executed_one_run(p) )
             print("Num results", len(results))
 
 
