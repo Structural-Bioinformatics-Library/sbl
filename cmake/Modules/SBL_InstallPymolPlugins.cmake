@@ -153,13 +153,13 @@ foreach(core_pkg ${SBL_CORE_CONFIGURED_PACKAGES})
 endforeach()
 
 # Build .pymolrc content (format similar to the provided example)
-set(SBL_PYMOLRC_CONTENT "# SBL PyMOL Integration\npython\nfrom pymol import cmd\nimport os, sys, types, importlib.util\n\nSBL_DIR = os.environ.get(\"SBL_DIR\")\nif not SBL_DIR:\n    print(\"❌ Error: SBL_DIR not set (export SBL_DIR=/path/to/SBL)\")\n    raise EnvironmentError(\"SBL_DIR not set\")\n\n")
+set(SBL_PYMOLRC_CONTENT "# SBL PyMOL Integration\npython\nfrom pymol import cmd\nimport os, sys, types, importlib.util\n")
 
 string(APPEND SBL_PYMOLRC_CONTENT "def _sbl_load(base_dir: str, slug: str):\n    gui_py = os.path.join(base_dir, 'gui.py')\n    if not os.path.exists(gui_py):\n        print(f'❌ GUI not found: {gui_py}')\n        return\n    if base_dir not in sys.path:\n        sys.path.insert(0, base_dir)\n    if 'sbl_plugins' not in sys.modules:\n        parent = types.ModuleType('sbl_plugins'); parent.__path__ = []; sys.modules['sbl_plugins'] = parent\n    pkg_name = f'sbl_plugins.{slug}'\n    if pkg_name not in sys.modules:\n        pkg = types.ModuleType(pkg_name); pkg.__path__ = [base_dir]; sys.modules[pkg_name] = pkg\n    mod_name = f'{pkg_name}.gui'\n    spec = importlib.util.spec_from_file_location(mod_name, gui_py)\n    mod = importlib.util.module_from_spec(spec)\n    mod.__package__ = pkg_name\n    sys.modules[mod_name] = mod\n    spec.loader.exec_module(mod)\n\n")
 
 string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_FUNC_DEFS}")
 
-string(APPEND SBL_PYMOLRC_CONTENT "def sbl_help():\n    print('🧬 SBL PyMOL Integration')\n    print(f'SBL_DIR = {SBL_DIR}')\n    print('Commands: ${_PYMOL_SLUGS_LIST}')\n\n")
+string(APPEND SBL_PYMOLRC_CONTENT "def sbl_help():\n    print('Commands: ${_PYMOL_SLUGS_LIST}')\n\n")
 
 string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_EXTENDS}cmd.extend('sbl_help', sbl_help)\nprint(\"SBL commands loaded! Type 'sbl_help' for info\")\npython end\n")
 
