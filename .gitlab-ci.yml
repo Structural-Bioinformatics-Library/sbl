@@ -159,31 +159,31 @@ build-osx-arm64-master:
 #   variables:
 #       GIT_STRATEGY: clone
 
-deploy-all:
-  stage: deploy
-  tags:
-      - deploy
-  only:
-      - develop
-  needs:
-      - build-linux-develop
-      - build-osx-64-develop
-      - build-osx-arm64-develop
-  script:
-      - find artifacts -name "*.conda" -print
-      - |
-        for pkg in artifacts/**/*.conda; do
-          [ -f "$pkg" ] || continue
-          pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
-          pixi upload https://api.anaconda.org/sbl/dev "$pkg"
-        done
+# deploy-all:
+#   stage: deploy
+#   tags:
+#       - deploy
+#   only:
+#       - develop
+#   needs:
+#       - build-linux-develop
+#       - build-osx-64-develop
+#       - build-osx-arm64-develop
+#   script:
+#       - find artifacts -name "*.conda" -print
+#       - |
+#         for pkg in artifacts/**/*.conda; do
+#           [ -f "$pkg" ] || continue
+#           pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
+#           pixi upload https://api.anaconda.org/sbl/dev "$pkg"
+#         done
 
-documentation:
-    tags:
-        - doc
-    only:
-        - documentation
-    script:
-        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
-        - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
-        - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
+# documentation:
+#     tags:
+#         - doc
+#     only:
+#         - documentation
+#     script:
+#         - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
+#         - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
+#         - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
