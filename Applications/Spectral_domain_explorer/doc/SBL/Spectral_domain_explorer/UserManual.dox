@@ -158,6 +158,42 @@ We also create a \eql{(k+1)-th} representation, in CPK mode,
 for those resides which are present in a structure, but are invalidated
 by the MSA.
 
+\section sec-spectraldom-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-spectraldom-run.py`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_spectraldom` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-spectraldom-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-spectraldom-plugin.png, sbl-spectraldom plugin user interface., fig-sbl-spectraldom-plugin}
+The user interface for the sbl-spectraldom plugin. The typical workflow is:
+Step 1: Set mode.
+Step 2: Provide input files (required files are different for different modes).
+Step 3: Set parameters for computation (leave it empty will use default value).
+Step 4: Choose an output directory (optional, a default is provided).
+Step 5: Launch the computation.
+Step 6: Inspect the results in the viewer.
+Step 7: Review the quality scores plot in the GUI.
+Step 8: (Optional) Use the update panel to view the results of different k values in the viewer.
+\sbl_end_fig
+
+\sbl_begin{remark} 
+To use the MSA mode for these plugins, the user needs to prepare the input file as below.
+\sbl_end{remark}
+
+\code{.python}
+import os, subprocess
+
+
+py = subprocess.run("which python3", 
+	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
+pdb_align_exe = subprocess.run("which sbl-pdb-align.py", 
+	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
+
+cmd = "%s %s -f 1ake.pdb 4ake.pdb --chains A A --output-dir ." % (py, pdb_align_exe)
+print(cmd)
+os.system(cmd)
+\endcode
+
 \section sec-Spectraldom-algos Algorithm
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -524,26 +560,6 @@ for random points on a sphere of various dimension, and generates a csv file con
 
 \li sbl-spectraldom-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
 which is used to compile \latex{\sblspectraldom}.
-
-\section sec-spectraldom-plugin   Plugins
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-We developed VMD, PyMOL, and Web plugins to run \latex{\spectraldom}. To use the MSA mode for these plugins,
-the user needs to prepare the input file as below.
-
-\code{.python}
-import os, subprocess
-
-
-py = subprocess.run("which python3", 
-	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
-pdb_align_exe = subprocess.run("which sbl-pdb-align.py", 
-	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
-
-cmd = "%s %s -f 1ake.pdb 4ake.pdb --chains A A --output-dir ." % (py, pdb_align_exe)
-print(cmd)
-os.system(cmd)
-\endcode
-
 
 
 \section sec-spectraldom-jupyter   Jupyter demo
