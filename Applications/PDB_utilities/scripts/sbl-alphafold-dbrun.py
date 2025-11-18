@@ -90,7 +90,7 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fpath, True, True)
 
                 elif re.search("^filt", self.m_options.m_mode.lower()):
-                    ioi_tuple = IOI_tuple(fpath, None, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                    ioi_tuple = IOI_tuple(fpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
                     params_run = Params_run_AF(ioi_tuple, self.m_options)
                     rf = AF_filtrations_analysis(params_run)
                     rf.run()
@@ -98,7 +98,7 @@ class Project:
         # Work on a list of directories
         elif len(self.m_options.m_idpaths)>0:
             for idpath in  self.m_options.m_idpaths:
-                ioi_tuple = IOI_tuple(idpath+"/fake.pdb", idpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                ioi_tuple = IOI_tuple(idpath+"/fake.pdb", self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
                 params_run = Params_run_AF(ioi_tuple, self.m_options)
 
                 # default here is no dump per file
@@ -133,7 +133,7 @@ parser = argparse.ArgumentParser(description="My specific parser",  parents=[bas
 
 
 parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
-parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10],  help="Radii for UF based persistence analysis")
+parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=10,  help="Radii for UF based persistence analysis")
 parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
 parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=None, help="View per model")
 parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
