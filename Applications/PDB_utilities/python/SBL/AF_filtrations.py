@@ -42,13 +42,16 @@ def emd(args):
 # options passed via kwargs: for classes with members dynamically initialized with setattr()
 #i################################################################################
 class Params_run_AF(Params_base, Params_zero):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
+    def __init__(self, ioi_tuple, options):
         # set manually the options for IO and interaction
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+        Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
         needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
         Params_zero.configure(self, needed, **vars(options))
+
+        # used when creating instances to process a directory
+        self.m_options = options
 
     # no params of real interest to add them to the ofnames
     @override

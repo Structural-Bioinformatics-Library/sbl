@@ -90,14 +90,16 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fpath, True, True)
 
                 elif re.search("^filt", self.m_options.m_mode.lower()):
-                    params_run = Params_run_AF(fpath, None, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
+                    ioi_tuple = IOI_tuple(fpath, None, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                    params_run = Params_run_AF(ioi_tuple, self.m_options)
                     rf = AF_filtrations_analysis(params_run)
                     rf.run()
 
         # Work on a list of directories
         elif len(self.m_options.m_idpaths)>0:
             for idpath in  self.m_options.m_idpaths:
-                params_run = Params_run_AF(None, idpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options)
+                ioi_tuple = IOI_tuple(idpath+"/fake.pdb", idpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                params_run = Params_run_AF(ioi_tuple, self.m_options)
 
                 # default here is no dump per file
                 if self.m_options.m_dump_per_model is None:
@@ -108,13 +110,13 @@ class Project:
                     AF_pLDDT_parallel.AF_pLDDT_directory_parallel(idpath)
 
                 elif re.search("^filt", self.m_options.m_mode):
-                    AF_filtrations_static.AF_filtrations_directory(idpath, self.m_options)
+                    AF_filtrations_directory_static.filtrations(params_run)
 
                 elif self.m_options.m_mode == "cluster":
-                    AF_filtrations_static.AF_filtrations_directory_EMD_clustering(idpath, self.m_options, self.m_options.m_filtered_structures)
+                    AF_filtrations_directory_static.EMD_clustering(params_run, self.m_options.m_filtered_structures)
 
                 elif self.m_options.m_mode == "sample-arity-map":
-                    AF_filtrations_static.AF_filtrations_directory_sample_arity_map(idpath,  self.m_options)
+                    AF_filtrations_directory_static.sample_arity_map(params_run)
 
                 elif self.m_options.m_mode == "aacount":
                     AA_count.protein_size_per_genome(idpath)

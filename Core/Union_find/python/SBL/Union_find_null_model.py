@@ -133,10 +133,15 @@ class UF_null_model:
     @staticmethod
     def get_MC_pvalue(n, Tobs, B=2000):
         sought = UF_null_model.get_MC_pvalue_ofpath(n, B)
+        pval = -1
         if not os.path.exists(sought):
-            print("On the fly calculation of the MC p-value...")
-            UF_null_model.compute_max_Ck_muk_table(n, n, B)
-        pval = UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
+            if n>1000:
+                print("Too large: run offline.\n")
+                pval = -1  # which it should never be
+            else:
+                print("On the fly calculation of the MC p-value...")
+                UF_null_model.compute_max_Ck_muk_table(n, n, B)
+                pval = UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
         return pval
         # https://docs.python.org/3/library/bisect.html
 

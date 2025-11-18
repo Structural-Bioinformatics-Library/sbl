@@ -16,11 +16,11 @@ from SBL.AF_filtrations import *
 #i################################################################################
 
 
-class AF_filtrations_static:
+class AF_filtrations_directory_static:
 
     # Create one instance of AF_filtrations_analysis, and return the result
     @staticmethod
-    def AF_filtrations_one_file__pool(params_run):
+    def filtrations_one_file__pool(params_run):
 
         params_run.m_radii = [10]
         params_run.m_quantiles = [0.25, 0.75]
@@ -32,18 +32,18 @@ class AF_filtrations_static:
         return rf.run()
 
     @staticmethod
-    def AF_filtrations_directory(dpath, options):
-        afd = AF_filtrations_directory(dpath, options)
+    def filtrations(params_run):
+        afd = AF_filtrations_directory(params_run)
         afd.run_directory()
 
     @staticmethod
-    def AF_filtrations_directory_EMD_clustering(dpath, options, filtered_structures):
-        afd = AF_filtrations_directory(dpath, options)
+    def EMD_clustering(params_run, filtered_structures):
+        afd = AF_filtrations_directory(params_run)
         afd.run_EMD_clustering(filtered_structures)
 
     @staticmethod
-    def AF_filtrations_directory_sample_arity_map(dpath, options):
-        afd = AF_filtrations_directory(dpath, options)
+    def sample_arity_map(params_run):
+        afd = AF_filtrations_directory(params_run)
         afd.run_sample_arity_map()
 
 
@@ -56,10 +56,11 @@ class AF_filtrations_static:
 #i################################################################################
 class AF_filtrations_directory:
 
-    def __init__(self, odpath, options):
-        self.m_dpath = odpath
-        self.m_options = options
-        self.m_params_one = None # used to graph paths
+    def __init__(self, params_run):
+        self.m_params_one = params_run
+        # short cuts
+        self.m_options = params_run.m_options
+        self.m_dpath = params_run.m_idpath
 
     # Main // function
     # #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -68,26 +69,21 @@ class AF_filtrations_directory:
         # params_run_list = [copy.copy(self.m_params_one) for p in pdbs] # does not work: constructor must be called
         params_run_list = []
         for i in range(0, len(pdbs)):
-            params_run_list.append( Params_run_AF(pdbs[i], self.m_dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options) )
+            ioi_tuple = self.m_params_one.get_IOI_tuple_ifpath(pdbs[i])
+            params_run_list.append( Params_run_AF(ioi_tuple, self.m_params_one.m_options) )
         self.m_params_one = params_run_list[0]
-
-        # If you're using Pool.map(), try using Pool.imap() or Pool.map_async() instead,
-        # as these functions allow lazy iteration and reduce memory load.
-        #results = pool.map(AF_filtrations_parallel.AF_arity_one_file, pdbs)
-        #pool.close()  # Close the pool
-        #pool.join()  # Wait for all processes to finish
 
         self.m_results = []
         if self.m_options.m_noparflag:
             for p in params_run_list:
-                self.m_results.append( AF_filtrations_static.AF_filtrations_one_file__pool(p) )
+                self.m_results.append( AF_filtrations_directory_static.filtrations_one_file__pool(p) )
         else:
             # Create a multiprocessing Pool but save 2 processors
             total_cpus = multiprocessing.cpu_count()
             pool = multiprocessing.Pool(total_cpus-2)
             with tqdm(total=len(pdbs)) as pbar:
                 # Apply tasks to the pool with a callback to update the progress bar
-                for result in pool.imap_unordered(AF_filtrations_static.AF_filtrations_one_file__pool, params_run_list):
+                for result in pool.imap_unordered(AF_filtrations_directory_static.filtrations_one_file__pool, params_run_list):
                     if result == False:
                         continue
                     self.m_results.append(result)

@@ -51,6 +51,9 @@ class IOI_tuple:
     viewflag: bool = False
     logflag: bool = False
 
+    def subs_ifpath(self, ifpath_new):
+        ifpath = ifpath_new
+
 #i################################################################################
 ##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_IO,
 ##  Long: A base class handling paths and filenames for outputs
@@ -80,6 +83,9 @@ class Params_IOI:
 
     def get_IOI_tuple(self):
         return IOI_tuple(self.m_ifpath, self.m_odpath, self.m_verbose_level, self.m_viewflag, self.m_logflag)
+    def get_IOI_tuple_ifpath(self, ifpath_new):
+         return IOI_tuple(ifpath_new, self.m_odpath, self.m_verbose_level, self.m_viewflag, self.m_logflag)
+
 
     def configure_paths(self, ifpath, odpath):
         #print("debugging odpath ", ifpath, odpath)
@@ -238,7 +244,7 @@ class SBL_base_parser:
             base.add_argument("--idpath", dest="m_idpath", default=".",  help="Input directory path")
 
         if "--odpath" not in discarded:
-            base.add_argument("--odpath", dest="m_odpath", default=None, help="Output directory path --relative or absolute")
+            base.add_argument("--odpath", dest="m_odpath", default="results", help="Output directory path --relative or absolute")
 
         if "--repeats" not in discarded:
             base.add_argument("--repeats", type=int, default=2, dest="m_repeats", help="Number of repeats")
