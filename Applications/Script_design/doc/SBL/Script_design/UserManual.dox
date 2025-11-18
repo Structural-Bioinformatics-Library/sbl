@@ -82,11 +82,14 @@ by the command line parser.
 
 <p> This said, the main python classes provided are :
 
-\li SBL::Params_base::Params_zero :  a base class to automatically setup data members from kwargs.
+\li SBL::Params_base::Params_zero :  the base class to automatically setup data members from kwargs.
 
-\li SBL::Params_base::Params_IO : a base class handling paths and filenames for outputs.
-
-\li SBL::Params_base::Params_interaction : a base class handling all interaction parameters ie verbose/view/logfile.
+\li SBL::Params_base::Params_IOI -- for InputOuput\_Interaction: the
+base class handling (i) paths and filenames for outputs, and (ii) all
+interaction parameters ie verbose/view/logfile. Note that the latter
+requires in particular the inference of the logfile filename -- which
+depends upon the input parameters and in particular the input filename
+processed.
 
 \li SBL::Params_base::Params_base : the base class to inherit from to enjoy automatic handling of output and interaction modes
 
@@ -123,9 +126,9 @@ getattr(self, aname, None)
 \subsection sec-Script_design-iofn Input output filenames
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We handle filenames with the class  SBL::Params_base::Params_IO, see Fig. \ref fig-params-hierarchy.
+We handle filenames with the class  SBL::Params_base::Params_IOI, see Fig. \ref fig-params-hierarchy.
 
-The class SBL::Params_handler::Params_IO manages the input filename information
+The class SBL::Params_handler::Params_IOI manages the input filename information
 and the output file path. These pieces of information are used to
 provide a unified and consistent mechanism to infer the filenames into
 which dumps are performed.
@@ -195,7 +198,7 @@ Then, create
 one instance of Params_my_application by passing the arguments as follows:
 
 <ol>
-<li> (i) explicitly the arguments to handle input/output (class Params_IO) and interaction (class Params_interaction)</li>
+<li> (i) explicitly the arguments to handle input/output (class Params_IOI) and interaction (class Params_interaction)</li>
 <li> (ii) the remaining arguments via options (class Params_my_application)</li>
 </ol>
 
@@ -263,28 +266,28 @@ class Params_zero:
 
 
 \code
-class Params_IO:
-    def __init__(self, ifpath,  odpath):
-        """
-        ifpath: input file path
-        odpath: outpout directory path
-        """
-        self.m_ifpath = None   # input file path
-        self.m_idpath = None   # directory of the previous
-        self.m_ifname = None   # input file name
-        self.m_ifname_nosuffix = None # input file name without suffix
-        self.m_odbasename = None      # output directory basename
-        self.m_odpath = None          # output directory path
-        self.configure(ifpath, odpath)
+@dataclass
+class IOI_tuple:
+    ifpath: str = ""
+    odpath: str = ""
+    verbose_level: int = 0
+    viewflag: bool = False
+    logflag: bool = False
+
+class Params_IOI:
+    def __init__(self, ioi_tuple: IOI_tuple):
+       ...
+       self.configure_paths(ioi_tuple.ifpath, ioi_tuple.odpath)
+       ...
 
     def _get_ofpath(self, params_signature, suffix):
         """
         Compose the output file from the four tuple (odpath, ofname, params_sig, suffix).
-        Note that params_sig is typically assembled by a derived class
+        Note that params_sig is assembled by a derived class to exploit all relevant params in the file naming
         """
         # output directory
         if not os.path.exists(self.m_odpath):
-            os.system( f"mkdir {self.m_odpath}" )
+            os.system( f"mkdir -p {self.m_odpath}" ) # -p in case it already exists
 
         # input params
         params_sig = re.sub(r"\.", "dot", params_signature)
@@ -292,28 +295,25 @@ class Params_IO:
         # finally ofpath
         ofpath = "%s/%s-%s-%s" % (self.m_odpath, self.m_ifname_nosuffix, params_sig, suffix)
         return ofpath
+
+    # write on sys.stdout or into file
+    # nb: file handle TextIOWrapper will be closed automatically
+    def write(self, msg):
+        if self.m_logflag is False:
+            print(msg)
+        else:
+            if self.m_logfile is None:
+                self.open()
+            self.m_logfile.write(msg + "\n")
 \endcode
 
-\code
-class Params_interaction:
-    def __init__(self, odpath, verbose_level, viewflag, logflag):
-        self.m_odpath = odpath                # output directory path
-        self.m_verbose_level = verbose_level  # verbose level
-        self.m_viewflag = viewflag            # pop up windows during execution
-        self.m_logflag = logflag              # log file flag
-        # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
-        self.m_logfile = None
-\endcode
+
 
 \code
-class Params_base(Params_IO, Params_interaction):
+class Params_base(Params_IOI):
+    def __init__(self, ioi_tuple: IOI_tuple):
+        Params_IOI.__init__(self, ioi_tuple)
 
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_IO.__init__(self, fpath, odpath)
-        # NB: use self.m_odpath set in  Params_IO.__init__
-        Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
-
-    # redefined in derived classes
     def get_params_signature(self):
         return ""
 

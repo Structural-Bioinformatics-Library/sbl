@@ -66,9 +66,9 @@ def center_certifier(data, eta, center):
 #class SESC_params(Cluster_id):
 class Params_run_SESC(Params_base, Params_zero):
 
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, eta, options):
+    def __init__(self, ioi_tuple: IOI_tuple, eta, options):
        # set manually the options for IO and interaction
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+        Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
         needed = ["m_eta", "m_trajectory", "m_scan_cells"]
@@ -119,10 +119,10 @@ class Params_run_SESC(Params_base, Params_zero):
 #
 #i################################################################################
 #class SESC_stats_meta(Cluster_id):
-class Stats_SESC(Params_IO):
+class Stats_SESC(Params_IOI):
 
-    def __init__(self, fpath, odpath):
-        super().__init__(fpath, odpath)
+    def __init__(self, ioi_tuple: IOI_tuple):
+        super().__init__(ioi_tuple)
 
         #super().__init__(fpath)
         # self.m_sesc_dim = None
@@ -265,7 +265,8 @@ class SESC_model:
     def analysis_SESC(params_run):
 
         # cstats = Stats_SESC(params_run.get_ifpath())
-        cstats = Stats_SESC(*params_run.get_init_params())
+        #cstats = Stats_SESC(*params_run.get_init_params())
+        cstats = Stats_SESC(params_run.get_IOI_tuple())
 
         data =   np.loadtxt(params_run.get_ifpath())
         (n,d) = data.shape
@@ -344,8 +345,9 @@ class SESC_model:
         params_run.write(msg)
 
         # verrue projection median
-        params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(),\
-                                             *params_run.get_init_triple())
+        # params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(), *params_run.get_init_triple())
+        params_pm = Params_projection_median(params_run.get_IOI_tuple())
+
         params_pm.set_params_projection_median(pm_eps=0.01)
 
         stats_pm = Projection_median.analysis_projection_median(params_pm)

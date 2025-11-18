@@ -12,9 +12,9 @@ from SBL.Params_base import *
 # Class to specify one run
 #i################################################################################
 class Params_run(Params_base, Params_zero):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, options):
+    def __init__(self, ioi_tuple: IOI_tuple, options):
         # set manually the options for IO and interaction
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+        Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application: here, pick options m_patterns from argparse
         needed = ["m_patterns"]
@@ -48,29 +48,28 @@ class Project:
         self.m_options = options # provided by argparse
 
     def process_files(self, ifpaths):
+        params_run_list = [Params_run(IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag),\
+                                      self.m_options) for ifpath in ifpaths]
 
-            params_run_list = [Params_run(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, self.m_options) for ifpath in ifpaths]
-            print(len(params_run_list))
-
-            # 2. execute in parallel mode or not
-            results = []
-            if self.m_options.m_noparflag is False:
-                pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-                results = pool.map(function_executed_one_run, params_run_list)
-                pool.close() # Close the pool
-                pool.join()  # Wait for all processes to finish
-            else:
-                for p in params_run_list:
-                    results.append( function_executed_one_run(p) )
-            print("Num results", len(results))
+        # 2. execute in parallel mode or not
+        results = []
+        if self.m_options.m_noparflag is False:
+            pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+            results = pool.map(function_executed_one_run, params_run_list)
+            pool.close() # Close the pool
+            pool.join()  # Wait for all processes to finish
+        else:
+            for p in params_run_list:
+                results.append( function_executed_one_run(p) )
+        print("Num results", len(results))
 
 
-            # 3. wrie an xml file containing all results
-            for params_one_run,r in results:
-                print("Stats analysis for ", params_one_run.get_ifname(), r)
-                xml_bytes = dicttoxml(r, custom_root="root", attr_type=False)
-                xml = xml_bytes.decode()
-                #print(xml)
+        # 3. wrie an xml file containing all results
+        for params_one_run,r in results:
+            print("Stats analysis for ", params_one_run.get_ifname(), r)
+            xml_bytes = dicttoxml(r, custom_root="root", attr_type=False)
+            xml = xml_bytes.decode()
+            #print(xml)
 
     def run(self):
         ifpaths = []
@@ -83,7 +82,6 @@ class Project:
             ifpaths = [p for p in inputdir.rglob("*") if p.suffix in extensions]
         else:
             sys.exit("Specify input files with options --ifpaths or --idpath")
-
         self.process_files(ifpaths)
 
 #i################################################################################

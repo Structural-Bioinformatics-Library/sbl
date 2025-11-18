@@ -19,8 +19,8 @@ from SBL.Params_base import *
 # X: points: y: labels
 #i################################################################################
 class Params_SVM(Params_base):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+    def __init__(self, ioi_tuple):
+        Params_base.__init__(self, ioi_tuple)
 
         self.SVM_C = None
 

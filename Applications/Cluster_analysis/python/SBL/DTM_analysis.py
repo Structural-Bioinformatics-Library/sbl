@@ -28,8 +28,8 @@ def get_rgb(minimum, maximum, value):
 
 #i################################################################################
 class Params_DTM(Params_base):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+    def __init__(self, ioi_tuple):
+        Params_base.__init__(self, ioi_tuple)
 
     def set_params_DTM(self, nng_k, dtm_rel_threshold):
         self.nng_k = nng_k

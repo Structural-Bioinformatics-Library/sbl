@@ -49,8 +49,8 @@ class PM_utils:
 # class Projection_median_params(Cluster_id):
 class Params_projection_median(Params_base):
 
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+    def __init__(self, ioi_tuple: IOI_tuple):
+        Params_base.__init__(self, ioi_tuple)
 
     def set_params_projection_median(self, pm_eps=0.01):
         self.pm_eps = pm_eps

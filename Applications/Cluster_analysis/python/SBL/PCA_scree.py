@@ -10,8 +10,8 @@ from sklearn.decomposition import PCA as SklearnPCA
 from SBL.Params_base import *
 
 class Params_PCA(Params_base):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+    def __init__(self, ioi_tuple: IOI_tuple):
+        Params_base.__init__(self, ioi_tuple)
 
         # PCA
         self.nng_k = None
