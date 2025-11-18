@@ -120,7 +120,20 @@ residue, which is (currently) the one letter code of the amino acid.
 \section sec-Kpax-plugins  Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Use the option --alignment-viewer to obtain visualization files for VMD or pymol.
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-kpax-iterative-alignment.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_kpax` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-kpax-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-kpax-plugin.png, sbl-kpax plugin user interface., fig-sbl-kpax-plugin}
+
+The user interface for the sbl-kpax plugin. The typical workflow is:
+Step 1: Load two molecular structures from PDB files.
+Step 2: Specify the chains to be aligned from each structure.
+Step 3: Choose an output directory (optional, a default is provided).
+Step 4: Launch the computation.
+Step 5: Inspect the results in the viewer.
+Step 6: Review the calculation statistics, alignment strings, and alignment graph in the GUI.
+\sbl_end_fig
 
 \section sec-Kpax-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
