@@ -70,13 +70,31 @@ class GeneratorPyQt6:
         }
 
     def _set_default_template_folder(self) -> Path:
-        sbl_dir = os.getenv("SBL_DIR", "")
-        if not sbl_dir:
-            raise EnvironmentError("SBL_DIR environment variable is not set.")
-        template_path = Path(sbl_dir) / "Applications" / "Plugin_manager" / "template_files" / "pymol"
-        if not template_path.exists():
-            raise FileNotFoundError(f"Default template folder not found at: {template_path}")
-        return template_path
+        candidate_roots: list[Path] = []
+
+        sbl_dir = os.getenv("SBL_DIR", "").strip()
+        if sbl_dir:
+            candidate_roots.append(Path(sbl_dir))
+
+        conda_prefix = os.getenv("CONDA_PREFIX", "").strip()
+        if conda_prefix:
+            candidate_roots.append(Path(conda_prefix) / "share" / "SBL")
+
+        if not candidate_roots:
+            raise EnvironmentError(
+                "SBL_DIR environment variable is not set and no CONDA_PREFIX fallback was found."
+            )
+
+        attempted_paths: list[str] = []
+        for root in candidate_roots:
+            template_path = root / "Applications" / "Plugin_manager" / "template_files" / "pymol"
+            if template_path.exists():
+                return template_path
+            attempted_paths.append(str(template_path))
+
+        raise FileNotFoundError(
+            "Default template folder not found. Looked in: " + ", ".join(attempted_paths)
+        )
     
     def _set_config_py_file(self) -> str:
         config_tpl = (Path(self.template_folder) / "mvp" / "config.py").read_text(encoding="utf-8")

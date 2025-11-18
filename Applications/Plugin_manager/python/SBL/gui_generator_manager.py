@@ -150,9 +150,6 @@ class GUIGeneratorManager:
             file_path.write_text(code, encoding="utf-8")
     
     def _set_default_template_folder(self) -> Path:
-        sbl_dir = os.getenv("SBL_DIR", "")
-        if not sbl_dir:
-            raise EnvironmentError("SBL_DIR environment variable is not set.")
         if self.gui_format in {"pyqt", "qt", "pymol"}:
             subdir = "pymol"
         elif self.gui_format in {"tkinter", "tk", "vmd"}:
@@ -163,7 +160,29 @@ class GUIGeneratorManager:
             subdir = "web-threejs"
         else:
             raise ValueError(f"Unsupported gui_format: {self.gui_format}")
-        template_path = Path(sbl_dir) / "Applications" / "Plugin_manager" / "template_files" / subdir
-        if not template_path.exists():
-            raise FileNotFoundError(f"Default template folder not found at: {template_path}")
-        return template_path
+
+        candidate_roots: list[Path] = []
+
+        sbl_dir = os.getenv("SBL_DIR", "").strip()
+        if sbl_dir:
+            candidate_roots.append(Path(sbl_dir))
+
+        conda_prefix = os.getenv("CONDA_PREFIX", "").strip()
+        if conda_prefix:
+            candidate_roots.append(Path(conda_prefix) / "share" / "SBL")
+
+        if not candidate_roots:
+            raise EnvironmentError(
+                "SBL_DIR environment variable is not set and no CONDA_PREFIX fallback was found."
+            )
+
+        attempted_paths: list[str] = []
+        for root in candidate_roots:
+            template_path = root / "Applications" / "Plugin_manager" / "template_files" / subdir
+            if template_path.exists():
+                return template_path
+            attempted_paths.append(str(template_path))
+
+        raise FileNotFoundError(
+            "Default template folder not found. Looked in: " + ", ".join(attempted_paths)
+        )
