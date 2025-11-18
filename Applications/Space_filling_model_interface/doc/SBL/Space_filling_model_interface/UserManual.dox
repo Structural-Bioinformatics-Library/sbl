@@ -585,7 +585,25 @@ and heavy chains of IG for the VMD software
 
 \section sec-intervor-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-intervor-ABW-atomic.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_intervor_ABW_atomic` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-intervor-ABW-atomic-plugin, GUI} and capabilities. 
 
+\sbl_begin_fig{sbl-intervor-ABW-atomic-plugin.png, sbl-intervor-ABW-atomic plugin user interface., fig-sbl-intervor-ABW-atomic-plugin}
+
+The user interface for the sbl-intervor-ABW-atomic plugin. The typical workflow is:
+Step 1: Load a molecular structure from a PDB file.
+Step 2: Specify the two partners by selecting chains from the structure.
+Step 3: Set other parameters for computation.
+Step 4: Choose an output directory (optional, a default is provided).
+Step 5: Launch the computation.
+Step 6: Inspect the results in the viewer.
+Step 7: Review the calculation statistics and interface code string in the GUI.
+
+\sbl_end_fig
+
+
+\sbl_comment{
 \sbl_applications_plugins_section_header{\sfmintervor}
 
 <ul>
@@ -602,6 +620,7 @@ option for visualization under VMD: the option
 interface atoms rather than the Solvent Accessible balls of these
 atoms.  (Nb: mode set in Molecular_interfaces_module.hpp.)
 \sbl_end{remark}
+}
 
 
 \section sec-intervor-algos Algorithms and Methods
