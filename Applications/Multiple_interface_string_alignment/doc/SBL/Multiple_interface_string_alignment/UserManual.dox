@@ -442,6 +442,23 @@ Summarizing, here are the main input arguments of the script \latex{\sblmisadiff
 \li a directory \latex{\texttt{odir}} to store the output.
 
 
+\section sec-misa-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-misa.py`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_misa` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-misa-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-misa-plugin.png, sbl-misa plugin user interface., fig-sbl-misa-plugin}
+The user interface for the sbl-misa plugin. The typical workflow is:
+Step 1: Provide input file.
+Step 2: Choose an output directory (optional, a default is provided).
+Step 3: Launch the computation.
+Step 4: Inspect the interface results in the viewer.
+Step 5: Review the alignment strings in the GUI.
+Step 6: (Optional) Use the update panel to select the interface to view in the viewer.
+\sbl_end_fig
+
+
 \section sec-Multiple_interface_string_alignment-algos   Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
