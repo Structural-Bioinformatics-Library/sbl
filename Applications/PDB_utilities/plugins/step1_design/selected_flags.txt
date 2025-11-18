@@ -1,4 +1,4 @@
 -f
--r
--a
---odir
+--radii
+--mode
+--odpath
