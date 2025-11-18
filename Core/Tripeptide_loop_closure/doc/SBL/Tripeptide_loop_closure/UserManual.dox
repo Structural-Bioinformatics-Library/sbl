@@ -373,6 +373,22 @@ In the context of the previous section, all  input PDB files can be passed at on
 pymol input-file.pdb solutions*.pdb
 \endverbatim
 
+\section sec-TLC-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-tripeptide-loop-closure.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_tripeptide_loop_closure` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-tlc-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-tlc-plugin.png, sbl-tripeptide-loop-closure plugin user interface., fig-sbl-tlc-plugin}
+The user interface for the sbl-tripeptide-loop-closure plugin. The typical workflow is:
+Step 1: Provide input file.
+Step 2: Specify the chain id and the three residue ids.
+Step 3: Choose an output directory (optional, a default is provided).
+Step 4: Launch the computation.
+Step 5: Inspect the conformation solutions in the viewer.
+Step 6: (Optional) Use the update panel to select separate solution to view.
+\sbl_end_fig
+
 \section sec-TLC-using-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
