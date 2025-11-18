@@ -229,7 +229,22 @@ defined.
 
 \section sec-bif-plugins Visualization, plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-bif-chainW-atomic.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_bif_chainW_atomic` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-bif-chainW-atomic-plugin, GUI} and capabilities. 
 
+\sbl_begin_fig{sbl-bif-chainW-atomic-plugin.png, sbl-bif-chainW-atomic plugin user interface., fig-sbl-bif-chainW-atomic-plugin}
+
+The user interface for the sbl-bif-chainW-atomic plugin. The typical workflow is:
+Step 1: Load a molecular structure from a PDB file.
+Step 2: Choose an output directory (optional, a default is provided).
+Step 3: Launch the computation.
+Step 4: Inspect the results in the viewer.
+Step 5: Review the calculation statistics and interface graphs in the GUI.
+
+\sbl_end_fig
+
+\sbl_comment{
 \sbl_applications_plugins_section_header{\sfmbif}
 
 <ul>
@@ -244,6 +259,7 @@ components of the corresponding interface.</li>
 </li>
 
 </ul>
+}
 
 \section sec-bif-algos Algorithms and methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
