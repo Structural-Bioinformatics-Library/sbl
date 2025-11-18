@@ -78,6 +78,7 @@ class _WidgetGeneratorTkinter:
                 or label_text == "--output-dir"
                 or "--prefix-dir" in label_text
                 or "--odir" in label_text
+                or "--odpath" in label_text
             ):
                 default = "f'/tmp/run_{uuid.uuid4()}'"
             if var not in created_vars:

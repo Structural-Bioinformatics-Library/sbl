@@ -127,7 +127,7 @@ class _WidgetGeneratorPanel:
         var = sanitize_name(raw)
         label = getattr(widget, "label", None) or raw
         defaultvalue = getattr(widget, "defaultvalue", None) or ""
-        if label == "--directory-output" or label == "--output-dir" or "--prefix-dir" in label or "--odir" in label:
+        if label == "--directory-output" or label == "--output-dir" or "--prefix-dir" in label or "--odir" in label or "--odpath" in label:
             defaultvalue = "f'/tmp/run_{uuid.uuid4()}'"
         if "file" not in label and "fpath" not in label and "fname" not in label:
             if defaultvalue is None or defaultvalue == '[]':

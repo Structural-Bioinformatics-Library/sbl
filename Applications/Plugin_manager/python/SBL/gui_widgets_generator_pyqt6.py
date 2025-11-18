@@ -88,7 +88,7 @@ class _WidgetGeneratorPyQt6:
         ) or sanitize_name(getattr(widget, "label", f"var_{var}"))
         default = getattr(widget, "defaultvalue", None)
         label_text = getattr(widget, "label", None) or var
-        if label_text == "--directory-output" or label_text == "--output-dir" or "--prefix-dir" in label_text or "--odir" in label_text:
+        if label_text == "--directory-output" or label_text == "--output-dir" or "--prefix-dir" in label_text or "--odir" in label_text or "--odpath" in label_text:
             default = "f'/tmp/run_{uuid.uuid4()}'"
         lines = []
         if label_text:

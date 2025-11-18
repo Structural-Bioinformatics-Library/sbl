@@ -24,7 +24,7 @@ class CmdService:
             if isinstance(v, tk.StringVar):
                 val = v.get().strip()
                 base = k[:-2] if len(k) > 2 else k
-                if val and (base == 'directory_output' or base == 'output_dir' or 'prefix_dir' in base or 'odir' in base):
+                if val and (base == 'directory_output' or base == 'output_dir' or 'prefix_dir' in base or 'odir' in base or 'odpath' in base):
                     return Path(val)
 
         # Next, fallback to alphafold_dbrun-specific filenames parent directory
@@ -32,7 +32,7 @@ class CmdService:
             if isinstance(v, tk.StringVar):
                 val = v.get().strip()
                 base = k[:-2] if len(k) > 2 else k
-                if val and base == 'fnames':
+                if val and base == 'ifpaths':
                     # Use the parent directory of the provided filenames
                     return Path(val).parent
 

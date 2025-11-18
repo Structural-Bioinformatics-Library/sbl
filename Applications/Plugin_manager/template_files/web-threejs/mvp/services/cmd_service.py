@@ -22,7 +22,7 @@ class CmdService:
             if isinstance(w, pw.TextInput):
                 val = (w.value or '').strip()
                 base = k[:-2] if len(k) > 2 else k
-                if val and (base == 'directory_output' or base == 'output_dir' or 'prefix_dir' in base or 'odir' in base):
+                if val and (base == 'directory_output' or base == 'output_dir' or 'prefix_dir' in base or 'odir' in base or 'odpath' in base):
                     return Path(val)
         return Path('.')
 
@@ -62,7 +62,7 @@ class CmdService:
         args: list[str] = []
         for k, w in widgets.items():
             from panel import widgets as pw
-            if isinstance(w, pw.FileInput) and (k[:-2] == 'filename' or 'fpath' in k or 'fnames' in k):
+            if isinstance(w, pw.FileInput) and (k[:-2] == 'filename' or 'fpath' in k or 'fnames' in k or 'ifpaths' in k):
                 if w.filename:
                     pdb_file = f"tmp_{w.filename}"
                     with open(pdb_file, 'wb') as f:

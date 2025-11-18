@@ -137,7 +137,7 @@ class GUIInputPanelJsonGenerator:
             description = self._escape_for_python_string(description_raw.strip())
 
             is_file = "file" in long_flag.lower() or "filename" in long_flag.lower() or "fpath" in long_flag.lower() or "user" in long_flag.lower() or "fname" in long_flag.lower()
-            is_dir = "dir" in long_flag.lower() or "directory" in long_flag.lower()
+            is_dir = "dir" in long_flag.lower() or "directory" in long_flag.lower() or "odpath" in long_flag.lower()
 
             if entry["arg"] is None:
                 frame = {
