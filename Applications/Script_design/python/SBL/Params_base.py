@@ -4,6 +4,7 @@ import re
 import os
 import argparse
 from typing import override
+from dataclasses import dataclass
 
 """
 class Params_zero: A base class to automatically setup data members from kwargs
@@ -37,27 +38,50 @@ class Params_zero:
         return getattr(self, aname, None)
 
 #i################################################################################
+##\sbl_add_package_main_class{Script_design, SBL::Params_base::IOI_tuple,
+##  Long: A dataclass storing the data members to initialize IO and interaction
+##  Short: A dataclass storing the data members to initialize IO and interaction
+## }
+#i################################################################################
+@dataclass
+class IOI_tuple:
+    ifpath: str = ""
+    odpath: str = ""
+    verbose_level: int = 0
+    viewflag: bool = False
+    logflag: bool = False
+
+#i################################################################################
 ##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_IO,
 ##  Long: A base class handling paths and filenames for outputs
 ##  Short: A base class handling paths and filenames for outputs
 ## }
 #i################################################################################
-class Params_IO:
-    def __init__(self, ifpath,  odpath):
-        """
-        ifpath: input file path
-        odpath: outpout directory path
-        """
-        assert(ifpath is not None or odpath is not None)
+class Params_IOI:
+    def __init__(self, ioi_tuple: IOI_tuple):
+
+        assert(ioi_tuple.ifpath is not None or ioi_tuple.odpath is not None)
         self.m_ifpath = None   # input file path
-        self.m_idpath = None   # directory of the previous
         self.m_ifname = None   # input file name
         self.m_ifname_nosuffix = None # input file name without suffix
-        self.m_odbasename = None      # output directory basename
-        self.m_odpath = None          # output directory path
-        self.configure(ifpath, odpath)
 
-    def configure(self, ifpath, odpath):
+        self.m_idpath = None   # directory of the previous
+        self.m_odbasename = None      # output directory basename
+
+        self.m_odpath = None          # output directory path
+        self.configure_paths(ioi_tuple.ifpath, ioi_tuple.odpath)
+
+        # new
+        self.m_verbose_level = ioi_tuple.verbose_level  # verbose level
+        self.m_viewflag = ioi_tuple.viewflag            # pop up windows during execution
+        self.m_logflag = ioi_tuple.logflag              # log file flag
+        # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
+        self.m_logfile = None
+
+    def get_IOI_tuple(self):
+        return IOI_tuple(self.m_ifpath, self.m_odpath, self.m_verbose_level, self.m_viewflag, self.m_logflag)
+
+    def configure_paths(self, ifpath, odpath):
         #print("debugging odpath ", ifpath, odpath)
         # info about the file, if any
         if ifpath is not None:
@@ -70,9 +94,9 @@ class Params_IO:
                 self.m_idpath = '.'
         else:
             self.m_ifpath = None
-            self.m_idpath = None
             self.m_ifname = None
             self.m_ifname_nosuffix = None
+            self.m_idpath = None
 
         # we need to set
         self.m_odbasename = None
@@ -98,7 +122,7 @@ class Params_IO:
     def _get_ofpath(self, params_signature, suffix):
         """
         Compose the output file from the four tuple (odpath, ofname, params_sig, suffix).
-        Note that params_sig is typically assembled by a derived class
+        Note that params_sig is assembled by a derived class to exploit all relevant params in the file naming
         """
         # output directory
         if not os.path.exists(self.m_odpath):
@@ -131,40 +155,10 @@ class Params_IO:
     def get_ifname(self):
         return self.m_ifname
 
-
-
-
-#i################################################################################
-##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_interaction,
-##  Long: A base class handling all interaction parameters ie verbose/view/logfile
-##  Short: A base class handling all interaction parameters ie verbose/view/logfile
-## }
-#i################################################################################
-class Params_interaction:
-    def __init__(self, odpath, verbose_level, viewflag, logflag):
-        self.m_odpath = odpath                # output directory path
-        self.m_verbose_level = verbose_level  # verbose level
-        self.m_viewflag = viewflag            # pop up windows during execution
-        self.m_logflag = logflag              # log file flag
-        # NB: not opened here since TextIOWrapper not compatible with multiprocessing/pickling
-        self.m_logfile = None
-
-    def get_init_triple(self):
-        return (self.m_verbose_level, self.m_viewflag, self.m_logflag)
-    def get_init_fourtuple(self):
-        return (self.m_odpath, self.m_verbose_level, self.m_viewflag, self.m_logflag)
-
-    def open(self):
-        if self.m_logflag:
-            if not os.path.exists(self.m_odpath):
-                os.system( "mkdir " + self.m_odpath )
-            ofpath = "%s/log.txt" % self.m_odpath
-            self.m_logfile = open(ofpath, "a")
-
+    # management of the log file
     def dump(self):
         msg = "verbose_level:%d; viewflag:%s; logflag:%s" % (self.m_verbose_level,self.m_viewflag,  self.m_logflag)
         print(msg)
-
     def view(self):
         return self.m_viewflag
     def get_vbl(self):
@@ -178,6 +172,13 @@ class Params_interaction:
     def getattr(self, aname):
         return getattr(self, aname, None)
 
+    def open(self):
+        if self.m_logflag:
+            if not os.path.exists(self.m_odpath):
+                os.system( "mkdir -p " + self.m_odpath )
+            #ofpath = self._get_ofpath(self, self.m_ifname_nosuffix, "-log.txt")
+            ofpath = self.get_ofpath("-log.txt")
+            self.m_logfile = open(ofpath, "a")
 
     # write on sys.stdout or into file
     # nb: file handle TextIOWrapper will be closed automatically
@@ -189,20 +190,18 @@ class Params_interaction:
                 self.open()
             self.m_logfile.write(msg + "\n")
 
+
+
 #i################################################################################
 ##\sbl_add_package_main_class{Script_design, SBL::Params_base::Params_base,
 ##  Long: The base class to inherit from to enjoy automatic handling of output and interaction modes
 ##  Short: The base class to inherit from to enjoy automatic handling of output and interaction modes
 ## }
 #i################################################################################
-class Params_base(Params_IO, Params_interaction):
+class Params_base(Params_IOI):
+    def __init__(self, ioi_tuple: IOI_tuple):
+        Params_IOI.__init__(self, ioi_tuple)
 
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag):
-        Params_IO.__init__(self, fpath, odpath)
-        # NB: use self.m_odpath set in  Params_IO.__init__
-        Params_interaction.__init__(self, self.m_odpath, verbose_level, viewflag, logflag)
-
-    # redefined in derived classes
     def get_params_signature(self):
         return ""
 
@@ -215,7 +214,6 @@ class Params_base(Params_IO, Params_interaction):
 ##  Short: A base parser providing default ubiquitous options
 ## }
 #i################################################################################
-
 class SBL_base_parser:
     @staticmethod
     def get_base_parser(discarded=None):

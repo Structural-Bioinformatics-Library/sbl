@@ -119,7 +119,8 @@ class Project:
             for eta in self.m_options.m_etas:
                 assert(eta>0 and eta<1)
                 for ifpath in ifpaths:
-                    params_run = Params_run_SESC(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag, eta, self.m_options)
+                    ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                    params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
                     params_run_list.append( params_run )
 
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple

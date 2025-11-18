@@ -1157,7 +1157,6 @@ class Solver_via_clarke:
                 _iters = self.m_num_iters +1
 
             if not(self.m_sc_stats.m_sanity):
-                #pdb.set_trace()
                 x = self.m_sc_stats.m_traj[-2]
             stop = time.perf_counter()
             self.m_sc_stats.m_opt = x
@@ -1170,6 +1169,6 @@ class Solver_via_clarke:
             ofname = self.m_params_run.get_ofpath(r"-traj.txt")
 
             fp = open(ofname, "w")
-            print("Antoine: resume here...")
+            print("Antoine: write the traj here...")
 
             return x
