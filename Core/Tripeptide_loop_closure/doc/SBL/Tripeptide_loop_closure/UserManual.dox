@@ -313,11 +313,10 @@ The following comments are in order:
 
 
 \sbl_begin{remark}
-TLC with gaps derserves the following comment:
-\li standard internals cannot be used in this setting, naturally.
-\li user defined internals do apply, but the user must provide distances
-and angles coherent with the geometry of the virtual bodies
-corresponding to the gaps. See \cite odonnell2022tripeptide .
+TLC with gaps deserves the following comment:
+1. Standard internals cannot be used in this setting, naturally.
+
+2. User-defined internals do apply, but the user must provide distances and angles coherent with the geometry of the virtual bodies corresponding to the gaps. See \cite odonnell2022tripeptide .
 \sbl_end{remark}
 
 \subsection sec-TLC-app-ff File formats
