@@ -228,11 +228,25 @@ areas and volumes, but a more time consuming computation--see package
 \sbl_end{remark}
 
 
-
-
 \section sec-volume-plugins Visualization, Plugins, GUIs
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-vorlume-pdb.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_vorlume_pdb` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-vorlume-pdb-plugin, GUI} and capabilities. 
 
+\sbl_begin_fig{sbl-vorlume-pdb-plugin.png, sbl-vorlume-pdb plugin user interface., fig-vorlume-pdb-plugin}
+
+The user interface for the sbl-vorlume-pdb plugin. The typical workflow is:
+Step 1: Load a molecular structure from a PDB file.
+Step 2: Set parameters for the surface and volume computation.
+Step 3: Choose an output directory (optional, a default is provided).
+Step 4: Launch the computation.
+Step 5: Inspect the rendered molecular surfaces directly in the viewer.
+Step 6: Review the calculation statistics and plots in the GUI.
+
+\sbl_end_fig
+
+\sbl_comment{
 \sbl_applications_plugins_section_header{\vorlumepack}
 
 <ul>
@@ -253,6 +267,7 @@ For \PyMOL, the syntax is:
 \verbatim
 > sbl_vorlume("all")
 \endverbatim
+}
 
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
