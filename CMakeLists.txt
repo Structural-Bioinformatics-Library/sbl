@@ -231,6 +231,14 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
             REGEX "/CMakeFiles" EXCLUDE)
   endif()
 
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files
+            DESTINATION share/SBL/Applications/Plugin_manager
+            COMPONENT doc
+            REGEX "/build" EXCLUDE
+            REGEX "/CMakeFiles" EXCLUDE)
+  endif()
+
   # Install general python modules
   # for cpack -devel: knows the component python belongs to devel
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
