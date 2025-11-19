@@ -53,8 +53,8 @@ build-linux-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
-              pixi upload https://api.anaconda.org/sbl/main "$pkg"
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -76,8 +76,8 @@ build-osx-64-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
-              pixi upload https://api.anaconda.org/sbl/main "$pkg"
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -99,8 +99,8 @@ build-osx-arm64-master:
       - |
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
-              pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
-              pixi upload https://api.anaconda.org/sbl/main "$pkg"
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
