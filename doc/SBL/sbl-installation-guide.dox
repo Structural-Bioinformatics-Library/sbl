@@ -14,65 +14,61 @@
 
 There are three main options to use the \SBL:
 
-\li \ref install-quick-conda
+\li \ref install-quick-pixi
 
 \li Singularity image file (Linux 64)
 
 \li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
 
 
-\section install-quick-conda Pixi based installation (Linux 64, OSX 64, OSX ARM64)
+\section install-quick-pixi Installing and using SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-SBL binaries are published on the \c sbl channel of anaconda.org (<a HREF="https://anaconda.org/sbl/">sbl channel</a>). Pixi can consume these packages directly without cloning the SBL repository or maintaining a custom \c pixi.toml. The workflow below works on Linux, macOS (Intel/ARM), and any shell supported by pixi.
+<b> Prerequisites </b>
 
-1. Install pixi if needed (see <a HREF="https://pixi.sh/latest/installation/">pixi install docs</a>), then create an empty workspace and initialize it without dependencies:
-\verbatim
-mkdir -p ~/envs/sbl-pixi && cd ~/envs/sbl-pixi
-pixi init --no-install .
-\endverbatim
+Install Pixi if you haven't already. Follow the <a HREF="https://pixi.sh/latest/installation/">official installation instructions</a>, 
+which provide one-line commands for macOS/Linux:
+\code{.sh}
+curl -fsSL https://pixi.sh/install.sh | sh
+\endcode
 
-2. Add the required conda channels (order matters) and declare \c sbl as a dependency:
-\verbatim
-pixi project channel add sbl
-pixi project channel add conda-forge
-pixi project channel add bioconda
+After installation, restart your terminal to ensure Pixi is available in your PATH.
+
+\subsection install-quick-pixi-env Installing SBL in a dedicated environment with Pixi
+<b> Initial setup </b>
+
+Initialize a Pixi workspace, such as:
+\code{.sh}
+mkdir -p ~/envs && cd ~/envs && pixi init sbl-pixi && cd sbl-pixi
+\endcode
+
+<b> Add the SBL package </b>
+
+\code{.sh}
+pixi workspace channel add bioconda
+pixi workspace channel add sbl
 pixi add sbl
-\endverbatim
-Pixi records these settings in \c pixi.toml / \c pixi.lock inside the current folder.
+\endcode
 
-3. Resolve and download all artifacts, then enter a shell whose \c PATH points to the managed environment:
-\verbatim
+<b> Install and configure SBL </b>
+
+\code{.sh}
 pixi install
 pixi shell
-pixi run sbl-install-plugins --configure-shell-only
-\endverbatim
-All \SBL binaries are now located under \verbatim $PIXI_ENV/bin \endverbatim and Python modules reside in \verbatim $PIXI_ENV/lib/python3.X/site-packages \endverbatim.
-The last command adds the necessary exports to shell configuration files, so that the excutables and SBL modules are available in any new shell.
+sbl-install-plugins
+\endcode
+The third command installs the plugins into the VMD Extensions menu and the 
+PyMOL command line, and also sets up a launcher for the Web plugins. It updates 
+your shell configuration files (e.g., .bashrc, .zshrc) to export the necessary 
+environment variables, so that SBL tools are available in future shell sessions.
 
-4. (Optional but recommended) Install the GUI plugins into the user home directories with the helper CLI shipped inside the package:
-\verbatim
-sbl-install-plugins --all
-\endverbatim
-Use \c sbl-install-plugins --help for selective installs (\c --vmd / \c --pymol / \c --web) or alternate destinations (\c --vmd-prefix, etc.).
+Restart your terminal to apply the changes.
 
-\sbl_begin{remark}
-Verify the installation by running \verbatim sbl-vorlume-pdb.exe --help \endverbatim (or any other CLI) while inside \c pixi shell. The binary should be resolved from \verbatim $PIXI_ENV/bin \endverbatim
-\sbl_end{remark}
-
-\sbl_begin{remark}
-Example file locations: \verbatim $PIXI_ENV/lib/python3.X/site-packages/SBL/PALSE.py, $PIXI_ENV/bin/sbl-vorlume-pdb.exe, $PIXI_ENV/include/SBL/CSB/Protein_representation.hpp.\endverbatim
-\sbl_end{remark}
-
-\sbl_begin{remark}
-The Web plugins include a FastAPI-based launcher dashboard. After installing them, launch the catalog with
-\verbatim
-pixi run sbl-web-plugins-launcher
-\endverbatim
-or simply \c sbl-web-plugins-launcher from inside \c pixi shell. The helper verifies that \c fastapi,
-\c uvicorn, and \c jinja2 are present in the pixi project (adding them if missing) and then starts
-\c launcher.py under \c ~/sblwebplugins on \c http://127.0.0.1:8700/.
-\sbl_end{remark}
+To launch the Web plugins dashboard, run:
+\code{.sh}
+sbl-web-plugins-launcher
+\endcode
+Then open the URL printed in the terminal, typically \c http://127.0.0.1:8700/, in your web browser.
 
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

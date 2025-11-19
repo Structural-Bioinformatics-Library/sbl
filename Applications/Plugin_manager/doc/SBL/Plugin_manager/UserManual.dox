@@ -116,50 +116,8 @@ Embedding Qt inside VMD’s Tk application risks event-loop conflicts and compli
 
 \subsubsection sec-Plugin_manager-existing-plugins-install-conda Pixi installation from the Anaconda sbl channel
 
-<br><p><b>Overview.</b> The \c sbl package is published on the \c sbl Anaconda channel and already contains
-every generated plugin plus the \c sbl-install-plugins helper CLI. You do not need to clone the SBL
-repository or reuse its \c pixi.toml. Instead, create an empty directory anywhere, let pixi generate
-a minimal manifest, add the \c sbl channel, and pull the binary package.</p>
-
-<br><p><b>Quick start (no source checkout).</b>
-\code{.bash}
-mkdir -p ~/envs/sbl-pixi && cd ~/envs/sbl-pixi
-pixi init --no-install .
-pixi project channel add sbl
-pixi project channel add conda-forge
-pixi add sbl
-pixi install
-pixi run sbl-install-plugins --all
-\endcode
-The last command copies the VMD, PyMOL, and Web bundles into \c ~/sblvmdplugins, \c ~/sblpymolplugins,
-and \c ~/sblwebplugins, updating \c ~/.vmdrc and \c ~/.pymolrc exactly like the historical CMake flow.
-Because pixi resolves everything from the published package, the local directory only hosts the
-auto-generated manifest (created by \c pixi init) and \c pixi.lock.
-
-<br><p><b>Selective installs.</b> To limit the operation to a single viewer, call, for example,
-\c pixi run sbl-install-plugins -- --vmd or \c --pymol / \c --web. Re-running the helper is safe; it
-overwrites outdated files and appends missing init snippets.</p>
-
-<br><p><b>Custom destinations and dry-runs.</b> Forward extra flags after \c --. For instance,
-\c pixi run sbl-install-plugins -- --vmd-prefix ~/scratch/vmd stores the Tk/VMD bundle elsewhere, and
-\c --dry-run prints the underlying \c cmake -P command without touching the filesystem. Paths are
-expanded before use.</p>
-
-<br><p><b>Troubleshooting.</b> If the helper cannot discover the installation
-tree, export \c SBL_DIR=$PIXI_ENV/share/SBL before re-running the command so the installed CMake
-modules can be located explicitly.</p>
-
-<br><p><b>Launching the web dashboard.</b> Installing the Web plugins copies every generated Panel app
-into \c ~/sblwebplugins alongside a FastAPI-based launcher. Start it with either</p>
-\code{.bash}
-pixi run sbl-web-plugins-launcher
-\endcode
-or, once the pixi environment is active, simply \c sbl-web-plugins-launcher. On first run the
-utility verifies that \c fastapi, \c uvicorn, and \c jinja2 are present in the pixi project (adding
-them when necessary), then executes \c python launcher.py from \c ~/sblwebplugins.
-Point a browser to \c http://127.0.0.1:8700/ to see the catalog of generated web plugins; each entry
-spawns its Panel server on a free port by calling \c panel serve gui.py under the corresponding
-plugin directory.</p>
+Refer to section <b>Installing and using SBL with Pixi (Linux 64, OSX 64, OSX ARM64)</b> 
+in the <b>SBL Installation Guide</b>.
 
 \sbl_begin{remark}
 Note that the PyMOL is required to built with PyQt6 support for the SBL PyMOL plugins to work correctly. PyMOL with PyQt5 is not supported.
