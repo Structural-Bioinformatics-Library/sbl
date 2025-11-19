@@ -366,6 +366,21 @@ SBL::AF_filtrations::AF_filtrations_finder uses Union-find to study the filtrati
 SBL::AF_filtrations::AF_filtrations_directory runs the previous on a directory;
 SBL::AF_filtrations::AF_filtrations_parallel handles the parallel mode for files in a directory.
 
+\subsection sec-pdbu-AF-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-alphafold-dbrun.py`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_alphafold_dbrun` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-alphafold-dbrun-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-alphafold-dbrun-plugin.png, sbl-alphafold-dbrun plugin user interface., fig-sbl-alphafold-dbrun-plugin}
+The user interface for the sbl-alphafold-dbrun plugin. The typical workflow is:
+Step 1: Provide input file.
+Step 2: Specify the parameters for the analysis.
+Step 3: Choose an output directory (optional, a default is provided).
+Step 4: Launch the computation.
+Step 5: Review the results in GUI.
+\sbl_end_fig
+
 \section sec-Alphafold_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
