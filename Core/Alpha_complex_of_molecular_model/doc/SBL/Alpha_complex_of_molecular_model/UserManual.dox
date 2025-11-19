@@ -268,5 +268,19 @@ dumping information on vertices (atom id and their status in the
 alpha-complex) and edges (pairs of atom ids) found in the
 alpha-complex for the given alpha.
 
+\section sec-alpha-complex-molecular-model-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides Web plugin for `sbl-alpha-complex-of-molecular-model.exe`. Open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). \sbl_ref{fig-sbl-alpha-complex-of-molecular-model-plugin, GUI} below shows the user interface of the plugin. 
+
+\sbl_begin_fig{sbl-alpha-complex-of-molecular-model-plugin.png, sbl-alpha-complex-of-molecular-model plugin user interface., fig-sbl-alpha-complex-of-molecular-model-plugin}
+The user interface for the sbl-alpha-complex-of-molecular-model plugin. The typical workflow is:
+Step 1: Provide input file.
+Step 2: Specify the parameters for the analysis.
+Step 3: Launch the computation.
+Step 4: Review the results in viewer.
+Step 5: (Optional) Use the update panel to control the type to view.
+\sbl_end_fig
+
 \sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
 */
