@@ -44,9 +44,19 @@ mkdir -p ~/envs && cd ~/envs && pixi init sbl-pixi && cd sbl-pixi
 
 <b> Add the SBL package </b>
 
+The order of adding channels is important and it is different depending on your platform:
+
+OSX ARM64 (Apple chip Macbook):
 \code{.sh}
 pixi workspace channel add bioconda
 pixi workspace channel add sbl
+pixi add sbl
+\endcode
+
+Linux 64:
+\code{.sh}
+pixi workspace channel add sbl
+pixi workspace channel add bioconda
 pixi add sbl
 \endcode
 
