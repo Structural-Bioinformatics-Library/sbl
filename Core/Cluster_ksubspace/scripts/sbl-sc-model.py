@@ -156,8 +156,8 @@ class Project:
             assert(len(self.m_options.m_etas)>0)
             assert(len(self.m_options.m_ifpaths)>0)
 
-            visu = SESC_visu()
-            visu(self.m_options.m_ifpaths, self.m_options.m_etas, self.m_options.m_trajectory)
+            visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath)
+            visu()
 
 ##===============================================================================
 # options
@@ -171,8 +171,9 @@ base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="m_etas", help="Eta values")
-parser.add_argument("--traj", default=None, dest="m_trajectory", help="Trajectory")
+parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
+parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")

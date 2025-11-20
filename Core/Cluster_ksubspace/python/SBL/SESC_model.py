@@ -71,7 +71,7 @@ class Params_run_SESC(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_eta", "m_trajectory", "m_scan_cells"]
+        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init"]
         Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
