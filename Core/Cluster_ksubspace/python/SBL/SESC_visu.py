@@ -42,10 +42,11 @@ class SESC_visu:
             # the input file is in the directory above
             self.m_ifpath = os.path.dirname(dirname) + "/%s.txt" % fname
             self.m_datatxt = np.loadtxt(self.m_fpath)
-            pattern = re.compile(r'^([\w\d_-]+)--(sescmu\d+dot\d+)-(sesceta\d+dot\d+)')
+            pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)-randinit(\d+)')
             m = pattern.search(fname)
-            tmp  = m.groups()
-            self.m_params.append( Fiilename_params(*tmp) ) # *tmp : from tuple to list for the class constructor
+
+            bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
+            self.m_params.append( Fiilename_params(*bis) ) # *tmp : from tuple to list for the class constructor
 
     def __call__(self):
 

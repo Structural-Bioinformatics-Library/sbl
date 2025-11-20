@@ -1077,6 +1077,8 @@ class Solver_via_clarke:
             if self.m_params_run.m_random_init:
                 i = np.random.randint(n)
                 x = self.m_C[i]
+                t_ms = int(time.time() * 1000)   # current time in milliseconds
+                self.m_params_run.set_time_ms(t_ms)
             else:
                 x = self.m_bar_points
 
