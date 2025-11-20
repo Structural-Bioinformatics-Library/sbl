@@ -141,7 +141,7 @@ class Project:
 
 #i################################################################################
 
-parser = argparse.ArgumentParser(description='My parser')
+parser = argparse.ArgumentParser(description='My parser', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 
 parser.add_argument("--dssp-fpath", dest="dssp_fpath", help="Input DSSP file")

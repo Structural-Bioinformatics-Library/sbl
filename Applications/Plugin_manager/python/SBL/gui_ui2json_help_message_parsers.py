@@ -131,6 +131,31 @@ class _HelpMessageParser:
         current_flag = None
         current_desc = []
 
+        def _normalize_default(raw: str) -> str:
+            """Normalize default strings for GUI use.
+
+            - "None" (any case) -> "".
+            - "[10]" -> "10".
+            - "[5, 10, 15]" or "[5,10,   15]" -> "5 10 15".
+            - Otherwise, return the stripped value.
+            """
+            if raw is None:
+                return ""
+
+            val = raw.strip()
+            if val.lower() == "none":
+                return ""
+
+            # Handle bracketed list defaults like [5], [5, 10, 15], [5,10,   15]
+            m_list = re.match(r"^\[(.*)\]$", val)
+            if m_list:
+                inner = m_list.group(1)
+                # Split on commas and normalize spaces
+                parts = [p.strip() for p in inner.split(",") if p.strip()]
+                return " ".join(parts)
+
+            return val
+
         def commit_flag():
             """Helper to finalize the current flag being processed."""
             if current_flag and current_flag.get("flags"):
@@ -141,6 +166,9 @@ class _HelpMessageParser:
                     m = re.search(r"\(default:\s*([^\)]+)\)", desc_text, re.IGNORECASE)
                     if m:
                         default_val = m.group(1).strip()
+
+                # Normalize default representation for GUI
+                default_val = _normalize_default(default_val)
 
                 flag_entries.append({
                     "flags": current_flag["flags"],
