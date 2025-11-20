@@ -33,6 +33,7 @@ class SESC_visu:
         #self.m_C = None
         #self.m_R = None
 
+
     # a/b/c/iris-4D--sescmu1dot00-sesceta0dot10--traj.npz
     # we have in tandem (traj_i, Fiilename_params_i)
     def extract_params(self):
