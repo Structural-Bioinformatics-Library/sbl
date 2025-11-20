@@ -133,7 +133,7 @@ parser = argparse.ArgumentParser(description="My specific parser",  parents=[bas
 
 
 parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
-parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=10,  help="Radii for UF based persistence analysis")
+parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10], help="Radii for UF based persistence analysis")
 parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
 parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=None, help="View per model")
 parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
