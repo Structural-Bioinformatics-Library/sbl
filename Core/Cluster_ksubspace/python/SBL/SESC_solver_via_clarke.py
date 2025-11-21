@@ -1001,6 +1001,23 @@ class Solver_via_clarke:
             u = u/np.linalg.norm(u)
         return c_S + R_S*u
 
+
+    def save_traj(self):
+           #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
+            #ofname = "%s/%s-%s-traj.npz" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname(), self.m_eta)
+            ofname = self.m_params_run.get_ofpath(r"-traj.npz")
+            fp = open(ofname, "w")
+            bin_traj_type = []
+            for traj_type in self.m_sc_stats.m_traj_type:
+                if traj_type == Traj_type(1) or traj_type == Traj_type(2):
+                    bin_traj_type.append(0)
+                else:
+                    bin_traj_type.append(1)
+            array_traj_type = np.array(bin_traj_type)
+            array_traj = np.array(self.m_sc_stats.m_traj)
+
+            np.savez(ofname, C = self.m_C, R = self.m_R, traj= array_traj, traj_type=array_traj_type)
+
     def MinSphereIntersections(self, c_S, R_S):
         """
         Iterative (non-vectorized) version.
@@ -1057,7 +1074,15 @@ class Solver_via_clarke:
             n, = self.m_R.shape
             self.m_nmax = n
             #x = np.mean(C, axis = 0) #Initialization of the gradient descent with x_0 = barycenters
-            x = self.m_bar_points
+            if self.m_params_run.m_random_init:
+                i = np.random.randint(n)
+                x = self.m_C[i]
+                t_ms = int(time.time() * 1000)   # current time in milliseconds
+                self.m_params_run.set_time_ms(t_ms)
+            else:
+                x = self.m_bar_points
+
+
             self.m_sc_stats.m_traj,self.m_sc_stats.m_F_traj, self.m_sc_stats.m_Izero_traj = [x], [self.objective_function(x)], [None] #Initializing the trajectory and its values.
             self.m_indices.m_I_plus, self.m_indices.m_I_zero, self.m_indices.m_I_minus = self.signs(x)
             k = len(self.m_indices.m_I_zero)
@@ -1165,10 +1190,9 @@ class Solver_via_clarke:
             tmp = self.objective_function(x)
             print(statut_final + " after " + str(self.m_num_iters) + " steps.")
 
-            #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
-            ofname = self.m_params_run.get_ofpath(r"-traj.txt")
+            if self.m_scan_cells:
+                self.save_traj()
 
-            fp = open(ofname, "w")
-            print("Antoine: write the traj here...")
+
 
             return x

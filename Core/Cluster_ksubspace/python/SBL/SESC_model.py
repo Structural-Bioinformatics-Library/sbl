@@ -4,6 +4,7 @@ import re
 import sys
 import numpy as np
 import xml.etree.ElementTree as ET
+import time
 
 from SBL.Params_base import *
 from SBL.Clustering_tools import *
@@ -71,7 +72,7 @@ class Params_run_SESC(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_eta", "m_trajectory", "m_scan_cells"]
+        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init"]
         Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
@@ -88,8 +89,14 @@ class Params_run_SESC(Params_base, Params_zero):
         # grid
         self.m_grid_num_pts = None
 
+        # millesecond mod 1000 of the time when the randinit is called
+        self.time_ms3 = 0
+
+    def set_time_ms(self, time_ms):
+        self.time_ms3 = time_ms % 1000
+
     def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f" % (self.get_mu(), self.get_eta())
+        return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.time_ms3)
 
 
     def get_scan_cells(self):
