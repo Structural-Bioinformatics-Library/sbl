@@ -44,6 +44,75 @@ build-linux-master:
   tags: 
       - linux
   only:
+      -  master
+  script:
+      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+          done
+  variables:
+      GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/linux-64/
+
+build-osx-64-master:
+  stage: build
+  tags: 
+      - osx-64
+  only:
+      -  master
+  script:
+      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+          done
+  variables:
+      GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/osx-64/
+
+build-osx-arm64-master:
+  stage: build
+  tags:
+      - osx-arm64
+  only:
+      -  master
+  script:
+      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+      - mkdir -p "$PIXI_OUTPUT_DIR"
+      - pixi build -o "$PIXI_OUTPUT_DIR"
+      - ls -lh "$PIXI_OUTPUT_DIR"
+      - |
+          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+              [ -f "$pkg" ] || continue
+              pixi global install anaconda-client
+              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+          done
+  variables:
+      GIT_STRATEGY: clone
+  artifacts:
+    paths:
+      - artifacts/osx-arm64/
+
+build-linux-develop:
+  stage: build
+  tags: 
+      - linux
+  only:
       -  develop
   script:
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
@@ -54,7 +123,7 @@ build-linux-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -62,7 +131,7 @@ build-linux-master:
     paths:
       - artifacts/linux-64/
 
-build-osx-64-master:
+build-osx-64-develop:
   stage: build
   tags: 
       - osx-64
@@ -77,7 +146,7 @@ build-osx-64-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -85,7 +154,7 @@ build-osx-64-master:
     paths:
       - artifacts/osx-64/
 
-build-osx-arm64-master:
+build-osx-arm64-develop:
   stage: build
   tags:
       - osx-arm64
@@ -100,7 +169,7 @@ build-osx-arm64-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -108,82 +177,12 @@ build-osx-arm64-master:
     paths:
       - artifacts/osx-arm64/
 
-# build-linux-develop:
-#   stage: build
-#   tags:
-#       - linux
-#   only:
-#       - develop
-#   script:
-#       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
-#       - mkdir -p "$PIXI_OUTPUT_DIR"
-#       - pixi build -o "$PIXI_OUTPUT_DIR"
-#       - ls -lh "$PIXI_OUTPUT_DIR"
-#   artifacts:
-#     paths:
-#       - artifacts/linux-64/
-#   variables:
-#     GIT_STRATEGY: clone
-
-# build-osx-64-develop:
-#   stage: build
-#   tags:
-#       - osx-64
-#   only:
-#       - develop
-#   script:
-#       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
-#       - mkdir -p "$PIXI_OUTPUT_DIR"
-#       - pixi build -o "$PIXI_OUTPUT_DIR"
-#       - ls -lh "$PIXI_OUTPUT_DIR"
-#   artifacts:
-#     paths:
-#       - artifacts/osx-64/
-#   variables:
-#       GIT_STRATEGY: clone
-
-# build-osx-arm64-develop:
-#   stage: build
-#   tags:
-#       - osx-arm64
-#   only:
-#       - develop
-#   script:
-#       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
-#       - mkdir -p "$PIXI_OUTPUT_DIR"
-#       - pixi build -o "$PIXI_OUTPUT_DIR"
-#       - ls -lh "$PIXI_OUTPUT_DIR"
-#   artifacts:
-#     paths:
-#       - artifacts/osx-arm64/
-#   variables:
-#       GIT_STRATEGY: clone
-
-# deploy-all:
-#   stage: deploy
-#   tags:
-#       - deploy
-#   only:
-#       - develop
-#   needs:
-#       - build-linux-develop
-#       - build-osx-64-develop
-#       - build-osx-arm64-develop
-#   script:
-#       - find artifacts -name "*.conda" -print
-#       - |
-#         for pkg in artifacts/**/*.conda; do
-#           [ -f "$pkg" ] || continue
-#           pixi auth login anaconda.org --conda-token "$CONDA_TOKEN"
-#           pixi upload https://api.anaconda.org/sbl/dev "$pkg"
-#         done
-
-# documentation:
-#     tags:
-#         - doc
-#     only:
-#         - documentation
-#     script:
-#         - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
-#         - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
-#         - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
+documentation:
+    tags:
+        - doc
+    only:
+        - documentation
+    script:
+        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
+        - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
+        - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
