@@ -214,6 +214,8 @@ class PluginInstaller:
     @staticmethod
     def _detect_env_root() -> Path:
         env_dir = os.environ.get("PIXI_ENV_DIR")
+        if os.environ.get("CONDA_PREFIX"):
+            env_dir = os.environ.get("CONDA_PREFIX")
         if env_dir:
             return Path(env_dir).expanduser()
         return Path(sys.prefix).expanduser()
