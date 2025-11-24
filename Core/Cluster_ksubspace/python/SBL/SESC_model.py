@@ -139,8 +139,8 @@ class Stats_SESC(Params_IOI):
         self.m_stats_bfgs = None
         self.m_stats_exact = None
         self.m_stats_approx = None
-
         self.m_projection_plot_ofpath = None
+
 
     def get_sesc_exact_R2(self):
         assert(self.m_stats_exact is not None)
@@ -192,6 +192,7 @@ class Stats_SESC(Params_IOI):
         return self.m_projection_plot_ofpath
     def get_projection_plot_ofname(self):
         return os.path.split(self.m_projection_plot_ofpath)[1]
+
 
 
     def dump_xml(self, params_run):

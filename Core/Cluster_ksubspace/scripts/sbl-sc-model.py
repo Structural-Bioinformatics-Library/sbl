@@ -108,7 +108,8 @@ class Project:
         Prod_SESC.tex_report(dpath, pattern)
 
     def run_mode(self):
-        if self.m_options.m_mode == "run":
+        clusters_stats = None
+        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
             ifpaths = []
             if len(self.m_options.m_ifpaths)>0:
                 ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
@@ -136,6 +137,12 @@ class Project:
                     #run_one_calculation(params_run)
                     SESC_model.analysis_SESC(p)
 
+            # execution over: plot
+            # NB:
+            #input file name:  clusters_stats[0].m_ifpath
+            #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
+            if self.m_options.m_mode == "run-stats":
+                print("here")
 
         elif self.m_options.m_mode == "stats":
             sys.exit("Not implemented yet")
@@ -158,8 +165,8 @@ class Project:
 
             visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath)
             visu()
-        elif self.m_options.m_mode == "run-visu":
-            
+
+
 ##===============================================================================
 # options
 #parser = argparse.ArgumentParser(description="My parser", formatter_class=argparse.ArgumentDefaultsHelpFormatter,    allow_abbrev=False)
@@ -176,7 +183,7 @@ parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajec
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
 parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
 
-parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
+parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
 
 
