@@ -158,7 +158,8 @@ class Project:
 
             visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath)
             visu()
-
+        elif self.m_options.m_mode == "run-visu":
+            
 ##===============================================================================
 # options
 #parser = argparse.ArgumentParser(description="My parser", formatter_class=argparse.ArgumentDefaultsHelpFormatter,    allow_abbrev=False)
