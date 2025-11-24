@@ -27,10 +27,13 @@ from SBL.SESC_model import *
 # Statistics collected for a cluster
 #i################################################################################
 class Params_run_cluster_analysis(Params_base, Params_zero):
-    def __init__(self, ioi_tuple: IOI_tuple, analysis_list):
+    def __init__(self, ioi_tuple: IOI_tuple, options):
         Params_base.__init__(self, ioi_tuple)
 
-        self.m_analysis_list  = [action.lower() for action in analysis_list] # todolist: dtm pca sesc spli pm all
+        needed = ["m_analysis_list", "m_cid_pattern"]
+        Params_zero.configure(self, needed, **vars(options))
+
+        self.m_analysis_list  = [action.lower() for action in self.m_analysis_list] # todolist: dtm pca sesc spli pm all
 
         self.m_params_pca = None
         self.m_params_pm = None  # see class Projection_median_params
@@ -38,6 +41,9 @@ class Params_run_cluster_analysis(Params_base, Params_zero):
         self.m_params_svm = None # see class SVM_split_params
         self.m_params_sesc = None # see class SESC_params
         self.params_int = None # interaction params
+
+    def get_cid_pattern(self):
+        return self.m_cid_pattern
 
     def set_params_PCA(self, params):
         self.m_params_pca = params
@@ -73,8 +79,11 @@ class Params_run_cluster_analysis(Params_base, Params_zero):
         return self.m_analysis_list
 
 class Stats_cluster_analysis:
-    def __init__(self, ifpath): # cid, fname, dname, data):
+    def __init__(self, ifpath, cid_pattern): # cid, fname, dname, data):
         self.cid = -1         # cluster id / name
+        match = re.search(cid_pattern, ifpath)
+        if match:
+            self.cid = int(match.group(1))
 
         self.m_data = np.loadtxt(ifpath)
         (self.n, self.d) = self.m_data.shape
@@ -180,7 +189,7 @@ class Cluster_analysis:
     #i################################################################################
     @staticmethod
     def stats_on_cluster(params_run):
-        stats_ca = Stats_cluster_analysis(params_run.get_ifpath())
+        stats_ca = Stats_cluster_analysis(params_run.get_ifpath(), params_run.get_cid_pattern())
 
         params_int = params_run.get_params_int()
 

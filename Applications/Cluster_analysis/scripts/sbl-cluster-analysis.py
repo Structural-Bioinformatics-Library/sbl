@@ -74,7 +74,7 @@ class Cluster_analyzer:
         labels = []
         for c in cs_sorted:
             t = c.get_stats_SESC_R2()
-            xx.append(c.get_stats_DTM().get_DTM_med()); yy.append(math.sqrt(c.get_stats_SESC_R2())); zz.append(c.get_stats_PM().get_projection_median_sum_dists())
+            xx.append(math.sqrt(c.get_stats_SESC_R2())); yy.append(c.get_stats_DTM().get_DTM_med());  zz.append(c.get_stats_PM().get_projection_median_sum_dists())
             labels.append(c.cid)
 
         # plot DTM vs SESC
@@ -88,7 +88,7 @@ class Cluster_analyzer:
         ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
             (params_run.get_odpath(), dec_str(self.m_options.m_pca_explained_var), dec_str(self.m_options.m_sesc_mu), dec_str(self.m_options.m_sesc_eta))
 
-        self.plot_scatter(xx, yy, labels, "median DTM", "SESC radius", title, ofname)
+        self.plot_scatter(xx, yy, labels, "SESC radius", "median DTM",  title, ofname)
         caption = "DTM-med x SESC-radius, eta=%.2f" % self.m_options.m_sesc_eta
         fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
 
@@ -97,7 +97,7 @@ class Cluster_analyzer:
         (spe, spe_p) = scipy.stats.spearmanr(yy,zz)
         title = "Pearson %.2f Spearman %.2f" % (pea,spe)
         ofname = "%s/dtm-vs-projection-median.png" % (params_run.get_odpath())
-        self.plot_scatter(yy, zz, labels, "SESC radius", "Dist. to proj. median", title, ofname)
+        self.plot_scatter(xx, zz, labels, "SESC radius", "Dist. to proj. median", title, ofname)
         caption = "SESC-radius vs , eta=%.2f" % self.m_options.m_sesc_eta
         fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
 
@@ -133,13 +133,13 @@ class Cluster_analyzer:
         ifpaths = []
         if len(self.m_options.m_ifpaths)>0:
             ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
-        elif self.m_options.idpath:
-            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.idpath) )
+        elif self.m_options.m_idpath:
+            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
         params_run_list = []
         for ifpath in ifpaths:
             ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-            params_run = Params_run_cluster_analysis(ioi_tuple, self.m_options.analysis_list)
+            params_run = Params_run_cluster_analysis(ioi_tuple, self.m_options)
 
             # PCA
             params_pca = Params_PCA(ioi_tuple)
@@ -188,27 +188,18 @@ class Cluster_analyzer:
 
         # compile tex report
         if len(self.clusters_stats)>1:
-            (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.m_options.p_Lp, params_run_list[-1])
+            (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.m_options.m_p_Lp, params_run_list[-1])
 
         self.tex_report(params_run_list[-1])
 
 
 # options for using from the command line
 ################################################################################
-# parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-# parser.add_argument("-f", "--ifpaths", dest="ifpaths", nargs='+', default=[], help="File path for the cluster to be analyzed -- matrix n x d format")
-# parser.add_argument("--idpath", dest="idpath", default=".",  help="Input directory path")
-# parser.add_argument("--odpath", dest="odpath", default=None, help="Output directory path --relative or absolute")
-# parser.add_argument("--inclfig", dest="inclfig", default=None, help="Include figure prefix--e.g. fig")
-# parser.add_argument("--view", dest="view", action="store_true", default=False, help="View plots")
-# parser.add_argument("--verbose", dest="verbose_level", type=int, default=1, help="Verbose level")
-# parser.add_argument("--log", dest="log", action="store_true", default=False, help="Log file")
-# parser.add_argument("--no-par", dest="no_parallelism", action="store_true", default=False, help="Turn parallel calculation off")
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-parser.add_argument("--ftag", dest="ftag", default=None, help="File tag to identify the files processed, e.g. MyCluster ")
-parser.add_argument("--analysis", nargs='+', dest="analysis_list", default=["all"], help="Analysis: dtm pca sesc spli pm all")
+parser.add_argument("--ftag", dest="m_ftag", default=None, help="File tag to identify the files processed, e.g. MyCluster ")
+parser.add_argument("--analysis", nargs='+', dest="m_analysis_list", default=["all"], help="Analysis: dtm pca sesc spli pm all")
 
 parser.add_argument("-p", "--p-Lp", dest="m_p_Lp", type=int, default=2, help="Exponent for Lp norm in Hausdorff-affine distance")
 
@@ -224,8 +215,7 @@ parser.add_argument("--sesc-bic", dest="m_sesc_bic", action="store_true", defaul
 parser.add_argument("--grid-np", dest="m_grid_num_pts",  type=int, default=10,  help="Grid approx: num points along each axix")
 
 parser.add_argument("--pm-eps",  dest="m_pm_eps", type=float, default=0.01, help="Projection median: epsilon")
-#parser.add_argument("--cid",  dest="m_cid_pattern", default=r"cid\d+", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+")
-
+parser.add_argument("--cid",  dest="m_cid_pattern", default=r"_(\d+)\.txt", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+ -- passed between quotes")
 options = parser.parse_args()
 proj   = Cluster_analyzer(options)
 proj.run()
