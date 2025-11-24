@@ -81,16 +81,16 @@ class Cluster_analyzer:
         (pea, pea_p) = scipy.stats.spearmanr(xx, yy)
         (spe, spe_p) = scipy.stats.spearmanr(xx, yy)
         title = "Pearson %.2f Spearman %.2f" % (pea,spe)
-        if self.m_options.verbose_level:
+        if self.m_options.m_verbose_level:
             print(title)
 
         tmp = params_run.get_odpath()
         ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
-            (params_run.get_odpath(), dec_str(self.m_options.pca_explained_var), dec_str(self.m_options.sesc_mu), dec_str(self.m_options.sesc_eta))
+            (params_run.get_odpath(), dec_str(self.m_options.m_pca_explained_var), dec_str(self.m_options.m_sesc_mu), dec_str(self.m_options.m_sesc_eta))
 
         self.plot_scatter(xx, yy, labels, "median DTM", "SESC radius", title, ofname)
-        caption = "DTM-med x SESC-radius, eta=%.2f" % self.m_options.sesc_eta
-        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.inclfig) )
+        caption = "DTM-med x SESC-radius, eta=%.2f" % self.m_options.m_sesc_eta
+        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
 
         # plot SESC vs dist to projected median
         (pea, pea_p) = scipy.stats.spearmanr(yy,zz)
@@ -98,8 +98,8 @@ class Cluster_analyzer:
         title = "Pearson %.2f Spearman %.2f" % (pea,spe)
         ofname = "%s/dtm-vs-projection-median.png" % (params_run.get_odpath())
         self.plot_scatter(yy, zz, labels, "SESC radius", "Dist. to proj. median", title, ofname)
-        caption = "SESC-radius vs , eta=%.2f" % self.m_options.sesc_eta
-        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.inclfig) )
+        caption = "SESC-radius vs , eta=%.2f" % self.m_options.m_sesc_eta
+        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
 
         # 1 Fig per cluster
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -117,10 +117,10 @@ class Cluster_analyzer:
 
         # self.dico_ofpaths is set in Cluster_analysis.cluster_clusters(): >1 clusters needed
         if len(self.clusters_stats)>1:
-            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_premetric"], self.dico_ofpaths["ofpath_grassmann"], "Clustering for the Grassmann premetric/distance", self.m_options.inclfig)
+            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_premetric"], self.dico_ofpaths["ofpath_grassmann"], "Clustering for the Grassmann premetric/distance", self.m_options.m_inclfig)
             fp.write(tex)
 
-            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_haus_infty"], self.dico_ofpaths["ofpath_haus_Lp"], "Clustering for the Haussdorff affine infty/Lp distances", self.m_options.inclfig)
+            tex = SBL_pytools_latex.tex_figures_two(self.dico_ofpaths["ofpath_haus_infty"], self.dico_ofpaths["ofpath_haus_Lp"], "Clustering for the Haussdorff affine infty/Lp distances", self.m_options.m_inclfig)
             fp.write(tex)
 
         # close tex file
@@ -131,40 +131,39 @@ class Cluster_analyzer:
 
     def prepare_params(self):
         ifpaths = []
-        if len(self.m_options.ifpaths)>0:
-            ifpaths = [f for f in self.m_options.ifpaths if os.path.exists(f)]
+        if len(self.m_options.m_ifpaths)>0:
+            ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
         elif self.m_options.idpath:
             ifpaths = glob.glob( ("%s/*.txt" % self.m_options.idpath) )
 
         params_run_list = []
-        for fpath in ifpaths:
-
-            params_run = Params_run_cluster_analysis(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log,\
-                                                     self.m_options.analysis_list)
+        for ifpath in ifpaths:
+            ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+            params_run = Params_run_cluster_analysis(ioi_tuple, self.m_options.analysis_list)
 
             # PCA
-            params_pca = Params_PCA(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-            params_pca.set_params_PCA(self.m_options.nng_k, self.m_options.pca_explained_var)
+            params_pca = Params_PCA(ioi_tuple)
+            params_pca.set_params_PCA(self.m_options.m_nng_k, self.m_options.m_pca_explained_var)
             params_run.set_params_PCA(params_pca)
 
             # DTM
-            params_dtm = Params_DTM(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-            params_dtm.set_params_DTM(self.m_options.nng_k, dtm_rel_threshold=0.5) # xfc: fix dtm_rel_threshold
+            params_dtm = Params_DTM(ioi_tuple)
+            params_dtm.set_params_DTM(self.m_options.m_nng_k, dtm_rel_threshold=0.5) # xfc: fix dtm_rel_threshold
             params_run.set_params_DTM(params_dtm)
 
             # SESC
-            params_sesc = Params_run_SESC(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-            params_sesc.set_params_SESC(self.m_options.sesc_mu, self.m_options.sesc_eta, scan_cells=False)
+            params_sesc = Params_run_SESC(ioi_tuple, self.m_options.m_sesc_eta, self.m_options)
+            # params_sesc.set_params_SESC(self.m_options.sesc_mu, self.m_options.sesc_eta, scan_cells=False)
             #params_sesc.set_params_grid(self.m_options.grid_num_pts)# xfc: passed to Solver_approx_linspace ?
             params_run.set_params_SESC(params_sesc)
 
             # Projection median
-            params_pm = Params_projection_median(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
-            params_pm.set_params_projection_median(self.m_options.pm_eps)
+            params_pm = Params_projection_median(ioi_tuple)
+            params_pm.set_params_projection_median(self.m_options.m_pm_eps)
             params_run.set_params_PM(params_pm)
 
             # SVM
-            params_svm = Params_SVM(fpath, self.m_options.odpath, self.m_options.verbose_level, self.m_options.view, self.m_options.log)
+            params_svm = Params_SVM(ioi_tuple)
             params_svm.set_params_SVM(C=1000)
             params_run.set_params_SVM(params_svm)
 
@@ -174,7 +173,7 @@ class Cluster_analyzer:
     def run(self):
 
         params_run_list = self.prepare_params()
-        if self.m_options.no_parallelism is False:
+        if self.m_options.m_noparflag is False:
             pool = multiprocessing.Pool()  # Create a multiprocessing Pool
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
             self.clusters_stats = pool.map(Cluster_analysis.stats_on_cluster, params_run_list)
@@ -211,21 +210,21 @@ parser = argparse.ArgumentParser(description="My specific parser", parents=[base
 parser.add_argument("--ftag", dest="ftag", default=None, help="File tag to identify the files processed, e.g. MyCluster ")
 parser.add_argument("--analysis", nargs='+', dest="analysis_list", default=["all"], help="Analysis: dtm pca sesc spli pm all")
 
-parser.add_argument("-p", "--p-Lp", dest="p_Lp", type=int, default=2, help="Exponent for Lp norm in Hausdorff-affine distance")
+parser.add_argument("-p", "--p-Lp", dest="m_p_Lp", type=int, default=2, help="Exponent for Lp norm in Hausdorff-affine distance")
 
-parser.add_argument("-C", dest="SVM_C", type=float, default=1000, help="SVM: regularization parameter C")
+parser.add_argument("-C", dest="m_SVM_C", type=float, default=1000, help="SVM: regularization parameter C")
 
-parser.add_argument("--pca-nng-k", dest="nng_k", type=int, default=20, help="Number of nearest neighbors to perform a local analysis (PCA, DTM)")
-parser.add_argument("--pca-exp-var", dest="pca_explained_var", type=float, default=0.9, help="PCA screeplots: fraction of the explained variance")
+parser.add_argument("--pca-nng-k", dest="m_nng_k", type=int, default=20, help="Number of nearest neighbors to perform a local analysis (PCA, DTM)")
+parser.add_argument("--pca-exp-var", dest="m_pca_explained_var", type=float, default=0.9, help="PCA screeplots: fraction of the explained variance")
 
-parser.add_argument("--sesc-mu",  dest="sesc_mu", type=float, default=0.3, help="SESC mu")
-parser.add_argument("--sesc-eta", dest="sesc_eta", type=float, default=0.9, help="SESC eta--fraction of variance")
-parser.add_argument("--sesc-bic", dest="sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")
+parser.add_argument("--sesc-mu",  dest="m_sesc_mu", type=float, default=0.3, help="SESC mu")
+parser.add_argument("--sesc-eta", dest="m_sesc_eta", type=float, default=0.9, help="SESC eta--fraction of variance")
+parser.add_argument("--sesc-bic", dest="m_sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")
 
-parser.add_argument("--grid-np", dest="grid_num_pts",  type=int, default=10,  help="Grid approx: num points along each axix")
+parser.add_argument("--grid-np", dest="m_grid_num_pts",  type=int, default=10,  help="Grid approx: num points along each axix")
 
-parser.add_argument("--pm-eps",  dest="pm_eps", type=float, default=0.01, help="Projection median: epsilon")
-parser.add_argument("--cid",  dest="cid_pattern", default=r"cid\d+", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+")
+parser.add_argument("--pm-eps",  dest="m_pm_eps", type=float, default=0.01, help="Projection median: epsilon")
+#parser.add_argument("--cid",  dest="m_cid_pattern", default=r"cid\d+", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+")
 
 options = parser.parse_args()
 proj   = Cluster_analyzer(options)

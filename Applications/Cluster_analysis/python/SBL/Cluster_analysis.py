@@ -26,9 +26,9 @@ from SBL.SESC_model import *
 
 # Statistics collected for a cluster
 #i################################################################################
-class Params_run_cluster_analysis(Params_base):
-    def __init__(self, fpath, odpath, verbose_level, viewflag, logflag, analysis_list):
-        Params_base.__init__(self, fpath, odpath, verbose_level, viewflag, logflag)
+class Params_run_cluster_analysis(Params_base, Params_zero):
+    def __init__(self, ioi_tuple: IOI_tuple, analysis_list):
+        Params_base.__init__(self, ioi_tuple)
 
         self.m_analysis_list  = [action.lower() for action in analysis_list] # todolist: dtm pca sesc spli pm all
 

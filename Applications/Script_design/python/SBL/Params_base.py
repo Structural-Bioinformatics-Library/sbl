@@ -29,8 +29,8 @@ class Params_zero:
 
         # create with None if absent from **kwargs
         for k in needed:
-            if self.getattr(k) is None:
-                setattr(self, key, None)
+            if getattr(self, k, None) is None:
+                setattr(self, k, None)
 
     def getattr(self, aname):
         return getattr(self, aname, None)
