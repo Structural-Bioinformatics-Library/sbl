@@ -24,7 +24,7 @@ import itertools
 
 from SBL.SESC_model import *
 from SBL.PALSE import *
-
+from SBL.SESC_visu import *
 from SBL.Params_base import *
 
 # prepare the commands corresponding to the R repeats
@@ -132,17 +132,22 @@ class Project:
                 pool.close()  # Close the pool
                 pool.join()  # Wait for all processes to finish
                 print("Num results", len(clusters_stats))
+                traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]
             else:
+                clusters_stats = []
+                traj_list = []
                 for p in params_run_list:
                     #run_one_calculation(params_run)
-                    SESC_model.analysis_SESC(p)
-
+                    clusters_stats.append(SESC_model.analysis_SESC(p))
+                traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]    
             # execution over: plot
             # NB:
             #input file name:  clusters_stats[0].m_ifpath
             #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
             if self.m_options.m_mode == "run-stats":
-                print("here")
+                visu = SESC_visu(traj_list, self.m_options.m_odpath)
+                visu()
+                #pdb.set_trace()
 
         elif self.m_options.m_mode == "stats":
             sys.exit("Not implemented yet")
@@ -151,7 +156,7 @@ class Project:
 
 
     def run(self):
-        if self.m_options.m_mode == "run":
+        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
             self.run_mode()
         elif self.m_options.m_mode == "stats":
             if self.m_options.pattern is None:
