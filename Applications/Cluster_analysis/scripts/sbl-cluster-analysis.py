@@ -136,6 +136,10 @@ class Cluster_analyzer:
         elif self.m_options.m_idpath:
             ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
+        if len(ifpaths)==0:
+            print("No file found: make sure the suffix used is the right one. exiting.")
+            sys.exit()
+
         params_run_list = []
         for ifpath in ifpaths:
             ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
@@ -189,7 +193,7 @@ class Cluster_analyzer:
         # compile tex report
         if len(self.clusters_stats)>1:
             (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.m_options.m_p_Lp, params_run_list[-1])
-
+        pdb.set_trace()
         self.tex_report(params_run_list[-1])
 
 
@@ -216,6 +220,7 @@ parser.add_argument("--grid-np", dest="m_grid_num_pts",  type=int, default=10,  
 
 parser.add_argument("--pm-eps",  dest="m_pm_eps", type=float, default=0.01, help="Projection median: epsilon")
 parser.add_argument("--cid",  dest="m_cid_pattern", default=r"_(\d+)\.txt", help=r"Cluster id pattern/regex used to identify cluster ids --cid\d+ -- passed between quotes")
+
 options = parser.parse_args()
 proj   = Cluster_analyzer(options)
 proj.run()
