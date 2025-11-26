@@ -149,7 +149,7 @@ class _WidgetGeneratorPanel:
             else:
                 lines = [f"{pad}{var} = pn.widgets.TextInput()"]
         else:
-            lines = [f"{pad}{var} = pn.widgets.FileInput(name='{label}')"]
+            lines = [f"{pad}{var} = pn.widgets.FileInput()"]
         lines += [
             f"{pad}created_widgets['{var}'] = {var}",
             f"{pad}input_panel[input_row_index, 0] = pn.widgets.StaticText(name='{label.lstrip("-").replace("-", " ")}')",

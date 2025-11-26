@@ -103,13 +103,7 @@ class CmdService:
 
     def execute(self, exe_name: str, args: list[str], output_dir: Path, input_file: str = '') -> CmdResult:
         """Execute the command with given arguments."""
-        # Run .py scripts with the PyMOL-embedded Python interpreter to ensure correct environment
-        is_exe, is_py = self.determine_exe_type(exe_name)
-        if is_py:
-            resolved = shutil.which(exe_name) or exe_name
-            cmd = f"\"{sys.executable}\" \"{resolved}\" " + ' '.join(args)
-        else:
-            cmd = f"{exe_name} " + ' '.join(args)
+        cmd = f"{exe_name} " + ' '.join(args)
         
         try:
             if os.path.exists(output_dir):
