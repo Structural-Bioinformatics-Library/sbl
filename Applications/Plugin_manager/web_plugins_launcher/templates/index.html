@@ -21,8 +21,9 @@
             <div class="badge">{{ p.path }}</div>
           </div>
           <div class="plugin-actions">
-            <button class="btn btn-primary" onclick="openPlugin('{{ p.name }}')">Open</button>
-            <button class="btn btn-secondary" onclick="stopPlugin('{{ p.name }}')">Stop</button>
+            <button class="btn btn-primary" id="btn-open-{{ p.name }}" onclick="openPlugin('{{ p.name }}')">Open</button>
+            <button class="btn btn-secondary" id="btn-stop-{{ p.name }}" onclick="stopPlugin('{{ p.name }}')">Stop</button>
+            <span class="plugin-status" id="status-{{ p.name }}"></span>
           </div>
         </div>
         {% endfor %}
@@ -34,11 +35,21 @@
       const openedWindows = new Map(); // id -> window
 
       async function openPlugin(name) {
+        const openBtn = document.getElementById(`btn-open-${name}`);
+        const statusSpan = document.getElementById(`status-${name}`);
         try {
+          if (openBtn) {
+            openBtn.disabled = true;
+            openBtn.textContent = 'Opening...';
+          }
+          if (statusSpan) {
+            statusSpan.textContent = 'Starting plugin, please wait...';
+          }
           const res = await fetch(`/api/start?name=${encodeURIComponent(name)}`, { method: 'POST' });
           if (!res.ok) {
             const msg = await res.text();
             alert(`Failed to start ${name}: ${msg}`);
+            if (statusSpan) statusSpan.textContent = '';
             return;
           }
           const data = await res.json();
@@ -48,6 +59,13 @@
           if (!win) {
             alert('Please allow popups for this site to open the plugin in a new tab.');
             return;
+          }
+          if (statusSpan) {
+            statusSpan.textContent = data.already_running ? 'Already running (reused).' : 'Started in new tab.';
+          }
+          if (openBtn) {
+            openBtn.disabled = false;
+            openBtn.textContent = 'Open';
           }
           openedWindows.set(id, win);
           // Poll for window close to auto-stop the server
@@ -65,6 +83,11 @@
         } catch (e) {
           console.error(e);
           alert('Unexpected error starting plugin: ' + e);
+        } finally {
+          if (openBtn && openBtn.disabled) {
+            openBtn.disabled = false;
+            openBtn.textContent = 'Open';
+          }
         }
       }
 
