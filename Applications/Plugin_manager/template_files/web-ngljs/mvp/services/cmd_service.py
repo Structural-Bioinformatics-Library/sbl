@@ -115,6 +115,28 @@ class CmdService:
                     out_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             print(f'Warning: failed to prepare output_dir: {e}')
+        
+        # Ensure any tmp_* files referenced in args live under output_dir
+        try:
+            for i, arg in enumerate(args):
+                parts = arg.split()
+                if len(parts) == 2 and parts[1].startswith("tmp_"):
+                    tmp_name = parts[1]
+                    src = Path(tmp_name)
+                    dst = output_dir / tmp_name
+                    if src.exists():
+                        try:
+                            shutil.move(str(src), dst)
+                        except Exception as move_err:
+                            print(f"Warning: failed to move {src} to {dst}: {move_err}")
+                    parts[1] = tmp_name  # file will be in cwd=output_dir
+                    args[i] = " ".join(parts)
+        except Exception as e:
+            print(f"Warning: failed to relocate tmp files into output_dir: {e}")
+
+        # Rebuild cmd string after potential arg rewrites
+        cmd = f"{exe_name} " + ' '.join(args)
+        
         # Save executed command for reproducibility
         try:
             os.makedirs(output_dir, exist_ok=True)
@@ -125,7 +147,14 @@ class CmdService:
         if os.path.isdir('./pdb'):
             shutil.copytree('./pdb', output_dir / 'pdb')
         print(f"Executing command: {cmd}")
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+        print(f"Working directory: {output_dir}")
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            cwd=str(output_dir),
+            capture_output=True,
+            text=True,
+        )
         return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
 
     def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> None:
