@@ -175,10 +175,12 @@ class Solver_via_clarke:
         self.m_data = projected_data
         (n, d) = np.shape(projected_data)
         self.m_bar_points = np.mean(self.m_data, axis = 0)
+        if self.m_params_run.get_vbl() >= 1:
+            self.m_params_run.write("Computing C and R...")
         self.m_C,self.m_R = SESC_tools.transform_points(X = self.m_data, eta = self.m_eta)
-
-        msg = "\n* Solver via Clarke: running the exact method..."
-        self.m_params_run.write(msg)
+        if self.m_params_run.get_vbl() >= 1:
+            msg = "\n* Solver via Clarke: running the exact method..."
+            self.m_params_run.write(msg)
 
         self.stratified_descent()
         self.traj_summary()
@@ -1088,7 +1090,7 @@ class Solver_via_clarke:
             k = len(self.m_indices.m_I_zero)
             if (1 - 1/self.m_nmax) < self.m_eta:
                 raise ValueError("Eta=", self.m_eta, " has been chosen larger than 1 - 1/n =", 1 - 1/n)
-            statut_final = "Algorithme not finished"
+            final_status = "Algorithme not finished"
             MinimumAttained = False
 
             start = time.perf_counter()
@@ -1100,7 +1102,7 @@ class Solver_via_clarke:
                 k = len(self.m_indices.m_I_zero)
                 self.m_sc_stats.m_dim.append(k)
                 if len(self.m_indices.m_I_plus) == 0:
-                    statut_final = "F vaut 0"
+                    final_status = "F vaut 0"
                     MinimumAttained = True
                     break
                 self.m_sc_stats.m_dim.append(k)
@@ -1111,7 +1113,7 @@ class Solver_via_clarke:
                     barycentre_plus /= len(self.m_indices.m_I_plus)
                     if self.equal_signs(x, barycentre_plus):
                         self.m_sc_stats.m_traj_type.append(Traj_type(1))
-                        statut_final = "Minimum attained in a cell of full dimension right after initialisation."
+                        final_status = "Minimum attained in a cell of full dimension right after initialisation."
                         MinimumAttained = True
                         y = barycentre_plus
                         x = y
@@ -1127,7 +1129,7 @@ class Solver_via_clarke:
                 else:
                     MinimumAttained = self.ClarkeComputation(x)
                     if MinimumAttained:
-                        statut_final = "Minimum attained in codim > 0, Generalized gradient=0."
+                        final_status = "Minimum attained in codim > 0, Generalized gradient=0."
                         break
                     if len(self.m_indices.m_I_zero_new) == 0:
                         self.m_sc_stats.m_traj_type.append(Traj_type(2))
@@ -1136,7 +1138,7 @@ class Solver_via_clarke:
                             barycentre_plus += self.m_C[i]
                         barycentre_plus /= len(self.m_indices.m_I_plus_new)
                         if self.equal_signs_list(barycentre_plus, new = True):
-                            statut_final = "Minimum attained in a cell of full dimension after a LineDescent."
+                            final_status = "Minimum attained in a cell of full dimension after a LineDescent."
                             MinimumAttained = True
                             self.m_indices.m_I_plus = list(self.m_indices.m_I_plus_new)
                             self.m_indices.m_I_zero = list(self.m_indices.m_I_zero_new)
@@ -1162,8 +1164,8 @@ class Solver_via_clarke:
                                 print("SphereDescent téléport")
                         else:
                             y = self.SphereDescent(c_S, R_S,x,y)
-                            if self.m_params_run.get_vbl():
-                                print("SphereDescent Classique")
+                            if self.m_params_run.get_vbl() >= 1:
+                                self.m_params_run.write("SphereDescent Classique")
                             self.m_sc_stats.m_stepsize_traj.append(np.linalg.norm(x-y))
                             x = y
                 self.m_sc_stats.m_traj.append(x) # update of the list of descent sequence.*
@@ -1188,7 +1190,9 @@ class Solver_via_clarke:
             self.m_sc_stats.m_opt_value = self.F(x)
             self.m_sc_stats.m_time = stop-start
             tmp = self.objective_function(x)
-            print(statut_final + " after " + str(self.m_num_iters) + " steps.")
+            if self.m_params_run.get_vbl() >= 1:
+                msg = final_status + " after " + str(self.m_num_iters) + " steps."
+                self.m_params_run.write(msg)
 
             if self.m_scan_cells:
                 self.save_traj()

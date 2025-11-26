@@ -36,13 +36,14 @@ class Params_DTM(Params_base):
         self.DTM_rel_threshold = dtm_rel_threshold
 
 class Stats_DTM:
-    def __init__(self, dtm_min, dtm_med, dtm_max, dtm_fpath):
-        self.set_DTM(dtm_min, dtm_med, dtm_max, dtm_fpath)
+    def __init__(self, dtm_min, dtm_med, dtm_max, dtm_mean, dtm_fpath):
+        self.set_DTM(dtm_min, dtm_med, dtm_max, dtm_mean, dtm_fpath)
 
-    def set_DTM(self, dtm_min, dtm_med, dtm_max, dtm_fpath):
+    def set_DTM(self, dtm_min, dtm_med, dtm_max, dtm_mean, dtm_fpath):
         self.DTM_min = dtm_min
         self.DTM_med = dtm_med
         self.DTM_max = dtm_max
+        self.DTM_mean = dtm_mean
         self.DTM_fpath = dtm_fpath
 
     def get_DTM_min(self):
@@ -51,6 +52,8 @@ class Stats_DTM:
         return self.DTM_med
     def get_DTM_max(self):
         return self.DTM_max
+    def get_DTM_mean(self):
+        return self.DTM_mean
     def get_DTM_fpath(self):
         return self.DTM_fpath
 
@@ -178,6 +181,7 @@ class DTM_analysis:
         dtm_min = min(distances)
         dtm_max = max(distances)
         dtm_med = statistics. median(distances)
+        dtm_mean = statistics. mean(distances)
 
         plt.hist(distances, bins='auto')
         msg = "DTM transform, cluster %s, n=%d, k=%d" % (params_run.get_ifname(), n, params_run.nng_k);   plt.title(msg)
@@ -186,5 +190,5 @@ class DTM_analysis:
             plt.show()
         plt.close()
 
-        stats = Stats_DTM(dtm_min, dtm_med, dtm_max, ofpath)
+        stats = Stats_DTM(dtm_min, dtm_med, dtm_max, dtm_mean, ofpath)
         return stats

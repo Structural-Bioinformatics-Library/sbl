@@ -70,11 +70,13 @@ class Cluster_analyzer:
 
         # Correlation plot: dtm_med vs sesc-r
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        xx = []; yy = []; zz = [];  # xx: DTM yy: SESC radius; zz: dist to projection median
+        xx = []; yy = []; yym = []; zz = [];  # xx: DTM yy: SESC radius; zz: dist to projection median
         labels = []
         for c in cs_sorted:
             t = c.get_stats_SESC_R2()
-            xx.append(math.sqrt(c.get_stats_SESC_R2())); yy.append(c.get_stats_DTM().get_DTM_med());  zz.append(c.get_stats_PM().get_projection_median_sum_dists())
+            xx.append(math.sqrt(c.get_stats_SESC_R2()))
+            yy.append(c.get_stats_DTM().get_DTM_med()); yym.append(c.get_stats_DTM().get_DTM_mean());
+            zz.append(c.get_stats_PM().get_projection_median_sum_dists())
             labels.append(c.cid)
 
         # plot DTM vs SESC
@@ -85,12 +87,19 @@ class Cluster_analyzer:
             print(title)
 
         tmp = params_run.get_odpath()
-        ofname = "%s/dtm-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
+        ofnameMed = "%s/dtmMed-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
             (params_run.get_odpath(), dec_str(self.m_options.m_pca_explained_var), dec_str(self.m_options.m_sesc_mu), dec_str(self.m_options.m_sesc_eta))
+        self.plot_scatter(xx, yy, labels, "SESC radius", "median DTM",  title, ofnameMed)
+        #caption = "median DTM x SESC-radius, eta=%.2f" % self.m_options.m_sesc_eta
+        #fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
 
-        self.plot_scatter(xx, yy, labels, "SESC radius", "median DTM",  title, ofname)
-        caption = "DTM-med x SESC-radius, eta=%.2f" % self.m_options.m_sesc_eta
-        fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
+        ofnameMean = "%s/dtmMean-vs-sesc-radius-var%s-mu%s-eta%s.png" % \
+            (params_run.get_odpath(), dec_str(self.m_options.m_pca_explained_var), dec_str(self.m_options.m_sesc_mu), dec_str(self.m_options.m_sesc_eta))
+        self.plot_scatter(xx, yym, labels, "SESC radius", "mean DTM",  title, ofnameMean)
+
+        caption = "DTM x SESC-radius, eta=%.2f" % self.m_options.m_sesc_eta
+        #fp.write( SBL_pytools_latex.tex_figure(ofname, caption, self.m_options.m_inclfig) )
+        fp.write( SBL_pytools_latex.tex_figures_two(ofnameMed, ofnameMean, caption, self.m_options.m_inclfig) )
 
         # plot SESC vs dist to projected median
         (pea, pea_p) = scipy.stats.spearmanr(yy,zz)
@@ -193,8 +202,8 @@ class Cluster_analyzer:
         # compile tex report
         if len(self.clusters_stats)>1:
             (self.principal_angle_plots, self.dico_ofpaths) = Cluster_analysis.cluster_clusters(self.clusters_stats, self.m_options.m_p_Lp, params_run_list[-1])
-        pdb.set_trace()
-        self.tex_report(params_run_list[-1])
+        if "all" in self.m_options.m_analysis_list:
+            self.tex_report(params_run_list[-1])
 
 
 # options for using from the command line
