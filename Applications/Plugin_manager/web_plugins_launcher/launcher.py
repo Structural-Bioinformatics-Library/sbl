@@ -126,8 +126,6 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
     proc = subprocess.Popen(
         cmd,
         cwd=str(plugin.path),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
         preexec_fn=preexec,
     )
     pp = PluginProcess(
