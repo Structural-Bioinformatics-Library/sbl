@@ -72,7 +72,7 @@ class Params_run_SESC(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init"]
+        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init", "m_bfgs"]
         Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
@@ -98,6 +98,8 @@ class Params_run_SESC(Params_base, Params_zero):
     def get_params_signature(self):
         return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.time_ms3)
 
+    def get_bfgs_method(self):
+        return self.m_bfgs
 
     def get_scan_cells(self):
         return self.m_scan_cells
@@ -311,7 +313,7 @@ class SESC_model:
         #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
         if params_run.get_vbl() >= 1:
             params_run.write("* Starting BFGS solver...")
-        solver_bfgs =  Solver_bfgs(params_run.get_eta())
+        solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_bfgs_method())
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()
         cstats.set_stats_bfgs(stats_bfgs)

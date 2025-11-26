@@ -24,8 +24,9 @@ class Stats_SESC_bfgs:
 
 # the former fit_center function
 class Solver_bfgs:
-    def __init__(self, eta):
+    def __init__(self, eta, method):
         self._eta = eta
+        self.m_bfgs = method
 
         self.m_sc_stats = Stats_SESC_bfgs()
 
@@ -77,7 +78,7 @@ class Solver_bfgs:
         barycenter = np.mean(projected_data, axis = 0)
 
         start = time.perf_counter()
-        opt = minimize(objective_function, barycenter, method = 'bfgs')
+        opt = minimize(objective_function, barycenter, method = self.m_bfgs) # 'bfgs')
         stop = time.perf_counter()
 
         self.m_sc_stats.m_opt = opt.x
