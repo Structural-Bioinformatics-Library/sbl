@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt
 import itertools
 
 from SBL.SESC_model import *
+from SBL.SESC_prod import *
 from SBL.PALSE import *
 
 from SBL.Params_base import *
@@ -80,33 +81,35 @@ class Project:
         # Comparison of BFGS and exact
         title = f"Spherical cluster model for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
-        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
+        SESC_prod.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
 
         # stacked barplot
         title = f"Num steps by type for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-stacked-barplot.png"
 
         xml_data_list = []
+
         for fpath in files3:
             lines = open(fpath).readlines()
-            traj = [line for line in lines if re.search(r"^<traj>", line.rstrip())]
+            traj = [line for line in lines if re.search(r"^<traj-segments>", line.rstrip())]
+            print(fpath, len(traj))
             assert(len(traj)==1)
             xml_data_list.append(traj[0])
-        Prod_SESC.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
+        SESC_prod.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
 
         title = f"Time ratio Exact/BFGS for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
-        Prod_SESC.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
+        SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
         # ofpath = f"{dpath}/{pattern}-SC-Feta-ratios.png"
-        # Prod_SESC.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
+        # SESC_prod.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
 
         title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-dist-comparisons.png"
-        Prod_SESC.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
-        Prod_SESC.tex_report(dpath, pattern)
+        SESC_prod.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
+        SESC_prod.tex_report(dpath, pattern)
 
     def run_mode(self):
         if self.m_options.m_mode == "run":
@@ -152,7 +155,7 @@ class Project:
                 sys.exit("I need a pattern to locate the xml files")
             self.stats_mode(self.m_options.m_idpath, self.m_options.m_pattern)
         elif self.m_options.m_mode == "glob":
-            Prod_SESC.glob_analysis(self.m_options.m_odpath)
+            SESC_prod.glob_analysis(self.m_options.m_odpath)
         elif self.m_options.m_mode == "visu":
             assert(len(self.m_options.m_etas)>0)
             assert(len(self.m_options.m_ifpaths)>0)

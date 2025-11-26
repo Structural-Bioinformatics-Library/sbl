@@ -180,8 +180,8 @@ class DTM_analysis:
 
         dtm_min = min(distances)
         dtm_max = max(distances)
-        dtm_med = statistics. median(distances)
-        dtm_mean = statistics. mean(distances)
+        dtm_med = statistics.median(distances)
+        dtm_mean = statistics.mean(distances)
 
         plt.hist(distances, bins='auto')
         msg = "DTM transform, cluster %s, n=%d, k=%d" % (params_run.get_ifname(), n, params_run.nng_k);   plt.title(msg)
