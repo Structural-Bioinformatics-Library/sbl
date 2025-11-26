@@ -13,12 +13,19 @@ import glob
 import  pandas as  pd
 import sklearn.datasets
 import math
-
+import signal, pdb
 
 import multiprocessing
 
 from SBL.Cluster_analysis import *
 from SBL.Params_base import *
+
+
+def handler(sig, frame):
+    print("\n--- INTERRUPTED: entering debugger ---")
+    pdb.set_trace()
+
+signal.signal(signal.SIGINT, handler)
 
 def dec_str(a):
     return re.sub(r"\.", "dot", str(a))

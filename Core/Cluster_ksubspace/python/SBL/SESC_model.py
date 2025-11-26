@@ -297,15 +297,6 @@ class SESC_model:
         COM = np.mean(data, axis = 0)
         pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
 
-        # with BFGS: create SESC class instance and call the solver
-        #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
-        solver_bfgs =  Solver_bfgs(params_run.get_eta())
-        solver_bfgs(data)
-        stats_bfgs = solver_bfgs.get_stats()
-        cstats.set_stats_bfgs(stats_bfgs)
-
-        pts.append(stats_bfgs.get_center() );  pts_names.append("BFGS center"); pts_colors.append("cyan")
-
         # with Clarke: call the solver directly
         # solver_exact = Solver_via_clarke(params_run.get_eta(), params_run.get_scan_cells(), params_int)
         solver_exact = Solver_via_clarke(params_run)
@@ -314,8 +305,17 @@ class SESC_model:
         labels_exact = [solver_exact.label_point(row) for row in data]
         #print(labels_exact)
         cstats.set_stats_exact(stats_exact)
-
         pts.append(stats_exact.get_center() ); pts_names.append("Exact center"); pts_colors.append("blue")
+
+        # with BFGS: create SESC class instance and call the solver
+        #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
+        if params_run.get_vbl() >= 1:
+            params_run.write("* Staring BFGS solver...")
+        solver_bfgs =  Solver_bfgs(params_run.get_eta())
+        solver_bfgs(data)
+        stats_bfgs = solver_bfgs.get_stats()
+        cstats.set_stats_bfgs(stats_bfgs)
+        pts.append(stats_bfgs.get_center() );  pts_names.append("BFGS center"); pts_colors.append("cyan")
 
         # with grid approx
         approx = False
