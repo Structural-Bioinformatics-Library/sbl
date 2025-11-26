@@ -11,13 +11,18 @@ PLUGINS=( \
 	"../../Applications/Spectral_domain_explorer/plugins" \
 	"../../Applications/Multiple_interface_string_alignment/plugins" \
 	"../../Core/Tripeptide_loop_closure/plugins" \
-	"../../Applications/PDB_utilities/plugins" \
+	"../../Applications/Alphafold_analysis/plugins" \
 	"../../Core/Alpha_complex_of_molecular_model/plugins" \
 )
 
 for dir in "${PLUGINS[@]}"; do
 	abs="$(cd "${BASE_DIR}/${dir}" && pwd)"
 	echo "[ALL] Generating in ${abs}" >&2
+	step3_dir="${abs}/step3_generated_code"
+	if [[ -d "${step3_dir}" ]]; then
+		echo "[ALL] Cleaning ${step3_dir}" >&2
+		rm -rf "${step3_dir}"
+	fi
 	( cd "$abs" && bash run_generator.sh --compress all )
 done
 
