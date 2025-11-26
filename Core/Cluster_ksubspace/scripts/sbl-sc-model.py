@@ -40,7 +40,8 @@ class Project:
         self.m_options = options
 
     def stats_mode(self, dpath, pattern):
-        params_base = Params_base(None, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.view, self.m_options.log)
+        ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+        params_base = Params_base(ioi_tuple)
 
         # ATT: glob uses the shell filetering mechanisms
         # nb: glob.glob() does not accept a regex
@@ -56,7 +57,7 @@ class Project:
         where = "%s/*%s*.xml" % (dpath, pattern)
         files3 = glob.glob(where)
         print(len(files3))
-        pdb.set_trace()
+
         database = PALSE_xml_DB()
         database.load_from_files(files3)
 
@@ -147,7 +148,7 @@ class Project:
         if self.m_options.m_mode == "run":
             self.run_mode()
         elif self.m_options.m_mode == "stats":
-            if self.m_options.pattern is None:
+            if self.m_options.m_pattern is None:
                 sys.exit("I need a pattern to locate the xml files")
             self.stats_mode(self.m_options.m_idpath, self.m_options.m_pattern)
         elif self.m_options.m_mode == "glob":

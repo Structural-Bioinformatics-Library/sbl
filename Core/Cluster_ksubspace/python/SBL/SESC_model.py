@@ -142,7 +142,7 @@ class Stats_SESC(Params_IOI):
 
         self.m_projection_plot_ofpath = None
 
-    def get_sesc_exact_R2(self):
+    def get_SESC_R2(self):
         assert(self.m_stats_exact is not None)
         return self.m_stats_exact.get_R2()
 
@@ -310,7 +310,7 @@ class SESC_model:
         # with BFGS: create SESC class instance and call the solver
         #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
         if params_run.get_vbl() >= 1:
-            params_run.write("* Staring BFGS solver...")
+            params_run.write("* Starting BFGS solver...")
         solver_bfgs =  Solver_bfgs(params_run.get_eta())
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()

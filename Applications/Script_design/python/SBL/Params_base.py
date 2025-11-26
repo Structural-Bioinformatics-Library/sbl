@@ -115,7 +115,9 @@ class Params_IOI:
                 self.m_odpath = odpath
             # case 2: relative output directory path passed: use as subdir of self.m_odpath
             else:
-                assert(ifpath is not None)
+                # assert(ifpath is not None)
+                if self.m_idpath is None:
+                    self.m_idpath = "./"
                 self.m_odpath = self.m_idpath + "/" + odpath
         # case 3: output directory is self.m_idpath + "/results"
         else:

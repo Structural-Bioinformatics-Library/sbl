@@ -126,25 +126,24 @@ class Stats_cluster_analysis:
     def get_stats_SESC(self):
         return self.m_stats_SESC
     def get_stats_SESC_R2(self):
-        return self.m_stats_SESC.get_sesc_exact_R2()
+        return self.m_stats_SESC.get_SESC_R2()
 
     def  tex_tabular_begin(self):
-        tex = "\\begin{center}\n\\resizebox{\\columnwidth}{!}{\n\\begin{tabular}{|ccc| c| cccc | c|c|}\n"
+        tex = "\\begin{center}\n\\resizebox{\\columnwidth}{!}{\n\\begin{tabular}{|ccc| c| cccc | cc |c|}\n"
         tex += "\\hline\n"
-        tex += "cid & $n$ & $d$ & PCA:covar. dim & DTM:min & DTM:median & DTM:max & DTM:mean & SESC:r & gap/span ratio\\\\\n"
+        tex += "cid & $n$ & $d$ & PCA:covar. dim & DTM:min & DTM:median & DTM:max & DTM:mean & SESV:opt & SESC:r & gap/span ratio\\\\\n"
         return tex
 
     def tex_tabular_end(self):
         return "\\hline\n\\end{tabular}}\n\\end{center}\n\n"
 
     def tex_string(self):
-        pdb.set_trace()
         n = self.m_stats_SESC.get_n(); d = self.m_stats_SESC.get_d()
-        tex = "%d & %d & %d &   %d &   %.2f & %.2f & %.2f & %.2f &   %.2f  & %.2f\\\\\n" % \
+        tex = "%d & %d & %d &   %d &   %.2f & %.2f & %.2f & %.2f &   %.2f & %.2f  & %.2f\\\\\n" % \
              (self.cid, n, d,
               self.m_stats_PCA.get_PCA_dim(),
               self.m_stats_DTM.get_DTM_min(), self.m_stats_DTM.get_DTM_med(), self.m_stats_DTM.get_DTM_max(), self.m_stats_DTM.get_DTM_mean(),
-              self.m_stats_SESC.get_value_exact(),
+              self.m_stats_SESC.get_value_exact(), math.sqrt(self.m_stats_SESC.get_SESC_R2()),
               self.m_stats_SVM.get_gap_span_ratio())
         return tex
 
