@@ -181,7 +181,7 @@ parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", d
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
-parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or l-bfgs-b/L-BFGS-B")
+parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or l-bfgs/L-BFGS/lbfgs/LBFGS")
 
 
 options = parser.parse_args()
