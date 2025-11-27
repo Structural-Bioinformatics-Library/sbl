@@ -73,6 +73,7 @@ class Stats_SESC_exact:
         self.m_squared_radius = None
         self.m_opt = None # the optimum found
         self.m_opt_value = None
+        self.m_num_outliers = None
 
         self.m_sanity = True
         self.m_converged = None
@@ -99,7 +100,10 @@ class Stats_SESC_exact:
         return self.m_opt
     def get_value(self):
         return self.m_opt_value
-
+    def get_num_outliers(self):
+        return self.m_num_outliers
+    def get_ave_outlier_cost(self):
+        return self.m_opt_value/self.m_num_outliers
 
 
 
@@ -199,8 +203,11 @@ class Solver_via_clarke:
         self.compute_squared_radius(center)
 
         res=0
+        self.m_sc_stats.m_num_outliers = 0
         for i in range(n):
-            res += max(0, np.linalg.norm(self.m_data[i]-center)**2 - self.m_sc_stats.m_squared_radius)
+            cost_i = np.linalg.norm(self.m_data[i]-center)**2 - self.m_sc_stats.m_squared_radius
+            self.m_sc_stats.m_num_outliers += 1 if cost_i>0 else 0
+            res += max(0, cost_i)
         return res
 
     # check the function value is stricly decreasing
@@ -216,7 +223,6 @@ class Solver_via_clarke:
         l = []
         for x in self.m_sc_stats.m_traj:
             l.append(np.linalg.norm(x - self.m_C[i]) - self.m_R[i])
-        #print(l)
         return l
 
     def signsPython(self,x):
@@ -1084,8 +1090,9 @@ class Solver_via_clarke:
             else:
                 x = self.m_bar_points
 
+            #Initializing the trajectory and its values.
+            self.m_sc_stats.m_traj, self.m_sc_stats.m_F_traj, self.m_sc_stats.m_Izero_traj = [x], [self.objective_function(x)], [None]
 
-            self.m_sc_stats.m_traj,self.m_sc_stats.m_F_traj, self.m_sc_stats.m_Izero_traj = [x], [self.objective_function(x)], [None] #Initializing the trajectory and its values.
             self.m_indices.m_I_plus, self.m_indices.m_I_zero, self.m_indices.m_I_minus = self.signs(x)
             k = len(self.m_indices.m_I_zero)
             if (1 - 1/self.m_nmax) < self.m_eta:
@@ -1160,11 +1167,11 @@ class Solver_via_clarke:
                             if self.m_scan_cells:
                                 # nb: frozenset is hashable
                                 sig  = (frozenset(self.m_indices.m_I_zero),frozenset(self.m_indices.m_I_minus))
-                            if self.m_params_run.get_vbl():
-                                print("SphereDescent téléport")
+                            if self.m_params_run.get_vbl()>1:
+                                self.m_params_run.write("SphereDescent teleportation")
                         else:
                             y = self.SphereDescent(c_S, R_S,x,y)
-                            if self.m_params_run.get_vbl() >= 1:
+                            if self.m_params_run.get_vbl() > 1:
                                 self.m_params_run.write("SphereDescent Classique")
                             self.m_sc_stats.m_stepsize_traj.append(np.linalg.norm(x-y))
                             x = y
@@ -1186,10 +1193,12 @@ class Solver_via_clarke:
             if not(self.m_sc_stats.m_sanity):
                 x = self.m_sc_stats.m_traj[-2]
             stop = time.perf_counter()
+
             self.m_sc_stats.m_opt = x
-            self.m_sc_stats.m_opt_value = self.F(x)
+            ## self.m_sc_stats.m_opt_value = self.F(x)
+            self.m_sc_stats.m_opt_value = self.objective_function(x)
             self.m_sc_stats.m_time = stop-start
-            tmp = self.objective_function(x)
+
             if self.m_params_run.get_vbl() >= 1:
                 msg = final_status + " after " + str(self.m_num_iters) + " steps."
                 self.m_params_run.write(msg)

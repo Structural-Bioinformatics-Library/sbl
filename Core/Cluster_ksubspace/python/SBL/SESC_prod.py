@@ -103,7 +103,6 @@ class SESC_prod:
         filter = "%s/%s-SC*.png" % (dpath, pattern)
         qq = glob.glob(filter)
         qqq_pairs = [(os.path.split(q)[1], SESC_prod.figcaption(os.path.split(q)[1])) for q in qq] # (fpath, fname)
-
         #print(pp, len(pp))
         #print(qq, len(qq))
 

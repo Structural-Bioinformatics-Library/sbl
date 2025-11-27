@@ -214,6 +214,9 @@ class Stats_SESC(Params_IOI):
         write_xml_nvp(fp, ("Exact-sanity", self.m_stats_exact.is_sane()))
         write_xml_nvp(fp, ("Exact-value", self.m_stats_exact.get_value()))
         write_xml_nvp(fp, ("Exact-R2", self.m_stats_exact.get_R2()))
+        write_xml_nvp(fp, ("Mean-outlier-cost", self.m_stats_exact.get_ave_outlier_cost()))
+        write_xml_nvp(fp, ("Num-ouliers", self.m_stats_exact.get_num_outliers()))
+
         write_xml_nvp(fp, ("Exact-time", self.m_stats_exact.get_time()))
 
         write_xml_nvp(fp, ("BFGS-value", self.m_stats_bfgs.get_value()))

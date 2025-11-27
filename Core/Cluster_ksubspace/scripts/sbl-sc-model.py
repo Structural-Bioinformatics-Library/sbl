@@ -58,15 +58,18 @@ class Project:
         where = "%s/*%s*.xml" % (dpath, pattern)
         files3 = glob.glob(where)
         print(len(files3))
-
         database = PALSE_xml_DB()
         database.load_from_files(files3)
 
         etas = [x[0] for x in database.get_all_data_values_from_database("eta", float)]
+        if len(etas)==0:
+            sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
+
         values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-value", float)]
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
         time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
         values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
+        mean_outlier_cost =  [x[0] for x in database.get_all_data_values_from_database("Mean-outlier-cost", float)]
 
         R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-R2", float)]
         R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
@@ -100,6 +103,10 @@ class Project:
         title = f"Time ratio Exact/BFGS for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
         SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
+
+        title = f"Averate outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, mean_outlier_cost, params_base, "eta", "Mean outlier cost", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
@@ -148,6 +155,10 @@ class Project:
 
 
     def run(self):
+        # fix the tag for scipy
+        if self.m_options.m_bfgs == "lbfgs" or self.m_options.m_bfgs == "LBFGS":
+            self.m_options.m_bfgs = "L-BFGS-B"
+
         if self.m_options.m_mode == "run":
             self.run_mode()
         elif self.m_options.m_mode == "stats":
@@ -181,7 +192,7 @@ parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", d
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
-parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or l-bfgs-b/L-BFGS-B")
+parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
 
 
 options = parser.parse_args()
