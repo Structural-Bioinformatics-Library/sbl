@@ -315,7 +315,8 @@ class SESC_model:
         # with BFGS: create SESC class instance and call the solver
         #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
         if params_run.get_vbl() >= 1:
-            params_run.write("* Starting BFGS solver...")
+            msg = "* Starting solver %s..." % params_run.m_bfgs
+            params_run.write(msg)
         solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_bfgs_method())
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()
