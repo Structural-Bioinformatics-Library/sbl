@@ -178,10 +178,18 @@ build-osx-arm64-develop:
       - artifacts/osx-arm64/
 
 documentation:
+    stage: build
     tags:
         - doc
     only:
-        - documentation
+        refs:
+            - develop
+        changes:
+            - "doc/**/*"
+            - "Applications/*/doc/**/*"
+            - "Core/*/doc/**/*"
+            - "Models/**/*"
+            - "scripts/sbl-doc-manager.py"
     script:
         - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
         - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
