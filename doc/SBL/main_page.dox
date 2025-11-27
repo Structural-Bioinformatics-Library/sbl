@@ -128,49 +128,20 @@ Applications from the \SBL are ascribed to the following work packages:
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 At the end-user level, the \SBL provides binary programs that can be
-run from the command-line. To ease the process of using them, the \SBL
-also provides plugins for the most popular molecular visualization
-tools:
+run from the command line. To ease their use, the \SBL also ships
+graphical plugins for popular molecular visualization tools and a web
+dashboard:
 
 <ul>
-
 <li> <a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
-Dynamics (VMD) </a> </li>
-
+Dynamics (VMD)</a></li>
 <li> \PyMOL </li>
+<li> Web dashboards (Panel-based GUIs served in a browser)</li>
 </ul>
 
-The installation of these plugins is automated, as explained on the <a
-href="http://sbl.inria.fr/doc/sbl-installation-guide.html#install-quick-precompiled">Installation
-guide</a>. The installation script is available on the <a
-href="http://sbl.inria.fr/applications">SBL applications page</a>. In
-a nutshell, the install scripts performs the following tasks:
-
-
-<ul>
-<li>downloads the library and the pre-compiled programs,</li>
-
-<li> then installs the plugins for \VMD and \PyMOL. NB: no root
-permission is required.</li> </ul>
-
-Updating the plugins is done in the exact same way---the scripts
-detect whether the library and the plugins are already installed.
-
-Once installed, the programs from the SBL offer two types of functionalities:
-
-<ul>
-<li> Plugins, each associated with a GUI. A plugin calls an
-executable, which typically generates graphical outputs directly sent
-to the 3D viewer.
-</li>
-
-<li> Commands accessible from the interpreter of \VMD or \PyMOL . Such commands
-are prefixed by sbl, and typically return numerical values (e.g., the volume of a selection).
-</li>
-</ul>
-
-These functionalities are described in the User Manual of the \SBL
-applications concerned.
+The recommended way to install SBL together with these plugins is via
+Pixi; see the <a href="http://sbl.inria.fr/doc/sbl-installation-guide.html#install-quick-pixi">
+<b>SBL Installation Guide – Installing and using SBL with Pixi</b></a>.
 
 \section  home-introduction-developers The SBL for developers
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
