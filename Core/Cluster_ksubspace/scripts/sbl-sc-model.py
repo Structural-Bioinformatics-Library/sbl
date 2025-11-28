@@ -71,6 +71,9 @@ class Project:
         if len(etas)==0:
             sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
 
+        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("BFGS-algo", float)]
+        assert(len(set(bfgs_algo))==1)
+
         values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-value", float)]
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
         time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
@@ -92,16 +95,15 @@ class Project:
         print(values_bfgs)
 
         # Comparison of BFGS and exact
-        title = f"Spherical cluster model for {pattern}"
+        title = f"{pattern}: comparison of F_eta and squared radius R2"
         ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
         SESC_prod.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
 
         # stacked barplot
-        title = f"Num steps by type for {pattern}"
+        title = f"{pattern}: num. steps by type in Exact"
         ofpath = f"{dpath}/{pattern}-SC-stacked-barplot.png"
 
         xml_data_list = []
-
         for fpath in files3:
             lines = open(fpath).readlines()
             traj = [line for line in lines if re.search(r"^<traj-segments>", line.rstrip())]
@@ -110,18 +112,19 @@ class Project:
             xml_data_list.append(traj[0])
         SESC_prod.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
 
-        title = f"Time ratio Exact/BFGS for {pattern}"
+        ## Time ratios
+        title = f"{pattern}: time ratio Exact/%s" % bfgs_algo[0]
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
         SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
-        ##=== Outliers
-        title = f"Averate SESC outlier cost for {pattern}"
+        ## Outliers
+        title = f"Average SESC outlier cost for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost.png"
         SESC_prod.eta_to_scatter(etas, outlier_SESC_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
         #ofpath_ascii = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost-ascii.txt"
         # write_xy_coords_file(etas, outlier_SESC_mean_cost, ofpath_ascii)
 
-        title = f"Averate COM outlier cost for {pattern}"
+        title = f"Average COM outlier cost for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-mean-COM-outlier-cost.png"
         SESC_prod.eta_to_scatter(etas, outlier_COM_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
 
@@ -134,12 +137,13 @@ class Project:
         # ofpath = f"{dpath}/{pattern}-SC-Feta-ratios.png"
         # SESC_prod.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
 
+        # Distances
         title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-dist-comparisons.png"
         SESC_prod.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
         SESC_prod.tex_report(dpath, pattern)
 
-    def run_mode(self):
+    def prepare_eta_values(self):
         etas = None
         a=0.1; b=0.9; n=None
         if self.m_options.m_etas_n is not None:
@@ -161,6 +165,10 @@ class Project:
             etas = np.linspace(a, b, n)
         else:
             etas = self.m_options.m_etas
+        return etas
+
+    def run_mode(self):
+        etas = self.prepare_eta_values()
 
         if self.m_options.m_mode == "run":
             ifpaths = []

@@ -98,7 +98,7 @@ class Params_run_SESC(Params_base, Params_zero):
     def get_params_signature(self):
         return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.time_ms3)
 
-    def get_bfgs_method(self):
+    def get_BFGS_method(self):
         return self.m_bfgs
 
     def get_scan_cells(self):
@@ -213,9 +213,10 @@ class Stats_SESC(Params_IOI):
 
         (n,d) = params_run.get_shape()
 
+
         write_xml_nvp(fp, ("n", n))
         write_xml_nvp(fp, ("d", d))
-
+        write_xml_nvp(fp, ("BFGS-algo", params_run.get_BFGS_method()))
         write_xml_nvp(fp, ("mu", params_run.get_mu()))
         write_xml_nvp(fp, ("eta", params_run.get_eta()))
         write_xml_nvp(fp, ("Exact-converged", self.m_stats_exact.has_converged()))
@@ -353,7 +354,6 @@ class SESC_model:
         labels_exact = [solver_exact.label_point(row) for row in data]
         n1 = sum(labels_exact); n2 = solver_exact.m_sc_stats.get_num_outliers(); assert(n1==n2)
 
-        #print(labels_exact)
         cstats.set_stats_exact(stats_exact)
         special_pts.append(stats_exact.get_center() ); special_names.append("Exact center"); special_colors.append("blue")
 
@@ -362,7 +362,7 @@ class SESC_model:
         if params_run.get_vbl() >= 1:
             msg = "* Starting solver %s..." % params_run.m_bfgs
             params_run.write(msg)
-        solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_bfgs_method())
+        solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_BFGS_method())
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()
         cstats.set_stats_bfgs(stats_bfgs)
@@ -385,15 +385,12 @@ class SESC_model:
         value_exact  = stats_exact.get_value();  R2_exact  = stats_exact.get_R2()
         value_approx = -1; R2_approx = -1 # not computed
 
-        msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx);
-        params_run.write(msg)
+        # recap
+        msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx); params_run.write(msg)
+        msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs); params_run.write(msg)
+        msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx); params_run.write(msg)
 
-        msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs)
-        params_run.write(msg)
-
-        msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx)
-        params_run.write(msg)
-
+        # compute pairwise distances between special points
         msg = ""
         for i in range(0, len(special_pts)-1):
             for j in range(i+1, len(special_pts)):
@@ -405,9 +402,7 @@ class SESC_model:
         # verrue projection median
         # params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(), *params_run.get_init_triple())
         params_pm = Params_projection_median(params_run.get_IOI_tuple())
-
         params_pm.set_params_projection_median(pm_eps=0.01)
-
         stats_pm = Projection_median.analysis_projection_median(params_pm)
         pm = stats_pm.get_projection_median()
         special_pts.append(pm); special_names.append("Projection median"); special_colors.append("purple")
