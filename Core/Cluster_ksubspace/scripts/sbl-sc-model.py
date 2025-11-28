@@ -222,7 +222,7 @@ class Project:
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="m_etas", help="Eta values")
+parser.add_argument("--eta", type=float, nargs="+", default=[0.5], dest="m_etas", help="Eta values")
 parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
 parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
 

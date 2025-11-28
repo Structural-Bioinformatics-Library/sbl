@@ -332,15 +332,15 @@ class SESC_model:
         # removed while working on the SESC model
         #SESC_model.analysis_sesc_pca(data, params_run, params_int):
 
-        pts = []
-        pts_names = []
+        special_pts = []
+        special_pts_names = []
         pts_colors = []
 
         # dataset and COM
         (n,d) = data.shape
         msg = "Processing data with shape %d x %d" %(n,d); params_run.write(msg)
         COM = np.mean(data, axis = 0)
-        pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
+        special_pts.append( COM ); special_pts_names.append("COM"); pts_colors.append("red")
         # count outliers wrt COM
         num_com_outliers,cost = Spherical_outlier_detector.count_outliers_wrt_com(data, params_run.get_eta())
         cstats.set_outliers_num_cost(num_com_outliers,cost)
@@ -351,9 +351,11 @@ class SESC_model:
         solver_exact(data) # __call__() also computes the value of the function at the min
         stats_exact = solver_exact.get_stats()
         labels_exact = [solver_exact.label_point(row) for row in data]
+        n1 = sum(labels_exact); n2 = solver_exact.m_sc_stats.get_num_outliers(); assert(n1==n2)
+
         #print(labels_exact)
         cstats.set_stats_exact(stats_exact)
-        pts.append(stats_exact.get_center() ); pts_names.append("Exact center"); pts_colors.append("blue")
+        special_pts.append(stats_exact.get_center() ); special_pts_names.append("Exact center"); pts_colors.append("blue")
 
         # with BFGS: create SESC class instance and call the solver
         #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
@@ -364,7 +366,7 @@ class SESC_model:
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()
         cstats.set_stats_bfgs(stats_bfgs)
-        pts.append(stats_bfgs.get_center() );  pts_names.append("BFGS center"); pts_colors.append("cyan")
+        special_pts.append(stats_bfgs.get_center() );  special_pts_names.append("BFGS center"); pts_colors.append("cyan")
 
         # with grid approx
         approx = False
@@ -377,7 +379,7 @@ class SESC_model:
         check_exact  = center_certifier(data, params_run.get_eta(),  stats_exact.get_center())
         if approx:
             check_approx = center_certifier(data, params_run.get_eta(),  stats_approx.get_center())
-            pts.append( stats_approx.get_center() ); pts_names.append("Grid approx"); pts_colors.append("purple")
+            special_pts.append( stats_approx.get_center() ); special_pts_names.append("Grid approx"); pts_colors.append("purple")
 
         value_bfgs   = stats_bfgs.get_value();   R2_bfgs   = stats_bfgs.get_R2()
         value_exact  = stats_exact.get_value();  R2_exact  = stats_exact.get_R2()
@@ -393,10 +395,10 @@ class SESC_model:
         params_run.write(msg)
 
         msg = ""
-        for i in range(0, len(pts)-1):
-            for j in range(i+1, len(pts)):
-                d = np.linalg.norm(pts[i] - pts[j])
-                msg +=  "d(%s,%s) = %.2f\n" % (pts_names[i], pts_names[j], d)
+        for i in range(0, len(special_pts)-1):
+            for j in range(i+1, len(special_pts)):
+                d = np.linalg.norm(special_pts[i] - special_pts[j])
+                msg +=  "d(%s,%s) = %.2f\n" % (special_pts_names[i], special_pts_names[j], d)
         params_run.write("\n=== Stats on clusters...")
         params_run.write(msg)
 
@@ -408,13 +410,13 @@ class SESC_model:
 
         stats_pm = Projection_median.analysis_projection_median(params_pm)
         pm = stats_pm.get_projection_median()
-        pts.append(pm); pts_names.append("Projection median"); pts_colors.append("purple")
+        special_pts.append(pm); special_pts_names.append("Projection median"); pts_colors.append("purple")
         cstats.set_stats_PM(stats_pm)
 
         # projection plot
         ofpath = params_run.get_ofpath(r"projection-plot.png")
         tag = "; eta = %.2f" % params_run.get_eta()
-        ofpath = Cluster_tools.projection_plot(data, pts, pts_names, pts_colors, ofpath, params_run, tag, labels_exact)
+        ofpath = Cluster_tools.projection_plot(data, special_pts, special_pts_names, pts_colors, ofpath, params_run, tag, labels_exact)
         cstats.set_projection_plot_ofpath(ofpath)
         msg = "Dumped %s" % ofpath; params_run.write(msg)
 
