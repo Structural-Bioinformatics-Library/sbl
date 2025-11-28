@@ -154,7 +154,6 @@ class Project:
             etas = np.linspace(a, b, n)
         else:
             etas = self.m_options.m_etas
-        sys.exit(etas)
 
         if self.m_options.m_mode == "run":
             ifpaths = []

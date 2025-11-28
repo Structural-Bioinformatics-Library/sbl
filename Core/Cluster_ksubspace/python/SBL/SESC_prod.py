@@ -73,8 +73,10 @@ class SESC_prod:
                 msg = "Ratio " + r"$\timeexact / \timebfgs$"
             elif plot == "dist-comparisons":
                 msg = "Distance between points"
-            elif plot == "mean-outlier-cost":
-                msg = "Mean outlier cost"
+            elif plot == "mean-SESC-outlier-cost":
+                msg = "Mean SESC outlier cost"
+            elif plot == "mean-COM-outlier-cost":
+                msg = "Mean COM outlier cost"
             return msg
         # basename = "iris-4D-sescmu1dot00-sesceta0dot90-projection-plot"
         elif re.search("projection-plot.png$", basename):
