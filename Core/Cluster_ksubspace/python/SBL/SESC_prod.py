@@ -77,6 +77,8 @@ class SESC_prod:
                 msg = "Mean SESC outlier cost"
             elif plot == "mean-COM-outlier-cost":
                 msg = "Mean COM outlier cost"
+            elif plot == "outlier-num-ratio":
+                msg = "Outliers: num(COM)/num(SESC)"
             return msg
         # basename = "iris-4D-sescmu1dot00-sesceta0dot90-projection-plot"
         elif re.search("projection-plot.png$", basename):

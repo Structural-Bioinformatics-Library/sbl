@@ -9,6 +9,7 @@ import sys #misc system
 import os
 import pdb
 import shutil # python3 3 only
+import math
 
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
@@ -200,6 +201,7 @@ class SBL_pytools_latex:
         assert(isinstance(num_cols, int))# since num_cols was moved in the list of arguments
 
         width = 1/num_cols
+        hcoeff = 1./math.ceil(len(fpath_name_pairs)/num_cols)
 
         str = "\\begin{figure}[htb]" + "\n"
         str += "\\begin{center}"  + "\n"
@@ -223,7 +225,8 @@ class SBL_pytools_latex:
                # last pict: finish line
                 if i == num_cols-1 or n_figs==len(fpath_name_pairs)-1:
                     incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
-                    str_incl   += "\\includegraphics[width=%.2f\\textwidth]{%s}\\\\" % (width,incl); str_incl += "\n"
+                    # str_incl   += "\\includegraphics[width=%.2f\\textwidth]{%s}\\\\" % (width,incl); str_incl += "\n"
+                    str_incl   += "\\includegraphics[height=%.2f\\textheight]{%s}\\\\" % (hcoeff,incl); str_incl += "\n"
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     if n_figs==len(fpath_name_pairs)-1:
                         str_labels += prefix + r"%s" % label; str_labels += "\n"
@@ -235,8 +238,8 @@ class SBL_pytools_latex:
                 # expand line
                 else:
                     incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
-                    #str_incl += r"\includegraphics[width=%.2f\textwidth]{%s/%s} & " % (width,incl_prefix,fpath_name_pairs[n_figs][0])
-                    str_incl += r"\includegraphics[width=%.2f\textwidth]{%s} & " % (width,incl)
+                    # str_incl += r"\includegraphics[width=%.2f\textwidth]{%s} & " % (width,incl)
+                    str_incl += r"\includegraphics[height=%.2f\textheight]{%s} & " % (hcoeff,incl)
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     str_labels += prefix + "%s & " % label
 
