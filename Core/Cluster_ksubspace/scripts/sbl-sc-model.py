@@ -75,7 +75,9 @@ class Project:
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
         time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
         values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
-        mean_outlier_cost =  [x[0] for x in database.get_all_data_values_from_database("Mean-outlier-cost", float)]
+        mean_outlier_cost_SESC =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-ave-cost", float)]
+        mean_outlier_cost_COM =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-ave-cost", float)]
+
 
         R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-R2", float)]
         R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
@@ -110,11 +112,15 @@ class Project:
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
         SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
-        title = f"Averate outlier cost for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-mean-outlier-cost.png"
-        ofpath_ascii = f"{dpath}/{pattern}-SC-mean-outlier-cost-ascii.txt"
-        SESC_prod.eta_to_scatter(etas, mean_outlier_cost, params_base, "eta", "Mean outlier cost", title, ofpath)
-        write_xy_coords_file(etas, mean_outlier_cost, ofpath_ascii)
+        title = f"Averate SESC outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, mean_outlier_cost_SESC, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+        #ofpath_ascii = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost-ascii.txt"
+        # write_xy_coords_file(etas, mean_outlier_cost_SESC, ofpath_ascii)
+
+        title = f"Averate COM outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-COM-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, mean_outlier_cost_COM, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
