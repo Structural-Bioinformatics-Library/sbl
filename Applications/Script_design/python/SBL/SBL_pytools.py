@@ -229,7 +229,7 @@ class SBL_pytools_latex:
                     str_incl   += "\\includegraphics[height=%.2f\\textheight]{%s}\\\\" % (hcoeff,incl); str_incl += "\n"
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     if n_figs==len(fpath_name_pairs)-1:
-                        str_labels += prefix + r"%s" % label; str_labels += "\n"
+                        str_labels += "{\\scriptsize " + prefix + r"%s" % label + "}"; str_labels += "\n"
                     else:
                         str_labels += prefix + r"%s\\" % label; str_labels += "\n"
                     # il faut benner dans le tex final !
@@ -241,7 +241,7 @@ class SBL_pytools_latex:
                     # str_incl += r"\includegraphics[width=%.2f\textwidth]{%s} & " % (width,incl)
                     str_incl += r"\includegraphics[height=%.2f\textheight]{%s} & " % (hcoeff,incl)
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
-                    str_labels += prefix + "%s & " % label
+                    str_labels += "{\\scriptsize " + prefix + r"%s" % label + "} &"
 
                # exit inner loop
                 n_figs += 1

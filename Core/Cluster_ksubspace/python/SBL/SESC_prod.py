@@ -103,7 +103,16 @@ class SESC_prod:
         # all projection plots: wine-13D-sescmu1dot00-sesceta0dot30-projection-plot.png
         filter = "%s/%s*-projection-plot.png" % (dpath, pattern)
         pp = glob.glob(filter)
-        ppp_pairs = [(os.path.split(p)[1], SESC_prod.figcaption(os.path.split(p)[1])) for p in pp] # (fpath, fname)
+        # sort them by increasing eta value using the pattern sesceta0dot30
+        pp_pairs = []
+        for ifpath in pp:
+            match = match = re.search(r'sesceta(\d+dot\d+)', os.path.basename(ifpath))
+            if match:
+                pp_pairs.append( (ifpath, float(match.group(1).replace('dot', '.'))) )
+        pp = sorted(pp_pairs, key=lambda p: p[1])# sort by increasing eta
+        pp = [p[0] for p in pp] # discard eta
+        # finally, store (fpath, fname)
+        ppp_pairs = [(os.path.split(p)[1], SESC_prod.figcaption(os.path.split(p)[1])) for p in pp]
 
         # all other plots: form the pairs (fpath, fname)
         filter = "%s/%s-SC*.png" % (dpath, pattern)
@@ -130,6 +139,7 @@ class SESC_prod:
         fp.write(two)
 
         # projection plots
+        num_cols = 2 if len(ppp_pairs)<=10 else 3
         caption="Dataset " + pattern.replace("_", r"\_"); tex_label="fig:pp-" + f"{pattern}"
         one  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, ppp_pairs, num_cols, ".", with_ABCD=False)
         fp.write(one)
