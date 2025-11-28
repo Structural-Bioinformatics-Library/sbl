@@ -25,13 +25,19 @@ import itertools
 from SBL.SESC_model import *
 from SBL.SESC_prod import *
 from SBL.PALSE import *
-
 from SBL.Params_base import *
 
 # prepare the commands corresponding to the R repeats
 def run_one_calculation(params_run):
     return SESC_model.analysis_SESC(params_run)
 
+
+# write 2 lists of x and y coords into a file, by increasing x values
+def write_xy_coords_file(xx, yy, ofpath):
+    pairs = sorted(zip(xx, yy), key=lambda p: p[0])
+    with open(ofpath, "w") as f:
+        for x, y in pairs:
+            f.write(f"{x} {y}\n")
 
 # Main
 # i ##############################################################################
@@ -106,7 +112,9 @@ class Project:
 
         title = f"Averate outlier cost for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-mean-outlier-cost.png"
+        ofpath_ascii = f"{dpath}/{pattern}-SC-mean-outlier-cost-ascii.txt"
         SESC_prod.eta_to_scatter(etas, mean_outlier_cost, params_base, "eta", "Mean outlier cost", title, ofpath)
+        write_xy_coords_file(etas, mean_outlier_cost, ofpath_ascii)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
@@ -176,12 +184,6 @@ class Project:
 
 ##===============================================================================
 # options
-#parser = argparse.ArgumentParser(description="My parser", formatter_class=argparse.ArgumentDefaultsHelpFormatter,    allow_abbrev=False)
-# parser.add_argument("-f", "--ifpaths", nargs="*",  default=[], dest="ifpaths", help="List of input txt files to process")
-# parser.add_argument("--verbose",  type=int, default = 0, dest="verbose_level", help="Verbose level")
-# parser.add_argument("--view", action="store_true", dest="view", default=False, help="Visualize")
-# parser.add_argument("--log",  action="store_true", dest="log",  default=False, help="Log file")
-
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
@@ -193,7 +195,6 @@ parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", d
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
 parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
-
 
 options = parser.parse_args()
 proj = Project(options)
