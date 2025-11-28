@@ -72,7 +72,7 @@ class Params_run_SESC(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init", "m_bfgs"]
+        needed = ["m_trajectory", "m_scan_cells", "m_random_init", "m_bfgs"]
         Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
@@ -142,7 +142,15 @@ class Stats_SESC(Params_IOI):
         self.m_stats_exact = None
         self.m_stats_approx = None
 
+        self.m_outliers_COM_cost = None
+        self.m_outliers_COM_num = None
+
         self.m_projection_plot_ofpath = None
+
+    def get_outliers_COM_ave_cost(self):
+        return self.m_outliers_COM_cost / self.m_outliers_COM_num
+    def set_outliers_num_cost(self, n, cost):
+        self.m_outliers_COM_num, self.m_outliers_COM_cost =n,cost
 
     def get_SESC_R2(self):
         assert(self.m_stats_exact is not None)
@@ -214,8 +222,12 @@ class Stats_SESC(Params_IOI):
         write_xml_nvp(fp, ("Exact-sanity", self.m_stats_exact.is_sane()))
         write_xml_nvp(fp, ("Exact-value", self.m_stats_exact.get_value()))
         write_xml_nvp(fp, ("Exact-R2", self.m_stats_exact.get_R2()))
-        write_xml_nvp(fp, ("Mean-outlier-cost", self.m_stats_exact.get_ave_outlier_cost()))
-        write_xml_nvp(fp, ("Num-ouliers", self.m_stats_exact.get_num_outliers()))
+
+        write_xml_nvp(fp, ("Outlier-SESC-ave-cost", self.m_stats_exact.get_ave_outlier_cost()))
+        write_xml_nvp(fp, ("Outlier-SESC-num", self.m_stats_exact.get_num_outliers()))
+
+        write_xml_nvp(fp, ("Outlier-COM-ave-cost", self.get_outliers_COM_ave_cost()))
+        write_xml_nvp(fp, ("Outlier-COM-num", self.m_outliers_COM_num))
 
         write_xml_nvp(fp, ("Exact-time", self.m_stats_exact.get_time()))
 
@@ -257,6 +269,34 @@ class Stats_SESC(Params_IOI):
 ## }
 #i################################################################################
 
+class Spherical_outlier_detector:
+    @staticmethod
+    def count_outliers_wrt_com(data, eta):
+        # c = data.mean(axis=0)
+        # # Euclidean distances to the center
+        # dists = np.linalg.norm(data - c, axis=1)
+        # # radius = eta * std of distances
+        # R = eta * dists.std()
+        # # count how many points are outside the sphere
+        # count = np.sum(dists > R)
+        # return count
+
+        # center of mass
+        c = data.mean(axis=0)
+        # Euclidean distances
+        dists = np.linalg.norm(data - c, axis=1)
+        # radius
+        R = eta * dists.std()
+        # mask of outliers
+        mask_out = dists > R
+        # compute power distances for outliers only:
+        # π(x_i) = ||x_i - c||^2 - R^2
+        power_distances = dists[mask_out]**2 - R**2
+        # sum of power distances of outliers
+        total_power = power_distances.sum()
+        # number of outliers
+        count = mask_out.sum()
+        return count, total_power
 
 class SESC_model:
 
@@ -301,6 +341,9 @@ class SESC_model:
         msg = "Processing data with shape %d x %d" %(n,d); params_run.write(msg)
         COM = np.mean(data, axis = 0)
         pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
+        # count outliers wrt COM
+        num_com_outliers,cost = Spherical_outlier_detector.count_outliers_wrt_com(data, params_run.get_eta())
+        cstats.set_outliers_num_cost(num_com_outliers,cost)
 
         # with Clarke: call the solver directly
         # solver_exact = Solver_via_clarke(params_run.get_eta(), params_run.get_scan_cells(), params_int)

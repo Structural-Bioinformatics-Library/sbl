@@ -75,7 +75,9 @@ class Project:
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
         time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
         values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
-        mean_outlier_cost =  [x[0] for x in database.get_all_data_values_from_database("Mean-outlier-cost", float)]
+        mean_outlier_cost_SESC =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-ave-cost", float)]
+        mean_outlier_cost_COM =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-ave-cost", float)]
+
 
         R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-R2", float)]
         R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
@@ -110,11 +112,15 @@ class Project:
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
         SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
-        title = f"Averate outlier cost for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-mean-outlier-cost.png"
-        ofpath_ascii = f"{dpath}/{pattern}-SC-mean-outlier-cost-ascii.txt"
-        SESC_prod.eta_to_scatter(etas, mean_outlier_cost, params_base, "eta", "Mean outlier cost", title, ofpath)
-        write_xy_coords_file(etas, mean_outlier_cost, ofpath_ascii)
+        title = f"Averate SESC outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, mean_outlier_cost_SESC, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+        #ofpath_ascii = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost-ascii.txt"
+        # write_xy_coords_file(etas, mean_outlier_cost_SESC, ofpath_ascii)
+
+        title = f"Averate COM outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-COM-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, mean_outlier_cost_COM, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
@@ -127,6 +133,29 @@ class Project:
         SESC_prod.tex_report(dpath, pattern)
 
     def run_mode(self):
+        etas = None
+        a=0.1; b=0.9; n=None
+        if self.m_options.m_etas_n is not None:
+
+            if len(self.m_options.m_etas_n)==3:
+                a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = self.m_options.m_etas_n[2]
+            elif len(self.m_options.m_etas_n)==1:
+                n = int(self.m_options.m_etas_n[0])
+            assert(n >= 2);
+            etas = np.linspace(a, b, n)
+
+        elif self.m_options.m_etas_g is not None:
+            if len(self.m_options.m_etas_g)==3:
+                a = self.m_options.m_etas_g[0]; b = self.m_options.m_etas_g[1]; gap = self.m_options.m_etas_g[2]
+            elif len(self.m_options.m_etas_g)==1:
+                gap = self.m_options.m_etas_g[0]
+            n = int(np.floor((b - a) / gap)) + 1
+            assert(n >= 2);
+            etas = np.linspace(a, b, n)
+        else:
+            etas = self.m_options.m_etas
+        sys.exit(etas)
+
         if self.m_options.m_mode == "run":
             ifpaths = []
             if len(self.m_options.m_ifpaths)>0:
@@ -135,7 +164,7 @@ class Project:
                 ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
             params_run_list = []
-            for eta in self.m_options.m_etas:
+            for eta in etas:
                 assert(eta>0 and eta<1)
                 for ifpath in ifpaths:
                     ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
@@ -188,6 +217,9 @@ base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="m_etas", help="Eta values")
+parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
+parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
+
 parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
 parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
