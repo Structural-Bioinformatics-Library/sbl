@@ -73,6 +73,8 @@ class SESC_prod:
                 msg = "Ratio " + r"$\timeexact / \timebfgs$"
             elif plot == "dist-comparisons":
                 msg = "Distance between points"
+            elif plot == "mean-outlier-cost":
+                msg = "Mean outlier cost"
             return msg
         # basename = "iris-4D-sescmu1dot00-sesceta0dot90-projection-plot"
         elif re.search("projection-plot.png$", basename):
@@ -144,7 +146,9 @@ class SESC_prod:
         ax.scatter(x, values, color="skyblue")
 
         ax.set_xticks(x)
-        ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        # ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        ax.set_xticklabels([f"{eta}" for eta in etas])
+
         ax.set_xlabel("eta")
         ax.set_ylabel(ylabel)
         ax.set_title(title)
@@ -173,7 +177,9 @@ class SESC_prod:
         ax.scatter(x, values2, color="orange",  label="Dist OptExact-ProjMedian")
         ax.legend()
         ax.set_xticks(x)
-        ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        #ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        ax.set_xticklabels([f"{eta}" for eta in etas])
+
         ax.set_ylabel("Distance")
         ax.set_xlabel("eta")
         ax.set_title(title)
@@ -229,7 +235,9 @@ class SESC_prod:
             bottom += counts_matrix[:, j]
 
         ax.set_xticks(x)
-        ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        # ax.set_xticklabels([f"eta={eta}" for eta in etas])
+        ax.set_xticklabels([f"{eta}" for eta in etas])
+
         ax.set_ylabel("Number of Steps")
         ax.set_xlabel("Eta")
         ax.set_title(title)
