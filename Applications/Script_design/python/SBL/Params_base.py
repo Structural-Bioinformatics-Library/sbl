@@ -29,8 +29,8 @@ class Params_zero:
 
         # create with None if absent from **kwargs
         for k in needed:
-            if self.getattr(k) is None:
-                setattr(self, key, None)
+            if getattr(self, k, None) is None:
+                setattr(self, k, None)
 
     def getattr(self, aname):
         return getattr(self, aname, None)
@@ -115,7 +115,9 @@ class Params_IOI:
                 self.m_odpath = odpath
             # case 2: relative output directory path passed: use as subdir of self.m_odpath
             else:
-                assert(ifpath is not None)
+                # assert(ifpath is not None)
+                if self.m_idpath is None:
+                    self.m_idpath = "./"
                 self.m_odpath = self.m_idpath + "/" + odpath
         # case 3: output directory is self.m_idpath + "/results"
         else:

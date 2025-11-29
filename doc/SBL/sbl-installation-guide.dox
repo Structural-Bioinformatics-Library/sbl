@@ -34,17 +34,21 @@ curl -fsSL https://pixi.sh/install.sh | sh
 
 After installation, restart your terminal to ensure Pixi is available in your PATH.
 
-\subsection install-quick-pixi-env Installing SBL in a dedicated environment with Pixi
-<b> Initial setup </b>
+\subsection install-quick-pixi-env Installing the latest stable SBL in a dedicated Pixi environment
 
-Initialize a Pixi workspace, such as:
+<b>Initial setup</b>
+
+Create a fresh Pixi workspace dedicated to SBL, for example:
 \code{.sh}
-mkdir -p ~/envs && cd ~/envs && pixi init sbl-pixi && cd sbl-pixi
+mkdir -p ~/envs
+cd ~/envs
+pixi init sbl-pixi
+cd sbl-pixi
 \endcode
 
-<b> Add the SBL package </b>
+<b>Add the SBL package</b>
 
-The order of adding channels is important and it is different depending on your platform:
+The order of the channels matters and differs by platform:
 
 OSX (macOS):
 \code{.sh}
@@ -60,25 +64,64 @@ pixi workspace channel add bioconda
 pixi add sbl
 \endcode
 
-<b> Install and configure SBL </b>
+<b>Install and configure SBL</b>
 
 \code{.sh}
 pixi install
 pixi shell
 sbl-install-plugins
 \endcode
-The third command installs the plugins into the VMD Extensions menu and the 
-PyMOL command line, and also sets up a launcher for the Web plugins. It updates 
-your shell configuration files (e.g., .bashrc, .zshrc) to export the necessary 
-environment variables, so that SBL tools are available in future shell sessions.
 
-Restart your terminal to apply the changes.
+The last command installs the SBL plugins into the VMD Extensions menu
+and the PyMOL command line, and sets up a launcher for the Web plugins.
+It also updates your shell configuration files (e.g., \c .bashrc, \c .zshrc)
+to export the necessary environment variables so that SBL tools are
+available in future shell sessions.
+
+Restart your terminal to apply these changes.
 
 To launch the Web plugins dashboard, run:
 \code{.sh}
 sbl-web-plugins-launcher
 \endcode
-Then open the URL printed in the terminal, typically \c http://127.0.0.1:8700/, in your web browser.
+
+Then open the URL printed in the terminal (typically
+\c http://127.0.0.1:8700/) in your web browser.
+
+\subsection install-quick-pixi-dev Installing the latest dev version of SBL with Pixi
+
+<b>Initial setup</b>
+
+Create a dedicated Pixi workspace for the development build, for example:
+\code{.sh}
+mkdir -p ~/envs
+cd ~/envs
+pixi init sbl-pixi-dev
+cd sbl-pixi-dev
+\endcode
+
+<b>Add the SBL dev package</b>
+
+As for the stable channel, the order of channels matters and differs by platform:
+
+OSX (macOS):
+\code{.sh}
+pixi workspace channel add bioconda
+pixi workspace channel add sbl
+pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
+pixi add "sbl/label/dev::sbl"
+\endcode
+
+Linux 64:
+\code{.sh}
+pixi workspace channel add sbl
+pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
+pixi workspace channel add bioconda
+pixi add "sbl/label/dev::sbl"
+\endcode
+
+The remaining steps (installation, plugin setup, and web launcher usage)
+are identical to those described for the stable Pixi environment above.
 
 \section install-simg Using the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

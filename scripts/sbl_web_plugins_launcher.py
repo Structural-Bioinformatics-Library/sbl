@@ -105,6 +105,9 @@ class PluginLauncher:
         _debug(f"Executing {printable} (cwd={self.config.plugins_dir})")
         try:
             completed = subprocess.run(cmd, cwd=str(self.config.plugins_dir))
+        except KeyboardInterrupt:
+            _debug("Keyboard interrupt received, stopping web plugins launcher.")
+            return 130  # Standard Unix exit code for SIGINT
         except FileNotFoundError as exc:
             raise SystemExit(str(exc)) from exc
         return completed.returncode

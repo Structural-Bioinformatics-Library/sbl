@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt
 import itertools
 
 from SBL.SESC_model import *
+from SBL.SESC_prod import *
 from SBL.PALSE import *
 from SBL.SESC_visu import *
 from SBL.Params_base import *
@@ -32,6 +33,13 @@ def run_one_calculation(params_run):
     return SESC_model.analysis_SESC(params_run)
 
 
+# write 2 lists of x and y coords into a file, by increasing x values
+def write_xy_coords_file(xx, yy, ofpath):
+    pairs = sorted(zip(xx, yy), key=lambda p: p[0])
+    with open(ofpath, "w") as f:
+        for x, y in pairs:
+            f.write(f"{x} {y}\n")
+
 # Main
 # i ##############################################################################
 class Project:
@@ -40,7 +48,8 @@ class Project:
         self.m_options = options
 
     def stats_mode(self, dpath, pattern):
-        params_base = Params_base(None, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.view, self.m_options.log)
+        ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+        params_base = Params_base(ioi_tuple)
 
         # ATT: glob uses the shell filetering mechanisms
         # nb: glob.glob() does not accept a regex
@@ -56,15 +65,25 @@ class Project:
         where = "%s/*%s*.xml" % (dpath, pattern)
         files3 = glob.glob(where)
         print(len(files3))
-        pdb.set_trace()
         database = PALSE_xml_DB()
         database.load_from_files(files3)
 
         etas = [x[0] for x in database.get_all_data_values_from_database("eta", float)]
+        if len(etas)==0:
+            sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
+
+        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("BFGS-algo")]
+        assert(len(set(bfgs_algo))==1)
+
         values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-value", float)]
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
         time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
         values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
+        outlier_SESC_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-ave-cost", float)]
+        outlier_SESC_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-num", int)]
+        outlier_COM_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-ave-cost", float)]
+        outlier_COM_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-num", int)]
+        outlier_num_ratio     = [outlier_COM_num[i]/float(outlier_SESC_num[i]) for i in range(0, len(outlier_COM_num))]
 
         R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-R2", float)]
         R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
@@ -77,93 +96,128 @@ class Project:
         print(values_bfgs)
 
         # Comparison of BFGS and exact
-        title = f"Spherical cluster model for {pattern}"
+        title = f"{pattern}: comparison of F_eta and squared radius R2"
         ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
-        Prod_SESC.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
+        SESC_prod.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
 
         # stacked barplot
-        title = f"Num steps by type for {pattern}"
+        title = f"{pattern}: num. steps by type in Exact"
         ofpath = f"{dpath}/{pattern}-SC-stacked-barplot.png"
 
         xml_data_list = []
         for fpath in files3:
             lines = open(fpath).readlines()
-            traj = [line for line in lines if re.search(r"^<traj>", line.rstrip())]
+            traj = [line for line in lines if re.search(r"^<traj-segments>", line.rstrip())]
+            print(fpath, len(traj))
             assert(len(traj)==1)
             xml_data_list.append(traj[0])
-        Prod_SESC.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
+        SESC_prod.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
 
-        title = f"Time ratio Exact/BFGS for {pattern}"
+        ## Time ratios
+        title = f"{pattern}: time ratio Exact/%s" % bfgs_algo[0]
         ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
-        Prod_SESC.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
+        SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
+
+        ## Outliers
+        title = f"Average SESC outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, outlier_SESC_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+        #ofpath_ascii = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost-ascii.txt"
+        # write_xy_coords_file(etas, outlier_SESC_mean_cost, ofpath_ascii)
+
+        title = f"Average COM outlier cost for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-mean-COM-outlier-cost.png"
+        SESC_prod.eta_to_scatter(etas, outlier_COM_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+
+        title = f"Num. of outliers: num(COM)/num(SESC) for {pattern}"
+        ofpath = f"{dpath}/{pattern}-SC-outlier-num-ratio.png"
+        SESC_prod.eta_to_scatter(etas, outlier_num_ratio, params_base, "eta", "#Outliers(COM)/#Outliers(SESC)", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {pattern}"
         # ofpath = f"{dpath}/{pattern}-SC-Feta-ratios.png"
-        # Prod_SESC.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
+        # SESC_prod.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
 
+        # Distances
         title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {pattern}"
         ofpath = f"{dpath}/{pattern}-SC-dist-comparisons.png"
-        Prod_SESC.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
-        Prod_SESC.tex_report(dpath, pattern)
+        SESC_prod.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
+        SESC_prod.tex_report(dpath, pattern)
+
+    def prepare_eta_values(self):
+        etas = None
+        a=0.1; b=0.9; n=None
+        if self.m_options.m_etas_n is not None:
+
+            if len(self.m_options.m_etas_n)==3:
+                a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = self.m_options.m_etas_n[2]
+            elif len(self.m_options.m_etas_n)==1:
+                n = int(self.m_options.m_etas_n[0])
+            assert(n >= 2);
+            etas = np.linspace(a, b, n)
+
+        elif self.m_options.m_etas_g is not None:
+            if len(self.m_options.m_etas_g)==3:
+                a = self.m_options.m_etas_g[0]; b = self.m_options.m_etas_g[1]; gap = self.m_options.m_etas_g[2]
+            elif len(self.m_options.m_etas_g)==1:
+                gap = self.m_options.m_etas_g[0]
+            n = int(np.floor((b - a) / gap)) + 1
+            assert(n >= 2);
+            etas = np.linspace(a, b, n)
+        else:
+            etas = self.m_options.m_etas
+        return etas
 
     def run_mode(self):
-        clusters_stats = None
-        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
-            ifpaths = []
-            if len(self.m_options.m_ifpaths)>0:
-                ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
-            elif self.m_options.m_idpath:
-                ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+        clusters_stats = []
+        etas = self.prepare_eta_values()
 
-            params_run_list = []
-            for eta in self.m_options.m_etas:
-                assert(eta>0 and eta<1)
-                for ifpath in ifpaths:
-                    ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-                    params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
-                    params_run_list.append( params_run )
+        ifpaths = []
+        if len(self.m_options.m_ifpaths)>0:
+            ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
+        elif self.m_options.m_idpath:
+            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
-            # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
-            #clusters_stats = pool.map(run_one_calculation, params_run_list)
-            if self.m_options.m_noparflag is False:
-                pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-                clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
-                pool.close()  # Close the pool
-                pool.join()  # Wait for all processes to finish
-                print("Num results", len(clusters_stats))
-                traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]
-            else:
-                clusters_stats = []
-                traj_list = []
-                for p in params_run_list:
-                    #run_one_calculation(params_run)
-                    clusters_stats.append(SESC_model.analysis_SESC(p))
-                traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]    
-            # execution over: plot
-            # NB:
-            #input file name:  clusters_stats[0].m_ifpath
-            #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
-            if self.m_options.m_mode == "run-stats":
-                visu = SESC_visu(traj_list, self.m_options.m_odpath)
-                visu()
-                #pdb.set_trace()
+        params_run_list = []
+        for eta in etas:
+            assert(eta>0 and eta<1)
+            for ifpath in ifpaths:
+                ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
+                params_run_list.append( params_run )
 
-        elif self.m_options.m_mode == "stats":
-            sys.exit("Not implemented yet")
+        # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
+        #clusters_stats = pool.map(run_one_calculation, params_run_list)
+        if self.m_options.m_noparflag is False:
+            pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+            clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
+            pool.close()  # Close the pool
+            pool.join()  # Wait for all processes to finish
         else:
-            sys.exit("Specify mode:run stats")
+            for p in params_run_list:
+                clusters_stats.append(SESC_model.analysis_SESC(p))
 
+        # NB:
+        #input file name:  clusters_stats[0].m_ifpath
+        #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
+        if self.m_options.m_mode == "run-stats":
+            traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]
+            visu = SESC_visu(traj_list, self.m_options.m_odpath)
+            visu()
 
     def run(self):
+        # fix the tag for scipy
+        if self.m_options.m_bfgs == "lbfgs" or self.m_options.m_bfgs == "LBFGS":
+            self.m_options.m_bfgs = "L-BFGS-B"
+
         if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
             self.run_mode()
         elif self.m_options.m_mode == "stats":
-            if self.m_options.pattern is None:
+            if self.m_options.m_pattern is None:
                 sys.exit("I need a pattern to locate the xml files")
             self.stats_mode(self.m_options.m_idpath, self.m_options.m_pattern)
         elif self.m_options.m_mode == "glob":
-            Prod_SESC.glob_analysis(self.m_options.m_odpath)
+            SESC_prod.glob_analysis(self.m_options.m_odpath)
         elif self.m_options.m_mode == "visu":
             assert(len(self.m_options.m_etas)>0)
             assert(len(self.m_options.m_ifpaths)>0)
@@ -174,23 +228,20 @@ class Project:
 
 ##===============================================================================
 # options
-#parser = argparse.ArgumentParser(description="My parser", formatter_class=argparse.ArgumentDefaultsHelpFormatter,    allow_abbrev=False)
-# parser.add_argument("-f", "--ifpaths", nargs="*",  default=[], dest="ifpaths", help="List of input txt files to process")
-# parser.add_argument("--verbose",  type=int, default = 0, dest="verbose_level", help="Verbose level")
-# parser.add_argument("--view", action="store_true", dest="view", default=False, help="Visualize")
-# parser.add_argument("--log",  action="store_true", dest="log",  default=False, help="Log file")
-
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-parser.add_argument("--eta", type=float, nargs="+", default=[0.1, 0.9], dest="m_etas", help="Eta values")
+parser.add_argument("--eta", type=float, nargs="+", default=[0.5], dest="m_etas", help="Eta values")
+parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
+parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
+
 parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
 parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
-
+parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
 
 options = parser.parse_args()
 proj = Project(options)

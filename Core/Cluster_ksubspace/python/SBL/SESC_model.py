@@ -72,7 +72,7 @@ class Params_run_SESC(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_eta", "m_trajectory", "m_scan_cells", "m_random_init"]
+        needed = ["m_trajectory", "m_scan_cells", "m_random_init", "m_bfgs"]
         Params_zero.configure(self, needed, **vars(options))
 
         self.m_n = None
@@ -98,6 +98,8 @@ class Params_run_SESC(Params_base, Params_zero):
     def get_params_signature(self):
         return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.time_ms3)
 
+    def get_BFGS_method(self):
+        return self.m_bfgs
 
     def get_scan_cells(self):
         return self.m_scan_cells
@@ -139,10 +141,18 @@ class Stats_SESC(Params_IOI):
         self.m_stats_bfgs = None
         self.m_stats_exact = None
         self.m_stats_approx = None
+
+        self.m_outliers_COM_cost = None
+        self.m_outliers_COM_num = None
+
         self.m_projection_plot_ofpath = None
 
+    def get_outliers_COM_ave_cost(self):
+        return self.m_outliers_COM_cost / self.m_outliers_COM_num
+    def set_outliers_num_cost(self, n, cost):
+        self.m_outliers_COM_num, self.m_outliers_COM_cost =n,cost
 
-    def get_sesc_exact_R2(self):
+    def get_SESC_R2(self):
         assert(self.m_stats_exact is not None)
         return self.m_stats_exact.get_R2()
 
@@ -204,15 +214,23 @@ class Stats_SESC(Params_IOI):
 
         (n,d) = params_run.get_shape()
 
+
         write_xml_nvp(fp, ("n", n))
         write_xml_nvp(fp, ("d", d))
-
+        write_xml_nvp(fp, ("BFGS-algo", params_run.get_BFGS_method()))
         write_xml_nvp(fp, ("mu", params_run.get_mu()))
         write_xml_nvp(fp, ("eta", params_run.get_eta()))
         write_xml_nvp(fp, ("Exact-converged", self.m_stats_exact.has_converged()))
         write_xml_nvp(fp, ("Exact-sanity", self.m_stats_exact.is_sane()))
         write_xml_nvp(fp, ("Exact-value", self.m_stats_exact.get_value()))
         write_xml_nvp(fp, ("Exact-R2", self.m_stats_exact.get_R2()))
+
+        write_xml_nvp(fp, ("Outlier-SESC-ave-cost", self.m_stats_exact.get_ave_outlier_cost()))
+        write_xml_nvp(fp, ("Outlier-SESC-num", self.m_stats_exact.get_num_outliers()))
+
+        write_xml_nvp(fp, ("Outlier-COM-ave-cost", self.get_outliers_COM_ave_cost()))
+        write_xml_nvp(fp, ("Outlier-COM-num", self.m_outliers_COM_num))
+
         write_xml_nvp(fp, ("Exact-time", self.m_stats_exact.get_time()))
 
         write_xml_nvp(fp, ("BFGS-value", self.m_stats_bfgs.get_value()))
@@ -253,6 +271,34 @@ class Stats_SESC(Params_IOI):
 ## }
 #i################################################################################
 
+class Spherical_outlier_detector:
+    @staticmethod
+    def count_outliers_wrt_com(data, eta):
+        # c = data.mean(axis=0)
+        # # Euclidean distances to the center
+        # dists = np.linalg.norm(data - c, axis=1)
+        # # radius = eta * std of distances
+        # R = eta * dists.std()
+        # # count how many points are outside the sphere
+        # count = np.sum(dists > R)
+        # return count
+
+        # center of mass
+        c = data.mean(axis=0)
+        # Euclidean distances
+        dists = np.linalg.norm(data - c, axis=1)
+        # radius
+        R = eta * dists.std()
+        # mask of outliers
+        mask_out = dists > R
+        # compute power distances for outliers only:
+        # π(x_i) = ||x_i - c||^2 - R^2
+        power_distances = dists[mask_out]**2 - R**2
+        # sum of power distances of outliers
+        total_power = power_distances.sum()
+        # number of outliers
+        count = mask_out.sum()
+        return count, total_power
 
 class SESC_model:
 
@@ -288,24 +334,18 @@ class SESC_model:
         # removed while working on the SESC model
         #SESC_model.analysis_sesc_pca(data, params_run, params_int):
 
-        pts = []
-        pts_names = []
-        pts_colors = []
+        special_pts = []
+        special_names = []
+        special_colors = []
 
         # dataset and COM
         (n,d) = data.shape
         msg = "Processing data with shape %d x %d" %(n,d); params_run.write(msg)
         COM = np.mean(data, axis = 0)
-        pts.append( COM ); pts_names.append("COM"); pts_colors.append("red")
-
-        # with BFGS: create SESC class instance and call the solver
-        #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
-        solver_bfgs =  Solver_bfgs(params_run.get_eta())
-        solver_bfgs(data)
-        stats_bfgs = solver_bfgs.get_stats()
-        cstats.set_stats_bfgs(stats_bfgs)
-
-        pts.append(stats_bfgs.get_center() );  pts_names.append("BFGS center"); pts_colors.append("cyan")
+        special_pts.append( COM ); special_names.append("COM"); special_colors.append("red")
+        # count outliers wrt COM
+        num_com_outliers,cost = Spherical_outlier_detector.count_outliers_wrt_com(data, params_run.get_eta())
+        cstats.set_outliers_num_cost(num_com_outliers,cost)
 
         # with Clarke: call the solver directly
         # solver_exact = Solver_via_clarke(params_run.get_eta(), params_run.get_scan_cells(), params_int)
@@ -313,10 +353,21 @@ class SESC_model:
         solver_exact(data) # __call__() also computes the value of the function at the min
         stats_exact = solver_exact.get_stats()
         labels_exact = [solver_exact.label_point(row) for row in data]
-        #print(labels_exact)
-        cstats.set_stats_exact(stats_exact)
+        n1 = sum(labels_exact); n2 = solver_exact.m_sc_stats.get_num_outliers(); assert(n1==n2)
 
-        pts.append(stats_exact.get_center() ); pts_names.append("Exact center"); pts_colors.append("blue")
+        cstats.set_stats_exact(stats_exact)
+        special_pts.append(stats_exact.get_center() ); special_names.append("Exact center"); special_colors.append("blue")
+
+        # with BFGS: create SESC class instance and call the solver
+        #sesc_bfgs = SESC(center, directions, sqradius, "bfgs", params_run.sesc_mu, params_run.get_eta())
+        if params_run.get_vbl() >= 1:
+            msg = "* Starting solver %s..." % params_run.m_bfgs
+            params_run.write(msg)
+        solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_BFGS_method())
+        solver_bfgs(data)
+        stats_bfgs = solver_bfgs.get_stats()
+        cstats.set_stats_bfgs(stats_bfgs)
+        special_pts.append(stats_bfgs.get_center() );  special_names.append("BFGS center"); special_colors.append("cyan")
 
         # with grid approx
         approx = False
@@ -329,44 +380,39 @@ class SESC_model:
         check_exact  = center_certifier(data, params_run.get_eta(),  stats_exact.get_center())
         if approx:
             check_approx = center_certifier(data, params_run.get_eta(),  stats_approx.get_center())
-            pts.append( stats_approx.get_center() ); pts_names.append("Grid approx"); pts_colors.append("purple")
+            special_pts.append( stats_approx.get_center() ); special_names.append("Grid approx"); special_colors.append("purple")
 
         value_bfgs   = stats_bfgs.get_value();   R2_bfgs   = stats_bfgs.get_R2()
         value_exact  = stats_exact.get_value();  R2_exact  = stats_exact.get_R2()
         value_approx = -1; R2_approx = -1 # not computed
 
-        msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx);
-        params_run.write(msg)
+        # recap
+        msg = "\tFunction values, Clarke, BFGS, approx: %.6f %.6f %.6f" % (value_exact, value_bfgs, value_approx); params_run.write(msg)
+        msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs); params_run.write(msg)
+        msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx); params_run.write(msg)
 
-        msg = "\tFunction ratio Clarke/BFGS: %.6f" % (value_exact/value_bfgs)
-        params_run.write(msg)
-
-        msg = "\tR2 value,        Clarke, BFGS, approx: %.6f %.6f %.6f" % (R2_exact, R2_bfgs, R2_approx)
-        params_run.write(msg)
-
+        # compute pairwise distances between special points
         msg = ""
-        for i in range(0, len(pts)-1):
-            for j in range(i+1, len(pts)):
-                d = np.linalg.norm(pts[i] - pts[j])
-                msg +=  "d(%s,%s) = %.2f\n" % (pts_names[i], pts_names[j], d)
+        for i in range(0, len(special_pts)-1):
+            for j in range(i+1, len(special_pts)):
+                d = np.linalg.norm(special_pts[i] - special_pts[j])
+                msg +=  "d(%s,%s) = %.2f\n" % (special_names[i], special_names[j], d)
         params_run.write("\n=== Stats on clusters...")
         params_run.write(msg)
 
         # verrue projection median
         # params_pm = Params_projection_median(params_run.get_ifpath(), params_run.get_odpath(), *params_run.get_init_triple())
         params_pm = Params_projection_median(params_run.get_IOI_tuple())
-
         params_pm.set_params_projection_median(pm_eps=0.01)
-
         stats_pm = Projection_median.analysis_projection_median(params_pm)
         pm = stats_pm.get_projection_median()
-        pts.append(pm); pts_names.append("Projection median"); pts_colors.append("purple")
+        special_pts.append(pm); special_names.append("Projection median"); special_colors.append("purple")
         cstats.set_stats_PM(stats_pm)
 
         # projection plot
         ofpath = params_run.get_ofpath(r"projection-plot.png")
         tag = "; eta = %.2f" % params_run.get_eta()
-        ofpath = Cluster_tools.projection_plot(data, pts, pts_names, pts_colors, ofpath, params_run, tag, labels_exact)
+        ofpath = Cluster_tools.projection_plot(data, special_pts, special_names, special_colors, ofpath, params_run, tag, labels_exact)
         cstats.set_projection_plot_ofpath(ofpath)
         msg = "Dumped %s" % ofpath; params_run.write(msg)
 
@@ -376,7 +422,7 @@ class SESC_model:
 
         return cstats
 
-        # todo
+        # old
         # if params_run.sesc_bic:
         #     bic_ana = BIC_analysis(odir=params_run.odname, verbose_level=params_int.get_vb())
         #     bic_ofpath = bic_ana.analyse_cluster(cstats.cid, sesc, data)

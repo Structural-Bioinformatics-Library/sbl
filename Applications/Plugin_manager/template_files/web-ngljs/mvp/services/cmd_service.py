@@ -115,6 +115,7 @@ class CmdService:
                     out_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             print(f'Warning: failed to prepare output_dir: {e}')
+        
         # Save executed command for reproducibility
         try:
             os.makedirs(output_dir, exist_ok=True)
@@ -125,7 +126,12 @@ class CmdService:
         if os.path.isdir('./pdb'):
             shutil.copytree('./pdb', output_dir / 'pdb')
         print(f"Executing command: {cmd}")
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True,
+        )
         return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
 
     def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> None:

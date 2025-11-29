@@ -46,6 +46,7 @@ class SESC_visu:
         #self.m_C = None
         #self.m_R = None
 
+
     def interpolate_colors(self, c1, c2, n):
         c1 = np.array(to_rgb(c1))
         c2 = np.array(to_rgb(c2))
@@ -58,6 +59,8 @@ class SESC_visu:
             self.m_dirname = os.path.dirname(ifpath)
             fname = os.path.basename(ifpath)
             # the input file is in the directory above
+
+            # new antoine
             pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)--randinit(\d+)--traj.npz')
             m = pattern.search(fname)
             bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
@@ -66,6 +69,14 @@ class SESC_visu:
             self.m_ifname = m.group(1)
             self.m_randominit = m.group(4)
             self.m_params.append(Filename_params(*bis)) # *tmp : from tuple to list for the class constructor
+## old before merge
+            #self.m_ifpath = os.path.dirname(dirname) + "/%s.txt" % fname
+            #self.m_datatxt = np.loadtxt(self.m_fpath)
+            #pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)-randinit(\d+)')
+            #m = pattern.search(fname)
+            #bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
+            #self.m_params.append( Fiilename_params(*bis) ) # *tmp : from tuple to list for the class constructor
+
 
     def __call__(self):
         self.extract_params()
@@ -92,7 +103,7 @@ class SESC_visu:
             if self.m_show:
                 plt.show()
             fig.savefig(ofnamepng, dpi=300)
-                
+
         else: # Case 2, 1 eta; display spheres an all trajs
             eta = etas[0]
             C, R = tools.transform_pointsPython(X=self.m_datatxt, eta=etas[0])
@@ -122,7 +133,7 @@ class SESC_visu:
             # Optionally save the figure
             fig.savefig(ofnamepng, dpi=300)
 
-                
+
     def plot_end_traj(self, ifname, fig, ax, color):
         datanpz = np.load(ifname)
         traj = datanpz['traj']
@@ -201,6 +212,3 @@ class SESC_visu:
         axes[1].plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'ro')
         self.m_xmin, self.m_xmax = x_min, x_max
         self.m_ymin, self.m_ymax = y_min, y_max
-
-    
-

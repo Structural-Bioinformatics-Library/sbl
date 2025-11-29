@@ -40,7 +40,7 @@ class Cluster_id:
 
 class Cluster_tools:
     @staticmethod
-    def projection_plot(X, q_points, q_names, q_colors, ofpath, params_int, tag="", labels=None):
+    def projection_plot(X, q_points, q_names, q_colors, ofpath, params_int, title_tag="", labels=None):
         # Step 2: Perform PCA using Singular Value Decomposition (SVD)
         # Center the data
         X_mean = np.mean(X, axis=0)
@@ -69,9 +69,9 @@ class Cluster_tools:
         else:
             unique_labels = np.unique(labels)
             cmap = plt.get_cmap('tab10')  # up to 10 distinct colors
-            for i, label in enumerate(unique_labels):
+            for label_index, label in enumerate(unique_labels):
                 mask = labels == label # points with that label
-                plt.scatter(X_projected[mask, 0], X_projected[mask, 1], color=cmap(i), label=f"Label {label}", s=5)
+                plt.scatter(X_projected[mask, 0], X_projected[mask, 1], color=cmap(label), label=f"Label {label}", s=5)
 
         # https://matplotlib.org/stable/api/markers_api.html
         # nb:markerfacecolor='none' => empty shapes
@@ -84,7 +84,7 @@ class Cluster_tools:
 
         plt.xlabel("PC1")
         plt.ylabel("PC2")
-        msg = "Projection onto PC1+PC2" + tag
+        msg = "Projection onto PC1+PC2" + title_tag
         plt.title(msg)
         plt.legend()
         plt.grid(True)

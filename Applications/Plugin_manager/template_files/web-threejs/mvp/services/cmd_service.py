@@ -53,7 +53,7 @@ class CmdService:
             for match in viewer_matches:
                 flag = f'--{match}'
                 if flag not in auto_flags:
-                    viewer_flags.append(f'{flag} web')
+                    viewer_flags.append(f'{flag} vmd')
             return auto_flags + viewer_flags
         except Exception:
             return ['--log', '--verbose', '--output-prefix']
@@ -115,6 +115,7 @@ class CmdService:
                     out_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             print(f'Warning: failed to prepare output_dir: {e}')
+        
         # Save executed command for reproducibility
         try:
             os.makedirs(output_dir, exist_ok=True)
@@ -125,7 +126,12 @@ class CmdService:
         if os.path.isdir('./pdb'):
             shutil.copytree('./pdb', output_dir / 'pdb')
         print(f"Executing command: {cmd}")
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True,
+        )
         return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
 
     def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> None:
@@ -133,7 +139,7 @@ class CmdService:
             print(f"Removing existing post-analysis directory: {post_dir}")
             shutil.rmtree(post_dir)
         post_dir.mkdir(parents=True, exist_ok=True)
-        post_cmd = f"{post_script} -d {base_dir} -p {post_dir} --viewer web"
+        post_cmd = f"{post_script} -d {base_dir} -p {post_dir} --viewer ngl"
         print(f"Running post-analysis command: {post_cmd}")
         subprocess.run(post_cmd, shell=True, check=True)
 
@@ -158,7 +164,7 @@ class CmdService:
         if is_py:
             try:
                 (output_dir / 'output.log').write_text(
-                    (result.stdout or '') + (("\n[stderr]\n" + result.stderr) if result.stderr else ''),
+                    (result.stdout or '') + (('\n[stderr]\n' + result.stderr) if result.stderr else ''),
                     encoding='utf-8'
                 )
             except Exception:
@@ -221,7 +227,7 @@ class CmdService:
             pass
 
         update_args = self._collect_update_args(widgets)
-        update_cmd = f"{post_script} -d {output_dir} -p {post_dir} --viewer web"
+        update_cmd = f"{post_script} -d {output_dir} -p {post_dir} --viewer ngl"
         if update_args:
             update_cmd += ' ' + ' '.join(update_args)
 

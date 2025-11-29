@@ -6,7 +6,9 @@ import glob
 import multiprocessing
 from dicttoxml import dicttoxml
 from pathlib import Path
+import matplotlib.pyplot as plt
 
+from SBL.SBL_pytools import *
 from SBL.Params_base import *
 
 # Class to specify one run
@@ -42,12 +44,27 @@ def function_executed_one_run(params_one_run: Params_run):
         counts[pat] = len(found)
     return (params_one_run, counts)
 
+def make_barplot(dico, ofpath):
+    # Extract keys and values
+    keys = list(dico.keys())
+    values = list(dico.values())
+    # Create bar plot
+    plt.figure()
+    plt.bar(keys, values)
+    plt.xlabel('Keys')
+    plt.ylabel('Values')
+    plt.title('Bar Plot from Dictionary')
+    #plt.show()
+    plt.savefig(ofpath)
+    plt.close()
+
 #i################################################################################
 class Project:
     def __init__(self, options):
         self.m_options = options # provided by argparse
 
     def process_files(self, ifpaths):
+        # 1. create one params_run for each file to be processed
         params_run_list = [Params_run(IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag),\
                                       self.m_options) for ifpath in ifpaths]
 
@@ -64,12 +81,35 @@ class Project:
         print("Num results", len(results))
 
 
-        # 3. wrie an xml file containing all results
-        for params_one_run,r in results:
-            print("Stats analysis for ", params_one_run.get_ifname(), r)
-            xml_bytes = dicttoxml(r, custom_root="root", attr_type=False)
+        # 3. wrie an xml file containing all results, and collect individual figures
+        pictfpath_caption_pairs = [] # list pict-filepath, caption
+        for params_one_run,dico in results:
+            print("Stats analysis for ", params_one_run.get_ifname(), dico)
+            xml_bytes = dicttoxml(dico, custom_root="root", attr_type=False)
             xml = xml_bytes.decode()
             #print(xml)
+
+            # make a barplot for each file processed
+            ofpath = params_one_run.get_ofpath("--barplot.png")
+            make_barplot(dico, ofpath)
+            caption = params_one_run.get_ifname()
+            pictfpath_caption_pairs.append( (ofpath, caption) )
+
+        # 4. prepare a tex report containing all figures
+        params_one_run = results[0][0]
+        self.make_tex_report(params_one_run, pictfpath_caption_pairs)
+
+    def make_tex_report(self, params_one_run, pairs):
+        ofpath_tex = "%s/report.tex" % params_one_run.get_odpath()
+        fp = open(ofpath_tex, "w")
+        fp.write( SBL_pytools_latex.latex_begin() )
+
+        # dump all figs
+        num_cols = 2
+        incl_prefix = self.m_options.m_inclfig
+        fp.write( SBL_pytools_latex.figs_in_tabular("All figs", "fig:all-figs", pairs, num_cols, incl_prefix) )
+        fp.write( SBL_pytools_latex.latex_end() )
+        print( ("Tex report is %s" % ofpath_tex) )
 
     def run(self):
         ifpaths = []
@@ -86,7 +126,7 @@ class Project:
 
 #i################################################################################
 # Select the specific arguments of interest by specifying the set of discarded options
-discarded = {"--inclfig", "--repeats"}
+discarded = {"--repeats"}
 base_parser = SBL_base_parser.get_base_parser( discarded )
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 

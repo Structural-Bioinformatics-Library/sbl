@@ -152,8 +152,11 @@ foreach(core_pkg ${SBL_CORE_CONFIGURED_PACKAGES})
     endif()
 endforeach()
 
-# Build .pymolrc content (format similar to the provided example)
-set(SBL_PYMOLRC_CONTENT "# SBL PyMOL Integration\npython\nfrom pymol import cmd\nimport os, sys, types, importlib.util\n")
+# Build .pymolrc content (wrapped with explicit start/end markers)
+set(SBL_PYMOL_RC_START "# SBL PyMOL Integration Start")
+set(SBL_PYMOL_RC_END   "# SBL PyMOL Integration End")
+
+set(SBL_PYMOLRC_CONTENT "${SBL_PYMOL_RC_START}\npython\nfrom pymol import cmd\nimport os, sys, types, importlib.util\n")
 
 string(APPEND SBL_PYMOLRC_CONTENT "def _sbl_load(base_dir: str, slug: str):\n    gui_py = os.path.join(base_dir, 'gui.py')\n    if not os.path.exists(gui_py):\n        print(f'❌ GUI not found: {gui_py}')\n        return\n    if base_dir not in sys.path:\n        sys.path.insert(0, base_dir)\n    if 'sbl_plugins' not in sys.modules:\n        parent = types.ModuleType('sbl_plugins'); parent.__path__ = []; sys.modules['sbl_plugins'] = parent\n    pkg_name = f'sbl_plugins.{slug}'\n    if pkg_name not in sys.modules:\n        pkg = types.ModuleType(pkg_name); pkg.__path__ = [base_dir]; sys.modules[pkg_name] = pkg\n    mod_name = f'{pkg_name}.gui'\n    spec = importlib.util.spec_from_file_location(mod_name, gui_py)\n    mod = importlib.util.module_from_spec(spec)\n    mod.__package__ = pkg_name\n    sys.modules[mod_name] = mod\n    spec.loader.exec_module(mod)\n\n")
 
@@ -161,33 +164,34 @@ string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_FUNC_DEFS}")
 
 string(APPEND SBL_PYMOLRC_CONTENT "def sbl_help():\n    print('Commands: ${_PYMOL_SLUGS_LIST}')\n\n")
 
-string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_EXTENDS}cmd.extend('sbl_help', sbl_help)\nprint(\"SBL commands loaded! Type 'sbl_help' for info\")\npython end\n")
+string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_EXTENDS}cmd.extend('sbl_help', sbl_help)\nprint(\"SBL commands loaded! Type 'sbl_help' for info\")\npython end\n${SBL_PYMOL_RC_END}\n")
 
 # Write or update the user's .pymolrc
 if(EXISTS "${PYMOLRC_PATH}")
     message(STATUS "Found existing .pymolrc at ${PYMOLRC_PATH}")
     file(READ "${PYMOLRC_PATH}" EXISTING_CONTENT)
-    string(FIND "${EXISTING_CONTENT}" "# SBL PyMOL Integration" START_POS)
-    # Try to find the end marker in either double-quoted (new) or single-quoted (legacy buggy) form
-    string(FIND "${EXISTING_CONTENT}" "print(\"SBL commands loaded! Type 'sbl_help' for info\")" END_MARKER_POS)
-    set(_END_MARKER_TEXT "print(\"SBL commands loaded! Type 'sbl_help' for info\")")
-    if(NOT END_MARKER_POS GREATER -1)
-        string(FIND "${EXISTING_CONTENT}" "print('SBL commands loaded! Type 'sbl_help' for info')" END_MARKER_POS)
-        set(_END_MARKER_TEXT "print('SBL commands loaded! Type 'sbl_help' for info')")
-    endif()
-    if(START_POS GREATER -1 AND END_MARKER_POS GREATER -1)
-        message(STATUS "Replacing existing SBL integration in .pymolrc...")
-        string(LENGTH "${_END_MARKER_TEXT}" END_MARKER_LENGTH)
-        math(EXPR END_OF_MARKER "${END_MARKER_POS} + ${END_MARKER_LENGTH}")
-        string(SUBSTRING "${EXISTING_CONTENT}" ${END_OF_MARKER} -1 REMAINING_CONTENT)
-        string(FIND "${REMAINING_CONTENT}" "\n" NEWLINE_OFFSET)
-        if(NEWLINE_OFFSET GREATER -1)
-            math(EXPR END_POS "${END_OF_MARKER} + ${NEWLINE_OFFSET} + 1")
+
+    # Prefer the explicit start/end markers when present
+    string(FIND "${EXISTING_CONTENT}" "${SBL_PYMOL_RC_START}" START_POS)
+    string(FIND "${EXISTING_CONTENT}" "${SBL_PYMOL_RC_END}"   END_POS)
+
+    if(START_POS GREATER -1 AND END_POS GREATER -1)
+        message(STATUS "Replacing existing SBL integration in .pymolrc (marker-based)...")
+
+        # END_POS points to beginning of end marker; move to end of its line
+        string(LENGTH "${EXISTING_CONTENT}" CONTENT_LEN)
+        string(LENGTH "${SBL_PYMOL_RC_END}" END_MARK_LEN)
+        math(EXPR END_AFTER_MARKER "${END_POS} + ${END_MARK_LEN}")
+        string(SUBSTRING "${EXISTING_CONTENT}" ${END_AFTER_MARKER} -1 _after_end_marker)
+        string(FIND "${_after_end_marker}" "\n" _nl_pos)
+        if(_nl_pos GREATER -1)
+            math(EXPR END_BLOCK_POS "${END_AFTER_MARKER} + ${_nl_pos} + 1")
         else()
-            string(LENGTH "${EXISTING_CONTENT}" END_POS)
+            set(END_BLOCK_POS ${CONTENT_LEN})
         endif()
+
         string(SUBSTRING "${EXISTING_CONTENT}" 0 ${START_POS} BEFORE_SBL)
-        string(SUBSTRING "${EXISTING_CONTENT}" ${END_POS} -1 AFTER_SBL)
+        string(SUBSTRING "${EXISTING_CONTENT}" ${END_BLOCK_POS} -1 AFTER_SBL)
         set(NEW_CONTENT "${BEFORE_SBL}${SBL_PYMOLRC_CONTENT}${AFTER_SBL}")
     else()
         message(STATUS "Appending SBL integration to existing .pymolrc...")

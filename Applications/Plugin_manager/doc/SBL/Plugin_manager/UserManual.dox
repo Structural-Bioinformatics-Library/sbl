@@ -117,10 +117,32 @@ Embedding Qt inside VMD’s Tk application risks event-loop conflicts and compli
 \subsubsection sec-Plugin_manager-existing-plugins-install-conda Pixi installation from the Anaconda sbl channel
 
 Refer to section <b>Installing and using SBL with Pixi (Linux 64, OSX 64, OSX ARM64)</b> 
-in the <b>SBL Installation Guide</b>.
+in the <b>SBL Installation Guide</b> for detailed steps on creating a Pixi environment,
+installing the \SBL package, and running \c sbl-install-plugins.
+
+Once SBL and the plugins are installed, you can use them as follows:
+
+<b>VMD plugins</b><br/>
+Open \VMD and navigate to <b>Extensions → SBL</b> to access the available plugins.
+
+<b>PyMOL plugins</b><br/>
+Open \PyMOL and use the following commands in its terminal:
+\code{.bash}
+sbl_help           # List all available SBL plugins
+sbl_<plugin_name>  # Run a specific plugin
+\endcode
+
+<b>Web plugins</b><br/>
+Launch the Web plugins dashboard:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+Then open the URL printed in the terminal (typically
+\c http://127.0.0.1:8700/) in your web browser.
 
 \sbl_begin{remark}
-Note that the PyMOL is required to built with PyQt6 support for the SBL PyMOL plugins to work correctly. PyMOL with PyQt5 is not supported.
+Note that \PyMOL must be built with PyQt6 support for the SBL PyMOL plugins
+to work correctly. PyMOL with PyQt5 is not supported.
 \sbl_end{remark}
 
 \section sec-Plugin_manager-gen Generating new plugins

@@ -11,6 +11,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -24,7 +26,22 @@ jinja_env = Environment(
     autoescape=select_autoescape(["html", "xml"]),
 )
 
-app = FastAPI(title="SBL Plugins Launcher")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup logic could go here
+    try:
+        yield
+    finally:
+        # Shutdown cleanup: terminate all running plugin processes
+        with LOCK:
+            for pid, pp in list(RUNNING.items()):
+                _kill_process_tree(pp.process)
+            RUNNING.clear()
+            RUNNING_BY_PLUGIN.clear()
+
+
+app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan)
 
 # Serve static files
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -109,8 +126,6 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
     proc = subprocess.Popen(
         cmd,
         cwd=str(plugin.path),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
         preexec_fn=preexec,
     )
     pp = PluginProcess(
@@ -147,15 +162,6 @@ def _kill_process_tree(proc: subprocess.Popen, timeout: float = 5.0) -> None:
                 proc.kill()
         except ProcessLookupError:
             pass
-
-
-@app.on_event("shutdown")
-def _shutdown_cleanup():
-    with LOCK:
-        for pid, pp in list(RUNNING.items()):
-            _kill_process_tree(pp.process)
-        RUNNING.clear()
-        RUNNING_BY_PLUGIN.clear()
 
 
 @app.get("/", response_class=HTMLResponse)
