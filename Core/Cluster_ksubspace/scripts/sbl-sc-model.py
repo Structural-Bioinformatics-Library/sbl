@@ -71,7 +71,7 @@ class Project:
         if len(etas)==0:
             sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
 
-        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("BFGS-algo", float)]
+        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("BFGS-algo")]
         assert(len(set(bfgs_algo))==1)
 
         values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-value", float)]
@@ -240,7 +240,7 @@ parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", d
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
-parser.add_argument("--bfgs",  default = 'bfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
+parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
 
 options = parser.parse_args()
 proj = Project(options)
