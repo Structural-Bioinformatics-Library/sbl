@@ -184,6 +184,9 @@ class Project:
                     ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
                     params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
                     params_run_list.append( params_run )
+                    if not params_run.log_exists():
+                        print("Missing ",ifpath,eta)
+            sys.exit()
 
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
             #clusters_stats = pool.map(run_one_calculation, params_run_list)

@@ -153,6 +153,14 @@ for a given output. This functions combines four pieces of information:
 \li the specific suffix used for this dump, for exaple -stat.txt --diagram.png --features.csv --graph.odt, etc.
 
 
+\sbl_begin{remark}
+The SBL::Params_base::Params_IOI class provides a function
+<em>log_exists()</em> which is very useful in case one would like to relaunch calculations
+for cases where something went wrong and the logfile was not generated.
+This function is naturally inherited by the user's class
+Params_my_application.
+\sbl_end{remark}
+
 \subsection sec-Script_design-use User interaction
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
