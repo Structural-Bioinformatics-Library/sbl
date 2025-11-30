@@ -183,10 +183,11 @@ class Project:
                 for ifpath in ifpaths:
                     ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
                     params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
-                    params_run_list.append( params_run )
-                    # todo xfc: add mode to store the params_run only if
-                    #if not params_run.log_exists():
-                    #    print("Missing ",ifpath,eta)
+                    # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
+                    if self.m_options.m_resume is False or not params_run.log_exists():
+                        params_run_list.append( params_run )
+                        if self.m_options.m_resume:
+                             params_run.write( ("Combo %s and eta=%.2f was missing" % (ifpath, eta) ) )
 
             # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
             #clusters_stats = pool.map(run_one_calculation, params_run_list)
@@ -236,6 +237,7 @@ parser = argparse.ArgumentParser(description="My specific parser", parents=[base
 parser.add_argument("--eta", type=float, nargs="+", default=[0.5], dest="m_etas", help="Eta values")
 parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
 parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
+parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=False, help="Resume calculations: combinations model/eta processed iff log file absent")
 
 parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
