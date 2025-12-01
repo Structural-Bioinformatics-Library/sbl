@@ -81,6 +81,7 @@ class Stats_SESC_exact:
         self.m_time = None
 
         self.m_cells_multiplicity_counts = None
+        self.m_traj_ofpath = None
 
     def get_time(self):
         return self.m_time
@@ -100,12 +101,11 @@ class Stats_SESC_exact:
         return self.m_opt
     def get_value(self):
         return self.m_opt_value
+
     def get_num_outliers(self):
         return self.m_num_outliers
     def get_ave_outlier_cost(self):
         return self.m_opt_value/self.m_num_outliers
-
-
 
 # the former fit_center function
 class Solver_via_clarke:
@@ -1014,6 +1014,8 @@ class Solver_via_clarke:
            #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
             #ofname = "%s/%s-%s-traj.npz" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname(), self.m_eta)
             ofname = self.m_params_run.get_ofpath(r"-traj.npz")
+            self.m_sc_stats.set_traj_ofpath(ofname)
+
             fp = open(ofname, "w")
             bin_traj_type = []
             for traj_type in self.m_sc_stats.m_traj_type:

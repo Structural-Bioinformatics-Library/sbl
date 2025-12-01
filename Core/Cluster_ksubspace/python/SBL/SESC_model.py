@@ -204,6 +204,7 @@ class Stats_SESC(Params_IOI):
         return os.path.split(self.m_projection_plot_ofpath)[1]
 
 
+
     def dump_xml(self, params_run):
 
         ofpath = self.get_ofpath(params_run.get_params_signature(), r"-stats.xml")
