@@ -180,6 +180,10 @@ class Params_IOI:
     def getattr(self, aname):
         return getattr(self, aname, None)
 
+    def log_exists(self):
+        ofpath = self.get_ofpath("-log.txt")
+        return os.path.exists(ofpath)
+
     def open(self):
         if self.m_logflag:
             if not os.path.exists(self.m_odpath):
