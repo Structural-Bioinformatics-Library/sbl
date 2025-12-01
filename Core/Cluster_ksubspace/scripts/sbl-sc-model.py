@@ -25,6 +25,7 @@ import itertools
 from SBL.SESC_model import *
 from SBL.SESC_prod import *
 from SBL.PALSE import *
+from SBL.SESC_visu import *
 from SBL.Params_base import *
 
 # prepare the commands corresponding to the R repeats
@@ -167,54 +168,58 @@ class Project:
             etas = self.m_options.m_etas
         return etas
 
+    def prepare_params_run(self, ifpaths, etas):
+        params_run_list = []
+        for eta in etas:
+            assert(eta>0 and eta<1)
+            for ifpath in ifpaths:
+                ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
+                # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
+                if self.m_options.m_resume is False or not params_run.log_exists():
+                    params_run_list.append( params_run )
+                    if self.m_options.m_resume:
+                         params_run.write( ("Combo %s and eta=%.2f was missing" % (ifpath, eta) ) )
+        if self.m_options.m_resume:
+            print("Number of new calculations:", len(params_run_list))
+        return params_run_list
+
     def run_mode(self):
+        clusters_stats = []
         etas = self.prepare_eta_values()
 
-        if self.m_options.m_mode == "run":
-            ifpaths = []
-            if len(self.m_options.m_ifpaths)>0:
-                ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
-            elif self.m_options.m_idpath:
-                ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+        ifpaths = []
+        if len(self.m_options.m_ifpaths)>0:
+            ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
+        elif self.m_options.m_idpath:
+            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
 
-            params_run_list = []
-            for eta in etas:
-                assert(eta>0 and eta<1)
-                for ifpath in ifpaths:
-                    ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-                    params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
-                    # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
-                    if self.m_options.m_resume is False or not params_run.log_exists():
-                        params_run_list.append( params_run )
-                        if self.m_options.m_resume:
-                             params_run.write( ("Combo %s and eta=%.2f was missing" % (ifpath, eta) ) )
-
-            # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
-            #clusters_stats = pool.map(run_one_calculation, params_run_list)
-            if self.m_options.m_noparflag is False:
-                pool = multiprocessing.Pool()  # Create a multiprocessing Pool
-                clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
-                pool.close()  # Close the pool
-                pool.join()  # Wait for all processes to finish
-                print("Num results", len(clusters_stats))
-            else:
-                for p in params_run_list:
-                    #run_one_calculation(params_run)
-                    SESC_model.analysis_SESC(p)
-
-
-        elif self.m_options.m_mode == "stats":
-            sys.exit("Not implemented yet")
+        params_run_list = self.prepare_params_run(ifpaths, etas)
+        # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
+        #clusters_stats = pool.map(run_one_calculation, params_run_list)
+        if self.m_options.m_noparflag is False:
+            pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+            clusters_stats = pool.map(SESC_model.analysis_SESC, params_run_list)
+            pool.close()  # Close the pool
+            pool.join()  # Wait for all processes to finish
         else:
-            sys.exit("Specify mode:run stats")
+            for p in params_run_list:
+                clusters_stats.append(SESC_model.analysis_SESC(p))
 
+        # NB:
+        #input file name:  clusters_stats[0].m_ifpath
+        #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
+        if self.m_options.m_mode == "run-stats":
+            traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]
+            visu = SESC_visu(traj_list, self.m_options.m_odpath)
+            visu()
 
     def run(self):
         # fix the tag for scipy
         if self.m_options.m_bfgs == "lbfgs" or self.m_options.m_bfgs == "LBFGS":
             self.m_options.m_bfgs = "L-BFGS-B"
 
-        if self.m_options.m_mode == "run":
+        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
             self.run_mode()
         elif self.m_options.m_mode == "stats":
             if self.m_options.m_pattern is None:
@@ -228,6 +233,7 @@ class Project:
 
             visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath)
             visu()
+
 
 ##===============================================================================
 # options
@@ -243,7 +249,7 @@ parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajec
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
 parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
 
-parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats glob visu")
+parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
 parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
 parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
 
