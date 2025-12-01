@@ -91,7 +91,7 @@ Below is a brief overview of the available plugins and their purpose:
 
 \b sbl_alpha_complex_of_molecular_model, package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
 
-\b sbl_alphafold_dbrun, package \sbl_ref_package{PDB_utilities} : characterizes the fragmentation of AlphaFold predictions.
+\b sbl_alphafold_dbrun, package \sbl_ref_package{Alphafold_analysis} : characterizes the fragmentation of AlphaFold predictions.
 
 To regenerate the GUIs for all of the above at once, run the orchestration script (this is not needed to run because we have already generated them):
 \code{.bash}
