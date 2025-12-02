@@ -27,6 +27,9 @@ class Solver_bfgs:
     def __init__(self, eta, method):
         self._eta = eta
         self.m_bfgs = method
+        # imposed by scipy
+        if self.m_bfgs == "lbfgs" or self.m_bfgs == "LBFGS":
+            self.m_bfgs = "L-BFGS-B"
 
         self.m_sc_stats = Stats_SESC_bfgs()
 
