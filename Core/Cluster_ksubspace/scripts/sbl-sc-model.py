@@ -47,6 +47,8 @@ class Project:
         # warnings.simplefilter("ignore")
         self.m_options = options
 
+        self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
+
     def stats_mode(self, dpath, pattern):
         ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
         params_base = Params_base(ioi_tuple)

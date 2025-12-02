@@ -1,0 +1,194 @@
+#! /usr/bin/python
+
+import re
+import sys
+import os
+import pdb
+import glob
+
+import matplotlib.pyplot as plt
+import statistics
+
+import subprocess
+import argparse
+
+#i################################################################################
+# Misc functions
+#i################################################################################
+
+
+
+# cluster_2--sescmu1dot00-sesceta0dot10--randinit0--stats.xml
+def extract_eta_values_from_results_for_cluster(pattern):
+    etas = []
+    etas_str = []
+    tag = pattern + "*.xml"
+    print(tag)
+    files = glob.glob( tag )
+
+    for f in files:
+        m = re.search(r'sesceta(\d+dot\d+)', f)
+        if m:
+            etas_str.append(m.group(0))
+
+            val = m.group(1)              # "0dot10"
+            val = val.replace("dot", ".") # "0.10"
+            num = float(val)              # 0.1
+            etas.append(num)
+    return etas_str, etas
+
+
+# in a given line: convert sci notation to latex
+def sci_to_latex(line):
+    # Extract numbers in scientific notation
+    nums = re.findall(r'[-+]?\d+\.\d+e[-+]?\d+', line, flags=re.IGNORECASE)
+
+    latex_nums = []
+    for n in nums:
+        base, exp = n.split('e')
+        exp = int(exp)  # remove leading zeros
+        latex_nums.append(f"{base} \\times 10^{{{exp}}}")
+
+    # Join back into LaTeX vector form
+    return "\\left[ " + " \\, ".join(latex_nums) + " \\right]"
+
+
+def extract_lines_with_tag_in_xml_files(tag, etas_str):
+    ofnames = []
+    for eta_str in etas_str:
+        ofname = "%s-%s.txt" % (tag, eta_str)
+        ofnames.append(ofname)
+        cmd = "ack --no-color -i %s *%s*.xml > %s" % (tag, eta_str, ofname)
+        #print(cmd)
+        os.system(cmd)
+    return ofnames
+
+def get_values_in_collective_file(fpath, pattern):
+    lines = open(fpath).readlines()
+    values = []
+    for line in lines:
+        match = re.search(pattern, line.rstrip(), flags = re.IGNORECASE)
+        if match:
+            value = float(match.group())
+            values.append(value)
+    return values
+
+
+def plot(data, xlabels, ylabel, ofname):
+    plt.figure(figsize=(8, 5))
+    plt.boxplot(data, tick_labels=xlabels)
+    plt.title("Moustache Plot of time ratios")
+    plt.xlabel("Values of eta")
+    plt.ylabel(ylabel)
+    plt.grid(axis="y", linestyle="--", alpha=0.6)
+    #plt.show()
+    plt.savefig(ofname)
+
+
+#i################################################################################
+# Main
+#i################################################################################
+
+class Project:
+    # NB: om obtained from vars(options): keys not set have value None
+    def __init__(self, options):
+        self.m_options = options
+        assert(self.m_options.m_pattern_file is not None)
+
+        self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
+
+        #pattern_time = r"(?<=<Ratio-time-exact-bfgs>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-bfgs>)"
+        self.m_pattern_value = r"(?<=<Ratio-values-exact-bfgs>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-bfgs>)"
+        self.m_pattern_time = rf"(?<=<Ratio-time-exact-{self.m_options.m_bfgs}>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-{self.m_options.m_bfgs}>)"
+        # print(pattern_time)
+
+
+    def run(self):
+
+        # digits = [1, 3, 5, 7, 9]
+        # labels = ["eta=0.1", "eta=0.3", "eta=0.5", "eta=0.7", "eta=0.9"]
+        etas_str, etas = extract_eta_values_from_results_for_cluster(self.m_options.m_pattern_file)
+
+        labels = [f"eta={eta:.1f}" for eta in etas]
+        print(labels)
+
+        # 1. create the files
+        ofnames_times = extract_lines_with_tag_in_xml_files("Ratio-time-exact-" + self.m_options.m_bfgs, etas_str)
+        ofnames_values = extract_lines_with_tag_in_xml_files("Ratio-values", etas_str)
+
+        assert(len(ofnames_times) == len(ofnames_values))
+
+        if self.m_options.m_check:
+            print("Check: ",ofnames_times[0], ofnames_values[0])
+
+        # 2. get values in these files
+        data_times = []
+        data_values = []
+
+        for i  in range(0, len(etas)):
+            a = get_values_in_collective_file ( ofnames_times[i], self.m_pattern_time)
+            b =  get_values_in_collective_file( ofnames_values[i], self.m_pattern_value)
+
+            data_times.append( get_values_in_collective_file ( ofnames_times[i], self.m_pattern_time) )
+            data_values.append( get_values_in_collective_file( ofnames_values[i], self.m_pattern_value) )
+        if len(data_times) != len(etas):
+            sys.exit("Check bfgs/lbfgs option. exiting.")
+
+        if self.m_options.m_check:
+            print("Check times", data_times)
+            print("check values", data_values)
+
+        #. stats
+        print("=== Median: time ratio for ", self.m_options.m_bfgs)
+        sci = ""
+        tex = ""
+        for i in range(0, len(etas)):
+            val_min = min(data_times[i])
+            val_med = statistics.median(data_times[i])
+            val_max = max(data_times[i])
+            sci_line = f"min med max: {val_min:.3e} {val_med:.3e} {val_max:.3e}"
+            sci += labels[i] + ":" + sci_line + "\n"
+            tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
+
+        print(sci)
+        print(tex)
+
+        ylabel = "t_Exact/t_%s" % self.m_options.m_bfgs
+        ofname = "hmmds-alessandra-ratios-times-%s.png" % self.m_options.m_bfgs
+        plot(data_times, labels, ylabel, ofname)
+        print("Dumped ",ofname)
+
+        print("\n\n=== Median: value ratio for ", self.m_options.m_bfgs)
+        sci = ""
+        tex = ""
+        for i in range(0, len(etas)):
+            val_min = min(data_values[i])
+            val_med = statistics.median(data_values[i])
+            val_max = min(data_values[i])
+            sci_line = f"min med max: {val_min:.3e} {val_med:.3e} {val_max:.3e}"
+            sci += labels[i] + ":" + sci_line + "\n"
+            tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
+
+        print(labels[i], sci)
+        print(labels[i], tex)
+
+        ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % self.m_options.m_bfgs
+        ofname = "hmmds-alessandra-ratios-values-%s.png" % self.m_options.m_bfgs
+        plot(data_values, labels, ylabel, ofname)
+        print("Dumped ",ofname)
+
+
+
+#options
+#i################################################################################
+# ATT: % is the help="" must be double ie %%
+# parser = argparse.ArgumentParser(description='My parser')
+parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
+
+parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
+parser.add_argument("--bfgs", dest="m_bfgs", default="LBFGS", help="bfgs/BFGS lbfgs/LBFGS algo")
+parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
+
+options = parser.parse_args()
+proj   = Project(options)
+proj.run()
