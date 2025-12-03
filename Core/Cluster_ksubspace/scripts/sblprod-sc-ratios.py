@@ -17,7 +17,7 @@ import argparse
 #i################################################################################
 
 # extract algo name from <algo-xBFGS>LBFGS</algo-xBFGS>
-def extract_algo_from_results_for_cluster(pattern):
+def extract_BFGS_algo_from_results_for_cluster(pattern):
     tag = pattern + "*.xml"
     files = glob.glob( tag )
     lines = open(files[0]).readlines()
@@ -105,16 +105,13 @@ class Project:
         self.m_options = options
         assert(self.m_options.m_pattern_file is not None)
 
-
         #self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
-        self.m_bfgs = extract_algo_from_results_for_cluster(self.m_options.m_pattern_file)
+        self.m_bfgs = extract_BFGS_algo_from_results_for_cluster(self.m_options.m_pattern_file)
 
-        #pattern_time = r"(?<=<Ratio-time-exact-bfgs>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-bfgs>)"
-        #self.m_pattern_time = rf"(?<=<Ratio-time-exact-{self.m_options.m_bfgs}>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-{self.m_bfgs}>)"
         self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
         self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
 
-    def run(self):
+    def __call__(self):
 
         # digits = [1, 3, 5, 7, 9]
         # labels = ["eta=0.1", "eta=0.3", "eta=0.5", "eta=0.7", "eta=0.9"]
@@ -192,16 +189,12 @@ class Project:
 
 
 
-#options
+# Options
 #i################################################################################
-# ATT: % is the help="" must be double ie %%
-# parser = argparse.ArgumentParser(description='My parser')
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
-
 parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
-#parser.add_argument("--bfgs", dest="m_bfgs", default="LBFGS", help="bfgs/BFGS lbfgs/LBFGS algo")
 parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
 
 options = parser.parse_args()
 proj   = Project(options)
-proj.run()
+proj()
