@@ -1,0 +1,26 @@
+\section sec-Spherical_cluster-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\section sec-Spherical_cluster-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Spherical_cluster-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Spherical_cluster-advanced Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+37  sblprod-sc-run-stats.py -f clusters-all.txt --mode run
+   38  ls -lrt
+   39  cd results
+   40  ls -lrt
+   41  pwd
+   42  pwd
+   43  cd ..
+   44  sblprod-sc-run-stats.py -f clusters-all.txt --mode stats
+   45  pwd
+   46  cd results
+   47  sblprod-sc-stats-ratios.py -h
+   48  sblprod-sc-stats-ratios.py -p yeast_std
