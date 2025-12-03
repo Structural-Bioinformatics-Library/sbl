@@ -201,7 +201,7 @@ class SBL_pytools_latex:
         assert(isinstance(num_cols, int))# since num_cols was moved in the list of arguments
 
         width = 1/num_cols
-        hcoeff = 1./math.ceil(len(fpath_name_pairs)/num_cols)
+        hcoeff = 1./math.ceil(len(fpath_name_pairs)/num_cols) if len(fpath_name_pairs)>0 else 0.5
 
         str = "\\begin{figure}[htb]" + "\n"
         str += "\\begin{center}"  + "\n"

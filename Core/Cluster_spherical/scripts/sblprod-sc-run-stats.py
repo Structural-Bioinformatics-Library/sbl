@@ -61,11 +61,12 @@ class Project:
 
         models = []
         if len(self.m_options.m_ifpaths)>0:
+            self.m_options.m_mode = "run"
             models = self.m_options.m_ifpaths
         elif self.m_options.m_ifpath_list is not None:
             assert(os.path.exists(self.m_options.m_ifpath_list))
+            self.m_options.m_mode = "run"
             models = get_models(self.m_options.m_ifpath_list)
-
 
         if self.m_options.m_mode == "run":
             print("=== Calculations")
@@ -78,8 +79,12 @@ class Project:
         elif self.m_options.m_idpath is not None:
             print(f"\n=== Stats")
             self.m_options.m_mode == "stats"
-            assert(self.m_options.m_idpath is not None)
-            assert(os.path.exists(self.m_options.m_idpath))
+
+            if not os.path.exists(self.m_options.m_idpath):
+                sys.exit(f"Path {self.m_options.m_idpath} does not exist. exiting.")
+
+            if self.m_options.m_dsname is None:
+                sys.exit("Dataset name mandatory for plot and figs in the latex report. exiting.")
 
             # for model in models:
             #     prefix = os.path.splitext(model)[0]
@@ -89,7 +94,6 @@ class Project:
             #     run_external_script(command)
 
             command = ["sbl-sc-model.py", "--mode", "stats", "--idpath", self.m_options.m_idpath, "--dsname", self.m_options.m_dsname]
-
             run_external_script(command)
 
 

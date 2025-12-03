@@ -11,6 +11,9 @@
 \section sec-Spherical_cluster-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+sblprod-sc-run-stats.py  -F $DSCS/models.txt --etag .3
+sblprod-sc-run-stats.py  --idpath $DSCS/results --dsname Iris
+
 
 37  sblprod-sc-run-stats.py -f clusters-all.txt --mode run
    38  ls -lrt
