@@ -143,7 +143,10 @@ class SBL_package_doc_manager:
         os.chdir("%s" % self.sbl_dir_doc)
         os.system("mkdir -p share/doc/SBL")
         # Use SBL_DOC_ONLY to skip compilation and only install documentation
-        cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s -DSBL_DOC_ONLY=ON > /dev/null; make install > /dev/null;" % (self.sbl, self.sbl_dir_doc)
+        # Use -j for parallel make (80% of CPU count, minimum 1)
+        import multiprocessing
+        num_jobs = max(1, int(multiprocessing.cpu_count() * 0.8))
+        cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s -DSBL_DOC_ONLY=ON > /dev/null; make -j%d install > /dev/null;" % (self.sbl, self.sbl_dir_doc, num_jobs)
         if self.options.debug:
             print( ("===(Debug) From %s, cmd which copies the doc is %s " % (os.getcwd(), cmd) ) )
         os.system(cmd)
