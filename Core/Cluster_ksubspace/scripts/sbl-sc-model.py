@@ -74,23 +74,23 @@ class Project:
         if len(etas)==0:
             sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
 
-        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("BFGS-algo")]
+        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("algo-xBFGS")]
         assert(len(set(bfgs_algo))==1)
 
-        values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-value", float)]
+        values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("xBFGS-value", float)]
         values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
-        time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
-        values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
+        time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-xBFGS", float)]
+        values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-xBFGS", float)]
         outlier_SESC_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-ave-cost", float)]
         outlier_SESC_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-num", int)]
         outlier_COM_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-ave-cost", float)]
         outlier_COM_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-num", int)]
         outlier_num_ratio     = [outlier_COM_num[i]/float(outlier_SESC_num[i]) for i in range(0, len(outlier_COM_num))]
 
-        R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("BFGS-R2", float)]
+        R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("xBFGS-R2", float)]
         R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
 
-        dist_exact_to_bfgs = [x[0] for x in database.get_all_data_values_from_database("Distance-exact-bfgs", float)]
+        dist_exact_to_bfgs = [x[0] for x in database.get_all_data_values_from_database("Distance-exact-xBFGS", float)]
         dist_exact_to_pm = [x[0] for x in database.get_all_data_values_from_database("Distance-exact-PM", float)]
 
         print(etas)
@@ -218,8 +218,8 @@ class Project:
 
     def run(self):
         # fix the tag for scipy
-        if self.m_options.m_bfgs == "lbfgs" or self.m_options.m_bfgs == "LBFGS":
-            self.m_options.m_bfgs = "L-BFGS-B"
+        method = self.m_options.m_bfgs.upper()
+        assert(method == "LBFGS" or method == "L-BFGS-B")
 
         if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
             self.run_mode()

@@ -16,6 +16,15 @@ import argparse
 # Misc functions
 #i################################################################################
 
+# extract algo name from <algo-xBFGS>LBFGS</algo-xBFGS>
+def extract_algo_from_results_for_cluster(pattern):
+    tag = pattern + "*.xml"
+    files = glob.glob( tag )
+    lines = open(files[0]).readlines()
+    for line in lines:
+        match = re.search(r'<algo-[^>]+>([^<]+)</algo-[^>]+>', line)
+        if match:
+            return match.group(1)
 
 
 # cluster_2--sescmu1dot00-sesceta0dot10--randinit0--stats.xml
@@ -58,6 +67,7 @@ def extract_lines_with_tag_in_xml_files(tag, etas_str):
     for eta_str in etas_str:
         ofname = "%s-%s.txt" % (tag, eta_str)
         ofnames.append(ofname)
+
         cmd = "ack --no-color -i %s *%s*.xml > %s" % (tag, eta_str, ofname)
         #print(cmd)
         os.system(cmd)
@@ -95,25 +105,28 @@ class Project:
         self.m_options = options
         assert(self.m_options.m_pattern_file is not None)
 
-        self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
+
+        #self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
+        self.m_bfgs = extract_algo_from_results_for_cluster(self.m_options.m_pattern_file)
 
         #pattern_time = r"(?<=<Ratio-time-exact-bfgs>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-bfgs>)"
-        self.m_pattern_value = r"(?<=<Ratio-values-exact-bfgs>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-bfgs>)"
-        self.m_pattern_time = rf"(?<=<Ratio-time-exact-{self.m_options.m_bfgs}>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-{self.m_options.m_bfgs}>)"
-        # print(pattern_time)
-
+        #self.m_pattern_time = rf"(?<=<Ratio-time-exact-{self.m_options.m_bfgs}>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-{self.m_bfgs}>)"
+        self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
+        self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
 
     def run(self):
 
         # digits = [1, 3, 5, 7, 9]
         # labels = ["eta=0.1", "eta=0.3", "eta=0.5", "eta=0.7", "eta=0.9"]
         etas_str, etas = extract_eta_values_from_results_for_cluster(self.m_options.m_pattern_file)
+        pairs = zip(etas_str, etas)
+        etas_str, etas = zip(* sorted(pairs, key=lambda p: p[1]) )
 
-        labels = [f"eta={eta:.1f}" for eta in etas]
+        labels = [f"eta={eta:.2f}" for eta in etas]
         print(labels)
 
         # 1. create the files
-        ofnames_times = extract_lines_with_tag_in_xml_files("Ratio-time-exact-" + self.m_options.m_bfgs, etas_str)
+        ofnames_times = extract_lines_with_tag_in_xml_files("Ratio-time-exact-xBFGS", etas_str)
         ofnames_values = extract_lines_with_tag_in_xml_files("Ratio-values", etas_str)
 
         assert(len(ofnames_times) == len(ofnames_values))
@@ -139,7 +152,7 @@ class Project:
             print("check values", data_values)
 
         #. stats
-        print("=== Median: time ratio for ", self.m_options.m_bfgs)
+        print("=== Median: time ratio for ", self.m_bfgs)
         sci = ""
         tex = ""
         for i in range(0, len(etas)):
@@ -150,15 +163,15 @@ class Project:
             sci += labels[i] + ":" + sci_line + "\n"
             tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
 
-        print(sci)
-        print(tex)
+        print("here sci"); print(sci)
+        print("here tex"); print(tex)
 
-        ylabel = "t_Exact/t_%s" % self.m_options.m_bfgs
-        ofname = "hmmds-alessandra-ratios-times-%s.png" % self.m_options.m_bfgs
+        ylabel = "t_Exact/t_%s" % self.m_bfgs
+        ofname = "hmmds-alessandra-ratios-times-%s.png" % self.m_bfgs
         plot(data_times, labels, ylabel, ofname)
         print("Dumped ",ofname)
 
-        print("\n\n=== Median: value ratio for ", self.m_options.m_bfgs)
+        print("\n\n=== Median: value ratio for ", self.m_bfgs)
         sci = ""
         tex = ""
         for i in range(0, len(etas)):
@@ -169,11 +182,11 @@ class Project:
             sci += labels[i] + ":" + sci_line + "\n"
             tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
 
-        print(labels[i], sci)
-        print(labels[i], tex)
+        print("here sci"); print(sci)
+        print("here tex"); print(tex)
 
-        ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % self.m_options.m_bfgs
-        ofname = "hmmds-alessandra-ratios-values-%s.png" % self.m_options.m_bfgs
+        ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % self.m_bfgs
+        ofname = "hmmds-alessandra-ratios-values-%s.png" % self.m_bfgs
         plot(data_values, labels, ylabel, ofname)
         print("Dumped ",ofname)
 
@@ -186,7 +199,7 @@ class Project:
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
 
 parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
-parser.add_argument("--bfgs", dest="m_bfgs", default="LBFGS", help="bfgs/BFGS lbfgs/LBFGS algo")
+#parser.add_argument("--bfgs", dest="m_bfgs", default="LBFGS", help="bfgs/BFGS lbfgs/LBFGS algo")
 parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
 
 options = parser.parse_args()

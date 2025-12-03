@@ -217,7 +217,7 @@ class Stats_SESC(Params_IOI):
 
         write_xml_nvp(fp, ("n", n))
         write_xml_nvp(fp, ("d", d))
-        write_xml_nvp(fp, ("BFGS-algo", params_run.get_BFGS_method()))
+        write_xml_nvp(fp, ("algo-xBFGS", params_run.get_BFGS_method().upper()))
         write_xml_nvp(fp, ("mu", params_run.get_mu()))
         write_xml_nvp(fp, ("eta", params_run.get_eta()))
         write_xml_nvp(fp, ("Exact-converged", self.m_stats_exact.has_converged()))
@@ -233,19 +233,19 @@ class Stats_SESC(Params_IOI):
 
         write_xml_nvp(fp, ("Exact-time", self.m_stats_exact.get_time()))
 
-        write_xml_nvp(fp, ("BFGS-value", self.m_stats_bfgs.get_value()))
-        write_xml_nvp(fp, ("BFGS-R2", self.m_stats_bfgs.get_R2()))
-        write_xml_nvp(fp, ("BFGS-time", self.m_stats_bfgs.get_time()))
+        write_xml_nvp(fp, ("xBFGS-value", self.m_stats_bfgs.get_value()))
+        write_xml_nvp(fp, ("xBFGS-R2", self.m_stats_bfgs.get_R2()))
+        write_xml_nvp(fp, ("xBFGS-time", self.m_stats_bfgs.get_time()))
 
-        write_xml_nvp(fp, ("Ratio-values-exact-bfgs", self.m_stats_exact.get_value()/self.m_stats_bfgs.get_value()))
-        write_xml_nvp(fp, ("Ratio-time-exact-bfgs", self.m_stats_exact.get_time()/self.m_stats_bfgs.get_time()))
+        write_xml_nvp(fp, ("Ratio-values-exact-xBFGS", self.m_stats_exact.get_value()/self.m_stats_bfgs.get_value()))
+        write_xml_nvp(fp, ("Ratio-time-exact-xBFGS", self.m_stats_exact.get_time()/self.m_stats_bfgs.get_time()))
 
         opt_exact = self.m_stats_exact.get_center()
         opt_bfgs = self.m_stats_bfgs.get_center()
         pm = self.m_stats_pm.get_projection_median()
 
         distance = np.linalg.norm(opt_exact - opt_bfgs)
-        write_xml_nvp(fp, ("Distance-exact-bfgs", distance))
+        write_xml_nvp(fp, ("Distance-exact-xBFGS", distance))
 
         distance = np.linalg.norm(opt_exact - pm)
         write_xml_nvp(fp, ("Distance-exact-PM", distance))
