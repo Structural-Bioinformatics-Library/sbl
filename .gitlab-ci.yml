@@ -48,6 +48,7 @@ build-linux-master:
   only:
       -  master
   script:
+      - export CMAKE_BUILD_PARALLEL_LEVEL=1
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
@@ -119,6 +120,7 @@ build-linux-develop:
   only:
       -  develop
   script:
+      - export CMAKE_BUILD_PARALLEL_LEVEL=1
       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
