@@ -214,7 +214,7 @@ class Stats_SESC(Params_IOI):
 
         (n,d) = params_run.get_shape()
 
-
+        write_xml_nvp(fp, ("fname", params_run.get_ifname()))
         write_xml_nvp(fp, ("n", n))
         write_xml_nvp(fp, ("d", d))
         write_xml_nvp(fp, ("algo-xBFGS", params_run.get_BFGS_method().upper()))
