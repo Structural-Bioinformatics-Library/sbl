@@ -26,6 +26,7 @@ build-osx-64-merge-requests:
   only:
       - merge_requests
   script:
+      - ulimit -n 4096
       - pixi list
       - pixi run build-tests
 
@@ -36,6 +37,7 @@ build-osx-arm64-merge-requests:
   only:
       - merge_requests
   script:
+      - ulimit -n 4096
       - pixi list
       - pixi run build-tests
 
@@ -69,6 +71,7 @@ build-osx-64-master:
   only:
       -  master
   script:
+      - ulimit -n 4096
       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
@@ -92,6 +95,7 @@ build-osx-arm64-master:
   only:
       -  master
   script:
+      - ulimit -n 4096
       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
@@ -138,6 +142,7 @@ build-osx-64-develop:
   only:
       -  develop
   script:
+      - ulimit -n 4096
       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
@@ -161,6 +166,7 @@ build-osx-arm64-develop:
   only:
       -  develop
   script:
+      - ulimit -n 4096
       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
       - mkdir -p "$PIXI_OUTPUT_DIR"
       - pixi build -o "$PIXI_OUTPUT_DIR"
