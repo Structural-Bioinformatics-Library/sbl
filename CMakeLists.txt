@@ -29,9 +29,19 @@ endif()
 #i################################################################################
 option(SBL_INSTALL "Install library headers/docs/apps into CMAKE_INSTALL_PREFIX" ON)
 option(SBL_SPECIFIC_INSTALL "Only perform specific/plugin installs; skip library install" OFF)
+option(SBL_DOC_ONLY "Only install documentation, skip compilation and plugins" OFF)
 option(SBL_VMD_PLUGINS "Install VMD plugins" ON)
 option(SBL_PYMOL_PLUGINS "Install PyMOL plugins" ON)
 option(SBL_WEB_PLUGINS "Install Web plugins" ON)
+set(SBL_APPLICATIONS "ON" CACHE STRING "Describes which type of applications will be compiled. Possible options are: CORE SFM CA DM TEST. If anything else that those or OFF is set, everything is compiled.")
+
+# When SBL_DOC_ONLY is set, disable plugins and applications
+if(SBL_DOC_ONLY)
+  set(SBL_VMD_PLUGINS OFF)
+  set(SBL_PYMOL_PLUGINS OFF)
+  set(SBL_WEB_PLUGINS OFF)
+  set(SBL_APPLICATIONS "OFF" CACHE STRING "" FORCE)
+endif()
 
 # Keep full install enabled by default; packaging always forces it on
 if(SBL_PACKAGING)
@@ -402,7 +412,6 @@ include(CPack)
 # string XXX
 # Nb: ON adds all directories containing src/*cpp files
 #i################################################################################
-set(SBL_APPLICATIONS "ON" CACHE STRING "Describes which type of applications will be compiled. Possible options are: CORE SFM CA DM TEST. If anything else that those or OFF is set, everything is compiled.")
 
 if (NOT SBL_APPLICATIONS STREQUAL "OFF")
   if(SBL_APPLICATIONS STREQUAL "CORE")

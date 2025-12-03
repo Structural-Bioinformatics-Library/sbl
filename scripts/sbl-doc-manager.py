@@ -142,7 +142,8 @@ class SBL_package_doc_manager:
 
         os.chdir("%s" % self.sbl_dir_doc)
         os.system("mkdir -p share/doc/SBL")
-        cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s > /dev/null; make install > /dev/null;" % (self.sbl, self.sbl_dir_doc)
+        # Use SBL_DOC_ONLY to skip compilation and only install documentation
+        cmd = "cmake %s -DCMAKE_INSTALL_PREFIX=%s -DSBL_DOC_ONLY=ON > /dev/null; make install > /dev/null;" % (self.sbl, self.sbl_dir_doc)
         if self.options.debug:
             print( ("===(Debug) From %s, cmd which copies the doc is %s " % (os.getcwd(), cmd) ) )
         os.system(cmd)
