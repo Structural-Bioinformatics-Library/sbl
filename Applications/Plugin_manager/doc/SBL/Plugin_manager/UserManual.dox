@@ -239,7 +239,7 @@ Requirements:
 This \c .ui file is created using Qt Designer and saved as \c layout.ui.
 
 The following is the layout file for the plugin 
-sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer} :
 
 \snippet example_layout.ui all
 
