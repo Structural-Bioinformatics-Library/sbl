@@ -591,7 +591,6 @@ class PALSE_xml_DB:
 
         ##Retrieves the list of all the elements matching the XPath query from the given root.
         def get_all_elements_from_root(self, xpath_query, root):
-
                 L = []
                 new_query = self.convert_prefix_to_uri(xpath_query)
                 elements = root.iterfind(new_query)
