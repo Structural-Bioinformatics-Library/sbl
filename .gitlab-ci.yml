@@ -57,7 +57,7 @@ build-linux-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -81,7 +81,7 @@ build-osx-64-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -105,7 +105,7 @@ build-osx-arm64-master:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -129,7 +129,7 @@ build-linux-develop:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -153,7 +153,7 @@ build-osx-64-develop:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -177,7 +177,7 @@ build-osx-arm64-develop:
           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
               [ -f "$pkg" ] || continue
               pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
+              binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
           done
   variables:
       GIT_STRATEGY: clone
@@ -191,6 +191,7 @@ documentation:
     only:
         - documentation
     script:
+        - rm -rf /home/gitlab-runner/share/doc/SBL/*
         - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
         - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
         - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
