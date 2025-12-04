@@ -24,8 +24,6 @@ def get_models(fpath_list):
         models.extend(mods)
     dirname = os.path.dirname(fpath_list)
     models = [ os.path.join(dirname, mod) for mod in models]
-
-    print(f"Found {len(models)} models")
     return models
 
 def run_external_script(command):
@@ -85,13 +83,6 @@ class Project:
 
             if self.m_options.m_dsname is None:
                 sys.exit("Dataset name mandatory for plot and figs in the latex report. exiting.")
-
-            # for model in models:
-            #     prefix = os.path.splitext(model)[0]
-            #     print(prefix)
-            #     pdb.set_trace()
-            #     command = ["sbl-sc-model.py", "--mode", "stats", "--idpath", self.m_options.m_idpath, "--pattern", prefix]
-            #     run_external_script(command)
 
             command = ["sbl-sc-model.py", "--mode", "stats", "--idpath", self.m_options.m_idpath, "--dsname", self.m_options.m_dsname]
             run_external_script(command)

@@ -40,6 +40,19 @@ def write_xy_coords_file(xx, yy, ofpath):
         for x, y in pairs:
             f.write(f"{x} {y}\n")
 
+def get_models(fpaths_list):
+
+    models = []
+    lines = open(fpaths_list).readlines()
+    for line in lines:
+        if re.search("^#", line):
+            continue
+        mods = line.rstrip().split()
+        models.extend(mods)
+    dirname = os.path.dirname(fpaths_list)
+    models = [ os.path.join(dirname, mod) for mod in models]
+    return models
+
 # Main
 # i ##############################################################################
 class Project:
@@ -48,18 +61,18 @@ class Project:
         self.m_options = options
 
         self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
+        self.m_etas = []
+        self.m_ifpaths = []
 
     def prepare_eta_values(self):
-        etas = None
         a=0.1; b=0.9; n=None
         if self.m_options.m_etas_n is not None:
-
             if len(self.m_options.m_etas_n)==3:
                 a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = self.m_options.m_etas_n[2]
             elif len(self.m_options.m_etas_n)==1:
                 n = int(self.m_options.m_etas_n[0])
             assert(n >= 2);
-            etas = np.linspace(a, b, n)
+            self.m_etas = np.linspace(a, b, n)
 
         elif self.m_options.m_etas_g is not None:
             if len(self.m_options.m_etas_g)==3:
@@ -68,10 +81,10 @@ class Project:
                 gap = self.m_options.m_etas_g[0]
             n = int(np.floor((b - a) / gap)) + 1
             assert(n >= 2);
-            etas = np.linspace(a, b, n)
-        else:
-            etas = self.m_options.m_etas
-        return etas
+            self.m_etas = np.linspace(a, b, n)
+        elif len(self.m_options.m_etas)>0:
+            self.m_etas = self.m_options.m_etas
+
 
     def prepare_params_run(self, ifpaths, etas):
         params_run_list = []
@@ -93,12 +106,17 @@ class Project:
     def prepare_ifpaths(self):
         ifpaths = []
         if len(self.m_options.m_ifpaths)>0:
-            ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
+            self.m_ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
+
+        elif self.m_options.m_ifpaths_list:
+            assert(os.path.exists(self.m_options.m_ifpaths_list))
+            self.m_ifpaths = get_models(self.m_options.m_ifpaths_list)
+
         elif self.m_options.m_idpath:
-            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+            self.m_ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+
         else:
             sys.exit("I need a spec for input files, with -f or -F. exiting.")
-        return ifpaths
 
     # assemble one tex file per input file/cluster
     def stats_mode(self, dpath):
@@ -106,7 +124,7 @@ class Project:
         params_base = Params_base(ioi_tuple)
 
         ifpaths = self.prepare_ifpaths()
-        fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in ifpaths]
+        fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
         for fname_ns in fnames:
             SESC_prod.per_file_plot(dpath, params_base, fname_ns)
             SESC_prod.per_file_tex_report(dpath, fname_ns)
@@ -114,10 +132,8 @@ class Project:
     # combines the input params {input files, eta values, etc} and run
     def run_mode(self):
         clusters_stats = []
-        etas = self.prepare_eta_values()
-        ifpaths = self.prepare_ifpaths()
 
-        params_run_list = self.prepare_params_run(ifpaths, etas)
+        params_run_list = self.prepare_params_run(self.m_ifpaths, self.m_etas)
         # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
         #clusters_stats = pool.map(run_one_calculation, params_run_list)
         if self.m_options.m_noparflag is False:
@@ -139,15 +155,19 @@ class Project:
             visu()
 
     def run(self):
+        self.prepare_eta_values()
+        self.prepare_ifpaths()
+        assert(len(self.m_ifpaths)>0)
+
         # fix the tag for scipy
         method = self.m_options.m_bfgs.upper()
         assert(method == "LBFGS" or method == "L-BFGS-B")
 
-        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
+        #if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
+        if len(self.m_etas)>0:
             self.run_mode()
 
-        elif self.m_options.m_mode == "stats":
-            assert(self.m_options.m_idpath is not None)
+        elif self.m_options.m_idpath is not None:
             self.stats_mode(self.m_options.m_idpath) # , self.m_options.m_pattern)
 
         elif self.m_options.m_mode == "glob":
@@ -166,7 +186,8 @@ class Project:
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-parser.add_argument("--eta", type=float, nargs="+", default=[0.5], dest="m_etas", help="Eta values")
+parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")
+parser.add_argument("--eta", type=float, nargs="+", default=[], dest="m_etas", help="Eta values")
 parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
 parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
 parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=False, help="Resume calculations: combinations model/eta processed iff log file absent")

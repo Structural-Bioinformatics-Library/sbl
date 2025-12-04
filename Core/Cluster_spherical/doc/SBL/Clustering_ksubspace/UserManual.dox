@@ -11,11 +11,20 @@
 \section sec-Spherical_cluster-advanced Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+
+
 * run: prepare run_params and execute
 * stats_per_cluster : all conditions (eta/mu) for one cluster
 * stats_per_dataset: for all clusters in a dataset
 
+sbl-sc-model.py  -F $DSAL/clusters-all.txt  --etag .3
+sbl-sc-model.py  -F $DSAL/clusters-all.txt  --idpath $DSAL/results
+
+
+
 sblprod-sc-run-stats.py  -F $DSCS/models.txt --etag .3
+sbl-sc-model.py -f $DSAL/cluster_0.txt --mode stats --idpath results
 sblprod-sc-run-stats.py  --idpath $DSCS/results --dsname Iris
 
 
