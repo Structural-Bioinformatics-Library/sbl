@@ -15,11 +15,23 @@ import argparse
 #i################################################################################
 # Misc functions
 #i################################################################################
+def get_models(fpaths_list):
+    models = []
+    lines = open(fpaths_list).readlines()
+    for line in lines:
+        if re.search("^#", line):
+            continue
+        mods = line.rstrip().split()
+        models.extend(mods)
+    dirname = os.path.dirname(fpaths_list)
+    models = [ os.path.join(dirname, mod) for mod in models]
+    return models
 
 # extract algo name from <algo-xBFGS>LBFGS</algo-xBFGS>
-def extract_BFGS_algo_from_results_for_cluster(pattern):
-    tag = pattern + "*.xml"
+def extract_BFGS_algo_from_results_for_cluster(dpath, pattern):
+    tag = f"{dpath}/{pattern}*.xml"
     files = glob.glob( tag )
+
     lines = open(files[0]).readlines()
     for line in lines:
         match = re.search(r'<algo-[^>]+>([^<]+)</algo-[^>]+>', line)
@@ -28,11 +40,11 @@ def extract_BFGS_algo_from_results_for_cluster(pattern):
 
 
 # cluster_2--sescmu1dot00-sesceta0dot10--randinit0--stats.xml
-def extract_eta_values_from_results_for_cluster(pattern):
+def extract_eta_values_from_results_for_cluster(dpath, pattern):
     etas = []
     etas_str = []
-    tag = pattern + "*.xml"
-    print(tag)
+
+    tag = f"{dpath}/{pattern}*.xml"
     files = glob.glob( tag )
 
     for f in files:
@@ -103,19 +115,22 @@ class Project:
     # NB: om obtained from vars(options): keys not set have value None
     def __init__(self, options):
         self.m_options = options
-        assert(self.m_options.m_pattern_file is not None)
-
-        #self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
-        self.m_bfgs = extract_BFGS_algo_from_results_for_cluster(self.m_options.m_pattern_file)
+        assert(self.m_options.m_ifpaths_list is not None)
+        assert(self.m_options.m_idpath       is not None)
 
         self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
         self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
 
     def __call__(self):
 
+        models = get_models(self.m_options.m_ifpaths_list)
+        one_fn_ns = re.sub(r"\.[\w]+", "", os.path.basename(models[0]))
+
+
         # digits = [1, 3, 5, 7, 9]
         # labels = ["eta=0.1", "eta=0.3", "eta=0.5", "eta=0.7", "eta=0.9"]
-        etas_str, etas = extract_eta_values_from_results_for_cluster(self.m_options.m_pattern_file)
+        self.m_bfgs = extract_BFGS_algo_from_results_for_cluster(self.m_options.m_idpath, one_fn_ns)
+        etas_str, etas = extract_eta_values_from_results_for_cluster(self.m_options.m_idpath, one_fn_ns)
         pairs = zip(etas_str, etas)
         etas_str, etas = zip(* sorted(pairs, key=lambda p: p[1]) )
 
@@ -192,7 +207,9 @@ class Project:
 # Options
 #i################################################################################
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
-parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
+#parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
+parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")
+parser.add_argument("--idpath", dest="m_idpath", default=None, help="Input directory path")
 parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
 
 options = parser.parse_args()

@@ -41,7 +41,6 @@ def write_xy_coords_file(xx, yy, ofpath):
             f.write(f"{x} {y}\n")
 
 def get_models(fpaths_list):
-
     models = []
     lines = open(fpaths_list).readlines()
     for line in lines:
