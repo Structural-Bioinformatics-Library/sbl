@@ -64,6 +64,7 @@ build-linux-master:
   artifacts:
     paths:
       - artifacts/linux-64/
+    expire_in: 7 days
 
 build-osx-64-master:
   stage: build
@@ -88,6 +89,7 @@ build-osx-64-master:
   artifacts:
     paths:
       - artifacts/osx-64/
+    expire_in: 7 days
 
 build-osx-arm64-master:
   stage: build
@@ -112,6 +114,7 @@ build-osx-arm64-master:
   artifacts:
     paths:
       - artifacts/osx-arm64/
+    expire_in: 7 days
 
 build-linux-develop:
   stage: build
@@ -136,6 +139,7 @@ build-linux-develop:
   artifacts:
     paths:
       - artifacts/linux-64/
+    expire_in: 7 days
 
 build-osx-64-develop:
   stage: build
@@ -160,6 +164,7 @@ build-osx-64-develop:
   artifacts:
     paths:
       - artifacts/osx-64/
+    expire_in: 7 days
 
 build-osx-arm64-develop:
   stage: build
@@ -184,6 +189,7 @@ build-osx-arm64-develop:
   artifacts:
     paths:
       - artifacts/osx-arm64/
+    expire_in: 7 days
 
 documentation:
     tags:
