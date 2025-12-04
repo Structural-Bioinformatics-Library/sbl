@@ -198,6 +198,6 @@ documentation:
         - documentation
     script:
         - rm -rf /home/gitlab-runner/share/doc/SBL/*
-        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
+        - pixi run python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
         - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
         - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
