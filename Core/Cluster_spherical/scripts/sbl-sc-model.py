@@ -126,6 +126,7 @@ class Project:
         ifpaths = self.prepare_ifpaths()
         fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
         for fname_ns in fnames:
+            print("Processing ",fname_ns)
             SESC_prod.per_file_plot(dpath, params_base, fname_ns)
             SESC_prod.per_file_tex_report(dpath, fname_ns)
 

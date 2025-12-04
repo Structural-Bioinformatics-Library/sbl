@@ -597,6 +597,7 @@ class PALSE_xml_DB:
                 for element in elements:
                         L.append(element)
                 if len(L) == 0:
+                        print(new_query)
                         raise ET.ParseError("No element found with XPath query: " + new_query)
                 return L
 
