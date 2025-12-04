@@ -22,7 +22,8 @@ def get_models(fpath_list):
             continue
         mods = line.rstrip().split()
         models.extend(mods)
-    print(f"Found {len(models)} models")
+    dirname = os.path.dirname(fpath_list)
+    models = [ os.path.join(dirname, mod) for mod in models]
     return models
 
 def run_external_script(command):
@@ -55,24 +56,37 @@ class Project:
     def __call__(self):
         dir_input = "."
         dir_results = "./results"
-        models = get_models(self.m_options.m_ifpath)
+
+        models = []
+        if len(self.m_options.m_ifpaths)>0:
+            self.m_options.m_mode = "run"
+            models = self.m_options.m_ifpaths
+        elif self.m_options.m_ifpath_list is not None:
+            assert(os.path.exists(self.m_options.m_ifpath_list))
+            self.m_options.m_mode = "run"
+            models = get_models(self.m_options.m_ifpath_list)
 
         if self.m_options.m_mode == "run":
             print("=== Calculations")
             for model in models:
                 print(model)
                 full_path = os.path.join(dir_input, model)
-                command = ["sbl-sc-model.py", "-f", full_path, "--etag", "0.05", "--log"]
+                command = ["sbl-sc-model.py", "-f", full_path, "--etag", str(self.m_options.m_etag), "--log"]
                 run_external_script(command)
 
-        elif self.m_options.m_mode == "stats":
-            # Use '\n' in the print to replicate the printf
+        elif self.m_options.m_idpath is not None:
             print(f"\n=== Stats")
-            for model in models:
-                prefix = os.path.splitext(model)[0]
-                print(prefix)
-                command = ["sbl-sc-model.py", "--mode", "stats", "--idpath", dir_results, "--pattern", prefix]
-                run_external_script(command)
+            self.m_options.m_mode == "stats"
+
+            if not os.path.exists(self.m_options.m_idpath):
+                sys.exit(f"Path {self.m_options.m_idpath} does not exist. exiting.")
+
+            if self.m_options.m_dsname is None:
+                sys.exit("Dataset name mandatory for plot and figs in the latex report. exiting.")
+
+            command = ["sbl-sc-model.py", "--mode", "stats", "--idpath", self.m_options.m_idpath, "--dsname", self.m_options.m_dsname]
+            run_external_script(command)
+
 
         else:
             sys.exit( f"Option unknown {self.m_options.m_mode} => exiting." )
@@ -83,8 +97,14 @@ class Project:
 # parser = argparse.ArgumentParser(description='My parser')
 parser = argparse.ArgumentParser(description='My parser',formatter_class=argparse.ArgumentDefaultsHelpFormatter, allow_abbrev=False)
 
-parser.add_argument("-f", "--fname", dest="m_ifpath", help="fname containing clusters' names")
-parser.add_argument("--mode", dest="m_mode", help="run or stats")
+parser.add_argument("-f", "--fnames", nargs='+', default=[], dest="m_ifpaths", help="fname")
+parser.add_argument("-F", "--Fnames", dest="m_ifpath_list", help="fname containing clusters' names")
+parser.add_argument("--etag", dest="m_etag", type=float, default=0.2, help="etag -- eta gap")
+
+parser.add_argument("--idpath", dest="m_idpath", default=None, help="Input directory path for stats")
+
+parser.add_argument("--mode", dest="m_mode", default=None, help="run or stats")
+parser.add_argument("--dsname",  default = None, dest="m_dsname", help="Dataset name for caption in figures")
 
 # Ensure all output is immediately flushed, which is helpful when using nohup
 # and redirecting output to a file (i.e., when you want to monitor progress)

@@ -40,6 +40,18 @@ def write_xy_coords_file(xx, yy, ofpath):
         for x, y in pairs:
             f.write(f"{x} {y}\n")
 
+def get_models(fpaths_list):
+    models = []
+    lines = open(fpaths_list).readlines()
+    for line in lines:
+        if re.search("^#", line):
+            continue
+        mods = line.rstrip().split()
+        models.extend(mods)
+    dirname = os.path.dirname(fpaths_list)
+    models = [ os.path.join(dirname, mod) for mod in models]
+    return models
+
 # Main
 # i ##############################################################################
 class Project:
@@ -48,115 +60,18 @@ class Project:
         self.m_options = options
 
         self.m_options.m_bfgs = self.m_options.m_bfgs.upper()
-
-    def stats_mode(self, dpath, pattern):
-        ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-        params_base = Params_base(ioi_tuple)
-
-        # ATT: glob uses the shell filetering mechanisms
-        # nb: glob.glob() does not accept a regex
-        # regex = re.compile(r"^data_\d+\.csv$")
-        # files = [f for f in glob.glob("*.csv") if regex.match(f)]
-
-        pattern_str = fr"^{pattern}.*\.xml"
-        regex = re.compile(pattern_str)
-        files1 = [p for p in Path(dpath).iterdir() if regex.match(p.name)]
-        files2 = [p for p in os.listdir(dpath) if regex.match(p)]
-        print(len(files1), len(files2))
-
-        where = "%s/*%s*.xml" % (dpath, pattern)
-        files3 = glob.glob(where)
-        print(len(files3))
-        database = PALSE_xml_DB()
-        database.load_from_files(files3)
-
-        etas = [x[0] for x in database.get_all_data_values_from_database("eta", float)]
-        if len(etas)==0:
-            sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
-
-        bfgs_algo = [x[0] for x in database.get_all_data_values_from_database("algo-xBFGS")]
-        assert(len(set(bfgs_algo))==1)
-
-        values_bfgs  = [x[0] for x in database.get_all_data_values_from_database("xBFGS-value", float)]
-        values_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-value", float)]
-        time_ratios = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-xBFGS", float)]
-        values_ratios =  [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-xBFGS", float)]
-        outlier_SESC_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-ave-cost", float)]
-        outlier_SESC_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-SESC-num", int)]
-        outlier_COM_mean_cost =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-ave-cost", float)]
-        outlier_COM_num       =  [x[0] for x in database.get_all_data_values_from_database("Outlier-COM-num", int)]
-        outlier_num_ratio     = [outlier_COM_num[i]/float(outlier_SESC_num[i]) for i in range(0, len(outlier_COM_num))]
-
-        R2_bfgs  = [x[0] for x in database.get_all_data_values_from_database("xBFGS-R2", float)]
-        R2_exact  = [x[0] for x in database.get_all_data_values_from_database("Exact-R2", float)]
-
-        dist_exact_to_bfgs = [x[0] for x in database.get_all_data_values_from_database("Distance-exact-xBFGS", float)]
-        dist_exact_to_pm = [x[0] for x in database.get_all_data_values_from_database("Distance-exact-PM", float)]
-
-        print(etas)
-        print(values_exact)
-        print(values_bfgs)
-
-        # Comparison of BFGS and exact
-        title = f"{pattern}: comparison of F_eta and squared radius R2"
-        ofpath = f"{dpath}/{pattern}-SC-values-R2-function-of-eta.png"
-        SESC_prod.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
-
-        # stacked barplot
-        title = f"{pattern}: num. steps by type in Exact"
-        ofpath = f"{dpath}/{pattern}-SC-stacked-barplot.png"
-
-        xml_data_list = []
-        for fpath in files3:
-            lines = open(fpath).readlines()
-            traj = [line for line in lines if re.search(r"^<traj-segments>", line.rstrip())]
-            print(fpath, len(traj))
-            assert(len(traj)==1)
-            xml_data_list.append(traj[0])
-        SESC_prod.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
-
-        ## Time ratios
-        title = f"{pattern}: time ratio Exact/%s" % bfgs_algo[0]
-        ofpath = f"{dpath}/{pattern}-SC-time-ratios.png"
-        SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
-
-        ## Outliers
-        title = f"Average SESC outlier cost for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost.png"
-        SESC_prod.eta_to_scatter(etas, outlier_SESC_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
-        #ofpath_ascii = f"{dpath}/{pattern}-SC-mean-SESC-outlier-cost-ascii.txt"
-        # write_xy_coords_file(etas, outlier_SESC_mean_cost, ofpath_ascii)
-
-        title = f"Average COM outlier cost for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-mean-COM-outlier-cost.png"
-        SESC_prod.eta_to_scatter(etas, outlier_COM_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
-
-        title = f"Num. of outliers: num(COM)/num(SESC) for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-outlier-num-ratio.png"
-        SESC_prod.eta_to_scatter(etas, outlier_num_ratio, params_base, "eta", "#Outliers(COM)/#Outliers(SESC)", title, ofpath)
-
-        # Useless: all Feta values \sim 1
-        # title = f"Values ratio Exact/BFGS for {pattern}"
-        # ofpath = f"{dpath}/{pattern}-SC-Feta-ratios.png"
-        # SESC_prod.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
-
-        # Distances
-        title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {pattern}"
-        ofpath = f"{dpath}/{pattern}-SC-dist-comparisons.png"
-        SESC_prod.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
-        SESC_prod.tex_report(dpath, pattern)
+        self.m_etas = []
+        self.m_ifpaths = []
 
     def prepare_eta_values(self):
-        etas = None
         a=0.1; b=0.9; n=None
         if self.m_options.m_etas_n is not None:
-
             if len(self.m_options.m_etas_n)==3:
                 a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = self.m_options.m_etas_n[2]
             elif len(self.m_options.m_etas_n)==1:
                 n = int(self.m_options.m_etas_n[0])
             assert(n >= 2);
-            etas = np.linspace(a, b, n)
+            self.m_etas = np.linspace(a, b, n)
 
         elif self.m_options.m_etas_g is not None:
             if len(self.m_options.m_etas_g)==3:
@@ -165,10 +80,10 @@ class Project:
                 gap = self.m_options.m_etas_g[0]
             n = int(np.floor((b - a) / gap)) + 1
             assert(n >= 2);
-            etas = np.linspace(a, b, n)
-        else:
-            etas = self.m_options.m_etas
-        return etas
+            self.m_etas = np.linspace(a, b, n)
+        elif len(self.m_options.m_etas)>0:
+            self.m_etas = self.m_options.m_etas
+
 
     def prepare_params_run(self, ifpaths, etas):
         params_run_list = []
@@ -186,17 +101,39 @@ class Project:
             print("Number of new calculations:", len(params_run_list))
         return params_run_list
 
-    def run_mode(self):
-        clusters_stats = []
-        etas = self.prepare_eta_values()
 
+    def prepare_ifpaths(self):
         ifpaths = []
         if len(self.m_options.m_ifpaths)>0:
-            ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
-        elif self.m_options.m_idpath:
-            ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+            self.m_ifpaths = [f for f in self.m_options.m_ifpaths if os.path.exists(f)]
 
-        params_run_list = self.prepare_params_run(ifpaths, etas)
+        elif self.m_options.m_ifpaths_list:
+            assert(os.path.exists(self.m_options.m_ifpaths_list))
+            self.m_ifpaths = get_models(self.m_options.m_ifpaths_list)
+
+        elif self.m_options.m_idpath:
+            self.m_ifpaths = glob.glob( ("%s/*.txt" % self.m_options.m_idpath) )
+
+        else:
+            sys.exit("I need a spec for input files, with -f or -F. exiting.")
+
+    # assemble one tex file per input file/cluster
+    def stats_mode(self, dpath):
+        ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+        params_base = Params_base(ioi_tuple)
+
+        ifpaths = self.prepare_ifpaths()
+        fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
+        for fname_ns in fnames:
+            print("Processing ",fname_ns)
+            SESC_prod.per_file_plot(dpath, params_base, fname_ns)
+            SESC_prod.per_file_tex_report(dpath, fname_ns)
+
+    # combines the input params {input files, eta values, etc} and run
+    def run_mode(self):
+        clusters_stats = []
+
+        params_run_list = self.prepare_params_run(self.m_ifpaths, self.m_etas)
         # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
         #clusters_stats = pool.map(run_one_calculation, params_run_list)
         if self.m_options.m_noparflag is False:
@@ -206,6 +143,7 @@ class Project:
             pool.join()  # Wait for all processes to finish
         else:
             for p in params_run_list:
+                print(p.get_ifname())
                 clusters_stats.append(SESC_model.analysis_SESC(p))
 
         # NB:
@@ -217,18 +155,24 @@ class Project:
             visu()
 
     def run(self):
+        self.prepare_eta_values()
+        self.prepare_ifpaths()
+        assert(len(self.m_ifpaths)>0)
+
         # fix the tag for scipy
         method = self.m_options.m_bfgs.upper()
         assert(method == "LBFGS" or method == "L-BFGS-B")
 
-        if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
+        #if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
+        if len(self.m_etas)>0:
             self.run_mode()
-        elif self.m_options.m_mode == "stats":
-            if self.m_options.m_pattern is None:
-                sys.exit("I need a pattern to locate the xml files")
-            self.stats_mode(self.m_options.m_idpath, self.m_options.m_pattern)
+
+        elif self.m_options.m_idpath is not None:
+            self.stats_mode(self.m_options.m_idpath) # , self.m_options.m_pattern)
+
         elif self.m_options.m_mode == "glob":
             SESC_prod.glob_analysis(self.m_options.m_odpath)
+
         elif self.m_options.m_mode == "visu":
             assert(len(self.m_options.m_etas)>0)
             assert(len(self.m_options.m_ifpaths)>0)
@@ -242,7 +186,8 @@ class Project:
 base_parser = SBL_base_parser.get_base_parser()
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-parser.add_argument("--eta", type=float, nargs="+", default=[0.5], dest="m_etas", help="Eta values")
+parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")
+parser.add_argument("--eta", type=float, nargs="+", default=[], dest="m_etas", help="Eta values")
 parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_n", help="Num of values equally spaced; nargs=n or nargs=[a,b,n]")
 parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
 parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=False, help="Resume calculations: combinations model/eta processed iff log file absent")
@@ -252,7 +197,7 @@ parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  defau
 parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
-parser.add_argument("--pattern",  default = None, dest="m_pattern", help="Stats mode: pattern to locate the xml files")
+parser.add_argument("--dsname",  default = None, dest="m_dsname", help="Dataset name for caption in figures")
 parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
 
 options = parser.parse_args()
