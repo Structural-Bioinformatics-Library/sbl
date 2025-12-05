@@ -71,17 +71,17 @@ def sci_to_latex(line):
         latex_nums.append(f"{base} \\times 10^{{{exp}}}")
 
     # Join back into LaTeX vector form
-    return "\\left[ " + " \\, ".join(latex_nums) + " \\right]"
+    #return "\\left[ " + " \\, ".join(latex_nums) + " \\right]"
+    # return " & ".join(latex_nums) + "\\\\"
+    return " & ".join(f"${n}$" for n in latex_nums) + "\\\\"
 
-
-def extract_lines_with_tag_in_xml_files(tag, etas_str):
+def extract_lines_with_tag_in_xml_files(dpath, tag, etas_str):
     ofnames = []
     for eta_str in etas_str:
-        ofname = "%s-%s.txt" % (tag, eta_str)
+        ofname = f"{dpath}/{tag}-{eta_str}.txt"
         ofnames.append(ofname)
-
-        cmd = "ack --no-color -i %s *%s*.xml > %s" % (tag, eta_str, ofname)
-        #print(cmd)
+        cmd = f"ack --no-color -i {tag} {dpath}/*{eta_str}*.xml > {ofname}"
+        # print(cmd)
         os.system(cmd)
     return ofnames
 
@@ -138,8 +138,8 @@ class Project:
         print(labels)
 
         # 1. create the files
-        ofnames_times = extract_lines_with_tag_in_xml_files("Ratio-time-exact-xBFGS", etas_str)
-        ofnames_values = extract_lines_with_tag_in_xml_files("Ratio-values", etas_str)
+        ofnames_times = extract_lines_with_tag_in_xml_files(self.m_options.m_idpath, "Ratio-time-exact-xBFGS", etas_str)
+        ofnames_values = extract_lines_with_tag_in_xml_files(self.m_options.m_idpath, "Ratio-values", etas_str)
 
         assert(len(ofnames_times) == len(ofnames_values))
 
@@ -173,13 +173,13 @@ class Project:
             val_max = max(data_times[i])
             sci_line = f"min med max: {val_min:.3e} {val_med:.3e} {val_max:.3e}"
             sci += labels[i] + ":" + sci_line + "\n"
-            tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
+            tex += self.m_bfgs + " & " + labels[i] + " & " + sci_to_latex(sci_line) + "\n"
 
         print("here sci"); print(sci)
         print("here tex"); print(tex)
 
-        ylabel = "t_Exact/t_%s" % self.m_bfgs
-        ofname = "hmmds-alessandra-ratios-times-%s.png" % self.m_bfgs
+        ylabel = f"t_Exact/t_{self.m_bfgs}"
+        ofname = f"hmmds-alessandra-ratios-times-{self.m_bfgs}.png"
         plot(data_times, labels, ylabel, ofname)
         print("Dumped ",ofname)
 
@@ -192,7 +192,7 @@ class Project:
             val_max = min(data_values[i])
             sci_line = f"min med max: {val_min:.3e} {val_med:.3e} {val_max:.3e}"
             sci += labels[i] + ":" + sci_line + "\n"
-            tex += labels[i] + ":" + sci_to_latex(sci_line) + "\n"
+            tex += self.m_bfgs + " & " + labels[i] + " & " + sci_to_latex(sci_line) + "\n"
 
         print("here sci"); print(sci)
         print("here tex"); print(tex)

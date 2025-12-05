@@ -161,7 +161,7 @@ class Project:
 
         # fix the tag for scipy
         method = self.m_options.m_bfgs.upper()
-        assert(method == "LBFGS" or method == "L-BFGS-B")
+        assert(method == "BFGS" or method == "LBFGS" or method == "L-BFGS-B")
 
         #if self.m_options.m_mode == "run" or self.m_options.m_mode == "run-stats":
         if len(self.m_etas)>0:
