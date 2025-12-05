@@ -81,12 +81,14 @@ class Params_run_SESC(Params_base, Params_zero):
         # SC
         self.m_sesc_mu = 1
         self.m_sesc_eta = eta
+        self.m_rd_index = 0
         # self.m_sesc_bic = None
 
         # SESC
         self.m_pca_explained_var = -1
 
         # grid
+        
         self.m_grid_num_pts = None
 
         # millesecond mod 1000 of the time when the randinit is called
@@ -99,8 +101,14 @@ class Params_run_SESC(Params_base, Params_zero):
     def set_time_ms(self, time_ms):
         self.time_ms3 = time_ms % 1000
 
+    def get_rd_index(self):
+        return self.m_rd_index
+        
+    def set_rd_index(self, i):
+        self.m_rd_index = i
+        
     def get_params_signature(self):
-        return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.time_ms3)
+            return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.m_rd_index) #auparavant le dernier était self.time_ms3
 
     def get_BFGS_method(self):
         return self.m_bfgs
@@ -151,6 +159,8 @@ class Stats_SESC(Params_IOI):
 
         self.m_projection_plot_ofpath = None
 
+        self.m_rd_index = 0
+        
     def get_outliers_COM_ave_cost(self):
         return self.m_outliers_COM_cost / self.m_outliers_COM_num
     def set_outliers_num_cost(self, n, cost):
@@ -173,6 +183,10 @@ class Stats_SESC(Params_IOI):
     def get_shape(self):
         return (self.m_n, self.m_d)
 
+    # index of the random trajectory
+    def set_rd_index(self, i):
+        self.m_rd_index = i
+        
     # stats PM
     def set_stats_PM(self, stats):
         self.m_stats_pm = stats
@@ -322,7 +336,7 @@ class SESC_model:
     @staticmethod
     def analysis_SESC(params_run):
 
-        # cstats = Stats_SESC(params_run.get_ifpath())
+        #cstats = Stats_SESC(params_run.get_ifpath())
         #cstats = Stats_SESC(*params_run.get_init_params())
         cstats = Stats_SESC(params_run.get_IOI_tuple())
 

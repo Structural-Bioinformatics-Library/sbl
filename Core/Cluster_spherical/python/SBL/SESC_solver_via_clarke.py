@@ -102,6 +102,9 @@ class Stats_SESC_exact:
     def get_value(self):
         return self.m_opt_value
 
+    def set_traj_ofpath(self, ofname):
+        self.m_traj_ofpath = ofname
+    
     def get_num_outliers(self):
         return self.m_num_outliers
     def get_ave_outlier_cost(self):
@@ -1011,9 +1014,10 @@ class Solver_via_clarke:
 
 
     def save_traj(self):
-           #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
+            #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
             #ofname = "%s/%s-%s-traj.npz" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname(), self.m_eta)
             ofname = self.m_params_run.get_ofpath(r"-traj.npz")
+            print("traj maj",ofname)
             self.m_sc_stats.set_traj_ofpath(ofname)
 
             fp = open(ofname, "w")
@@ -1084,8 +1088,8 @@ class Solver_via_clarke:
             n, = self.m_R.shape
             self.m_nmax = n
             #x = np.mean(C, axis = 0) #Initialization of the gradient descent with x_0 = barycenters
-            if self.m_params_run.m_random_init:
-                i = np.random.randint(n)
+            if self.m_params_run.m_random_init > 0:
+                i = self.m_params_run.get_rd_index() % n
                 x = self.m_C[i]
                 t_ms = int(time.time() * 1000)   # current time in milliseconds
                 self.m_params_run.set_time_ms(t_ms)
@@ -1104,10 +1108,7 @@ class Solver_via_clarke:
 
             start = time.perf_counter()
             while not(MinimumAttained) and self.m_num_iters < self.m_nmax and self.sanity_check():
-                #self.m_indices.lengths()
-                #val1 = self.F(x)
-                #val2 = self.objective_function(x)
-                #assert(np.abs(val1-val2)/val1 < self.m_tol)
+
                 k = len(self.m_indices.m_I_zero)
                 self.m_sc_stats.m_dim.append(k)
                 if len(self.m_indices.m_I_plus) == 0:

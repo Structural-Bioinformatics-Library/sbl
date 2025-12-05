@@ -178,10 +178,9 @@ class Project:
         fp.close()
 
 
-    # combines the input params {input files, eta values, etc} and run
     def run_mode(self):
         clusters_stats = []
-        params_run_list = self.prepare_params_run(self.m_ifpaths, self.m_etas)
+        params_run_list = self.prepare_params_run(self.m_ifpaths,self.m_etas)
 
         # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
         #clusters_stats = pool.map(run_one_calculation, params_run_list)
