@@ -190,3 +190,14 @@ build-osx-arm64-master:
 #     paths:
 #       - artifacts/osx-arm64/
 #     expire_in: 7 days
+
+documentation:
+    tags:
+        - doc
+    only:
+        - documentation
+    script:
+        - rm -rf /home/gitlab-runner/share/doc/SBL/*
+        - pixi run python scripts/sbl-doc-manager.py --doxygen /usr/local/bin/doxygen -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
+        - cp -r /home/gitlab-runner/share/doc/SBL/html/* /srv/sbl/public_html/doc/
+        - cp -r /home/gitlab-runner/share/doc/SBL/fig/* /srv/sbl/public_html/fig/
