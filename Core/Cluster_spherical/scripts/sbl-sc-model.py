@@ -67,7 +67,7 @@ class Project:
         a=0.1; b=0.9; n=None
         if self.m_options.m_etas_n is not None:
             if len(self.m_options.m_etas_n)==3:
-                a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = self.m_options.m_etas_n[2]
+                a = self.m_options.m_etas_n[0]; b = self.m_options.m_etas_n[1]; n = int(self.m_options.m_etas_n[2])
             elif len(self.m_options.m_etas_n)==1:
                 n = int(self.m_options.m_etas_n[0])
             assert(n >= 2);
@@ -86,21 +86,31 @@ class Project:
 
 
     def prepare_params_run(self, ifpaths, etas):
+
+        rd_list = [-1] # deterministic run starting at the COM
+        if self.m_options.m_random_init > 0:
+            rd_list = random.sample(range(100), self.m_options.m_random_init)
+
         params_run_list = []
+
         for eta in etas:
             assert(eta>0 and eta<1)
             for ifpath in ifpaths:
-                ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
-                params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
-                # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
-                if self.m_options.m_resume is False or not params_run.log_exists():
-                    params_run_list.append( params_run )
-                    if self.m_options.m_resume:
-                         params_run.write( ("Combo %s and eta=%.2f was missing" % (ifpath, eta) ) )
+                for i in rd_list:
+                    ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
+                    params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
+                    params_run.set_rd_index(i)
+
+                    # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
+                    if self.m_options.m_resume is False or not params_run.log_exists():
+                        params_run_list.append( params_run )
+                        if self.m_options.m_resume:
+                            params_run.write( ("Combo %s and eta=%.2f was missing" % (ifpath, eta) ) )
+
         if self.m_options.m_resume:
             print("Number of new calculations:", len(params_run_list))
-        return params_run_list
 
+        return params_run_list
 
     def prepare_ifpaths(self):
         ifpaths = []
@@ -132,8 +142,8 @@ class Project:
     # combines the input params {input files, eta values, etc} and run
     def run_mode(self):
         clusters_stats = []
-
         params_run_list = self.prepare_params_run(self.m_ifpaths, self.m_etas)
+
         # clusters_stats = pool.starmap(run_one_calculation, params_run_list) # an entry must be a tuple
         #clusters_stats = pool.map(run_one_calculation, params_run_list)
         if self.m_options.m_noparflag is False:
@@ -151,7 +161,7 @@ class Project:
         #traj file name: clusters_stats[0].m_stats_exact.m_traj_ofpath
         if self.m_options.m_mode == "run-stats":
             traj_list = [c.m_stats_exact.m_traj_ofpath for c in clusters_stats]
-            visu = SESC_visu(traj_list, self.m_options.m_odpath)
+            visu = SESC_visu(traj_list, self.m_options.m_odpath, self.m_options.m_sphere_visu)
             visu()
 
     def run(self):
@@ -176,8 +186,7 @@ class Project:
         elif self.m_options.m_mode == "visu":
             assert(len(self.m_options.m_etas)>0)
             assert(len(self.m_options.m_ifpaths)>0)
-
-            visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath)
+            visu = SESC_visu(self.m_options.m_trajectories, self.m_options.m_odpath, self.m_options.m_sphere_visu)
             visu()
 
 
@@ -194,7 +203,8 @@ parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=
 
 parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
-parser.add_argument("--rand-init",  action="store_true", dest="m_random_init", default=False, help="Use random init instead of the c.o.m.")
+parser.add_argument("--spheres", action="store_true", dest="m_sphere_visu", default=False, help="Display sphere configurations for different etas")
+parser.add_argument("--rand-init", dest="m_random_init", type=int, default=0, help="Number of trajectories randomly initialized among centers.")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
 parser.add_argument("--dsname",  default = None, dest="m_dsname", help="Dataset name for caption in figures")

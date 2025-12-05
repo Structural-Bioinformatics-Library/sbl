@@ -23,6 +23,7 @@ sbl-sc-model.py  -F $DSAL/clusters.txt  --etag .1
 sbl-sc-model.py  -F $DSAL/clusters.txt  --idpath $DSAL/results
 sblprod-sc-stats-ratios.py -F $DSAL/clusters.txt --idpath $DSAL/results
 
+sbl-sc-model.py  -F $DSCL/clusters.txt  --etag .1 --bfgs bfgs
 sbl-sc-model.py  -F $DSCL/clusters.txt  --idpath $DSCL/results
 sblprod-sc-stats-ratios.py -F $DSCL/clusters.txt --idpath $DSCL/results-lbfgs
 

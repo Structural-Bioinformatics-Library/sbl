@@ -92,6 +92,10 @@ class Params_run_SESC(Params_base, Params_zero):
         # millesecond mod 1000 of the time when the randinit is called
         self.time_ms3 = 0
 
+        self.m_rd_index = -1
+    def set_rd_index(self, rd_index):
+        self.m_rd_index = rd_index
+
     def set_time_ms(self, time_ms):
         self.time_ms3 = time_ms % 1000
 
