@@ -21,36 +21,30 @@ class SESC_prod:
 # <Distance-exact-bfgs>0.0007304069556512021</Distance-exact-bfgs>
 # <Distance-exact-PM>0.8890535905515531</Distance-exact-PM>
 
-    @staticmethod
-    def glob_analysis(dpath):
-        where = "%s/*.xml" % dpath
-        files = glob.glob(where)
-        print("Num xml files is ", len(files))
+    # @staticmethod
+    # def glob_analysis(dpath):
+    #     where = "%s/*.xml" % dpath
+    #     files = glob.glob(where)
+    #     print("Num xml files is ", len(files))
 
-        database = PALSE_xml_DB()
-        database.load_from_files(files)
-
-        n = [x[0] for x in database.get_all_data_values_from_database("n", float)]
-
-        ratios_values = [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
-        print("Ratio-values-exact-bfgs", min(ratios_values), statistics.median(ratios_values), max(ratios_values))
-
-        ratios_times = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
-        print("Ratio-times-exact-bfgs", min(ratios_times), statistics.median(ratios_times), max(ratios_times))
-
-        times_exact =  [x[0] for x in database.get_all_data_values_from_database("Exact-time", float)]
-        times_bfgs  =  [x[0] for x in database.get_all_data_values_from_database("BFGS-time", float)]
-
-        print("Times exact ", min(times_exact), statistics.median(times_exact), max(times_exact))
-        print("Times BFGS ", min(times_bfgs), statistics.median(times_bfgs), max(times_bfgs))
-
-        print("Num values for time=f(num samples)",len(n))
-        plt.scatter(n, times_exact, color='blue', marker='o')  # marker can be 'o', 'x', etc.
-        plt.scatter(n, times_bfgs, color='red', marker='x')  # marker can be 'o', 'x', etc.
-        plt.xlabel('n')
-        plt.ylabel('time (s)')
-        plt.title('Blue: ExactSolver; red: BFGS')
-        plt.show()
+    #     database = PALSE_xml_DB()
+    #     database.load_from_files(files)
+    #     n = [x[0] for x in database.get_all_data_values_from_database("n", float)]
+    #     ratios_values = [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
+    #     print("Ratio-values-exact-bfgs", min(ratios_values), statistics.median(ratios_values), max(ratios_values))
+    #     ratios_times = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
+    #     print("Ratio-times-exact-bfgs", min(ratios_times), statistics.median(ratios_times), max(ratios_times))
+    #     times_exact =  [x[0] for x in database.get_all_data_values_from_database("Exact-time", float)]
+    #     times_bfgs  =  [x[0] for x in database.get_all_data_values_from_database("BFGS-time", float)]
+    #     print("Times exact ", min(times_exact), statistics.median(times_exact), max(times_exact))
+    #     print("Times BFGS ", min(times_bfgs), statistics.median(times_bfgs), max(times_bfgs))
+    #     print("Num values for time=f(num samples)",len(n))
+    #     plt.scatter(n, times_exact, color='blue', marker='o')  # marker can be 'o', 'x', etc.
+    #     plt.scatter(n, times_bfgs, color='red', marker='x')  # marker can be 'o', 'x', etc.
+    #     plt.xlabel('n')
+    #     plt.ylabel('time (s)')
+    #     plt.title('Blue: ExactSolver; red: BFGS')
+    #     plt.show()
 
     # ^ : start of string
     # (.*?) : non-greedy capture of any characters
@@ -264,7 +258,7 @@ class SESC_prod:
     @staticmethod
     def per_file_plot(dpath, params_base, fname):
         #dpath = params_base.get_odpath()
-        filter = f"{dpath}/*{fname}*xml"
+        filter = f"{dpath}/{fname}--*xml"
         files3 = glob.glob(filter)
 
         etas_unique=[]
@@ -279,6 +273,7 @@ class SESC_prod:
         database = PALSE_xml_DB()
         database.load_from_files(files3)
         etas = [x[0] for x in database.get_all_data_values_from_database("eta", float)]
+        etas = [round(eta,2) for eta in etas]
 
         if len(etas)==0:
             sys.exit("no eta values found: exiting. check the input direcotry and the xml files.")
@@ -362,7 +357,7 @@ class SESC_prod:
         # qqq: all other plots
 
         # all projection plots: wine-13D-sescmu1dot00-sesceta0dot30-projection-plot.png
-        filter = "%s/%s*-projection-plot.png" % (dpath, fname)
+        filter = "%s/%s--*-projection-plot.png" % (dpath, fname)
         pp = glob.glob(filter)
         # sort them by increasing eta value using the pattern sesceta0dot30
         pp_pairs = []

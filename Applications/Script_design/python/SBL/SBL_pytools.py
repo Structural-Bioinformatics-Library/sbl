@@ -199,8 +199,8 @@ class SBL_pytools_latex:
         with_ABCD: add (A) (B) etc in the caption
         """
         assert(isinstance(num_cols, int))# since num_cols was moved in the list of arguments
-        if len(fpath_name_pairs)==0:
-            pdb.set_trace()
+        #if len(fpath_name_pairs)==0:
+        #    pdb.set_trace()
         assert(len(fpath_name_pairs)>0)
         width = 1/num_cols
         hcoeff = 1./math.ceil(len(fpath_name_pairs)/num_cols) if len(fpath_name_pairs)>0 else 0.5

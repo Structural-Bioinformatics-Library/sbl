@@ -180,8 +180,8 @@ class Project:
         elif self.m_options.m_idpath is not None:
             self.stats_mode(self.m_options.m_idpath) # , self.m_options.m_pattern)
 
-        elif self.m_options.m_mode == "glob":
-            SESC_prod.glob_analysis(self.m_options.m_odpath)
+        #elif self.m_options.m_mode == "glob":
+        #    SESC_prod.glob_analysis(self.m_options.m_odpath)
 
         elif self.m_options.m_mode == "visu":
             assert(len(self.m_options.m_etas)>0)

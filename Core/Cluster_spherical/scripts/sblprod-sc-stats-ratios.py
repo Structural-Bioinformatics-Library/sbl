@@ -116,7 +116,7 @@ class Project:
     def __init__(self, options):
         self.m_options = options
         assert(self.m_options.m_ifpaths_list is not None)
-        assert(self.m_options.m_idpath       is not None)
+        assert(self.m_options.m_idpath is not None and os.path.exists(self.m_options.m_idpath))
 
         self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
         self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
