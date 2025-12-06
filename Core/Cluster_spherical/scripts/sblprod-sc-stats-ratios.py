@@ -179,7 +179,8 @@ class Project:
         print("here tex"); print(tex)
 
         ylabel = f"t_Exact/t_{self.m_bfgs}"
-        ofname = f"hmmds-alessandra-ratios-times-{self.m_bfgs}.png"
+        dirname = os.path.basename(self.m_options.m_idpath)
+        ofname = f"{self.m_options.m_idpath}/{self.m_options.m_dsname}-SC-ratios-times-{self.m_bfgs}.png"
         plot(data_times, labels, ylabel, ofname)
         print("Dumped ",ofname)
 
@@ -198,7 +199,7 @@ class Project:
         print("here tex"); print(tex)
 
         ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % self.m_bfgs
-        ofname = "hmmds-alessandra-ratios-values-%s.png" % self.m_bfgs
+        ofname = f"{self.m_options.m_idpath}/{self.m_options.m_dsname}-SC-ratios-values-{self.m_bfgs}.png"
         plot(data_values, labels, ylabel, ofname)
         print("Dumped ",ofname)
 
@@ -210,6 +211,7 @@ parser = argparse.ArgumentParser(description='My parser',formatter_class=argpars
 #parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
 parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")
 parser.add_argument("--idpath", dest="m_idpath", default=None, help="Input directory path")
+parser.add_argument("--dsname", dest="m_dsname", default="NoName", help="Dataset name")
 parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
 
 options = parser.parse_args()
