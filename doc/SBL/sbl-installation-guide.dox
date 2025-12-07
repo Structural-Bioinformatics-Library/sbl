@@ -465,6 +465,18 @@ This will create a build directory, compile the library and install it in .pixi/
 The last command adds the necessary exports to shell configuration files. This also installs 
 the GUI plugins into the user home directories and registers them in the molecular visualization software (VMD and PyMOL).
 
+Note: If you encounter the following error when running an SBL executable:
+\verbatim
+error while loading shared libraries: libboost_program_options.so.1.86.0: cannot open shared object file: No such file or directory
+\endverbatim
+
+This occurs because the dynamic linker cannot locate the Boost shared libraries installed in the Pixi environment. To fix this, add the following line to the end of your shell configuration file (~/.bashrc or ~/.zshrc):
+\verbatim
+export LD_LIBRARY_PATH="$PIXI_ENV_DIR/lib:${LD_LIBRARY_PATH}"
+\endverbatim
+
+Then restart your terminal or run \c source \c ~/.bashrc (or \c ~/.zshrc) to apply the changes.
+
 
 \subsection install-quick-compile-source Compiling the library from the source code via cmake
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
