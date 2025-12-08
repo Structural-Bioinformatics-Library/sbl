@@ -12,185 +12,201 @@ before_script:
 build-linux-merge-requests:
   stage: build
   tags:
-      - linux
+    - linux
   only:
-      - merge_requests
+    - merge_requests
   script:
-      - pixi list
-      - pixi run build-tests 1
+    - pixi list
+    - pixi run build-tests 1
 
 build-osx-64-merge-requests:
   stage: build
   tags:
-      - osx-64
+    - osx-64
   only:
-      - merge_requests
+    - merge_requests
   script:
-      - ulimit -n 4096
-      - pixi list
-      - pixi run build-tests
+    - ulimit -n 4096
+    - pixi list
+    - pixi run build-tests
 
 build-osx-arm64-merge-requests:
   stage: build
   tags:
-      - osx-arm64
+    - osx-arm64
   only:
-      - merge_requests
+    - merge_requests
   script:
-      - ulimit -n 4096
-      - pixi list
-      - pixi run build-tests
+    - ulimit -n 4096
+    - pixi list
+    - pixi run build-tests
 
 build-linux-master:
   stage: build
-  tags: 
-      - linux
+  tags:
+    - linux
   only:
-      -  master
+    - master
   script:
-      - export CMAKE_BUILD_PARALLEL_LEVEL=1
-      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
-          done
+    - export CMAKE_BUILD_PARALLEL_LEVEL=1
+    - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+    - mkdir -p "$PIXI_OUTPUT_DIR"
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - ls -lh "$PIXI_OUTPUT_DIR"
+    - |
+      for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+          [ -f "$pkg" ] || continue
+          pixi global install anaconda-client
+          binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
+      done
   variables:
-      GIT_STRATEGY: clone
+    GIT_STRATEGY: clone
   artifacts:
     paths:
       - artifacts/linux-64/
+    expire_in: 7 days
 
 build-osx-64-master:
   stage: build
-  tags: 
-      - osx-64
+  tags:
+    - osx-64
   only:
-      -  master
+    - master
   script:
-      - ulimit -n 4096
-      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
-          done
+    - ulimit -n 4096
+    - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+    - mkdir -p "$PIXI_OUTPUT_DIR"
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - ls -lh "$PIXI_OUTPUT_DIR"
+    - |
+      for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+          [ -f "$pkg" ] || continue
+          pixi global install anaconda-client
+          binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
+      done
   variables:
-      GIT_STRATEGY: clone
+    GIT_STRATEGY: clone
   artifacts:
     paths:
       - artifacts/osx-64/
+    expire_in: 7 days
 
 build-osx-arm64-master:
   stage: build
   tags:
-      - osx-arm64
+    - osx-arm64
   only:
-      -  master
+    - master
   script:
-      - ulimit -n 4096
-      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label main --summary "Structural Bioinformatics Library" "$pkg"
-          done
+    - ulimit -n 4096
+    - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+    - mkdir -p "$PIXI_OUTPUT_DIR"
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - ls -lh "$PIXI_OUTPUT_DIR"
+    - |
+      for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+          [ -f "$pkg" ] || continue
+          pixi global install anaconda-client
+          binstar -t "$CONDA_TOKEN" upload --force --label main --summary "Structural Bioinformatics Library" "$pkg"
+      done
   variables:
-      GIT_STRATEGY: clone
+    GIT_STRATEGY: clone
   artifacts:
     paths:
       - artifacts/osx-arm64/
+    expire_in: 7 days
 
-build-linux-develop:
-  stage: build
-  tags: 
-      - linux
-  only:
-      -  develop
-  script:
-      - export CMAKE_BUILD_PARALLEL_LEVEL=1
-      - export PIXI_OUTPUT_DIR="artifacts/linux-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
-          done
-  variables:
-      GIT_STRATEGY: clone
-  artifacts:
-    paths:
-      - artifacts/linux-64/
+# build-linux-develop:
+#   stage: build
+#   tags:
+#       - linux
+#   only:
+#       -  develop
+#   script:
+#       - export CMAKE_BUILD_PARALLEL_LEVEL=1
+#       - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#       - |
+#           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+#               [ -f "$pkg" ] || continue
+#               pixi global install anaconda-client
+#               binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
+#           done
+#   variables:
+#       GIT_STRATEGY: clone
+#   artifacts:
+#     paths:
+#       - artifacts/linux-64/
+#     expire_in: 7 days
 
-build-osx-64-develop:
-  stage: build
-  tags: 
-      - osx-64
-  only:
-      -  develop
-  script:
-      - ulimit -n 4096
-      - export PIXI_OUTPUT_DIR="artifacts/osx-64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
-          done
-  variables:
-      GIT_STRATEGY: clone
-  artifacts:
-    paths:
-      - artifacts/osx-64/
+# build-osx-64-develop:
+#   stage: build
+#   tags:
+#       - osx-64
+#   only:
+#       -  develop
+#   script:
+#       - ulimit -n 4096
+#       - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#       - |
+#           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+#               [ -f "$pkg" ] || continue
+#               pixi global install anaconda-client
+#               binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
+#           done
+#   variables:
+#       GIT_STRATEGY: clone
+#   artifacts:
+#     paths:
+#       - artifacts/osx-64/
+#     expire_in: 7 days
 
-build-osx-arm64-develop:
-  stage: build
-  tags:
-      - osx-arm64
-  only:
-      -  develop
-  script:
-      - ulimit -n 4096
-      - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
-      - mkdir -p "$PIXI_OUTPUT_DIR"
-      - pixi build -o "$PIXI_OUTPUT_DIR"
-      - ls -lh "$PIXI_OUTPUT_DIR"
-      - |
-          for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
-              [ -f "$pkg" ] || continue
-              pixi global install anaconda-client
-              binstar -t "$CONDA_TOKEN" upload --label dev --summary "Structural Bioinformatics Library" "$pkg"
-          done
-  variables:
-      GIT_STRATEGY: clone
-  artifacts:
-    paths:
-      - artifacts/osx-arm64/
+# build-osx-arm64-develop:
+#   stage: build
+#   tags:
+#       - osx-arm64
+#   only:
+#       -  develop
+#   script:
+#       - ulimit -n 4096
+#       - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+#       - mkdir -p "$PIXI_OUTPUT_DIR"
+#       - pixi build -o "$PIXI_OUTPUT_DIR"
+#       - ls -lh "$PIXI_OUTPUT_DIR"
+#       - |
+#           for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
+#               [ -f "$pkg" ] || continue
+#               pixi global install anaconda-client
+#               binstar -t "$CONDA_TOKEN" upload --force --label dev --summary "Structural Bioinformatics Library" "$pkg"
+#           done
+#   variables:
+#       GIT_STRATEGY: clone
+#   artifacts:
+#     paths:
+#       - artifacts/osx-arm64/
+#     expire_in: 7 days
 
 documentation:
-    tags:
-        - doc
-    only:
-        - documentation
-    script:
-        - python scripts/sbl-doc-manager.py -w ${CI_PROJECT_DIR} -d /home/gitlab-runner/ -s sbl.inria.fr
-        - rsync -a /home/gitlab-runner/share/doc/SBL/html/. /srv/sbl/public_html/doc/.
-        - rsync -a /home/gitlab-runner/share/doc/SBL/fig/. /srv/sbl/public_html/fig/.
+  tags:
+    - doc
+  only:
+    - documentation
+  script:
+    - export SBL_DIR="${CI_PROJECT_DIR}"
+    - export PYTHONPATH="${SBL_DIR}/python"
+    - export PYTHONPATH="${PYTHONPATH}":"${SBL_DIR}/python/SBL"
+    - export SBL_DIR_DOC="${CI_PROJECT_DIR}/../sbl-doc"
+    - /usr/local/bin/doxygen --version
+    - cd "${CI_PROJECT_DIR}"
+    - eval "$(pixi shell-hook)"
+    - cd $SBL_DIR/scripts
+    - ./sbl-doc-manager.py --debug --doxygen /usr/local/bin/doxygen -s sbl.inria.fr
+    - cd $SBL_DIR_DOC
+    - cp -r share/doc/SBL/html/* /srv/sbl/public_html/doc/
+    - cp -r share/doc/SBL/fig/* /srv/sbl/public_html/fig/
+

@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.16)
 
 project(sbl)
 
-cmake_minimum_required(VERSION 3.12)
-
 set(CMAKE_CXX_STANDARD 17)
 
 # unary_function is required by boost and seqan, but xcode does not provide it by defaults in newer versions to enable it, set this flag : _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION
@@ -113,9 +111,7 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
 
     # Install examples/packName without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	REGEX "/build" EXCLUDE
-	REGEX "/CMakeFiles" EXCLUDE)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc)
     endif()
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -144,11 +140,7 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
     endif()
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins
-              DESTINATION share/SBL/Core/${dir}
-              COMPONENT doc
-              REGEX "/build" EXCLUDE
-              REGEX "/CMakeFiles" EXCLUDE)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins DESTINATION share/SBL/Core/${dir} COMPONENT plugins)
     endif()
   endforeach()
 
@@ -188,9 +180,7 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc
-	REGEX "/build" EXCLUDE
-	REGEX "/CMakeFiles" EXCLUDE)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/examples DESTINATION share/doc/SBL COMPONENT doc)
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
@@ -215,11 +205,7 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
     endforeach()
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins
-              DESTINATION share/SBL/Applications/${dir}
-              COMPONENT doc
-              REGEX "/build" EXCLUDE
-              REGEX "/CMakeFiles" EXCLUDE)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION share/SBL/Applications/${dir} COMPONENT plugins)
     endif()
 
     # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
@@ -234,19 +220,11 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
   endforeach() # Application packages
 
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher
-            DESTINATION share/SBL/Applications/Plugin_manager
-            COMPONENT doc
-            REGEX "/build" EXCLUDE
-            REGEX "/CMakeFiles" EXCLUDE)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
   endif()
 
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files
-            DESTINATION share/SBL/Applications/Plugin_manager
-            COMPONENT doc
-            REGEX "/build" EXCLUDE
-            REGEX "/CMakeFiles" EXCLUDE)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
   endif()
 
   # Install general python modules
@@ -260,18 +238,12 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
 
   # Helper CLI to install plugins after binary distribution install
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py)
-    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py
-            DESTINATION bin
-            RENAME sbl-install-plugins
-            COMPONENT scripts)
+    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py DESTINATION bin RENAME sbl-install-plugins COMPONENT scripts)
   endif()
 
   # Helper CLI to bootstrap and launch the web plugins dashboard
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py)
-    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py
-            DESTINATION bin
-            RENAME sbl-web-plugins-launcher
-            COMPONENT scripts)
+    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py DESTINATION bin RENAME sbl-web-plugins-launcher COMPONENT scripts)
   endif()
 
 # Installing CMake files for developers
