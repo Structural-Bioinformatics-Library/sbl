@@ -200,8 +200,6 @@ class SBL_pytools_latex:
     @staticmethod
     def latex_input(fpath):
         return "\\input{%s}\n" % fpath
-    @staticmethod
-
 
     @staticmethod
     def tex_figure_begin():

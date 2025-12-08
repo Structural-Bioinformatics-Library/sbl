@@ -151,7 +151,11 @@ class Project:
 
         fp.write(r"\newcommand{\timeexact}{t_\text{Exact}}"+"\n")
         fp.write(r"\newcommand{\timebfgs}{ t_\text{BFGS} }"+"\n")
+        fp.write(r"\newcommand{\timelbfgs}{ t_\text{LBFGS} }"+"\n")
         fp.write(r"\newcommand{\Feta}{F_{\eta}}"+"\n")
+
+        fp.write(fr"\title{{  Report for the dataset {self.m_options.m_dsname} }}" + "\n\n")
+        fp.write(r"\maketitle" + "\n")
         fp.write(r"\tableofcontents" + "\n" + r"\clearpage" + "\n\n")
 
         # First, some global stats
@@ -159,11 +163,13 @@ class Project:
         (tabular_times, ofname_times, tabular_values, ofname_values) = \
             SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, self.m_options.m_dsname)
 
-        fp.write( SBL_pytools_latex.tex_figures_two(ofname_times, ofname_values, "Dataset:ratios for times and values") )
-        fp.write(r"\clearpage")
-        fp.write( SBL_pytools_latex.table_from_tabular(tabular_times, "caption", "label")  + "\n\n")
-        fp.write( SBL_pytools_latex.table_from_tabular(tabular_values, "caption", "label") + "\n\n")
-        fp.write(r"\clearpage")
+        fp.write( SBL_pytools_latex.tex_figure(ofname_times, f"Dataset  {self.m_options.m_dsname}: ratios of running times"))
+        fp.write( SBL_pytools_latex.tex_figure(ofname_values, f"Dataset {self.m_options.m_dsname}: ratios of function values"))
+
+        fp.write(r"\clearpage" + "\n")
+        fp.write( SBL_pytools_latex.table_from_tabular(tabular_times, f"{self.m_options.m_dsname}: time ratios", f"fig:{self.m_options.m_dsname}")  + "\n\n")
+        fp.write( SBL_pytools_latex.table_from_tabular(tabular_values, f"{self.m_options.m_dsname}: value ratios", f"fig:{self.m_options.m_dsname}") + "\n\n")
+        fp.write(r"\clearpage" + "\n")
 
         # Second, one report per file
         for tex_file in tex_reports:
