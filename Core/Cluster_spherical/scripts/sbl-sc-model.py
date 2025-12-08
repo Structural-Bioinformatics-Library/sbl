@@ -157,12 +157,13 @@ class Project:
         # First, some global stats
         # global analysis
         (tabular_times, ofname_times, tabular_values, ofname_values) = \
-            SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, "NoName")
+            SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, self.m_options.m_dsname)
 
         fp.write( SBL_pytools_latex.tex_figures_two(ofname_times, ofname_values, "Dataset:ratios for times and values") )
-
+        fp.write(r"\clearpage")
         fp.write( SBL_pytools_latex.table_from_tabular(tabular_times, "caption", "label")  + "\n\n")
         fp.write( SBL_pytools_latex.table_from_tabular(tabular_values, "caption", "label") + "\n\n")
+        fp.write(r"\clearpage")
 
         # Second, one report per file
         for tex_file in tex_reports:
