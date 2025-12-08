@@ -202,8 +202,10 @@ documentation:
         - export PYTHONPATH="${PYTHONPATH}":"${SBL_DIR}/python/SBL"
         - export SBL_DIR_DOC="${CI_PROJECT_DIR}/../sbl-doc"
         - /usr/local/bin/doxygen --version
+        - cd "${CI_PROJECT_DIR}"
+        - eval "$(pixi shell-hook)"
         - cd $SBL_DIR/scripts
-        - pixi run python ./sbl-doc-manager.py --doxygen /usr/local/bin/doxygen -s sbl.inria.fr
-        - cd $SBL_DIR_DOC
-        - cp -r share/doc/SBL/html/* /srv/sbl/public_html/doc/
-        - cp -r share/doc/SBL/fig/* /srv/sbl/public_html/fig/
+        - ./sbl-doc-manager.py --debug --doxygen /usr/local/bin/doxygen -s sbl.inria.fr
+        # - cd $SBL_DIR_DOC
+        # - cp -r share/doc/SBL/html/* /srv/sbl/public_html/doc/
+        # - cp -r share/doc/SBL/fig/* /srv/sbl/public_html/fig/
