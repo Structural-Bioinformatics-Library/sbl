@@ -16,35 +16,9 @@ def eta_to_stacked_barplot(etas, xml_data_list, params_int, title, ofpath):
 def plot_eva_four_curves(etas,y1,y2,yy1,yy2, params_int, title, ofpath):
 """
 
-class SESC_prod:
+class SESC_prod_perfile:
 
-# <Distance-exact-bfgs>0.0007304069556512021</Distance-exact-bfgs>
-# <Distance-exact-PM>0.8890535905515531</Distance-exact-PM>
 
-    # @staticmethod
-    # def glob_analysis(dpath):
-    #     where = "%s/*.xml" % dpath
-    #     files = glob.glob(where)
-    #     print("Num xml files is ", len(files))
-
-    #     database = PALSE_xml_DB()
-    #     database.load_from_files(files)
-    #     n = [x[0] for x in database.get_all_data_values_from_database("n", float)]
-    #     ratios_values = [x[0] for x in database.get_all_data_values_from_database("Ratio-values-exact-bfgs", float)]
-    #     print("Ratio-values-exact-bfgs", min(ratios_values), statistics.median(ratios_values), max(ratios_values))
-    #     ratios_times = [x[0] for x in database.get_all_data_values_from_database("Ratio-time-exact-bfgs", float)]
-    #     print("Ratio-times-exact-bfgs", min(ratios_times), statistics.median(ratios_times), max(ratios_times))
-    #     times_exact =  [x[0] for x in database.get_all_data_values_from_database("Exact-time", float)]
-    #     times_bfgs  =  [x[0] for x in database.get_all_data_values_from_database("BFGS-time", float)]
-    #     print("Times exact ", min(times_exact), statistics.median(times_exact), max(times_exact))
-    #     print("Times BFGS ", min(times_bfgs), statistics.median(times_bfgs), max(times_bfgs))
-    #     print("Num values for time=f(num samples)",len(n))
-    #     plt.scatter(n, times_exact, color='blue', marker='o')  # marker can be 'o', 'x', etc.
-    #     plt.scatter(n, times_bfgs, color='red', marker='x')  # marker can be 'o', 'x', etc.
-    #     plt.xlabel('n')
-    #     plt.ylabel('time (s)')
-    #     plt.title('Blue: ExactSolver; red: BFGS')
-    #     plt.show()
 
     # ^ : start of string
     # (.*?) : non-greedy capture of any characters
@@ -256,7 +230,7 @@ class SESC_prod:
 
     # we need to collect all results file for fname
     @staticmethod
-    def per_file_plot(dpath, params_base, fname):
+    def perfile_plot(dpath, params_base, fname):
         #dpath = params_base.get_odpath()
         filter = f"{dpath}/{fname}--*xml"
         files3 = glob.glob(filter)
@@ -305,7 +279,7 @@ class SESC_prod:
         # Comparison of BFGS and exact
         title = f"{fname}: comparison of F_eta and squared radius R2"
         ofpath = f"{dpath}/{fname}-SC-values-R2-function-of-eta.png"
-        SESC_prod.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
+        SESC_prod_perfile.plot_eva_four_curves(etas,values_bfgs, values_exact, R2_bfgs, R2_exact, params_base, title, ofpath)
 
         # stacked barplot
         title = f"{fname}: num. steps by type in Exact"
@@ -318,46 +292,46 @@ class SESC_prod:
             print(fpath, len(traj))
             assert(len(traj)==1)
             xml_data_list.append(traj[0])
-        SESC_prod.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
+        SESC_prod_perfile.eta_to_stacked_barplot(etas, xml_data_list, params_base, title, ofpath)
 
         ## Time ratios
         title = f"{fname}: time ratio Exact/%s" % bfgs_algo[0]
         ofpath = f"{dpath}/{fname}-SC-time-ratios.png"
-        SESC_prod.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
+        SESC_prod_perfile.eta_to_scatter(etas, time_ratios, params_base, "eta", "Time ratio", title, ofpath)
 
         ## Outliers
         title = f"Average SESC outlier cost for {fname}"
         ofpath = f"{dpath}/{fname}-SC-mean-SESC-outlier-cost.png"
-        SESC_prod.eta_to_scatter(etas, outlier_SESC_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+        SESC_prod_perfile.eta_to_scatter(etas, outlier_SESC_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
         #ofpath_ascii = f"{dpath}/{fname}-SC-mean-SESC-outlier-cost-ascii.txt"
         # write_xy_coords_file(etas, outlier_SESC_mean_cost, ofpath_ascii)
 
         title = f"Average COM outlier cost for {fname}"
         ofpath = f"{dpath}/{fname}-SC-mean-COM-outlier-cost.png"
-        SESC_prod.eta_to_scatter(etas, outlier_COM_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
+        SESC_prod_perfile.eta_to_scatter(etas, outlier_COM_mean_cost, params_base, "eta", "Mean SESC outlier cost", title, ofpath)
 
         title = f"Num. of outliers: num(COM)/num(SESC) for {fname}"
         ofpath = f"{dpath}/{fname}-SC-outlier-num-ratio.png"
-        SESC_prod.eta_to_scatter(etas, outlier_num_ratio, params_base, "eta", "#Outliers(COM)/#Outliers(SESC)", title, ofpath)
+        SESC_prod_perfile.eta_to_scatter(etas, outlier_num_ratio, params_base, "eta", "#Outliers(COM)/#Outliers(SESC)", title, ofpath)
 
         # Useless: all Feta values \sim 1
         # title = f"Values ratio Exact/BFGS for {fname}"
         # ofpath = f"{dpath}/{fname}-SC-Feta-ratios.png"
-        # SESC_prod.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
+        # SESC_prod_perfile.eta_to_scatter(etas, values_ratios, params_base, "eta", "Value ratio", title, ofpath)
 
         # Distances
         title = rf"Distances OptExact x (OptBFGS,ProjMedian) to OptExact for {fname}"
         ofpath = f"{dpath}/{fname}-SC-dist-comparisons.png"
-        SESC_prod.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
+        SESC_prod_perfile.eta_to_scatter_two(etas, dist_exact_to_bfgs,dist_exact_to_pm , params_base, title, ofpath)
 
 
     @staticmethod
-    def per_file_tex_report(dpath, fname):
+    def perfile_tex_report(dpath, fname):
         # ppp: projection plots
         # qqq: all other plots
 
         # all projection plots: wine-13D-sescmu1dot00-sesceta0dot30-projection-plot.png
-        filter = "%s/%s--*-projection-plot.png" % (dpath, fname)
+        filter = f"{dpath}/{fname}--*-projection-plot.png"
         pp = glob.glob(filter)
         # sort them by increasing eta value using the pattern sesceta0dot30
         pp_pairs = []
@@ -368,14 +342,13 @@ class SESC_prod:
         pp = sorted(pp_pairs, key=lambda p: p[1])# sort by increasing eta
         pp = [p[0] for p in pp] # discard eta
         # finally, store (fpath, fname)
-        ppp_pairs = [(os.path.split(p)[1], SESC_prod.figcaption(os.path.split(p)[1])) for p in pp]
+        ppp_pairs = [(p, SESC_prod_perfile.figcaption(os.path.split(p)[1])) for p in pp]
 
         # all other plots: form the pairs (fpath, fname)
-        filter = "%s/%s*-SC*.png" % (dpath, fname)
+        filter = f"{dpath}/{fname}-SC*.png"
         qq = glob.glob(filter)
-        qqq_pairs = [(os.path.split(q)[1], SESC_prod.figcaption(os.path.split(q)[1])) for q in qq] # (fpath, fname)
-        #print(pp, len(pp))
-        #print(qq, len(qq))
+        qqq_pairs = [(q, SESC_prod_perfile.figcaption(os.path.split(q)[1]), q) for q in qq] # (fpath, caption)
+        print(f"Num plots General:{len(qq)} and projection plots:{len(pp)}")
 
         texfname_main = "%s/report-%s.tex" % (dpath, fname)
         texfname_fig = "%s/figures-%s.tex" % (dpath, fname)
@@ -395,7 +368,7 @@ class SESC_prod:
         fp.write(two)
 
         # projection plots
-        num_cols = 2 if len(ppp_pairs)<=10 else 3
+        num_cols = 2 if len(ppp_pairs)<9 else 3
         caption="Dataset " + fname.replace("_", r"\_"); tex_label="fig:pp-" + f"{fname}"
         one  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, ppp_pairs, num_cols, ".", with_ABCD=False)
         fp.write(one)

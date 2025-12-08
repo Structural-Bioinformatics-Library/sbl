@@ -118,14 +118,17 @@ class Project:
         assert(self.m_options.m_ifpaths_list is not None)
         assert(self.m_options.m_idpath is not None and os.path.exists(self.m_options.m_idpath))
 
-        self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
-        self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
 
     def __call__(self):
 
+        self.m_pattern_value = r"(?<=<Ratio-values-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-values-exact-xBFGS>)"
+        self.m_pattern_time = rf"(?<=<Ratio-time-exact-xBFGS>)[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=</Ratio-time-exact-xBFGS>)"
+
+        if self.m_options.m_dsname is None:
+            sys.exit("Dataset name missing: provide it. exiting")
+
         models = get_models(self.m_options.m_ifpaths_list)
         one_fn_ns = re.sub(r"\.[\w]+", "", os.path.basename(models[0]))
-
 
         # digits = [1, 3, 5, 7, 9]
         # labels = ["eta=0.1", "eta=0.3", "eta=0.5", "eta=0.7", "eta=0.9"]
@@ -211,7 +214,7 @@ parser = argparse.ArgumentParser(description='My parser',formatter_class=argpars
 #parser.add_argument("-p", "--pattern", dest="m_pattern_file", default=None, help="pattern to identify all output for a given cluster--and collect all values of eta")
 parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")
 parser.add_argument("--idpath", dest="m_idpath", default=None, help="Input directory path")
-parser.add_argument("--dsname", dest="m_dsname", default="NoName", help="Dataset name")
+parser.add_argument("--ds", "--dsname", dest="m_dsname", default=None, help="Dataset name")
 parser.add_argument("--check", action="store_true", dest="m_check", default=False, help="Check values")
 
 options = parser.parse_args()

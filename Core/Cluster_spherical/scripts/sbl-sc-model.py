@@ -24,6 +24,8 @@ import itertools
 
 from SBL.SESC_model import *
 from SBL.SESC_prod import *
+from SBL.SESC_prod_dataset import *
+
 from SBL.PALSE import *
 from SBL.SESC_visu import *
 from SBL.Params_base import *
@@ -132,12 +134,19 @@ class Project:
         ioi_tuple = IOI_tuple(None, dpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
         params_base = Params_base(ioi_tuple)
 
-        ifpaths = self.prepare_ifpaths()
+        self.prepare_ifpaths()
         fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
+
+        # report per file/cluster/dataset
         for fname_ns in fnames:
             print("Processing ",fname_ns)
-            SESC_prod.per_file_plot(dpath, params_base, fname_ns)
-            SESC_prod.per_file_tex_report(dpath, fname_ns)
+            SESC_prod_perfile.perfile_plot(dpath, params_base, fname_ns)
+            SESC_prod_perfile.perfile_tex_report(dpath, fname_ns)
+
+        # global analysis
+        SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, "NoName")
+
+
 
     # combines the input params {input files, eta values, etc} and run
     def run_mode(self):
@@ -207,8 +216,9 @@ parser.add_argument("--spheres", action="store_true", dest="m_sphere_visu", defa
 parser.add_argument("--rand-init", dest="m_random_init", type=int, default=0, help="Number of trajectories randomly initialized among centers.")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
-parser.add_argument("--dsname",  default = None, dest="m_dsname", help="Dataset name for caption in figures")
 parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
+
+parser.add_argument("--dsname", dest="m_dsname", default="NoName", help="Dataset name--for plots at the dataset level")
 
 options = parser.parse_args()
 proj = Project(options)

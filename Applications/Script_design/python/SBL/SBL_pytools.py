@@ -14,6 +14,53 @@ import math
 import matplotlib.pyplot as plt
 import matplotlib.image as mplimg
 
+import math
+from PIL import Image
+import glob
+
+def get_optimal_layout(images):
+    # SETTINGS
+    A4_WIDTH_MM = 210 - 30    # textwidth approx (adjust)
+    A4_HEIGHT_MM = 297 - 40   # textheight approx
+    COLSEP_MM = 3
+    ROWSEP_MM = 3
+
+    # Load all images
+    sizes = [Image.open(f).size for f in images]  # [(w,h), ...]
+    n = len(sizes)
+
+    # Assume all images similar shape (typical for figure series)
+    avg_w, avg_h = map(lambda x: sum(x)/n, zip(*sizes))
+
+    best = None  # (scale, columns, rows)
+
+    for C in range(1, min(8, n+1)):  # test 1..7 columns
+        R = math.ceil(n / C)
+
+        available_w = A4_WIDTH_MM - (C - 1) * COLSEP_MM
+        available_h = A4_HEIGHT_MM - (R - 1) * ROWSEP_MM
+
+        if available_w <= 0 or available_h <= 0:
+            continue
+
+        # width allowed per image
+        w_per_img = available_w / C
+        h_per_img = available_h / R
+
+        # compute scale relative to actual image size
+        scale_w = w_per_img / avg_w
+        scale_h = h_per_img / avg_h
+        scale = min(scale_w, scale_h)
+
+        if best is None or scale > best[0]:
+            best = (scale, C, R)
+
+    #print("Best layout:")
+    #print(f"  Columns = {best[1]}")
+    #print(f"  Rows    = {best[2]}")
+    #print(f"  Scale   = {best[0]*100:.1f}% {best[0]}")
+    return best[0]
+
 
 #i################################################################################
 ##\sbl_add_package_main_class{Script_design, SBL::SBL_pytools::SBL_pytools,
@@ -198,12 +245,16 @@ class SBL_pytools_latex:
         num_cols: num of figures in a row of the tabular env
         with_ABCD: add (A) (B) etc in the caption
         """
+
+        images = [p[0] for p in fpath_name_pairs]
+        wcoeff = 3*get_optimal_layout(images)
+
         assert(isinstance(num_cols, int))# since num_cols was moved in the list of arguments
         #if len(fpath_name_pairs)==0:
         #    pdb.set_trace()
         assert(len(fpath_name_pairs)>0)
         width = 1/num_cols
-        hcoeff = 1./math.ceil(len(fpath_name_pairs)/num_cols) if len(fpath_name_pairs)>0 else 0.5
+        hcoeff = 1./math.ceil(1+len(fpath_name_pairs)/num_cols)
 
         str = "\\begin{figure}[htb]" + "\n"
         str += "\\begin{center}"  + "\n"
@@ -226,9 +277,14 @@ class SBL_pytools_latex:
 
                # last pict: finish line
                 if i == num_cols-1 or n_figs==len(fpath_name_pairs)-1:
-                    incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
-                    # str_incl   += "\\includegraphics[width=%.2f\\textwidth]{%s}\\\\" % (width,incl); str_incl += "\n"
-                    str_incl   += "\\includegraphics[height=%.2f\\textheight]{%s}\\\\" % (hcoeff,incl); str_incl += "\n"
+                    if incl_prefix is None:
+                        incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0])
+                    else:
+                        incl = "%s/%s" % (incl_prefix, os.path.basename(fpath_name_pairs[n_figs][0]))
+
+                    # str_incl   += "\\includegraphics[height=%.2f\\textheight]{%s}\\\\" % (hcoeff,incl); str_incl += "\n"
+                    str_incl   += rf"\includegraphics[width={wcoeff:.3f}\textwidth]{{{incl}}}\\"; str_incl += "\n"
+
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     if n_figs==len(fpath_name_pairs)-1:
                         str_labels += "{\\scriptsize " + prefix + r"%s" % label + "}"; str_labels += "\n"
@@ -239,9 +295,15 @@ class SBL_pytools_latex:
                     str += str_labels
                 # expand line
                 else:
-                    incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
-                    # str_incl += r"\includegraphics[width=%.2f\textwidth]{%s} & " % (width,incl)
-                    str_incl += r"\includegraphics[height=%.2f\textheight]{%s} & " % (hcoeff,incl)
+                    # incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
+                    if incl_prefix is None:
+                        incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0])
+                    else:
+                        incl = "%s/%s" % (incl_prefix, os.path.basename(fpath_name_pairs[n_figs][0]))
+
+                    # str_incl += r"\includegraphics[height=%.2f\textheight]{%s} & " % (hcoeff,incl)
+                    str_incl += rf"\includegraphics[width={wcoeff:.3f}\textwidth]{{{incl}}} & "
+
                     label = re.sub("_", r"\_", fpath_name_pairs[n_figs][1]); label = re.sub(r"\.\w\w\w", "", label)
                     str_labels += "{\\scriptsize " + prefix + r"%s" % label + "} &"
 
