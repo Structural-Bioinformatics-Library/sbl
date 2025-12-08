@@ -330,6 +330,17 @@ class SESC_prod_perfile:
         # ppp: projection plots
         # qqq: all other plots
 
+        # to grab (n,d) of the dataset
+        filter = f"{dpath}/{fname}--*xml"
+        files3 = glob.glob(filter)
+        database = PALSE_xml_DB()
+        database.load_from_files(files3)
+        nxd_n = [x[0] for x in database.get_all_data_values_from_database("n", int)]
+        nxd_d = [x[0] for x in database.get_all_data_values_from_database("d", int)]
+        assert(len(set(nxd_n))==1); nxd_n = list(set(nxd_n))[0]
+        assert(len(set(nxd_d))==1); nxd_d = list(set(nxd_d))[0]
+
+
         # all projection plots: wine-13D-sescmu1dot00-sesceta0dot30-projection-plot.png
         filter = f"{dpath}/{fname}--*-projection-plot.png"
         pp = glob.glob(filter)
@@ -358,13 +369,15 @@ class SESC_prod_perfile:
 
         ## all other plots
         num_cols=2
-        caption="Dataset " + fname.replace("_", r"\_"); tex_label="fig:qq-" + f"{fname}"
+        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_n})"
+        tex_label="fig:qq-" + f"{fname}"
         two  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, qqq_pairs, num_cols, ".", with_ABCD=False)
         fp.write(two)
 
         # projection plots
         num_cols = 2 if len(ppp_pairs)<9 else 3
-        caption="Dataset " + fname.replace("_", r"\_"); tex_label="fig:pp-" + f"{fname}"
+        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_n})"
+        tex_label="fig:pp-" + f"{fname}"
         one  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, ppp_pairs, num_cols, ".", with_ABCD=False)
         fp.write(one)
         fp.write(r"\FloatBarrier" + "\n\n")
