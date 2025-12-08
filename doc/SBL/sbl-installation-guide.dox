@@ -11,6 +11,27 @@
 \section install-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The SBL consists of several software tiers:
+
+\li Compiled executables and scripts
+\li Plugins for VMD, PyMOL, and web servers
+\li Include files for developers
+\li Documentation
+
+The installation procedures described below mainly focus on installing the compiled executables 
+and scripts, as well as the plugins for VMD, PyMOL, and web servers.
+
+The SBL documentation is accessible in two ways:
+\li Online: Accessible directly from https://sbl.inria.fr/doc/ and https://sbl.inria.fr/doc/topics.html
+\li Local installation: To generate the documentation locally, clone the SBL Git repository and run the following commands:
+
+\code{.sh}
+cd scripts
+./sbl-doc-manager.py --doxygen /path/to/doxygen -w /path/to/sblrepo -d /path/to/output/doc
+\endcode
+
+Note: Doxygen version 1.14.0 is required.
+
 
 There are three main options to use the \SBL:
 
@@ -508,6 +529,8 @@ By default, SBL applications and plugins are enabled and the install step is ava
 > cmake --build build_sbl --parallel
 > cmake --install build_sbl
 \endverbatim
+
+Note: On Linux machines, avoid using --parallel without a value, as this will use all available CPU cores; instead, pass an explicit limit such as --parallel 4.
 
 This last step compiles programs and copies files into standard locations
 under the chosen prefix (or into the directory pointed at by CMAKE_INSTALL_PREFIX; see below):
