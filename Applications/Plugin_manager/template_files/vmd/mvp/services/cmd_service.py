@@ -110,22 +110,51 @@ class CmdService:
         cmd = f"{exe_name} " + ' '.join(args)
         
         try:
-            if os.path.exists(output_dir):
+            # Defensive cleanup: never blindly wipe critical locations
+            output_dir = Path(output_dir).expanduser().resolve()
+            home_dir = Path(os.path.expanduser('~')).resolve()
+
+            # Only perform cleanup if the output directory is not too "dangerous"
+            # (e.g. user's home, filesystem root)
+            dangerous_roots = {
+                Path('/').resolve(),
+                home_dir,
+            }
+
+            if not output_dir.exists():
+                output_dir.mkdir(parents=True, exist_ok=True)
+            elif output_dir not in dangerous_roots:
+                # Create a backup of the existing output directory as <name>_vN
+                parent = output_dir.parent
+                base_name = output_dir.name
+                existing_versions = []
+                if parent.exists():
+                    for entry in parent.iterdir():
+                        if entry.is_dir() and entry.name.startswith(base_name + "_v"):
+                            suffix = entry.name[len(base_name) + 2 :]
+                            if suffix.isdigit():
+                                existing_versions.append(int(suffix))
+                next_version = (max(existing_versions) + 1) if existing_versions else 1
+                backup_dir = parent / f"{base_name}_v{next_version}"
+                try:
+                    shutil.copytree(output_dir, backup_dir)
+                    print(f"Created backup of output_dir at: {backup_dir}")
+                except Exception as be:
+                    print(f"Warning: failed to create backup of {output_dir}: {be}")
+
                 for name in os.listdir(output_dir):
-                    if output_dir == '.':
-                        continue
-                    path = os.path.join(output_dir, name)
+                    path = output_dir / name
                     try:
-                        if os.path.isfile(path):
+                        if path.is_file():
                             if not name.lower().endswith('.pdb'):
-                                os.remove(path)
-                        elif os.path.isdir(path):
+                                path.unlink()
+                        elif path.is_dir():
                             if name != 'pdb':
                                 shutil.rmtree(path)
                     except Exception as ce:
                         print(f'Warning: cleanup of {path} failed: {ce}')
             else:
-                os.makedirs(output_dir, exist_ok=True)
+                raise Exception('Unsafe output directory. HOME or root directory cannot be used as output directory.')
         except Exception as e:
             print(f'Warning: failed to prepare output_dir: {e}')
         
