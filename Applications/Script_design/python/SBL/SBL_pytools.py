@@ -324,8 +324,9 @@ class SBL_pytools_latex:
 
         return str
 
+    #  fmt="%.2f" : 2 digits; fmt="%.3e" : scientific notation
     @staticmethod
-    def tabular(cols_names, rows_names, values):
+    def tabular(cols_names, rows_names, values, fmt="%.2f"):
         (n,d) = values.shape
         assert(len(rows_names) == n)
         assert(len(cols_names) == d)
@@ -344,7 +345,9 @@ class SBL_pytools_latex:
 
         # table itself
         for i in range(0,n):
-            row_values = [("%.3f" % r)  for r in values[i,:]]
+            # row_values = [("%.3e" % r)  for r in values[i,:]]
+            row_values = [fmt % r for r in values[i, :]]
+
             mixed = [item for pair in zip(seps, row_values) for item in pair]
             tex += rows_names[i]  + ' '.join(mixed) + r"\\" + "\n"
         tex += r"\hline" + "\n"
@@ -352,10 +355,22 @@ class SBL_pytools_latex:
         return tex
 
     @staticmethod
-    def tabular_in_table(cols_names, rows_names, values, caption, label):
+    def table_from_tabular(table, caption, label):
         tex = r"\begin{table}[htb]" + "\n"
         tex += r"\begin{center}"  + "\n"
-        tex += SBL_pytools_latex.tabular(cols_names, rows_names, values)
+        tex += table + "\n"
+        tex += r"\end{center}"  + "\n"
+        tex += r"\caption{{\bf %s}}" % caption; tex += "\n"
+        tex += r"\label{%s}" % label + "\n"
+        tex += r"\end{table}"  + "\n"
+        return tex
+
+    # used to be: tabular_in_table
+    @staticmethod
+    def table_from_data(cols_names, rows_names, values, caption, label, fmt="%.2f"):
+        tex = r"\begin{table}[htb]" + "\n"
+        tex += r"\begin{center}"  + "\n"
+        tex += SBL_pytools_latex.tabular(cols_names, rows_names, values, fmt)
         tex += r"\end{center}"  + "\n"
         tex += r"\caption{{\bf %s}}" % caption; tex += "\n"
         tex += r"\label{%s}" % label + "\n"

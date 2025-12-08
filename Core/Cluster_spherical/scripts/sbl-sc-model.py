@@ -137,8 +137,6 @@ class Project:
         self.prepare_ifpaths()
         fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
 
-
-
         # report per file/cluster/dataset
         tex_reports = []
         for fname_ns in fnames:
@@ -154,17 +152,23 @@ class Project:
         fp.write(r"\newcommand{\timeexact}{t_\text{Exact}}"+"\n")
         fp.write(r"\newcommand{\timebfgs}{ t_\text{BFGS} }"+"\n")
         fp.write(r"\newcommand{\Feta}{F_{\eta}}"+"\n")
-        fp.write(r"\tableofcontents"+"\n\n")
+        fp.write(r"\tableofcontents" + "\n" + r"\clearpage" + "\n\n")
 
-        # fp.write( SBL_pytools_latex.latex_input( os.path.basename(texfname_fig)) )
+        # First, some global stats
+        # global analysis
+        (tabular_times, ofname_times, tabular_values, ofname_values) = \
+            SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, "NoName")
+
+        fp.write( SBL_pytools_latex.tex_figures_two(ofname_times, ofname_values, "Dataset:ratios for times and values") )
+
+        fp.write( SBL_pytools_latex.table_from_tabular(tabular_times, "caption", "label")  + "\n\n")
+        fp.write( SBL_pytools_latex.table_from_tabular(tabular_values, "caption", "label") + "\n\n")
+
+        # Second, one report per file
         for tex_file in tex_reports:
             fp.write( SBL_pytools_latex.latex_input( tex_file ) )
         fp.write( SBL_pytools_latex.latex_end() )
         fp.close()
-
-        # global analysis
-        SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, "NoName")
-
 
 
     # combines the input params {input files, eta values, etc} and run

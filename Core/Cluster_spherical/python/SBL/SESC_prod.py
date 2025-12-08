@@ -353,8 +353,8 @@ class SESC_prod_perfile:
         texfname_fig = f"{dpath}/figures-{fname}.tex"
         fp = open(texfname_fig, "w")
 
-        fname_nounder = re.sub(fname, r"_", "-")
-        fp.write(rf"\section{{{fname}}}"+"\n")
+        fname_no_underscore = re.sub(r"_", "-", fname)
+        fp.write(rf"\section{{{fname_no_underscore}}}"+"\n")
 
         ## all other plots
         num_cols=2
