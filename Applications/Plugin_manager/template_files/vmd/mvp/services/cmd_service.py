@@ -186,7 +186,26 @@ class CmdService:
 
     def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> CmdResult:
         """Run post-analysis script."""
+        post_dir = post_dir.expanduser().resolve()
         if post_dir.exists():
+            # Versioned backup of existing post_dir: <name>_vN next to it
+            parent = post_dir.parent
+            base_name = post_dir.name
+            existing_versions: list[int] = []
+            if parent.exists():
+                for entry in parent.iterdir():
+                    if entry.is_dir() and entry.name.startswith(base_name + "_v"):
+                        suffix = entry.name[len(base_name) + 2 :]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+            next_version = (max(existing_versions) + 1) if existing_versions else 1
+            backup_dir = parent / f"{base_name}_v{next_version}"
+            try:
+                shutil.copytree(post_dir, backup_dir)
+                print(f"Created backup of post_dir at: {backup_dir}")
+            except Exception as be:
+                print(f"Warning: failed to create backup of {post_dir}: {be}")
+
             shutil.rmtree(post_dir)
         post_dir.mkdir(parents=True, exist_ok=True)
         post_cmd = f'{post_script} -d {base_dir} -p {post_dir} --viewer vmd'
@@ -239,8 +258,26 @@ class CmdService:
         if not output_dir or not output_dir.exists():
             raise FileNotFoundError('Output directory not found; run main analysis first')
 
-        post_dir = output_dir / 'post'
+        post_dir = (output_dir / 'post').expanduser().resolve()
         if post_dir.exists():
+            # Versioned backup of existing post_dir: <name>_vN next to it
+            parent = post_dir.parent
+            base_name = post_dir.name
+            existing_versions: list[int] = []
+            if parent.exists():
+                for entry in parent.iterdir():
+                    if entry.is_dir() and entry.name.startswith(base_name + "_v"):
+                        suffix = entry.name[len(base_name) + 2 :]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+            next_version = (max(existing_versions) + 1) if existing_versions else 1
+            backup_dir = parent / f"{base_name}_v{next_version}"
+            try:
+                shutil.copytree(post_dir, backup_dir)
+                print(f"Created backup of post_dir (update) at: {backup_dir}")
+            except Exception as be:
+                print(f"Warning: failed to create backup of {post_dir} during update: {be}")
+
             shutil.rmtree(post_dir)
         post_dir.mkdir(parents=True, exist_ok=True)
 
