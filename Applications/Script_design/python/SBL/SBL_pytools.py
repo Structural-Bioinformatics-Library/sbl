@@ -191,7 +191,7 @@ class SBL_pytools_latex:
     # I do not use a raw string here since \n does not work inside
     @staticmethod
     def latex_begin():
-        return "\\documentclass{article}\\usepackage{graphicx,fullpage,placeins}\n\\begin{document}\n"
+        return "\\documentclass{article}\\usepackage{graphicx,fullpage,placeins,amssymb,amsmath,comment}\n\\begin{document}\n"
 
     @staticmethod
     def latex_end():

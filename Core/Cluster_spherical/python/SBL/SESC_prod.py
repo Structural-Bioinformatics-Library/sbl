@@ -350,17 +350,11 @@ class SESC_prod_perfile:
         qqq_pairs = [(q, SESC_prod_perfile.figcaption(os.path.split(q)[1]), q) for q in qq] # (fpath, caption)
         print(f"Num plots General:{len(qq)} and projection plots:{len(pp)}")
 
-
-        texfname_fig = "%s/figures-%s.tex" % (dpath, fname)
-
-        texfname_main = "%s/report-%s.tex" % (dpath, fname)
-        fp = open(texfname_main, "w")
-        fp.write( SBL_pytools_latex.latex_begin() )
-        fp.write( SBL_pytools_latex.latex_input( os.path.basename(texfname_fig)) )
-        fp.write( SBL_pytools_latex.latex_end() )
-        fp.close()
-
+        texfname_fig = f"{dpath}/figures-{fname}.tex"
         fp = open(texfname_fig, "w")
+
+        fname_nounder = re.sub(fname, r"_", "-")
+        fp.write(rf"\section{{{fname}}}"+"\n")
 
         ## all other plots
         num_cols=2
@@ -376,3 +370,4 @@ class SESC_prod_perfile:
         fp.write(r"\FloatBarrier" + "\n\n")
 
         fp.close()
+        return os.path.basename(texfname_fig)

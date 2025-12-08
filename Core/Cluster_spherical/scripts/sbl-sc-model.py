@@ -137,11 +137,30 @@ class Project:
         self.prepare_ifpaths()
         fnames = [re.sub(r"\.[\w]+", "", os.path.basename(f), ) for f in self.m_ifpaths]
 
+
+
         # report per file/cluster/dataset
+        tex_reports = []
         for fname_ns in fnames:
             print("Processing ",fname_ns)
             SESC_prod_perfile.perfile_plot(dpath, params_base, fname_ns)
-            SESC_prod_perfile.perfile_tex_report(dpath, fname_ns)
+            tex_reports.append(SESC_prod_perfile.perfile_tex_report(dpath, fname_ns))
+
+        # main tex file
+        texfname_main = f"{dpath}/{self.m_options.m_dsname}-report.tex"
+        fp = open(texfname_main, "w")
+        fp.write( SBL_pytools_latex.latex_begin() )
+
+        fp.write(r"\newcommand{\timeexact}{t_\text{Exact}}"+"\n")
+        fp.write(r"\newcommand{\timebfgs}{ t_\text{BFGS} }"+"\n")
+        fp.write(r"\newcommand{\Feta}{F_{\eta}}"+"\n")
+        fp.write(r"\tableofcontents"+"\n\n")
+
+        # fp.write( SBL_pytools_latex.latex_input( os.path.basename(texfname_fig)) )
+        for tex_file in tex_reports:
+            fp.write( SBL_pytools_latex.latex_input( tex_file ) )
+        fp.write( SBL_pytools_latex.latex_end() )
+        fp.close()
 
         # global analysis
         SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, "NoName")
