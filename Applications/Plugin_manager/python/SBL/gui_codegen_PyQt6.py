@@ -127,9 +127,12 @@ class GeneratorPyQt6:
         return text
 
     def _inject_input_widgets(self, text: str, input_codes: str) -> str:
+        def repl(_match: re.Match) -> str:
+            # return the code literally, even if it contains backslashes
+            return input_codes
         text = re.sub(
             r"        # TOGEN: The input widgets need to be built here\n        pass\n*",
-            input_codes,
+            repl,
             text,
         )
         return text
@@ -150,9 +153,12 @@ class GeneratorPyQt6:
         return text
 
     def _inject_output_widgets(self, text: str, output_codes: str) -> str:
+        def repl(_match: re.Match) -> str:
+            # return the code literally, even if it contains backslashes
+            return output_codes
         text = re.sub(
             r"        # TOGEN: The output widgets need to be built here\n",
-            output_codes,
+            repl,
             text,
         )
         return text

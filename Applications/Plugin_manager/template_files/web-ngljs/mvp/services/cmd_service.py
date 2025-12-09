@@ -91,28 +91,50 @@ class CmdService:
 
     def execute(self, exe_name: str, args: list[str], output_dir: Path) -> CmdResult:
         cmd = f"{exe_name} " + ' '.join(args)
+        # Normalize and validate output_dir to avoid catastrophic deletions
         try:
-            out_path = Path(output_dir)
-            # Never attempt to clean the current working directory
-            if out_path.resolve() == Path('.').resolve():
-                print(f'Skipping cleanup: output_dir is current working directory: {out_path}')
+            out_path = Path(output_dir).expanduser().resolve()
+            home_dir = Path(os.path.expanduser('~')).resolve()
+            dangerous_roots = {Path('/').resolve(), home_dir}
+
+            if out_path in dangerous_roots:
+                raise RuntimeError('Unsafe output directory. HOME or root directory cannot be used as output directory.')
+
+            if out_path.exists():
+                # Create a versioned backup of the existing output_dir
+                try:
+                    parent = out_path.parent
+                    base_name = out_path.name
+                    existing_versions = []
+                    prefix = f"{base_name}_v"
+                    for sibling in parent.iterdir():
+                        if sibling.is_dir() and sibling.name.startswith(prefix):
+                            suffix = sibling.name[len(prefix):]
+                            if suffix.isdigit():
+                                existing_versions.append(int(suffix))
+                    next_version = max(existing_versions) + 1 if existing_versions else 1
+                    backup_dir = parent / f"{base_name}_v{next_version}"
+                    shutil.copytree(out_path, backup_dir)
+                    print(f'Created backup of output_dir: {backup_dir}')
+                except Exception as be:
+                    print(f'Warning: failed to backup output_dir {out_path}: {be}')
+
+                # Clean the directory while preserving .pdb files and pdb/ subdir
+                for name in os.listdir(out_path):
+                    path = out_path / name
+                    try:
+                        if path.is_file():
+                            if not name.lower().endswith('.pdb'):
+                                print(f'Removing file: {path}')
+                                path.unlink()
+                        elif path.is_dir():
+                            if name != 'pdb':
+                                print(f'Removing directory: {path}')
+                                shutil.rmtree(path)
+                    except Exception as ce:
+                        print(f'Warning: cleanup of {path} failed: {ce}')
             else:
-                if out_path.exists():
-                    for name in os.listdir(out_path):
-                        path = out_path / name
-                        try:
-                            if path.is_file():
-                                if not name.lower().endswith('.pdb'):
-                                    print(f'Removing file: {path}')
-                                    path.unlink()
-                            elif path.is_dir():
-                                if name != 'pdb':
-                                    print(f'Removing directory: {path}')
-                                    shutil.rmtree(path)
-                        except Exception as ce:
-                            print(f'Warning: cleanup of {path} failed: {ce}')
-                else:
-                    out_path.mkdir(parents=True, exist_ok=True)
+                out_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             print(f'Warning: failed to prepare output_dir: {e}')
         
@@ -135,9 +157,29 @@ class CmdService:
         return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
 
     def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> None:
+        post_dir = Path(post_dir).expanduser().resolve()
         if post_dir.exists():
+            # Create a versioned backup of the existing post_dir
+            try:
+                parent = post_dir.parent
+                base_name = post_dir.name
+                existing_versions = []
+                prefix = f"{base_name}_v"
+                for sibling in parent.iterdir():
+                    if sibling.is_dir() and sibling.name.startswith(prefix):
+                        suffix = sibling.name[len(prefix):]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+                next_version = max(existing_versions) + 1 if existing_versions else 1
+                backup_dir = parent / f"{base_name}_v{next_version}"
+                shutil.copytree(post_dir, backup_dir)
+                print(f'Created backup of post_dir: {backup_dir}')
+            except Exception as be:
+                print(f'Warning: failed to backup post_dir {post_dir}: {be}')
+
             print(f"Removing existing post-analysis directory: {post_dir}")
             shutil.rmtree(post_dir)
+
         post_dir.mkdir(parents=True, exist_ok=True)
         post_cmd = f"{post_script} -d {base_dir} -p {post_dir} --viewer ngl"
         print(f"Running post-analysis command: {post_cmd}")
@@ -213,9 +255,28 @@ class CmdService:
         if not output_dir or not output_dir.exists():
             raise FileNotFoundError('Output directory not found; run main analysis first')
 
-        post_dir = output_dir / 'post'
+        post_dir = (output_dir / 'post').expanduser().resolve()
         if post_dir.exists():
+            # Create a versioned backup of the existing post_dir before update
+            try:
+                parent = post_dir.parent
+                base_name = post_dir.name
+                existing_versions = []
+                prefix = f"{base_name}_v"
+                for sibling in parent.iterdir():
+                    if sibling.is_dir() and sibling.name.startswith(prefix):
+                        suffix = sibling.name[len(prefix):]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+                next_version = max(existing_versions) + 1 if existing_versions else 1
+                backup_dir = parent / f"{base_name}_v{next_version}"
+                shutil.copytree(post_dir, backup_dir)
+                print(f'Created backup of post_dir (update): {backup_dir}')
+            except Exception as be:
+                print(f'Warning: failed to backup post_dir {post_dir} during update: {be}')
+
             shutil.rmtree(post_dir)
+
         post_dir.mkdir(parents=True, exist_ok=True)
 
         # optional copy of ./pdb into output_dir/pdb
