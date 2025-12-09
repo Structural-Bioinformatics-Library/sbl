@@ -91,9 +91,11 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
   # List packages in Core and install each of them
   file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Core" "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
   foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
-    # Install include
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
+    # Install include (runtime/devel only, skip in doc-only mode)
+    if (NOT SBL_DOC_ONLY)
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include)
+        install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION . COMPONENT devel)
+      endif()
     endif()
     # Install src without build
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src)
@@ -116,31 +118,33 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/demos DESTINATION share/doc/SBL COMPONENT doc)
     endif()
-    # Install python modules from python/SBL (without __pycache__)
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL)
-      # install whole directory
-      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
-      # conda-nov-2021: pyhon modules go into ${PYTHON_INSTALL_PREFIX}
-      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL/*.py")
-      install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
-    endif()
+    # Install python modules from python/SBL (without __pycache__) - runtime only
+    if (NOT SBL_DOC_ONLY)
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL)
+        # install whole directory
+        # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
+        # conda-nov-2021: pyhon modules go into ${PYTHON_INSTALL_PREFIX}
+        file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/python/SBL/*.py")
+        install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
+      endif()
 
-    # Install python scripts from Core/<dir>/scripts (if present) into bin
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts)
-      file(GLOB SBL_CORE_PY_SCRIPTS RELATIVE
-           "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts"
-           "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/*py")
-      foreach(f ${SBL_CORE_PY_SCRIPTS})
-        install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/${f}
-                DESTINATION bin
-                PERMISSIONS OWNER_READ GROUP_READ WORLD_READ
-                            OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE
-                COMPONENT scripts)
-      endforeach()
-    endif()
+      # Install python scripts from Core/<dir>/scripts (if present) into bin
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts)
+        file(GLOB SBL_CORE_PY_SCRIPTS RELATIVE
+             "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts"
+             "${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/*py")
+        foreach(f ${SBL_CORE_PY_SCRIPTS})
+          install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/scripts/${f}
+                  DESTINATION bin
+                  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ
+                              OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE
+                  COMPONENT scripts)
+        endforeach()
+      endif()
 
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins DESTINATION share/SBL/Core/${dir} COMPONENT plugins)
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins)
+        install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/plugins DESTINATION share/SBL/Core/${dir} COMPONENT plugins)
+      endif()
     endif()
   endforeach()
 
@@ -152,8 +156,10 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
   # List packages in Models and install each of them
   file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
   foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
+    if (NOT SBL_DOC_ONLY)
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include)
+        install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION . COMPONENT devel)
+      endif()
     endif()
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc)
       install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share COMPONENT doc)
@@ -189,61 +195,65 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
     #    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
     #  endif()
 
-    # Install python modules from python/SBL (without __pycache__)
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python)
-      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
-      # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
-      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL/*.py")
-      install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)      
-    endif()
-    # Install python scripts
-    file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
-    foreach(f ${SBL_PYTHON_SCRIPTS})
-      # install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
-      # conda-nov-2021: python scripts .py with .exe files
-      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin    PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
-    endforeach()
-
-    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
-      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION share/SBL/Applications/${dir} COMPONENT plugins)
-    endif()
-
-    # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
-    # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
-    if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
-      #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
-      file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
-      foreach(f ${SBL_APPS_EXE})
-    	install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+    if (NOT SBL_DOC_ONLY)
+      # Install python modules from python/SBL (without __pycache__)
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python)
+        # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts REGEX "/__pycache__" EXCLUDE)
+        # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
+        file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python/SBL/*.py")
+        install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)      
+      endif()
+      # Install python scripts
+      file(GLOB SBL_PYTHON_SCRIPTS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/*py")
+      foreach(f ${SBL_PYTHON_SCRIPTS})
+        # install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION ${PYTHON_INSTALL_PREFIX}  PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
+        # conda-nov-2021: python scripts .py with .exe files
+        install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/${f} DESTINATION bin    PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT scripts)
       endforeach()
+
+      if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
+        install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION share/SBL/Applications/${dir} COMPONENT plugins)
+      endif()
+
+      # xfc: no need to install the exe since the install directive is issues in create_sbl_application, during the recurssive include of CMakeLists.txt
+      # # https://cmake.org/cmake/help/latest/variable/CMAKE_CURRENT_BINARY_DIR.html
+      if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir})
+        #install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe" DESTINATION bin COMPONENT apps)
+        file(GLOB SBL_APPS_EXE RELATIVE "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}" "${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/*.exe")
+        foreach(f ${SBL_APPS_EXE})
+	      install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/Applications/${dir}/src/${dir}/${f} DESTINATION bin PERMISSIONS OWNER_READ GROUP_READ WORLD_READ OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE COMPONENT apps)
+        endforeach()
+      endif()
     endif()
   endforeach() # Application packages
 
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
-  endif()
+  if (NOT SBL_DOC_ONLY)
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/web_plugins_launcher DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
+    endif()
 
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
-  endif()
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files)
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/Plugin_manager/template_files DESTINATION share/SBL/Applications/Plugin_manager COMPONENT plugins)
+    endif()
 
-  # Install general python modules
-  # for cpack -devel: knows the component python belongs to devel
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
-    # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
-    # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
-    file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
-    install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
-  endif()
+    # Install general python modules
+    # for cpack -devel: knows the component python belongs to devel
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python)
+      # install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/SBL DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)
+      # conda-nov-2021: python modules go into ${PYTHON_INSTALL_PREFIX}
+      file(GLOB modules_py_files "${CMAKE_CURRENT_SOURCE_DIR}/python/SBL/*.py")
+      install(FILES ${modules_py_files} DESTINATION ${PYTHON_INSTALL_PREFIX} COMPONENT scripts)     
+    endif()
 
-  # Helper CLI to install plugins after binary distribution install
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py)
-    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py DESTINATION bin RENAME sbl-install-plugins COMPONENT scripts)
-  endif()
+    # Helper CLI to install plugins after binary distribution install
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_install_plugins.py DESTINATION bin RENAME sbl-install-plugins COMPONENT scripts)
+    endif()
 
-  # Helper CLI to bootstrap and launch the web plugins dashboard
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py)
-    install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py DESTINATION bin RENAME sbl-web-plugins-launcher COMPONENT scripts)
+    # Helper CLI to bootstrap and launch the web plugins dashboard
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py)
+      install(PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/sbl_web_plugins_launcher.py DESTINATION bin RENAME sbl-web-plugins-launcher COMPONENT scripts)
+    endif()
   endif()
 
 # Installing CMake files for developers
