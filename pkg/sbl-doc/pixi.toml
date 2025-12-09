@@ -1,7 +1,7 @@
 [workspace]
 name = "sbl-doc"
 version = "2.0.0"
-description = "Structural Bioinformatics Library documentation"
+description = "Structural Bioinformatics Library documentation and examples"
 authors = ["SBL Team"]
 channels = ["sbl", "conda-forge", "bioconda"]
 platforms = ["linux-64", "osx-64", "osx-arm64"]
@@ -10,7 +10,7 @@ preview = ["pixi-build"]
 [package]
 name = "sbl-doc"
 version = "2.0.0"
-description = "Structural Bioinformatics Library documentation (Doxygen sources, examples, figures)"
+description = "Structural Bioinformatics Library documentation (Doxygen sources, examples, figures, demos)"
 
 [package.build]
 backend = { name = "pixi-build-cmake", version = "*" }
