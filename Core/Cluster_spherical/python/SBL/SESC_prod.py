@@ -80,7 +80,7 @@ class SESC_prod_perfile:
 
         ax.set_xlabel("eta")
         ax.set_ylabel(ylabel)
-        ax.set_title(title)
+        ax.set_title(title, pad=3)
 
         plt.title(title)
         plt.tight_layout()
@@ -111,7 +111,7 @@ class SESC_prod_perfile:
 
         ax.set_ylabel("Distance")
         ax.set_xlabel("eta")
-        ax.set_title(title)
+        ax.set_title(title, pad=3)
 
         plt.title(title)
         plt.tight_layout()
@@ -169,7 +169,7 @@ class SESC_prod_perfile:
 
         ax.set_ylabel("Number of Steps")
         ax.set_xlabel("Eta")
-        ax.set_title(title)
+        ax.set_title(title, pad=3)
         ax.legend(title="Segment Type")
 
         plt.title(title)
@@ -369,14 +369,14 @@ class SESC_prod_perfile:
 
         ## all other plots
         num_cols=2
-        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_n})"
+        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_d})"
         tex_label="fig:qq-" + f"{fname}"
         two  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, qqq_pairs, num_cols, ".", with_ABCD=False)
         fp.write(two)
 
         # projection plots
         num_cols = 2 if len(ppp_pairs)<9 else 3
-        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_n})"
+        caption="Dataset " + fname.replace("_", r"\_") + f" -- shape ({nxd_n},  {nxd_d})"
         tex_label="fig:pp-" + f"{fname}"
         one  = SBL_pytools_latex.figs_in_tabular(caption, tex_label, ppp_pairs, num_cols, ".", with_ABCD=False)
         fp.write(one)
