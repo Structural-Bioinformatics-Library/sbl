@@ -94,7 +94,7 @@ class Params_run_SESC(Params_base, Params_zero):
         # millesecond mod 1000 of the time when the randinit is called
         self.time_ms3 = 0
 
-        self.m_rd_index = -1
+        self.m_rd_index = 0
     def set_rd_index(self, rd_index):
         self.m_rd_index = rd_index
 
@@ -108,7 +108,7 @@ class Params_run_SESC(Params_base, Params_zero):
         self.m_rd_index = i
         
     def get_params_signature(self):
-            return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.m_rd_index) #auparavant le dernier était self.time_ms3
+            return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.m_rd_index+1) #auparavant le dernier était self.time_ms3
 
     def get_BFGS_method(self):
         return self.m_bfgs

@@ -92,17 +92,20 @@ class Project:
         rd_list = [-1] # deterministic run starting at the COM
         if self.m_options.m_random_init > 0:
             rd_list = random.sample(range(100), self.m_options.m_random_init)
-
+            rd_list[0] = 0
         params_run_list = []
 
         for eta in etas:
             assert(eta>0 and eta<1)
             for ifpath in ifpaths:
-                for i in rd_list:
+                for i, rd_index in enumerate(rd_list):
                     ioi_tuple = IOI_tuple(ifpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
                     params_run = Params_run_SESC(ioi_tuple, eta, self.m_options)
-                    params_run.set_rd_index(i)
-
+                    if i ==0:
+                        params_run.set_rd_index(0)
+                    else:
+                        params_run.set_rd_index(rd_index+1) #Add one to keep 0 as base index for the barycenter.
+                    
                     # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
                     if self.m_options.m_resume is False or not params_run.log_exists():
                         params_run_list.append( params_run )

@@ -971,7 +971,6 @@ class Solver_via_clarke:
             print("Norme carré gradient =", facteur_norme*facteur_norme*4*prob.value,"lmbda.value =", lmbda.value, "d'indice sortant, égal, entrant",[v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol],[v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ], [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol])
         if prob.status != "optimal":
             print("Computation of the generalized gradient is unstable")
-            # pdb.set_trace()
         self.m_indices.m_I_zero_new = [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ]
         NewI_plus = [v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol]
         self.m_indices.m_I_plus_new = self.m_indices.m_I_plus + NewI_plus
@@ -1093,6 +1092,8 @@ class Solver_via_clarke:
                 x = self.m_C[i]
                 t_ms = int(time.time() * 1000)   # current time in milliseconds
                 self.m_params_run.set_time_ms(t_ms)
+                if self.m_params_run.get_rd_index() == 0:
+                    x = self.m_bar_points
             else:
                 x = self.m_bar_points
 

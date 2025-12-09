@@ -52,7 +52,7 @@ class SESC_visu:
             # the input file is in the directory above
 
             # new antoine
-            pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)--randinit(\d+)--traj.npz')
+            pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)--randinit(\d+)--traj.npz') #Search for name/path/randinit/data in given trajectory
             m = pattern.search(fname)
             bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
             self.m_ifpath = os.path.dirname(self.m_dirname) + "/%s.txt" % m.group(1) # Path of .txt file containing the data
@@ -60,13 +60,6 @@ class SESC_visu:
             self.m_ifname = m.group(1)                                               # Name of the file used.
             self.m_randominit = m.group(4)                                           # Index of the center used as a random initialization (-1 if no random init)
             self.m_params.append(Filename_params(*bis))                              # *tmp : from tuple to list for the class constructor
-## old before merge
-            #self.m_ifpath = os.path.dirname(dirname) + "/%s.txt" % fname
-            #self.m_datatxt = np.loadtxt(self.m_fpath)
-            #pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)-randinit(\d+)')
-            #m = pattern.search(fname)
-            #bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
-            #self.m_params.append( Fiilename_params(*bis) ) # *tmp : from tuple to list for the class constructor
             
     def __call__(self):
         self.extract_params()
@@ -79,8 +72,8 @@ class SESC_visu:
         else:
             self.m_multiple_etas = True
         if self.m_multiple_etas:   # Case 1, >1 etas: show spheres  + endpoints of trajs
-            fig, ax = plt.subplots(figsize=(10, 4))
-            self.m_colors = self.interpolate_colors('red', 'blue', len(etas))
+            fig, ax = plt.subplots()
+            self.m_colors = self.interpolate_colors('purple', 'green', len(etas))
             ofnamepng = "%s/%s" % (self.m_dirname, self.m_ifname)
             for i,eta in enumerate(etas):
                 C, R = tools.transform_pointsPython(X=self.m_datatxt, eta=eta)
@@ -89,9 +82,12 @@ class SESC_visu:
                 self.draw_points(C,R,fig,ax)
                 if self.m_sphere_visu:
                     self.draw_circles(C,R,fig,ax, self.m_colors[i])
-                self.plot_end_traj(self.m_trajectories[i],fig, ax, self.m_colors[i])
+                self.m_colors = self.interpolate_colors('green', 'orange', len(etas))
+                self.plot_end_traj(self.m_trajectories[i],fig, ax, self.m_colors[i], eta=eta)
                 ofnamepng += "-%s" % (eta)
             ofnamepng += "-traj.png"
+            ax.set_xlim(-1.7,1.9)
+            ax.set_ylim(-.5,1.7)
             ax.set_aspect('equal')
             if self.m_show:
                 plt.show()
@@ -107,9 +103,7 @@ class SESC_visu:
             self.draw_points(C,R,fig,axes)
             self.draw_circles(C, R, fig, axes)
             for i in range(len( self.m_params)):
-                print("traj",i)
                 self.plot_traj(self.m_trajectories[i], fig, axes)
-
             # Adjust layout
             axes[0].set_title("Spheres configurations")
             axes[1].set_title("Trajectory")
@@ -128,25 +122,34 @@ class SESC_visu:
             # Optionally save the figure
             fig.savefig(ofnamepng, dpi=300)
             
-    def plot_end_traj(self, ifname, fig, ax, color):
+    def plot_end_traj(self, ifname, fig, ax, color,eta):
         datanpz = np.load(ifname)
         traj = datanpz['traj']
         (n,d) = traj.shape
         a, b = traj[n-1, 0], traj[n-1, 1]
-        ax.plot(a,b,'o', color=color)
+        ax.plot(a,b,'o', color=color, markersize = 7, markerfacecolor='None')
+        r = 0
+        c = 0
+        for i in range(self.m_n):
+            l =  np.linalg.norm(traj[n-1] - self.m_datatxt[i])**2
+            r += l
+        r /= (self.m_n-1)
+        r = np.sqrt(eta*r)
+        circle = plt.Circle((a, b), radius= r, color=color, fill=False, linewidth=1)
+        ax.add_patch(circle)
 
     def draw_points(self, C, R, fig, ax):
-        bary = np.mean(C, axis = 0)
+        bary = np.mean(C, axis = 0) #Center of mass to be plotted.
         if self.m_multiple_etas:
-            ax.plot(bary[0], bary[1],'kx')
+            ax.plot(bary[0], bary[1],'r', marker='.', markerfacecolor='none', markersize=8)
             for i in range(self.m_n):
-                ax.plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'mo', markersize = 5)
+                ax.plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'ko', markersize = 5) #Plotting datapoints.
         else:
-            ax[0].plot(bary[0], bary[1],'kx')
-            ax[1].plot(bary[0], bary[1],'kx')
-            for i in range(self.m_n):                                                   
-                ax[0].plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'mo', markersize = 5)
-                ax[1].plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'mo', markersize = 5) 
+            ax[0].plot(bary[0], bary[1],'r', marker='.', markerfacecolor='none', markersize=11)
+            ax[1].plot(bary[0], bary[1],'r', marker='.', markerfacecolor='none', markersize=11)
+            for i in range(self.m_n):  #Plot the data points.
+                ax[0].plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'ko', markersize = 5)
+                ax[1].plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'ko', markersize = 5) 
 
     def draw_circles(self, C, R, fig, ax, color = None):
         xs = []
@@ -154,7 +157,6 @@ class SESC_visu:
         ofname_circle = "%s/%s" % (self.m_dirname, self.m_ifname)
         if self.m_multiple_etas: #draw several configurations of circles in different colors
             for i in range(self.m_n):
-                #bigax.plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'mo')
                 circle = plt.Circle((C[i,0], C[i,1]), R[i], color=color, fill=False, linewidth=1)
                 xs += [C[i,0] - R[i], C[i,0] + R[i]]
                 ys += [C[i,1] - R[i], C[i,1] + R[i]]
@@ -163,19 +165,18 @@ class SESC_visu:
             ax.set_ylim(min(ys), max(ys))
         else: #draw one config of spheres
             for i in range(self.m_n):
-                circle = plt.Circle((C[i,0], C[i,1]), R[i], color='blue', fill=False, linewidth=1)
+                circle = plt.Circle((C[i,0], C[i,1]), R[i], color='cornflowerblue', fill=False, linewidth=1) #first figure
                 ax[0].add_patch(circle)
-                circle2 = plt.Circle((C[i,0], C[i,1]), R[i], color='blue', fill=False, linewidth=1)
+                circle2 = plt.Circle((C[i,0], C[i,1]), R[i], color='cornflowerblue', fill=False, linewidth=1) #second figure
                 ax[1].add_patch(circle2)
-
-
+ 
     def plot_traj(self, ifname, fig, axes):
         #colors = list(mcolors.CSS4_COLORS.keys())[:10]
         colors = ["purple", "cyan", "blue", "red", "yellow", "orange"]
         datanpz = np.load(ifname)
-        self.m_traj, self.m_traj_type = datanpz['traj'], datanpz['traj_type']
+        self.m_traj, self.m_traj_type = datanpz['traj'], datanpz['traj_type'] #loading the data
         (n,d) = self.m_traj.shape
-        if self.m_xmin is None:
+        if self.m_xmin is None: #initialize the limits of our plot if not done already
             x_min, x_max = self.m_traj[0,0], self.m_traj[0,0]
             y_min, y_max = self.m_traj[0,1], self.m_traj[0,1]
         else:
@@ -192,15 +193,15 @@ class SESC_visu:
             if b > y_max:
                 y_max = b
             x = [self.m_traj[i,0], self.m_traj[i+1,0]]
-            axes[0].plot(a, b, 'bo') #plotting point in the trajectory
-            axes[1].plot(a, b, 'bo') #plotting point in the trajectory, second figure
             y = [self.m_traj[i,1], self.m_traj[i+1,1]]
             if self.m_traj_type[i] == 0:
-                axes[0].plot(x, y, 'g-', linewidth=2)  # Green if LineDescent
+                axes[0].plot(x, y, 'g-', linewidth=2)  # Green line if LineDescent
                 axes[1].plot(x, y, 'g-', linewidth=2)  # Green if LineDescent, second figure
             else:
-                axes[0].plot(x, y, 'r-', linewidth=2)  # Red if SphereDescent
-                axes[1].plot(x, y, 'r-', linewidth=2)  # Red if SphereDescent, second figure
+                axes[0].plot(x, y, 'orange', '-', linewidth=2)  # Red if SphereDescent
+                axes[1].plot(x, y, 'orange', '-',linewidth=2)  # Red if SphereDescent, second figure
+            axes[0].plot(a, b, 'indigo', marker = '.') #plotting point in the trajectory
+            axes[1].plot(a, b, 'indigo', marker = '.') #plotting point in the trajectory, second figure
         a,b = self.m_traj[n-1,0], self.m_traj[n-1,1]
         if a < x_min:
             x_min = a
@@ -210,8 +211,9 @@ class SESC_visu:
             y_min = b
         if b > y_max:
             y_max = b
-        axes[0].plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'ro') #Plotting the last point
-        axes[1].plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'ro') #Plotting the last point in the second figure
+        axes[0].plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7) #Plotting the last point
+        axes[1].plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7) #Plotting the last point, second figure
+        
         self.m_xmin, self.m_xmax = x_min, x_max
         self.m_ymin, self.m_ymax = y_min, y_max
 
