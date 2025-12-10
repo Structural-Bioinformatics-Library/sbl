@@ -1,5 +1,5 @@
--f
---load-chains
--f
---load-chains
--d
+-f,first structure file,,isInputStructure
+--load-chains,chains of first structure (such as: A),,
+-f,second structure file,,isInputStructure
+--load-chains,chains of second structure (such as: A),,
+-d,output directory containing the output files,,isOutputDir

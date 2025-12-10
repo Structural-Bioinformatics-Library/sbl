@@ -2,6 +2,6 @@
 -f,,,isInputStructure
 -P, chains of first partner (such as: AB),,
 -P, chains of second parter (such as: C),,
---water,,true,
+--water,load water molecules,true,
 --hetatoms,,false,
--d,,,isOutputDir
+-d,output directory containing the output files,,isOutputDir

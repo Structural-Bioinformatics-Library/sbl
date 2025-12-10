@@ -1,6 +1,6 @@
--f
---water
---hetatoms
---hydrogens
---sampling-epsilon
--d
+-f,,,isInputStructure
+--water,load water molecules,false,
+--hetatoms,,,
+--hydrogens,,,
+--sampling-epsilon,,,
+-d,output directory containing the output files,,isOutputDir
