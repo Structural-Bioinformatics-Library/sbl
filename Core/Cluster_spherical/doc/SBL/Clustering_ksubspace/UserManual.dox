@@ -13,19 +13,23 @@
 
 
 
-
-* run: prepare run_params and execute
-* stats_per_cluster : all conditions (eta/mu) for one cluster
-* stats_per_dataset: for all clusters in a dataset
-
-(final)
-sbl-sc-model.py  -F $DSAL/clusters.txt  --etag .1
-sbl-sc-model.py  -F $DSAL/clusters.txt  --idpath $DSAL/results
-sblprod-sc-stats-ratios.py -F $DSAL/clusters.txt --idpath $DSAL/results
-
-sbl-sc-model.py  -F $DSCL/clusters.txt  --etag .1 --bfgs bfgs
-sbl-sc-model.py  -F $DSCL/clusters.txt  --idpath $DSCL/results
-sblprod-sc-stats-ratios.py -F $DSCL/clusters.txt --idpath $DSCL/results-lbfgs
+(ac: final to prepare nice illustrations)
 
 
-todo: "glob" analysis into sblprod-sc-stats-ratios.py ???
+
+(fc: final for calculations and stats)
+## ALE: bfgs and lbfgs
+
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSAL/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DSAL/results-bfgs
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSAL/clusters.txt --idpath $DSAL/results-bfgs --dsname ProtHMM
+
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSAL/clusters.txt --etag 0.1 --bfgs lbfgs --odpath $DSAL/results-lbfgs
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSAL/clusters.txt --idpath $DSAL/results-lbfgs --dsname ProtHMM
+
+## CLUSTERS: bfgs and lbfgs
+
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSCL/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DSCL/results-bfgs
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSCL/clusters.txt --idpath $DSCL/results-bfgs --dsname DatasetCLU
+
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSCL/clusters.txt --etag 0.1 --bfgs lbfgs --odpath $DSCL/results-lbfgs
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DSCL/clusters.txt --idpath $DSCL/results-lbfgs --dsname DatasetCLU
