@@ -13,7 +13,7 @@
 
 The SBL consists of several software tiers:
 
-\li Compiled executables and scripts
+\li Compiled executables and scripts, Python modules
 \li Plugins for VMD, PyMOL, and web servers
 \li Include files for developers
 \li Documentation
@@ -46,9 +46,9 @@ There are three main options to use the \SBL:
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We deploy two packages, \c sbl and \c sbl-doc, to the Anaconda \c sbl channel. Using Pixi, you can install them easily.
-The \c sbl package contains the compiled executables and scripts, plugins for VMD, PyMOL and the Web dashboard, and the
+The \c sbl package contains the compiled executables and scripts, Python modules, plugins for VMD, PyMOL and the Web dashboard, and the
 header and CMake files needed by developers. The \c sbl-doc package contains the documentation source files, figures,
-examples and demos only, and does not include any compiled executables or Python modules.
+examples and demos only.
 
 <b> Prerequisites </b>
 
