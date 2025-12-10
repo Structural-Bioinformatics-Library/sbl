@@ -2,6 +2,8 @@
 - Split Anaconda deployment into `sbl` and `sbl-doc` packages
   - `sbl` includes compiled executables and scripts, Python modeuls, plugins for VMD, PyMOL, and web servers, and header/CMake files for developers.
   - `sbl-doc` includes documentation sources, figures, examples, and demos only.
+- Fix an issue where TLC plugin solution structures did not refresh correctly between runs
+- Fix an issue where update entries were incorrectly parsed as main executable inputs
 
 # 2.0.0-beta.2
 - Safer handling of plugin output directories

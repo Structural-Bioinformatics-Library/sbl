@@ -62,6 +62,10 @@ class CmdService:
         args: list[str] = []
         for k, w in widgets.items():
             from panel import widgets as pw
+            # update_* variables are reserved for the update path and should
+            # not be forwarded to the main executable.
+            if isinstance(k, str) and k.startswith('update_'):
+                continue
             if isinstance(w, pw.FileInput) and (k[:-2] == 'filename' or 'fpath' in k or 'fnames' in k or 'ifpaths' in k):
                 if w.filename:
                     pdb_file = f"tmp_{w.filename}"

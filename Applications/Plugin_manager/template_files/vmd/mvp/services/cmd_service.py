@@ -87,6 +87,10 @@ class CmdService:
         args: list[str] = []
         
         for k, v in vars_dict.items():
+            # update_* variables are reserved for post/update commands and
+            # should not be passed to the main executable.
+            if isinstance(k, str) and k.startswith('update_'):
+                continue
             if isinstance(v, tk.StringVar):
                 val = v.get().strip()
                 if val and k != 'additional_options':
