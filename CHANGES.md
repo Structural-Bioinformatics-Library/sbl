@@ -6,6 +6,7 @@
 - Fix an issue where update entries were incorrectly parsed as main executable inputs
 - Adjust the input entry order in the Kpax plugin so that each PDB entry is immediately followed by its corresponding chain
 - Add support in `selected_flags.txt` for specifying info messages, default values, and entry types for each flag
+- Fix port conflicts when running multiple Panel-based web apps concurrently
 
 # 2.0.0-beta.2
 - Safer handling of plugin output directories
