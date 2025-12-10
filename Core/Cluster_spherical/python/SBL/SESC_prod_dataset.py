@@ -101,22 +101,21 @@ class SESC_prod_dataset:
 
     @staticmethod
     def moustache_plot(data, xlabels, ylabel, title, ofname):
-        vmin = np.min(data); vmax = np.max(data)
-        vmin = min(vmin*0.995, 0.99); vmax = 1
 
+        #vmin = np.min(data); vmax = np.max(data)
+        #vmin = min(vmin*0.995, 0.99); vmax = 1
         plt.figure(figsize=(8, 5))
         plt.boxplot(data, tick_labels=xlabels)
+        #plt.ylim(vmin, vmax)
 
-        plt.ylim(vmin, vmax)
-        #plt.ticklabel_format(style='plain')
-        #plt.ticklabel_format(useOffset=False)
-        # plt.gca().yaxis.set_major_formatter('{x:.8f}') # OK
-        # plt.gca().yaxis.set_major_formatter('{x:.3e}') # OK
-
-        #ax = plt.gca()
-        #print("YSCALE =", ax.get_yscale())
-        #print("YLIM =", ax.get_ylim())
-        #print("DATA RANGE =", np.min(data), np.max(data))
+        ##plt.ticklabel_format(style='plain')
+        ##plt.ticklabel_format(useOffset=False)
+        ## plt.gca().yaxis.set_major_formatter('{x:.8f}') # OK
+        ## plt.gca().yaxis.set_major_formatter('{x:.3e}') # OK
+        ##ax = plt.gca()
+        ##print("YSCALE =", ax.get_yscale())
+        ##print("YLIM =", ax.get_ylim())
+        ##print("DATA RANGE =", np.min(data), np.max(data))
 
         plt.title(title)
         plt.xlabel("Values of eta")
@@ -202,9 +201,13 @@ class SESC_prod_dataset:
         ofname_times_tex = f"{idpath}/{dsname}-dataset-SC-ratios-times-{bfgs_algo}.tex"
         fp = open(ofname_times_tex, "w")
         col_names = ["min", "median", "max"]
-        caption = fr"{dsname}: $\timeexact /" + r"\timebfgs$." if bfgs_algo.upper() == "BFGS" else r"\timelbfgs$."
+        if bfgs_algo.upper() == "BFGS":
+            caption = fr"{dsname}: $\timeexact / \timebfgs$."
+        else:
+            caption = fr"{dsname}: $\timeexact / \timelbfgs$."
+
         label = f"fig:{dsname}-{bfgs_algo}"
-        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e", minipage=True))
+        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e"))
         fp.close()
 
         print("\n\n=== Median: value ratio for ", bfgs_algo)
@@ -235,9 +238,14 @@ class SESC_prod_dataset:
         ofname_values_tex = f"{idpath}/{dsname}-dataset-SC-ratios-values-{bfgs_algo}.tex"
         fp = open(ofname_values_tex, "w")
         col_names = ["min", "median", "max"]
-        caption = fr"{dsname}: $\Feta{{\optexact}} /" + r"\Feta{{\optbfgs}}$." if bfgs_algo.upper() == "BFGS" else r"\Feta{\optlbfgs}$."
+        #caption = fr"{dsname}: $\Feta{{\optexact}} /" + r"\Feta{{\optbfgs}}$." if bfgs_algo.upper() == "BFGS" else r"\Feta{\optlbfgs}$."
+        if bfgs_algo.upper() == "BFGS":
+            caption = fr"{dsname}: $\Feta{{\optexact}} / \Feta{{\optbfgs}}$."
+        else:
+            caption = fr"{dsname}: $\Feta{{\optexact}} / \Feta{{\optlbfgs}}$."
+
         label = f"fig:{dsname}-{bfgs_algo}"
-        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e", minipage=True))
+        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e"))
         fp.close()
 
         return (ofname_times_tex, ofname_times_plot, ofname_values_tex, ofname_values_plot)
