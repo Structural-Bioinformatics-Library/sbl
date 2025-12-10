@@ -146,7 +146,13 @@ class CmdService:
                     path = output_dir / name
                     try:
                         if path.is_file():
-                            if not name.lower().endswith('.pdb'):
+                            lower_name = name.lower()
+                            if lower_name.endswith('.pdb'):
+                                # Keep most PDB files, but remove those that correspond
+                                # to previous solutions so a new run starts clean.
+                                if 'solution' in lower_name:
+                                    path.unlink()
+                            else:
                                 path.unlink()
                         elif path.is_dir():
                             if name != 'pdb':

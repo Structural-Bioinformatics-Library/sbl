@@ -133,12 +133,18 @@ class CmdService:
                 except Exception as be:
                     print(f'Warning: failed to backup output_dir {output_dir}: {be}')
 
-                # Clean the directory while preserving .pdb files and pdb/ subdir
+                # Clean the directory while preserving most .pdb files and pdb/ subdir
                 for name in os.listdir(output_dir):
                     path = output_dir / name
                     try:
                         if path.is_file():
-                            if not name.lower().endswith('.pdb'):
+                            lower_name = name.lower()
+                            if lower_name.endswith('.pdb'):
+                                # Keep most PDB files, but remove those that correspond
+                                # to previous solutions so a new run starts clean.
+                                if 'solution' in lower_name:
+                                    path.unlink()
+                            else:
                                 path.unlink()
                         elif path.is_dir():
                             if name != 'pdb':
