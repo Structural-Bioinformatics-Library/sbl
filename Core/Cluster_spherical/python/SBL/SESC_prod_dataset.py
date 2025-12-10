@@ -100,16 +100,32 @@ class SESC_prod_dataset:
         return values
 
     @staticmethod
-    def plot(data, xlabels, ylabel, ofname):
+    def moustache_plot(data, xlabels, ylabel, title, ofname):
+        vmin = np.min(data); vmax = np.max(data)
+        vmin = 0; vmax = 1
+
+
+
         plt.figure(figsize=(8, 5))
         plt.boxplot(data, tick_labels=xlabels)
-        plt.title("Moustache Plot of time ratios")
+
+        #plt.ylim(vmin, vmax)
+        #plt.ticklabel_format(style='plain')
+        #plt.ticklabel_format(useOffset=False)
+        # plt.gca().yaxis.set_major_formatter('{x:.8f}') # OK
+        plt.gca().yaxis.set_major_formatter('{x:.3e}') # OK
+
+        #ax = plt.gca()
+        #print("YSCALE =", ax.get_yscale())
+        #print("YLIM =", ax.get_ylim())
+        #print("DATA RANGE =", np.min(data), np.max(data))
+
+        plt.title(title)
         plt.xlabel("Values of eta")
         plt.ylabel(ylabel)
         plt.grid(axis="y", linestyle="--", alpha=0.6)
-        #plt.show()
         plt.savefig(ofname)
-
+        plt.close()
 
 
     @staticmethod
@@ -146,8 +162,9 @@ class SESC_prod_dataset:
             a = SESC_prod_dataset.get_values_in_collective_file ( ofnames_times[i],  m_pattern_time)
             b =  SESC_prod_dataset.get_values_in_collective_file( ofnames_values[i], m_pattern_value)
 
-            data_times.append( SESC_prod_dataset.get_values_in_collective_file ( ofnames_times[i],  m_pattern_time) )
+            data_times.append(  SESC_prod_dataset.get_values_in_collective_file ( ofnames_times[i],  m_pattern_time) )
             data_values.append( SESC_prod_dataset.get_values_in_collective_file( ofnames_values[i], m_pattern_value) )
+
         if len(data_times) != len(etas):
             sys.exit("Check bfgs/lbfgs option. exiting.")
 
@@ -177,7 +194,8 @@ class SESC_prod_dataset:
         ylabel = f"t_Exact/t_{bfgs_algo}"
         dirname = os.path.basename(idpath)
         ofname_times = f"{idpath}/{dsname}-dataset-SC-ratios-times-{bfgs_algo}.png"
-        SESC_prod_dataset.plot(data_times, labels, ylabel, ofname_times)
+        title = "Moustache plot for times ratios"
+        SESC_prod_dataset.moustache_plot(data_times, labels, ylabel, title, ofname_times)
         print("Dumped ",ofname_times)
 
         print("\n\n=== Median: value ratio for ", bfgs_algo)
@@ -200,7 +218,9 @@ class SESC_prod_dataset:
 
         ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % bfgs_algo
         ofname_values = f"{idpath}/{dsname}-dataset-SC-ratios-values-{bfgs_algo}.png"
-        SESC_prod_dataset.plot(data_values, labels, ylabel, ofname_values)
+        title = "Moustache plot for values ratios"
+
+        SESC_prod_dataset.moustache_plot(data_values, labels, ylabel, title, ofname_values)
         print("Dumped ",ofname_values)
 
         return (tabular_times, ofname_times, tabular_values, ofname_values)
