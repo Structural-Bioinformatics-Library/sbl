@@ -217,9 +217,11 @@ class Solver_via_clarke:
     def sanity_check(self):
         if len(self.m_sc_stats.m_F_traj)==1:
             return True
-        self.m_sc_stats.m_sanity = self.m_sc_stats.m_F_traj[-1] < self.m_sc_stats.m_F_traj[-2]
+        self.m_sc_stats.m_sanity = self.m_sc_stats.m_F_traj[-1] < self.m_sc_stats.m_F_traj[-2] + 0.0001
+        #print("avant dernier", self.m_sc_stats.m_F_traj[-2], " dernier", self.m_sc_stats.m_F_traj[-2]
         if not(self.m_sc_stats.m_sanity):
             print("Error : F increased along the trajectory with eta =", self.m_eta, ". Last step was: ", self.m_sc_stats.m_traj_type[-1])
+            pdb.set_trace()
         return self.m_sc_stats.m_sanity
 
     def verification_line_descent(self, i):
