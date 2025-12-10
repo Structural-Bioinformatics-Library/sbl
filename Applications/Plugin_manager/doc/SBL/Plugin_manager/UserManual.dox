@@ -251,13 +251,44 @@ sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
 
 \snippet example_selected_flags.txt all
 
+ Mapping to widgets:
+ - Options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
+ - Boolean flags → a \c Checkbox plus a tooltip \c Label.
+ - Each flag’s controls are grouped in a \c Frame.
+ - An additional free‑form \c Entry accepts extra CLI options.
+ - A \c Run \c Button is appended, with a tooltip displaying the CLI header.
 
-Mapping to widgets:
-- Options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
-- Boolean flags → a \c Checkbox plus a tooltip \c Label.
-- Each flag’s controls are grouped in a \c Frame.
-- An additional free‑form \c Entry accepts extra CLI options.
-- A \c Run \c Button is appended, with a tooltip displaying the CLI header.
+ Advanced usage of \c selected_flags.txt.
+ Beyond the simple "one flag per line" format shown above, an
+ optional CSV‑style format allows you to control tooltips, default
+ values, and widget behaviour on a per‑flag basis. Each non‑comment
+ line can contain up to four comma‑separated fields:
+
+ \code{.txt}
+ flag, info message, default value, entry type
+ \endcode
+
+ Blank fields fall back to the values parsed from the CLI \c --help
+ output. Comment lines starting with \c # are ignored. An example is
+ provided :
+
+ \snippet example_selected_flags_advanced.txt all
+
+ The four columns have the following meaning:
+ \li <b>flag</b>: the CLI flag to expose (exactly as in \c --help).
+ \li <b>info message</b>: optional tooltip text overriding the
+   description taken from \c --help (leave empty to use the help
+   description).
+ \li <b>default value</b>: optional default value overriding the one
+   from \c --help. For flags with an argument this fills the
+   corresponding \c Entry; for boolean flags (no argument) this
+   controls the initial state of the \c Checkbox (accepted truthy
+   values include \c 1/true/yes/on/y/t; false values include
+   \c 0/false/no/off/n/f).
+ \li <b>entry type</b>: optional semantic tag used by the generators to
+   specialise behaviour. For instance, \c isInputStructure forces a
+   file chooser to be attached to the \c Entry, and \c isOutputDir
+   forces a directory chooser.
 
 <br><p><b> Step1: Preparing \c post_analysis.py.</b>
 To align with widget names, the post‑analysis script must produce files using the following conventions:
