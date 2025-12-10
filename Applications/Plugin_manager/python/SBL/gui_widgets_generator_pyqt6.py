@@ -134,6 +134,7 @@ class _WidgetGeneratorPyQt6:
             "-", "_"
         ) or "flag"
         label = getattr(widget, "label", "") or ""
+        default = getattr(widget, "defaultvalue", None)
         lines = [
             f"{indent}{var} = QCheckBox('{label}', {parent})",
             f'{indent}{var}.setStyleSheet("""',
@@ -141,12 +142,23 @@ class _WidgetGeneratorPyQt6:
             f"{indent}    QCheckBox::indicator {{ width:14px; height:14px; }}",
             f'{indent}""")',
             f"{indent}self.vars['{flag}'] = {var}",
+        ]
+        # Apply default checked state if provided.
+        if default is not None and default != "[]":
+            if isinstance(default, str):
+                low = default.lower()
+                value = low in {"1", "true", "yes", "on", "y", "t"}
+            else:
+                value = bool(default)
+            lines.append(f"{indent}{var}.setChecked({str(value)})")
+
+        lines.append(
             (
                 _PanelsGeneratorPyQt6._pyqt_apply_geometry(var, widget, indent)
                 if _PanelsGeneratorPyQt6._has_absolute_positioning(widget)
                 else _PanelsGeneratorPyQt6._pyqt_safe_add(layout_var, var, indent)
-            ),
-        ]
+            )
+        )
         return lines
 
     @staticmethod

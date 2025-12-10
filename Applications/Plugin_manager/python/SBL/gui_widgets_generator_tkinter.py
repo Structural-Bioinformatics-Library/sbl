@@ -107,9 +107,18 @@ class _WidgetGeneratorTkinter:
         if wtype == "Checkbox":
             var = (getattr(widget, "flag", "") or "").lstrip("-").replace("-", "_") or "flag"
             label = getattr(widget, "label", "") or ""
+            default = getattr(widget, "defaultvalue", None)
             if var not in created_vars:
                 lines.append(f"{indent}self.vars['{var}'] = tk.BooleanVar()")
                 created_vars.add(var)
+                # Apply default checked state if provided.
+                if default is not None and default != "[]":
+                    if isinstance(default, str):
+                        low = default.lower()
+                        value = low in {"1", "true", "yes", "on", "y", "t"}
+                    else:
+                        value = bool(default)
+                    lines.append(f"{indent}self.vars['{var}'].set({str(value)})")
             lines += [
                 f"{indent}cb = ttk.Checkbutton({parent}, text='{label}', variable=self.vars['{var}'])",
                 f"{indent}cb.grid(row={row_var}, column={col}, sticky='w', pady=2)",

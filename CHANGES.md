@@ -5,6 +5,7 @@
 - Fix an issue where TLC plugin solution structures did not refresh correctly between runs
 - Fix an issue where update entries were incorrectly parsed as main executable inputs
 - Adjust the input entry order in the Kpax plugin so that each PDB entry is immediately followed by its corresponding chain
+- Add support in `selected_flags.txt` for specifying info messages, default values, and entry types for each flag
 
 # 2.0.0-beta.2
 - Safer handling of plugin output directories
