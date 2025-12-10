@@ -1,4 +1,14 @@
-# 2.0.0
+# 2.0.0-beta.3
+- Split Anaconda deployment into `sbl` and `sbl-doc` packages
+  - `sbl` includes compiled executables and scripts, Python modeuls, plugins for VMD, PyMOL, and web servers, and header/CMake files for developers.
+  - `sbl-doc` includes documentation sources, figures, examples, and demos only.
+
+# 2.0.0-beta.2
+- Safer handling of plugin output directories
+  - `$HOME` and the filesystem root can no longer be used as plugin output directories.
+  - If the chosen output directory already exists, it is automatically backed up to a versioned folder named `<name>_v<num>`.
+  
+# 2.0.0-beta.1
 - Introduce the Plugin Manager application to generate cross-platform GUI bundles (VMD, PyMOL, Web) from a single specification. Newly generated plugins include:
   - Applications/Space_filling_model_surface_volume/plugins
   - Applications/Space_filling_model_interface/plugins
