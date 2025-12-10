@@ -102,18 +102,16 @@ class SESC_prod_dataset:
     @staticmethod
     def moustache_plot(data, xlabels, ylabel, title, ofname):
         vmin = np.min(data); vmax = np.max(data)
-        vmin = 0; vmax = 1
-
-
+        vmin = min(vmin*0.995, 0.99); vmax = 1
 
         plt.figure(figsize=(8, 5))
         plt.boxplot(data, tick_labels=xlabels)
 
-        #plt.ylim(vmin, vmax)
+        plt.ylim(vmin, vmax)
         #plt.ticklabel_format(style='plain')
         #plt.ticklabel_format(useOffset=False)
         # plt.gca().yaxis.set_major_formatter('{x:.8f}') # OK
-        plt.gca().yaxis.set_major_formatter('{x:.3e}') # OK
+        # plt.gca().yaxis.set_major_formatter('{x:.3e}') # OK
 
         #ax = plt.gca()
         #print("YSCALE =", ax.get_yscale())
@@ -189,14 +187,25 @@ class SESC_prod_dataset:
 
         #print("here sci"); print(sci_time)
         #print("here tex"); print(tex_time)
-        tabular_times = SBL_pytools_latex.tabular(["min", "median", "max"], etas_tex, np_times, fmt="%.3e")
 
+
+        # ratio times: png
         ylabel = f"t_Exact/t_{bfgs_algo}"
         dirname = os.path.basename(idpath)
-        ofname_times = f"{idpath}/{dsname}-dataset-SC-ratios-times-{bfgs_algo}.png"
+        ofname_times_plot = f"{idpath}/{dsname}-dataset-SC-ratios-times-{bfgs_algo}.png"
         title = "Moustache plot for times ratios"
-        SESC_prod_dataset.moustache_plot(data_times, labels, ylabel, title, ofname_times)
-        print("Dumped ",ofname_times)
+        SESC_prod_dataset.moustache_plot(data_times, labels, ylabel, title, ofname_times_plot)
+        print("Dumped ",ofname_times_plot)
+
+        # ratio times: tabular
+        # tabular_times = SBL_pytools_latex.tabular(["min", "median", "max"], etas_tex, np_times, fmt="%.3e")
+        ofname_times_tex = f"{idpath}/{dsname}-dataset-SC-ratios-times-{bfgs_algo}.tex"
+        fp = open(ofname_times_tex, "w")
+        col_names = ["min", "median", "max"]
+        caption = fr"{dsname}: $\timeexact /" + r"\timebfgs$." if bfgs_algo.upper() == "BFGS" else r"\timelbfgs$."
+        label = f"fig:{dsname}-{bfgs_algo}"
+        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e", minipage=True))
+        fp.close()
 
         print("\n\n=== Median: value ratio for ", bfgs_algo)
         sci_value = ""
@@ -214,13 +223,21 @@ class SESC_prod_dataset:
 
         #print("here sci"); print(sci_value)
         #print("here tex"); print(tex_value)
-        tabular_values = SBL_pytools_latex.tabular(["min", "median", "max"], etas_tex, np_values, fmt="%.3e")
 
+        # ratio values: png
         ylabel = "F_eta(opt_Exact)/F_eta(opt_%s)" % bfgs_algo
-        ofname_values = f"{idpath}/{dsname}-dataset-SC-ratios-values-{bfgs_algo}.png"
+        ofname_values_plot = f"{idpath}/{dsname}-dataset-SC-ratios-values-{bfgs_algo}.png"
         title = "Moustache plot for values ratios"
+        SESC_prod_dataset.moustache_plot(data_values, labels, ylabel, title, ofname_values_plot)
+        print("Dumped ",ofname_values_plot)
 
-        SESC_prod_dataset.moustache_plot(data_values, labels, ylabel, title, ofname_values)
-        print("Dumped ",ofname_values)
+        # ratio values: tabular
+        ofname_values_tex = f"{idpath}/{dsname}-dataset-SC-ratios-values-{bfgs_algo}.tex"
+        fp = open(ofname_values_tex, "w")
+        col_names = ["min", "median", "max"]
+        caption = fr"{dsname}: $\Feta{{\optexact}} /" + r"\Feta{{\optbfgs}}$." if bfgs_algo.upper() == "BFGS" else r"\Feta{\optlbfgs}$."
+        label = f"fig:{dsname}-{bfgs_algo}"
+        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e", minipage=True))
+        fp.close()
 
-        return (tabular_times, ofname_times, tabular_values, ofname_values)
+        return (ofname_times_tex, ofname_times_plot, ofname_values_tex, ofname_values_plot)

@@ -105,7 +105,7 @@ class Project:
                         params_run.set_rd_index(0)
                     else:
                         params_run.set_rd_index(rd_index+1) #Add one to keep 0 as base index for the barycenter.
-                    
+
                     # store params_run if (i) we resume and the log does not exist (ii) we are not in resume mode
                     if self.m_options.m_resume is False or not params_run.log_exists():
                         params_run_list.append( params_run )
@@ -163,15 +163,15 @@ class Project:
 
         # First, some global stats
         # global analysis
-        (tabular_times, ofname_times, tabular_values, ofname_values) = \
+        (ofname_times_tex, ofname_times_plot, ofname_values_tex, ofname_values_plot) = \
             SESC_prod_dataset.dataset_analysis(self.m_options.m_idpath, self.m_options.m_ifpaths_list, self.m_ifpaths, self.m_options.m_dsname)
 
-        fp.write( SBL_pytools_latex.tex_figure(ofname_times, f"Dataset  {self.m_options.m_dsname}: ratios of running times"))
-        fp.write( SBL_pytools_latex.tex_figure(ofname_values, f"Dataset {self.m_options.m_dsname}: ratios of function values"))
+        SBL_pytools_latex.latex_input(ofname_times_tex)
+        fp.write( SBL_pytools_latex.tex_figure(ofname_times_plot, f"Dataset  {self.m_options.m_dsname}: ratios of running times"))
 
-        fp.write(r"\clearpage" + "\n")
-        fp.write( SBL_pytools_latex.table_from_tabular(tabular_times, f"{self.m_options.m_dsname}: time ratios", f"fig:{self.m_options.m_dsname}")  + "\n\n")
-        fp.write( SBL_pytools_latex.table_from_tabular(tabular_values, f"{self.m_options.m_dsname}: value ratios", f"fig:{self.m_options.m_dsname}") + "\n\n")
+        SBL_pytools_latex.latex_input(ofname_values_tex)
+        fp.write( SBL_pytools_latex.tex_figure(ofname_values_plot, f"Dataset {self.m_options.m_dsname}: ratios of function values"))
+
         fp.write(r"\clearpage" + "\n")
 
         # Second, one report per file

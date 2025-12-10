@@ -332,7 +332,7 @@ class SBL_pytools_latex:
         # template
         clr = ["|l|"] + ["r"] * d + ["|"]
         mixed = ''.join(clr)
-        tex = "\n" + r"\begin{tabular}{%s}" % mixed + "\n"
+        tex = r"\begin{tabular}{%s}" % mixed + "\n"
         tex += r"\hline" + "\n"
 
         # name of variables
@@ -365,14 +365,22 @@ class SBL_pytools_latex:
 
     # used to be: tabular_in_table
     @staticmethod
-    def table_from_data(cols_names, rows_names, values, caption, label, fmt="%.2f"):
-        tex = r"\begin{table}[htb]" + "\n"
+    def table_from_data(cols_names, rows_names, values, caption, label, fmt="%.2f", minipage=False):
+        tex = ""
+        if minipage:
+            tex += r"\begin{minipage}[t]{.45\linewidth}" + "\n"
+
+        tex += r"\begin{table}[htb]" + "\n"
         tex += r"\begin{center}"  + "\n"
         tex += SBL_pytools_latex.tabular(cols_names, rows_names, values, fmt)
         tex += r"\end{center}"  + "\n"
         tex += r"\caption{{\bf %s}}" % caption; tex += "\n"
         tex += r"\label{%s}" % label + "\n"
         tex += r"\end{table}"  + "\n"
+
+        if minipage:
+            tex += r"\end{minipage}" + "\n"
+
         return tex
 
     @staticmethod
