@@ -49,14 +49,14 @@ build-linux-master:
     - master
   script:
     - export CMAKE_BUILD_PARALLEL_LEVEL=1
-    - export PIXI_OUTPUT_DIR="artifacts/linux-64"
+    - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/linux-64"
     - mkdir -p "$PIXI_OUTPUT_DIR"
     # Build main runtime package `sbl`
     - pixi build -o "$PIXI_OUTPUT_DIR"
     # Build documentation-only package `sbl-doc` from pkg/sbl-doc
-    - cd pkg/sbl-doc
-    - pixi build -o "../../$PIXI_OUTPUT_DIR"
-    - cd ../..
+    - cd ${CI_PROJECT_DIR}/pkg/sbl-doc
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - cd ${CI_PROJECT_DIR}
     - ls -lh "$PIXI_OUTPUT_DIR"
     - |
       for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
@@ -79,12 +79,14 @@ build-osx-64-master:
     - develop
   script:
     - ulimit -n 4096
-    - export PIXI_OUTPUT_DIR="artifacts/osx-64"
+    - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/osx-64"
     - mkdir -p "$PIXI_OUTPUT_DIR"
     # Build main runtime package `sbl`
     - pixi build -o "$PIXI_OUTPUT_DIR"
     # Build documentation-only package `sbl-doc` from pkg/sbl-doc
-    - pixi build --manifest-path pkg/sbl-doc -o "$PIXI_OUTPUT_DIR"
+    - cd ${CI_PROJECT_DIR}/pkg/sbl-doc
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - cd ${CI_PROJECT_DIR}
     - ls -lh "$PIXI_OUTPUT_DIR"
     - |
       for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
@@ -107,12 +109,14 @@ build-osx-arm64-master:
     - master
   script:
     - ulimit -n 4096
-    - export PIXI_OUTPUT_DIR="artifacts/osx-arm64"
+    - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/osx-arm64"
     - mkdir -p "$PIXI_OUTPUT_DIR"
     # Build main runtime package `sbl`
     - pixi build -o "$PIXI_OUTPUT_DIR"
     # Build documentation-only package `sbl-doc` from pkg/sbl-doc
-    - pixi build --manifest-path pkg/sbl-doc -o "$PIXI_OUTPUT_DIR"
+    - cd ${CI_PROJECT_DIR}/pkg/sbl-doc
+    - pixi build -o "$PIXI_OUTPUT_DIR"
+    - cd ${CI_PROJECT_DIR}
     - ls -lh "$PIXI_OUTPUT_DIR"
     - |
       for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
