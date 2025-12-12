@@ -13,26 +13,6 @@ import time
 from SBL.Params_base import *
 from SESC_tools import *
 
-## Todo:
-# 1. isolate linalg procedure into a different class
-
-# In fact, a unique linalg procedure is used independently from the algorithm, "affine projection". Surprisingly this does not exist in classical librairies. I chose to keep it.
-
-# 2. remove all tol params and define a data member for tol
-
-#    def signsPython(self,x, tol=1e-12):
-#    def signs(self,x, tol=1e-12):
-#    def equal_signs(self,x, y, tol=1e-12):
-#    def equal_signs_listPython(self,I_plus, I_zero, I_minus, x, tol=1e-6):
-#    def equal_signs_list(self,I_plus, I_zero, I_minus, x, tol=1e-10, InSphere = False, verbose = False):
-#    def SphereIntersectionsPython(self,subC, subR, base=0, rtol=1e-12):
-#    def SphereIntersections(self,subC, subR, base=0, rtol=1e-12):
-#    def ClarkeComputation(self,x,I_plus, I_zero, I_minus, verbose_level=2, rtol=1e-7):
-# DONE
-
-# 3. create a data class : SESC_status ???
-# 4. isolate predicates ???
-
 #Enum class for trajectory types
 class Traj_type(Enum):
     TELEPORTATION = 1 # Is the min inside the current full dimensional cell
@@ -128,6 +108,7 @@ class Solver_via_clarke:
         self.m_C = None #set in __call()__
         self.m_R = None  #set in __call()__
         self.m_tol = 1e-12
+        self.m_sanity_tol = 1e-4
         self.m_num_iters = 0
         self.m_nmax = 1000
         self.m_indices = Indices()
@@ -193,7 +174,7 @@ class Solver_via_clarke:
         self.traj_summary()
         return self.m_sc_stats.m_traj[-1]
 
-    def compute_squared_radius(self, center):
+    def compute_squared_radius(self, center): #Compute the squared radius of our model. Modifies the corresponding attribute.
         sigma2 = 0
         (n,d) = self.m_data.shape
         for i in range(n):
@@ -201,10 +182,9 @@ class Solver_via_clarke:
         sigma2 = sigma2 / (n - 1)
         self.m_sc_stats.m_squared_radius = self.m_eta * sigma2
 
-    def objective_function(self, center):
+    def objective_function(self, center): #Compute the value of the objective function and counts the number of outliers.
         (n,d) = self.m_data.shape
         self.compute_squared_radius(center)
-
         res=0
         self.m_sc_stats.m_num_outliers = 0
         for i in range(n):
@@ -213,25 +193,23 @@ class Solver_via_clarke:
             res += max(0, cost_i)
         return res
 
-    # check the function value is stricly decreasing
-    def sanity_check(self):
+    def sanity_check(self):        # Check the function value is stricly decreasing. Returns nothing but modifies the attribute self.m_sanity.
         if len(self.m_sc_stats.m_F_traj)==1:
             return True
-        self.m_sc_stats.m_sanity = self.m_sc_stats.m_F_traj[-1] < self.m_sc_stats.m_F_traj[-2] + 0.0001
-        #print("avant dernier", self.m_sc_stats.m_F_traj[-2], " dernier", self.m_sc_stats.m_F_traj[-2]
+        self.m_sc_stats.m_sanity = self.m_sc_stats.m_F_traj[-1] < self.m_sc_stats.m_F_traj[-2] + self.m_sanity_tol
         if not(self.m_sc_stats.m_sanity):
             print("Error : F increased along the trajectory with eta =", self.m_eta, ". Last step was: ", self.m_sc_stats.m_traj_type[-1])
             pdb.set_trace()
         return self.m_sc_stats.m_sanity
 
-    def verification_line_descent(self, i):
+    def verification_line_descent(self, i): #a debug-function computing and returning the list of f_i(x) where x ranges among the already computed trajectory. 
         l = []
         for x in self.m_sc_stats.m_traj:
             l.append(np.linalg.norm(x - self.m_C[i]) - self.m_R[i])
         return l
 
-    def signsPython(self,x):
-        """
+    """def signsPython(self,x):
+       
         Classify indices based on ||x - C[i]||^2 - R[i]^2.
 
         Parameters
@@ -244,7 +222,7 @@ class Solver_via_clarke:
         Returns
         -------
         I_plus, I_zero, I_minus : lists of indices
-        """
+       
         # squared distances
         diffs = self.m_C - x
         sq_dists = np.sum(diffs**2, axis=1)
@@ -256,7 +234,7 @@ class Solver_via_clarke:
         I_zero  = np.where(np.abs(values) <= self.m_tol)[0].tolist()
         I_minus = np.where(values < -self.m_tol)[0].tolist()
 
-        return I_plus, I_zero, I_minus
+        return I_plus, I_zero, I_minus"""
 
     def signs(self,x):
         """
@@ -304,8 +282,8 @@ class Solver_via_clarke:
 
         return np.array_equal(sign_pattern(x), sign_pattern(y))
 
-    def equal_signs_listPython(self,I_plus, I_zero, I_minus, x):
-        """
+    """def equal_signs_listPython(self,I_plus, I_zero, I_minus, x):
+        
         Check if vector x induces the same sign partition as (I_plus, I_zero, I_minus).
 
         Parameters
@@ -316,7 +294,7 @@ class Solver_via_clarke:
         Returns
         -------
         bool
-        """
+        
         sq_dists = np.sum((self.m_C - x)**2, axis=1)
         values = sq_dists - self.m_R**2
 
@@ -327,7 +305,7 @@ class Solver_via_clarke:
             return False
         if np.any(values[I_minus] >= -self.m_tol):  # should all be strictly negative
             return False
-        return True
+        return True"""
 
     def equal_signs_list(self, x, InSphere = False, debug = False, new = False):
         """
@@ -379,71 +357,6 @@ class Solver_via_clarke:
                     if np.linalg.norm(self.m_C[i] - x) !=  self.m_R[i]:
                         return False
             return True
-
-
-    def F(self,x):
-        """
-        Compute F(C,R,x) = (1 - eta_prime)* sum_i max(0, ||x - C[i]||^2 - R[i]^2).
-
-        Parameters
-        ----------
-        C : (n, d) array (centers)
-        R : (n,) array (radii)
-        x : (d,) array (point)
-
-        Returns
-        -------
-        float
-        """
-        (n,d) = self.m_C.shape
-        eta_prime = (n/(n-1))*self.m_eta
-        #version numpy/pythonneries
-        #squared distances from x to each row of C
-        sq_dists = np.sum((self.m_C - x)**2, axis=1)
-        values = sq_dists - self.m_R**2
-        tmp = (1-eta_prime)*np.sum(np.maximum(0, values))
-        return tmp
-        """
-        version itérative classique
-        n,d = C.shape
-        tmp = 0
-        for i in range(n):
-        tmp += max(0,np.linalg.norm(C[i] - x)**2 - R[i]**2)
-        # print("Calcul de F", tmp)
-        return (1-eta_prime)*tmp"""
-
-
-    def affine_projectionPython(self,u, points):
-        """
-        Project point u onto the affine space spanned by `points`.
-
-        Parameters
-        ----------
-        u : (d,) ndarray
-        Point to project.
-        points : (n, d) ndarray
-        Points spanning the affine space.
-
-        Returns
-        -------
-        p : (d,) ndarray
-        Projection of u onto the affine hull of points.
-        """
-        points = np.asarray(points)
-        u = np.asarray(u)
-
-        # Choose reference point
-        x0 = points[0]
-
-        # Build basis of directions (columns are vectors spanning W)
-        directions = (points[1:] - x0).T   # shape (d, n-1)
-
-        # Project (u - x0) onto span(directions)
-        # Formula: proj = A (A^+ (u - x0)), where A^+ is pseudoinverse
-        A = directions
-        v = u - x0
-        alpha, *_ = np.linalg.lstsq(A, v , rcond=None)
-        return x0 + A @ alpha
 
     def affine_projection(self,u, points):
         """
@@ -539,40 +452,36 @@ class Solver_via_clarke:
 
     def LineDescent(self,x,u, new = False):
         """
-        Given a point x, a direction u, determine the first positive t such that x + tu is in a different cell than those determined indices I_plus, I_zero, I_minus,
+        Given a point x, a direction u, determine the first positive t such that x + tu is in a different cell than those determined indices I_plus, I_zero, I_minus. Modifies I_plus, I_zero, I_minus accordingly.
         assuming that for s positive small enough x+su has signs I_plus, I_zero, I_minus.
-        Return x+ tu and the new set indices I_plus, I_zero, I_minus at point x +tu.
+        Return x+ tu as well as the stepsize t. 
         Parameters
         ----------
-        C : (k, d) array
-        Centers c_i in rows.
-        R : (k,) array
-        Radii R_i (nonnegative).
-        I_plus : list
-        Set of indices contributing to the gradient
-        I_zero : list
-        Set of indices corresponding to the intersecting spheres
-        C_S : (d,) array
-        Center of the intersection of spheres
-        R_S : float
-        Radius of the intersection of spheres
-        Returns
-        -------
-        z : (d,) vector
-        Return x = tu such that t is the first positive number with x + tu in a different cell than those determined indices I_plus, I_zero, I_minus given.
+        x : (d,) vector
+        u : (d,) vector
+        new : boolean.
+        Used to differentiate between between taking into account the I_plusnew, I_zeronew, I_minusnew lists (computed by QP Clarke procedures) or the simple I_plus, I_zero, I_minus.
+        
+        Class attributes modified.
+        ----------
         I_plus: list
         Set of indices i with f_i(z) > 0
         I_zero : list
         Set of indices i with f_i(z) = 0
         I_minus : list
         Set of indices i with f_i(z) < 0
+        Returns
+        ---------
+        z : (d,) vector
+        Return x + tu such that t is the first positive number with x + tu in a different cell than those determined indices I_plus, I_zero, I_minus given.
+
         """
         ChangingIndices = [] #Sets of indices in I_plus U I_minus to which the final z belongs - usually a singleton.
-        u = u/np.linalg.norm(u)
+        u = u/np.linalg.norm(u) #Renormalization to diminish numerical errors.
         t = np.inf
-        if new:
+        if new: #When 
             I_plusminus_new = list(set(self.m_indices.m_I_plus_new).union(self.m_indices.m_I_minus_new)) #Union of I_plus and I_minus
-            #Calcul du premier indice de changement.
+            #Compute the first change of index
             for i in I_plusminus_new:
                 scal = 2*np.dot(u,x-self.m_C[i])
                 norme_xi = np.linalg.norm(x - self.m_C[i])**2
@@ -596,7 +505,6 @@ class Solver_via_clarke:
             if not(self.equal_signs_list(x +(t/2)*u, debug = True, new = True)):
                 print("Sign error new at some point. Step size :", t)
 
-            #print("LineDescent avec ChangingIndices:",ChangingIndices)
             for i in ChangingIndices:
                 if i in self.m_indices.m_I_plus_new:
                     self.m_indices.m_I_plus_new.remove(i)
@@ -606,9 +514,8 @@ class Solver_via_clarke:
             self.m_indices.m_I_plus = list(self.m_indices.m_I_plus_new)
             self.m_indices.m_I_zero = list(self.m_indices.m_I_zero_new)
             self.m_indices.m_I_minus = list(self.m_indices.m_I_minus_new)
-            #print("LineDescent avec ChangingIndices:",ChangingIndices)
             return x+t*u, t
-
+        
         I_plusminus = list(set(self.m_indices.m_I_plus).union(self.m_indices.m_I_minus)) #Union of I_plus and I_minus
         for i in I_plusminus:
             scal = 2*np.dot(u,x-self.m_C[i])
@@ -792,7 +699,7 @@ class Solver_via_clarke:
     def SphereIntersectionsPython(self, base=0):
         """
         Compute center and radius of the generic intersection of Euclidean spheres.
-        Parameters
+        Class attributed used
         ----------
         subC : (k, d) array, sub array of self.m_C
         Centers c_i in rows.
@@ -856,90 +763,37 @@ class Solver_via_clarke:
         return c_S, R_S
         #proj_L, N, info could also be returned if needed
 
-    def SphereIntersections(self, base=0):
-        """
-        Compute center and radius of the generic intersection of Euclidean spheres.
-        Iterative (non-vectorized) version.
-        """
-
-        subC = self.m_C[self.m_indices.m_I_zero_new]
-        subR = self.m_R[self.m_indices.m_I_zero_new]
-        k, d = subC.shape
-        assert subR.shape == (k,)
-        assert 0 <= base < k
-
-        # Build index list (no comprehension)
-        idx = []
-        for i in range(k):
-            if i != base:
-                idx.append(i)
-
-        # Construct A = C[idx] - C[base]
-        A = np.zeros((k - 1, d), dtype=float)
-        for row, i in enumerate(idx):
-            A[row] = subC[i] - subC[base]
-
-        # Compute s, s[i] = ||c_i||^2 - R_i^2
-        s = np.zeros(k, dtype=float)
-        for i in range(k):
-            s[i] = np.linalg.norm(subC[i])**2 - subR[i]**2
-
-        # Compute b = 0.5 * (s[idx] - s[base])
-        b = np.zeros(k - 1, dtype=float)
-        for row, i in enumerate(idx):
-            b[row] = 0.5 * (s[i] - s[base])
-
-        # Rank and nullspace via SVD (i.e, A = USV^t, S diag, U, V isometries)
-        U, S, Vt = np.linalg.svd(A, full_matrices=False)
-
-        # Pseudoinverse of A A^T
-        AAt = np.matmul(A, A.T)
-        AAt_pinv = np.linalg.pinv(AAt, rcond= self.m_tol)
-
-        # Projection onto L, the affine hull of the c[i]
-        def proj_L(x):
-            return x - np.matmul(A.T,(np.matmul(AAt_pinv,(np.matmul(A, x) - b))))
-
-        # Projection of c_base onto L
-        c0 = subC[base]
-        c_S = proj_L(c0)
-
-        # Radius computation
-        d2 = np.linalg.norm(c_S-c0)**2
-        r2 = subR[base]**2 - d2
-
-        """if r2 < -rtol * max(1.0, R[base] ** 2, d2):
-        raise ValueError(
-            "No real intersection: computed radius^2 is negative (%.3e)" % r2
-        )
-        """
-        R_S = np.sqrt(max(0.0, r2))
-        return c_S, R_S
-
     def ClarkeComputation(self,x):
         """
         Compute I_plus, I_zero, I_minus of the trajectory starting from x in our algorithm by computing the support of the Clarke gradient.
         Parameters
         ----------
-        C : (k, d) array
-        Centers c_i in rows.
-        R : (k,) array
-        Radii R_i (nonnegative).
-        x : (d,) array
-        Point from which the trajectory will start.
-        I_plus, I_zero, I_minus: three lists
-        Sets of indices I_plus, I_zeros, I_minus at point x.
+        x : (d,) vector
+        Current point.
+        
+        Class attributes used
+        ----------
+        m_indices.m_I_plus : list
+        List of indices i such that f_i(x) positive
+        m_indices.m_I_zero : list
+        List of indices i such that f_i(x) zero
+        m_indices.m_I_minus : list
+        List of indices i such that f_i(x) negative
+
+
+        Class atttributes modified
+        ----------
+        m_indices.m_I_plus_new : list
+        List of indices i such that the trajectory after x verifies f_i positive
+        m_indices.m_I_zero_new : list
+        List of indices i such that the trajectory after x verifies f_i zero
+        m_indices.m_I_minus_new : list
+        List of indices i such that the trajectory after x verifies f_i negative
 
         Returns
-        -------
-        I_plus_star : list
-        List of indices i such that the trajectory after x verifies f_i(y) positive
-        I_zero_star : list
-        List of indices i such that the trajectory after x verifies f_i(y) zero
-        I_minus_star : list
-        List of indices i such that the trajectory after x verifies f_i(y) negative
-
-        a boolean MinimumAttained which is true if 0 belong to the Clarke gradient, and False otherwise.
+        ---------
+        MinimumAttained : boolean
+        True if 0 belong to the Clarke gradient, and False otherwise.
         """
         #n,d = C.shape
         k_plus, k_zero  = len(self.m_indices.m_I_plus), len(self.m_indices.m_I_zero)
@@ -947,13 +801,13 @@ class Solver_via_clarke:
             return True #In this case, the minimum is attained.  Should not happen.
         barycentre = np.mean(self.m_C[self.m_indices.m_I_plus],axis = 0)
         grad_plus = (x - barycentre)*k_plus
-        A = (x - self.m_C[self.m_indices.m_I_zero]) #array whose vectors are 1/2(\nabla f_i) where i ranges among I_zero
-        facteur_norme = np.linalg.norm(grad_plus)
+        A = (x - self.m_C[self.m_indices.m_I_zero]) #array whose vectors are (1/2)*(\nabla f_i) where i ranges among I_zero
+        grad_norm = np.linalg.norm(grad_plus)
         # Define variables
         lmbda = cp.Variable(k_zero)
         # Constraints: 0 <= lambda_i <= 1
         #First check if 0 belongs to the Clarke gradient with the condition A.T@ lmbda = - grad_plus
-        constraints = [lmbda >= 0, lmbda <= 1,(1/facteur_norme)*(A.T @ lmbda + grad_plus) == 0]
+        constraints = [lmbda >= 0, lmbda <= 1,(1/grad_norm)*(A.T @ lmbda + grad_plus) == 0]
         prob = cp.Problem(cp.Minimize(0), constraints)
         prob.solve(solver="ECOS", verbose=False)
 
@@ -962,7 +816,7 @@ class Solver_via_clarke:
 
         # Define objective: || grad_plus + A lmbda ||^2 if 0 does not belong to the Clarke Gradient
         lmbda = cp.Variable(k_zero)
-        cost = cp.sum_squares((1/facteur_norme)*(grad_plus + A.T @ lmbda))
+        cost = cp.sum_squares((1/grad_norm)*(grad_plus + A.T @ lmbda))
         objective = cp.Minimize(cost)
         # Problem definition
         prob =  cp.Problem(objective, [lmbda >= 0, lmbda <= 1])
@@ -970,49 +824,21 @@ class Solver_via_clarke:
         prob.solve()
         coeff = lmbda.value
         if self.m_params_run.get_vbl() >1:
-            print("Norme carré gradient =", facteur_norme*facteur_norme*4*prob.value,"lmbda.value =", lmbda.value, "d'indice sortant, égal, entrant",[v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol],[v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ], [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol])
+            print("Squared norm of the generalized gradient:", grad_norm*grad_norm*4*prob.value,"lmbda.value =", lmbda.value, "Indices of spheres the trajectory is [leaving, staying on the boundary, entering]:",[v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol],[v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ], [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol])
         if prob.status != "optimal":
-            print("Computation of the generalized gradient is unstable")
+            print("Computation of the generalized gradient is unstable.")
+            
+        #Computing the new set of indices, storing them in I_plus_new, I_zero_new, I_minus_new to keep the previous sets of indices in memory.
+        
         self.m_indices.m_I_zero_new = [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ]
         NewI_plus = [v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol]
         self.m_indices.m_I_plus_new = self.m_indices.m_I_plus + NewI_plus
         NewI_minus = [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol]
         self.m_indices.m_I_minus_new = self.m_indices.m_I_minus + NewI_minus
+        
         if self.m_params_run.get_vbl() > 2:
-            self.m_indices.lengths()
-        #print("I_zero", self.m_indices.m_I_zero)
-        #print("I_zero_new", self.m_indices.m_I_zero_new)
+            self.m_indices.lengths() #Display the length of sets of indices.
         return False
-
-
-
-    def MinSphereIntersectionsPython(self,c_S, R_S):
-        """
-        Given a set of indices of intersecting spheres S=S_{I_zero}, a set of indices contributing to the gradient I_plus,
-        Return the argmin of f_{I_plus} restricted to S.
-        Parameters
-        ----------
-        I_plus : list
-            Set of indices contributing to the gradient
-        I_zero : list
-            Set of indices corresponding to the intersecting spheres
-        c_S : (d,) array
-            Center of the intersection of spheres
-        R_S : float
-            Radius of the intersection of spheres
-        Returns
-        -------
-        y : the argmin of f_{I_plus} restricted to S.
-        """
-        c_I_plus = np.mean(self.m_C[self.m_indices.m_I_plus_new],axis = 0)
-        p = affine_projection(c_I_plus, self.m_C[self.m_indices.m_I_zero_new])
-        u = c_I_plus - p
-        if np.dot(c_S - c_I_plus, u) >= 0:
-            u =  -u/np.linalg.norm(u)
-        else:
-            u = u/np.linalg.norm(u)
-        return c_S + R_S*u
-
 
     def save_traj(self):
             #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
@@ -1041,14 +867,11 @@ class Solver_via_clarke:
         Return the argmin of f_{I_plus} restricted to S.
         Parameters
         ----------
-        I_plus : list
-        Set of indices contributing to the gradient. Non-empty by assumption.
-        I_zero : list
-        Set of indices corresponding to the intersecting spheres
         c_S : (d,) array
         Center of the intersection of spheres
         R_S : float
         Radius of the intersection of spheres
+        
         Returns
         -------
         y : the argmin of f_{I_plus} restricted to S.
@@ -1073,13 +896,8 @@ class Solver_via_clarke:
             u = u/np.linalg.norm(u)
         return c_S + R_S*u
 
-    def stratified_descent(self, python= False):
+    def stratified_descent(self):
             """
-            Given set of centers C, array of radii R, returns one of the point x where F(z) = sum max(0, ||z - c_i||^2 - R_i^2) reaches its minimum.
-
-            Parameters
-            ----------
-            python : bool parameter choosing the use for pythonized functions or not.
             Returns
             -------
             x, where the minimum of F is reached.
@@ -1088,30 +906,29 @@ class Solver_via_clarke:
             self.m_num_iters = 0
             n, = self.m_R.shape
             self.m_nmax = n
-            #x = np.mean(C, axis = 0) #Initialization of the gradient descent with x_0 = barycenters
-            if self.m_params_run.m_random_init > 0:
+            if self.m_params_run.m_random_init > 0: #Initialization of the trajectory, possibly random
                 i = self.m_params_run.get_rd_index() % n
                 x = self.m_C[i]
                 t_ms = int(time.time() * 1000)   # current time in milliseconds
                 self.m_params_run.set_time_ms(t_ms)
-                if self.m_params_run.get_rd_index() == 0:
-                    x = self.m_bar_points
+                #if self.m_params_run.get_rd_index() == 0: #First among the different initialization is taken to be the barycenter fo 
+                    #x = self.m_bar_points
             else:
-                x = self.m_bar_points
+                x = self.m_bar_points #Classical init
 
             #Initializing the trajectory and its values.
             self.m_sc_stats.m_traj, self.m_sc_stats.m_F_traj, self.m_sc_stats.m_Izero_traj = [x], [self.objective_function(x)], [None]
-
+            #Initializing the sets of indices.
             self.m_indices.m_I_plus, self.m_indices.m_I_zero, self.m_indices.m_I_minus = self.signs(x)
             k = len(self.m_indices.m_I_zero)
+            #Checks if the given eta is OK. 
             if (1 - 1/self.m_nmax) < self.m_eta:
                 raise ValueError("Eta=", self.m_eta, " has been chosen larger than 1 - 1/n =", 1 - 1/n)
-            final_status = "Algorithme not finished"
+            final_status = "Algorithm not finished"
             MinimumAttained = False
 
             start = time.perf_counter()
             while not(MinimumAttained) and self.m_num_iters < self.m_nmax and self.sanity_check():
-
                 k = len(self.m_indices.m_I_zero)
                 self.m_sc_stats.m_dim.append(k)
                 if len(self.m_indices.m_I_plus) == 0:
@@ -1133,11 +950,8 @@ class Solver_via_clarke:
                     else:
                         self.m_sc_stats.m_traj_type.append(Traj_type(2))
                         direction_grad = barycentre_plus - x
-                        if python:
-                            y = self.LineDescentPython(x,direction_grad)
-                        else:
-                            y,t = self.LineDescent(x,direction_grad)
-                            self.m_sc_stats.m_stepsize_traj.append(t)
+                        y,t = self.LineDescent(x,direction_grad)
+                        self.m_sc_stats.m_stepsize_traj.append(t)
                         x = y
                 else:
                     MinimumAttained = self.ClarkeComputation(x)
@@ -1174,11 +988,11 @@ class Solver_via_clarke:
                                 # nb: frozenset is hashable
                                 sig  = (frozenset(self.m_indices.m_I_zero),frozenset(self.m_indices.m_I_minus))
                             if self.m_params_run.get_vbl()>1:
-                                self.m_params_run.write("SphereDescent teleportation")
+                                self.m_params_run.write("SphereDescent procedure leads to the minimum.")
                         else:
                             y = self.SphereDescent(c_S, R_S,x,y)
                             if self.m_params_run.get_vbl() > 1:
-                                self.m_params_run.write("SphereDescent Classique")
+                                self.m_params_run.write("SphereDescent procedure encounters a cell.")
                             self.m_sc_stats.m_stepsize_traj.append(np.linalg.norm(x-y))
                             x = y
                 self.m_sc_stats.m_traj.append(x) # update of the list of descent sequence.*
@@ -1194,16 +1008,15 @@ class Solver_via_clarke:
                         self.m_sc_stats.m_multiset_zerominus[sig] += 1
                     self.m_zerominus_prev = sig
 
-                _iters = self.m_num_iters +1
+                self.m_num_iters = self.m_num_iters +1
 
             if not(self.m_sc_stats.m_sanity):
                 x = self.m_sc_stats.m_traj[-2]
             stop = time.perf_counter()
 
             self.m_sc_stats.m_opt = x
-            ## self.m_sc_stats.m_opt_value = self.F(x)
             self.m_sc_stats.m_opt_value = self.objective_function(x)
-            self.m_sc_stats.m_time = stop-start
+            self.m_sc_stats.m_time = stop - start
 
             if self.m_params_run.get_vbl() >= 1:
                 msg = final_status + " after " + str(self.m_num_iters) + " steps."
@@ -1211,7 +1024,5 @@ class Solver_via_clarke:
 
             if self.m_scan_cells:
                 self.save_traj()
-
-
 
             return x
