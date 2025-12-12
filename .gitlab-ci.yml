@@ -74,7 +74,7 @@ build-osx-64-master:
   tags:
     - osx-64
   only:
-    - master
+    - develop
   script:
     - ulimit -n 4096
     - export PIXI_OUTPUT_DIR="artifacts/osx-64"
