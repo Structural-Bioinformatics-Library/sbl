@@ -54,7 +54,9 @@ build-linux-master:
     # Build main runtime package `sbl`
     - pixi build -o "$PIXI_OUTPUT_DIR"
     # Build documentation-only package `sbl-doc` from pkg/sbl-doc
-    - pixi build --manifest-path pkg/sbl-doc -o "$PIXI_OUTPUT_DIR"
+    - cd pkg/sbl-doc
+    - pixi build -o "../../$PIXI_OUTPUT_DIR"
+    - cd ../..
     - ls -lh "$PIXI_OUTPUT_DIR"
     - |
       for pkg in "$PIXI_OUTPUT_DIR"/*.conda; do
