@@ -265,7 +265,6 @@ class AF_filtrations_analysis:
 
     def __init__(self, params_run):
         self.m_params_run = params_run
-        self.m_tex_incl_dir = "filtrations" # todo: remove
 
         self.m_is_AF_model = False
         ifpath = params_run.get_attr("m_ifpath")
@@ -291,7 +290,7 @@ class AF_filtrations_analysis:
         self.m_pLDDT_pairs_reindexed = None # used to run UF on a subset of a.a.
         self.m_uf_wrapper_pLDDT = None
 
-        self.m_figs_infos = []
+        self.m_figs_fpathTitle_pairs = []
         self.m_filtrations_result = None
 
         self.m_PDstats_pLDDT = None
@@ -357,7 +356,9 @@ class AF_filtrations_analysis:
 
         title = "Persistence diagram using pLDDT"
         self.m_uf_wrapper_pLDDT.plot_PD(ofpath, title, self.m_params_run.m_dump_per_model, view=False)
-        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
+        #[elf.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
+        self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
+
 
         # 3. arity plot
         title = "Union-Find using -pLDDT"
@@ -476,7 +477,8 @@ class AF_filtrations_analysis:
         if self.m_params_run.m_dump_per_model:
             plt.savefig(ofpath)
             print("Dumped ",ofpath)
-        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
+        # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
+        self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
 
         if self.m_params_run.view():
             plt.show()
@@ -552,7 +554,7 @@ class AF_filtrations_analysis:
         # arity signature
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         arity_triples = self.CDF_inverse(self.m_unique_arities, Ca_cdf)
-        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
         self.m_filtrations_result.set_PDstats_arity(self.m_PDstats_arity)
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
@@ -573,12 +575,13 @@ class AF_filtrations_analysis:
 
         # self.plot_PD(PD_pts, title, filetag)
         Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, self.m_params_run.m_dump_per_model, view=False)
-        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
+        # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
+        self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
 
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_infos)
+        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
 
     def arity_pLDDT_scatter_plot(self, radius):
         #ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
@@ -595,7 +598,9 @@ class AF_filtrations_analysis:
         plt.savefig(ofpath)
         plt.close()
         print("Dumped ",ofpath)
-        self.m_figs_infos.append( (os.path.basename(ofpath), title) )
+        # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
+        self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
+
 
     def run(self):
         # loading the model
@@ -626,13 +631,16 @@ class AF_filtrations_analysis:
             self.m_filtrations_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
 
         # finalize report -- todo:fix gen-arity
-        # print(self.m_figs_infos)
+        # print(self.m_figs_fpathTitle_pairs)
         caption = "%s; %d amino acids" % (re.sub("_", r"\_", self.m_params_run.getattr("m_ifname")), self.get_N())
         caption += ". Quantile-arity signature " + str(self.m_filtrations_result.m_arity_triple_list)
         caption = "pipo"
         tex_label = "fig:arity-analysis-%s" % self.m_params_run.get_ifname_ns()
 
-        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_infos, 2, self.m_tex_incl_dir, True)
+        # NB: tex report generated in the directory containing the images
+        #tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_fpathTitle_pairs, 2, self.m_tex_incl_dir, True)
+        tex = SBL_pytools_latex.figs_in_tabular(caption, tex_label, self.m_figs_fpathTitle_pairs, 2, None, True)
+
         # tex_fpath = "%s/%s-figs.tex" % (self.m_odir, self.m_params_run.get_ifname_ns())
         tex_fpath = self.m_params_run.get_ofpath("-figs.tex")
 
@@ -670,7 +678,9 @@ class AF_filtrations_analysis:
 
             if len(ofpaths)==1:
                 self.m_params_run.write("Dumped " + ofpaths[0])
-                self.m_figs_infos.append( (os.path.basename(ofpaths[0]), "3D view") )
+                # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpaths[0]), "3D view") )
+                self.m_figs_fpathTitle_pairs.append( (ofpaths[0], "3D view") )
+
             else:
                 self.m_params_run.write("Dumped " + ofpaths)
 

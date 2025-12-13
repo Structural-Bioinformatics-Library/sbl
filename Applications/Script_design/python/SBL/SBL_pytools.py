@@ -18,6 +18,8 @@ import math
 from PIL import Image
 import glob
 
+## images are to be displayed in a tex report. this function computes the opt layout
+## using the sizes (w,h) upon converting pdf images to png if needed
 def get_optimal_layout(images):
     # SETTINGS
     A4_WIDTH_MM = 210 - 30    # textwidth approx (adjust)
@@ -25,8 +27,19 @@ def get_optimal_layout(images):
     COLSEP_MM = 3
     ROWSEP_MM = 3
 
+    # convert pdf to png if needed
+    images_png = []
+    for image in images:
+        if image.endswith(".pdf"):
+            image_png = re.sub(r"\.pdf", ".png", image)
+            if not os.path.exists(image_png):
+                cmd = f"convert {image} {image_png}"; os.system(cmd)
+            images_png.append(image_png)
+        else:
+            images_png.append(image)
+
     # Load all images
-    sizes = [Image.open(f).size for f in images]  # [(w,h), ...]
+    sizes = [Image.open(f).size for f in images_png]  # [(w,h), ...]
     n = len(sizes)
 
     # Assume all images similar shape (typical for figure series)
@@ -276,7 +289,7 @@ class SBL_pytools_latex:
                # last pict: finish line
                 if i == num_cols-1 or n_figs==len(fpath_name_pairs)-1:
                     if incl_prefix is None:
-                        incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0])
+                        incl = f"{fpath_name_pairs[n_figs][0]}"
                     else:
                         incl = "%s/%s" % (incl_prefix, os.path.basename(fpath_name_pairs[n_figs][0]))
 
@@ -295,7 +308,7 @@ class SBL_pytools_latex:
                 else:
                     # incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0]) if incl_prefix is not None else fpath_name_pairs[n_figs][0]
                     if incl_prefix is None:
-                        incl = "%s/%s" % (incl_prefix,fpath_name_pairs[n_figs][0])
+                        incl = f"{fpath_name_pairs[n_figs][0]}"
                     else:
                         incl = "%s/%s" % (incl_prefix, os.path.basename(fpath_name_pairs[n_figs][0]))
 
