@@ -15,12 +15,13 @@ The SBL consists of several software tiers:
 
 \li Compiled executables and scripts, Python modules
 \li Plugins for VMD, PyMOL, and web servers
-\li Include files for developers
 \li Documentation
+\li C++ include files for developers
 
-The installation procedures described below mainly focus on installing the compiled executables 
-and scripts, as well as the plugins for VMD, PyMOL, and web servers.
+<br><p><b> Executables, scripts, python modules.</b>
+The installation procedures described below mainly focus on installing the compiled executables and scripts, as well as the plugins for VMD, PyMOL, and web servers.
 
+<br><p><b> Documentation.</b>
 The SBL documentation is accessible in two ways:
 \li Online: Accessible directly from https://sbl.inria.fr/doc/ and https://sbl.inria.fr/doc/topics.html
 \li Local installation: To generate the documentation locally, clone the SBL Git repository and run the following commands:
@@ -40,9 +41,10 @@ There are three main options to use the \SBL:
 \li Singularity image file (Linux 64)
 
 \li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
+<br><p><b> C++ include files.</b> Developers
+should git clone the sbl to reuse the C++ packages provides.
 
-
-\section install-quick-pixi Installing and using SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
+\section install-quick-pixi Installing the SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We deploy two packages, \c sbl and \c sbl-doc, to the Anaconda \c sbl channel. Using Pixi, you can install them easily.
@@ -153,7 +155,7 @@ pixi add "sbl/label/dev::sbl-doc" # Optional: install the documentation package
 The remaining steps (installation, plugin setup, and web launcher usage)
 are identical to those described for the stable Pixi environment above.
 
-\section install-simg Using the SBL via a Singularity image file (all Linux OS)
+\section install-simg Installing the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection install-simg-intro Singularity containerization
@@ -214,7 +216,7 @@ You can browse SBL commands and library files by entering the container shell wi
     singularity shell SBL.simg
 
 
-\section install-dependencies Compilation dependencies  (Advanced)
+\section install-dependencies (Advanced) Compilation dependencies  
 \sbl_comment{%%i%%%%%%%%%%%%%ste%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The section presents the dependencies required  to install and compile the SBL.
@@ -327,7 +329,6 @@ The \Eigen library is used for linear algebra, in particular to represent matric
 If the \Eigen is installed in a non standard location, the EIGEN_DIR environment variable needs to point to the root directory of the \Eigen library.
 
 \subsection install-dependencies-opt (Specific) Optimization
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
@@ -458,7 +459,7 @@ of \OpenMP for parallelizing the for loops.
 
 
 
-\section install-with-compilation Using the SBL via compilation and installation (Advanced)
+\section install-with-compilation (Advanced) Using the SBL via compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -587,7 +588,7 @@ use the \SBL library as a header-only library.
 \endverbatim
 \sbl_end{remark}
 
-\section install-advanced Using the SBL: advanced compilation and installation  (Advanced)
+\section install-advanced (Advanced) Additional compilation and installation options
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
@@ -620,12 +621,13 @@ corresponding environment variables have been set :
 <li> PYTHONPATH for Python modules.</li>
 </ul>
 For example, unix users equipped with a zsh shell should set the
-environment variables as follows:
+environment variables to use to installed python modules:
 \verbatim
 > export PATH=$PATH:\</path/to/local/install/directory\>/bin
 > export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
 \endverbatim
-With zsh for example
+Similarly, developers may directly address the python modules available in the cloned directory
+as follows:
 \verbatim
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python/SBL
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
