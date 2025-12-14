@@ -39,7 +39,7 @@ corresponding matrix \eql{W=(\wij)_{ij}} is passed to  spectral clustering to
 infer a predefined number of domains/clusters \eql{k} -- a number which is subsequently
 optimized.
 
-This package implements \latex{\spectraldom} \cite cazals2024simpler,
+This package implements \latex{\spectraldom} \cite cazals2025simpler,
 which simplifies and extends the original \latex{\spectrus} algorithm, offering three modes:
 
 \li Spectraldom_ENM: the original \latex{\spectrus} mode \cite ponzoni2015spectrus,
@@ -162,7 +162,7 @@ by the MSA.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 The SBL provides VMD, PyMOL, and Web plugins for `sbl-spectraldom-run.py`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
 the PyMOL plugin by running `sbl_spectraldom` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
-`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-spectraldom-plugin, GUI} and capabilities. 
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-spectraldom-plugin, GUI} and capabilities.
 
 \sbl_begin_fig{sbl-spectraldom-plugin.png, sbl-spectraldom plugin user interface., fig-sbl-spectraldom-plugin}
 The user interface for the sbl-spectraldom plugin. The typical workflow is:
@@ -176,7 +176,7 @@ Step 7: Review the quality scores plot in the GUI.
 Step 8: (Optional) Use the update panel to view the results of different k values in the viewer.
 \sbl_end_fig
 
-\sbl_begin{remark} 
+\sbl_begin{remark}
 To use the MSA mode for these plugins, the user needs to prepare the input file as below.
 \sbl_end{remark}
 
@@ -184,9 +184,9 @@ To use the MSA mode for these plugins, the user needs to prepare the input file 
 import os, subprocess
 
 
-py = subprocess.run("which python3", 
+py = subprocess.run("which python3",
 	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
-pdb_align_exe = subprocess.run("which sbl-pdb-align.py", 
+pdb_align_exe = subprocess.run("which sbl-pdb-align.py",
 	shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8').strip()
 
 cmd = "%s %s -f 1ake.pdb 4ake.pdb --chains A A --output-dir ." % (py, pdb_align_exe)
@@ -198,7 +198,7 @@ os.system(cmd)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We now review the main steps of the algorithm, see
-\cite ponzoni2015spectrus and \cite cazals2024simpler.
+\cite ponzoni2015spectrus and \cite cazals2025simpler.
 The user is also referred to Section \ref sec-Spectraldom-impl
 for more details on the C++ classes involved.
 
@@ -323,7 +323,7 @@ score retained for that value of \eql{k} reads as
 
 \anchor eq-spectrusscore
 \f{equation}
-\spectrusscore{k}{n} = \frac{\kmratiokn{k}{n}}{\kmratiorefkn{k}{n}}.
+\spectrusscore{k}{n} = \frac{\kmratiorefkn{k}{n}}{\kmratiokn{k}{n}}.
 \f}
 
 <b>Repeats.</b> For a fixed value of k, we perform \eql{N_r=10} repeats,
@@ -344,6 +344,17 @@ On the quality plots, the values of \eql{k} such
 that primary sequence size divided by the number of domains is less
 than 35 amino acids (default size for a helix) are shaded, as decomposing a structure
 into SSE is not the goal pursued.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+With respect to \ref eq-spectrusscore .
+Eq. (2) in the Spectrus paper  \cite ponzoni2015spectrus uses a ratio of distances
+dist_to_second_nearest_neighbor(NN)/dist_to_first_nearest_neighbor(NN) and therefore a normalization
+rho(Q)/rho_ref(Q) -- the larger the better.
+ Since the ratio dist_to_second_NN/dist_to_first_NN is numerically unstable,
+we  use instead dist_to_first_NN/dist_to_second_NN, with two implications:
+(i) the smaller the better, and (ii) the normalization becomes rho_ref(Q)/rho(Q)
+-- whence Eq. \ref eq-spectrusscore.
 \sbl_end{remark}
 
 \subsection sec-spectraldom-opt-params Hyper-parameters: comments
@@ -407,7 +418,7 @@ MSA position:
 \anchor def-valid-msa-struct-none
 \sbl_begin{definition}
 Consider a MSA and the associated structures.  A position of the MSA
-is valid if it is valid if the sense of Def. \ref def-valid-msa-none 
+is valid if it is valid if the sense of Def. \ref def-valid-msa-none
 with no gap tolerated, and if the residue
 associated to a MSA position is present in every structure.
 \sbl_end{definition}
@@ -491,10 +502,11 @@ Naturally, the corresponding assert is discarded for optimized compiled codes.
 \sbl_comment{todo: mention Dist or Dist2 functor in k-means: curr imple uses Distance ... possible expand}
 
 <br><p><b> Prefactors for kmeans.</b>
-Prefactors are the denominators involved in Eq. \ref eq-spectrusscore .
+Prefactors are used in Eq. \ref eq-spectrusscore .
 They are simply computed by running \latex{\kmeanspp} for random points
 on the unit sphere \eql{\Sd{k-1}}, for various values of \eql{k}.
-In practice, a table is stored in a cpp file at compile time, see below.
+In practice, a table is stored in a cpp file at compile time, see
+<em>Handling prefactors </em> below.
 
 
 <br><p><b> Spectraldom.</b> We finally arrive
@@ -549,7 +561,7 @@ to compute \latex{\rmsdcomb} using the package \sbl_ref_package{Molecular_distan
 
 <br><p><b> Reducing fragmentation:  sbl-spectraldom-defrag.py</b>:
 a script used to remove fragmentation of the domains identified. See
-paper \cite cazals2024simpler for details.
+paper \cite cazals2025simpler for details.
 
 <br><p><b> Handling prefactors.</b>  To compute and manipulate
 prefactors involved in the scores \eql{\spectrusscore{k}{n}}, the
@@ -561,6 +573,22 @@ for random points on a sphere of various dimension, and generates a csv file con
 \li sbl-spectraldom-prefactor-header-writer.py : using the previous csv file, generates kmeans-prefactors.hpp,
 which is used to compile \latex{\sblspectraldom}.
 
+Using these, proceed as follows:
+\verbatim
+// 1. Generate prefactors.csv
+sbl-spectraldom-generate-prefactor.exe --min_k 2 --max_k 20
+
+// 2. Generate kmeans-prefactors.hpp, which contains a lookup table
+scripts/sbl-spectraldom-prefactor-header-writer.py -f build/prefactors.csv
+
+// 3. Compile again sbl-spectraldom.exe
+\endverbatim
+
+\sbl_begin{remark}
+Because of the lookup table, the function
+<em> Spectraldom_scores get_normalized_spectraldom_score(K_means_scores s, unsigned k, unsigned n) </em>
+checks that the value of \eql{k} requested is present in the lookup table.
+\sbl_end{remark}
 
 \section sec-spectraldom-jupyter   Jupyter demo
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
