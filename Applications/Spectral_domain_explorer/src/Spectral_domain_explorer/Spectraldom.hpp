@@ -278,8 +278,8 @@ public :
   // 1. the smaller the better
   // 2. the normalization becomes rho_ref(Q)/rho(Q)
   Spectraldom_scores get_normalized_spectraldom_score(K_means_scores s, unsigned k, unsigned n){
-	unsigned last = prefactor::M_ik_to_k_map.back(); // largest value of k in the table
-	assert(k <= last);
+	unsigned max_k = prefactor::get_max_k(); // largest value of k in the table
+	assert(k <= max_k);
 	return Spectraldom_scores(s,  prefactor::get_value(k,n) / s.get_dist_ratio_d1_d2() );}
 
   void dump_scores(std::vector<Spectraldom_scores>&,std::string);
