@@ -158,63 +158,7 @@ are identical to those described for the stable Pixi environment above.
 \section install-simg Installing the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection install-simg-intro Singularity containerization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity</a> is a containerization
-paradigm allowing for fast, isolated, secure, and portable execution of any application
-on all Linux systems. It's more agile and reliable than a virtual machine, while being
-extremely easy to use and deploy.
-
-Singularity image files are read-only files containing one or more applications plus
-the whole environment (libraries, environment, etc.) needed for those applications to run.
-A priori, the container's filesystem is completely isolated from the one of the machine
-hosting it. Nonetheless, there are specific locations that are bound by default to the
-host filesystem: \$HOME, /proc, /dev, /tmp, /sys, and \$PWD paths and all their
-subdirectories will be mapped to the corresponding ones on the host machine, in order to
-allow for communication between the container and the machine.
-The
-<a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity User Guide</a> is helpful
-in explaining how other locations on the host machine can be mapped into the container.
-
-In order to browse the content of a Singularity image file, a shell can be instantiated
-with the command
-
-\code{.sh}
-singularity shell <container>.simg
-\endcode
-
-where <container>.simg is the name of the image file.
-
-Nonetheless, is not needed to access the container's shell for using the container's
-executables: any resource included in a container can be used via the command
-
-\code{.sh}
-singularity exec <container>.simg <command>
-\endcode
-
-where <command> is any command the container shell can parse.
-
-
-\subsection install-simg-img SBL Singularity image file
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A Singularity image file containing the whole installation of SBL is maintained by ABS.
-In order to use it:
-
-\li <a HREF="https://sylabs.io/guides/3.0/user-guide/installation.html">Install Singularity</a>
-on your Linux OS
-
-\li Download the SBL.simg file
-
-\li Use any of the SBL commands by typing
-
-    singularity exec SBL.simg <sbl-command>
-
-You can browse SBL commands and library files by entering the container shell with
-
-    singularity shell SBL.simg
-
+Available upon request.
 
 \section install-dependencies (Advanced) Compilation dependencies  
 \sbl_comment{%%i%%%%%%%%%%%%%ste%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -518,7 +462,8 @@ Then restart your terminal or run \c source \c ~/.bashrc (or \c ~/.zshrc) to app
 
 <p> To compile and install the library from this source code, \CMake
 is used. The version 3.16 or later of \CMake is recommended.  Note
-that the following installation requires root privileges: if you do
+that the following installation requires root privileges to install
+in a system related directory. If  you do
 not have them, refer to section \ref install-advanced-directory.
 
 <p>   The installation runs through four steps:
@@ -597,11 +542,11 @@ different parts of the library, and installing it.
 \subsection install-advanced-directory Non standard installation directory
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When installing the \SBL library, one may not have the root
-    privileges, may want to install the \SBL into a local
-    directory. Doing so merely requires setting the cmake variable
-    CMAKE_INSTALL_PREFIX to your local install directory when running
-    cmake:
+When installing the \SBL library, one may not have the root privileges, 
+and/or may want to install the \SBL into a local    directory. 
+Doing so merely requires setting the cmake variable
+CMAKE_INSTALL_PREFIX to your local install directory when running
+cmake:
 
 \verbatim
 > cmake -S \</path/to/sbl/directory\> -B build_sbl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\</path/to/local/install/directory\>
