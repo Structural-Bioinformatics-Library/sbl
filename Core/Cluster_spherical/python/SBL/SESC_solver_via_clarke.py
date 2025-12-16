@@ -174,7 +174,10 @@ class Solver_via_clarke:
         self.traj_summary()
         return self.m_sc_stats.m_traj[-1]
 
-    def compute_squared_radius(self, center): #Compute the squared radius of our model. Modifies the corresponding attribute.
+    def compute_squared_radius(self, center):
+        """
+        Compute the squared radius of our model. Modifies the corresponding attribute.
+        """
         sigma2 = 0
         (n,d) = self.m_data.shape
         for i in range(n):
@@ -182,7 +185,10 @@ class Solver_via_clarke:
         sigma2 = sigma2 / (n - 1)
         self.m_sc_stats.m_squared_radius = self.m_eta * sigma2
 
-    def objective_function(self, center): #Compute the value of the objective function and counts the number of outliers.
+    def objective_function(self, center):
+        """
+        Compute the value of the objective function and counts the number of outliers.
+        """
         (n,d) = self.m_data.shape
         self.compute_squared_radius(center)
         res=0
@@ -193,7 +199,10 @@ class Solver_via_clarke:
             res += max(0, cost_i)
         return res
 
-    def sanity_check(self):        # Check the function value is stricly decreasing. Returns nothing but modifies the attribute self.m_sanity.
+    def sanity_check(self):
+        """
+        Check the function value is stricly decreasing among the trajectory. Returns nothing but modifies the attribute self.m_sanity.
+        """
         if len(self.m_sc_stats.m_F_traj)==1:
             return True
         self.m_sc_stats.m_sanity = self.m_sc_stats.m_F_traj[-1] < self.m_sc_stats.m_F_traj[-2] + self.m_sanity_tol
@@ -202,39 +211,22 @@ class Solver_via_clarke:
             pdb.set_trace()
         return self.m_sc_stats.m_sanity
 
-    def verification_line_descent(self, i): #a debug-function computing and returning the list of f_i(x) where x ranges among the already computed trajectory. 
+    def verification_line_descent(self, i):
+        """
+        Debug-function computing and returning the list of f_i(x) where x ranges among the already computed trajectory.
+
+        Parameter
+        ----------
+        i : int
+
+        Returns
+        -------
+        List of f_i(x) where x ranges among the already computed trajectory.
+        """
         l = []
         for x in self.m_sc_stats.m_traj:
             l.append(np.linalg.norm(x - self.m_C[i]) - self.m_R[i])
         return l
-
-    """def signsPython(self,x):
-       
-        Classify indices based on ||x - C[i]||^2 - R[i]^2.
-
-        Parameters
-        ----------
-        x : (d,) array
-        C : (n, d) array
-        R : (n,) array
-        tol : tolerance for zero check
-
-        Returns
-        -------
-        I_plus, I_zero, I_minus : lists of indices
-       
-        # squared distances
-        diffs = self.m_C - x
-        sq_dists = np.sum(diffs**2, axis=1)
-
-        # compare with radii squared
-        values = sq_dists - self.m_R**2
-
-        I_plus  = np.where(values > self.m_tol)[0].tolist()
-        I_zero  = np.where(np.abs(values) <= self.m_tol)[0].tolist()
-        I_minus = np.where(values < -self.m_tol)[0].tolist()
-
-        return I_plus, I_zero, I_minus"""
 
     def signs(self,x):
         """
@@ -264,9 +256,6 @@ class Solver_via_clarke:
                 I_zero.append(i)
         return I_plus, I_zero, I_minus
 
-    # xfc: why not the previous one?
-    #Réponse : signs est appelé uniquement à l'initialisation pour déterminer les signes.
-    #Equal signs ne demande pas à vérifier l'égalité
     def equal_signs(self,x, y):
         """
         Check if x and y share the same sign pattern for
@@ -282,30 +271,6 @@ class Solver_via_clarke:
 
         return np.array_equal(sign_pattern(x), sign_pattern(y))
 
-    """def equal_signs_listPython(self,I_plus, I_zero, I_minus, x):
-        
-        Check if vector x induces the same sign partition as (I_plus, I_zero, I_minus).
-
-        Parameters
-        ----------
-        I_plus, I_zero, I_minus : lists of indices (reference classification)
-        x : (d,) array
-
-        Returns
-        -------
-        bool
-        
-        sq_dists = np.sum((self.m_C - x)**2, axis=1)
-        values = sq_dists - self.m_R**2
-
-        # check each group
-        if np.any(values[I_plus] <= self.m_tol):  # should all be strictly positive
-            return False
-        if np.any(np.abs(values[I_zero]) > self.m_tol):  # should all be close to zero
-            return False
-        if np.any(values[I_minus] >= -self.m_tol):  # should all be strictly negative
-            return False
-        return True"""
 
     def equal_signs_list(self, x, InSphere = False, debug = False, new = False):
         """
@@ -358,7 +323,7 @@ class Solver_via_clarke:
                         return False
             return True
 
-    def affine_projection(self,u, points):
+    def affine_projection(self,u,points):
         """
         Project point u onto the affine space spanned by `points`.
 
@@ -395,66 +360,12 @@ class Solver_via_clarke:
         proj = np.matmul(A, coeffs)
         return x0 + proj
 
-    def LineDescentPython(self,x,u):
-        """
-        Given a point x, a direction u, determine the first positive t such that x + tu is in a different cell than those determined indices I_plus, I_zero, I_minus,
-        assuming that for s positive small enough x+su has signs I_plus, I_zero, I_minus.
-        Return x+ tu and the new set indices I_plus, I_zero, I_minus at point x +tu.
-        Parameters
-        ----------
-        C : (k, d) array
-            Centers c_i in rows.
-        R : (k,) array
-            Radii R_i (nonnegative).
-        I_plus : list
-            Set of indices contributing to the gradient
-        I_zero : list
-            Set of indices corresponding to the intersecting spheres
-        C_S : (d,) array
-            Center of the intersection of spheres
-        R_S : float
-            Radius of the intersection of spheres
-        Returns
-        -------
-        z : (d,) vector
-           Return x = tu such that t is the first positive number with x + tu in a different cell than those determined indices I_plus, I_zero, I_minus given.
-        I_plus: list
-            Set of indices i with f_i(z) > 0
-        I_zero : list
-            Set of indices i with f_i(z) = 0
-        I_minus : list
-            Set of indices i with f_i(z) < 0
-        """
-        ChangingIndices = [] #Sets of indices in I_plus U I_minus to which the final z belongs - usually a singleton.
-        I_plusminus = list(set(self.m_indices.m_I_plus).union(self.m_indices.m_I_minus)) #Union of I_plus and I_minus
-        t = np.inf
-        norme_u = np.linalg.norm(u)**2
-        for i in I_plusminus:
-            scal = 2*np.dot(u,x-self.m_C[i])
-            norme_xi = np.linalg.norm(x - self.m_C[i])**2
-            roots = np.roots([norme_u, scal, norme_xi - self.m_R[i]**2])
-            # Keep only real, positive roots
-            positive_real_roots = [r.real for r in roots if np.isreal(r) and r.real > self.m_tol]
-            if positive_real_roots:
-                t_temp = min(positive_real_roots)
-                if t_temp  < t:
-                    t = t_temp
-                    ChangingIndices = [i]
-        if self.m_numiters > 390:
-            print(ChangingIndices)
-        for i in ChangingIndices:
-            if i in self.m_indices.m_I_plus:
-                self.m_indices.m_I_plus.remove(i)
-            else:
-                self.m_indices.m_I_minus.remove(i)
-            self.m_indices.m_I_zero.append(i)
-        return x+t*u
-
     def LineDescent(self,x,u, new = False):
         """
         Given a point x, a direction u, determine the first positive t such that x + tu is in a different cell than those determined indices I_plus, I_zero, I_minus. Modifies I_plus, I_zero, I_minus accordingly.
         assuming that for s positive small enough x+su has signs I_plus, I_zero, I_minus.
-        Return x+ tu as well as the stepsize t. 
+        Return x+tu as well as the stepsize t.
+        
         Parameters
         ----------
         x : (d,) vector
@@ -464,12 +375,13 @@ class Solver_via_clarke:
         
         Class attributes modified.
         ----------
-        I_plus: list
+        m_indices.m_I_plus: list
         Set of indices i with f_i(z) > 0
-        I_zero : list
+        m_indices.m_I_zero : list
         Set of indices i with f_i(z) = 0
-        I_minus : list
+        m_indices.m_I_minus : list
         Set of indices i with f_i(z) < 0
+
         Returns
         ---------
         z : (d,) vector
@@ -536,7 +448,7 @@ class Solver_via_clarke:
                 else:
                     if t_temp == t:
                         ChangingIndices.append(i)
-
+3
         if not(self.equal_signs_list(x +(t/2)*u, debug = True, new = False)):
             print("Sign error at some point. Step size :", t)
 
@@ -546,68 +458,7 @@ class Solver_via_clarke:
             else:
                 self.m_indices.m_I_minus.remove(i)
             self.m_indices.m_I_zero.append(i)
-        #print("LineDescent avec ChangingIndices:",ChangingIndices)
         return x+t*u, t
-
-    def SphereDescentPython(self,c_S,R_S,x,y, I_plus, I_zero, I_minus):
-        """
-        Given two points x, y on an intersection of sphere with center C_S and radius R_S, determine
-        the point at which the geodesic [x,y] on the sphere S leaves the cell or (or y if y lies on the same cell as x)
-        Also return the new signs [I_plus, I_zero, I_minus] at this point.
-        Parameters
-        ----------
-        C : (k, d) array
-        Centers c_i in rows.
-        R : (k,) array
-        Radii R_i (nonnegative).
-        I_plus : list
-        Set of indices contributing to the gradient
-        I_zero : list
-        Set of indices corresponding to the intersecting spheres
-        C_S : (d,) array
-        Center of the intersection of spheres
-        R_S : float
-        Radius of the intersection of spheres
-        Returns
-        -------
-        z : (d,) vector
-        the point at which the geodesic [x,y] on the sphere S leaves the cell or (or y if y lies on the same cell as x)
-        I_plus : list
-        Set of indices contributing to the gradient.
-        I_zero : list
-        Set of indices corresponding to the intersecting spheres.
-        I_minus : list
-        Other indices.
-        """
-        (s,t) = (-R_S,0)
-        u = (x - c_S)/np.linalg.norm(x - c_S)
-        v = y - c_S - np.dot(y - c_S, u)*u
-        v = v/np.linalg.norm(v)
-        ChangingIndices = [] #Sets of indices in I_plus U I_minus to which the final z belongs - usually a singleton.
-        I_plusminus = list(set(I_plus).union(I_minus))
-        for i in I_plusminus:
-            D_i = -(1/2)*(self.m_R[i]**2 - np.linalg.norm(c_S - self.m_C[i])**2 - R_S**2)
-            (w_ix, w_iy) = (np.dot(self.m_C[i]- c_S, u), np.dot(self.m_C[i] - c_S,v))
-            w_i = w_ix**2 + w_iy**2
-            Delta_i = R_S**2 - (D_i**2)/w_i
-            if Delta_i >=  0:
-                (a,b) = (D_i/w_i,  np.sqrt(Delta_i/w_i))
-                (s_plus, s_minus) = (a*w_ix + b*w_iy, a*w_ix - b*w_iy)
-                (t_plus, t_minus) = (a*w_iy - b*w_ix, a*w_iy + b*w_ix)
-                candidates = [(s_plus, t_plus), (s_minus, t_minus)]
-                valid = [(s_temp, t_temp) for (s_temp, t_temp) in candidates if t_temp >= 0 and s_temp >=  s and s_temp < R_S]
-                if valid:
-                    (s_temp, t_temp) = max(valid, key=lambda pair: pair[0])
-                    ChangingIndices = [i]
-                    (s,t) = (s_temp, t_temp)
-        for i in ChangingIndices:
-            print("changement d'indice",i)
-            if i in I_plus:
-                I_plus.remove(i)
-            else:
-                I_minus.remove(i)
-            I_zero.append(i)
-        return c_S + s*u+ t*v, I_plus, I_zero, I_minus
 
     def SphereDescent(self,c_S,R_S,x,y):
         """
@@ -615,26 +466,25 @@ class Solver_via_clarke:
         the point at which the geodesic [x,y] on the sphere S leaves the cell or (or y if y lies on the same cell as x)
         Parameters
         ----------
-        C : (k, d) array
-        Centers c_i in rows.
-        R : (k,) array
-        Radii R_i (nonnegative).
         C_S : (d,) array
         Center of the intersection of spheres
         R_S : float
         Radius of the intersection of spheres
+        x : (d,) array
+        Starting point of the geodesic.
+        y : (d,) array
+        End point of the geodesic.
+        
         Returns
         -------
         z : (d,) vector
         the point at which the geodesic [x,y] on the sphere S leaves the cell or (or y if y lies on the same cell as x)
         """
         (s,t) = (-R_S,0)
-        #print("(s,t) initial", (s,t))
-        u = (x - c_S)/np.linalg.norm(x - c_S) #Instabilité numérique ?
+        u = (x - c_S)/np.linalg.norm(x - c_S)
         v = y - c_S - np.dot(y - c_S, u)*u
-        v = v/np.linalg.norm(v) #Autre instabilité numérique ?
+        v = v/np.linalg.norm(v)
         (s_y, t_y) = (np.dot(u, y - c_S), np.dot(v, y - c_S))
-        #print("(s_y,t_y) pour y", (s_y,t_y))
         ChangingIndices = [] #Sets of indices in I_plus U I_minus to which the final z belongs - usually a singleton.
         I_plusminus_new = list(set(self.m_indices.m_I_plus_new).union(self.m_indices.m_I_minus_new))
         for i in I_plusminus_new:
@@ -654,7 +504,6 @@ class Solver_via_clarke:
                         if t_temp >= 0 and s_temp >= max(s_y,s) and s_temp < R_S:
                             valid.append((s_temp, t_temp))
                     if len(valid) == 1:
-                        #print("cand", candidates, 'i', i)
                         (a,b) = valid[0]
                         if a == s:
                             ChangingIndices.append(i)
@@ -663,7 +512,6 @@ class Solver_via_clarke:
                                 ChangingIndices = [i]
                         (s,t) = (a,b)
                     if len(valid) == 2:
-                        #print("cand", candidates, 'i=', i)
                         ind = 0
                         s_1,t_1 = valid[0]
                         s_2,t_2 = valid[1]
@@ -677,11 +525,10 @@ class Solver_via_clarke:
                             if a > s:
                                 ChangingIndices = [i]
                         (s,t) = (a,b)
-        #print("(s,t) final", (s,t), "ChangingIndices:", ChangingIndices)
         t_prime = t/(2*R_S)
         s_prime = np.sqrt(1 - t_prime**2)
         if not(self.equal_signs_list(c_S + R_S*(s_prime*u + t_prime*v), InSphere = True, debug = True, new = True)):
-            print("Sign error at some point. Step size :", t)
+            print("Sign error at some point. Corresponding step size :", t)
         for i in ChangingIndices:
             if i in self.m_indices.m_I_plus_new:
                 self.m_indices.m_I_plus_new.remove(i)
@@ -692,8 +539,7 @@ class Solver_via_clarke:
         self.m_indices.m_I_zero = list(self.m_indices.m_I_zero_new)
         self.m_indices.m_I_minus = list(self.m_indices.m_I_minus_new)
         if not(ChangingIndices):
-            print("Pb with ChangingIndices")
-            #pdb.set_trace()
+            print("Empty ChangingIndices")
         return c_S + s*u+ t*v
 
     def SphereIntersectionsPython(self, base=0):
@@ -757,7 +603,7 @@ class Solver_via_clarke:
             raise ValueError("No real intersection: computed radius^2 is negative (%.3e)" % r2)
         R_S = np.sqrt(max(0.0, r2))
 
-        dim_sphere = d - rankA - 1 if R_S > 0 else 0  # generic formula
+        dim_sphere = d - rankA - 1 if R_S > 0 else 0  #Generic formula
 
         info = dict(rankA=int(rankA),dim_sphere=int(max(0, dim_sphere)),dist_to_L_from_base=float(np.sqrt(d2)))
         return c_S, R_S

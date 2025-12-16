@@ -14,15 +14,8 @@ class Filename_params:
     eta: float
     random_init: int
 
-# todo: add suffixe for random init
 class SESC_visu:
     def __init__(self, trajs, odir, spheres_visu = False):
-        # self.m_datanpz = None
-        # self.m_traj = None
-        # self.m_traj_type = None
-        # self.m_bary = np.mean(self.m_datatxt, axis =0)
-        # self.m_ofname = None
-        # self.m_eta = eta_list[0]
         self.m_trajectories = trajs
         self.m_params = []
         self.m_xmin = None
@@ -50,8 +43,6 @@ class SESC_visu:
             self.m_dirname = os.path.dirname(ifpath)
             fname = os.path.basename(ifpath)
             # the input file is in the directory above
-
-            # new antoine
             pattern = re.compile(r'^([\w\d_-]+)--sescmu(\d+dot\d+)-sesceta(\d+dot\d+)--randinit(\d+)--traj.npz') #Search for name/path/randinit/data in given trajectory
             m = pattern.search(fname)
             bis = (m.group(1), float(m.group(2).replace("dot", ".")), float(m.group(3).replace("dot", ".")), int(m.group(4)))
@@ -157,6 +148,9 @@ class SESC_visu:
                 )
                 
     def draw_points(self, C, R, fig, ax):
+        """
+        Draw the barycenter and the datapoints on the ax object.
+        """
         bary = np.mean(C, axis = 0) #Center of mass to be plotted.
         if self.m_multiple_etas:
             ax.plot(bary[0], bary[1],'r', marker='.', markerfacecolor='none', markersize=11)
@@ -170,6 +164,9 @@ class SESC_visu:
                 ax[1].plot(self.m_datatxt[i,0], self.m_datatxt[i,1], 'ko', markersize = 7) 
 
     def draw_circles(self, C, R, fig, ax, color = None):
+        """
+        Draw the circles.
+        """
         xs = []
         ys = []
         ofname_circle = "%s/%s" % (self.m_dirname, self.m_ifname)
@@ -189,7 +186,9 @@ class SESC_visu:
                 ax[1].add_patch(circle2)
  
     def plot_traj(self, ifname, fig, axes):
-        #colors = list(mcolors.CSS4_COLORS.keys())[:10]
+        """
+        Draw the trajectory on the axes.
+        """
         colors = ["purple", "cyan", "blue", "red", "yellow", "orange"]
         datanpz = np.load(ifname)
         self.m_traj, self.m_traj_type = datanpz['traj'], datanpz['traj_type'] #loading the data
