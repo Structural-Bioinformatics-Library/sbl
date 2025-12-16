@@ -73,6 +73,7 @@ class _WidgetGeneratorTkinter:
             ) or CodeGenerator.sanitize_name(getattr(widget, "label", "entry"))
             label_text = getattr(widget, "label", None) or var
             default = getattr(widget, "defaultvalue", None)
+            entry_type = getattr(widget, "entry_type", None)
             if (
                 label_text == "--directory-output"
                 or label_text == "--output-dir"
@@ -84,6 +85,8 @@ class _WidgetGeneratorTkinter:
             if var not in created_vars:
                 lines.append(f"{indent}self.vars['{var}'] = tk.StringVar()")
                 created_vars.add(var)
+            if entry_type:
+                lines.append(f"{indent}self.entry_types['{var}'] = '{entry_type}'")
             lines += [
                 f"{indent}ttk.Label({parent}, text='{label_text}', font=('Helvetica', 12, 'bold')).grid(row={row_var}, column={col}, sticky='w')",
                 f"{indent}entry = ttk.Entry({parent}, textvariable=self.vars['{var}'])",
@@ -98,6 +101,17 @@ class _WidgetGeneratorTkinter:
                     lines.append(f"{indent}self.vars['{var}'].set('{default}')")
             else:
                 lines.append(f"{indent}self.vars['{var}'].set({default})")
+
+            # VMD-specific convenience: if this entry represents an input
+            # structure, and VMD already has a top molecule loaded, auto-fill
+            # with the molecule filename (but only when the entry is empty).
+            if entry_type == "isInputStructure":
+                lines += [
+                    f"{indent}if vmd_service is not None:",
+                    f"{indent}    _top_fn = vmd_service.get_top_molecule_filename()",
+                    f"{indent}    if _top_fn and not self.vars['{var}'].get().strip():",
+                    f"{indent}        self.vars['{var}'].set(_top_fn)",
+                ]
                 
             lines += [
                 f"{indent}entry.grid(row={row_var}, column={col+1}, sticky='ew', pady=2)",

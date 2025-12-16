@@ -125,6 +125,7 @@ class VMDApp:
         # Build input widgets and wire callbacks inline (to support code generation)
         self.widget_builder.build_input_widgets(
             scrollable_frame,
+            vmd_service=self.vmd_service,
             on_select_file=self._select_file,
             on_load_file=self._load_file_to_viewer,
             on_select_dir=self._select_dir,

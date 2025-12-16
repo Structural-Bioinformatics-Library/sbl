@@ -83,33 +83,74 @@ set(new_vmd_content "")
 string(FIND "${old_vmd_content}" "SBL_SOCKET_STARTED" socket_server_exists)
 if(socket_server_exists EQUAL -1)
   message(STATUS "Adding SBL socket server configuration to VMD init file...")
-  string(APPEND new_vmd_content
-"\n# Start the SBL socket server once, on port 5555
+  string(APPEND new_vmd_content [=[
+
+# Start the SBL socket server once, on port 5555
 if {![info exists ::SBL_SOCKET_STARTED]} {
-    if {[catch {socket -server ::sbl_socket_server 5555} err]} {
-        puts \"SBL socket server failed on port 5555: $err\"
+  if {[catch {socket -server ::sbl_socket_server 5555} err]} {
+    puts "SBL socket server failed on port 5555: $err"
+  } else {
+    set ::SBL_SOCKET_STARTED 1
+    puts "SBL socket server listening on port 5555"
+  }
+
+  proc ::sbl_socket_server {sock addr port} {
+    fconfigure $sock -buffering line -eofchar {}
+    fileevent  $sock readable [list ::sbl_socket_eval $sock]
+  }
+
+  proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+      puts "VMD socket eval failed: $result"
+      # Best-effort response for clients that expect a reply.
+      catch {puts $sock "SBL_ERROR: $result"}
+      catch {flush $sock}
     } else {
-        set ::SBL_SOCKET_STARTED 1
-        puts \"SBL socket server listening on port 5555\"
+      puts "VMD socket eval success: $line"
+      # Best-effort response for clients that expect a reply.
+      # Keep it to a single line for simple socket clients.
+      set _resp [string map {"\n" " " "\r" " "} $result]
+      catch {puts $sock $_resp}
+      catch {flush $sock}
     }
+  }
+}
 
-    proc ::sbl_socket_server {sock addr port} {
-        fconfigure $sock -buffering line -eofchar {}
-        fileevent  $sock readable [list ::sbl_socket_eval $sock]
-    }
-
-    proc ::sbl_socket_eval {sock} {
-        if {[eof $sock]} { catch {close $sock}; return }
-        if {[gets $sock line] < 0} { return }
-        if {[catch {uplevel #0 $line} result]} {
-            puts \"VMD socket eval failed: $result\"
-        } else {
-            puts \"VMD socket eval success: $line\"
-        }
-    }
-}\n\n")
+]=])
 else()
   message(STATUS "SBL socket server already configured.")
+endif()
+
+# Socket response behavior (upgrade-in-place; safe to append)
+if(NOT socket_server_exists EQUAL -1)
+  string(FIND "${old_vmd_content}" "SBL_SOCKET_RESPONSE_V2" socket_response_exists)
+  if(socket_response_exists EQUAL -1)
+    message(STATUS "Upgrading SBL socket server to return responses (v2)...")
+    string(APPEND new_vmd_content [=[
+
+# Upgrade: make the SBL socket server return one-line responses (v2)
+# SBL_SOCKET_RESPONSE_V2
+proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+        puts "VMD socket eval failed: $result"
+        catch {puts $sock "SBL_ERROR: $result"}
+        catch {flush $sock}
+    } else {
+        puts "VMD socket eval success: $line"
+        set _resp [string map {"\n" " " "\r" " "} $result]
+        catch {puts $sock $_resp}
+        catch {flush $sock}
+    }
+}
+
+]=])
+  else()
+    message(STATUS "SBL socket server response patch (v2) already present.")
+  endif()
 endif()
 
 # auto_path (only once)

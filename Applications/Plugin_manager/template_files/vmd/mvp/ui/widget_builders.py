@@ -11,6 +11,8 @@ class WidgetBuilder:
         self.vars: Dict[str, Any] = {}
         self.output_widgets = []
         self.resizable_widgets = []
+        # Optional metadata for input widgets (populated by codegen when used).
+        self.entry_types: Dict[str, str] = {}
         # Track base window size to compute proportional scaling on resize
         self._base_root_size: tuple[int, int] | None = None
         self._main_frame: tk.Frame | None = None
@@ -49,6 +51,7 @@ class WidgetBuilder:
     def build_input_widgets(
         self,
         parent_frame: tk.Frame,
+        vmd_service=None,
         on_select_file=None,
         on_load_file=None,
         on_select_dir=None,
@@ -60,6 +63,9 @@ class WidgetBuilder:
         The optional callback parameters are used to immediately attach commands to
         the created buttons, keeping the wiring adjacent to widget creation to aid
         code generation consistency.
+
+        The optional `vmd_service` parameter allows generated widgets to query
+        the current VMD state (e.g., auto-fill isInputStructure entries).
         """
         # TOGEN: The input widgets need to be built here
         pass
