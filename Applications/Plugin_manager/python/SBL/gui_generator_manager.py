@@ -67,6 +67,7 @@ class GUIGeneratorManager:
         self, 
         ui_file: str,
         exe_name: str,
+        plugin_title: str,
         flags_file: str,
         post_script: str = None,
         update_flags_file: str = None,
@@ -76,6 +77,7 @@ class GUIGeneratorManager:
         """Initialize a new workflow manager."""
         self.ui_file = ui_file
         self.exe_name = exe_name
+        self.plugin_title = plugin_title
         self.flags_file = flags_file
         self.post_script = post_script
         self.update_flags_file = update_flags_file
@@ -102,7 +104,7 @@ class GUIGeneratorManager:
           • Output folder becomes:
                 <base>/pymol, <base>/vmd, or <base>/web
         """
-        app_name = Path(self.exe_name).stem.replace("sbl-", "").replace(".exe", "")
+        app_name = self.plugin_title
         json_file = f"{app_name}_gui.json"
         if not self.output_folder:
             self.output_folder = f"./{app_name}_{self.gui_format}_gui"

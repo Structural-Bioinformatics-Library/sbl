@@ -46,6 +46,7 @@ bash "$GEN" \
     --update-flags "$BASE_DIR/step1_design/update_area_flags.txt" \
     --post intervor_abw_atomic_plugin_post_analysis.py \
     --plugin-name intervor_ABW_atomic \
+    --plugin-title "Interface modeler" \
     --formats tkinter,pyqt,panel-ngljs
 
 # Ensure VMD launcher is executable when present

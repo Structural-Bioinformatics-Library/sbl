@@ -45,6 +45,7 @@ bash "$GEN" \
     --flags "$BASE_DIR/step1_design/selected_flags.txt" \
     --post alphafold_dbrun_plugin_post_analysis.py \
     --plugin-name alphafold_dbrun \
+    --plugin-title "AlphaFold analysis" \
     --formats tkinter,pyqt,panel-ngljs
 
 # Ensure VMD launcher is executable when present

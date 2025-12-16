@@ -13,6 +13,7 @@
 #   --update-flags <file>         (Optional) update area flags file
 #   --post <command>              (Required) post-analysis command (must be on PATH)
 #   --plugin-name <name>          (Optional) override derived plugin name
+#   --plugin-title <title>        (Optional) override derived plugin title
 #   --gui-output <output_dir>      (Optional) output directory for generated code (default: ./step3_generated_code)
 #   --formats a,b,c               Comma list (default: tkinter,pyqt,panel)
 #   --no-vmd-templates            Skip copying VMD Tcl templates
@@ -46,6 +47,7 @@ UPDATE_FLAGS_FILE=""
 POST_SCRIPT=""
 FORMATS="tkinter,pyqt,panel"
 PLUGIN_NAME=""
+PLUGIN_TITLE=""
 COPY_VMD=1
 COPY_NGL=1
 GUI_OUTPUT_DIR=""
@@ -58,6 +60,7 @@ while [[ $# -gt 0 ]]; do
     --update-flags) UPDATE_FLAGS_FILE="$2"; shift 2;;
     --post|--post-script) POST_SCRIPT="$2"; shift 2;;
     --plugin-name) PLUGIN_NAME="$2"; shift 2;;
+    --plugin-title) PLUGIN_TITLE="$2"; shift 2;;
     --gui-output) GUI_OUTPUT_DIR="$2"; shift 2;;
     --formats) FORMATS="$2"; shift 2;;
     --no-vmd-templates) COPY_VMD=0; shift;;
@@ -134,6 +137,7 @@ generate_for_format() {
     sbl-gui-generator.py
     --ui "$UI_FILE"
     --exe "$EXE_FILE"
+    --title "$PLUGIN_TITLE"
     --flags "$FLAGS_FILE"
   )
   if [[ -n "$UPDATE_FLAGS_FILE" ]]; then
@@ -174,6 +178,7 @@ if [[ $COPY_VMD -eq 1 && $WANT_TK -eq 1 ]]; then
     for file in "$OUT_DIR_STEP3/vmd"/*.tcl; do
       [[ -e "$file" ]] || continue
       inplace_sed "s/pluginname/${PLUGIN_NAME}/g" "$file"
+      inplace_sed "s/plugintitle/${PLUGIN_TITLE}/g" "$file"
     done
     if [[ -f "$OUT_DIR_STEP3/vmd/sbl_pluginname.tcl" ]]; then
       mv "$OUT_DIR_STEP3/vmd/sbl_pluginname.tcl" "$OUT_DIR_STEP3/vmd/sbl_${PLUGIN_NAME}.tcl"
@@ -224,5 +229,5 @@ else
   log "Skipping web viewer assets as requested"
 fi
 
-log "Generation complete: plugin=$PLUGIN_NAME formats=$FORMATS"
+log "Generation complete: plugin=$PLUGIN_NAME plugin_title=$PLUGIN_TITLE formats=$FORMATS"
 echo -e "${C_GREEN}Done generating GUI code for ${PLUGIN_NAME}${C_RESET}"

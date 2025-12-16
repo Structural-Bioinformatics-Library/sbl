@@ -1,0 +1,234 @@
+{
+  "window": {
+    "title": "AlphaFold analysis GUI",
+    "width": 1602,
+    "height": 804,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 461,
+        "height": 191,
+        "col_start": 1,
+        "col_end": 93,
+        "row_start": 1,
+        "row_end": 39,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--ifpaths",
+                "flag": "--ifpaths",
+                "widgetvariable": "ifpaths_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "ifpaths_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "ifpaths_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "File path for the cluster to be analyzed -- matrix n x d format (default: [])"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--radii",
+                "flag": "--radii",
+                "widgetvariable": "radii_0",
+                "defaultvalue": "10"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Radii for UF based persistence analysis (default: [10])"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--mode",
+                "flag": "--mode",
+                "widgetvariable": "mode_0",
+                "defaultvalue": "filtrations"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Modes offered: filtrations pLDDT/plddt null pval(-table) cluster (default: filtrations)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--odpath",
+                "flag": "--odpath",
+                "widgetvariable": "odpath_0",
+                "defaultvalue": "results"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "odpath_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Output directory path --relative or absolute (default: results)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run AlphaFold analysis \u24d8",
+            "action": "run_command",
+            "hint": "usage: sbl-alphafold-dbrun.py [-h] [-f M_IFPATHS [M_IFPATHS ...]]                               [--odpath M_ODPATH] [--inclfig M_INCLFIG]                               [--view] [--verbose M_VERBOSE_LEVEL] [--log]                               [--no-par] [--idpaths M_IDPATHS [M_IDPATHS ...]]                               [--radii [M_RADII ...]]                               [--quantiles M_QUANTILES [M_QUANTILES ...]]                               [--dpm]                               [--BFR M_B_FACTOR_RANGE [M_B_FACTOR_RANGE ...]]                               [--pval-alpha M_PVALUE_ALPHA]                               [--filter M_FILTERED_STRUCTURES] [--nm-N M_N]                               [--nm-mode M_NM_MODE]                               [--nm-val-range M_NM_RANGE]                               [--pval-N-range M_PVAL_N_RANGE [M_PVAL_N_RANGE ...]]                               [--mode M_MODE]  My specific parser"
+          }
+        ]
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF3.pdf",
+        "x": 870,
+        "y": 390,
+        "width": 350,
+        "height": 391,
+        "col_start": 171,
+        "col_end": 240,
+        "row_start": 75,
+        "row_end": 153
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF2.pdf",
+        "x": 1240,
+        "y": 20,
+        "width": 350,
+        "height": 351,
+        "col_start": 245,
+        "col_end": 314,
+        "row_start": 1,
+        "row_end": 71
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF1.pdf",
+        "x": 870,
+        "y": 20,
+        "width": 350,
+        "height": 351,
+        "col_start": 171,
+        "col_end": 240,
+        "row_start": 1,
+        "row_end": 71
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF4.pdf",
+        "x": 1240,
+        "y": 390,
+        "width": 350,
+        "height": 391,
+        "col_start": 245,
+        "col_end": 314,
+        "row_start": 75,
+        "row_end": 153
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputFigure1.png",
+        "x": 20,
+        "y": 380,
+        "width": 461,
+        "height": 401,
+        "col_start": 1,
+        "col_end": 93,
+        "row_start": 73,
+        "row_end": 153
+      },
+      {
+        "type": "TableView",
+        "file_path": "outputTable1.csv",
+        "x": 500,
+        "y": 20,
+        "width": 351,
+        "height": 351,
+        "col_start": 97,
+        "col_end": 167,
+        "row_start": 1,
+        "row_end": 71
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 20,
+        "y": 230,
+        "width": 461,
+        "height": 131,
+        "col_start": 1,
+        "col_end": 93,
+        "row_start": 43,
+        "row_end": 69
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF5.pdf",
+        "x": 500,
+        "y": 390,
+        "width": 350,
+        "height": 391,
+        "col_start": 97,
+        "col_end": 166,
+        "row_start": 75,
+        "row_end": 153
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-alphafold-dbrun.py",
+    "post_script": "alphafold_dbrun_plugin_post_analysis.py"
+  }
+}

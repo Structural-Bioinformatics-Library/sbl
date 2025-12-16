@@ -46,6 +46,7 @@ bash "$GEN" \
     --update-flags "$BASE_DIR/step1_design/update_area_flags.txt" \
     --post alpha_complex_of_molecular_model_plugin_post_analysis.py \
     --plugin-name alpha_complex_of_molecular_model \
+    --plugin-title "Alpha complex of molecule" \
     --formats panel-threejs
 
 # Ensure VMD launcher is executable when present
