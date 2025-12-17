@@ -42,7 +42,8 @@
                 "type": "Entry",
                 "label": "--pdb-fpath",
                 "flag": "--pdb-fpath",
-                "widgetvariable": "pdb_fpath_0"
+                "widgetvariable": "pdb_fpath_0",
+                "entry_type": "isInputStructure"
               },
               {
                 "type": "Button",

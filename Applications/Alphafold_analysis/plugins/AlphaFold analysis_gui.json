@@ -24,7 +24,8 @@
                 "type": "Entry",
                 "label": "--ifpaths",
                 "flag": "--ifpaths",
-                "widgetvariable": "ifpaths_0"
+                "widgetvariable": "ifpaths_0",
+                "entry_type": "isInputStructure"
               },
               {
                 "type": "Button",

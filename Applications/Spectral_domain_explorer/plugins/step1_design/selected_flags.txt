@@ -1,5 +1,5 @@
 --mode
---pdb-fpath
+--pdb-fpath,,,isInputStructure
 --load-chains
 --msa-fpath
 --structures-fpath
