@@ -107,11 +107,22 @@ mkdir -p "$OUT_DIR_STEP2" "$OUT_DIR_STEP3"
 [[ $WANT_PYQT -eq 1 ]] && mkdir -p "$OUT_DIR_STEP3/pymol"
 [[ $WANT_WEB  -eq 1 ]] && mkdir -p "$OUT_DIR_STEP3/web"
 
-# The generator saves the spec as '<exe-without-sbl-prefix>_gui.json'
-_json_base="${EXE_FILE##*/}"   # e.g., sbl-vorlume-pdb.exe
+# The generator saves the spec as '<PLUGIN_TITLE>_gui.json'
+# (fall back to the legacy '<exe-without-sbl-prefix>_gui.json' if no title is provided).
+_json_base="${EXE_FILE##*/}"    # e.g., sbl-vorlume-pdb.exe
 _json_base="${_json_base%%.*}"  # -> sbl-vorlume-pdb
 _json_base="${_json_base#sbl-}" # -> vorlume-pdb
-JSON_EXPECTED="${_json_base}_gui.json"
+
+if [[ -n "$PLUGIN_TITLE" ]]; then
+  # Guard against path separators in titles (would turn the json name into a path)
+  if [[ "$PLUGIN_TITLE" == *"/"* ]]; then
+    die "--plugin-title must not contain '/': $PLUGIN_TITLE"
+  fi
+  JSON_EXPECTED="${PLUGIN_TITLE}_gui.json"
+else
+  warn "--plugin-title is empty; falling back to legacy JSON name based on --exe"
+  JSON_EXPECTED="${_json_base}_gui.json"
+fi
 
 generate_for_format() {
   local fmt="$1" target_py opt_update opt_post
