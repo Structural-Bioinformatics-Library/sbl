@@ -1,7 +1,6 @@
 \section sec-Spherical_cluster-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
 \section sec-Spherical_cluster-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -14,6 +13,18 @@
 
 
 (ac: final to prepare nice illustrations)
+Commands to draw pictures from 2D-datasets.
+Use the mode "run-stats" to draw figures displaying either (1) the optimal points obtained for several choices of eta, along with the different spherical clusters, or (2) different trajectories for a same eta.
+
+Display (1) is obtained by providing several eta in options, by
+- Giving manually a list of etas. Example: --eta .1 .3 .8 
+- Command --etan a b c or --etan a
+- Command --etag a b c or --etag a
+
+dir/sbl-sc-model.py -f (file.txt) --mode="visu-stats" 
+
+Display (2) is obtained by providing a number of centers to be chosen at random, via --random-init.
+Example: python sbl-sc-model.py -f ~/datasets/clustering/small/petit_exemple.txt --verbose=2 --cells --mode="run-stats" --eta .5 --rand-init 1
 
 
 

@@ -448,7 +448,7 @@ class Solver_via_clarke:
                 else:
                     if t_temp == t:
                         ChangingIndices.append(i)
-3
+                        
         if not(self.equal_signs_list(x +(t/2)*u, debug = True, new = False)):
             print("Sign error at some point. Step size :", t)
 
@@ -487,6 +487,8 @@ class Solver_via_clarke:
         (s_y, t_y) = (np.dot(u, y - c_S), np.dot(v, y - c_S))
         ChangingIndices = [] #Sets of indices in I_plus U I_minus to which the final z belongs - usually a singleton.
         I_plusminus_new = list(set(self.m_indices.m_I_plus_new).union(self.m_indices.m_I_minus_new))
+
+        #Computations follow straightforwardly from the appendix of the article.
         for i in I_plusminus_new:
             if i not in self.m_indices.m_I_zero:
                 D_i = -(1/2)*(self.m_R[i]**2 - np.linalg.norm(c_S - self.m_C[i])**2 - R_S**2)
@@ -505,6 +507,8 @@ class Solver_via_clarke:
                             valid.append((s_temp, t_temp))
                     if len(valid) == 1:
                         (a,b) = valid[0]
+
+                        #Allows us to take care of multiple index changes (typically when there are some Spheres of positive multiplicity).
                         if a == s:
                             ChangingIndices.append(i)
                         else:
@@ -535,11 +539,15 @@ class Solver_via_clarke:
             else:
                 self.m_indices.m_I_minus_new.remove(i)
             self.m_indices.m_I_zero_new.append(i)
+
+        #Update the set of Indices accordingly.
         self.m_indices.m_I_plus = list(self.m_indices.m_I_plus_new)
         self.m_indices.m_I_zero = list(self.m_indices.m_I_zero_new)
         self.m_indices.m_I_minus = list(self.m_indices.m_I_minus_new)
+
+        #Checking for errors.
         if not(ChangingIndices):
-            print("Empty ChangingIndices")
+            print("Error: empty ChangingIndices.")
         return c_S + s*u+ t*v
 
     def SphereIntersectionsPython(self, base=0):
@@ -649,11 +657,14 @@ class Solver_via_clarke:
         grad_plus = (x - barycentre)*k_plus
         A = (x - self.m_C[self.m_indices.m_I_zero]) #array whose vectors are (1/2)*(\nabla f_i) where i ranges among I_zero
         grad_norm = np.linalg.norm(grad_plus)
+        
         # Define variables
         lmbda = cp.Variable(k_zero)
+
         # Constraints: 0 <= lambda_i <= 1
-        #First check if 0 belongs to the Clarke gradient with the condition A.T@ lmbda = - grad_plus
         constraints = [lmbda >= 0, lmbda <= 1,(1/grad_norm)*(A.T @ lmbda + grad_plus) == 0]
+
+        #First check if 0 belongs to the Clarke gradient with the condition A.T@ lmbda = - grad_plus
         prob = cp.Problem(cp.Minimize(0), constraints)
         prob.solve(solver="ECOS", verbose=False)
 
@@ -664,13 +675,17 @@ class Solver_via_clarke:
         lmbda = cp.Variable(k_zero)
         cost = cp.sum_squares((1/grad_norm)*(grad_plus + A.T @ lmbda))
         objective = cp.Minimize(cost)
+
         # Problem definition
         prob =  cp.Problem(objective, [lmbda >= 0, lmbda <= 1])
+
         # Solve
         prob.solve()
         coeff = lmbda.value
-        if self.m_params_run.get_vbl() >1:
+
+        if self.m_params_run.get_vbl() >1: #If verbose > 1, display the sequence of norm of generalized gradient, the coefficient minimizing the QP problem, and the cells involved.
             print("Squared norm of the generalized gradient:", grad_norm*grad_norm*4*prob.value,"lmbda.value =", lmbda.value, "Indices of spheres the trajectory is [leaving, staying on the boundary, entering]:",[v for i,v in enumerate(self.m_indices.m_I_zero) if 1-coeff[i] < self.m_tol],[v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] >= self.m_tol and 1-coeff[i] >= self.m_tol ], [v for i,v in enumerate(self.m_indices.m_I_zero) if coeff[i] < self.m_tol])
+
         if prob.status != "optimal":
             print("Computation of the generalized gradient is unstable.")
             
@@ -687,10 +702,12 @@ class Solver_via_clarke:
         return False
 
     def save_traj(self):
+        """
+        A function saving points in the trajectory as well as the trajectory type in a .npz file. Useful for drawings.
+        """
             #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
             #ofname = "%s/%s-%s-traj.npz" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname(), self.m_eta)
             ofname = self.m_params_run.get_ofpath(r"-traj.npz")
-            print("traj maj",ofname)
             self.m_sc_stats.set_traj_ofpath(ofname)
 
             fp = open(ofname, "w")
@@ -723,18 +740,22 @@ class Solver_via_clarke:
         y : the argmin of f_{I_plus} restricted to S.
         """
         n, d = self.m_C.shape
+        
         # Compute c_I_plus = mean of C[I_plus]
         c_I_plus = np.zeros(d, dtype=float)
         count_plus = len(self.m_indices.m_I_plus_new)
         for i in self.m_indices.m_I_plus_new:
             c_I_plus = c_I_plus + self.m_C[i]
         c_I_plus = (c_I_plus)/count_plus #by assumption, count_plus >= 1.
+        
         # Compute affine projection of c_I_plus onto affine hull of C[I_zero]
         c_I_zero = np.zeros((len(self.m_indices.m_I_zero_new), d), dtype=float)
         row_counter = 0
         for i,idx in enumerate(self.m_indices.m_I_zero_new):
             c_I_zero[i] = self.m_C[idx]
         p = self.affine_projection(c_I_plus, c_I_zero)
+        
+        #The minimum of f_{I_plus} restricted to S_{I_zero} is either c_I_plus - p or its opposite. Check which is the minimum.
         u = c_I_plus - p
         if np.dot(c_S - c_I_plus, u) >= 0:
             u =  -u/np.linalg.norm(u)
@@ -752,6 +773,9 @@ class Solver_via_clarke:
             self.m_num_iters = 0
             n, = self.m_R.shape
             self.m_nmax = n
+            final_status = "Algorithm not finished"
+            MinimumAttained = False
+            
             if self.m_params_run.m_random_init > 0: #Initialization of the trajectory, possibly random
                 i = self.m_params_run.get_rd_index() % n
                 x = self.m_C[i]
@@ -764,65 +788,78 @@ class Solver_via_clarke:
 
             #Initializing the trajectory and its values.
             self.m_sc_stats.m_traj, self.m_sc_stats.m_F_traj, self.m_sc_stats.m_Izero_traj = [x], [self.objective_function(x)], [None]
+            
             #Initializing the sets of indices.
             self.m_indices.m_I_plus, self.m_indices.m_I_zero, self.m_indices.m_I_minus = self.signs(x)
             k = len(self.m_indices.m_I_zero)
-            #Checks if the given eta is OK. 
+            
+            #Checks if the given eta leads to a well defined problem. 
             if (1 - 1/self.m_nmax) < self.m_eta:
                 raise ValueError("Eta=", self.m_eta, " has been chosen larger than 1 - 1/n =", 1 - 1/n)
-            final_status = "Algorithm not finished"
-            MinimumAttained = False
-
+            
             start = time.perf_counter()
+
+            #Gradient descent loop. Going until either the minimum is reached OR there have been too many iterates (more than n_max) or there has been a notable numerical error (sanity check).
             while not(MinimumAttained) and self.m_num_iters < self.m_nmax and self.sanity_check():
                 k = len(self.m_indices.m_I_zero)
                 self.m_sc_stats.m_dim.append(k)
+
+                #Case where there is a point belonging to every ball. Does not happen in our context but could happen given general finite sets of spheres.
                 if len(self.m_indices.m_I_plus) == 0:
-                    final_status = "F vaut 0"
+                    final_status = "Spheres enjoy a common point of intersection."
                     MinimumAttained = True
                     break
+                
                 self.m_sc_stats.m_dim.append(k)
                 if k == 0: #When the point lies in a full dimensional cell.
                     barycentre_plus = 0
                     for i in self.m_indices.m_I_plus:
                         barycentre_plus += self.m_C[i]
-                    barycentre_plus /= len(self.m_indices.m_I_plus)
+                    barycentre_plus /= len(self.m_indices.m_I_plus) #Computing the barycenter of centers of index in I_plus.
                     if self.equal_signs(x, barycentre_plus):
                         self.m_sc_stats.m_traj_type.append(Traj_type(1))
                         final_status = "Minimum attained in a cell of full dimension right after initialisation."
                         MinimumAttained = True
                         y = barycentre_plus
                         x = y
-                    else:
+                    else: 
                         self.m_sc_stats.m_traj_type.append(Traj_type(2))
                         direction_grad = barycentre_plus - x
                         y,t = self.LineDescent(x,direction_grad)
                         self.m_sc_stats.m_stepsize_traj.append(t)
                         x = y
-                else:
+                else: #The current point lies in a cell of positive codimension.
+                    
+                    #Compute the Clarke Gradient at this point.
                     MinimumAttained = self.ClarkeComputation(x)
-                    if MinimumAttained:
-                        final_status = "Minimum attained in codim > 0, Generalized gradient=0."
+                    
+                    if MinimumAttained: #If the generalized gradient is zero, minimum has been reached. Exit the loop.
+                        final_status = "Minimum attained in codim " + str(len(self.m_indices.m_I_zero)) + ". Generalized gradient = 0."
                         break
-                    if len(self.m_indices.m_I_zero_new) == 0:
+
+                    #Else, the minimum has not been reached. Whether the trajectory pursues in a cell of full dimension or positive codimension depends on whether I_zero_new is empty or not.
+                    if len(self.m_indices.m_I_zero_new) == 0:  #In this case, I_zero_new empty, implying that a LineDescent follows.
                         self.m_sc_stats.m_traj_type.append(Traj_type(2))
                         barycentre_plus = 0
                         for i in self.m_indices.m_I_plus_new:
                             barycentre_plus += self.m_C[i]
                         barycentre_plus /= len(self.m_indices.m_I_plus_new)
-                        if self.equal_signs_list(barycentre_plus, new = True):
+                        
+                        if self.equal_signs_list(barycentre_plus, new = True): #Check if the minimum lies in the full-dimensional cell among which the trajectory pursues.
                             final_status = "Minimum attained in a cell of full dimension after a LineDescent."
                             MinimumAttained = True
                             self.m_indices.m_I_plus = list(self.m_indices.m_I_plus_new)
                             self.m_indices.m_I_zero = list(self.m_indices.m_I_zero_new)
                             self.m_indices.m_I_minus = list(self.m_indices.m_I_minus_new)
                             x = barycentre_plus
-                        else:
+                            
+                        else: #Else, do a proper LineDescent procedure.
                             direction_grad = barycentre_plus - x
-                            y, t = self.LineDescent(x, direction_grad,new=True)
+                            y, t = self.LineDescent(x, direction_grad, new=True)
                             self.m_sc_stats.m_stepsize_traj.append(t)
                             x = y
-                    else:
+                            
+                    else: #I_zero_new is not empty a SphereDescent procedure follows.
                         self.m_sc_stats.m_traj_type.append(Traj_type(3))
                         c_S, R_S = self.SphereIntersectionsPython()
                         y = self.MinSphereIntersections(c_S, R_S)
@@ -833,7 +870,7 @@ class Solver_via_clarke:
                             if self.m_scan_cells:
                                 # nb: frozenset is hashable
                                 sig  = (frozenset(self.m_indices.m_I_zero),frozenset(self.m_indices.m_I_minus))
-                            if self.m_params_run.get_vbl()>1:
+                            if self.m_params_run.get_vbl() > 1:
                                 self.m_params_run.write("SphereDescent procedure leads to the minimum.")
                         else:
                             y = self.SphereDescent(c_S, R_S,x,y)
