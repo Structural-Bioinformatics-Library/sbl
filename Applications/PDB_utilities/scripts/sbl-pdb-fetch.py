@@ -19,9 +19,22 @@ from Bio import PDB
 from Bio.PDB import PDBIO
 from Bio.PDB.PDBParser import PDBParser
 import pdb as debuger
+from glob import glob
+from pathlib import Path
 
 from SBL import SBL_PDB_toolbox
 from SBL.SBL_PDB_toolbox  import SBL_PDB_toolbox
+
+## Accessing environment variable
+#i################################################################################
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)
+
+
+
 
 class Project:
     def __init__(self, options):
@@ -47,6 +60,17 @@ class Project:
                 list_of_chains = []
                 SBL_PDB_toolbox.list_chains(fpath, list_of_chains)
 
+    def download_AF_files(self):
+            directory = getenv_or_die("AFDB")
+            for p in self.options.afnames:
+                pattern = f"*{p}*.pdb"
+                print(directory, pattern)
+                #files = glob(f"{directory}/{pattern}")
+                files = list(Path(directory).rglob(pattern))
+                for found in files:
+                    os.system( f"cp {found} ." )
+                print(files)
+
     def run(self):
         assert(self.options.format == 'pdb' or self.options.format == 'mmCif')
 
@@ -58,6 +82,9 @@ class Project:
             self.download_pdb2(pdb_ids)
         elif self.options.fnames is not None:
             self.download_pdb2(self.options.fnames)
+
+        elif self.options.afnames is not None:
+            self.download_AF_files()
         else:
             print("Specify the file/list of files to fetch")
 
@@ -68,6 +95,8 @@ parser = argparse.ArgumentParser(description='My parser',formatter_class=argpars
 
 
 parser.add_argument("-f", "--fnames", nargs='+', dest="fnames", help="List of pdb_ids")
+parser.add_argument("--afnames", nargs='+', dest="afnames", help="List of AlphaFold pdb_ids. NB: requires ENV{AFDB} to point to the AlphaFold database.")
+
 parser.add_argument("-F", "--fname", dest="fname", help="File listing the files/models ids to fetch")
 
 parser.add_argument("--format", dest="format", default="pdb", help="Format: pdb (default) of mmCif")
