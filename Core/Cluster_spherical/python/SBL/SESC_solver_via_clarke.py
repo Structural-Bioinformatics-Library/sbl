@@ -272,16 +272,23 @@ class Solver_via_clarke:
         return np.array_equal(sign_pattern(x), sign_pattern(y))
 
 
-    def equal_signs_list(self, x, InSphere = False, debug = False, new = False):
+    def equal_signs_list(self, x, InSphere = False, new = False):
         """
         Check if vector x induces the same sign partition as (I_plus, I_zero, I_minus).
 
         Parameters
         ----------
-        I_plus, I_zero, I_minus : lists of indices (reference classification)
         x : (d,) array
-        InSphere determines whether we check the indices in I_zero
-
+        InSphere: boolean
+        Determines whether we check the indices in I_zero.
+        new: boolean
+        Determines wheter we compare the cell of x to the cell determined by I_plus, I_zero, I_minus, or I_plus_new, I_zero_new, I_minus_new.
+        
+        Class attributes used
+        ----------
+        m_indices.I_plus, m_indice.I_zero, m_indice.I_minus : lists of indices
+        m_indices.I_plus_new, m_indice.I_zero_new, m_indice.I_minus_new
+        
         Returns
         -------
         bool
@@ -290,14 +297,10 @@ class Solver_via_clarke:
             for i in self.m_indices.m_I_plus_new:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
                 if valeur < 0:
-                    if debug:
-                        print('pb I_plus en i=:', i, "valeur =", valeur)
                     return False
             for i in self.m_indices.m_I_minus_new:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
                 if valeur > 0:
-                    if debug:
-                        print('pb I_minus en i=', i, "valeur =", valeur)
                     return False
             if not(InSphere):
                 for i in self.m_indices.m_I_zero_new:
@@ -308,14 +311,10 @@ class Solver_via_clarke:
             for i in self.m_indices.m_I_plus:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
                 if valeur < 0:
-                    if debug:
-                        print('pb I_plus en i=:', i, "valeur =", valeur)
                     return False
             for i in self.m_indices.m_I_minus:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
                 if valeur > 0:
-                    if debug:
-                        print('pb I_minus en i=', i, "valeur =", valeur)
                     return False
             if not(InSphere):
                 for i in self.m_indices.m_I_zero:
@@ -393,7 +392,7 @@ class Solver_via_clarke:
         t = np.inf
         if new: #When 
             I_plusminus_new = list(set(self.m_indices.m_I_plus_new).union(self.m_indices.m_I_minus_new)) #Union of I_plus and I_minus
-            #Compute the first change of index
+            #Compute the first change of index among the line
             for i in I_plusminus_new:
                 scal = 2*np.dot(u,x-self.m_C[i])
                 norme_xi = np.linalg.norm(x - self.m_C[i])**2
@@ -414,7 +413,7 @@ class Solver_via_clarke:
                         if t_temp == t:
                             ChangingIndices.append(i)
 
-            if not(self.equal_signs_list(x +(t/2)*u, debug = True, new = True)):
+            if not(self.equal_signs_list(x +(t/2)*u, new = True)):
                 print("Sign error new at some point. Step size :", t)
 
             for i in ChangingIndices:
@@ -449,7 +448,7 @@ class Solver_via_clarke:
                     if t_temp == t:
                         ChangingIndices.append(i)
                         
-        if not(self.equal_signs_list(x +(t/2)*u, debug = True, new = False)):
+        if not(self.equal_signs_list(x +(t/2)*u, new = False)):
             print("Sign error at some point. Step size :", t)
 
         for i in ChangingIndices:
@@ -705,22 +704,18 @@ class Solver_via_clarke:
         """
         A function saving points in the trajectory as well as the trajectory type in a .npz file. Useful for drawings.
         """
-            #ofname = "%s/%s-traj.txt" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname())
-            #ofname = "%s/%s-%s-traj.npz" % (self.m_params_run.get_odpath(), self.m_params_run.get_ifname(), self.m_eta)
-            ofname = self.m_params_run.get_ofpath(r"-traj.npz")
-            self.m_sc_stats.set_traj_ofpath(ofname)
-
-            fp = open(ofname, "w")
-            bin_traj_type = []
-            for traj_type in self.m_sc_stats.m_traj_type:
-                if traj_type == Traj_type(1) or traj_type == Traj_type(2):
-                    bin_traj_type.append(0)
-                else:
-                    bin_traj_type.append(1)
-            array_traj_type = np.array(bin_traj_type)
-            array_traj = np.array(self.m_sc_stats.m_traj)
-
-            np.savez(ofname, C = self.m_C, R = self.m_R, traj= array_traj, traj_type=array_traj_type)
+        ofname = self.m_params_run.get_ofpath(r"-traj.npz")
+        self.m_sc_stats.set_traj_ofpath(ofname)
+        fp = open(ofname, "w")
+        bin_traj_type = []
+        for traj_type in self.m_sc_stats.m_traj_type:
+            if traj_type == Traj_type(1) or traj_type == Traj_type(2):
+                bin_traj_type.append(0)
+            else:
+                bin_traj_type.append(1)
+        array_traj_type = np.array(bin_traj_type)
+        array_traj = np.array(self.m_sc_stats.m_traj)
+        np.savez(ofname, C = self.m_C, R = self.m_R, traj= array_traj, traj_type=array_traj_type)
 
     def MinSphereIntersections(self, c_S, R_S):
         """

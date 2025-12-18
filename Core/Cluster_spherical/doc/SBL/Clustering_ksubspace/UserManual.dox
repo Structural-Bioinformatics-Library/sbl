@@ -17,15 +17,25 @@ Commands to draw pictures from 2D-datasets.
 Use the mode "run-stats" to draw figures displaying either (1) the optimal points obtained for several choices of eta, along with the different spherical clusters, or (2) different trajectories for a same eta.
 
 Display (1) is obtained by providing several eta in options, by
-- Giving manually a list of etas. Example: --eta .1 .3 .8 
-- Command --etan a b c or --etan a
-- Command --etag a b c or --etag a
+- Giving manually a list of (float) etas. Example: --eta .1 .3 .8
+The list of etas can also be filled by the following;
+- Command --etan a or --etan a b c
+Num of values equally spaced; nargs=n or nargs=[a,b,n] (default: None)
+- Command --etag a or --etag a b c
+Gap to sample eta values; nargs=gap or nargs=[a,b,gap] (default: None)
 
-dir/sbl-sc-model.py -f (file.txt) --mode="visu-stats" 
+Example: dir/sbl-sc-model.py -f (dir/file.txt) --mode="run-stats" 
 
 Display (2) is obtained by providing a number of centers to be chosen at random, via --random-init.
-Example: python sbl-sc-model.py -f ~/datasets/clustering/small/petit_exemple.txt --verbose=2 --cells --mode="run-stats" --eta .5 --rand-init 1
+Example: python sbl-sc-model.py -f ~/datasets/clustering/small/petit_exemple.txt --verbose=2 --cells --mode="run-stats" --eta .5 --rand-init 2
 
+Options are the following:
+--no-par: boolean. If true, disable parallelization.
+--spheres: boolean. If true, display the spheres configurations for different values of eta.
+--cells: to do statitics on the number of cells crossed.
+--verbose= int
+a number to display informations during the stratified gradient descent.
+if verbose > 2: in-line display of squared norm of the generalized gradient.
 
 
 (fc: final for calculations and stats)

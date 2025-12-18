@@ -67,16 +67,26 @@ class SESC_visu:
             self.m_colors = self.interpolate_colors('purple', 'green', len(etas))
             ofnamepng = "%s/%s" % (self.m_dirname, self.m_ifname)
             temp = []
+
+            #Loop on the different chosen etas.
             for i,eta in enumerate(etas):
                 C, R = tools.transform_pointsPython(X=self.m_datatxt, eta=eta)
                 (n,) = R.shape
                 self.m_n = n
-                self.draw_points(C,R,fig,ax)
+
+                #Plotting datapoints and their barycenter.
+                self.draw_points(fig,ax)
+
+                #Draw the sphere configurations for each etas if askes. Interpolating colors chosen earlier.
                 if self.m_sphere_visu:
                     self.draw_circles(C,R,fig,ax, self.m_colors[i])
+
+                #Picking another colormap.
                 self.m_colors = self.interpolate_colors('cyan', 'orange', len(etas))
+
+                #Plotting endpoints of trajectories as well as lines between them.
                 temp.append(self.plot_end_traj(self.m_trajectories[i],fig, ax, self.m_colors[i], eta=eta))
-                self.plot_dotted_line(temp, fig,ax)
+                self.plot_arrowed_line(temp, fig,ax)
                 ofnamepng += "-%s" % (eta)
             ofnamepng += "-traj.png"
             ax.set_aspect('equal')
@@ -91,7 +101,7 @@ class SESC_visu:
             (n,) = R.shape
             self.m_n = n
             fig, ax = plt.subplots()
-            self.draw_points(C,R,fig,ax)
+            self.draw_points(fig,ax)
             self.draw_circles(C, R, fig, ax)
             for i in range(len(self.m_params)):
                 self.plot_traj(self.m_trajectories[i], fig, ax)
@@ -113,11 +123,20 @@ class SESC_visu:
             fig.savefig(ofnamepng, dpi=300)
 
     def plot_end_traj(self, ifname, fig, ax, color,eta):
+        """
+        Plot the endpoint of the trajectory as well as the corresponding spherical cluster.
+        """
+
+        #Loading the trajectory data.
         datanpz = np.load(ifname)
         traj = datanpz['traj']
         (n,d) = traj.shape
+
+        #Plotting the endpoints.
         a, b = traj[n-1, 0], traj[n-1, 1]
         ax.plot(a,b,'o', color=color, markersize = 11, markerfacecolor='None')
+
+        #Computing spherical cluster's radius.
         r = 0
         c = 0
         for i in range(self.m_n):
@@ -129,7 +148,10 @@ class SESC_visu:
         ax.add_patch(circle)
         return (a,b, color)
 
-    def plot_dotted_line(self,L,fig,ax):
+    def plot_arrowed_line(self,L,fig,ax):
+        """
+        Plot in the ax objects lines with an arrow between the successive points in list L.
+        """
         d_spacing = 0.02   # spacing between dots (in data units)
         dot_size  = 2
         for i, (a, b, c) in enumerate(L):
@@ -144,7 +166,7 @@ class SESC_visu:
                     arrowprops=dict(arrowstyle="->", color="grey", lw=0.9)
                 )
                 
-    def draw_points(self, C, R, fig, ax):
+    def draw_points(self, fig, ax):
         """
         Draw the barycenter and the datapoints on the ax object.
         """
@@ -155,7 +177,7 @@ class SESC_visu:
 
     def draw_circles(self, C, R, fig, ax, color = None):
         """
-        Draw the circles.
+        Draw the circles given by array of centers C and array of radii R.
         """
         xs = []
         ys = []
@@ -202,9 +224,11 @@ class SESC_visu:
             if self.m_traj_type[i] == 0:
                 axes.plot(x, y, '-',color='cornflowerblue', linewidth=3)  # Blue line if LineDescent
             else:
-                axes.plot(x, y, 'orange', '-', linewidth=3)  # Red if SphereDescent
+                axes.plot(x, y, 'orange', '-', linewidth=3)  # Orange if SphereDescent
             axes.plot(a, b, 'indigo', marker = '.') #plotting point in the trajectory
         a,b = self.m_traj[n-1,0], self.m_traj[n-1,1]
+        
+        #Updating the display limits.
         if a < x_min:
             x_min = a
         if a > x_max:
@@ -213,7 +237,9 @@ class SESC_visu:
             y_min = b
         if b > y_max:
             y_max = b
-        axes.plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7, markerfacecolor='none') #Plotting the last point
+
+        #Plotting the last point
+        axes.plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7, markerfacecolor='none') 
         
         self.m_xmin, self.m_xmax = x_min, x_max
         self.m_ymin, self.m_ymax = y_min, y_max
