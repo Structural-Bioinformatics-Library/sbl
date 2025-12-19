@@ -15,10 +15,10 @@
       <div class="plugins">
         {% for p in plugins %}
         <div class="plugin-row" id="row-{{ p.name }}">
-          <img src="/plugin-icon/{{ p.name }}" alt="{{ p.name }} icon" />
+          <img src="/plugin-icon/{{ p.name }}" alt="{{ p.display_name }} icon" />
           <div>
-            <div class="plugin-name">{{ p.name }}</div>
-            <div class="badge">{{ p.path }}</div>
+            <div class="plugin-name">{{ p.display_name }}</div>
+            <div class="plugin-message">{{ p.message }}</div>
           </div>
           <div class="plugin-actions">
             <button class="btn btn-primary" id="btn-open-{{ p.name }}" onclick="openPlugin('{{ p.name }}')">Open</button>

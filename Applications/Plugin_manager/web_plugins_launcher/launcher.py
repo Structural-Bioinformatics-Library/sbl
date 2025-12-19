@@ -47,11 +47,64 @@ app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 
 
+# Plugin metadata: display name, description message, and display order
+PLUGIN_METADATA: Dict[str, Dict[str, str]] = {
+    "sbl_alphafold_dbrun": {
+        "display_name": "AlphaFold analysis",
+        "message": "Characterizes the fragmentation of AlphaFold predictions",
+        "order": 1,
+    },
+    "sbl_bif_chainsW_atomic": {
+        "display_name": "Interface finder",
+        "message": "Analyzes interfaces and interactions within macromolecular complexes",
+        "order": 2,
+    },
+    "sbl_intervor_ABW_atomic": {
+        "display_name": "Interface modeler",
+        "message": "Detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules)",
+        "order": 3,
+    },
+    "sbl_misa": {
+        "display_name": "Interface comparator",
+        "message": "Combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein–protein interfaces",
+        "order": 4,
+    },
+    "sbl_kpax": {
+        "display_name": "Kpax aligner",
+        "message": "Provides a generic implementation of the Kpax algorithm, a reference structural aligner",
+        "order": 5,
+    },
+    "sbl_spectraldom": {
+        "display_name": "Spectral domain finder",
+        "message": "Identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions",
+        "order": 6,
+    },
+    "sbl_vorlume_pdb": {
+        "display_name": "Vorlume",
+        "message": "Computes molecular surfaces, volumes, and packing properties",
+        "order": 7,
+    },
+    "sbl_tripeptide_loop_closure": {
+        "display_name": "Tripeptide loop closure",
+        "message": "Generates tripeptide segments using Tripeptide Loop Closure (TLC)",
+        "order": 8,
+    },
+    "sbl_alpha_complex_of_molecular_model": {
+        "display_name": "Alpha complex",
+        "message": "Calculates the alpha complex of a molecule",
+        "order": 9,
+    },
+}
+
+
 @dataclass
 class PluginInfo:
-    name: str
+    name: str  # folder name (used as key)
+    display_name: str  # human-readable name shown in UI
+    message: str  # description/instruction message
     path: Path
     icon: Optional[Path]
+    order: int  # display order
 
 
 @dataclass
@@ -86,9 +139,21 @@ def find_plugins() -> List[PluginInfo]:
                 if candidate.exists():
                     icon = candidate
                     break
-            plugins.append(PluginInfo(name=entry.name, path=entry, icon=icon))
-    # Sort alphabetically
-    plugins.sort(key=lambda p: p.name.lower())
+            # Get metadata from config, or use defaults
+            meta = PLUGIN_METADATA.get(entry.name, {})
+            display_name = meta.get("display_name", entry.name)
+            message = meta.get("message", "")
+            order = meta.get("order", 999)  # unlisted plugins go to end
+            plugins.append(PluginInfo(
+                name=entry.name,
+                display_name=display_name,
+                message=message,
+                path=entry,
+                icon=icon,
+                order=order,
+            ))
+    # Sort by configured order, then alphabetically by display_name
+    plugins.sort(key=lambda p: (p.order, p.display_name.lower()))
     return plugins
 
 
