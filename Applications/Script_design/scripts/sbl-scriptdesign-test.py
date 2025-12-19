@@ -11,7 +11,9 @@ import matplotlib.pyplot as plt
 from SBL.SBL_pytools import *
 from SBL.Params_base import *
 
-# Class to specify one run
+# Class to specify one run. NB:
+# * ioi_tuple: class instance to handle the file paths
+# * options: all other options
 #i################################################################################
 class Params_run(Params_base, Params_zero):
     def __init__(self, ioi_tuple: IOI_tuple, options):
@@ -81,7 +83,7 @@ class Project:
         print("Num results", len(results))
 
 
-        # 3. wrie an xml file containing all results, and collect individual figures
+        # 3. write an xml file containing all results, and collect individual figures
         pictfpath_caption_pairs = [] # list pict-filepath, caption
         for params_one_run,dico in results:
             print("Stats analysis for ", params_one_run.get_ifname(), dico)
