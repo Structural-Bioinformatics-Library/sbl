@@ -470,6 +470,7 @@ class NGLBuilder:
                     "selection": f":{ch}",
                     "rep": "cartoon",
                     "opacity": 0.5,
+                    "visible": False,
                 })
             json_data["selections"] = selections
         out = post_dir / "1.json"
