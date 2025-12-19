@@ -225,8 +225,16 @@ class VMDBuilder:
                 merged.append(f"# ---- End from {p.name} ----\n\n")
             except Exception:
                 continue
+
+        # Find all `mol modstyle 0 top NewRibbons` lines and add `mol off top` after each.
+        rx_newribbons = re.compile(r"^\s*mol\s+modstyle\s+0\s+top\s+NewRibbons\b", re.IGNORECASE)
+        processed: List[str] = []
+        for line in merged:
+            processed.append(line)
+            if rx_newribbons.search(line):
+                processed.append("mol off top\n")
         tail = ["\n# Final view\n", "display resetview\n"]
-        out.write_text("".join(header + merged + tail), encoding="utf-8")
+        out.write_text("".join(header + processed + tail), encoding="utf-8")
         return out
 
 
