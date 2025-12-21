@@ -530,7 +530,7 @@ class Solver_via_clarke:
                         (s,t) = (a,b)
         t_prime = t/(2*R_S)
         s_prime = np.sqrt(1 - t_prime**2)
-        if not(self.equal_signs_list(c_S + R_S*(s_prime*u + t_prime*v), InSphere = True, debug = True, new = True)):
+        if not(self.equal_signs_list(c_S + R_S*(s_prime*u + t_prime*v), InSphere = True, new = True)):
             print("Sign error at some point. Corresponding step size :", t)
         for i in ChangingIndices:
             if i in self.m_indices.m_I_plus_new:
