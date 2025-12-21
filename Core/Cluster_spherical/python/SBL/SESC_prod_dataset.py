@@ -142,7 +142,9 @@ class SESC_prod_dataset:
         etas_str, etas = zip(* sorted(pairs, key=lambda p: p[1]) )
         etas_tex = [rf"$\eta={x:.2f}$" for x in etas]
 
-        labels = [f"eta={eta:.2f}" for eta in etas]
+        #labels = [f"eta={eta:.2f}" for eta in etas]
+        labels = [f"{eta:.2f}" for eta in etas]
+
         print(labels)
 
         # 1. create the files
@@ -183,10 +185,8 @@ class SESC_prod_dataset:
             sci_line = f"min med max: {val_min:.3e} {val_med:.3e} {val_max:.3e}"
             sci_time += labels[i] + ":" + sci_line + "\n"
             tex_time += bfgs_algo + " & " + labels[i] + " & " + SESC_prod_dataset.sci_to_latex(sci_line) + "\n"
-
         #print("here sci"); print(sci_time)
         #print("here tex"); print(tex_time)
-
 
         # ratio times: png
         ylabel = f"t_Exact/t_{bfgs_algo}"
@@ -205,11 +205,13 @@ class SESC_prod_dataset:
             caption = fr"{dsname}: $\timeexact / \timebfgs$."
         else:
             caption = fr"{dsname}: $\timeexact / \timelbfgs$."
-
-        label = f"fig:{dsname}-{bfgs_algo}"
+        # should be {tab:datasetHMM-values-exact-bfgs}
+        label = f"tab:{dsname}-times-exact-{bfgs_algo}"
         fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e"))
         fp.close()
+        #### END TIMES
 
+        #### BEG VALUES
         print("\n\n=== Median: value ratio for ", bfgs_algo)
         sci_value = ""
         tex_value = ""
@@ -244,8 +246,9 @@ class SESC_prod_dataset:
         else:
             caption = fr"{dsname}: $\Feta{{\optexact}} / \Feta{{\optlbfgs}}$."
 
-        label = f"fig:{dsname}-{bfgs_algo}"
-        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_times, caption, label, fmt="%.3e"))
+        # should be {tab:datasetHMM-times-exact-bfgs}
+        label = f"tab:{dsname}-values-exact-{bfgs_algo}"
+        fp.write(SBL_pytools_latex.table_from_data(col_names, etas_tex, np_values, caption, label, fmt="%.3e"))
         fp.close()
 
         return (ofname_times_tex, ofname_times_plot, ofname_values_tex, ofname_values_plot)
