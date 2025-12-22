@@ -107,7 +107,7 @@ class Solver_via_clarke:
 
         self.m_C = None #set in __call()__
         self.m_R = None  #set in __call()__
-        self.m_tol = 1e-12
+        self.m_tol = 1e-11
         self.m_sanity_tol = 1e-4
         self.m_num_iters = 0
         self.m_nmax = 1000
@@ -296,11 +296,11 @@ class Solver_via_clarke:
         if new:
             for i in self.m_indices.m_I_plus_new:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
-                if valeur < 0:
+                if valeur < -self.m_tol :
                     return False
             for i in self.m_indices.m_I_minus_new:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
-                if valeur > 0:
+                if valeur > self.m_tol :
                     return False
             if not(InSphere):
                 for i in self.m_indices.m_I_zero_new:
@@ -310,11 +310,11 @@ class Solver_via_clarke:
         else:
             for i in self.m_indices.m_I_plus:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
-                if valeur < 0:
+                if valeur <  -self.m_tol:
                     return False
             for i in self.m_indices.m_I_minus:
                 valeur = np.linalg.norm(self.m_C[i] - x) - self.m_R[i]
-                if valeur > 0:
+                if valeur > self.m_tol:
                     return False
             if not(InSphere):
                 for i in self.m_indices.m_I_zero:
