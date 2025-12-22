@@ -1,13 +1,16 @@
-"""Widget builder for PyMol plugin - handles all UI creation with absolute positioning."""
+"""Widget builder for PyMol plugin - handles all UI creation with absolute positioning.
+
+Uses pymol.Qt for Qt bindings to ensure PyMOL compatibility.
+"""
 
 from __future__ import annotations
-from PyQt6.QtWidgets import (
+from pymol.Qt.QtWidgets import (
     QWidget, QScrollArea, QLabel, QLineEdit, QPushButton, QCheckBox,
     QVBoxLayout, QHBoxLayout, QFrame, QTextEdit, QTableWidget, QTableWidgetItem,
     QSizePolicy, QLayout
 )
-from PyQt6.QtGui import QFont
-from PyQt6.QtCore import Qt
+from pymol.Qt.QtGui import QFont
+from pymol.Qt.QtCore import Qt
 from typing import Dict, Any, Callable
 import uuid
 

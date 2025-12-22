@@ -1,10 +1,10 @@
-"""Image rendering strategy for PyQt6."""
+"""Image rendering strategy for PyMOL."""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QLabel, QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QSizePolicy
-from PyQt6.QtGui import QPixmap
-from PyQt6.QtCore import Qt, QObject, QEvent
+from pymol.Qt.QtWidgets import QLabel, QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QSizePolicy
+from pymol.Qt.QtGui import QPixmap
+from pymol.Qt.QtCore import Qt, QObject, QEvent
 
 from typing import TYPE_CHECKING
 from .base import BaseStrategy

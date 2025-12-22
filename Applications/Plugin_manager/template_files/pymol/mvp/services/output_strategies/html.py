@@ -1,12 +1,12 @@
-"""HTML rendering strategy for PyQt6."""
+"""HTML rendering strategy for PyMOL."""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTabWidget, QTextBrowser
-from PyQt6.QtCore import QUrl
+from pymol.Qt.QtWidgets import QWidget, QVBoxLayout, QLabel, QTabWidget, QTextBrowser
+from pymol.Qt.QtCore import QUrl
 
 try:
-    from PyQt6.QtWebEngineWidgets import QWebEngineView
+    from pymol.Qt.QtWebEngineWidgets import QWebEngineView
     WEB_ENGINE_AVAILABLE = True
 except Exception:
     WEB_ENGINE_AVAILABLE = False

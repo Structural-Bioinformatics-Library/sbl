@@ -1,8 +1,8 @@
-"""Table rendering strategy for PyQt6."""
+"""Table rendering strategy for PyMOL."""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QTableWidget, QTableWidgetItem
+from pymol.Qt.QtWidgets import QTableWidget, QTableWidgetItem
 import csv
 
 from typing import TYPE_CHECKING

@@ -3,7 +3,7 @@
 from __future__ import annotations
 import os
 from pathlib import Path
-from PyQt6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QTextEdit
+from pymol.Qt.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QTextEdit
 
 try:
     import pymol.cmd

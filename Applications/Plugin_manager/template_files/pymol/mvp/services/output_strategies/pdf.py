@@ -1,10 +1,10 @@
-"""PDF rendering strategy for PyQt6."""
+"""PDF rendering strategy for PyMOL."""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QLabel, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea, QFrame
-from PyQt6.QtGui import QPixmap, QImage
-from PyQt6.QtCore import Qt, QObject, QEvent
+from pymol.Qt.QtWidgets import QLabel, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea, QFrame
+from pymol.Qt.QtGui import QPixmap, QImage
+from pymol.Qt.QtCore import Qt, QObject, QEvent
 import io
 
 try:
