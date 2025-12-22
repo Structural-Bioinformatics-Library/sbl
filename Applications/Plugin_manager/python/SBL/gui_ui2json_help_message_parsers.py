@@ -198,7 +198,7 @@ class _HelpMessageParser:
                 default = None
 
                 value_tok = re.search(
-                    r"\s(\[[^\]]+\]|\([^)]+\)|<[^>]+>|[A-Za-z0-9_.-]+)\s*$",
+                    r"\s(\{[^}]+\}|\[[^\]]+\]|\([^)]+\)|<[^>]+>|[A-Za-z0-9_.-]+)\s*$",
                     flag_part
                 )
                 if value_tok:
