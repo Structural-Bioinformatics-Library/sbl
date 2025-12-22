@@ -1,8 +1,21 @@
+"""
+PyMOL Integrated Plugin GUI
+
+Uses pymol.Qt for Qt bindings to ensure compatibility with PyMOL's Qt environment.
+This plugin is registered via addmenuitemqt in __init__.py.
+"""
 from __future__ import annotations
 import sys
 import os
-from PyQt6.QtWidgets import (QApplication, QMainWindow, QScrollArea, QWidget, QMessageBox)
-from PyQt6.QtGui import QFont, QResizeEvent
+
+# Use pymol.Qt for Qt bindings (provides PyQt5/PyQt6 compatibility layer)
+from pymol.Qt import QtWidgets, QtGui, QtCore
+from pymol.Qt.QtWidgets import (
+    QApplication, QDialog, QScrollArea, QWidget, QMessageBox,
+    QVBoxLayout, QHBoxLayout
+)
+from pymol.Qt.QtGui import QFont, QResizeEvent
+from pymol.Qt.QtCore import Qt
 
 # Ensure this directory is importable so we can import local 'mvp' package
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +31,12 @@ from mvp.services.pymol_service import PyMolService
 from mvp.services.cmd_service import CmdService
 from mvp.presenter import Presenter
 from mvp.ui.widget_builders import WidgetBuilder
+
+# Plugin title (used for menu registration and window title)
+PLUGIN_TITLE = "SBL Plugin"
+
+# Global dialog reference to prevent garbage collection
+_dialog = None
 
 
 class ResizableScrollArea(QScrollArea):
@@ -58,11 +77,14 @@ class ResizableScrollArea(QScrollArea):
                 pass
 
 
-class PyMolApp(QMainWindow):
-    """Main application window for refactored PyMol plugin."""
+class PluginDialog(QDialog):
+    """Main dialog window for PyMOL integrated plugin.
     
-    def __init__(self):
-        super().__init__()
+    Uses QDialog instead of QMainWindow for better integration with PyMOL.
+    """
+    
+    def __init__(self, parent=None):
+        super().__init__(parent)
         self.config = PyMolConfig.discover()
         # Services
         self.file_service = FileService()
@@ -77,15 +99,19 @@ class PyMolApp(QMainWindow):
         self.setup_ui()
     
     def setup_ui(self):
-        """Initialize the main window and build all widgets."""
+        """Initialize the dialog window and build all widgets."""
         # Window setup
         self.setWindowTitle(self.config.window_title)
         w, h = map(int, self.config.window_geometry.split('x'))
         self.resize(w, h)
         
+        # Main layout for QDialog
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        
         # Create main scrollable area
         self.scroll_area = ResizableScrollArea(self)
-        self.setCentralWidget(self.scroll_area)
+        main_layout.addWidget(self.scroll_area)
         self.scroll_area.setWidgetResizable(True)
         
         # Content frame
@@ -250,23 +276,39 @@ class PyMolApp(QMainWindow):
             self.presenter.on_post_complete(post_dir)
     
     def closeEvent(self, event):
-        """Handle window close event."""
-        reply = QMessageBox.question(
-            self,
-            'Confirm Exit',
-            'Are you sure you want to exit?',
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        if reply == QMessageBox.StandardButton.Yes:
-            event.accept()
-        else:
-            event.ignore()
+        """Handle dialog close event - just accept without confirmation for plugin."""
+        event.accept()
+
+
+def show_plugin_gui():
+    """Launch the plugin GUI from PyMOL menu.
+    
+    This function is called by PyMOL when the user clicks the plugin menu item.
+    It creates a singleton dialog that persists across menu clicks.
+    """
+    global _dialog
+    
+    if _dialog is None:
+        _dialog = PluginDialog()
+    
+    _dialog.show()
+    _dialog.raise_()
+    _dialog.activateWindow()
 
 
 def main():
-    """Entry point for standalone testing."""
-    window = PyMolApp()
-    window.show()
+    """Entry point for standalone testing outside PyMOL."""
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication(sys.argv)
+    
+    dialog = PluginDialog()
+    dialog.show()
+    
+    # Only start event loop if we created the app
+    if not hasattr(app, '_pymol_main_loop'):
+        sys.exit(app.exec())
 
-main()
+
+if __name__ == "__main__":
+    main()
