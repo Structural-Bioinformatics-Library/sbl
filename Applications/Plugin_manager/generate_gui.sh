@@ -13,6 +13,7 @@
 #   --update-flags <file>         (Optional) update area flags file
 #   --post <command>              (Required) post-analysis command (must be on PATH)
 #   --plugin-name <name>          (Optional) override derived plugin name
+#   --plugin-title <title>        (Optional) override derived plugin title
 #   --gui-output <output_dir>      (Optional) output directory for generated code (default: ./step3_generated_code)
 #   --formats a,b,c               Comma list (default: tkinter,pyqt,panel)
 #   --no-vmd-templates            Skip copying VMD Tcl templates
@@ -46,6 +47,7 @@ UPDATE_FLAGS_FILE=""
 POST_SCRIPT=""
 FORMATS="tkinter,pyqt,panel"
 PLUGIN_NAME=""
+PLUGIN_TITLE=""
 COPY_VMD=1
 COPY_NGL=1
 GUI_OUTPUT_DIR=""
@@ -58,6 +60,7 @@ while [[ $# -gt 0 ]]; do
     --update-flags) UPDATE_FLAGS_FILE="$2"; shift 2;;
     --post|--post-script) POST_SCRIPT="$2"; shift 2;;
     --plugin-name) PLUGIN_NAME="$2"; shift 2;;
+    --plugin-title) PLUGIN_TITLE="$2"; shift 2;;
     --gui-output) GUI_OUTPUT_DIR="$2"; shift 2;;
     --formats) FORMATS="$2"; shift 2;;
     --no-vmd-templates) COPY_VMD=0; shift;;
@@ -104,11 +107,22 @@ mkdir -p "$OUT_DIR_STEP2" "$OUT_DIR_STEP3"
 [[ $WANT_PYQT -eq 1 ]] && mkdir -p "$OUT_DIR_STEP3/pymol"
 [[ $WANT_WEB  -eq 1 ]] && mkdir -p "$OUT_DIR_STEP3/web"
 
-# The generator saves the spec as '<exe-without-sbl-prefix>_gui.json'
-_json_base="${EXE_FILE##*/}"   # e.g., sbl-vorlume-pdb.exe
+# The generator saves the spec as '<PLUGIN_TITLE>_gui.json'
+# (fall back to the legacy '<exe-without-sbl-prefix>_gui.json' if no title is provided).
+_json_base="${EXE_FILE##*/}"    # e.g., sbl-vorlume-pdb.exe
 _json_base="${_json_base%%.*}"  # -> sbl-vorlume-pdb
 _json_base="${_json_base#sbl-}" # -> vorlume-pdb
-JSON_EXPECTED="${_json_base}_gui.json"
+
+if [[ -n "$PLUGIN_TITLE" ]]; then
+  # Guard against path separators in titles (would turn the json name into a path)
+  if [[ "$PLUGIN_TITLE" == *"/"* ]]; then
+    die "--plugin-title must not contain '/': $PLUGIN_TITLE"
+  fi
+  JSON_EXPECTED="${PLUGIN_TITLE}_gui.json"
+else
+  warn "--plugin-title is empty; falling back to legacy JSON name based on --exe"
+  JSON_EXPECTED="${_json_base}_gui.json"
+fi
 
 generate_for_format() {
   local fmt="$1" target_py opt_update opt_post
@@ -134,6 +148,7 @@ generate_for_format() {
     sbl-gui-generator.py
     --ui "$UI_FILE"
     --exe "$EXE_FILE"
+    --title "$PLUGIN_TITLE"
     --flags "$FLAGS_FILE"
   )
   if [[ -n "$UPDATE_FLAGS_FILE" ]]; then
@@ -174,6 +189,7 @@ if [[ $COPY_VMD -eq 1 && $WANT_TK -eq 1 ]]; then
     for file in "$OUT_DIR_STEP3/vmd"/*.tcl; do
       [[ -e "$file" ]] || continue
       inplace_sed "s/pluginname/${PLUGIN_NAME}/g" "$file"
+      inplace_sed "s/plugintitle/${PLUGIN_TITLE}/g" "$file"
     done
     if [[ -f "$OUT_DIR_STEP3/vmd/sbl_pluginname.tcl" ]]; then
       mv "$OUT_DIR_STEP3/vmd/sbl_pluginname.tcl" "$OUT_DIR_STEP3/vmd/sbl_${PLUGIN_NAME}.tcl"
@@ -224,5 +240,5 @@ else
   log "Skipping web viewer assets as requested"
 fi
 
-log "Generation complete: plugin=$PLUGIN_NAME formats=$FORMATS"
+log "Generation complete: plugin=$PLUGIN_NAME plugin_title=$PLUGIN_TITLE formats=$FORMATS"
 echo -e "${C_GREEN}Done generating GUI code for ${PLUGIN_NAME}${C_RESET}"

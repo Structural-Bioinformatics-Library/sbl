@@ -8,8 +8,8 @@ platforms = ["linux-64", "osx-64", "osx-arm64"]
 preview = ["pixi-build"]
 
 [tasks]
-configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX"
-configure-tests = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON -DSBL_PROFILING=OFF"
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_INSTALL_DOC=OFF"
+configure-tests = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON -DSBL_PROFILING=OFF -DSBL_INSTALL_DOC=OFF"
 build = {cmd = "cmake --build build --parallel {{threads_number}}", args = [{ arg = "threads_number", default = "6" }], depends-on = ["configure"]}
 build-tests = {cmd = "cmake --build build --parallel {{threads_number}}", args = [{ arg = "threads_number", default = "6" }], depends-on = ["configure-tests"]}
 test = "cd build && ctest --output-on-failure"
@@ -86,6 +86,9 @@ description = "Structural Bioinformatics Library"
 
 [package.build]
 backend = { name = "pixi-build-cmake", version = "*" }
+
+[package.build.config]
+extra-args = ["-DSBL_INSTALL_DOC=OFF"]
 
 [package.build.target.osx-arm64.config.env]
 MACOSX_DEPLOYMENT_TARGET = "11.0"

@@ -145,6 +145,125 @@ Note that \PyMOL must be built with PyQt6 support for the SBL PyMOL plugins
 to work correctly. PyMOL with PyQt5 is not supported.
 \sbl_end{remark}
 
+\subsubsection sec-Plugin_manager-existing-plugins-install-individual Installing individual plugins manually
+\sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+If you prefer to install a single plugin independently (without the full SBL installation),
+follow these platform‑specific instructions.
+
+<b>Installing an individual VMD plugin</b><br/>
+
+\li 1) Locate the plugin folder (e.g., \c sbl_vorlume_pdb) containing \c pkgIndex.tcl and \c sbl_pluginname.tcl. 
+\li 2) Copy the folder to VMD's plugin directory:
+\code{.bash}
+cp -r sbl_vorlume_pdb ~/sblvmdplugins/
+\endcode
+Rename \c sbl_pluginname.tcl to match your plugin (e.g., \c sbl_vorlume_pdb.tcl) and update all 
+occurrences of \c pluginname inside both files with the actual plugin name.
+\li 3) Ensure \c ~/sblvmdplugins is in VMD's \c auto_path. Add to \c ~/.vmdrc if needed:
+\code{.tcl}
+set auto_path [linsert $auto_path 0 [file join /path/to/HOME sblvmdplugins]]
+\endcode
+\li 4) Register the plugin extension in \c ~/.vmdrc:
+\code{.tcl}
+vmd_install_extension sbl_vorlume_pdb sbl_vorlume_pdb "SBL/Vorlume"
+\endcode
+\li 5) Add the SBL socket server configuration to \c ~/.vmdrc (required for plugin communication).
+      Skip this step if the configuration is already present:
+\code{.tcl}
+# Start the SBL socket server once, on port 5555
+if {![info exists ::SBL_SOCKET_STARTED]} {
+  if {[catch {socket -server ::sbl_socket_server 5555} err]} {
+    puts "SBL socket server failed on port 5555: $err"
+  } else {
+    set ::SBL_SOCKET_STARTED 1
+    puts "SBL socket server listening on port 5555"
+  }
+
+  proc ::sbl_socket_server {sock addr port} {
+    fconfigure $sock -buffering line -eofchar {}
+    fileevent  $sock readable [list ::sbl_socket_eval $sock]
+  }
+
+  proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+      puts "VMD socket eval failed: $result"
+      catch {puts $sock "SBL_ERROR: $result"}
+      catch {flush $sock}
+    } else {
+      puts "VMD socket eval success: $line"
+      set _resp [string map {"\n" " " "\r" " "} $result]
+      catch {puts $sock $_resp}
+      catch {flush $sock}
+    }
+  }
+}
+\endcode
+\li 6) Add the \c vmd_visualize_sbl_plugin convenience proc to \c ~/.vmdrc (for loading SBL visualization scripts).
+      Skip this step if the proc is already defined:
+\code{.tcl}
+# Convenience: Load and run SBL .vmd scripts from a post directory
+if {[info commands vmd_visualize_sbl_plugin] eq ""} {
+    proc vmd_visualize_sbl_plugin {post_dir} {
+        # Delete all existing molecules to start with a clean slate
+        set num_mols [molinfo num]
+        if {$num_mols > 0} {
+            puts "INFO: Deleting $num_mols existing molecule(s)"
+            for {set i [expr $num_mols - 1]} {$i >= 0} {incr i -1} {
+                mol delete $i
+            }
+        }
+
+        # Collect .vmd files; sort for deterministic order
+        set pattern [file join $post_dir "*.vmd"]
+        set vmd_files [lsort -dictionary [glob -nocomplain -- $pattern]]
+
+        if {[llength $vmd_files] == 0} {
+            puts "INFO: No VMD command files found matching $pattern"
+            return
+        }
+
+        foreach f $vmd_files {
+            puts "INFO: Sourcing VMD command file $f"
+            source $f
+        }
+    }
+}
+\endcode
+\li 7) Restart VMD. The plugin appears under <b>Extensions → SBL</b>.
+
+<b>Installing an individual Web plugin</b><br/>
+
+\li 1) Copy the plugin folder to the web plugins directory:
+\code{.bash}
+cp -r sbl_vorlume_pdb ~/sblwebplugins/
+\endcode
+\li 2) Ensure the web plugins launcher is installed. Then run:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+\li 3) The plugin will be listed in the dashboard at \c http://127.0.0.1:8700/.
+
+<b>Installing an individual PyMOL plugin</b><br/>
+
+<span style="color:red;"><b>Note:</b> The \c pymol.Qt integration for PyMOL plugins is currently under development.</span>
+
+PyMOL plugins using \c pymol.Qt can be installed directly via PyMOL's plugin system:
+
+\li 1) Locate the plugin folder (e.g., \c sbl_vorlume_pdb) containing \c __init__.py and \c gui.py.
+\li 2) Copy the entire plugin folder to PyMOL's startup directory:
+\code{.bash}
+cp -r sbl_vorlume_pdb ~/.pymol/startup/
+\endcode
+\li 3) Restart PyMOL. The plugin will appear under <b>Plugin</b> menu with its registered name.
+
+Alternatively, use PyMOL's built‑in Plugin Manager:
+\li 1) In PyMOL, go to <b>Plugin → Plugin Manager → Install New Plugin</b>.
+\li 2) Select <b>Install from local file</b> and choose the plugin's \c __init__.py file.
+\li 3) Restart PyMOL to activate the plugin.
+
 \section sec-Plugin_manager-gen Generating new plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -251,13 +370,44 @@ sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
 
 \snippet example_selected_flags.txt all
 
+ Mapping to widgets:
+ - Options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
+ - Boolean flags → a \c Checkbox plus a tooltip \c Label.
+ - Each flag’s controls are grouped in a \c Frame.
+ - An additional free‑form \c Entry accepts extra CLI options.
+ - A \c Run \c Button is appended, with a tooltip displaying the CLI header.
 
-Mapping to widgets:
-- Options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
-- Boolean flags → a \c Checkbox plus a tooltip \c Label.
-- Each flag’s controls are grouped in a \c Frame.
-- An additional free‑form \c Entry accepts extra CLI options.
-- A \c Run \c Button is appended, with a tooltip displaying the CLI header.
+ Advanced usage of \c selected_flags.txt.
+ Beyond the simple "one flag per line" format shown above, an
+ optional CSV‑style format allows you to control tooltips, default
+ values, and widget behaviour on a per‑flag basis. Each non‑comment
+ line can contain up to four comma‑separated fields:
+
+ \code{.txt}
+ flag, info message, default value, entry type
+ \endcode
+
+ Blank fields fall back to the values parsed from the CLI \c --help
+ output. Comment lines starting with \c # are ignored. An example is
+ provided :
+
+ \snippet example_selected_flags_advanced.txt all
+
+ The four columns have the following meaning:
+ \li <b>flag</b>: the CLI flag to expose (exactly as in \c --help).
+ \li <b>info message</b>: optional tooltip text overriding the
+   description taken from \c --help (leave empty to use the help
+   description).
+ \li <b>default value</b>: optional default value overriding the one
+   from \c --help. For flags with an argument this fills the
+   corresponding \c Entry; for boolean flags (no argument) this
+   controls the initial state of the \c Checkbox (accepted truthy
+   values include \c 1/true/yes/on/y/t; false values include
+   \c 0/false/no/off/n/f).
+ \li <b>entry type</b>: optional semantic tag used by the generators to
+   specialise behaviour. For instance, \c isInputStructure forces a
+   file chooser to be attached to the \c Entry, and \c isOutputDir
+   forces a directory chooser.
 
 <br><p><b> Step1: Preparing \c post_analysis.py.</b>
 To align with widget names, the post‑analysis script must produce files using the following conventions:

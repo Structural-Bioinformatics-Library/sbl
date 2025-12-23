@@ -45,6 +45,7 @@ bash "$GEN" \
     --flags "$BASE_DIR/step1_design/selected_flags.txt" \
     --post vorlume_pdb_plugin_post_analysis.py \
     --plugin-name vorlume_pdb \
+    --plugin-title "Vorlume" \
     --gui-output step3_generated_code \
     --formats tkinter,pyqt,panel-ngljs
 

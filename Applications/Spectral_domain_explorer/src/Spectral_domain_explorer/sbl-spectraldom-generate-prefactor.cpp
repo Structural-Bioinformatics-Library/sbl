@@ -2,6 +2,8 @@
 #include <eigen3/Eigen/Core>
 #include <random>
 
+#include <omp.h>
+
 #include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 #include <SBL/GT/Cluster_engine_k_means.hpp>
 
@@ -74,10 +76,10 @@ class Prefactor_computation
     // private functions
 
     void generate_random_points(std::vector<K_means_Sd_traits::Point_type>& point_vec, unsigned N, unsigned k);
-  
+
     void compute_expected_score(unsigned k, unsigned nb_points, double& ratio_mean, double& ratio_median);
     Scores simulate_once(unsigned k, unsigned nb_points);
-  
+
     void dump_points(std::vector<K_means_Sd_traits::Point_type>& pt_vec);
     void dump_prefactor();
 
@@ -145,10 +147,15 @@ void Prefactor_computation::compute_expected_score(unsigned k, unsigned nb_point
 {
   double sum=0.;
   std::vector<double> ratios(m_num_replicas);
-  
+
+  int num_cores = omp_get_num_procs();
+  int num_threads = std::max(1, num_cores - 2);
+  omp_set_num_threads(num_threads);
+
+  #pragma omp parallel for reduction(+:sum)
   for (unsigned i = 0; i < m_num_replicas; i++){
     Scores score = simulate_once(k,nb_points);
-    double r = score.get_dist_ratio();
+    double r = score.get_dist_ratio_d1_d2();
     ratios[i] = r;
     sum += r;
   }
@@ -158,7 +165,7 @@ void Prefactor_computation::compute_expected_score(unsigned k, unsigned nb_point
     ratio_median = (ratios[m_num_replicas/2] + ratios[(m_num_replicas/2)+1])/2.0;
   else
     ratio_median = ratios[m_num_replicas/2];
-      
+
   ratio_mean = sum / m_num_replicas;
 }
 
@@ -173,14 +180,14 @@ void Prefactor_computation::dump_prefactor(){
 
 void Prefactor_computation::generate_prefactor_file(){
   double ratio_mean=0, ratio_median=0;
-  
-  for (unsigned k = m_k_min; k < m_k_max; k += m_k_step){
+
+  for (unsigned k = m_k_min; k <= m_k_max; k += m_k_step){
     std::cout << "k = " << k << std::endl;
     for (unsigned nb_points = m_nb_points_min; nb_points < m_nb_points_max; nb_points += m_nb_points_step){
       std::cout << "nb_points = " << nb_points << std::endl;
       //double expected_score = compute_expected_score(k, nb_points);
       compute_expected_score(k, nb_points, ratio_mean, ratio_median);
-      
+
       m_expected_score_vec.push_back(ratio_median);
       m_k_vec.push_back(k);
       m_nb_points_vec.push_back(nb_points);

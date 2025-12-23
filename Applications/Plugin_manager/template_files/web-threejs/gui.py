@@ -43,6 +43,9 @@ class SBLApp:
         self._gspec = None
         self._viewer_iframe = None
         self._viewer_iframe_url = None
+        # Actual THREE.js viewer HTTP server port (may differ from preferred
+        # config.server_port if that port is already in use).
+        self._viewer_port = None
 
         # Presenter with view adapter
         self._presenter = Presenter(config=self._config, files=self._files, viewer=self._viewer, notify=self._notify, view=self._ViewAdapter(self))
@@ -68,13 +71,18 @@ class SBLApp:
 
     # --- lifecycle ---
     def start_server(self):
-        print(
-            f'Starting THREE.js viewer server at http://localhost:{self._config.server_port}/threejs_viewer/index.html (cwd={self._config.root_dir})'
-        )
+        # Start the lightweight HTTP server that serves the THREE.js viewer
+        # assets, choosing a free port so multiple apps can run
+        # concurrently without conflicts.
         self._server_manager.start()
-        print(
-            f'THREE.js viewer server started at http://localhost:{self._config.server_port}/threejs_viewer/index.html'
-        )
+        self._viewer_port = self._server_manager.port
+        if self._viewer_port is not None:
+            print(
+                f'Starting THREE.js viewer server at http://localhost:{self._viewer_port}/threejs_viewer/index.html (cwd={self._config.root_dir})'
+            )
+            print(
+                f'THREE.js viewer server started at http://localhost:{self._viewer_port}/threejs_viewer/index.html'
+            )
 
     def cleanup(self):
         """Clean *.json in gui and threejs_viewer and stop the server."""
@@ -121,7 +129,10 @@ class SBLApp:
         self._created_widgets, input_panel = builder.build_input_widgets()
         self._output_widgets, self._placement = builder.build_output_widgets()
         self._gspec, self._viewer_iframe, self._viewer_iframe_url = builder.assemble_layout(
-            input_panel, self._output_widgets, self._placement, self._config.server_port
+            input_panel,
+            self._output_widgets,
+            self._placement,
+            self._viewer_port or self._config.server_port,
         )
 
         # Attach callbacks

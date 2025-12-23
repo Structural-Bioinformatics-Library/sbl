@@ -236,8 +236,20 @@ class _WidgetGeneratorPanel:
             widget, "label", "checkbox"
         )
         var = sanitize_name(var)
+        label = getattr(widget, "label", "")
+        defaultvalue = getattr(widget, "defaultvalue", None)
+
+        value_arg = ""
+        if defaultvalue is not None and defaultvalue != "[]":
+            if isinstance(defaultvalue, str):
+                low = defaultvalue.lower()
+                value = low in {"1", "true", "yes", "on", "y", "t"}
+            else:
+                value = bool(defaultvalue)
+            value_arg = f", value={str(value)}"
+
         return [
-            f"{pad}{var} = pn.widgets.Checkbox(name='{getattr(widget, 'label', '')}')",
+            f"{pad}{var} = pn.widgets.Checkbox(name='{label}'{value_arg})",
             f"{pad}created_widgets['{var}'] = {var}",
             f"{pad}input_panel[input_row_index, 0:3] = {var}",
         ]

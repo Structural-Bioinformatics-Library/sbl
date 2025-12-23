@@ -46,6 +46,7 @@ bash "$GEN" \
     --update-flags "$BASE_DIR/step1_design/update_area_flags.txt" \
     --post spectraldom_plugin_post_analysis.py \
     --plugin-name spectraldom \
+    --plugin-title "Spectral domain finder" \
     --formats tkinter,pyqt,panel-ngljs
 
 # Ensure VMD launcher is executable when present

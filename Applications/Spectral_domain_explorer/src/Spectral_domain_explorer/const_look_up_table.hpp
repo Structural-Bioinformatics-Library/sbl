@@ -14,6 +14,9 @@ class Const_look_up_table{
     const static std::vector<std::vector<double>> M_table;
 
   public :
+  // largest value of k in the table
+  static unsigned get_max_k(){return M_ik_to_k_map.back(); }
+  
     static unsigned find_inbp(unsigned nbp) {
       unsigned i = 0;
       for (; i<M_inbp_to_nbp_map.size() and M_inbp_to_nbp_map[i] < nbp; i++);

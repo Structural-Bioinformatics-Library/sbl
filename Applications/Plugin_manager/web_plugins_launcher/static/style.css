@@ -74,6 +74,13 @@ header h1 {
   color: #f9fafb;
 }
 
+.plugin-message {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
 .plugin-actions {
   display: flex;
   align-items: center;

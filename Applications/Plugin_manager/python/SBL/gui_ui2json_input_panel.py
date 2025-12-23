@@ -92,7 +92,7 @@ class GUIInputPanelJsonGenerator:
         )
 
     def add_input_gui_json(
-        self, selected_flags: List[str], flag_entries: List[Dict], header: str
+        self, selected_flags: List, flag_entries: List[Dict], header: str
     ) -> Dict:
         """Inject widgets and a Run button into the "Input Panel" frame.
 
@@ -100,8 +100,21 @@ class GUIInputPanelJsonGenerator:
         (arg-taking) is created. Descriptions become tooltips on ⓘ  labels.
         Finally, an "Additional options" entry and a **Run** button are appended.
 
+        ``selected_flags`` can be one of:
+
+        - A simple flag string (backward compatible), e.g. "--input-file".
+        - A dict of the form::
+
+              {"flag": "--input-file",
+               "info": "help text override or empty",
+               "default": "override default value or empty",
+               "entry_type": "isInputStructure|isOutputDir|..."}
+
+          When provided, non-empty overrides coming from the flags file take
+          precedence over values parsed from the executable help message.
+
         Args:
-            selected_flags: List of flags to expose in the GUI (e.g., `"--input-file"`).
+            selected_flags: List of flag specifications to expose in the GUI.
             flag_entries: The parsed entries from `parse_help_message`.
             header: Header text (typically pulled from the help output) used as
                 a tooltip on the **Run** button.
@@ -112,10 +125,26 @@ class GUIInputPanelJsonGenerator:
         widgets: List[Dict] = []
 
         used_names = {}
-        for flag in selected_flags:
-            entry = self.find_flag_entry(flag_entries, flag)
+        for flag_spec in selected_flags:
+            # Backward compatibility: allow items to be either a bare flag
+            # string or a dict with overrides coming from selected_flags.txt.
+            if isinstance(flag_spec, dict):
+                flag_txt = (flag_spec.get("flag") or "").strip()
+                info_override = (flag_spec.get("info") or "").strip()
+                default_override = (flag_spec.get("default") or "").strip()
+                entry_type = (flag_spec.get("entry_type") or "").strip()
+            else:
+                flag_txt = str(flag_spec).strip()
+                info_override = ""
+                default_override = ""
+                entry_type = ""
+
+            if not flag_txt:
+                continue
+
+            entry = self.find_flag_entry(flag_entries, flag_txt)
             if not entry:
-                print(f"Warning: Flag '{flag}' not found in help message.")
+                print(f"Warning: Flag '{flag_txt}' not found in help message.")
                 print("Available flags:")
                 for e in flag_entries:
                     print(f"  {' ,'.join(e['flags'])}")
@@ -133,19 +162,44 @@ class GUIInputPanelJsonGenerator:
                 used_names[base_name] = 0
                 var_name = f"{base_name}_{used_names[base_name]}"
 
-            description_raw = entry.get("description", "")
+            # Info message: allow overrides from selected_flags.txt when
+            # provided; otherwise fall back to parsed help description.
+            if info_override:
+                description_raw = info_override
+            else:
+                description_raw = entry.get("description", "")
             description = self._escape_for_python_string(description_raw.strip())
 
             is_file = "file" in long_flag.lower() or "filename" in long_flag.lower() or "fpath" in long_flag.lower() or "user" in long_flag.lower() or "fname" in long_flag.lower()
             is_dir = "dir" in long_flag.lower() or "directory" in long_flag.lower() or "odpath" in long_flag.lower()
 
+            # Entry type can be used by frontends to specialise behaviour.
+            # We also interpret some known types to refine file/dir handling.
+            if entry_type == "isInputStructure":
+                is_file = True
+            elif entry_type == "isOutputDir":
+                is_dir = True
+
             if entry["arg"] is None:
+                checkbox_widget = {
+                    "type": "Checkbox",
+                    "label": long_flag,
+                    "flag": long_flag,
+                }
+
+                # Default value for checkboxes: allow overrides from
+                # selected_flags.txt. Interprets common truthy/falsey strings.
+                if default_override:
+                    low = default_override.lower()
+                    if low in {"1", "true", "yes", "on", "y", "t"}:
+                        checkbox_widget["defaultvalue"] = True
+                    elif low in {"0", "false", "no", "off", "n", "f"}:
+                        checkbox_widget["defaultvalue"] = False
+
                 frame = {
                     "type": "Frame",
                     "layout": "horizontal",
-                    "children": [
-                        {"type": "Checkbox", "label": long_flag, "flag": long_flag}
-                    ],
+                    "children": [checkbox_widget],
                 }
                 if description:
                     frame["children"].append(
@@ -161,8 +215,19 @@ class GUIInputPanelJsonGenerator:
                     "flag": long_flag,
                     "widgetvariable": var_name,
                 }
-                if entry.get("default"):
-                    entry_widget["defaultvalue"] = entry["default"]
+                # Default value: override from selected_flags.txt when
+                # provided; otherwise fall back to parsed default.
+                effective_default = None
+                if default_override:
+                    effective_default = default_override
+                elif entry.get("default"):
+                    effective_default = entry["default"]
+
+                if effective_default is not None and effective_default != "[]":
+                    entry_widget["defaultvalue"] = effective_default
+
+                if entry_type:
+                    entry_widget["entry_type"] = entry_type
 
                 row["children"].append(entry_widget)
 
@@ -289,10 +354,41 @@ class GUIInputPanelJsonGenerator:
             print("Parsing help message as C/C++ style format.")
             header, flag_entries = _HelpMessageParser.parse_help_message(help_text)
 
+        # Read selected flags and optional overrides from the flags file.
+        # Supported formats per non-empty, non-comment line:
+        #   - "--flag"                              (backward compatible)
+        #   - "--flag,info,default,entry_type"     (CSV-style overrides)
+        # Empty fields fall back to values parsed from the help message.
+        selected_specs = []
         with open(self.flags_file) as f:
-            selected_flags = [line.strip() for line in f if line.strip()]
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
 
-        updated_json = self.add_input_gui_json(selected_flags, flag_entries, header)
+                # If no comma is present, treat as a simple flag name.
+                if "," not in line:
+                    selected_specs.append({
+                        "flag": line,
+                        "info": "",
+                        "default": "",
+                        "entry_type": "",
+                    })
+                    continue
+
+                parts = line.split(",", 3)
+                # Pad missing columns if needed
+                while len(parts) < 4:
+                    parts.append("")
+                flag_txt, info_txt, default_txt, entry_type_txt = parts
+                selected_specs.append({
+                    "flag": flag_txt.strip(),
+                    "info": info_txt.strip(),
+                    "default": default_txt.strip(),
+                    "entry_type": entry_type_txt.strip(),
+                })
+
+        updated_json = self.add_input_gui_json(selected_specs, flag_entries, header)
 
         with open(self.output_json_path, "w") as f:
             json.dump(updated_json, f, indent=2)

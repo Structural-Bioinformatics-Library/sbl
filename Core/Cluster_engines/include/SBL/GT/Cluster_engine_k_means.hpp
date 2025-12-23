@@ -139,12 +139,12 @@ void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
       unsigned get_k() const { return m_k;}
       double get_stdev() const { return m_cost_ave;} // was: m_stdev;
       double get_cost_ave() const{return m_cost_ave;}
-      double get_dist_ratio() const { return m_dist_ratio_d1_d2;}
+      double get_dist_ratio_d1_d2() const { return m_dist_ratio_d1_d2;}
       double get_BIC() const { return m_BIC;}
       std::size_t get_num_empty_clusters() const {return m_num_empty_clusters;}
       std::string get_string() const{
 	return  (boost::format("k:%d cost_ave:%.6f dist_ratio_d1_d2:%.6f num_empty_clusters:%d\n") %    
-		    this->get_k() % this->get_cost_ave() % this->get_dist_ratio() % get_num_empty_clusters()).str();
+		    this->get_k() % this->get_cost_ave() % this->get_dist_ratio_d1_d2() % get_num_empty_clusters()).str();
       }
       
       std::pair<std::string, unsigned> get_pair_k() const{return std::make_pair("k", m_k);}

@@ -4,14 +4,14 @@ set -euo pipefail
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PLUGINS=( \
-	"../../Applications/Space_filling_model_surface_volume/plugins" \
-	"../../Applications/Space_filling_model_interface/plugins" \
+	"../../Applications/Alphafold_analysis/plugins" \
 	"../../Applications/Space_filling_model_interface_finder/plugins" \
+	"../../Applications/Space_filling_model_interface/plugins" \
+	"../../Applications/Multiple_interface_string_alignment/plugins" \
 	"../../Applications/Kpax/plugins" \
 	"../../Applications/Spectral_domain_explorer/plugins" \
-	"../../Applications/Multiple_interface_string_alignment/plugins" \
+	"../../Applications/Space_filling_model_surface_volume/plugins" \
 	"../../Core/Tripeptide_loop_closure/plugins" \
-	"../../Applications/Alphafold_analysis/plugins" \
 	"../../Core/Alpha_complex_of_molecular_model/plugins" \
 )
 

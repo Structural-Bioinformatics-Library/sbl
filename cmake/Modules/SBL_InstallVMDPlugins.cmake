@@ -83,33 +83,74 @@ set(new_vmd_content "")
 string(FIND "${old_vmd_content}" "SBL_SOCKET_STARTED" socket_server_exists)
 if(socket_server_exists EQUAL -1)
   message(STATUS "Adding SBL socket server configuration to VMD init file...")
-  string(APPEND new_vmd_content
-"\n# Start the SBL socket server once, on port 5555
+  string(APPEND new_vmd_content [=[
+
+# Start the SBL socket server once, on port 5555
 if {![info exists ::SBL_SOCKET_STARTED]} {
-    if {[catch {socket -server ::sbl_socket_server 5555} err]} {
-        puts \"SBL socket server failed on port 5555: $err\"
+  if {[catch {socket -server ::sbl_socket_server 5555} err]} {
+    puts "SBL socket server failed on port 5555: $err"
+  } else {
+    set ::SBL_SOCKET_STARTED 1
+    puts "SBL socket server listening on port 5555"
+  }
+
+  proc ::sbl_socket_server {sock addr port} {
+    fconfigure $sock -buffering line -eofchar {}
+    fileevent  $sock readable [list ::sbl_socket_eval $sock]
+  }
+
+  proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+      puts "VMD socket eval failed: $result"
+      # Best-effort response for clients that expect a reply.
+      catch {puts $sock "SBL_ERROR: $result"}
+      catch {flush $sock}
     } else {
-        set ::SBL_SOCKET_STARTED 1
-        puts \"SBL socket server listening on port 5555\"
+      puts "VMD socket eval success: $line"
+      # Best-effort response for clients that expect a reply.
+      # Keep it to a single line for simple socket clients.
+      set _resp [string map {"\n" " " "\r" " "} $result]
+      catch {puts $sock $_resp}
+      catch {flush $sock}
     }
+  }
+}
 
-    proc ::sbl_socket_server {sock addr port} {
-        fconfigure $sock -buffering line -eofchar {}
-        fileevent  $sock readable [list ::sbl_socket_eval $sock]
-    }
-
-    proc ::sbl_socket_eval {sock} {
-        if {[eof $sock]} { catch {close $sock}; return }
-        if {[gets $sock line] < 0} { return }
-        if {[catch {uplevel #0 $line} result]} {
-            puts \"VMD socket eval failed: $result\"
-        } else {
-            puts \"VMD socket eval success: $line\"
-        }
-    }
-}\n\n")
+]=])
 else()
   message(STATUS "SBL socket server already configured.")
+endif()
+
+# Socket response behavior (upgrade-in-place; safe to append)
+if(NOT socket_server_exists EQUAL -1)
+  string(FIND "${old_vmd_content}" "SBL_SOCKET_RESPONSE_V2" socket_response_exists)
+  if(socket_response_exists EQUAL -1)
+    message(STATUS "Upgrading SBL socket server to return responses (v2)...")
+    string(APPEND new_vmd_content [=[
+
+# Upgrade: make the SBL socket server return one-line responses (v2)
+# SBL_SOCKET_RESPONSE_V2
+proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+        puts "VMD socket eval failed: $result"
+        catch {puts $sock "SBL_ERROR: $result"}
+        catch {flush $sock}
+    } else {
+        puts "VMD socket eval success: $line"
+        set _resp [string map {"\n" " " "\r" " "} $result]
+        catch {puts $sock $_resp}
+        catch {flush $sock}
+    }
+}
+
+]=])
+  else()
+    message(STATUS "SBL socket server response patch (v2) already present.")
+  endif()
 endif()
 
 # auto_path (only once)
@@ -242,25 +283,42 @@ foreach(plugin_tar ${NEW_PLUGIN_TARBALLS})
   # Move extracted content to final location
   execute_process(COMMAND ${CMAKE_COMMAND} -E rename "${_tmp_dir}" "${_final_dir}")
 
-  # Register extension from pkgIndex.tcl (first line) in the installed folder
-  if(EXISTS "${_final_dir}/pkgIndex.tcl")
-    file(STRINGS "${_final_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT 1)
-    string(REPLACE "#" "" vmd_install_extension "${vmd_install_extension_comment}")
+  # Register extension lines.
+  # For known SBL plugins we register a hard-coded, ordered menu list later,
+  # so skip registering them here (avoids non-deterministic ordering).
+  set(_is_known_sbl_plugin OFF)
+  if(plugin_name STREQUAL "sbl_alphafold_dbrun" OR
+     plugin_name STREQUAL "sbl_bif_chainsW_atomic" OR
+     plugin_name STREQUAL "sbl_intervor_ABW_atomic" OR
+     plugin_name STREQUAL "sbl_misa" OR
+     plugin_name STREQUAL "sbl_kpax" OR
+     plugin_name STREQUAL "sbl_spectraldom" OR
+     plugin_name STREQUAL "sbl_vorlume_pdb" OR
+     plugin_name STREQUAL "sbl_tripeptide_loop_closure")
+    set(_is_known_sbl_plugin ON)
+  endif()
 
-    if(NOT vmd_install_extension STREQUAL "")
-      string(FIND "${old_vmd_content}" "${vmd_install_extension}" ext_in_old)
-      string(FIND "${new_vmd_content}" "${vmd_install_extension}" ext_in_new)
-      if(ext_in_old EQUAL -1 AND ext_in_new EQUAL -1)
-        string(APPEND new_vmd_content "${vmd_install_extension}\n")
-        message(STATUS "Registered plugin extension: ${vmd_install_extension}")
+  if(NOT _is_known_sbl_plugin)
+    # Fallback: register extension from pkgIndex.tcl (first line) in the installed folder
+    if(EXISTS "${_final_dir}/pkgIndex.tcl")
+      file(STRINGS "${_final_dir}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT 1)
+      string(REPLACE "#" "" vmd_install_extension "${vmd_install_extension_comment}")
+
+      if(NOT vmd_install_extension STREQUAL "")
+        string(FIND "${old_vmd_content}" "${vmd_install_extension}" ext_in_old)
+        string(FIND "${new_vmd_content}" "${vmd_install_extension}" ext_in_new)
+        if(ext_in_old EQUAL -1 AND ext_in_new EQUAL -1)
+          string(APPEND new_vmd_content "${vmd_install_extension}\n")
+          message(STATUS "Registered plugin extension: ${vmd_install_extension}")
+        else()
+          message(STATUS "Extension already present, skipping: ${vmd_install_extension}")
+        endif()
       else()
-        message(STATUS "Extension already present, skipping: ${vmd_install_extension}")
+        message(WARNING "Empty first line in pkgIndex.tcl for installed plugin ${plugin_name}")
       endif()
     else()
-      message(WARNING "Empty first line in pkgIndex.tcl for installed plugin ${plugin_name}")
+      message(WARNING "pkgIndex.tcl not found after extracting ${plugin_tar} to ${_final_dir}")
     endif()
-  else()
-    message(WARNING "pkgIndex.tcl not found after extracting ${plugin_tar} to ${_final_dir}")
   endif()
 endforeach()
 
@@ -302,27 +360,82 @@ foreach(plugin_folder ${NEW_PLUGIN_FOLDERS})
 
   execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${plugin_folder}" "${SBL_VMD_PLUGINS}/${plugin_name}")
 
-  # Register extension from pkgIndex.tcl (first line)
-  if(EXISTS "${plugin_folder}/pkgIndex.tcl")
-    file(STRINGS "${plugin_folder}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT 1)
-    string(REPLACE "#" "" vmd_install_extension "${vmd_install_extension_comment}")
+  # Register extension lines.
+  # For known SBL plugins we register a hard-coded, ordered menu list later,
+  # so skip registering them here (avoids non-deterministic ordering).
+  set(_is_known_sbl_plugin OFF)
+  if(plugin_name STREQUAL "sbl_alphafold_dbrun" OR
+     plugin_name STREQUAL "sbl_bif_chainsW_atomic" OR
+     plugin_name STREQUAL "sbl_intervor_ABW_atomic" OR
+     plugin_name STREQUAL "sbl_misa" OR
+     plugin_name STREQUAL "sbl_kpax" OR
+     plugin_name STREQUAL "sbl_spectraldom" OR
+     plugin_name STREQUAL "sbl_vorlume_pdb" OR
+     plugin_name STREQUAL "sbl_tripeptide_loop_closure")
+    set(_is_known_sbl_plugin ON)
+  endif()
 
-    if(NOT vmd_install_extension STREQUAL "")
-      string(FIND "${old_vmd_content}" "${vmd_install_extension}" ext_in_old)
-      string(FIND "${new_vmd_content}" "${vmd_install_extension}" ext_in_new)
-      if(ext_in_old EQUAL -1 AND ext_in_new EQUAL -1)
-        string(APPEND new_vmd_content "${vmd_install_extension}\n")
-        message(STATUS "Registered plugin extension: ${vmd_install_extension}")
+  if(NOT _is_known_sbl_plugin)
+    # Fallback: Register extension from pkgIndex.tcl (first line)
+    if(EXISTS "${plugin_folder}/pkgIndex.tcl")
+      file(STRINGS "${plugin_folder}/pkgIndex.tcl" vmd_install_extension_comment LIMIT_COUNT 1)
+      string(REPLACE "#" "" vmd_install_extension "${vmd_install_extension_comment}")
+
+      if(NOT vmd_install_extension STREQUAL "")
+        string(FIND "${old_vmd_content}" "${vmd_install_extension}" ext_in_old)
+        string(FIND "${new_vmd_content}" "${vmd_install_extension}" ext_in_new)
+        if(ext_in_old EQUAL -1 AND ext_in_new EQUAL -1)
+          string(APPEND new_vmd_content "${vmd_install_extension}\n")
+          message(STATUS "Registered plugin extension: ${vmd_install_extension}")
+        else()
+          message(STATUS "Extension already present, skipping: ${vmd_install_extension}")
+        endif()
       else()
-        message(STATUS "Extension already present, skipping: ${vmd_install_extension}")
+        message(WARNING "Empty first line in pkgIndex.tcl for ${plugin_folder}")
       endif()
     else()
-      message(WARNING "Empty first line in pkgIndex.tcl for ${plugin_folder}")
+      message(WARNING "pkgIndex.tcl not found in ${plugin_folder}")
     endif()
-  else()
-    message(WARNING "pkgIndex.tcl not found in ${plugin_folder}")
   endif()
 endforeach()
+
+# Register known SBL plugins using a fixed, user-defined order and content.
+# This makes the Extensions → SBL menu stable across installs.
+macro(_append_vmd_extension_once _line)
+  string(FIND "${old_vmd_content}" "${_line}" _ext_in_old)
+  string(FIND "${new_vmd_content}" "${_line}" _ext_in_new)
+  if(_ext_in_old EQUAL -1 AND _ext_in_new EQUAL -1)
+    string(APPEND new_vmd_content "${_line}\n")
+    message(STATUS "Registered plugin extension: ${_line}")
+  else()
+    message(STATUS "Extension already present, skipping: ${_line}")
+  endif()
+endmacro()
+
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_alphafold_dbrun")
+  _append_vmd_extension_once("vmd_install_extension sbl_alphafold_dbrun sbl_alphafold_dbrun \"SBL/AlphaFold analysis\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_bif_chainsW_atomic")
+  _append_vmd_extension_once("vmd_install_extension sbl_bif_chainsW_atomic sbl_bif_chainsW_atomic \"SBL/Interface finder\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_intervor_ABW_atomic")
+  _append_vmd_extension_once("vmd_install_extension sbl_intervor_ABW_atomic sbl_intervor_ABW_atomic \"SBL/Interface modeler\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_misa")
+  _append_vmd_extension_once("vmd_install_extension sbl_misa sbl_misa \"SBL/Interface comparator\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_kpax")
+  _append_vmd_extension_once("vmd_install_extension sbl_kpax sbl_kpax \"SBL/Kpax aligner\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_spectraldom")
+  _append_vmd_extension_once("vmd_install_extension sbl_spectraldom sbl_spectraldom \"SBL/Spectral domain finder\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_vorlume_pdb")
+  _append_vmd_extension_once("vmd_install_extension sbl_vorlume_pdb sbl_vorlume_pdb \"SBL/Vorlume\"")
+endif()
+if(EXISTS "${SBL_VMD_PLUGINS}/sbl_tripeptide_loop_closure")
+  _append_vmd_extension_once("vmd_install_extension sbl_tripeptide_loop_closure sbl_tripeptide_loop_closure \"SBL/Tripeptide loop closure\"")
+endif()
 
 # Append new content if any
 if(NOT "${new_vmd_content}" STREQUAL "")

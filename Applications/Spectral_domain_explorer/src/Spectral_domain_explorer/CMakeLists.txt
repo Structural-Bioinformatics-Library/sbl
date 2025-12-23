@@ -2,7 +2,7 @@ project(Spectral_domain_explorer)
 
 CMAKE_MINIMUM_REQUIRED(VERSION 3.12)
 
-set(SBL_USE_LIBS RapidXML cifpp CGAL MPFR GMP Boost)
+set(SBL_USE_LIBS RapidXML cifpp CGAL MPFR GMP Boost OpenMP)
 
 find_package(SBL)
 

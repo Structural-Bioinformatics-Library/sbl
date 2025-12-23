@@ -91,7 +91,7 @@ gui_schema: Dict[str, Any] = {
             "properties": {
                 "type": {"type": "string"},
                 "label": {"type": "string"},
-                "defaultvalue": {"type": "string"},
+                "defaultvalue": {"type": ["string", "boolean"]},
                 "widgetvariable": {"type": "string"},
                 "action": {"type": "string"},
                 "children": {
@@ -102,6 +102,7 @@ gui_schema: Dict[str, Any] = {
                 "style": {"type": "string"},
                 "hint": {"type": "string"},
                 "flag": {"type": "string"},
+                "entry_type": {"type": "string"},
                 "file_path": {"type": "string"},
                 "files_glob": {"type": "string"},
                 "height": {"type": "integer"},
@@ -152,7 +153,7 @@ class Widget:
 
     type: str
     label: Optional[str] = None
-    defaultvalue: Optional[str] = None
+    defaultvalue: Optional[Any] = None
     widgetvariable: Optional[str] = None
     action: Optional[str] = None
     children: Optional[List["Widget"]] = field(default_factory=list)
@@ -160,6 +161,7 @@ class Widget:
     style: Optional[str] = None
     hint: Optional[str] = None
     flag: Optional[str] = None
+    entry_type: Optional[str] = None
     file_path: Optional[str] = None
     files_glob: Optional[str] = None
     height: Optional[int] = None

@@ -270,9 +270,17 @@ public :
   //void set_min_k(unsigned min_k){m_min_k = min_k;}
   //void set_max_k(unsigned max_k){m_max_k = max_k;}
 
- // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
+  // compute a normalized score from a k-mean score by dividing the dist_ratio by a prefactor
+  // NB: Eq (2) in the Spectrus paper uses dist_to_second_NN/dist_to_first_NN and therefore a normalization
+  // as rho(Q)/rho_ref(Q): the larger the better.
+  // Since the ratio dist_to_second_NN/dist_to_first_NN is numerically unstable,
+  // we used instead dist_to_first_NN/dist_to_second_NN, with two implications:
+  // 1. the smaller the better
+  // 2. the normalization becomes rho_ref(Q)/rho(Q)
   Spectraldom_scores get_normalized_spectraldom_score(K_means_scores s, unsigned k, unsigned n){
-    return Spectraldom_scores(s, s.get_dist_ratio() / prefactor::get_value(k,n));}
+	unsigned max_k = prefactor::get_max_k(); // largest value of k in the table
+	assert(k <= max_k);
+	return Spectraldom_scores(s,  prefactor::get_value(k,n) / s.get_dist_ratio_d1_d2() );}
 
   void dump_scores(std::vector<Spectraldom_scores>&,std::string);
   void dump_clustering(unsigned, std::vector<std::size_t>&);
@@ -718,7 +726,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::dump_clustering(unsigned k, std::vec
 	// m_result_dir % m_pdb_ids[chain_i] %  m_msa->get_sequence_description(chain_i) % k;
 	m_result_dir % m_pdb_ids[chain_i] %  m_pcr_vec[chain_i]->get_chain_id() % k;
       std::ofstream out_clusters( fm.str() );
-      
+
       for(unsigned i=0; i<m_dim_nvi; i++)
 	out_clusters <<
 	  m_resseqnum_min[chain_i] + m_msa->valid_alignment_index_to_sequence_index(chain_i, i) << " " << clustering[i] << "\n";
@@ -740,7 +748,7 @@ void T_Spectraldom<SpectraldomTraitsClass>::dump_scores(std::vector<Spectraldom_
   std::ofstream out_scores(file_name_stream.str());
   out_scores << "k,distance_stdev,ave_ratio_distances_NN1_NN2,norm_ave_ratio_distances_NN1_NN2,BIC";
   for (auto& scores : scores_vec){
-    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio()<<"," << scores.get_norm_dist_ratio()<<","<<scores.get_BIC();
+    out_scores << "\n" << scores.get_k() << "," << scores.get_stdev() << "," << scores.get_dist_ratio_d1_d2()<<"," << scores.get_norm_dist_ratio()<<","<<scores.get_BIC();
   }
   out_scores << std::endl;
 }
@@ -873,8 +881,8 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
 	  // NB: in Spectraldom_run.py/dump_quality_score_plot():
 	  // Better clustering: d2/d1 increases
 	  //if (km_scores.get_stdev() < km_scores_best.get_stdev()){
-	  if (km_scores.get_dist_ratio() > km_scores_best.get_dist_ratio()){//old-score-old
-	  //if (km_scores.get_dist_ratio() < km_scores_best.get_dist_ratio()){//new-score-new
+	  // if (km_scores.get_dist_ratio_d1_d2() > km_scores_best.get_dist_ratio_d1_d2()){//old-score-old
+	  if (km_scores.get_dist_ratio_d1_d2() < km_scores_best.get_dist_ratio_d1_d2()){//new-score-new
 	    km_scores_best = km_scores;
 	    best_clustering = std::move(clustering);
 	    //std::cout << "updating at iter " << i << "\n";
@@ -898,6 +906,3 @@ void T_Spectraldom<SpectraldomTraitsClass>::doit_all()
     std::cout << "---Spectraldom done\n";
     std::cout << "---Spectraldom done\n";
   }
-
-
-

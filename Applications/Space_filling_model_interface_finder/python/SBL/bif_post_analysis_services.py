@@ -225,8 +225,16 @@ class VMDBuilder:
                 merged.append(f"# ---- End from {p.name} ----\n\n")
             except Exception:
                 continue
+
+        # Find all `mol modstyle 0 top NewRibbons` lines and add `mol off top` after each.
+        rx_newribbons = re.compile(r"^\s*mol\s+modstyle\s+0\s+top\s+NewRibbons\b", re.IGNORECASE)
+        processed: List[str] = []
+        for line in merged:
+            processed.append(line)
+            if rx_newribbons.search(line):
+                processed.append("mol off top\n")
         tail = ["\n# Final view\n", "display resetview\n"]
-        out.write_text("".join(header + merged + tail), encoding="utf-8")
+        out.write_text("".join(header + processed + tail), encoding="utf-8")
         return out
 
 
@@ -250,9 +258,12 @@ class PyMOLBuilder:
         if not py_files:
             script = (
                 "from pymol import cmd\n"
+                "from pymol import util\n"
                 "cmd.reinitialize()\n"
                 f"cmd.load('{pdb_file}')\n"
                 "cmd.show('cartoon')\n"
+                "util.cbc('all')\n"
+                "cmd.hide('everything', 'all')\n"
                 "cmd.bg_color('white')\n"
             )
             out.write_text(script, encoding="utf-8")
@@ -260,17 +271,44 @@ class PyMOLBuilder:
         header_lines_to_skip = 5
         inserted_setup = [
             "# ---- Post script inserted viewer setup ----\n",
-            f"cmd.load('{pdb_file}')\n",
-            "cmd.show('cartoon')\n",
+            "from pymol import util\n",
+            "_sbl_structure_obj = 'sbl_structure'\n",
+            f"cmd.load('{pdb_file}', _sbl_structure_obj)\n",
+            "util.cbc('all')\n",
             "cmd.bg_color('white')\n",
+            "cmd.hide('everything', 'all')\n",
+            "_sbl_chains = cmd.get_chains(_sbl_structure_obj)\n",
+            "for _ch in _sbl_chains:\n",
+            "    _safe = ''.join((c if c.isalnum() else '_') for c in str(_ch))\n",
+            "    _obj = f'mol_chain_{_safe}'\n",
+            "    cmd.create(_obj, f'{_sbl_structure_obj} and chain {_ch}')\n",
+            "    cmd.show('cartoon', _obj)\n",
+            "    cmd.disable(_obj)\n",
+            "cmd.delete(_sbl_structure_obj)\n",
             "# ---- Post script inserted viewer setup ----\n",
         ]
+
+        # The generated VOR scripts include per-chain selection/rendering blocks after the first
+        # "# Set up optimal molecular view" section. We want chain visibility controlled via the
+        # per-chain objects (mol_chain_*) we create in `inserted_setup`, so strip everything from
+        # the first occurrence of that marker to the end of the imported VOR script.
+        opt_view_marker = "# Set up optimal molecular view"
         combined: List[str] = []
         for idx, py in enumerate(py_files):
             try:
                 lines = py.read_text(encoding="utf-8", errors="ignore").splitlines(True)
             except Exception:
                 continue
+
+            if idx == 0:
+                first_marker_idx: Optional[int] = None
+                for i, ln in enumerate(lines):
+                    if opt_view_marker in ln:
+                        first_marker_idx = i
+                        break
+                if first_marker_idx is not None:
+                    lines = lines[:first_marker_idx]
+
             combined.append(f"# ---- Begin from {py.name}{' (skipping header)' if idx>0 else ''} ----\n")
             if idx == 0:
                 insert_at = min(header_lines_to_skip, len(lines))
@@ -432,6 +470,7 @@ class NGLBuilder:
                     "selection": f":{ch}",
                     "rep": "cartoon",
                     "opacity": 0.5,
+                    "visible": False,
                 })
             json_data["selections"] = selections
         out = post_dir / "1.json"

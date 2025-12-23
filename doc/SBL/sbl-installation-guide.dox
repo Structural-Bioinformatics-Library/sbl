@@ -13,14 +13,15 @@
 
 The SBL consists of several software tiers:
 
-\li Compiled executables and scripts
+\li Compiled executables and scripts, Python modules
 \li Plugins for VMD, PyMOL, and web servers
-\li Include files for developers
 \li Documentation
+\li C++ include files for developers
 
-The installation procedures described below mainly focus on installing the compiled executables 
-and scripts, as well as the plugins for VMD, PyMOL, and web servers.
+<br><p><b> Executables, scripts, python modules.</b>
+The installation procedures described below mainly focus on installing the compiled executables and scripts, as well as the plugins for VMD, PyMOL, and web servers.
 
+<br><p><b> Documentation.</b>
 The SBL documentation is accessible in two ways:
 \li Online: Accessible directly from https://sbl.inria.fr/doc/ and https://sbl.inria.fr/doc/topics.html
 \li Local installation: To generate the documentation locally, clone the SBL Git repository and run the following commands:
@@ -40,10 +41,16 @@ There are three main options to use the \SBL:
 \li Singularity image file (Linux 64)
 
 \li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
+<br><p><b> C++ include files.</b> Developers
+should git clone the sbl to reuse the C++ packages provides.
 
-
-\section install-quick-pixi Installing and using SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
+\section install-quick-pixi Installing the SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We deploy two packages, \c sbl and \c sbl-doc, to the Anaconda \c sbl channel. Using Pixi, you can install them easily.
+The \c sbl package contains the compiled executables and scripts, Python modules, plugins for VMD, PyMOL and the Web dashboard, and the
+header and CMake files needed by developers. The \c sbl-doc package contains the documentation source files, figures,
+examples and demos only.
 
 <b> Prerequisites </b>
 
@@ -76,6 +83,7 @@ OSX (macOS):
 pixi workspace channel add bioconda
 pixi workspace channel add sbl
 pixi add sbl
+pixi add sbl-doc # Optional: install the documentation package
 \endcode
 
 Linux 64:
@@ -83,6 +91,7 @@ Linux 64:
 pixi workspace channel add sbl
 pixi workspace channel add bioconda
 pixi add sbl
+pixi add sbl-doc # Optional: install the documentation package
 \endcode
 
 <b>Install and configure SBL</b>
@@ -131,6 +140,7 @@ pixi workspace channel add bioconda
 pixi workspace channel add sbl
 pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
 pixi add "sbl/label/dev::sbl"
+pixi add "sbl/label/dev::sbl-doc" # Optional: install the documentation package
 \endcode
 
 Linux 64:
@@ -139,69 +149,18 @@ pixi workspace channel add sbl
 pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
 pixi workspace channel add bioconda
 pixi add "sbl/label/dev::sbl"
+pixi add "sbl/label/dev::sbl-doc" # Optional: install the documentation package
 \endcode
 
 The remaining steps (installation, plugin setup, and web launcher usage)
 are identical to those described for the stable Pixi environment above.
 
-\section install-simg Using the SBL via a Singularity image file (all Linux OS)
+\section install-simg Installing the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection install-simg-intro Singularity containerization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+Available upon request.
 
-<a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity</a> is a containerization
-paradigm allowing for fast, isolated, secure, and portable execution of any application
-on all Linux systems. It's more agile and reliable than a virtual machine, while being
-extremely easy to use and deploy.
-
-Singularity image files are read-only files containing one or more applications plus
-the whole environment (libraries, environment, etc.) needed for those applications to run.
-A priori, the container's filesystem is completely isolated from the one of the machine
-hosting it. Nonetheless, there are specific locations that are bound by default to the
-host filesystem: \$HOME, /proc, /dev, /tmp, /sys, and \$PWD paths and all their
-subdirectories will be mapped to the corresponding ones on the host machine, in order to
-allow for communication between the container and the machine.
-The
-<a HREF="https://sylabs.io/guides/3.5/user-guide/">Singularity User Guide</a> is helpful
-in explaining how other locations on the host machine can be mapped into the container.
-
-In order to browse the content of a Singularity image file, a shell can be instantiated
-with the command
-
-\verbatim    singularity shell <container>.simg\endverbatim
-
-where \verbatim <container>.simg \endverbatim is the name of the image file.
-
-Nonetheless, is not needed to access the container's shell for using the container's
-executables: any resource included in a container can be used via the command
-
-    singularity exec <container>.simg <command>
-
-where <command> is any command the container shell can parse.
-
-
-\subsection install-simg-img SBL Singularity image file
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A Singularity image file containing the whole installation of SBL is maintained by ABS.
-In order to use it:
-
-\li <a HREF="https://sylabs.io/guides/3.0/user-guide/installation.html">Install Singularity</a>
-on your Linux OS
-
-\li Download the SBL.simg file
-
-\li Use any of the SBL commands by typing
-
-    singularity exec SBL.simg <sbl-command>
-
-You can browse SBL commands and library files by entering the container shell with
-
-    singularity shell SBL.simg
-
-
-\section install-dependencies Compilation dependencies  (Advanced)
+\section install-dependencies (Advanced) Compilation dependencies  
 \sbl_comment{%%i%%%%%%%%%%%%%ste%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The section presents the dependencies required  to install and compile the SBL.
@@ -314,7 +273,6 @@ The \Eigen library is used for linear algebra, in particular to represent matric
 If the \Eigen is installed in a non standard location, the EIGEN_DIR environment variable needs to point to the root directory of the \Eigen library.
 
 \subsection install-dependencies-opt (Specific) Optimization
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection install-dependencies-prerequisites-specific-ipopt Ipopt
 
@@ -445,7 +403,7 @@ of \OpenMP for parallelizing the for loops.
 
 
 
-\section install-with-compilation Using the SBL via compilation and installation (Advanced)
+\section install-with-compilation (Advanced) Using the SBL via compilation and installation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -475,13 +433,13 @@ to the directory containing the source code.
 
 \li 1) Install Pixi if needed (see <a HREF="https://pixi.sh/latest/installation/">pixi install docs</a>), then navigate to the SBL source code directory.
 
-\li 2) Run the below command to compile and install the library:
-\verbatim
+\li 2) Run the below command to compile and install the library (it will install the executables, scripts, includes, Python modules, and plugins):
+\code{.sh}
 pixi install
-pixi run build
+pixi run build # on Linux, pixi run build 1 to use a single core to avoid crashes
 pixi run install
 pixi run setup-plugins
-\endverbatim
+\endcode
 This will create a build directory, compile the library and install it in .pixi/envs/default. 
 The last command adds the necessary exports to shell configuration files. This also installs 
 the GUI plugins into the user home directories and registers them in the molecular visualization software (VMD and PyMOL).
@@ -504,48 +462,47 @@ Then restart your terminal or run \c source \c ~/.bashrc (or \c ~/.zshrc) to app
 
 <p> To compile and install the library from this source code, \CMake
 is used. The version 3.16 or later of \CMake is recommended.  Note
-that the following installation requires root privileges: if you do
+that the following installation requires root privileges to install
+in a system related directory. If  you do
 not have them, refer to section \ref install-advanced-directory.
 
 <p>   The installation runs through four steps:
 
 \li 1) Configure in a separate build directory. From the directory containing the source code:
 
-\verbatim
-> cmake -S . -B build_sbl -DCMAKE_BUILD_TYPE=Release
-\endverbatim
+\code{.sh}
+cmake -S . -B build_sbl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/PATH/TO/INSTALL/SBL
+\endcode
 
-By default, SBL applications and plugins are enabled and the install step is available.
+By default, SBL executables, scripts, includes, Python modules, and plugins are enabled.
 
 \li 2) Optional: restrict the build. You can compile only a subset by setting SBL_APPLICATIONS to one of: <em>Core</em>, <em>SFM</em> (Space Filling Models), <em>CA</em> (Conformational Analysis), or <em>DM</em> (Data Management):
 
-\verbatim
-> cmake -S . -B build_sbl -DSBL_APPLICATIONS=<Core|SFM|CA|DM> -DCMAKE_BUILD_TYPE=Release
-\endverbatim
+\code{.sh}
+cmake -S . -B build_sbl -DSBL_APPLICATIONS=<Core|SFM|CA|DM> -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/PATH/TO/INSTALL/SBL
+\endcode
 
 \li 3) Build, then install (note the build may take some time):
 
-\verbatim
-> cmake --build build_sbl --parallel
-> cmake --install build_sbl
-\endverbatim
+\code{.sh}
+cmake --build build_sbl --parallel
+cmake --install build_sbl
+\endcode
 
-Note: On Linux machines, avoid using --parallel without a value, as this will use all available CPU cores; instead, pass an explicit limit such as --parallel 4.
+Note: On Linux machines, avoid using --parallel without a value, as this will use all available CPU cores; instead, pass an explicit limit such as --parallel 1.
 
 This last step compiles programs and copies files into standard locations
 under the chosen prefix (or into the directory pointed at by CMAKE_INSTALL_PREFIX; see below):
 
-\li the include directory of each package is copied in the
-    /usr/include directory,
+\li the include directory of each package is copied in the /PATH/TO/INSTALL/SBL/include/SBL directory,
 
-\li the Python source code of Python packages is copied into /usr/lib/python,
+\li the Python source code of Python modules is copied into /PATH/TO/INSTALL/SBL/lib/python3.X/site-packages/SBL,
 
-\li the compiled programs and python scripts are copied into /usr/bin,
+\li the compiled programs and python scripts are copied into /PATH/TO/INSTALL/SBL/bin,
 
-\li the cmake files of the library are copied into into /usr/share/cmake,
+\li the cmake files of the library are copied into into /PATH/TO/INSTALL/SBL/share/SBL/cmake,
 
-\li the documentation, the demos of the applications and the source
-code of the examples are copied into /usr/share/doc.
+\li the plugins source files are copied into /PATH/TO/INSTALL/SBL/share/SBL/Applications... or /PATH/TO/INSTALL/SBL/share/SBL/Core...
 
 Note that if a new version of the library is available, the
     installation must be carried out again upon updating the git
@@ -576,7 +533,7 @@ use the \SBL library as a header-only library.
 \endverbatim
 \sbl_end{remark}
 
-\section install-advanced Using the SBL: advanced compilation and installation  (Advanced)
+\section install-advanced (Advanced) Additional compilation and installation options
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
@@ -585,11 +542,11 @@ different parts of the library, and installing it.
 \subsection install-advanced-directory Non standard installation directory
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When installing the \SBL library, one may not have the root
-    privileges, may want to install the \SBL into a local
-    directory. Doing so merely requires setting the cmake variable
-    CMAKE_INSTALL_PREFIX to your local install directory when running
-    cmake:
+When installing the \SBL library, one may not have the root privileges, 
+and/or may want to install the \SBL into a local    directory. 
+Doing so merely requires setting the cmake variable
+CMAKE_INSTALL_PREFIX to your local install directory when running
+cmake:
 
 \verbatim
 > cmake -S \</path/to/sbl/directory\> -B build_sbl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\</path/to/local/install/directory\>
@@ -609,12 +566,13 @@ corresponding environment variables have been set :
 <li> PYTHONPATH for Python modules.</li>
 </ul>
 For example, unix users equipped with a zsh shell should set the
-environment variables as follows:
+environment variables to use to installed python modules:
 \verbatim
 > export PATH=$PATH:\</path/to/local/install/directory\>/bin
 > export PYTHONPATH=$PYTHONPATH:\</path/to/local/install/directory\>/python
 \endverbatim
-With zsh for example
+Similarly, developers may directly address the python modules available in the cloned directory
+as follows:
 \verbatim
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python/SBL
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/python
@@ -784,6 +742,8 @@ This script produces the documentation and prints out the path to the index.html
 > sbl-doc-manager.py -w <path/to/sbl/directory> -d <path/to/output/directory>
 \endverbatim
 Note that the option -w can be omitted if the environment variable $SBL_DIR is set.
+
+Doxygen version 1.14.0 is required.
 
 \sbl_begin{remark} The documentation being written in Doxygen, it can
 be directly compiled as follows:

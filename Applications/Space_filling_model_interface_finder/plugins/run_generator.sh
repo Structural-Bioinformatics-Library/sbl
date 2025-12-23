@@ -45,6 +45,7 @@ bash "$GEN" \
     --flags "$BASE_DIR/step1_design/selected_flags.txt" \
     --post bif_plugin_post_analysis.py \
     --plugin-name bif_chainsW_atomic \
+    --plugin-title "Interface finder" \
     --formats tkinter,pyqt,panel-ngljs
 
 # Ensure VMD launcher is executable when present

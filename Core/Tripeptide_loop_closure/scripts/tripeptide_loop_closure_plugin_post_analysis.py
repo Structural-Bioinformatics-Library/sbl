@@ -161,8 +161,11 @@ class TripeptideLoopClosurePostAnalyzer:
             ``(ok, message)`` indicating whether discovery succeeded.
         """
         try:
-            # Find all files matching the solution pattern
-            candidates = list(self.output_dir.rglob(self.SOLUTION_PATTERN))
+            # Find only files directly under output_dir (non-recursive)
+            candidates = [
+                p for p in self.output_dir.glob(self.SOLUTION_PATTERN)
+                if p.is_file()
+            ]
             
             # Extract solution index and sort
             solution_data = []

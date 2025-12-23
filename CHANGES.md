@@ -1,4 +1,19 @@
-# 2.0.0
+# 2.0.0-beta.3
+- Split Anaconda deployment into `sbl` and `sbl-doc` packages
+  - `sbl` includes compiled executables and scripts, Python modeuls, plugins for VMD, PyMOL, and web servers, and header/CMake files for developers.
+  - `sbl-doc` includes documentation sources, figures, examples, and demos only.
+- Fix an issue where TLC plugin solution structures did not refresh correctly between runs
+- Fix an issue where update entries were incorrectly parsed as main executable inputs
+- Adjust the input entry order in the Kpax plugin so that each PDB entry is immediately followed by its corresponding chain
+- Add support in `selected_flags.txt` for specifying info messages, default values, and entry types for each flag
+- Fix port conflicts when running multiple Panel-based web apps concurrently (Note: if two Panel apps starts at the same path, they still share the same visualization files for the viewer)
+
+# 2.0.0-beta.2
+- Safer handling of plugin output directories
+  - `$HOME` and the filesystem root can no longer be used as plugin output directories.
+  - If the chosen output directory already exists, it is automatically backed up to a versioned folder named `<name>_v<num>`.
+  
+# 2.0.0-beta.1
 - Introduce the Plugin Manager application to generate cross-platform GUI bundles (VMD, PyMOL, Web) from a single specification. Newly generated plugins include:
   - Applications/Space_filling_model_surface_volume/plugins
   - Applications/Space_filling_model_interface/plugins
