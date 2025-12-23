@@ -25,10 +25,24 @@ This package presents the first method to compute spherical clusters
 \cite cazals2026modeling , which were introduced in the context of
 subspace clustering \cite wang2009ksubspaces .
 
-\tored{figures}
-iris_setosa--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png
-iris_versicolor--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png
-iris_virginica--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png
+\anchor fig-CM-examples-Iris
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/iris_setosa--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/iris_versicolor--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/iris_virginica--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Spherical cluster models for the three clusters of the classical Iris 4D dataset:
+(Left) Setosa (Middle) Versicolor (Rigth) Virginica.</b>
+Spherical cluster models for \eql{\eta=0.7}, and points projected onto the first two principal components
+of each dataset. Inliers (resp. outliers) presented as blue (resp. orange) dots.
+Each plot also features the center of mass and the projection median.
+</td></tr>
+</table>
+</center>
+
 
 
 \subsection sec-sc-intro-param-clusters Spherical clusters as parametric clusters
@@ -156,8 +170,7 @@ The reader is referred to \cite cazals2026modeling for the details.
 
 \subsection sec-algos-heuristics Heuristics based on BFGS and L-BFGS
 
-While Eq. \ref{eq:F-not-smooth} is not smooth, 
-it is  known that BFGS  works well in practice for
+While the functional to be optimized in not smooth, it is  known that BFGS  works well in practice for
 non-differentiable functions \cite lewis2012nonsmooth.
 
 We challenge \latex{\algoexact} with \latex{\algobfgs} and \latex{\algolbfgs} respectively,
@@ -174,6 +187,19 @@ discussion of numerics and genericity assumptions.
 
 \section sec-Spherical_cluster-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Python classes and modules to be listed. 
+
+See  sbl/Core/Cluster_spherical/python/SBL and 
+Core/Cluster_spherical/scripts/sbl-sc-model.py
+
+\sbl_begin{remark}
+The script sbl-sc-model.py follows the framework proposed in the package 
+\sbl_ref_package{Script_design}.
+The Spherical cluster model can be confronted to other cluster analysis
+provided in the package \sbl_ref_package{Cluster_analysis}.
+\sbl_end{remark}
+
 
 \section sec-Spherical_cluster-advanced Modeling point clouds with spherical clusters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -233,10 +259,23 @@ The plots  \eql{\Feta(\optexact)/ \numoutliersSC} and
 \li <b> Outlier ratio plot.</b> The plot  \eql{\numoutliersCOM/\numoutliersSC}.
 
 \subsection sec-sc-using-commands Using this package
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The provided script sbl-sc-model.py implements two modes:
+
+\li Run mode: computes cluster models for a set of input files in txt format
+
+\li Statistics mode: processes all output found in a directory and delivers a compilation-ready latex report
+with all the aforementioned plots.
+
+
+Assume that the directory $DATASET contains a list of clusters in txt format, and that 
+the file $DATASET/clusters.txt lists these individual clusters by filename (Nb: filename not filepath).
+The calculations and statistics are easily obtained as follows:
 
 \sbl_begin{verbatim}
-$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DST/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DST/results-bfgs
-$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DST/clusters.txt --idpath $DST/results-bfgs --dsname Iris-4D
+sbl-sc-model.py -F $DATASET/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DATASET/results-bfgs
+sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname MyDataset
 \sbl_end{verbatim}
 
 
