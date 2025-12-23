@@ -1,4 +1,13 @@
-\newcommand{\protHMM}{{\tt ProteinsHMM}\xspace}
+\newcommand{\etaprime}{{\eta^{'}}}
+
+\newcommand{\minMedianMax}[1]{\text{min/median/max}(#1)}
+\newcommand{\datasetHMM}{{\tt Proteins-HMM}\xspace}
+\newcommand{\datasetCLU}{{\tt DS-Cluster}\xspace}
+\newcommand{\datasetHD}{{\tt DS-HD}\xspace}
+%\newcommand{\datasetclu}{{\tt DS\_Clu.}\xspace}
+
+\newcommand{\numoutliersCOM}{\#\text{outliers(COM)}}
+\newcommand{\numoutliersSC}{\#\text{outliers(SC)}}
 
 %% Function F_\eta
 %% opt args: passed with []: o O{default}; passed with {}: g G{default}
@@ -71,3 +80,50 @@
 \newcommand{\wineds}{\codecx{Wine}}
 \newcommand{\breastcds}{\codecx{BreastCancer}}
 \newcommand{\affinemix}[1]{\text{AM}_{#1}}
+
+
+
+% opt defined by cell \calC or #1
+\NewDocumentCommand\optcell{G{\calC}}{ c_{I^+(#1)} }
+
+\newcommand{\timeexact}{ t_\text{Exact} }
+\newcommand{\timebfgs}{ t_\text{BFGS} }
+\newcommand{\timelbfgs}{ t_\text{L-BFGS-B} }
+
+\newcommand{\optexact}{\text{opt}_\text{Exact}}
+\newcommand{\optbfgs}{\text{opt}_\text{BFGS}}
+\newcommand{\optlbfgs}{\text{opt}_\text{L-BFGS-B}}
+
+
+\newcommand{\algoexact}{\codecx{\toblue SC-Exact-Solver}}
+\newcommand{\algexact}{\codecx{\toblue SC-Exact-Solver}}
+
+\newcommand{\algobfgs}{\codecx{\toblue SC-BFGS-Solver}}
+\newcommand{\algolbfgs}{\codecx{\toblue SC-LBFGS-Solver}}
+
+
+
+\NewDocumentCommand\algtele{g}{\codecx{\bblue{Teleportation}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algline{g}{\codecx{\bblue{LineDescent}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algsphere{g}{\codecx{\bblue{SphereDescent}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algsphereinter{g}{\codecx{\bblue{SphereIntersection}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algminsphereinter{g}{\codecx{\bblue{MinSphereIntersection}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algqp{g}{\codecx{\bblue{ClarkeQP}}\IfNoValueTF{#1}{}{(#1)}}
+
+
+\newcommand{\algname}[1]{%
+  \renewcommand{\thealgname}{#1}%
+}
+\newcommand{\thealgname}{} % default empty
+\makeatletter
+\renewcommand{\fnum@algorithm}{Algorithm \thealgorithm{} -- \thealgname \\}
+\makeatother
+
+\newcommand{\scal}[2]{#1 \cdot #2}
+\DeclareMathOperator{\sgns}{\mathrm{Signs}}
+\DeclareMathOperator{\Aff}{\mathrm{Aff}}
+\DeclareMathOperator{\Vect}{\mathrm{Vect}}
+
+
+\newcommand{\clarke}{\partial_*}
+

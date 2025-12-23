@@ -112,7 +112,7 @@ The following is proved \cite cazals2026modeling :
 Let \eql{D_\ell} be a set of \eql{n} points of \eql{\Rd}, with at least two
 distinct points, and assume that \eql{0 < \eta < 1 - \frac{1}{n}}. 
 Then the associated \eql{F} map is 
-\eql{2(1 - \eta^{'})}-strongly convex on \eql{\Rd}, and is a fortiori strictly convex.
+\eql{2(1 - \etaprime)}-strongly convex on \eql{\Rd}, and is a fortiori strictly convex.
 Its minimization problem admits exactly one solution in \eql{\Rd}.
 
 
@@ -135,21 +135,111 @@ Data point in orange, minima in red. Selected level sets (in dotted-lines) are a
 </table>
 </center>
 
-
-
-
-\section sec-Spherical_cluster-algos Algorithms
+\section sec-sc-algos Algorithms
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-algos-exact Exact solver
+
+An exact solver for spherical clusters, denoted  \latex{\algoexact}, is developed in  
+\cite cazals2026modeling.
+It actually minimizes  a function of the form 
+\f{equation}{
+F = \sum_{i} \max(0, \vvnorm{x - c_i}^2 - R^2_i),  
+\f}
+and constructs a finite sequence of points \eql{(x_n)} by induction. The
+last point is the optimum of \eql{\Feta}.
+
+This algorithm relies on three sub-routines called 
+\latex{\algtele}, \latex{\algline}, \latex{\algsphere}. 
+
+The reader is referred to \cite cazals2026modeling for the details.
+
+\subsection sec-algos-heuristics Heuristics based on BFGS and L-BFGS
+
+While Eq. \ref{eq:F-not-smooth} is not smooth, 
+it is  known that BFGS  works well in practice for
+non-differentiable functions \cite lewis2012nonsmooth.
+
+We challenge \latex{\algoexact} with \latex{\algobfgs} and \latex{\algolbfgs} respectively,
+using the BFGS and L-BFGS-B solvers provided by <em> scipy.optimize.</em>.
+Note that the latter uses an approximation of the Hessian--as opposed
+to a \eql{O(d^2)} sized matrix.
+
+\subsection sec-algos-genericity Genericity and robustness
+
+Our algorithm is implemented in python and numpy. 
+The reader is referred to \cite cazals2026modeling for a detailed
+discussion of numerics and genericity assumptions.
+
 
 \section sec-Spherical_cluster-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-Spherical_cluster-advanced Examples
+\section sec-Spherical_cluster-advanced Modeling point clouds with spherical clusters
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
+\anchor fig-2D-illustrations
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/figure_multitraj.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Spherical cluster: illustrations on a toy 2D dataset.</b> 
+(LEFT) Trajectories from five different starting points, with \eql{\eta = 0.5} (Line/Sphere descents in blue/orange). 
+(RIGHT) Evolution of the cluster center  for nine \eql{\eta} in arithmetic progression from 0.1 to 0.9.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-sc-using-stats Statistics of interest
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Modeling point clouds with the SC model requires varying \eql{\eta}. To this end, we define:
+
+\li <b> SC square radius.</b>
+The square radius with respect to which the power distance is computed, that
+is \eql{R^2 = \eta \hat{\sigma}^2}.
+
+\li <b> Projection plot.</b>
+The plot of all points (data points, center
+of mass, SC centers) onto the first two principal directions. Inliers
+(resp. outliers) are displayed in blue (resp. orange).
+The number of outliers identified by our cluster model,
+is denoted \eql{\numoutliersSC}. 
+Similarly  \eql{\numoutliersCOM} stand for the number be outliers defined with respect to a sphere
+of the same radius centered at the center of mass.
+
+\li <b> Dual plot.</b>
+Reports \eql{\Feta} and \eql{R2} as a function
+of \eql{\eta}.  (NB: \eql{R2} values are represented negated on this plot.)
+
+\li <b> Stacked barplot.</b>
+The plot function of \eql{\eta} counting the
+number of steps of each type (line descent, sphere descent,
+teleportation) in \algoexact.
+
+\li <b> Time ratio plots.</b>
+The plots for \eql{\timeexact / \timebfgs} and
+\eql{\timeexact / \timelbfgs}, comparing the running times of 
+\algoexact against those of \algobfgs and \algolbfgs
+respectively.
+
+\li <b>Average outlier cost plots.</b>
+The plots  \eql{\Feta(\optexact)/ \numoutliersSC} and
+\eql{\Feta(\optexact)/ \numoutliersCOM}.
+
+\li <b> Outlier ratio plot.</b> The plot  \eql{\numoutliersCOM/\numoutliersSC}.
+
+\subsection sec-sc-using-commands Using this package
+
+\sbl_begin{verbatim}
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DST/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DST/results-bfgs
+$SBL_DIR/Core/Cluster_spherical/scripts/sbl-sc-model.py -F $DST/clusters.txt --idpath $DST/results-bfgs --dsname Iris-4D
+\sbl_end{verbatim}
 
 
-\sbl_end_package_user_manual{Frechet_mean_S1}
+\sbl_end_package_user_manual{Cluster_spherical}
 */
 
