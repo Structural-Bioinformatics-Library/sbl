@@ -275,6 +275,9 @@ The calculations and statistics are easily obtained as follows:
 
 \sbl_begin{verbatim}
 sbl-sc-model.py -F $DATASET/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DATASET/results-bfgs
+\sbl_end{verbatim}
+
+\sbl_begin{verbatim}
 sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname MyDataset
 \sbl_end{verbatim}
 
