@@ -278,24 +278,20 @@ The provided script sbl-sc-model.py implements two modes:
 with all the aforementioned plots.
 
 <br><p><b> Main options.</b>
-
-???  --mode M_MODE         Mode: run stats run-stats glob visu (default: run)
-
- --inclfig M_INCLFIG   Include figure prefix--e.g. fig (default: None)
-  --repeats M_REPEATS   Number of repeats (default: 2)
-
+The main options of the script sbl-sc-model.py are as follows:
 \sbl_begin{options}
 \sbl_program_option_string{--idpath, Input directory path}
-\sbl_program_option_string{--ifpaths, File path for the clusters to be analyzed -- each in matrix format n x d}
+\sbl_program_option_string{--ifpaths, File paths for the clusters to be analyzed -- each in matrix format n x d}
 \sbl_program_option_string{--odpath, Output directory path --relative or absolute (default: results)}
 \sbl_program_option_string{--view, View plots during the calculation (default: False)}
 \sbl_program_option_string{--verbose, Verbose level: 0:none 1:main step 2:with intermediate info 3:with full details}
 \sbl_program_option_string{--log, Log file (default: False)}
+\sbl_program_option_string{--mode M_MODE, Mode: run stats run-stats glob visu}
 \sbl_program_option_string{--no-par, Turn parallel calculation off (default: False)}
 \sbl_program_option_string{--Fnames, File containing a list of input filenames}
 \sbl_program_option_string{--eta, List of eta values}
-\sbl_program_option_string{--etan, Num of values equally spaced; nargs=n or nargs=[a,b,n] (default: None)}
-\sbl_program_option_string{--etag, Gap to sample eta values; nargs=gap or nargs=[a,b,gap] (default: None)}
+\sbl_program_option_string{--etan, Num of values equally spaced\; nargs=n or nargs=\[a\,b\,n\]}
+\sbl_program_option_string{--etag, Gap to sample eta values\; nargs=gap or nargs=\[a\,b\,gap\]}
 \sbl_program_option_string{--trajectories, Inspect trajectories}
 \sbl_program_option_string{--cells, Statistics on the cells traversed during the optim (default: False)}
 \sbl_program_option_string{--rand-init, Number of trajectories randomly initialized among centers. (default: 0)}
@@ -304,13 +300,15 @@ with all the aforementioned plots.
 \sbl_end{options}
 
 <br><p><b> Single file mode.</b>
+Fitting a SC model on one or several files, for one or several values of \eql{\eta} is done as follows:
+\verbatim
+sbl-sc-model.py --ifpaths iris_setosa.txt iris_versicolor.txt iris_virginica.txt --eta .3 .5 .7  --odpath results-Iris-4D
+\endverbatim
 
-EXAMPLE
-
-The calculation delivers an xml file. Here is the output for
+The calculation delivers a projection plot files, together with an xml file. Here is the output for
 virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
 
-\sbl_begin{verbatim}
+\verbatim
 <statistics>
 <fname>iris_virginica</fname>
 <n>50</n>
@@ -336,21 +334,17 @@ virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
 <Distance-exact-PM>0.13782260415531594</Distance-exact-PM>
 <traj-segments><LINEDESCENT>5</LINEDESCENT></traj-segments>
 </statistics>
-\sbl_end{verbatim}
+\endverbatim
 
 <br><p><b> Multiple files mode.</b>
 Assume that the directory $DATASET contains a list of clusters in txt format, and that
 the file $DATASET/clusters.txt lists these individual clusters by filename (Nb: filename not filepath).
 The calculations and statistics are easily obtained as follows:
 
-\sbl_begin{verbatim}
+\verbatim
 sbl-sc-model.py -F $DATASET/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DATASET/results-bfgs
-\sbl_end{verbatim}
-
-\sbl_begin{verbatim}
 sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname MyDataset
-\sbl_end{verbatim}
-
+\endverbatim
 
 
 \sbl_end_package_user_manual{Cluster_spherical}
