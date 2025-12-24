@@ -244,12 +244,12 @@ of \eql{\eta}.  (NB: \eql{R2} values are represented negated on this plot.)
 \li <b> Stacked barplot.</b>
 The plot function of \eql{\eta} counting the
 number of steps of each type (line descent, sphere descent,
-teleportation) in \algoexact.
+teleportation) in \latex{\algoexact}.
 
 \li <b> Time ratio plots.</b>
 The plots for \eql{\timeexact / \timebfgs} and
 \eql{\timeexact / \timelbfgs}, comparing the running times of 
-\algoexact against those of \algobfgs and \algolbfgs
+\latex{\algoexact} against those of \algobfgs and \latex{\algolbfgs}
 respectively.
 
 \li <b>Average outlier cost plots.</b>
@@ -268,7 +268,68 @@ The provided script sbl-sc-model.py implements two modes:
 \li Statistics mode: processes all output found in a directory and delivers a compilation-ready latex report
 with all the aforementioned plots.
 
+<br><p><b> Main options.</b>
 
+ --inclfig M_INCLFIG   Include figure prefix--e.g. fig (default: None)
+  --mode M_MODE         Mode: run stats run-stats glob visu (default: run)
+  --repeats M_REPEATS   Number of repeats (default: 2)
+???  --idpath M_IDPATH     Input directory path (default: .)
+view plots during the calculation
+
+\sbl_begin{options}
+\sbl_program_option_string{--ifpaths, File path for the clusters to be analyzed -- each in matrix format n x d}
+\sbl_program_option_string{--odpath, Output directory path --relative or absolute (default: results)}
+\sbl_program_option_string{--view, View plots during the calculation (default: False)}
+\sbl_program_option_string{--verbose, Verbose level: 0:none 1:main step 2:with intermediate info 3:with full details}
+\sbl_program_option_string{--log, Log file (default: False)}
+\sbl_program_option_string{--no-par, Turn parallel calculation off (default: False)}
+\sbl_program_option_string{--Fnames, File containing a list of input filenames}
+\sbl_program_option_string{--eta, List of eta values}
+\sbl_program_option_string{--etan, Num of values equally spaced; nargs=n or nargs=[a,b,n] (default: None)}
+\sbl_program_option_string{--etag, Gap to sample eta values; nargs=gap or nargs=[a,b,gap] (default: None)}
+\sbl_program_option_string{--trajectories, Inspect trajectories}
+\sbl_program_option_string{--cells, Statistics on the cells traversed during the optim (default: False)}
+\sbl_program_option_string{--rand-init, Number of trajectories randomly initialized among centers. (default: 0)}
+\sbl_program_option_string{--bfgs, Heuristic uses bfgs/BFGS or lbfgs/LBFGS (default: lbfgs)}
+\sbl_program_option_string{--dsname, Dataset name--for plots at the latex report at the whole dataset level (default: NoName)}
+\sbl_end{options}
+
+<br><p><b> Single file mode.</b>
+
+EXAMPLE
+
+The calculation delivers an xml file. Here is the output for 
+virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
+
+\sbl_begin{verbatim}
+<statistics>
+<fname>iris_virginica</fname>
+<n>50</n>
+<d>4</d>
+<algo-xBFGS>BFGS</algo-xBFGS>
+<mu>1</mu>
+<eta>0.5</eta>
+<Exact-converged>True</Exact-converged>
+<Exact-sanity>True</Exact-sanity>
+<Exact-value>26.24517843427694</Exact-value>
+<Exact-R2>0.4482605447117279</Exact-R2>
+<Outlier-SESC-ave-cost>0.8466186591702239</Outlier-SESC-ave-cost>
+<Outlier-SESC-num>31</Outlier-SESC-num>
+<Outlier-COM-ave-cost>0.8207792662258733</Outlier-COM-ave-cost>
+<Outlier-COM-num>50</Outlier-COM-num>
+<Exact-time>0.04823482397478074</Exact-time>
+<xBFGS-value>26.245178434277097</xBFGS-value>
+<xBFGS-R2>0.4482605489741717</xBFGS-R2>
+<xBFGS-time>0.02992666099453345</xBFGS-time>
+<Ratio-values-exact-xBFGS>0.999999999999994</Ratio-values-exact-xBFGS>
+<Ratio-time-exact-xBFGS>1.6117676470352489</Ratio-time-exact-xBFGS>
+<Distance-exact-xBFGS>9.967294856861747e-08</Distance-exact-xBFGS>
+<Distance-exact-PM>0.13782260415531594</Distance-exact-PM>
+<traj-segments><LINEDESCENT>5</LINEDESCENT></traj-segments>
+</statistics>
+\sbl_end{verbatim}
+
+<br><p><b> Multiple files mode.</b>
 Assume that the directory $DATASET contains a list of clusters in txt format, and that 
 the file $DATASET/clusters.txt lists these individual clusters by filename (Nb: filename not filepath).
 The calculations and statistics are easily obtained as follows:
@@ -280,6 +341,7 @@ sbl-sc-model.py -F $DATASET/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DATASE
 \sbl_begin{verbatim}
 sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname MyDataset
 \sbl_end{verbatim}
+
 
 
 \sbl_end_package_user_manual{Cluster_spherical}
