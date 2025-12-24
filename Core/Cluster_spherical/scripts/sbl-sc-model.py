@@ -233,7 +233,12 @@ class Project:
 
 ##===============================================================================
 # options
-base_parser = SBL_base_parser.get_base_parser()
+#base_parser = SBL_base_parser.get_base_parser()
+#parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+
+# Select the specific arguments of interest by specifying the set of discarded options
+discarded = {"--repeats", "--inclfig"}
+base_parser = SBL_base_parser.get_base_parser( discarded )
 parser = argparse.ArgumentParser(description="My specific parser", parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 parser.add_argument("-F", "--Fnames", dest="m_ifpaths_list", help="fname containing clusters' names")

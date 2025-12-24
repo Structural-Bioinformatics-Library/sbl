@@ -26,7 +26,7 @@ This package presents the first method to compute <em>spherical clusters</em>
 subspace clustering \cite wang2009ksubspaces .
 
 
-As illustrated by the logo of this package, a spherical cluster is defined by a ball, based on 
+As illustrated by the logo of this package, a spherical cluster is defined by a ball, based on
 \li inliers: points in the ball incur a null cost;
 \li outliers: points outside the ball pay a cost equal to the power distance with respect to the ball.
 
@@ -41,7 +41,7 @@ and the sections below for the precise mathematical definitions.
 <IMG align="MIDDLE" src="../fig/iris_versicolor--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
 <IMG align="MIDDLE" src="../fig/iris_virginica--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
 </td></tr>
-<tr><td class="caption"> 
+<tr><td class="caption">
 <b> Spherical cluster models for the three clusters of the classical Iris 4D dataset:
 (Left) Setosa (Middle) Versicolor (Rigth) Virginica.</b>
 Spherical cluster models for \eql{\eta=0.7}, and points projected onto the first two principal components
@@ -63,8 +63,8 @@ Let \eql{D} be a set of \eql{n} points in \eql{\Rd}.  We consider a partition of
 points associated to cluster \eql{C_\ell}.
 
 Take \eql{C_\ell} for \eql{\ell \in \intrange{1}{k}} and suppose \eql{D_\ell} is
-known. Cluster \eql{C_\ell} is described by the parameter set 
-\eql{\theta_\ell = (\theta_{\ell,1}, ..., \theta_{\ell,r})} and a function 
+known. Cluster \eql{C_\ell} is described by the parameter set
+\eql{\theta_\ell = (\theta_{\ell,1}, ..., \theta_{\ell,r})} and a function
 \eql{d_\ell: (x,C_\ell(\theta_\ell)) \mapsto d_\ell(x,C_\ell(\theta_\ell))}, that
 is some distance from a point to the cluster. We call the description
 of \eql{C_\ell} by the function \eql{d_\ell} a <em>parametric cluster model</em>.
@@ -75,14 +75,14 @@ the optimal parameters in the following sense:
 
 <br><p><b> Cluster optimization.</b>
 Let  \eql{C_\ell} be a parametric cluster. <em>Cluster optimization</em> is the optimization
-problem seeking the cluster parameters minimizing the dispersion 
+problem seeking the cluster parameters minimizing the dispersion
 \anchor eqn-generaloptimsinglecluster
 \f{equation}{
 \min_{\theta_\ell} \kmfunc, \text{ with } \kmfunc = \sum_{x \in D_\ell} d_\ell(x,C_\ell(\theta_\ell))^2.
 \f}
 
 <br><p><b> Spherical clusters.</b>
-Recall that the unbiased variance estimate for distances within cluster 
+Recall that the unbiased variance estimate for distances within cluster
 \eql{D_\ell} of center \eql{c_\ell} satisfies
 
 \anchor eq-stdevdist
@@ -97,11 +97,11 @@ sphere \eql{S(c,r)} is defined by \eql{\powerps{x}{S} = \vvnorm{x-c}^2 - r^2}.
 
 We define:
 \sbl_begin{definition}(Spherical cluster)
-Let \eql{\eta \in ]0,1[} be is a hyperparameter, and let \eql{c_\ell} be apoint called the <em>cluster center</em>.  
+Let \eql{\eta \in ]0,1[} be is a hyperparameter, and let \eql{c_\ell} be apoint called the <em>cluster center</em>.
 Given the set \eql{D_\ell},    the distance function associated to the <em>spherical cluster</em>     \eql{C_\ell(c_\ell)} reads as
 \anchor eq-sphericaldistance
 \f{equation}{
-d(x,C_\ell(c_\ell))^2 
+d(x,C_\ell(c_\ell))^2
 :=  \max \left(0, \vvnorm{x-c_\ell}^2 - \eta \stdevdist*  \right)  = \max \left(0, \powerps{x}{S(c_\ell, \sqrt{\eta} \stdevdist)}\right).
 \f}
 \sbl_end{definition}
@@ -133,14 +133,14 @@ The following is proved \cite cazals2026modeling :
 
 <br><p><b> Theorem. (Strict convexity of \eql{F}).</b>
 Let \eql{D_\ell} be a set of \eql{n} points of \eql{\Rd}, with at least two
-distinct points, and assume that \eql{0 < \eta < 1 - \frac{1}{n}}. 
-Then the associated \eql{F} map is 
+distinct points, and assume that \eql{0 < \eta < 1 - \frac{1}{n}}.
+Then the associated \eql{F} map is
 \eql{2(1 - \etaprime)}-strongly convex on \eql{\Rd}, and is a fortiori strictly convex.
 Its minimization problem admits exactly one solution in \eql{\Rd}.
 
 
 While this theorem establishes the uniqueness of the SC center,
-the main difficulty to compute it is that the functional to be minimized is not smooth, 
+the main difficulty to compute it is that the functional to be minimized is not smooth,
 see Fig. \ref fig-opt-codim.
 
 \anchor fig-opt-codim
@@ -150,9 +150,9 @@ see Fig. \ref fig-opt-codim.
 <IMG align="MIDDLE" src="../fig/objectivefunction-min-arrangement-3pts.png" height="300"/>
 <IMG align="MIDDLE" src="../fig/objectivefunction-min-arrangement-3pts-bis.png" height="300"/>
 </td></tr>
-<tr><td class="caption"> 
-<b> 
-<b> Minima of \eql{F} on cells of various dimensions.</b> 
+<tr><td class="caption">
+<b>
+<b> Minima of \eql{F} on cells of various dimensions.</b>
 Data point in orange, minima in red. Selected level sets (in dotted-lines) are also reported. </b>
 </td></tr>
 </table>
@@ -163,17 +163,17 @@ Data point in orange, minima in red. Selected level sets (in dotted-lines) are a
 
 \subsection sec-algos-exact Exact solver
 
-An exact solver for spherical clusters, denoted  \latex{\algoexact}, is developed in  
+An exact solver for spherical clusters, denoted  \latex{\algoexact}, is developed in
 \cite cazals2026modeling.
-It actually minimizes  a function of the form 
+It actually minimizes  a function of the form
 \f{equation}{
-F = \sum_{i} \max(0, \vvnorm{x - c_i}^2 - R^2_i),  
+F = \sum_{i} \max(0, \vvnorm{x - c_i}^2 - R^2_i),
 \f}
 and constructs a finite sequence of points \eql{(x_n)} by induction. The
 last point is the optimum of \eql{\Feta}.
 
-This algorithm relies on three sub-routines called 
-\latex{\algtele}, \latex{\algline}, \latex{\algsphere}. 
+This algorithm relies on three sub-routines called
+\latex{\algtele}, \latex{\algline}, \latex{\algsphere}.
 
 The reader is referred to \cite cazals2026modeling for the details.
 
@@ -189,7 +189,7 @@ to a \eql{O(d^2)} sized matrix.
 
 \subsection sec-algos-genericity Genericity and robustness
 
-Our algorithm is implemented in python and numpy. 
+Our algorithm is implemented in python and numpy.
 The reader is referred to \cite cazals2026modeling for a detailed
 discussion of numerics and genericity assumptions.
 
@@ -197,13 +197,13 @@ discussion of numerics and genericity assumptions.
 \section sec-Spherical_cluster-exples Implementation and functionalities
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Python classes and modules to be listed. 
+Python classes and modules to be listed.
 
-See  sbl/Core/Cluster_spherical/python/SBL and 
+See  sbl/Core/Cluster_spherical/python/SBL and
 Core/Cluster_spherical/scripts/sbl-sc-model.py
 
 \sbl_begin{remark}
-The script sbl-sc-model.py follows the framework proposed in the package 
+The script sbl-sc-model.py follows the framework proposed in the package
 \sbl_ref_package{Script_design}.
 The Spherical cluster model can be confronted to other cluster analysis
 provided in the package \sbl_ref_package{Cluster_analysis}.
@@ -220,9 +220,9 @@ provided in the package \sbl_ref_package{Cluster_analysis}.
 <tr><td>
 <IMG align="MIDDLE" src="../fig/figure_multitraj.png" height="300"/>
 </td></tr>
-<tr><td class="caption"> 
-<b> Spherical cluster: illustrations on a toy 2D dataset.</b> 
-(LEFT) Trajectories from five different starting points, with \eql{\eta = 0.5} (Line/Sphere descents in blue/orange). 
+<tr><td class="caption">
+<b> Spherical cluster: illustrations on a toy 2D dataset.</b>
+(LEFT) Trajectories from five different starting points, with \eql{\eta = 0.5} (Line/Sphere descents in blue/orange).
 (RIGHT) Evolution of the cluster center  for nine \eql{\eta} in arithmetic progression from 0.1 to 0.9.
 </td></tr>
 </table>
@@ -242,7 +242,7 @@ The plot of all points (data points, center
 of mass, SC centers) onto the first two principal directions. Inliers
 (resp. outliers) are displayed in blue (resp. orange).
 The number of outliers identified by our cluster model,
-is denoted \eql{\numoutliersSC}. 
+is denoted \eql{\numoutliersSC}.
 Similarly  \eql{\numoutliersCOM} stand for the number be outliers defined with respect to a sphere
 of the same radius centered at the center of mass.
 
@@ -257,7 +257,7 @@ teleportation) in \latex{\algoexact}.
 
 \li <b> Time ratio plots.</b>
 The plots for \eql{\timeexact / \timebfgs} and
-\eql{\timeexact / \timelbfgs}, comparing the running times of 
+\eql{\timeexact / \timelbfgs}, comparing the running times of
 \latex{\algoexact} against those of \algobfgs and \latex{\algolbfgs}
 respectively.
 
@@ -279,13 +279,13 @@ with all the aforementioned plots.
 
 <br><p><b> Main options.</b>
 
+???  --mode M_MODE         Mode: run stats run-stats glob visu (default: run)
+
  --inclfig M_INCLFIG   Include figure prefix--e.g. fig (default: None)
-  --mode M_MODE         Mode: run stats run-stats glob visu (default: run)
   --repeats M_REPEATS   Number of repeats (default: 2)
-???  --idpath M_IDPATH     Input directory path (default: .)
-view plots during the calculation
 
 \sbl_begin{options}
+\sbl_program_option_string{--idpath, Input directory path}
 \sbl_program_option_string{--ifpaths, File path for the clusters to be analyzed -- each in matrix format n x d}
 \sbl_program_option_string{--odpath, Output directory path --relative or absolute (default: results)}
 \sbl_program_option_string{--view, View plots during the calculation (default: False)}
@@ -307,7 +307,7 @@ view plots during the calculation
 
 EXAMPLE
 
-The calculation delivers an xml file. Here is the output for 
+The calculation delivers an xml file. Here is the output for
 virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
 
 \sbl_begin{verbatim}
@@ -339,7 +339,7 @@ virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
 \sbl_end{verbatim}
 
 <br><p><b> Multiple files mode.</b>
-Assume that the directory $DATASET contains a list of clusters in txt format, and that 
+Assume that the directory $DATASET contains a list of clusters in txt format, and that
 the file $DATASET/clusters.txt lists these individual clusters by filename (Nb: filename not filepath).
 The calculations and statistics are easily obtained as follows:
 
@@ -355,4 +355,3 @@ sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname
 
 \sbl_end_package_user_manual{Cluster_spherical}
 */
-
