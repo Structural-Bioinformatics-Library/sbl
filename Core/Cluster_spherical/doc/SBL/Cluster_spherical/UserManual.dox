@@ -21,9 +21,17 @@ As opposed to clusters defined with respect to points, such as in k-means or k-m
 parametric cluster models aim at providing insights
 on the geometry of the point set modeled.
 
-This package presents the first method to compute spherical clusters
+This package presents the first method to compute <em>spherical clusters</em>
 \cite cazals2026modeling , which were introduced in the context of
 subspace clustering \cite wang2009ksubspaces .
+
+
+As illustrated by the logo of this package, a spherical cluster is defined by a ball, based on 
+\li inliers: points in the ball incur a null cost;
+\li outliers: points outside the ball pay a cost equal to the power distance with respect to the ball.
+
+See also Fig. \ref fig-CM-examples-Iris for spherical clusters obtained on the classical Iris 4D dataset,
+and the sections below for the precise mathematical definitions.
 
 \anchor fig-CM-examples-Iris
 <center>
@@ -38,6 +46,7 @@ subspace clustering \cite wang2009ksubspaces .
 (Left) Setosa (Middle) Versicolor (Rigth) Virginica.</b>
 Spherical cluster models for \eql{\eta=0.7}, and points projected onto the first two principal components
 of each dataset. Inliers (resp. outliers) presented as blue (resp. orange) dots.
+Note that outliers in 4D may project near the cluster center in 2D.
 Each plot also features the center of mass and the projection median.
 </td></tr>
 </table>
