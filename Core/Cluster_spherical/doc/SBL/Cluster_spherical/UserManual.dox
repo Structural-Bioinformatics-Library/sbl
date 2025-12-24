@@ -267,7 +267,7 @@ The plots  \eql{\Feta(\optexact)/ \numoutliersSC} and
 
 \li <b> Outlier ratio plot.</b> The plot  \eql{\numoutliersCOM/\numoutliersSC}.
 
-\subsection sec-sc-using-commands Using this package
+\subsection sec-sc-using-commands Fitting spherical cluster models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The provided script sbl-sc-model.py implements two modes:
