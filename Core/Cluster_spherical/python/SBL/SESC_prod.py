@@ -7,14 +7,21 @@ import statistics
 from SBL.PALSE import *
 from SBL.SBL_pytools import *
 
-"""
-def glob_analysis(dpath):
-def tex_report(dpath, pattern):
-def eta_to_scatter(etas, ratios, params_int, title, ofpath):
-def eta_to_stacked_barplot(etas, xml_data_list, params_int, title, ofpath):
-def plot_eva_four_curves(etas,y1,y2,yy1,yy2, params_int, title, ofpath):
-"""
 
+#def glob_analysis(dpath):
+#def tex_report(dpath, pattern):
+#def eta_to_scatter(etas, ratios, params_int, title, ofpath):
+#def eta_to_stacked_barplot(etas, xml_data_list, params_int, title, ofpath):
+#def plot_eva_four_curves(etas,y1,y2,yy1,yy2, params_int, title, ofpath):
+
+
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_prod::SESC_prod_perfile,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+##
+## }
+#i################################################################################
 class SESC_prod_perfile:
     # ^ : start of string
     # (.*?) : non-greedy capture of any characters

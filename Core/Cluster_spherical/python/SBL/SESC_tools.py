@@ -9,8 +9,14 @@ import statistics
 import matplotlib.pyplot as plt
 
 
-# Tools
 #i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_tools::SESC_tools,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
+
+
 class SESC_tools:
 
     @staticmethod

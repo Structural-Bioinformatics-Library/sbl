@@ -6,7 +6,7 @@ from scipy.optimize import minimize
 from SBL.Params_base import *
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_BFGS::SESC_stats_BFGS,
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_solver_approx_BFGS::SESC_stats_BFGS,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
@@ -30,7 +30,7 @@ class SESC_stats_BFGS:
         return self.m_time
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS,
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##

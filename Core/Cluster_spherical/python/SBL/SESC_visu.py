@@ -14,12 +14,19 @@ class Filename_params:
     eta: float
     random_init: int
 
-'''
-operator __call__():
-    # Case 1, >1 etas: show spheres  + endpoints of trajs
-    # Case 2, 1 eta; display spheres and all trajs
-'''
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_visu::SESC_visu,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
+
 class SESC_visu:
+    '''
+    A class to visualize spherical clusters via the operator __call__().  which operates under two modes:
+    Case 1: #etas>1: show spheres  + endpoints of trajs
+    Case 2, one unqiue eta; display spheres and trajectory
+    '''
     def __init__(self, trajs, odir, spheres_visu = False):
         self.m_trajectories = trajs
         self.m_params = []

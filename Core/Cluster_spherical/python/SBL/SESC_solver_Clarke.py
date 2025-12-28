@@ -39,7 +39,7 @@ class Indices:
         print(len(self.m_I_plus), len(self.m_I_zero), len(self.m_I_minus), "new", len(self.m_I_plus_new), len(self.m_I_zero_new), len(self.m_I_minus_new))
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::SESC_stats_Clarke,
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_solver_Clarke::SESC_stats_Clarke,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
@@ -98,7 +98,7 @@ class SESC_stats_Clarke: ## Stats_SESC_exact:
         return self.m_opt_value/self.m_num_outliers
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::SESC_solver_Clarke,
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_solver_Clarke::SESC_solver_Clarke,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
@@ -125,7 +125,7 @@ class SESC_solver_Clarke:
         self.m_num_iters = 0
         self.m_nmax = 1000
         self.m_indices = Indices()
-        self.m_sc_stats = Stats_SESC_exact()
+        self.m_sc_stats = SESC_stats_Clarke()
 
         self.m_zerominus_prev = None
 
