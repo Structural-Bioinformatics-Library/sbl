@@ -247,8 +247,8 @@ parser.add_argument("--etan", type=float, nargs="+", default=None, dest="m_etas_
 parser.add_argument("--etag", type=float, nargs="+", default=None, dest="m_etas_g", help="Gap to sample eta values; nargs=gap or nargs=[a,b,gap]")
 parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=False, help="Resume calculations: combinations model/eta processed iff log file absent")
 
-parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
-parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Statistics on the cells traversed during the optim")
+#parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
+parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Report statistics on the cells traversed during the optim and dump the trajectory file")
 parser.add_argument("--spheres", action="store_true", dest="m_sphere_visu", default=False, help="Display sphere configurations for different etas")
 parser.add_argument("--rand-init", dest="m_random_init", type=int, default=0, help="Number of trajectories randomly initialized among centers.")
 

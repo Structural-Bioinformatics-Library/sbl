@@ -170,7 +170,8 @@ It actually minimizes  a function of the form
 F = \sum_{i} \max(0, \vvnorm{x - c_i}^2 - R^2_i),
 \f}
 and constructs a finite sequence of points \eql{(x_n)} by induction. The
-last point is the optimum of \eql{\Feta}.
+last point is the optimum of \eql{\Feta}. This sequence is also called
+the <em> trajectory</em> in the sequel.
 
 This algorithm relies on three sub-routines called
 \latex{\algtele}, \latex{\algline}, \latex{\algsphere}.
@@ -277,8 +278,7 @@ The main options of the script sbl-sc-model.py are as follows:
 \sbl_program_option_string{--eta, List of eta values}
 \sbl_program_option_string{--etan, Num of values equally spaced\; nargs=n or nargs=\[a\,b\,n\]}
 \sbl_program_option_string{--etag, Gap to sample eta values\; nargs=gap or nargs=\[a\,b\,gap\]}
-\sbl_program_option_string{--trajectories, Inspect trajectories}
-\sbl_program_option_string{--cells, Statistics on the cells traversed during the optim (default: False)}
+\sbl_program_option_string{--cells, Report statistics on the cells traversed during the optim and dump the trajectory file}
 \sbl_program_option_string{--rand-init, Number of trajectories randomly initialized among centers. (default: 0)}
 \sbl_program_option_string{--bfgs, Heuristic uses bfgs/BFGS or lbfgs/LBFGS (default: lbfgs)}
 \sbl_program_option_string{--dsname, Dataset name--for plots at the latex report at the whole dataset level (default: NoName)}
@@ -338,19 +338,19 @@ sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname
 
 The python implementation of  \cite cazals2026modeling provides the following modules / classes.
 
-<br><p><b> Solvers and associated statistics.</b> This package proposes three solvers
-to solve the non-smooth convex optimization introduced in \cite cazals2026modeling :
+<br><p><b> Solvers and associated statistics.</b> The package proposes three solvers
+handling the non-smooth convex optimization introduced in \cite cazals2026modeling :
 
-\li SBL::SESC_solver_Clarke::SESC_solver_Clarke:
+\li SBL::SESC_solver_Clarke::SESC_solver_Clarke :
 the exact solver developed in  \cite cazals2026modeling .
 Stores statistics in an instance of the class
 SBL::SESC_solver_Clarke::SESC_stats_Clarke .
 
-\li SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS: approx solver
+\li SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS : approx solver
 resorting to BFGS or L-BFGS . Stores statistics in an instance of the
 class SBL::SESC_solver_approx_BFGS::SESC_stats_BFGS .
 
-\li SBL::SESC_solver_approx_grid::SESC_solver_grid: an approx solver
+\li SBL::SESC_solver_approx_grid::SESC_solver_grid : an approx solver
 using a grid discretization of the ambient space -- only of interest
 for low dimensional spaces.  Stores its statistics in an instance of
 the class SBL::SESC_solver_approx_grid::SESC_stats_grid .
@@ -369,7 +369,11 @@ relies on :
 following the framework provided in the package \sbl_ref_package{Script_design} .
 
 \li SBL::SESC_model::SESC_model : class storing
-all statistics delivered by the three solvers mentioned above.
+all statistics, including
+those  delivered by the three aforementioned solvers, namely
+SBL::SESC_solver_Clarke::SESC_solver_Clarke ,
+SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS , and
+SBL::SESC_solver_approx_grid::SESC_solver_grid .
 
 <br><p><b> Large scale experiments.</b> To compute spherical cluster models
 of collections of datasets (each given as a \eql{(n,d)} dataset in matrix format),
@@ -384,10 +388,12 @@ presented in \cite cazals2026modeling ;
 for all  files in  a given dataset.
 
 <br><p><b> Visualization in 2D.</b>
+As mentioned above, the <em>--cells </em> options triggers the dump of a trajectory file -- .npz suffix.
 To ease our understanding of the spherical cluster model, the
-class SBL::SESC_visu::SESC_visu provides two visualization modes in 2D:
+class SBL::SESC_visu::SESC_visu provides two visualization modes in 2D, which exploit these trajectory files:
 
-\li Case 1,  at least two values of \eql{\eta} : show the spheres  + the endpoints of the trajectories -- i.e. the cluster centers.
+\li Case 1,  at least two values of \eql{\eta} : show the spheres  + the cluster centers (one per eta, each
+being the endpoint of a trajectory).
 
 \li Case 2, one unique value of \eql{eta}: display the spheres and the corresponding trajectory.
 
