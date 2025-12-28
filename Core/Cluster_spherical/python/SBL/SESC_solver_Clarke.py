@@ -39,13 +39,13 @@ class Indices:
         print(len(self.m_I_plus), len(self.m_I_zero), len(self.m_I_minus), "new", len(self.m_I_plus_new), len(self.m_I_zero_new), len(self.m_I_minus_new))
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::Stats_SESC_exact,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::SESC_stats_Clarke,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
 ## }
 #i################################################################################
-class Stats_SESC_exact:
+class SESC_stats_Clarke: ## Stats_SESC_exact:
     def __init__(self):
 
         self.m_traj = [] #List of the points in the gradient descent.
@@ -98,13 +98,13 @@ class Stats_SESC_exact:
         return self.m_opt_value/self.m_num_outliers
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::Solver_SESC_Clarke,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::SESC_solver_Clarke,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
 ## }
 #i################################################################################
-class Solver_SESC_Clarke:
+class SESC_solver_Clarke:
     #def __init__(self, eta, scan_cells, params_interaction):
     def __init__(self, params_run):
 

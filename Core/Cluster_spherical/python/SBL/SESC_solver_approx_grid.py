@@ -10,7 +10,7 @@ from scipy.optimize import minimize
 from SBL.Params_base import *
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_grid::SESC_stats_grid,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_grid::SESC_stats_grid,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ## }
@@ -33,7 +33,7 @@ class SESC_stats_grid:
         return self.m_time
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_grid::SESC_solver_grid,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_grid::SESC_solver_grid,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ## }
