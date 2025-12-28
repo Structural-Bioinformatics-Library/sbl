@@ -197,6 +197,8 @@ discussion of numerics and genericity assumptions.
 \section sec-Spherical_cluster-exples Implementation and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+
 The python implementation of  \cite cazals2026modeling provides the following modules / classes.
 
 <br><p><b> Solvers and associated statistics.</b> This package proposes three solvers
@@ -248,8 +250,9 @@ for all  files in  a given dataset.
 To ease our understanding of the spherical cluster model, the
 class SBL::SESC_visu::SESC_visu provides two visualization modes in 2D:
 
-\li Case 1,  num \eql{\etas>1}: show spheres  + endpoints of trajs
-\li Case 2, one unqiue \eql{eta}: display spheres and the corresponding trajectory.
+\li Case 1,  at least two values of \eql{\eta} : show the spheres  + the endpoints of the trajectories -- i.e. the cluster centers.
+
+\li Case 2, one unique value of \eql{eta}: display the spheres and the corresponding trajectory.
 
 <br><p><b> Main script: sbl-sc-model.py.</b>  The design of this
 script follows the framework proposed in the package
