@@ -11,10 +11,7 @@ import matplotlib.pyplot as plt
 
 # Tools
 #i################################################################################
-
 class SESC_tools:
-
-
 
     @staticmethod
     def transform_points(X,eta):

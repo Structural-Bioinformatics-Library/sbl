@@ -13,18 +13,6 @@ from SBL.SBL_pytools import *
 #i################################################################################
 
 class SESC_prod_dataset:
-    # @staticmethod
-    # def get_models(fpaths_list):
-    #     models = []
-    #     lines = open(fpaths_list).readlines()
-    #     for line in lines:
-    #         if re.search("^#", line):
-    #             continue
-    #         mods = line.rstrip().split()
-    #         models.extend(mods)
-    #     dirname = os.path.dirname(fpaths_list)
-    #     models = [ os.path.join(dirname, mod) for mod in models]
-    #     return models
 
     # extract algo name from <algo-xBFGS>LBFGS</algo-xBFGS>
     @staticmethod

@@ -14,6 +14,11 @@ class Filename_params:
     eta: float
     random_init: int
 
+'''
+operator __call__():
+    # Case 1, >1 etas: show spheres  + endpoints of trajs
+    # Case 2, 1 eta; display spheres and all trajs
+'''
 class SESC_visu:
     def __init__(self, trajs, odir, spheres_visu = False):
         self.m_trajectories = trajs
@@ -51,13 +56,15 @@ class SESC_visu:
             self.m_ifname = m.group(1)                                               # Name of the file used.
             self.m_randominit = m.group(4)                                           # Index of the center used as a random initialization (-1 if no random init)
             self.m_params.append(Filename_params(*bis))                              # *tmp : from tuple to list for the class constructor
-            
+
+
+
     def __call__(self):
         self.extract_params()
         etas = [p.eta for p in self.m_params]
         num_etas = len(list(set(etas))) # num distinct etas
         tools = SESC_tools()
-                
+
         if num_etas == 1:
             self.m_multiple_etas = False
         else:
@@ -165,7 +172,7 @@ class SESC_visu:
                     xytext=(a_prev, b_prev),
                     arrowprops=dict(arrowstyle="->", color="grey", lw=0.9)
                 )
-                
+
     def draw_points(self, fig, ax):
         """
         Draw the barycenter and the datapoints on the ax object.
@@ -194,7 +201,7 @@ class SESC_visu:
             for i in range(self.m_n):
                 circle = plt.Circle((C[i,0], C[i,1]), R[i], color='silver', fill=False, linewidth=1.5) #first figure
                 ax.add_patch(circle)
- 
+
     def plot_traj(self, ifname, fig, axes):
         """
         Draw the trajectory on the axes.
@@ -227,7 +234,7 @@ class SESC_visu:
                 axes.plot(x, y, 'orange', '-', linewidth=3)  # Orange if SphereDescent
             axes.plot(a, b, 'indigo', marker = '.') #plotting point in the trajectory
         a,b = self.m_traj[n-1,0], self.m_traj[n-1,1]
-        
+
         #Updating the display limits.
         if a < x_min:
             x_min = a
@@ -239,9 +246,7 @@ class SESC_visu:
             y_max = b
 
         #Plotting the last point
-        axes.plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7, markerfacecolor='none') 
-        
+        axes.plot(self.m_traj[n-1,0],self.m_traj[n-1,1], 'bo', markersize = 7, markerfacecolor='none')
+
         self.m_xmin, self.m_xmax = x_min, x_max
         self.m_ymin, self.m_ymax = y_min, y_max
-
-        

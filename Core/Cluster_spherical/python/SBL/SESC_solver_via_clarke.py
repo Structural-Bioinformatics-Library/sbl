@@ -38,6 +38,13 @@ class Indices:
     def lengths(self):
         print(len(self.m_I_plus), len(self.m_I_zero), len(self.m_I_minus), "new", len(self.m_I_plus_new), len(self.m_I_zero_new), len(self.m_I_minus_new))
 
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_via_clarke::Stats_SESC_exact,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+##
+## }
+#i################################################################################
 class Stats_SESC_exact:
     def __init__(self):
 
@@ -90,7 +97,13 @@ class Stats_SESC_exact:
     def get_ave_outlier_cost(self):
         return self.m_opt_value/self.m_num_outliers
 
-# the former fit_center function
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_via_clarke::Solver_via_clarke,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+##
+## }
+#i################################################################################
 class Solver_via_clarke:
     #def __init__(self, eta, scan_cells, params_interaction):
     def __init__(self, params_run):

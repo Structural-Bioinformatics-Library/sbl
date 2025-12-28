@@ -64,7 +64,6 @@ def center_certifier(data, eta, center):
 
 # SESC params and stats
 #i################################################################################
-#class SESC_params(Cluster_id):
 class Params_run_SESC(Params_base, Params_zero):
 
     def __init__(self, ioi_tuple: IOI_tuple, eta, options):
@@ -88,7 +87,7 @@ class Params_run_SESC(Params_base, Params_zero):
         self.m_pca_explained_var = -1
 
         # grid
-        
+
         self.m_grid_num_pts = None
 
         # millesecond mod 1000 of the time when the randinit is called
@@ -103,10 +102,10 @@ class Params_run_SESC(Params_base, Params_zero):
 
     def get_rd_index(self):
         return self.m_rd_index
-        
+
     def set_rd_index(self, i):
         self.m_rd_index = i
-        
+
     def get_params_signature(self):
             return "-sescmu%.2f-sesceta%.2f--randinit%d" % (self.get_mu(), self.get_eta(), self.m_rd_index+1) #auparavant le dernier était self.time_ms3
 
@@ -160,7 +159,7 @@ class Stats_SESC(Params_IOI):
         self.m_projection_plot_ofpath = None
 
         self.m_rd_index = 0
-        
+
     def get_outliers_COM_ave_cost(self):
         return self.m_outliers_COM_cost / self.m_outliers_COM_num
     def set_outliers_num_cost(self, n, cost):
@@ -186,7 +185,7 @@ class Stats_SESC(Params_IOI):
     # index of the random trajectory
     def set_rd_index(self, i):
         self.m_rd_index = i
-        
+
     # stats PM
     def set_stats_PM(self, stats):
         self.m_stats_pm = stats

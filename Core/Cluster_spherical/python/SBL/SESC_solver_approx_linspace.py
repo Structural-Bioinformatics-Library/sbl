@@ -9,6 +9,12 @@ from scipy.optimize import minimize
 
 from SBL.Params_base import *
 
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_linspace::Stats_SESC_approx,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
 class Stats_SESC_approx:
     def __init__(self):
 
@@ -26,7 +32,12 @@ class Stats_SESC_approx:
     def get_time(self):
         return self.m_time
 
-# the former fit_center function
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_linspace::Solver_approx_linspace,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
 class Solver_approx_linspace:
     def __init__(self, eta,  params_interaction, num_points):
         self.m_params_int = params_interaction

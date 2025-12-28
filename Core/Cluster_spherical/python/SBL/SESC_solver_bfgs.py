@@ -5,6 +5,14 @@ from scipy.optimize import minimize
 
 from SBL.Params_base import *
 
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_bfgs::Stats_SESC_bfgs,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+##
+## }
+#i################################################################################
+
 class Stats_SESC_bfgs:
     def __init__(self):
 
@@ -22,7 +30,15 @@ class Stats_SESC_bfgs:
     def get_time(self):
         return self.m_time
 
-# the former fit_center function
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_bfgs::Solver_bfgs,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+##
+## }
+#i################################################################################
+
+
 class Solver_bfgs:
     def __init__(self, eta, method):
         self._eta = eta

@@ -10,16 +10,12 @@ from SBL.SBL_pytools import *
 """
 def glob_analysis(dpath):
 def tex_report(dpath, pattern):
-
 def eta_to_scatter(etas, ratios, params_int, title, ofpath):
 def eta_to_stacked_barplot(etas, xml_data_list, params_int, title, ofpath):
 def plot_eva_four_curves(etas,y1,y2,yy1,yy2, params_int, title, ofpath):
 """
 
 class SESC_prod_perfile:
-
-
-
     # ^ : start of string
     # (.*?) : non-greedy capture of any characters
     # (?=-SC) : lookahead that ensures -SC follows immediately

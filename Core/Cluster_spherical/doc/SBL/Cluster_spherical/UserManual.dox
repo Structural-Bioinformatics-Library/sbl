@@ -202,6 +202,48 @@ Python classes and modules to be listed.
 See  sbl/Core/Cluster_spherical/python/SBL and
 Core/Cluster_spherical/scripts/sbl-sc-model.py
 
+<br><p><b> Solvers and associated statistics.</b>
+
+
+SBL::SESC_solver_via_clarke::Stats_SESC_exact
+SBL::SESC_solver_via_clarke::Solver_via_clarke
+
+## BFGS:
+SBL::SESC_solver_bfgs::Stats_SESC_bfgs
+SBL::SESC_solver_bfgs::Solver_bfgs
+
+Stats_SESC_approx:
+SBL::SESC_solver_approx_linspace::Stats_approx,
+SBL::SESC_solver_approx_linspace::Solver_approx_linspace,
+
+approx solver using a grid discretization. Only of interest for low dimensional spaces.
+
+<br><p><b> Generic.</b>
+
+SESC_tools : used by exact solver and visu ?
+
+SESC_visu: nb, using the traj files ... mention them in this doc
+    # Case 1, >1 etas: show spheres  + endpoints of trajs
+    # Case 2, 1 eta; display spheres and all trajs
+
+<br><p><b> Spherical cluster model.</b>
+
+# SESC_model:
+SBL::Cluster_ksubspace::SESC_model
+Params_run_SESC
+Stats_SESC : all stats computed by all methods / solvers, see below
+
+that is contains the 3 stats aBOVE
+
+<br><p><b> Large scale experiments.</b>
+
+SESC_prod_perfile:
+ SESC_prod_dataset:
+SESC_tex_report:
+
+<br><p><b> Main script.</b>
+
+
 \sbl_begin{remark}
 The script sbl-sc-model.py follows the framework proposed in the package
 \sbl_ref_package{Script_design}.
