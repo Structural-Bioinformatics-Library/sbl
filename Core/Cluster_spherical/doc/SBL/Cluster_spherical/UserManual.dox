@@ -222,13 +222,15 @@ various geometric calculations involved in the definition
 of the optimization problem.
 
 <br><p><b> Spherical cluster model.</b>
+The class SBL::SESC_model::SESC_model serves as a data class to store
+all relevant pieces of information for a spherical cluster. This class itself
+relies on :
 
-SESC_model:
-SBL::Cluster_ksubspace::SESC_model
-Params_run_SESC
-Stats_SESC : all stats computed by all methods / solvers, see below
+\li SBL::SESC_model::Params_run_SESC : the class monitoring a single calculations,
+following the framework provided in the package \sbl_ref_package{Script_design} .
 
-that is contains the 3 stats aBOVE
+\li SBL::SESC_model::SESC_model : class storing
+all statistics delivered by the three solvers mentioned above.
 
 <br><p><b> Large scale experiments.</b> To compute spherical cluster models
 of collections of datasets (each given as a \eql{(n,d)} dataset in matrix format),

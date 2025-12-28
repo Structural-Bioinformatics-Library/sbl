@@ -62,8 +62,15 @@ def center_certifier(data, eta, center):
         res += max(0, np.linalg.norm(data[i]-center)**2 - eta*sigma2)
     return res
 
-# SESC params and stats
 #i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical,SESC_model::Params_run_SESC,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
+
+
+
 class Params_run_SESC(Params_base, Params_zero):
 
     def __init__(self, ioi_tuple: IOI_tuple, eta, options):
@@ -136,10 +143,15 @@ class Params_run_SESC(Params_base, Params_zero):
     #     self.m_sesc_eta = sesc_sigma
     #     self.m_scan_cells = scan_cells
 
-#
 #i################################################################################
-#class SESC_stats_meta(Cluster_id):
-class Stats_SESC(Params_IOI):
+##\sbl_add_package_main_class{Cluster_spherical,SESC_model::SESC_model,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
+
+
+class SESC_stats(Params_IOI):
 
     def __init__(self, ioi_tuple: IOI_tuple):
         super().__init__(ioi_tuple)
@@ -317,6 +329,12 @@ class Spherical_outlier_detector:
         count = mask_out.sum()
         return count, total_power
 
+#i################################################################################
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_model::SESC_model,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
+#i################################################################################
 class SESC_model:
 
     @staticmethod
@@ -335,9 +353,7 @@ class SESC_model:
     @staticmethod
     def analysis_SESC(params_run):
 
-        #cstats = Stats_SESC(params_run.get_ifpath())
-        #cstats = Stats_SESC(*params_run.get_init_params())
-        cstats = Stats_SESC(params_run.get_IOI_tuple())
+        cstats = SESC_stats(params_run.get_IOI_tuple())
 
         data =   np.loadtxt(params_run.get_ifpath())
         (n,d) = data.shape
