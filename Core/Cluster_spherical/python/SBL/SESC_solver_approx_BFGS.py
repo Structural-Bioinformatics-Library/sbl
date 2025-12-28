@@ -44,7 +44,7 @@ class SESC_solver_BFGS:
         if self.m_bfgs == "lbfgs" or self.m_bfgs == "LBFGS":
             self.m_bfgs = "L-BFGS-B"
 
-        self.m_sc_stats = Stats_SESC_BFGS()
+        self.m_sc_stats = SESC_stats_BFGS()
 
     def get_stats(self):
         return self.m_sc_stats

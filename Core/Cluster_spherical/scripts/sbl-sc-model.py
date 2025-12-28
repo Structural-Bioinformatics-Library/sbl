@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import itertools
 
 from SBL.SESC_model import *
-from SBL.SESC_prod import *
+from SBL.SESC_prod_perfile import *
 from SBL.SESC_prod_dataset import *
 
 from SBL.PALSE import *

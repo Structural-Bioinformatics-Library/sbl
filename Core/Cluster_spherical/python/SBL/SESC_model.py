@@ -8,9 +8,9 @@ import time
 
 from SBL.Params_base import *
 from SBL.Clustering_tools import *
-from SBL.SESC_solver_BFGS import *
+from SBL.SESC_solver_approx_BFGS import *
+from SBL.SESC_solver_approx_grid import *
 from SBL.SESC_solver_Clarke import *
-from SBL.SESC_solver_grid import *
 from SBL.Projection_median import *
 
 from SBL.Params_base import *
@@ -381,8 +381,7 @@ class SESC_model:
         cstats.set_outliers_num_cost(num_com_outliers,cost)
 
         # with Clarke: call the solver directly
-        # solver_exact = Solver_via_clarke(params_run.get_eta(), params_run.get_scan_cells(), params_int)
-        solver_exact = Solver_via_clarke(params_run)
+        solver_exact = SESC_solver_Clarke(params_run)
         solver_exact(data) # __call__() also computes the value of the function at the min
         stats_exact = solver_exact.get_stats()
         labels_exact = [solver_exact.label_point(row) for row in data]
@@ -396,7 +395,7 @@ class SESC_model:
         if params_run.get_vbl() >= 1:
             msg = "* Starting solver %s..." % params_run.m_bfgs
             params_run.write(msg)
-        solver_bfgs =  Solver_bfgs(params_run.get_eta(), params_run.get_BFGS_method())
+        solver_bfgs =  SESC_solver_BFGS(params_run.get_eta(), params_run.get_BFGS_method())
         solver_bfgs(data)
         stats_bfgs = solver_bfgs.get_stats()
         cstats.set_stats_bfgs(stats_bfgs)
@@ -405,7 +404,7 @@ class SESC_model:
         # with grid approx
         approx = False
         if approx:
-            solver_approx = Solver_approx_linspace(params_run.get_eta(),  params_int, params_run.get_grid_num_pts())
+            solver_approx = SESC_solver_grid(params_run.get_eta(),  params_int, params_run.get_grid_num_pts())
             solver_approx(data) # __call__() also computes the value of the function at the min
             stats_approx = solver_approx.get_stats()
 
