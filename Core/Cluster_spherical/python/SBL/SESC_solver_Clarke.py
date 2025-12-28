@@ -98,13 +98,13 @@ class Stats_SESC_exact:
         return self.m_opt_value/self.m_num_outliers
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_via_clarke::Solver_via_clarke,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::Solver_SESC_Clarke,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
 ## }
 #i################################################################################
-class Solver_via_clarke:
+class Solver_SESC_Clarke:
     #def __init__(self, eta, scan_cells, params_interaction):
     def __init__(self, params_run):
 
