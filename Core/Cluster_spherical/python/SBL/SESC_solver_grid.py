@@ -10,12 +10,12 @@ from scipy.optimize import minimize
 from SBL.Params_base import *
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_linspace::Stats_SESC_approx,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_grid::SESC_stats_grid,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ## }
 #i################################################################################
-class Stats_SESC_approx:
+class SESC_stats_grid:
     def __init__(self):
 
         self.m_squared_radius = None
@@ -33,12 +33,12 @@ class Stats_SESC_approx:
         return self.m_time
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_approx_linspace::Solver_approx_linspace,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_grid::SESC_solver_grid,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ## }
 #i################################################################################
-class Solver_approx_linspace:
+class SESC_solver_grid:
     def __init__(self, eta,  params_interaction, num_points):
         self.m_params_int = params_interaction
         self._eta = eta
