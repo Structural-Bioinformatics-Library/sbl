@@ -39,7 +39,7 @@ class Indices:
         print(len(self.m_I_plus), len(self.m_I_zero), len(self.m_I_minus), "new", len(self.m_I_plus_new), len(self.m_I_zero_new), len(self.m_I_minus_new))
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_via_clarke::Stats_SESC_exact,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_Clarke::Stats_SESC_exact,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##

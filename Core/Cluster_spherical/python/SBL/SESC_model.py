@@ -8,9 +8,9 @@ import time
 
 from SBL.Params_base import *
 from SBL.Clustering_tools import *
-from SBL.SESC_solver_bfgs import *
-from SBL.SESC_solver_via_clarke import *
-from SBL.SESC_solver_approx_linspace import *
+from SBL.SESC_solver_BFGS import *
+from SBL.SESC_solver_Clarke import *
+from SBL.SESC_solver_grid import *
 from SBL.Projection_median import *
 
 from SBL.Params_base import *

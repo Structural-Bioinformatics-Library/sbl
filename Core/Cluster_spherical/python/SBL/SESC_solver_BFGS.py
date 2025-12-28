@@ -6,14 +6,13 @@ from scipy.optimize import minimize
 from SBL.Params_base import *
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_bfgs::Stats_SESC_bfgs,
+##\sbl_add_package_main_class{Cluster_spherical, SBL::SESC_solver_bfgs::Stats_SESC_BFGS,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##
 ## }
 #i################################################################################
-
-class Stats_SESC_bfgs:
+class Stats_SESC_BFGS:
     def __init__(self):
 
         self.m_squared_radius = None
@@ -39,7 +38,7 @@ class Stats_SESC_bfgs:
 #i################################################################################
 
 
-class Solver_bfgs:
+class Solver_BFGS:
     def __init__(self, eta, method):
         self._eta = eta
         self.m_bfgs = method
@@ -47,7 +46,7 @@ class Solver_bfgs:
         if self.m_bfgs == "lbfgs" or self.m_bfgs == "LBFGS":
             self.m_bfgs = "L-BFGS-B"
 
-        self.m_sc_stats = Stats_SESC_bfgs()
+        self.m_sc_stats = Stats_SESC_BFGS()
 
     def get_stats(self):
         return self.m_sc_stats
