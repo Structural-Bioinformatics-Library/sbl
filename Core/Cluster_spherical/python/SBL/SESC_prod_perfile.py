@@ -16,7 +16,7 @@ from SBL.SBL_pytools import *
 
 
 #i################################################################################
-##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_prod::SESC_prod_perfile,
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_prod_perfile::SESC_prod_perfile,
 ##  Long: this class bla bla, and also bla bla
 ##  Short: this class bla bla, and also bla bla
 ##

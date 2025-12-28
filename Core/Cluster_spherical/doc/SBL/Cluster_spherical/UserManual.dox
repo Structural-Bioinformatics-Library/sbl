@@ -194,10 +194,10 @@ The reader is referred to \cite cazals2026modeling for a detailed
 discussion of numerics and genericity assumptions.
 
 
-\section sec-Spherical_cluster-exples Implementation and functionalities
+\section sec-Spherical_cluster-exples Implementation and classes
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Python classes and modules to be listed.
+The python implementation of  \cite cazals2026modeling provides the following modules / classes.
 
 <br><p><b> Solvers and associated statistics.</b> This package proposes three solvers
 to solve the non-smooth convex optimization faced -- see \cite cazals2026modeling :
@@ -207,8 +207,7 @@ the exact solver developed in  \cite cazals2026modeling .
 Stores statistics in an instance of the class
 SBL::SESC_solver_Clarke::SESC_stats_Clarke .
 
-
-\li SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS: approx solvers
+\li SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS: approx solver
 resorting to BFGS or L-BFGS . Stores statistics in an instance of the
 class SBL::SESC_solver_approx_BFGS::SESC_stats_BFGS .
 
@@ -231,16 +230,20 @@ Stats_SESC : all stats computed by all methods / solvers, see below
 
 that is contains the 3 stats aBOVE
 
-<br><p><b> Large scale experiments.</b>
+<br><p><b> Large scale experiments.</b> To compute spherical cluster models
+of collections of datasets (each given as a \eql{(n,d)} dataset in matrix format),
+the following classes are provided:
 
-SESC_prod_perfile:
-SESC_prod_dataset:
-SESC_tex_report:
+\li SBL::SESC_prod_perfile::SESC_prod_perfile : for a given dataset, implement all statistics and plots
+presented in \cite cazals2026modeling ;
 
-\todo{mention traj files}
+\li SBL::SESC_prod_dataset::SESC_prod_dataset : repeats the previous for all files in a dataset;
+
+\li SBL::SESC_tex_report::SESC_tex_report : assembles a ready-to-compile latex report,
+for all  files in  a given dataset.
 
 <br><p><b> Visualization in 2D.</b>
-To ease our comprehension of the spherical cluster model, the
+To ease our understanding of the spherical cluster model, the
 class SBL::SESC_visu::SESC_visu provides two visualization modes in 2D:
 
 \li Case 1,  num \eql{\etas>1}: show spheres  + endpoints of trajs

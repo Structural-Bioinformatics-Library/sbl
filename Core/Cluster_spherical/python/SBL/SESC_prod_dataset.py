@@ -9,9 +9,11 @@ from SBL.PALSE import *
 from SBL.SBL_pytools import *
 
 #i################################################################################
-# Misc functions
+##\sbl_add_package_main_class{Cluster_spherical,SBL::SESC_prod_dataset::SESC_prod_dataset,
+##  Long: this class bla bla, and also bla bla
+##  Short: this class bla bla, and also bla bla
+## }
 #i################################################################################
-
 class SESC_prod_dataset:
 
     # extract algo name from <algo-xBFGS>LBFGS</algo-xBFGS>
