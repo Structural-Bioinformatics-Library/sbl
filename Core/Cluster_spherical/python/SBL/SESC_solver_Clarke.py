@@ -785,7 +785,7 @@ class SESC_solver_Clarke:
             final_status = "Algorithm not finished"
             MinimumAttained = False
 
-            if self.m_params_run.m_random_init > 0: #Initialization of the trajectory, possibly random
+            if self.m_params_run.m_random_init: #Initialization of the trajectory, possibly random
                 i = self.m_params_run.get_rd_index() % n
                 x = self.m_C[i]
                 t_ms = int(time.time() * 1000)   # current time in milliseconds

@@ -82,8 +82,7 @@ class Project:
         # Work on a list of PDB files
         elif self.m_options.m_ifpaths:
             # force per file dump for each file passed
-            if self.m_options.m_dump_per_model is None:
-                self.m_options.m_dump_per_model = True
+            self.m_options.m_dump_per_model = True
 
             for fpath in self.m_options.m_ifpaths:
                 if self.m_options.m_mode.lower() == "plddt":
@@ -102,8 +101,7 @@ class Project:
                 params_run = Params_run_AF(ioi_tuple, self.m_options)
 
                 # default here is no dump per file
-                if self.m_options.m_dump_per_model is None:
-                    self.m_options.m_dump_per_model = False
+                self.m_options.m_dump_per_model = False
 
                 idpath = re.sub("/$", "", idpath) #remove last /, if any
                 if self.m_options.m_mode.lower() == "plddt":
@@ -135,7 +133,7 @@ parser = argparse.ArgumentParser(description="My specific parser",  parents=[bas
 parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
 parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10], help="Radii for UF based persistence analysis")
 parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
-parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=None, help="View per model")
+parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=False, help="View per model")
 parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
 parser.add_argument("--pval-alpha", dest="m_pvalue_alpha", type=float, default=0.05,  help="pvalue alpha level")
 
