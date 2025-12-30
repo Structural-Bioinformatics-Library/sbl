@@ -47,8 +47,10 @@ class Params_run_AF(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         # set automatically the options for the AF analysis application
-        needed = ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_mode", "m_inclfig"]
-        Params_zero.configure(self, needed, **vars(options))
+        needed =   ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_inclfig"]
+        defaults = [ [10]    , [0.25, 0.75] ,  None             , 0.05            , False, "fig"]
+        params_defaults = dict(zip(needed, defaults))
+        Params_zero.configure(self, params_defaults, **vars(options))
 
         # used when creating instances to process a directory
         self.m_options = options

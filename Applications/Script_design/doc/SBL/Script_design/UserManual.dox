@@ -117,7 +117,6 @@ is as follows:
 \li <b>**kwargs</b> is used when a potentially larger number of arguments is provided.
 It also setting and accessing the data members with the functions
 
-
 \code
 setattr(self, key, value)
 getattr(self, aname, None)
@@ -256,15 +255,17 @@ For the reference, we provide the main pieces of codes of the aforementioned cla
 
 \code
 class Params_zero:
-    def configure(self, needed, **kwargs):
+    def configure(self, params_defaults, **kwargs):
+        needed = params_defaults.keys()
+
         for key, value in kwargs.items():
             if key in needed:
                 setattr(self, key, value)
 
-        # create with None if absent from **kwargs
+        # create with the default value from params_defaults if absent from **kwargs
         for k in needed:
-            if self.getattr(k) is None:
-                setattr(self, key, None)
+            if getattr(self, k, None) is None:
+                setattr(self, k, params_defaults[k])
 
     def getattr(self, aname):
         return getattr(self, aname, None)
@@ -272,6 +273,16 @@ class Params_zero:
         return getattr(self, aname, None)
 \endcode
 
+
+As an example, here is the call to configure
+from the package \sbl_ref_package{Alphafold_analysis}
+\code
+        # set automatically the options for the AF analysis application
+        needed =   ["m_radii", "m_quantiles", "m_B_factor_range", "m_pvalue_alpha", "m_dump_per_model", "m_inclfig"]
+        defaults = [ [10]    , [0.25, 0.75] ,  None             , 0.05            , False, "fig"]
+        params_defaults = dict(zip(needed, defaults))
+        Params_zero.configure(self, params_defaults, **vars(options))
+\endcode
 
 \code
 @dataclass

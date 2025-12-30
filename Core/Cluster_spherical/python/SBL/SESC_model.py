@@ -79,7 +79,9 @@ class Params_run_SESC(Params_base, Params_zero):
 
         # set automatically the options for the AF analysis application
         needed = ["m_trajectory", "m_scan_cells", "m_random_init", "m_bfgs"]
-        Params_zero.configure(self, needed, **vars(options))
+        defaults = [False, False, False, "LBFGS"]
+        params_defaults = dict(zip(needed, defaults))
+        Params_zero.configure(self, params_defaults, **vars(options))
 
         self.m_n = None
         self.m_d = None

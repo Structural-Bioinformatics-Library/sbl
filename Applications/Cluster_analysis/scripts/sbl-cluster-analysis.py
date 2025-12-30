@@ -25,6 +25,7 @@ def handler(sig, frame):
     print("\n--- INTERRUPTED: entering debugger ---")
     pdb.set_trace()
 
+# When the process receives SIGINT, call handler instead of raising KeyboardInterrupt
 signal.signal(signal.SIGINT, handler)
 
 def dec_str(a):
@@ -231,6 +232,7 @@ parser.add_argument("--pca-exp-var", dest="m_pca_explained_var", type=float, def
 parser.add_argument("--sesc-mu",  dest="m_sesc_mu", type=float, default=0.3, help="SESC mu")
 parser.add_argument("--sesc-eta", dest="m_sesc_eta", type=float, default=0.9, help="SESC eta--fraction of variance")
 parser.add_argument("--sesc-bic", dest="m_sesc_bic", action="store_true", default=False, help="Run the BIC analysis on each cluster")
+parser.add_argument("--sesc-rand-init", dest="m_random_init", action="store_true", default=False, help="Use random initialization")
 
 parser.add_argument("--grid-np", dest="m_grid_num_pts",  type=int, default=10,  help="Grid approx: num points along each axix")
 

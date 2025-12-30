@@ -31,7 +31,9 @@ class Params_run_cluster_analysis(Params_base, Params_zero):
         Params_base.__init__(self, ioi_tuple)
 
         needed = ["m_analysis_list", "m_cid_pattern"]
-        Params_zero.configure(self, needed, **vars(options))
+        defaults = [ ["all"],  r"_(\d+)\.txt"]
+        params_defaults = dict(zip(needed, defaults))
+        Params_zero.configure(self, params_defaults, **vars(options))
 
         self.m_analysis_list  = [action.lower() for action in self.m_analysis_list] # todolist: dtm pca sesc spli pm all
 

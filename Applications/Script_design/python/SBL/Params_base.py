@@ -22,15 +22,17 @@ class SBL_base_parser: A base parser providing default ubiquitous options
 ## }
 #i################################################################################
 class Params_zero:
-    def configure(self, needed, **kwargs):
+    def configure(self, params_defaults, **kwargs):
+        needed = params_defaults.keys()
+
         for key, value in kwargs.items():
             if key in needed:
                 setattr(self, key, value)
 
-        # create with None if absent from **kwargs
+        # create with the default value from params_defaults if absent from **kwargs
         for k in needed:
             if getattr(self, k, None) is None:
-                setattr(self, k, None)
+                setattr(self, k, params_defaults[k])
 
     def getattr(self, aname):
         return getattr(self, aname, None)

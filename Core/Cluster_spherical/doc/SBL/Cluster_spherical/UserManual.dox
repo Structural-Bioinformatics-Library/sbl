@@ -279,7 +279,7 @@ The main options of the script sbl-sc-model.py are as follows:
 \sbl_program_option_string{--etan, Num of values equally spaced\; nargs=n or nargs=\[a\,b\,n\]}
 \sbl_program_option_string{--etag, Gap to sample eta values\; nargs=gap or nargs=\[a\,b\,gap\]}
 \sbl_program_option_string{--cells, Report statistics on the cells traversed during the optim and dump the trajectory file}
-\sbl_program_option_string{--rand-init, Number of trajectories randomly initialized among centers. (default: 0)}
+\sbl_program_option_string{--rand-init, Use a random initialization}
 \sbl_program_option_string{--bfgs, Heuristic uses bfgs/BFGS or lbfgs/LBFGS (default: lbfgs)}
 \sbl_program_option_string{--dsname, Dataset name--for plots at the latex report at the whole dataset level (default: NoName)}
 \sbl_end{options}

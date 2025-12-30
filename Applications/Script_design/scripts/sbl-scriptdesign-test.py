@@ -22,7 +22,10 @@ class Params_run(Params_base, Params_zero):
 
         # set automatically the options for the AF analysis application: here, pick options m_patterns from argparse
         needed = ["m_patterns"]
-        Params_zero.configure(self, needed, **vars(options))
+        defaults = [ [] ]
+        params_defaults = dict(zip(needed, defaults))
+
+        Params_zero.configure(self, params_defaults, **vars(options))
 
     # no params of real interest to add them to the ofnames
     @override

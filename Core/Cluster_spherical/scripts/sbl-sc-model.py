@@ -250,7 +250,7 @@ parser.add_argument("--resume",  action="store_true", dest="m_resume",  default=
 #parser.add_argument("--trajectories", nargs="+", default="m_trajs", help="Trajectories")
 parser.add_argument("--cells",  action="store_true", dest="m_scan_cells",  default=False, help="Report statistics on the cells traversed during the optim and dump the trajectory file")
 parser.add_argument("--spheres", action="store_true", dest="m_sphere_visu", default=False, help="Display sphere configurations for different etas")
-parser.add_argument("--rand-init", dest="m_random_init", type=int, default=0, help="Number of trajectories randomly initialized among centers.")
+parser.add_argument("--rand-init", action="store_true", dest="m_random_init", default=False, help="Use random initialization")
 
 parser.add_argument("--mode",  default = "run", dest="m_mode", help="Mode: run stats run-stats glob visu")
 parser.add_argument("--bfgs",  default = 'lbfgs', dest="m_bfgs", help="bfgs/BFGS or lbfgs/LBFGS")
