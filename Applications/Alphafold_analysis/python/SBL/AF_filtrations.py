@@ -281,7 +281,9 @@ class AF_filtrations_analysis:
             self.m_params_run.m_quantiles = [0.25, 0.75]
 
         # persistence values for find_peaks()
+        # self.m_persistence_thresholds = [0.025, 0.05, 0.15]
         self.m_persistence_thresholds = [0.025, 0.05, 0.15]
+
         self.m_persistence_colors = ["violet", "blue", "green", "orange", "red"]
 
         #self.m_N = None # num points
@@ -433,9 +435,12 @@ class AF_filtrations_analysis:
 
             ax1.scatter(x_peaks, y_peaks, color=self.m_persistence_colors[i])
             if  True: # i == len(self.m_persistence_thresholds)-1:
+                offset = 0.015 * (ax1.get_ylim()[1] - ax1.get_ylim()[0])
                 for j in range(0,len(x_peaks)):
+                    jmod = j % 3; jsign = 1 if j%2==0 else -1
+                    dy = offset * jmod * jsign
                     label = "%d,%d" % (x_peaks[j],y_peaks[j])
-                    ax1.text(x_peaks[j], y_peaks[j], label, fontsize=10, ha='right', va='bottom')
+                    ax1.text(x_peaks[j], y_peaks[j]+dy, label, fontsize=5, ha='right', va='bottom', zorder=10)
 
         # Create a second y-axis sharing the same x-axis
         ax2 = ax1.twinx()
