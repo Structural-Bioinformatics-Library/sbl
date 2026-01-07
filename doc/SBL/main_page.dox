@@ -49,6 +49,7 @@ these complex models and operations.
 <td>Guides</td>
 <td align="center" title="A guide through the documentation">\ref sbl-documentation-guide</td>
 <td align="center" title="Installation instructions">\ref sbl-installation-guide</td>
+<td align="center" title="Plugins">\ref sbl-plugins-guide</td>
 <td></td>
 </tr>
 <tr>

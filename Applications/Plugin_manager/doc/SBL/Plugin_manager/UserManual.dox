@@ -71,27 +71,8 @@ Platforms are supported by various rendering engines.
 \subsection sec-Plugin_manager-existing-plugins-list Existing plugins
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Below is a brief overview of the available plugins and their purpose:
 
-\b sbl_vorlume_pdb, package \sbl_ref_package{Space_filling_model_surface_volume} : computes molecular surfaces, volumes, and packing properties.
-
-\b sbl_intervor_ABW_atomic, package \sbl_ref_package{Space_filling_model_interface} : detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
-
-\b sbl_bif_chainsW_atomic, package \sbl_ref_package{Space_filling_model_interface_finder} : analyzes interfaces and interactions within macromolecular complexes.
-
-\b sbl_kpax, package \sbl_ref_package{Kpax} :  provides a generic implementation of the Kpax algorithm, a reference structural aligner.
-
-\b sbl_spectraldom, package \sbl_ref_package{Spectral_domain_explorer} : identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
-
-
-\b sbl_misa, package \sbl_ref_package{Multiple_interface_string_alignment} : combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
-
-\b sbl_tripeptide_loop_closure, package \sbl_ref_package{Tripeptide_loop_closure} : generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
-
-
-\b sbl_alpha_complex_of_molecular_model, package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
-
-\b sbl_alphafold_dbrun, package \sbl_ref_package{Alphafold_analysis} : characterizes the fragmentation of AlphaFold predictions.
+A number of plugins are available, see \ref sec-Plugins_guide-list .
 
 To regenerate the GUIs for all of the above at once, run the orchestration script (this is not needed to run because we have already generated them):
 \code{.bash}
