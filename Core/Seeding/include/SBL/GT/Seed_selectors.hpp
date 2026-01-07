@@ -98,10 +98,9 @@ namespace SBL
     template <class PointType, class VectorType, class Cost>  class T_Seed_selector_k_means_plus_plus;
     template <class PointType, class VectorType, class Cost>  class T_Seed_selector_minimax;
     
-    /**
-       \sbl_add_package_main_class{Seeding, T_Seed_selector_random,
-       Select seeds randomly from data points
 
+    /**
+       \sbl_add_package_main_class{Seeding, T_Seed_selector_random, Select seeds randomly from data points,
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
        }
@@ -146,7 +145,6 @@ namespace SBL
     /**
        \sbl_add_package_main_class{Seeding, T_Seed_selector_k_means_plus_plus,
        Select seeds with D2 weighting
-
        \details 
        Multiple candidates are sampled for each seed and compared using seed inertia
        , i.e. Sum of Squared Errors of datapoints to their closest seed
@@ -197,7 +195,6 @@ namespace SBL
     /**
        \sbl_add_package_main_class{Seeding, T_Seed_selector_minimax,
        Select seeds by maximizing the min cost for seeds at each selection step, 
-       
        \tparam PointType Representation of a point.
        \tparam VectorType Representation of a vector.
        \tparam Cost Compute the cost for a point and a center of mass.

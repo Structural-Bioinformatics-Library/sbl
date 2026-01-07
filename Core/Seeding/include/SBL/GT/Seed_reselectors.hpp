@@ -192,7 +192,7 @@ namespace SBL
           // ensure seeds are assigned to themselves
           // guarantees no partition is empty in degenerate cases
           for (std::size_t seed_idx = 0 ; seed_idx < k; seed_idx++){
-            if (seed_idx != i)
+            if (seed_idx != (unsigned) i)
               closest_seed[seed_datapoint_indices[seed_idx]] = seed_idx;
           }
 
@@ -319,11 +319,11 @@ namespace SBL
        \tparam Cost Functor implementing cost between points
        }
     */
-    template <class PointType, class VectorType, class Cost>
+    template <class PointType, class VectorType, class Cost, class Center_of_mass>
     struct T_com_inertia_calculator;
     
-    template <class Cost>
-    struct T_com_inertia_calculator<Eigen::VectorXd, Eigen::VectorXd, Cost> {
+    template <class Cost, class Center_of_mass>
+    struct T_com_inertia_calculator<Eigen::VectorXd, Eigen::VectorXd, Cost, Center_of_mass> {
       typedef Eigen::VectorXd Point;
 
       template <class InputIterator>
@@ -332,22 +332,18 @@ namespace SBL
 
         double COM_inertia = 0.0;
 
-        std::vector<Point> centers_of_mass(k, Point::Zero((*begin).size()));
-        std::vector<int> partition_sizes(k, 0);
+        std::vector<Center_of_mass> centers_of_mass(k, Center_of_mass(Point::Zero((*begin).size())));
+        //std::vector<int> partition_sizes(k, 0);
 
         // phi k com calculation
         int i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
-          centers_of_mass[closest_seeds[i]] += (*it);
-          partition_sizes[closest_seeds[i]] += 1;
+          centers_of_mass[closest_seeds[i]].add_next((*it));
         }
 
-        for(int j = 0; j < k; j++)
-          centers_of_mass[j] /= partition_sizes[j];
-        
         i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
-          double cost = Cost()(centers_of_mass[closest_seeds[i]], *it);
+          double cost = Cost()(centers_of_mass[closest_seeds[i]].get_next().get(), *it);
           COM_inertia += cost;
         }
         
@@ -355,10 +351,9 @@ namespace SBL
       }
     }; 
       
-    template <class Cost>
-    struct T_com_inertia_calculator<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d, Cost> {
+    template <class Cost, class Center_of_mass>
+    struct T_com_inertia_calculator<CGAL::Cartesian_d<double>::Point_d, CGAL::Cartesian_d<double>::Vector_d, Cost, Center_of_mass> {
       typedef CGAL::Cartesian_d<double>::Point_d         Point;
-      typedef CGAL::Cartesian_d<double>::Vector_d        Vector;     
 
       template <class InputIterator>
       double operator()(InputIterator begin, InputIterator end, std::vector<int> closest_seeds, std::vector<size_t> seeds_indices){
@@ -366,23 +361,18 @@ namespace SBL
 
         double COM_inertia = 0.0;
 
-        std::vector<Vector> centers_of_mass(k, Point((*begin).dimension(), CGAL::ORIGIN) - Point((*begin).dimension(), CGAL::ORIGIN));
-        std::vector<int> partition_sizes(k, 0);
+        std::vector<Center_of_mass> centers_of_mass(k, Center_of_mass(Point((*begin).dimension(), CGAL::ORIGIN) - Point((*begin).dimension(), CGAL::ORIGIN)));
 
         // phi k com calculation
         int i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
-          centers_of_mass[closest_seeds[i]] += (*it) - Point((*it).dimension(), CGAL::ORIGIN);
-          partition_sizes[closest_seeds[i]] += 1;
+          centers_of_mass[closest_seeds[i]].add_next((*it));
         }
 
-        for(int j = 0; j < k; j++)
-          centers_of_mass[j] /= partition_sizes[j];
-        
+ 
         i = 0;
         for(InputIterator it = begin; it != end; it++, i++){
-          Vector c = centers_of_mass[closest_seeds[i]];
-          double cost = Cost()(Point(c.dimension(), c.cartesian_begin(), c.cartesian_end()), *it);
+          double cost = Cost()(centers_of_mass[closest_seeds[i]].get_next().get(), *it);
           COM_inertia += cost;
         }
         
