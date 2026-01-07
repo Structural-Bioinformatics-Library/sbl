@@ -7,7 +7,7 @@
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #include <CGAL/Cartesian.h>
 
-/** \file Tripeptide_loop_closure_utilities.hpp
+/** \file TLC_utilities.hpp
     \brief Low level classes and static methods used in the Tripeptide loop closure.
     \author Timothée O'Donnell
     \details

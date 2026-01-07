@@ -37,7 +37,7 @@
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
-#include <SBL/CSB/Tripeptide_loop_closure_utilities.hpp>
+#include <SBL/CSB/TLC_utilities.hpp>
 //#include <SBL/CSB/tlc.hpp>
 
 namespace SBL
