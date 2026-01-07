@@ -28,35 +28,51 @@ Below is a brief overview of the currently available plugins.
 \subsection sec-Plugins_guide-sfm Surfaces, volumes, interfaces, contacts
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \b sbl_vorlume_pdb, package \sbl_ref_package{Space_filling_model_surface_volume} : computes molecular surfaces, volumes, and packing properties.
+\li <a HREF="https://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html"> sbl_vorlume_pdb</a>
+from the  package \sbl_ref_package{Space_filling_model_surface_volume} : computes molecular surfaces, volumes, and packing properties.
 
-\li \b sbl_intervor_ABW_atomic, package \sbl_ref_package{Space_filling_model_interface} : detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
+\li 
+<a HREF="https://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html"> sbl_intervor_ABW_atomic</a>
+from the  package \sbl_ref_package{Space_filling_model_interface} : detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
 
-\li \b sbl_bif_chainsW_atomic, package \sbl_ref_package{Space_filling_model_interface_finder} : analyzes interfaces and interactions within macromolecular complexes.
+\li 
+<a HREF="https://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html"> sbl_bif_chainsW_atomic</a> 
+from the package \sbl_ref_package{Space_filling_model_interface_finder} : analyzes interfaces and interactions within macromolecular complexes.
 
-\li \b sbl_misa, package \sbl_ref_package{Multiple_interface_string_alignment} : combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
+\li
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> sbl_misa</a>
+from the  package \sbl_ref_package{Multiple_interface_string_alignment} : combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
 
 \subsection sec-Plugins_guide-align Alignments and decompositions
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \b sbl_kpax, package \sbl_ref_package{Kpax} :  provides a generic implementation of the Kpax algorithm, a reference structural aligner.
+\li <a HREF="https://sbl.inria.fr/doc/Kpax-user-manual.html"> sbl_kpax</a>
+from the  package \sbl_ref_package{Kpax} :  provides a generic implementation of the Kpax algorithm, a reference structural aligner.
 
-\li \b sbl_spectraldom, package \sbl_ref_package{Spectral_domain_explorer} : identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
+\li
+<a HREF="https://sbl.inria.fr/doc/Spectral_domain_explorer-user-manual.html"> sbl_spectraldom</a>
+from the  package \sbl_ref_package{Spectral_domain_explorer} : identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
 
 \subsection sec-Plugins_guide-conformations Conformational analysis
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \b sbl_tripeptide_loop_closure, package \sbl_ref_package{Tripeptide_loop_closure} : generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
+\li
+<a HREF="https://sbl.inria.fr/doc/Tripeptide_loop_closure-user-manual.html"> sbl_tripeptide_loop_closure</a>
+from the package \sbl_ref_package{Tripeptide_loop_closure} : generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
 
 \subsection sec-Plugins_guide-predictions Structure prediction analysis
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \b sbl_alphafold_dbrun, package \sbl_ref_package{Alphafold_analysis} : characterizes the fragmentation of AlphaFold predictions.
+\li
+<a HREF="https://sbl.inria.fr/doc/Alphafold_analysis-user-manual.html"> sbl_alphafold_dbrun</a>
+from the package \sbl_ref_package{Alphafold_analysis} : characterizes the fragmentation of AlphaFold predictions.
 
 \subsection sec-Plugins_guide-misc Misc
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \b sbl_alpha_complex_of_molecular_model, package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
+\li 
+<a HREF="https://sbl.inria.fr/doc/Alpha_complex_of_molecular_model-user-manual.html">  sbl_alpha_complex_of_molecular_model</a>
+from the  package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
 
 
 */
