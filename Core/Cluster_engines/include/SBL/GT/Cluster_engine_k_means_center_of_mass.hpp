@@ -103,7 +103,9 @@ namespace SBL
     // S^d: vectors only needed
     template <class VectorType, class VectorTypeInitializer>                      class T_Cluster_engine_k_means_com_Sd;
 
-        
+
+    template <class PointType>                      class T_Cluster_engine_k_means_com_Td;
+
     /**
        \sbl_add_package_internal_class{Cluster_engines, 
        \class T_Cluster_engine_k_means_com_euclidean
@@ -243,6 +245,88 @@ namespace SBL
       inline size_t get_num_points() const {return m_num_points;}
       //! @}
     };//end class T_Cluster_engine_k_means_com_euclidean
+
+
+
+    /**
+       \sbl_add_package_internal_class{Cluster_engines, 
+       \class T_Cluster_engine_k_means_com_Td
+       \brief Representation of a center of mass in k-means algorithm.
+       \brief Representation of a center of mass for k-means on the unit torus T^d.
+       \details The representation used for a center on the unit torus T^d. must provide a
+       += operation since we accumulate points on a center. Also expected is a functor
+       to initialize the center of mass on the unit torus--an operation depending on 
+       the type used.
+       
+       \tparam PointType Representation of a point.
+       \tparam VectorType Representation of a vector.
+
+       }
+    */
+ 
+    template <>
+    class T_Cluster_engine_k_means_com_Td<Eigen::VectorXd>
+    {
+      //Types
+    public:
+
+      typedef T_Cluster_engine_k_means_com_Td<Eigen::VectorXd> Self;
+      
+      typedef Eigen::VectorXd Point;
+      typedef std::pair<Point, Point>  Vector;
+      typedef double            FT;
+      
+      //! \name Attributes
+      //! @{
+  
+    private:
+      
+      Point       m_com;      // Initial points; incremented by addings pts in the cluster
+      Vector      m_next_com; // Obtained by adding up points in the cluster
+      std::size_t m_num_points;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+      inline T_Cluster_engine_k_means_com_Td(unsigned d)
+        : m_com(Point::Zero(d)),
+      m_next_com({Point::Zero(d), Point::Zero(d)}),
+      m_num_points(0)
+      {}
+     
+      inline T_Cluster_engine_k_means_com_Td(const Point& p)
+      : m_com(p),
+      m_next_com({Point::Zero(p.size()), Point::Zero(p.size())}),
+      m_num_points(0)
+      {}
+      
+      //! @}
+      //! \name Accessors
+      //! @{
+
+    public:
+
+      inline const Point& get(void)const     {return this->m_com;}
+      
+      // Increment the sum of centered points
+      inline void add_next(const Point& p){
+        this->m_num_points++;
+        this->m_next_com.first.array() += p.array().cos();
+        this->m_next_com.second.array() += p.array().sin();
+      }
+      
+      // Divide the sum by the num of points, and return: this is the center of mass
+      inline Self get_next(void)const {return Self(this->m_next_com.first.array().binaryExpr(this->m_next_com.second.array(), 
+      [](double yi, double xi) {return std::atan2(yi, xi);}));}
+
+      inline size_t get_num_points() const {return m_num_points;}
+      //! @}
+    };//end class T_Cluster_engine_k_means_com_Td
+    
+
+
 
 
 

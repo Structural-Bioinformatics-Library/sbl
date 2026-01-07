@@ -31,6 +31,7 @@
    \brief K means algorithm with different initialization methods.
    \author Frederic Cazals, Tom Dreyfus, Guillaume Carriere
 
+
    \details
    <b>Namespace</b>: Modules\n
    <b>Dependency level</b>: 0\n
@@ -95,6 +96,7 @@
 #include <SBL/GT/Seed_reselectors.hpp>
 #include <SBL/Models/Point_adaptor.hpp>
 #include <fstream>
+#include <SBL/GT/Cluster_engine_k_means_center_of_mass.hpp>
 
 namespace SBL
 {
@@ -196,7 +198,7 @@ void write_xml_tag(std::ofstream& out, const std::pair<std::string, T>& p) {
       typedef SBL::GT::T_Seed_selector_k_means_plus_plus<Point, Vector, Cost> Selector_plus_plus;
       typedef SBL::GT::T_Seed_selector_random<Point, Vector>              Selector_random;
 
-      typedef SBL::GT::T_com_inertia_calculator<Point, Vector, Cost> Com_inertia_calculator;
+      typedef SBL::GT::T_com_inertia_calculator<Point, Vector, Cost, Center_of_mass> Com_inertia_calculator;
       typedef SBL::GT::T_seed_inertia_calculator<Point, Vector, Cost> Seed_inertia_calculator;
 
       typedef SBL::GT::T_Seed_reselector<Point, Vector, Cost, Seed_inertia_calculator>   Reselector;
