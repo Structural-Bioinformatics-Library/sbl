@@ -47,7 +47,7 @@ class Project:
 
 
         if self.options["pdb_fpath"] != None and os.path.exists(self.options["pdb_fpath"]):
-            pdb_id = re.sub(".pdb", "", os.path.basename(self.options["pdb_fpath"]))
+            pdb_id = re.sub("\(.pdb|\.PDB|\.cif|\.CIF)", "", os.path.basename(self.options["pdb_fpath"]))
             self.pdb_list.append( (self.options["pdb_fpath"], pdb_id, self.options["chain"]) )
         #1URZ.pdb A
         #1RER.pdb A
@@ -66,7 +66,7 @@ class Project:
                     else:
                         pdb_fpath  = dirname+"/"+rem[1]
 
-                    pdb_id = re.sub(".pdb", "", os.path.basename(pdb_fpath))
+                    pdb_id = re.sub("\(.pdb|\.PDB|\.cif|\.CIF)", "", os.path.basename(pdb_fpath))
                     self.pdb_list.append( (pdb_fpath, pdb_id, rem[2]) )
         print("pdb-list here:", self.pdb_list)
 
@@ -116,9 +116,10 @@ class Project:
                 cmd_align = "sbl-rmsd-flexible-proteins-kpax.exe "
                 self.get_pdbPath_pdbId_chain_list()
                 for (pdb_fp, pdb_id, chain) in self.pdb_list:
-                    pdb_chain = "%s_%s" % (re.sub(".pdb", "", pdb_id), chain)
+                    pdb_chain = "%s_%s" % (re.sub("\(.pdb|\.PDB|\.cif|\.CIF)", "", pdb_id), chain)
                     cmd = "ls %s/spectraldom-clustering-%s-*k*.txt" % (odirp, pdb_id)
                     my_clusters = os.popen(cmd).readlines()
+                    assert(len(my_clusters)>0)
                     visu = Spectraldom_VMD_DFAM(odirp, pdb_fp, pdb_id, chain, my_clusters, k_values)
                     cmd_align += visu.get_combined_rmsd_args()
                 print("--- Spectraldom-run.py analysis done\n")

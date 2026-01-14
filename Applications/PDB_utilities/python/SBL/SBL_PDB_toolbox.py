@@ -22,6 +22,8 @@ import requests
 
 from Bio import SearchIO
 from Bio.PDB.PDBParser import PDBParser
+from Bio.PDB.MMCIFParser import MMCIFParser
+
 from Bio import PDB
 from Bio.PDB import PDBIO
 from Bio import SeqIO
@@ -184,14 +186,16 @@ class PDB_chain_info_in_model:
 class SBL_PDB_toolbox:
 
     @staticmethod
-    def get_structure(fpath_pdb):
-        if not os.path.exists(fpath_pdb):
-            sys.exit( ("File %s not found" % fpath_pdb) )
-        if os.path.splitext(fpath_pdb)[1] == "":
-            fpath_pdb = fpath_pdb + ".pdb"
-        parser = PDBParser()
-        structure=parser.get_structure('my-name', fpath_pdb)
-        return structure
+    def get_structure(fpath):
+        # no suffix
+
+        if fpath.endswith(".pdb"):
+            parser = PDBParser(QUIET=True)
+        elif fpath.endswith(".cif"):
+            parser = MMCIFParser(QUIET=True)
+        else:
+            raise ValueError("Unsupported file format")
+        return parser.get_structure("my-name", fpath)
 
     @staticmethod
     def get_protein_atoms_in_chain(chain):
