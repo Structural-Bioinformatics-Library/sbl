@@ -124,7 +124,9 @@ void parse_command_line(int argc, char *argv[],boost::program_options::variables
 std::vector<std::tuple<std::string, std::string>> pdbfpath_chainid_vec;
 
 std::string change_suffix(std::string fname, std::string nsuffix){
-  std::regex regex("\\.pdb$");
+  // Replace a terminal .pdb/.cif suffix (optionally compressed) with nsuffix
+  // Examples: 1abc.pdb -> 1abc, 1abc.cif -> 1abc, 1abc.pdb.gz -> 1abc
+  std::regex regex("\\.(pdb|cif)(\\.gz)?$", std::regex_constants::icase);
   return std::regex_replace(fname, regex, nsuffix);
 }
 
@@ -245,8 +247,7 @@ int main(int argv, char** argc) {
 
     my_files.push_back(std::get<0>(fpath_chain));
 
-    std::regex re_dot_pdb(".pdb");
-    std::string pdbid = std::regex_replace( std::filesystem::path(std::get<0>(fpath_chain)).filename().string(), re_dot_pdb, "");
+    std::string pdbid = change_suffix(std::filesystem::path(std::get<0>(fpath_chain)).filename().string(), std::string(""));
     my_pdb_ids.push_back(pdbid);
 
     std::vector<std::string> pdb_file_chains; pdb_file_chains.push_back( std::get<1>(fpath_chain) );
