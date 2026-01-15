@@ -345,6 +345,8 @@ sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer} :
 
 <br><p><b> Step 1: Preparing  \c selected_flags.txt.</b> This file lists the options to expose in the \c inputPanel.
 
+\note Avoid underscores (\c _) in flag names; use hyphens (\c -) instead.
+
 The following is the \c selected_flags.txt file
 for the plugin 
 sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
