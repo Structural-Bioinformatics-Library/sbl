@@ -20,6 +20,12 @@ In the SBL, plugins are developed using the framework proposed in the packages
 targeted platforms such as \PyMOL, \VMD, and \NGLViewer.
 
 
+\sbl_begin{remark}
+VMD Multi-Instance Limitation: Each VMD plugin communicates with VMD through a fixed network port (default: 5555). 
+If two VMD instances are opened simultaneously, the plugin may send commands to the wrong VMD instance. 
+To avoid this issue, ensure only one VMD instance with an active plugin is running at a time.
+\sbl_end{remark}
+
 \section sec-Plugins_guide-list List of available plugins
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
