@@ -63,9 +63,6 @@ class VMDApp:
         # Setup resize handling
         self.root.bind('<Configure>', self.on_window_resize)
         
-        # Register cleanup
-        atexit.register(self.cleanup)
-        
         # Register cleanup for window close event
         self.root.protocol("WM_DELETE_WINDOW", self._on_window_close)
 
