@@ -1,0 +1,17 @@
+/**
+\sbl_new_CSB_package{ESBTL, J. Bernauer and F. Cazals and S. Loriot, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{ESBTL}
+
+\sbl_add_logo_legend{ESBTL}
+
+\sbl_add_authors{J. Bernauer and F. Cazals and S. Loriot}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\sbl_end_package_user_manual{ESBTL}
+*/
