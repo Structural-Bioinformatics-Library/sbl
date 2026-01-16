@@ -307,31 +307,9 @@ class VMDApp:
         except Exception:
             pass
 
-    def cleanup(self) -> None:
-        """Clean up temporary files and resources."""
-        try:
-            # Clean up current directory
-            cleaned_files = self.cleanup_service.clean_current_directory()
-            if cleaned_files:
-                self.notify_service.print_message(f'Cleaned up {len(cleaned_files)} files: {", ".join(cleaned_files)}')
-            
-            # Clean up GUI directory if different from current
-            gui_dir = self.config.root_dir
-            if gui_dir != Path.cwd():
-                cleaned_gui = self.cleanup_service.safe_clean_dir(gui_dir, ['*.pdb', '*.json'])
-                if cleaned_gui:
-                    self.notify_service.print_message(f'Cleaned up GUI dir {len(cleaned_gui)} files: {", ".join(cleaned_gui)}')
-        except Exception as e:
-            self.notify_service.print_message(f'Cleanup error: {e}')
-
     def _on_window_close(self) -> None:
-        """Handle window close event with cleanup."""
-        try:
-            self.cleanup()
-            self.root.destroy()
-        except Exception as e:
-            self.notify_service.print_message(f'Error during window close: {e}')
-            self.root.destroy()
+        """Handle window close event."""
+        self.root.destroy()
 
     def start(self) -> None:
         """Start the application."""
