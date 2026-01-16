@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 from pathlib import Path
-from pymol.Qt.QtWidgets import QTableWidget, QTableWidgetItem
+from pymol.Qt import QtWidgets
 import csv
+
+QTableWidget = QtWidgets.QTableWidget
+QTableWidgetItem = QtWidgets.QTableWidgetItem
 
 from typing import TYPE_CHECKING
 from .base import BaseStrategy

@@ -4,15 +4,27 @@ Uses pymol.Qt for Qt bindings to ensure PyMOL compatibility.
 """
 
 from __future__ import annotations
-from pymol.Qt.QtWidgets import (
-    QWidget, QScrollArea, QLabel, QLineEdit, QPushButton, QCheckBox,
-    QVBoxLayout, QHBoxLayout, QFrame, QTextEdit, QTableWidget, QTableWidgetItem,
-    QSizePolicy, QLayout
-)
-from pymol.Qt.QtGui import QFont
-from pymol.Qt.QtCore import Qt
+from pymol.Qt import QtWidgets, QtGui, QtCore
 from typing import Dict, Any, Callable
 import uuid
+
+# Import Qt classes through the pymol.Qt modules
+QWidget = QtWidgets.QWidget
+QScrollArea = QtWidgets.QScrollArea
+QLabel = QtWidgets.QLabel
+QLineEdit = QtWidgets.QLineEdit
+QPushButton = QtWidgets.QPushButton
+QCheckBox = QtWidgets.QCheckBox
+QVBoxLayout = QtWidgets.QVBoxLayout
+QHBoxLayout = QtWidgets.QHBoxLayout
+QFrame = QtWidgets.QFrame
+QTextEdit = QtWidgets.QTextEdit
+QTableWidget = QtWidgets.QTableWidget
+QTableWidgetItem = QtWidgets.QTableWidgetItem
+QSizePolicy = QtWidgets.QSizePolicy
+QLayout = QtWidgets.QLayout
+QFont = QtGui.QFont
+Qt = QtCore.Qt
 
 
 class WidgetBuilder:

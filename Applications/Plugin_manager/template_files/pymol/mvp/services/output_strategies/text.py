@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 from pathlib import Path
-from pymol.Qt.QtWidgets import QTextEdit
+from pymol.Qt import QtWidgets
+
+QTextEdit = QtWidgets.QTextEdit
 
 from typing import TYPE_CHECKING
 from .base import BaseStrategy

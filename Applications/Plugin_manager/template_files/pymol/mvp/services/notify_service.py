@@ -3,8 +3,11 @@
 Uses pymol.Qt for Qt bindings.
 """
 
-from pymol.Qt.QtWidgets import QMessageBox, QWidget
+from pymol.Qt import QtWidgets
 from typing import Optional
+
+QMessageBox = QtWidgets.QMessageBox
+QWidget = QtWidgets.QWidget
 
 
 class NotifyService:

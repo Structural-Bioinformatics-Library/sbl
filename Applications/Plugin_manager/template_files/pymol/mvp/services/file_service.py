@@ -3,8 +3,11 @@
 Uses pymol.Qt for Qt bindings.
 """
 
-from pymol.Qt.QtWidgets import QFileDialog, QWidget
+from pymol.Qt import QtWidgets
 from typing import Optional
+
+QFileDialog = QtWidgets.QFileDialog
+QWidget = QtWidgets.QWidget
 
 
 class FileService:

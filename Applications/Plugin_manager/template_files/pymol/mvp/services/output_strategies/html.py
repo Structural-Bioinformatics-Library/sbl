@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 from pathlib import Path
-from pymol.Qt.QtWidgets import QWidget, QVBoxLayout, QLabel, QTabWidget, QTextBrowser
-from pymol.Qt.QtCore import QUrl
+from pymol.Qt import QtWidgets, QtCore
+
+QWidget = QtWidgets.QWidget
+QVBoxLayout = QtWidgets.QVBoxLayout
+QLabel = QtWidgets.QLabel
+QTabWidget = QtWidgets.QTabWidget
+QTextBrowser = QtWidgets.QTextBrowser
+QUrl = QtCore.QUrl
 
 try:
-    from pymol.Qt.QtWebEngineWidgets import QWebEngineView
+    from pymol.Qt import QtWebEngineWidgets
+    QWebEngineView = QtWebEngineWidgets.QWebEngineView
     WEB_ENGINE_AVAILABLE = True
 except Exception:
     WEB_ENGINE_AVAILABLE = False

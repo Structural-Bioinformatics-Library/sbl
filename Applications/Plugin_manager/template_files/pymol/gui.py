@@ -10,12 +10,18 @@ import os
 
 # Use pymol.Qt for Qt bindings (provides PyQt5/PyQt6 compatibility layer)
 from pymol.Qt import QtWidgets, QtGui, QtCore
-from pymol.Qt.QtWidgets import (
-    QApplication, QDialog, QScrollArea, QWidget, QMessageBox,
-    QVBoxLayout, QHBoxLayout
-)
-from pymol.Qt.QtGui import QFont, QResizeEvent
-from pymol.Qt.QtCore import Qt
+
+# Import Qt classes through the pymol.Qt modules
+QApplication = QtWidgets.QApplication
+QDialog = QtWidgets.QDialog
+QScrollArea = QtWidgets.QScrollArea
+QWidget = QtWidgets.QWidget
+QMessageBox = QtWidgets.QMessageBox
+QVBoxLayout = QtWidgets.QVBoxLayout
+QHBoxLayout = QtWidgets.QHBoxLayout
+QFont = QtGui.QFont
+QResizeEvent = QtGui.QResizeEvent
+Qt = QtCore.Qt
 
 # Ensure this directory is importable so we can import local 'mvp' package
 HERE = os.path.dirname(os.path.abspath(__file__))
