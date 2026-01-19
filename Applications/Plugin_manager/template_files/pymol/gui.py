@@ -23,20 +23,15 @@ QFont = QtGui.QFont
 QResizeEvent = QtGui.QResizeEvent
 Qt = QtCore.Qt
 
-# Ensure this directory is importable so we can import local 'mvp' package
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE and HERE not in sys.path:
-    sys.path.insert(0, HERE)
-
-# Import the local mvp package ABSOLUTELY
-from mvp.config import PyMolConfig
-from mvp.services.file_service import FileService
-from mvp.services.notify_service import NotifyService
-from mvp.services.output_service import OutputService
-from mvp.services.pymol_service import PyMolService
-from mvp.services.cmd_service import CmdService
-from mvp.presenter import Presenter
-from mvp.ui.widget_builders import WidgetBuilder
+# Import the local mvp package using relative imports
+from .mvp.config import PyMolConfig
+from .mvp.services.file_service import FileService
+from .mvp.services.notify_service import NotifyService
+from .mvp.services.output_service import OutputService
+from .mvp.services.pymol_service import PyMolService
+from .mvp.services.cmd_service import CmdService
+from .mvp.presenter import Presenter
+from .mvp.ui.widget_builders import WidgetBuilder
 
 # Plugin title (used for menu registration and window title)
 PLUGIN_TITLE = "SBL Plugin"
