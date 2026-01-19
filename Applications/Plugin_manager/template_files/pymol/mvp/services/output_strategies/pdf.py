@@ -1,11 +1,22 @@
-"""PDF rendering strategy for PyQt6."""
+"""PDF rendering strategy for PyMOL."""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QLabel, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QScrollArea, QFrame
-from PyQt6.QtGui import QPixmap, QImage
-from PyQt6.QtCore import Qt, QObject, QEvent
+from pymol.Qt import QtWidgets, QtGui, QtCore
 import io
+
+QLabel = QtWidgets.QLabel
+QWidget = QtWidgets.QWidget
+QVBoxLayout = QtWidgets.QVBoxLayout
+QHBoxLayout = QtWidgets.QHBoxLayout
+QPushButton = QtWidgets.QPushButton
+QScrollArea = QtWidgets.QScrollArea
+QFrame = QtWidgets.QFrame
+QPixmap = QtGui.QPixmap
+QImage = QtGui.QImage
+Qt = QtCore.Qt
+QObject = QtCore.QObject
+QEvent = QtCore.QEvent
 
 try:
     import fitz  # PyMuPDF

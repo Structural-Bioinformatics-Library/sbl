@@ -109,7 +109,7 @@ class GUIGeneratorManager:
         if not self.output_folder:
             self.output_folder = f"./{app_name}_{self.gui_format}_gui"
         elif not (self.output_folder.endswith("vmd") or self.output_folder.endswith("pymol") or self.output_folder.endswith("web")):
-            platform = "pymol" if self.gui_format in {"pyqt", "qt", "pymol"} else "vmd" if self.gui_format in {"tkinter", "tk", "vmd"} else "web"
+            platform = "pymol" if self.gui_format in {"pyqt", "qt", "pymol", "pymol-integrated"} else "vmd" if self.gui_format in {"tkinter", "tk", "vmd"} else "web"
             self.output_folder = f"{self.output_folder}/{platform}"
         
         self._ui2json(app_name, json_file)
@@ -152,7 +152,7 @@ class GUIGeneratorManager:
             file_path.write_text(code, encoding="utf-8")
     
     def _set_default_template_folder(self) -> Path:
-        if self.gui_format in {"pyqt", "qt", "pymol"}:
+        if self.gui_format in {"pyqt", "qt", "pymol", "pymol-integrated"}:
             subdir = "pymol"
         elif self.gui_format in {"tkinter", "tk", "vmd"}:
             subdir = "vmd"

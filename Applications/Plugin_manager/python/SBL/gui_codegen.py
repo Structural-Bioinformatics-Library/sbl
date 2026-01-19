@@ -10,7 +10,8 @@ materialization.
 
 Supported output targets:
 
-- **PyQt6 / PyMOL desktop plugin**
+- **PyQt6 / PyMOL desktop plugin** (standalone)
+- **PyMOL-integrated plugin** (uses pymol.Qt, registered in PyMOL menu)
 - **Tkinter / VMD desktop plugin**
 - **Panel web app** (NGL.js or Three.js visualization)
 
@@ -28,6 +29,7 @@ Key design notes:
 - No filesystem writes are performed here; caller decides where to persist output
 - Supported aliases provide ergonomic symmetry with CLI usage
     - "qt" → PyQt, "tk" → Tkinter, "pymol"/"vmd" for plugin conventions
+    - "pymol-integrated" for PyMOL plugins using pymol.Qt bindings
     - "panel-ngljs" and "panel-threejs" for web visualization backends
 
 Example:
@@ -108,6 +110,7 @@ class CodeGenerator:
                 │ Alias                │ Framework          │
                 ├──────────────────────┼────────────────────┤
                 │ "qt", "pyqt", "pymol"│ PyQt6              │
+                │ "pymol-integrated"   │ PyMOL plugin       │
                 │ "tk", "tkinter","vmd"│ Tkinter            │
                 │ "panel-ngljs"        │ Panel + NGL.js     │
                 │ "panel-threejs"      │ Panel + Three.js   │
@@ -137,6 +140,11 @@ class CodeGenerator:
 
             generator = GeneratorPyQt6(gui_object, exe_name, post_script)
             return generator.generate_codes()
+        if fw in {"pymol-integrated"}:
+            from gui_codegen_pymol import GeneratorPyMOL
+
+            generator = GeneratorPyMOL(gui_object, exe_name, post_script)
+            return generator.generate_codes()
         if fw in {"tk", "tkinter", "vmd"}:
             from gui_codegen_Tkinter import GeneratorTkinter
 
@@ -153,5 +161,5 @@ class CodeGenerator:
             generator = GeneratorPanel(gui_object, exe_name, post_script, viewer_type="threejs")
             return generator.generate_codes()
         raise ValueError(
-            f"Unsupported framework: '{framework}'. Supported: 'qt', 'pyqt', 'pymol', 'tk', 'tkinter', 'vmd', 'panel', 'web'."
+            f"Unsupported framework: '{framework}'. Supported: 'qt', 'pyqt', 'pymol', 'pymol-integrated', 'tk', 'tkinter', 'vmd', 'panel', 'web'."
         )

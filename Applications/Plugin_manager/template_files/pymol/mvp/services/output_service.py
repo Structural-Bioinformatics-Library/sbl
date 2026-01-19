@@ -1,8 +1,13 @@
-"""Output service for refreshing widgets with data using strategy pattern."""
+"""Output service for refreshing widgets with data using strategy pattern.
+
+Uses pymol.Qt for Qt bindings.
+"""
 
 from __future__ import annotations
 from pathlib import Path
-from PyQt6.QtWidgets import QTextEdit
+from pymol.Qt import QtWidgets
+
+QTextEdit = QtWidgets.QTextEdit
 
 from .output_strategies import (
     TextStrategy,

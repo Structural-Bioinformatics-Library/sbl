@@ -1,9 +1,11 @@
-"""Base strategy for output rendering in PyQt6."""
+"""Base strategy for output rendering in PyMOL."""
 
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
-from PyQt6.QtWidgets import QWidget
+from pymol.Qt import QtWidgets
+
+QWidget = QtWidgets.QWidget
 
 if TYPE_CHECKING:
     from pathlib import Path

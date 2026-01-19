@@ -7,8 +7,12 @@ import os
 import subprocess
 import shutil
 import re
-from PyQt6.QtWidgets import QLineEdit, QCheckBox
+from pymol.Qt import QtWidgets
 import sys
+
+# Import Qt classes through pymol.Qt for PyMOL compatibility
+QLineEdit = QtWidgets.QLineEdit
+QCheckBox = QtWidgets.QCheckBox
 
 
 @dataclass
