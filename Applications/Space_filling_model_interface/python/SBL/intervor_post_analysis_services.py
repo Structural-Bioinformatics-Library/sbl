@@ -288,11 +288,7 @@ class VMDBuilder:
             '# Display protein structure\n',
             'mol modselect 0 top protein\n',
             'mol modstyle 0 top NewCartoon 0.300000 10.000000 4.100000 0\n',
-            '\n',
-            '# Add additional representation for interface atoms with chain coloring\n',
-            'mol addrep top\n',
-            'mol modselect 1 top protein\n',
-            'mol modstyle 1 top Licorice 0.300000 12.000000 12.000000\n',
+            'mol modcolor 0 top Chain\n',
             '\n',
             '# Load interface visualization\n',
         ]
@@ -303,8 +299,6 @@ class VMDBuilder:
             'display projection orthographic\n',
             'display depthcue off\n',
             'axes location off\n',
-            '\n# Center and orient the molecule\n',
-            'display resetview\n',
         ])
         out.write_text(''.join(new_lines), encoding='utf-8')
         return out
@@ -315,8 +309,8 @@ class PyMOLBuilder:
         py_files = list(output_dir.glob('sbl-intervor*.py'))
         out = post_dir / '1.py'
         if not py_files:
-            out.write_text("from pymol import cmd\ncmd.reinitialize()\n" +
-                           f"cmd.load('{pdb_file}')\ncmd.show('cartoon')\ncmd.bg_color('white')\n",
+            out.write_text("from pymol import cmd\nfrom pymol import util\ncmd.reinitialize()\n" +
+                           f"cmd.load('{pdb_file}')\ncmd.show('cartoon')\nutil.cbc()\ncmd.bg_color('white')\n",
                            encoding='utf-8')
             return out
         src = py_files[0]
@@ -327,9 +321,11 @@ class PyMOLBuilder:
             new_lines.append(line)
             if (not inserted_loader) and ('from pymol import cmd' in line):
                 inserted_loader = True
+                new_lines.append('from pymol import util\n')
                 new_lines.append(f"cmd.load('{pdb_file}')\n")
                 new_lines.append('try:\n')
                 new_lines.append("    cmd.show('cartoon')\n")
+                new_lines.append("    util.cbc()\n")
                 new_lines.append('except Exception:\n')
                 new_lines.append('    pass\n')
                 new_lines.append("cmd.bg_color('white')\n")
@@ -476,6 +472,7 @@ class NGLBuilder:
                     'rep': 'cartoon',
                     'selection': 'protein',
                     'opacity': 0.8,
+                    'colorScheme': 'chainid',
                 }
             ],
         }
@@ -506,6 +503,7 @@ class NGLBuilder:
                         'rep': 'cartoon',
                         'selection': 'protein',
                         'opacity': 0.8,
+                        'colorScheme': 'chainid',
                     }
                 ],
             }
