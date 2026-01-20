@@ -268,6 +268,59 @@ class PDBLocator:
 
 
 class VMDBuilder:
+    # Fixed order for VMD sections
+    SECTION_ORDER = [
+        'AB_Partner_A',
+        'AW-BW_Partner_A',
+        'AB_Partner_B',
+        'AW-BW_Partner_B',
+        'AW-BW_Mediator_W',
+        'AB_Interface',
+        'AW-BW_Interface',
+    ]
+
+    def _reorder_vmd_sections(self, lines: List[str]) -> List[str]:
+        """Reorder VMD sections based on their names."""
+        # Find all "mol load pdb" lines and their indices
+        mol_load_indices: List[int] = []
+        for i, line in enumerate(lines):
+            if 'mol load pdb' in line:
+                mol_load_indices.append(i)
+        
+        if len(mol_load_indices) < 2:
+            return lines  # Nothing to reorder
+        
+        # Extract sections: each section starts at (mol_load_index - 1) and ends before (next_mol_load_index - 1)
+        sections: Dict[str, List[str]] = {}
+        for idx, mol_idx in enumerate(mol_load_indices):
+            start = max(0, mol_idx - 1)
+            if idx + 1 < len(mol_load_indices):
+                end = mol_load_indices[idx + 1] - 1
+            else:
+                end = len(lines)
+            
+            section_lines = lines[start:end]
+            
+            # Find the section name from "mol rename top {NAME}"
+            section_name = ""
+            for line in section_lines:
+                if 'mol rename top' in line:
+                    match = re.search(r'mol rename top \{([^}]+)\}', line)
+                    if match:
+                        section_name = match.group(1)
+                        break
+            
+            if section_name:
+                sections[section_name] = section_lines
+        
+        # Reconstruct lines in the fixed order
+        reordered_lines: List[str] = []
+        for name in self.SECTION_ORDER:
+            if name in sections:
+                reordered_lines.extend(sections[name])
+        
+        return reordered_lines
+
     def create(self, output_dir: Path, post_dir: Path, pdb_file: str) -> Path:
         vmd_files = list(output_dir.glob('sbl-intervor*.vmd'))
         out = post_dir / '1.vmd'
@@ -276,6 +329,10 @@ class VMDBuilder:
             return out
         src = vmd_files[0]
         lines = src.read_text().splitlines(True)
+        
+        # Reorder sections based on their names
+        lines = self._reorder_vmd_sections(lines)
+        
         new_lines: List[str] = [
             '# Load protein structure\n',
             f'mol load pdb {pdb_file}\n',
