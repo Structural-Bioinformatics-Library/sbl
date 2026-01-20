@@ -107,11 +107,7 @@ Once SBL and the plugins are installed, you can use them as follows:
 Open \VMD and navigate to <b>Extensions → SBL</b> to access the available plugins.
 
 <b>PyMOL plugins</b><br/>
-Open \PyMOL and use the following commands in its terminal:
-\code{.bash}
-sbl_help           # List all available SBL plugins
-sbl_<plugin_name>  # Run a specific plugin
-\endcode
+Open \PyMOL and navigate to <b>Plugin</b> menu to access the installed SBL plugins. 
 
 <b>Web plugins</b><br/>
 Launch the Web plugins dashboard:
@@ -120,11 +116,6 @@ sbl-web-plugins-launcher
 \endcode
 Then open the URL printed in the terminal (typically
 \c http://127.0.0.1:8700/) in your web browser.
-
-\sbl_begin{remark}
-Note that \PyMOL must be built with PyQt6 support for the SBL PyMOL plugins
-to work correctly. PyMOL with PyQt5 is not supported.
-\sbl_end{remark}
 
 \subsubsection sec-Plugin_manager-existing-plugins-install-individual Installing individual plugins manually
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -229,15 +220,10 @@ sbl-web-plugins-launcher
 
 <b>Installing an individual PyMOL plugin</b><br/>
 
-<span style="color:red;"><b>Note:</b> The \c pymol.Qt integration for PyMOL plugins is currently under development.</span>
-
 PyMOL plugins using \c pymol.Qt can be installed directly via PyMOL's plugin system:
 
 \li 1) Locate the plugin folder (e.g., \c sbl_vorlume_pdb) containing \c __init__.py and \c gui.py.
-\li 2) Copy the entire plugin folder to PyMOL's startup directory:
-\code{.bash}
-cp -r sbl_vorlume_pdb ~/.pymol/startup/
-\endcode
+\li 2) Copy the entire plugin folder to PyMOL's startup directory.
 \li 3) Restart PyMOL. The plugin will appear under <b>Plugin</b> menu with its registered name.
 
 Alternatively, use PyMOL's built‑in Plugin Manager:

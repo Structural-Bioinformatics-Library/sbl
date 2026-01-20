@@ -201,6 +201,15 @@ else
   log "Skipping VMD templates"
 fi
 
+# Update PLUGIN_TITLE in PyMOL gui.py if pyqt was generated
+if [[ $WANT_PYQT -eq 1 && -n "$PLUGIN_TITLE" ]]; then
+  PYMOL_GUI="$OUT_DIR_STEP3/pymol/gui.py"
+  if [[ -f "$PYMOL_GUI" ]]; then
+    log "Updating PLUGIN_TITLE in PyMOL gui.py"
+    inplace_sed "s/^PLUGIN_TITLE = \"SBL Plugin\"/PLUGIN_TITLE = \"${PLUGIN_TITLE}\"/" "$PYMOL_GUI"
+  fi
+fi
+
 # Copy web viewer assets depending on requested formats
 if [[ $COPY_NGL -eq 1 ]]; then
   # Detect requested web flavors

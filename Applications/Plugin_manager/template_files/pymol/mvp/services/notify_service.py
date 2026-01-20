@@ -1,7 +1,13 @@
-"""Notification service for PyMol plugin."""
+"""Notification service for PyMol plugin.
 
-from PyQt6.QtWidgets import QMessageBox, QWidget
+Uses pymol.Qt for Qt bindings.
+"""
+
+from pymol.Qt import QtWidgets
 from typing import Optional
+
+QMessageBox = QtWidgets.QMessageBox
+QWidget = QtWidgets.QWidget
 
 
 class NotifyService:

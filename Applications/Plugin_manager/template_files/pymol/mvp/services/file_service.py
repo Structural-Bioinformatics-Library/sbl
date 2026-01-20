@@ -1,7 +1,13 @@
-"""File service for PyMol plugin."""
+"""File service for PyMol plugin.
 
-from PyQt6.QtWidgets import QFileDialog, QWidget
+Uses pymol.Qt for Qt bindings.
+"""
+
+from pymol.Qt import QtWidgets
 from typing import Optional
+
+QFileDialog = QtWidgets.QFileDialog
+QWidget = QtWidgets.QWidget
 
 
 class FileService:

@@ -1,10 +1,12 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, List
+from typing import Optional, List, Dict
 import csv
 import shutil
 import glob
+import json
+import os
 
 
 @dataclass
@@ -146,4 +148,237 @@ class AssetCopier:
 		except Exception:
 			# best-effort copy
 			pass
+
+
+class PDBLocator:
+	"""Locate the input PDB file from output directory by parsing sbl_command.txt."""
+
+	def find(self, output_dir: Path) -> Optional[str]:
+		"""Find PDB file by parsing the command from sbl_command.txt."""
+		cmd_file = output_dir / "sbl_command.txt"
+		if not cmd_file.exists():
+			return None
+		try:
+			content = cmd_file.read_text(encoding="utf-8").strip()
+			# Parse --ifpaths argument
+			import shlex
+			tokens = shlex.split(content)
+			for i, token in enumerate(tokens):
+				if token == "--ifpaths" and i + 1 < len(tokens):
+					pdb_path = tokens[i + 1]
+					if os.path.exists(pdb_path):
+						return pdb_path
+		except Exception:
+			pass
+		return None
+
+
+class VMDBuilder:
+	"""Generate VMD script for pLDDT-colored structure visualization.
+
+	AlphaFold pLDDT color scheme:
+	- Blue: pLDDT >= 90 (very high confidence)
+	- Cyan: 70 <= pLDDT < 90 (confident)
+	- Yellow: 50 <= pLDDT < 70 (low confidence)
+	- Orange: pLDDT < 50 (very low confidence)
+	"""
+
+	def create(self, post_dir: Path, pdb_file: str) -> Path:
+		post_dir.mkdir(parents=True, exist_ok=True)
+		out = post_dir / "1.vmd"
+
+		pdb_basename = os.path.basename(pdb_file)
+		# Copy PDB to post_dir for portability
+		target_pdb = post_dir / pdb_basename
+		try:
+			if Path(pdb_file).resolve() != target_pdb.resolve():
+				shutil.copy2(pdb_file, target_pdb)
+		except Exception as e:
+			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
+
+		lines = [
+			"# VMD script for AlphaFold structure colored by pLDDT\n",
+			"# AlphaFold pLDDT confidence coloring scheme:\n",
+			"#   Blue (1 0 0 0): pLDDT >= 90 (very high confidence)\n",
+			"#   Cyan (0 1 1 0): 70 <= pLDDT < 90 (confident)\n",
+			"#   Yellow (1 1 0 0): 50 <= pLDDT < 70 (low confidence)\n",
+			"#   Orange (1 0.5 0 0): pLDDT < 50 (very low confidence)\n",
+			"\n",
+			"# Load the structure\n",
+			f"mol load pdb {target_pdb}\n",
+			"set mol [molinfo top]\n",
+			"\n",
+			"# Set display settings\n",
+			"display projection orthographic\n",
+			"display depthcue off\n",
+			"axes location off\n",
+			"color Display Background white\n",
+			"\n",
+			"# Show protein as cartoon\n",
+			"mol delrep 0 $mol\n",
+			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+			"mol selection {protein}\n",
+			"mol addrep $mol\n",
+			"\n",
+			"# Define custom colors for pLDDT ranges\n",
+			"# Color IDs: 0=blue, 10=cyan, 4=yellow, 3=orange\n",
+			"\n",
+			"# Color by pLDDT (stored in B-factor/beta column)\n",
+			"# Very high confidence (pLDDT >= 90): Blue\n",
+			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+			"mol selection {protein and beta >= 90}\n",
+			"mol color ColorID 0\n",
+			"mol addrep $mol\n",
+			"\n",
+			"# Confident (70 <= pLDDT < 90): Cyan\n",
+			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+			"mol selection {protein and beta >= 70 and beta < 90}\n",
+			"mol color ColorID 10\n",
+			"mol addrep $mol\n",
+			"\n",
+			"# Low confidence (50 <= pLDDT < 70): Yellow\n",
+			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+			"mol selection {protein and beta >= 50 and beta < 70}\n",
+			"mol color ColorID 4\n",
+			"mol addrep $mol\n",
+			"\n",
+			"# Very low confidence (pLDDT < 50): Orange\n",
+			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+			"mol selection {protein and beta < 50}\n",
+			"mol color ColorID 3\n",
+			"mol addrep $mol\n",
+			"\n",
+			"# Delete the initial default representation\n",
+			"mol delrep 0 $mol\n",
+		]
+
+		out.write_text("".join(lines), encoding="utf-8")
+		return out
+
+
+class PyMOLBuilder:
+	"""Generate PyMOL script for pLDDT-colored structure visualization.
+
+	AlphaFold pLDDT color scheme:
+	- Blue: pLDDT >= 90 (very high confidence)
+	- Cyan: 70 <= pLDDT < 90 (confident)
+	- Yellow: 50 <= pLDDT < 70 (low confidence)
+	- Orange: pLDDT < 50 (very low confidence)
+	"""
+
+	def create(self, post_dir: Path, pdb_file: str) -> Path:
+		post_dir.mkdir(parents=True, exist_ok=True)
+		out = post_dir / "1.py"
+
+		pdb_basename = os.path.basename(pdb_file)
+		# Copy PDB to post_dir for portability
+		target_pdb = post_dir / pdb_basename
+		try:
+			if Path(pdb_file).resolve() != target_pdb.resolve():
+				shutil.copy2(pdb_file, target_pdb)
+		except Exception as e:
+			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
+
+		lines = [
+			"# PyMOL script for AlphaFold structure colored by pLDDT\n",
+			"# AlphaFold pLDDT confidence coloring scheme:\n",
+			"#   Blue: pLDDT >= 90 (very high confidence)\n",
+			"#   Cyan: 70 <= pLDDT < 90 (confident)\n",
+			"#   Yellow: 50 <= pLDDT < 70 (low confidence)\n",
+			"#   Orange: pLDDT < 50 (very low confidence)\n",
+			"\n",
+			"from pymol import cmd\n",
+			"\n",
+			"# Reinitialize and load structure\n",
+			"cmd.reinitialize()\n",
+			f"cmd.load('{target_pdb}', 'structure')\n",
+			"\n",
+			"# Show protein as cartoon\n",
+			"cmd.hide('everything', 'all')\n",
+			"cmd.show('cartoon', 'polymer.protein')\n",
+			"\n",
+			"# Apply AlphaFold pLDDT coloring (B-factor contains pLDDT)\n",
+			"# Very high confidence (pLDDT >= 90): Blue\n",
+			"cmd.color('blue', 'polymer.protein and b > 89.999')\n",
+			"\n",
+			"# Confident (70 <= pLDDT < 90): Cyan\n",
+			"cmd.color('cyan', 'polymer.protein and b > 69.000 and b < 90')\n",
+			"\n",
+			"# Low confidence (50 <= pLDDT < 70): Yellow\n",
+			"cmd.color('yellow', 'polymer.protein and b > 49.999 and b < 70')\n",
+			"\n",
+			"# Very low confidence (pLDDT < 50): Orange\n",
+			"cmd.color('orange', 'polymer.protein and b < 50')\n",
+			"\n",
+			"# Set display preferences\n",
+			"cmd.bg_color('white')\n",
+			"cmd.set('cartoon_fancy_helices', 1)\n",
+			"cmd.set('depth_cue', 0)\n",
+			"\n",
+			"# Orient and zoom to fit\n",
+			"cmd.orient()\n",
+			"cmd.zoom('all', buffer=2)\n",
+		]
+
+		out.write_text("".join(lines), encoding="utf-8")
+		return out
+
+
+class NGLBuilder:
+	"""Generate NGL viewer JSON for pLDDT-colored structure visualization.
+
+	AlphaFold pLDDT color scheme:
+	- Blue (#0000FF): pLDDT >= 90 (very high confidence)
+	- Cyan (#00FFFF): 70 <= pLDDT < 90 (confident)
+	- Yellow (#FFFF00): 50 <= pLDDT < 70 (low confidence)
+	- Orange (#FF7F00): pLDDT < 50 (very low confidence)
+	"""
+
+	def create(self, post_dir: Path, pdb_file: str) -> Path:
+		post_dir.mkdir(parents=True, exist_ok=True)
+		out = post_dir / "1.json"
+
+		pdb_basename = os.path.basename(pdb_file)
+		# Copy PDB to post_dir for portability
+		target_pdb = post_dir / pdb_basename
+		try:
+			if Path(pdb_file).resolve() != target_pdb.resolve():
+				shutil.copy2(pdb_file, target_pdb)
+		except Exception as e:
+			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
+
+		# NGL uses bfactor-based coloring with custom color scheme
+		# Define pLDDT color scheme for NGL
+		payload: Dict = {
+			"title": "AlphaFold structure colored by pLDDT",
+			"description": "pLDDT confidence coloring: Blue (>=90), Cyan (70-90), Yellow (50-70), Orange (<50)",
+			"structures": [
+				{
+					"file": pdb_basename,
+					"rep": "cartoon",
+					"selection": "protein",
+					"opacity": 1.0,
+					"colorScheme": "bfactor",
+					"colorScale": "RdYlBu",
+					"colorReverse": True,
+					"colorDomain": [0, 100],
+				}
+			],
+			"pLDDTColorScheme": {
+				"description": "AlphaFold pLDDT confidence color scheme",
+				"ranges": [
+					{"min": 90, "max": 100, "color": "#0000FF", "label": "Very high confidence"},
+					{"min": 70, "max": 90, "color": "#00FFFF", "label": "Confident"},
+					{"min": 50, "max": 70, "color": "#FFFF00", "label": "Low confidence"},
+					{"min": 0, "max": 50, "color": "#FF7F00", "label": "Very low confidence"},
+				],
+			},
+			"display": {
+				"backgroundColor": "#FFFFFF",
+				"cameraType": "orthographic",
+			},
+		}
+
+		out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+		return out
 

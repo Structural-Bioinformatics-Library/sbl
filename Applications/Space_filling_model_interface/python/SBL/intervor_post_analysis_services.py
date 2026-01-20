@@ -268,6 +268,59 @@ class PDBLocator:
 
 
 class VMDBuilder:
+    # Fixed order for VMD sections
+    SECTION_ORDER = [
+        'AB_Partner_A',
+        'AW-BW_Partner_A',
+        'AB_Partner_B',
+        'AW-BW_Partner_B',
+        'AW-BW_Mediator_W',
+        'AB_Interface',
+        'AW-BW_Interface',
+    ]
+
+    def _reorder_vmd_sections(self, lines: List[str]) -> List[str]:
+        """Reorder VMD sections based on their names."""
+        # Find all "mol load pdb" lines and their indices
+        mol_load_indices: List[int] = []
+        for i, line in enumerate(lines):
+            if 'mol load pdb' in line:
+                mol_load_indices.append(i)
+        
+        if len(mol_load_indices) < 2:
+            return lines  # Nothing to reorder
+        
+        # Extract sections: each section starts at (mol_load_index - 1) and ends before (next_mol_load_index - 1)
+        sections: Dict[str, List[str]] = {}
+        for idx, mol_idx in enumerate(mol_load_indices):
+            start = max(0, mol_idx - 1)
+            if idx + 1 < len(mol_load_indices):
+                end = mol_load_indices[idx + 1] - 1
+            else:
+                end = len(lines)
+            
+            section_lines = lines[start:end]
+            
+            # Find the section name from "mol rename top {NAME}"
+            section_name = ""
+            for line in section_lines:
+                if 'mol rename top' in line:
+                    match = re.search(r'mol rename top \{([^}]+)\}', line)
+                    if match:
+                        section_name = match.group(1)
+                        break
+            
+            if section_name:
+                sections[section_name] = section_lines
+        
+        # Reconstruct lines in the fixed order
+        reordered_lines: List[str] = []
+        for name in self.SECTION_ORDER:
+            if name in sections:
+                reordered_lines.extend(sections[name])
+        
+        return reordered_lines
+
     def create(self, output_dir: Path, post_dir: Path, pdb_file: str) -> Path:
         vmd_files = list(output_dir.glob('sbl-intervor*.vmd'))
         out = post_dir / '1.vmd'
@@ -276,6 +329,10 @@ class VMDBuilder:
             return out
         src = vmd_files[0]
         lines = src.read_text().splitlines(True)
+        
+        # Reorder sections based on their names
+        lines = self._reorder_vmd_sections(lines)
+        
         new_lines: List[str] = [
             '# Load protein structure\n',
             f'mol load pdb {pdb_file}\n',
@@ -288,11 +345,7 @@ class VMDBuilder:
             '# Display protein structure\n',
             'mol modselect 0 top protein\n',
             'mol modstyle 0 top NewCartoon 0.300000 10.000000 4.100000 0\n',
-            '\n',
-            '# Add additional representation for interface atoms with chain coloring\n',
-            'mol addrep top\n',
-            'mol modselect 1 top protein\n',
-            'mol modstyle 1 top Licorice 0.300000 12.000000 12.000000\n',
+            'mol modcolor 0 top Chain\n',
             '\n',
             '# Load interface visualization\n',
         ]
@@ -303,8 +356,6 @@ class VMDBuilder:
             'display projection orthographic\n',
             'display depthcue off\n',
             'axes location off\n',
-            '\n# Center and orient the molecule\n',
-            'display resetview\n',
         ])
         out.write_text(''.join(new_lines), encoding='utf-8')
         return out
@@ -315,8 +366,8 @@ class PyMOLBuilder:
         py_files = list(output_dir.glob('sbl-intervor*.py'))
         out = post_dir / '1.py'
         if not py_files:
-            out.write_text("from pymol import cmd\ncmd.reinitialize()\n" +
-                           f"cmd.load('{pdb_file}')\ncmd.show('cartoon')\ncmd.bg_color('white')\n",
+            out.write_text("from pymol import cmd\nfrom pymol import util\ncmd.reinitialize()\n" +
+                           f"cmd.load('{pdb_file}')\ncmd.show('cartoon')\nutil.cbc()\ncmd.bg_color('white')\n",
                            encoding='utf-8')
             return out
         src = py_files[0]
@@ -327,9 +378,11 @@ class PyMOLBuilder:
             new_lines.append(line)
             if (not inserted_loader) and ('from pymol import cmd' in line):
                 inserted_loader = True
+                new_lines.append('from pymol import util\n')
                 new_lines.append(f"cmd.load('{pdb_file}')\n")
                 new_lines.append('try:\n')
                 new_lines.append("    cmd.show('cartoon')\n")
+                new_lines.append("    util.cbc()\n")
                 new_lines.append('except Exception:\n')
                 new_lines.append('    pass\n')
                 new_lines.append("cmd.bg_color('white')\n")
@@ -476,6 +529,7 @@ class NGLBuilder:
                     'rep': 'cartoon',
                     'selection': 'protein',
                     'opacity': 0.8,
+                    'colorScheme': 'chainid',
                 }
             ],
         }
@@ -506,6 +560,7 @@ class NGLBuilder:
                         'rep': 'cartoon',
                         'selection': 'protein',
                         'opacity': 0.8,
+                        'colorScheme': 'chainid',
                     }
                 ],
             }

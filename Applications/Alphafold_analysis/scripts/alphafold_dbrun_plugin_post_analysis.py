@@ -6,7 +6,8 @@ import argparse
 import os
 
 from alphafold_dbrun_post_analysis_services import (
-	AFStats, StatsParser, TextWriter, TableWriter, AssetCopier
+	AFStats, StatsParser, TextWriter, TableWriter, AssetCopier,
+	PDBLocator, VMDBuilder, PyMOLBuilder, NGLBuilder
 )
 
 
@@ -38,6 +39,10 @@ class AlphaFoldPostRunner:
 		self.text = TextWriter()
 		self.table = TableWriter()
 		self.assets = AssetCopier()
+		self.pdb_locator = PDBLocator()
+		self.vmd_builder = VMDBuilder()
+		self.pymol_builder = PyMOLBuilder()
+		self.ngl_builder = NGLBuilder()
 
 	def run(self) -> None:
 		# Determine source directory: prefer perfile-gen-arity/ if it exists
@@ -83,6 +88,31 @@ class AlphaFoldPostRunner:
 				pdftitles_path.write_text("\n".join(titles) + "\n", encoding="utf-8")
 		except Exception as e:
 			print(f"Warning: failed to write pdftitles.txt: {e}")
+
+		# Generate visualization files for the requested viewer
+		# First, locate the PDB file
+		pdb_file = self.pdb_locator.find(src_dir)
+		if not pdb_file:
+			# Try the original output_dir as well
+			pdb_file = self.pdb_locator.find(self.output_dir)
+
+		if pdb_file:
+			try:
+				if self.viewer == "vmd":
+					self.vmd_builder.create(self.post_dir, pdb_file)
+				elif self.viewer == "pymol":
+					self.pymol_builder.create(self.post_dir, pdb_file)
+				elif self.viewer == "ngl":
+					self.ngl_builder.create(self.post_dir, pdb_file)
+				else:
+					# Generate all visualization files by default
+					self.vmd_builder.create(self.post_dir, pdb_file)
+					self.pymol_builder.create(self.post_dir, pdb_file)
+					self.ngl_builder.create(self.post_dir, pdb_file)
+			except Exception as e:
+				print(f"Warning: failed to create visualization file: {e}")
+		else:
+			print("Warning: No PDB file found for visualization")
 
 
 def main() -> int:

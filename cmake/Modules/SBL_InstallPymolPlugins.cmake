@@ -1,6 +1,6 @@
-message(STATUS "Installing PyMOL plugins via .pymolrc and local plugin directory...")
+message(STATUS "Installing PyMOL plugins via .pymolpluginsrc.py and local plugin directory...")
 
-set(PYMOLRC_PATH "$ENV{HOME}/.pymolrc")
+set(PYMOLPLUGINSRC_PATH "$ENV{HOME}/.pymolpluginsrc.py")
 set(SBL_PYMOL_PLUGINS "$ENV{HOME}/sblpymolplugins")
 
 # Ensure target plugins directory exists
@@ -69,8 +69,6 @@ macro(_derive_slug _step3_dir _fallback_slug _out_slug)
     endif()
 endmacro()
 
-set(_PYMOL_FUNC_DEFS "")
-set(_PYMOL_EXTENDS "")
 set(_PYMOL_SLUGS_LIST "")
 
 # Install Applications' PyMOL plugins (from tarball or folder) into ${SBL_PYMOL_PLUGINS}
@@ -103,13 +101,11 @@ foreach(app_dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
             execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${_pymol_dir}" "${_target}")
         endif()
 
-        # Record for pymolrc
+        # Record slug for list
         if(NOT "${_PYMOL_SLUGS_LIST}" STREQUAL "")
             set(_PYMOL_SLUGS_LIST "${_PYMOL_SLUGS_LIST}, ")
         endif()
         set(_PYMOL_SLUGS_LIST "${_PYMOL_SLUGS_LIST}${_slug}")
-        string(APPEND _PYMOL_FUNC_DEFS "def ${_slug}(): _sbl_load(\"${_target}\", \"${_slug}\")\n")
-        string(APPEND _PYMOL_EXTENDS "cmd.extend('${_slug}', ${_slug})\n")
     endif()
 endforeach()
 
@@ -142,68 +138,33 @@ foreach(core_pkg ${SBL_CORE_CONFIGURED_PACKAGES})
             execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${_pymol_dir}" "${_target}")
         endif()
 
-        # Record for pymolrc
+        # Record slug for list
         if(NOT "${_PYMOL_SLUGS_LIST}" STREQUAL "")
             set(_PYMOL_SLUGS_LIST "${_PYMOL_SLUGS_LIST}, ")
         endif()
         set(_PYMOL_SLUGS_LIST "${_PYMOL_SLUGS_LIST}${_slug}")
-        string(APPEND _PYMOL_FUNC_DEFS "def ${_slug}(): _sbl_load(\"${_target}\", \"${_slug}\")\n")
-        string(APPEND _PYMOL_EXTENDS "cmd.extend('${_slug}', ${_slug})\n")
     endif()
 endforeach()
 
-# Build .pymolrc content (wrapped with explicit start/end markers)
-set(SBL_PYMOL_RC_START "# SBL PyMOL Integration Start")
-set(SBL_PYMOL_RC_END   "# SBL PyMOL Integration End")
-
-set(SBL_PYMOLRC_CONTENT "${SBL_PYMOL_RC_START}\npython\nfrom pymol import cmd\nimport os, sys, types, importlib.util\n")
-
-string(APPEND SBL_PYMOLRC_CONTENT "def _sbl_load(base_dir: str, slug: str):\n    gui_py = os.path.join(base_dir, 'gui.py')\n    if not os.path.exists(gui_py):\n        print(f'❌ GUI not found: {gui_py}')\n        return\n    if base_dir not in sys.path:\n        sys.path.insert(0, base_dir)\n    if 'sbl_plugins' not in sys.modules:\n        parent = types.ModuleType('sbl_plugins'); parent.__path__ = []; sys.modules['sbl_plugins'] = parent\n    pkg_name = f'sbl_plugins.{slug}'\n    if pkg_name not in sys.modules:\n        pkg = types.ModuleType(pkg_name); pkg.__path__ = [base_dir]; sys.modules[pkg_name] = pkg\n    mod_name = f'{pkg_name}.gui'\n    spec = importlib.util.spec_from_file_location(mod_name, gui_py)\n    mod = importlib.util.module_from_spec(spec)\n    mod.__package__ = pkg_name\n    sys.modules[mod_name] = mod\n    spec.loader.exec_module(mod)\n\n")
-
-string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_FUNC_DEFS}")
-
-string(APPEND SBL_PYMOLRC_CONTENT "def sbl_help():\n    print('Commands: ${_PYMOL_SLUGS_LIST}')\n\n")
-
-string(APPEND SBL_PYMOLRC_CONTENT "${_PYMOL_EXTENDS}cmd.extend('sbl_help', sbl_help)\nprint(\"SBL commands loaded! Type 'sbl_help' for info\")\npython end\n${SBL_PYMOL_RC_END}\n")
-
-# Write or update the user's .pymolrc
-if(EXISTS "${PYMOLRC_PATH}")
-    message(STATUS "Found existing .pymolrc at ${PYMOLRC_PATH}")
-    file(READ "${PYMOLRC_PATH}" EXISTING_CONTENT)
-
-    # Prefer the explicit start/end markers when present
-    string(FIND "${EXISTING_CONTENT}" "${SBL_PYMOL_RC_START}" START_POS)
-    string(FIND "${EXISTING_CONTENT}" "${SBL_PYMOL_RC_END}"   END_POS)
-
-    if(START_POS GREATER -1 AND END_POS GREATER -1)
-        message(STATUS "Replacing existing SBL integration in .pymolrc (marker-based)...")
-
-        # END_POS points to beginning of end marker; move to end of its line
-        string(LENGTH "${EXISTING_CONTENT}" CONTENT_LEN)
-        string(LENGTH "${SBL_PYMOL_RC_END}" END_MARK_LEN)
-        math(EXPR END_AFTER_MARKER "${END_POS} + ${END_MARK_LEN}")
-        string(SUBSTRING "${EXISTING_CONTENT}" ${END_AFTER_MARKER} -1 _after_end_marker)
-        string(FIND "${_after_end_marker}" "\n" _nl_pos)
-        if(_nl_pos GREATER -1)
-            math(EXPR END_BLOCK_POS "${END_AFTER_MARKER} + ${_nl_pos} + 1")
-        else()
-            set(END_BLOCK_POS ${CONTENT_LEN})
-        endif()
-
-        string(SUBSTRING "${EXISTING_CONTENT}" 0 ${START_POS} BEFORE_SBL)
-        string(SUBSTRING "${EXISTING_CONTENT}" ${END_BLOCK_POS} -1 AFTER_SBL)
-        set(NEW_CONTENT "${BEFORE_SBL}${SBL_PYMOLRC_CONTENT}${AFTER_SBL}")
-    else()
-        message(STATUS "Appending SBL integration to existing .pymolrc...")
-        set(NEW_CONTENT "${EXISTING_CONTENT}\n${SBL_PYMOLRC_CONTENT}")
-    endif()
-    file(WRITE "${PYMOLRC_PATH}" "${NEW_CONTENT}")
-    message(STATUS "Updated existing .pymolrc with SBL integration")
+# Generate .pymolpluginsrc.py if it doesn't exist
+if(EXISTS "${PYMOLPLUGINSRC_PATH}")
+    message(STATUS "Found existing .pymolpluginsrc.py at ${PYMOLPLUGINSRC_PATH}, skipping generation. Add '${SBL_PYMOL_PLUGINS}' to its startup path manually if needed.")
 else()
-    message(STATUS "Creating new .pymolrc at ${PYMOLRC_PATH}")
-    file(WRITE "${PYMOLRC_PATH}" "${SBL_PYMOLRC_CONTENT}")
-    message(STATUS "Created new .pymolrc with SBL integration")
+    message(STATUS "Creating .pymolpluginsrc.py at ${PYMOLPLUGINSRC_PATH}")
+    set(PYMOLPLUGINSRC_CONTENT "# AUTOGENERATED BY SBL
+try:
+  import pymol.plugins
+  pymol.plugins.autoload = {}
+  pymol.plugins.preferences = {'instantsave': True, 'verbose': False}
+  pymol.plugins.set_startup_path( ['${SBL_PYMOL_PLUGINS}'] , False)
+except:
+  import os
+  print(\"Error while loading \" + os.path.abspath(__script__))
+")
+    file(WRITE "${PYMOLPLUGINSRC_PATH}" "${PYMOLPLUGINSRC_CONTENT}")
+    message(STATUS "Created .pymolpluginsrc.py with SBL plugin path")
 endif()
 
 message(STATUS "PyMOL SBL integration installation complete!")
-message(STATUS "Restart PyMOL and use 'sbl_help' to see available commands")
+message(STATUS "Installed plugins: ${_PYMOL_SLUGS_LIST}")
+message(STATUS "Restart PyMOL to load the plugins from ${SBL_PYMOL_PLUGINS}")

@@ -103,7 +103,7 @@ sbl-install-plugins
 \endcode
 
 The last command installs the SBL plugins into the VMD Extensions menu
-and the PyMOL command line, and sets up a launcher for the Web plugins.
+and the PyMOL Plugin menu, and sets up a launcher for the Web plugins.
 It also updates your shell configuration files (e.g., \c .bashrc, \c .zshrc)
 to export the necessary environment variables so that SBL tools are
 available in future shell sessions.
@@ -701,7 +701,7 @@ The \SBL library provides also \PyMOL plugins (details in section \ref end-user-
 > cmake --install build_sbl
 \endverbatim
 
-The previous command looks for a folder .pymol in one's home directory, creates it if necessary, and installs the plugins. It manages the directory architecture used by \PyMOL and creates or updates initialization files if necessary.
+The previous command installs the plugins into \c ~/sblpymolplugins and creates a \c .pymolpluginsrc.py file in one's home directory (if it doesn't already exist) to register this directory as a PyMOL plugin startup path. The plugins will then appear in PyMOL's <b>Plugin</b> menu.
 
 \sbl_begin{remark}
 Note that the \PyMOL plugins do not require any compilation. That is, the aforementioned install merely installs .py files.
