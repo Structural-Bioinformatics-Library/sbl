@@ -35,6 +35,8 @@
 #ifndef ESBTL_CONSTANTS_H
 #define ESBTL_CONSTANTS_H
 
+// Avoid macro redefinition if SBL macros already defined
+#ifndef DECLARE_AND_ACCESS
 #define DECLARE_AND_ACCESS(NAME,TYPE) \
 private: \
   TYPE NAME##_;\
@@ -45,6 +47,7 @@ public: \
   TYPE& NAME(){ \
     return NAME##_; \
   }  
+#endif
 
 #define NO_CHARGE 66
 #define NO_FLOAT std::numeric_limits<double>::max()
