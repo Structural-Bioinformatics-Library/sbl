@@ -82,7 +82,7 @@ class Abstraqt:
     # ------------------------------------------------------------------
     # Training
     # ------------------------------------------------------------------
-    def fit(self, dataset_fn, pdb_dir, pre_calculated=False):
+    def fit(self, dataset_fn, pdb_dir, pre_calculated=True):
         """
         Equivalent to train_abstraqt()
         """
