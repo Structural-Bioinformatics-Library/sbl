@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{ESBTL, J. Bernauer and F. Cazals and S. Loriot, Here you should put an abstract of your package}
+\sbl_new_CSB_package{ESBTL, J. Bernauer and F. Cazals and S. Loriot, Fast PDB file parser using ESBTL}
 */
 
 /**
@@ -11,7 +11,31 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+\section esbtl_intro Introduction
+
+The ESBTL package provides fast PDB file parsing using the ESBTL parser.
+This parser was originally part of SBL until version 1.5.2, and has been resurrected in version 2.0+ due to 
+user demand for faster PDB loading.
+
+ESBTL performs direct line-by-line text parsing of PDB files, which is significantly faster than 
+the generic CIF parser (libcifpp) for PDB format files.
+
+\section esbtl_architecture Architecture
+
+The package provides two main components:
+
+- **T_ESBTL_molecular_system_loader**: A fast PDB-specific loader using ESBTL's line-by-line parser
+- **T_Unified_molecular_system_loader**: A unified loader that automatically selects the best parser based on file extension
+
+\section esbtl_dataflow Data Flow
+
+\verbatim
+PDB File --> ESBTL Line_reader --> ESBTL::Molecular_system --\
+                                                              \
+                                                               --> SBL::CSB::Molecular_system
+                                                              /
+CIF File --> libcifpp cif::file --> cif::mm::structure ------/
+\endverbatim
 
 \sbl_end_package_user_manual{ESBTL}
 */
