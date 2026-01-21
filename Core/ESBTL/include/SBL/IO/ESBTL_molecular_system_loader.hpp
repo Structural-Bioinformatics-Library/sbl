@@ -365,6 +365,18 @@ private:
         return sbl_sys;
     }
 
+public:
+    // Setters for programmatic configuration
+    void set_loaded_file_paths(const std::vector<std::string>& v) { m_loaded_file_paths = v; }
+    void set_loaded_chains_option(const std::vector<std::string>& v) { m_loaded_chains_option = v; }
+    void set_loaded_water(bool v) { m_loaded_water = v; }
+    void set_loaded_hetatoms(bool v) { m_loaded_hetatoms = v; }
+    void set_loaded_hydrogens(bool v) { m_loaded_hydrogens = v; }
+    void set_loaded_alternate_selected(char v) { m_loaded_alternate_selected = v; }
+    void set_loaded_occupancy_mode(unsigned v) { m_loaded_occupancy_mode = v; }
+    void set_loaded_b_factor_limit(double v) { m_loaded_b_factor_limit = v; }
+    void set_model_number(unsigned v) { m_model_number = v; }
+
 private:
     // Output data
     std::vector<std::shared_ptr<Molecular_system>> m_molecular_systems;
