@@ -31,8 +31,8 @@ class Arity:
     def __init__(self):
         pass
 
-    
-    def calculate_neighbors(self, coords, cutoff=10.0):
+    @staticmethod 
+    def calculate_neighbors(coords, cutoff=10.0):
         """Compute number of neighboring Cα atoms within cutoff Å for each residue."""
         n = coords.shape[0]
         neighbor_counts = np.zeros(n, dtype=int)
@@ -43,8 +43,9 @@ class Arity:
     
         return neighbor_counts
     
-    
-    def calculate_statistics(self, neighbor_counts):
+
+    @staticmethod
+    def calculate_statistics(neighbor_counts):
         """Return dict mapping neighbor_count -> (percentage, cumulative percentage)."""
         total = len(neighbor_counts)
         freq = Counter(neighbor_counts)
@@ -68,8 +69,9 @@ class Arity:
     
         return soft_percentages, cumulative
     
-    
-    def calculate_arity(self, coords, radius=10, percents=[25, 75]):
+
+    @staticmethod    
+    def calculate_arity(coords, radius=10, percents=[25, 75]):
         r2 = radius*radius
         
         counts = []
@@ -87,8 +89,8 @@ class PDBUtil:
     def __init__(self):
         pass
 
-
-    def extended_coil_detection(self, secondary_structure, extension_thr=10):
+    @staticmethod
+    def extended_coil_detection(secondary_structure, extension_thr=10):
         l = 0
         is_extended_coil = []
         #print("SS", secondary_structure)
@@ -113,9 +115,8 @@ class PDBUtil:
     
         return is_extended_coil 
     
-    
-    
-    def get_ca_atoms(self, model):
+    @staticmethod 
+    def get_ca_atoms(model):
         """Extract all Cα atoms and their residue identifiers."""
         ca_atoms = []
         residue_ids = []
@@ -144,7 +145,8 @@ class FeatureExtractor:
         self.dssp_path = dssp_path
 
 
-    def calculate_features(self, pdb_file, resid_interval=None, local_cutoffs=(6, 10), arity_cutoff=10, arity_percents=(25, 75), dssp_path = os.environ["MKDSSP"]):
+    @staticmethod
+    def calculate_features(pdb_file, resid_interval=None, local_cutoffs=(6, 10), arity_cutoff=10, arity_percents=(25, 75), dssp_path = os.environ["MKDSSP"]):
     
         parser = PDBParser(QUIET=True)
         structure = parser.get_structure("input", pdb_file)
@@ -260,7 +262,7 @@ class FeatureExtractor:
 
 
     def transform(self, pdb_file, resid_interval=None):
-        return calculate_features(
+        return self.calculate_features(
             pdb_file,
             resid_interval=resid_interval,
             local_cutoffs=self.local_cutoffs,
@@ -406,7 +408,7 @@ class Abstraqt:
         return y_pred, featlabels, additional
 
 
-    def assign_b_factors(input_pdb, output_pdb, values):
+    def assign_b_factors(self, input_pdb, output_pdb, values):
         parser = PDBParser(QUIET=True)
         structure = parser.get_structure("protein", input_pdb)
     
@@ -437,7 +439,7 @@ class Abstraqt:
         y_pred, featlabels, additional = self.predict(input_pdb)
 
         df = pd.DataFrame(
-            {featlabels[i]: col for i, col in enumerate(calculate_features(input_pdb)[0].T)}
+            {featlabels[i]: col for i, col in enumerate(FeatureExtractor.calculate_features(input_pdb)[0].T)}
         )
 
         #for k, v in additional.items():
@@ -447,7 +449,7 @@ class Abstraqt:
         df.to_csv(output_pdb.replace(".pdb", ".tsv"),
                   sep="\t", index=False, float_format="%.3f")
 
-        assign_b_factors(input_pdb, output_pdb, y_pred)
+        self.assign_b_factors(input_pdb, output_pdb, y_pred)
         return df
 
 

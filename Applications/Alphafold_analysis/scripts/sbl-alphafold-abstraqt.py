@@ -24,6 +24,7 @@ class Project:
             #                 arity_percents=self.m_options.percentages,
             #                 score2d_fn=self.m_options.score2d_path)
             model = Abstraqt.load(self.m_options.weights_path)
+            model.score2d_fn = self.m_options.score2d_path
             model.predict_pdb(self.m_options.m_ifpaths[0], self.m_options.outpdb_path)
             
         else:
