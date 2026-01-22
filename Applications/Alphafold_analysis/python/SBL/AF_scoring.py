@@ -21,6 +21,115 @@ import shap
 import seaborn as sns
 
 
+def logit_safe(y):
+    eps = 1e-6
+    y = np.clip(y, eps, 1-eps)
+    return logit(y)
+
+
+class Arity:
+    def __init__(self):
+        pass
+
+    
+    def calculate_neighbors(self, coords, cutoff=10.0):
+        """Compute number of neighboring Cα atoms within cutoff Å for each residue."""
+        n = coords.shape[0]
+        neighbor_counts = np.zeros(n, dtype=int)
+    
+        for i in range(n):
+            distances = np.linalg.norm(coords - coords[i], axis=1)
+            neighbor_counts[i] = np.sum((distances <= cutoff) & (distances > 0))
+    
+        return neighbor_counts
+    
+    
+    def calculate_statistics(self, neighbor_counts):
+        """Return dict mapping neighbor_count -> (percentage, cumulative percentage)."""
+        total = len(neighbor_counts)
+        freq = Counter(neighbor_counts)
+        sorted_counts = sorted(freq.items())
+    
+        percentages = {k: (v / total) for k, v in freq.items()}   # = {k: (v, v / total) * 100 for k, v in freq.items()}
+        soft_percentages = {}
+        for k in freq:
+            soft_percentages[k] = freq[k]
+            if k - 1 in freq:
+                soft_percentages[k] += freq[k - 1]
+            if k + 1 in freq:
+                soft_percentages[k] += freq[k + 1]
+            soft_percentages[k] /= total
+    
+        cumulative = {}
+        running = 0.0
+        for k, _ in sorted_counts:
+            running += percentages[k]
+            cumulative[k] = running
+    
+        return soft_percentages, cumulative
+    
+    
+    def calculate_arity(self, coords, radius=10, percents=[25, 75]):
+        r2 = radius*radius
+        
+        counts = []
+        for i, (x,y,z) in enumerate(coords):
+            diffs = coords - (x,y,z)
+            d2 = np.sum(diffs*diffs, axis=1)   
+            c = np.count_nonzero((d2 <= r2) & (d2 > 0))
+            counts.append(c)
+        
+        arity = np.percentile(counts, percents)
+        return arity
+
+
+class PDBUtil:
+    def __init__(self):
+        pass
+
+
+    def extended_coil_detection(self, secondary_structure, extension_thr=10):
+        l = 0
+        is_extended_coil = []
+        #print("SS", secondary_structure)
+        for i, d in enumerate(secondary_structure):
+            #print(i, d)
+            if d == "C" or d == "-":
+                l += 1
+            else:
+                if l >= extension_thr:
+                    #print(l*[True] + [False])
+                    is_extended_coil += l*[True] + [False]
+                else:
+                    #print((l+1)*[False])
+                    is_extended_coil += (l+1)*[False]
+                l = 0
+        if l >= extension_thr:
+            #print(l*[True])
+            is_extended_coil += l*[True]
+        else:
+            #print(l*[False])
+            is_extended_coil += l*[False]
+    
+        return is_extended_coil 
+    
+    
+    
+    def get_ca_atoms(self, model):
+        """Extract all Cα atoms and their residue identifiers."""
+        ca_atoms = []
+        residue_ids = []
+        for chain in model:
+            for residue in chain:
+                if "CA" in residue:
+                    ca_atoms.append(residue["CA"])
+                    chain_id = chain.id
+                    res_id = residue.get_id()[1]
+                    res_name = residue.get_resname()
+                    residue_ids.append((chain_id, res_name, res_id))
+        return ca_atoms, residue_ids
+
+
 class FeatureExtractor:
     def __init__(
         self,
@@ -33,6 +142,122 @@ class FeatureExtractor:
         self.arity_cutoff = arity_cutoff
         self.arity_percents = arity_percents
         self.dssp_path = dssp_path
+
+
+    def calculate_features(self, pdb_file, resid_interval=None, local_cutoffs=(6, 10), arity_cutoff=10, arity_percents=(25, 75), dssp_path = os.environ["MKDSSP"]):
+    
+        parser = PDBParser(QUIET=True)
+        structure = parser.get_structure("input", pdb_file)
+        ca_atoms, residue_ids = PDBUtil.get_ca_atoms(structure[0])
+        if resid_interval is not None:
+            idx_interval = [None, None]
+            for i, r3 in enumerate(residue_ids):
+                _, _, r  = r3
+                #print(r, r3, resid_interval)
+                if r == resid_interval[0]:
+                    idx_interval[0] = i
+                elif r == resid_interval[1]:
+                    idx_interval[1] = i
+            if idx_interval[0] is None or idx_interval[1] is None:
+                print(f"Interval {resid_interval} not found in pdb file {pdb_file}")
+                exit(1)
+        else:
+            idx_interval = None
+        coords = np.array([atom.coord for atom in ca_atoms])
+    
+        # Calculate DSSP
+        dssp = DSSP(structure[0], pdb_file, dssp=dssp_path, )  # WARNING Check the path of mkdssp
+        dssp_dict = dict(dssp)
+        resids = [residue.id[1] for residue in structure[0].get_residues() if not residue.id[0].strip()]
+        dssp_ss = [dssp_dict.get((residue.get_full_id()[2], residue.id))[2] for residue in structure[0].get_residues() if not residue.id[0].strip()]
+        to_regressor_orig = PDBUtil.extended_coil_detection(dssp_ss)
+    
+        if len(dssp_ss) != len(resids):
+            print("ERROR", "DSSP_SS", len(to_regressor_orig), "RESIDS", len(resids))
+            exit(1)
+        elif len(to_regressor_orig) != len(resids):
+            print("ERROR", "TO_REGRESSOR", len(to_regressor_orig), "RESIDS", len(resids))
+            exit(1)
+    
+        if idx_interval is not None:
+            s, e = idx_interval
+            to_regressor = to_regressor_orig[s:e]
+        else:
+            to_regressor = to_regressor_orig
+    
+        if not ca_atoms:
+            print("No Cα atoms found in the structure.")
+            exit(1)
+    
+        # locarity: percentage of residues having at most the same number of neighbors 
+        # Dlocarity: percentage of residues having the same number of neighbors (+/- 1)
+        Dlocarity = []
+        locarity = []
+        neighbors = []
+        arity_interval = []
+        for cutoff in local_cutoffs:
+            NORM = 0.05*cutoff**3
+            neighbor_counts = Arity.calculate_neighbors(coords, cutoff=cutoff)
+            #print(cutoff, len(to_regressor_orig), len(neighbor_counts), len(coords), len(list(structure[0].get_residues())))
+            if idx_interval is not None:
+                s, e = idx_interval
+                neighbor_counts = neighbor_counts[s:e]
+            perc, cum = Arity.calculate_statistics(neighbor_counts)
+            Dlocarity.append(perc)
+            locarity.append(cum)
+            neighbors.append(neighbor_counts) 
+    
+            arity = np.percentile(neighbor_counts, arity_percents).tolist() 
+    
+            arint = {}
+            minNC = min(neighbor_counts)
+            maxNC = max(neighbor_counts)
+            for x in cum:
+                if cum[x]*100 <= arity_percents[0]:
+                    arint[x]= [minNC/NORM,arity[0]/NORM]
+                    #print("MINSLOT", cum[x]*100, arity_percents, arity, minNC)
+                elif cum[x]*100 > arity_percents[-1]:
+                    arint[x] = [arity[-1]/NORM, maxNC/NORM]
+                    #print("MAXSLOT", cum[x]*100, arity_percents, arity, maxNC)
+                else:
+                    for i, c in [(a,b) for a, b in enumerate(arity_percents)][1:]:
+                        if cum[x]*100 <= c:
+                            #arint[x] = [arity[i-1], arity[i]]
+                            arint[x] = [arity[i-1]/NORM, arity[i]/NORM]
+            arity_interval.append(arint)
+    
+        # Arity
+        neighbor_counts = Arity.calculate_neighbors(coords, cutoff=arity_cutoff)
+        #print("arity", len(to_regressor_orig), len(neighbor_counts), len(coords), len(list(structure[0].get_residues())))
+        if idx_interval is not None:
+            s, e = idx_interval
+            neighbor_counts = neighbor_counts[s:e]
+        L = len(neighbor_counts)
+        arity2D = np.percentile(neighbor_counts, [25, 75]).tolist()
+        arity2D = tuple(int(x) for x in arity2D)
+    
+        #print("ARITY2D", arity2D)
+    
+        #print("ARITY", arity)
+        #print("LOCARITY", locarity)
+        #print("DLOCARITY", Dlocarity)
+    
+        #print(pdb_file, idx_interval, len(neighbor_counts), len(to_regressor))
+        #print(neighbor_counts)
+        #print(to_regressor)
+    
+        features = []
+        for i in range(L):
+            #print([to_regressor[i]] + sum([arity_interval[j][neighbors[j][i]] for j in range(len(local_cutoffs))], []) + [neighbors[j][i] for j in range(len(local_cutoffs))] + [Dlocarity[j][neighbors[j][i]] for j in range(len(local_cutoffs))])
+            #features.append([to_regressor[i]] + arity + [locarity[j][neighbors[j][i]] for j in range(len(local_cutoffs))] + [Dlocarity[j][neighbors[j][i]] for j in range(len(local_cutoffs))])
+            features.append([to_regressor[i]] + sum([arity_interval[j][neighbors[j][i]] for j in range(len(local_cutoffs))], []) + [neighbors[j][i]/(0.05*local_cutoffs[j]**3) for j in range(len(local_cutoffs))] + [Dlocarity[j][neighbors[j][i]] for j in range(len(local_cutoffs))])
+        #colnames = ["ForRegressor"] + ["Arity"+str(int(perc))+"%" for perc in arity_percents] + ["LocalArity"+str(int(loc))+"A" for loc in local_cutoffs] + ["LocalDArity"+str(int(loc))+"A" for loc in local_cutoffs]
+        colnames = ["ForRegressor"] + ["ArityInterval"+str(int(loc))+"%"+x for loc in local_cutoffs for x in ("Min", "Max")] + ["Neighbors"+str(int(loc))+"A" for loc in local_cutoffs] + ["LocalDArity"+str(int(loc))+"A" for loc in local_cutoffs]
+    
+        additional_data = {"Resids" : resids, "DSSP_SS" : dssp_ss, "arity2D" : arity2D}
+    
+        return np.array(features), colnames, additional_data  # to_regressor, **global_arity, **res_arity, **Dres_arity
+
 
     def transform(self, pdb_file, resid_interval=None):
         return calculate_features(
@@ -57,7 +282,7 @@ class Abstraqt:
         arity_percents=(25, 75),
         classifier=None,
         regressor=None,
-        score2d_fn=os.environ["PKGRESULTS"] + "/abstraqt/reliability.txt",
+        score2d_fn=None,
     ):
         self.feature_extractor = FeatureExtractor(
             local_cutoffs=local_cutoffs,
@@ -75,7 +300,6 @@ class Abstraqt:
             inverse_func=expit,
             check_inverse=False,
         )
-
         self.score2d_fn = score2d_fn
         self.is_fitted_ = False
 
@@ -182,6 +406,33 @@ class Abstraqt:
         return y_pred, featlabels, additional
 
 
+    def assign_b_factors(input_pdb, output_pdb, values):
+        parser = PDBParser(QUIET=True)
+        structure = parser.get_structure("protein", input_pdb)
+    
+        # Flatten residues (excluding heteroatoms and water)
+        residues = [res for res in structure.get_residues() if res.id[0] == ' ']
+    
+        if len(values) != len(residues):
+            raise ValueError(f"Number of provided values ({len(values)}) "
+                             f"does not match number of residues ({len(residues)}).")
+    
+        # Assign B-factors    
+        for res, b in zip(residues, values):
+            for atom in res:
+                atom.set_bfactor(float(b)*100)
+        for atom in residues[0]:
+            atom.set_bfactor(0.0)
+        for atom in residues[-1]:
+            atom.set_bfactor(100.0)
+        
+        # Write updated structure
+        io = PDBIO()
+        io.set_structure(structure)
+        io.save(output_pdb)
+        print(f"Wrote {output_pdb} with updated B-factors.")
+
+
     def predict_pdb(self, input_pdb, output_pdb):
         y_pred, featlabels, additional = self.predict(input_pdb)
 
@@ -189,8 +440,8 @@ class Abstraqt:
             {featlabels[i]: col for i, col in enumerate(calculate_features(input_pdb)[0].T)}
         )
 
-        for k, v in additional.items():
-            df.insert(0, k, v)
+        #for k, v in additional.items():
+        #    df.insert(0, k, v)
 
         df["Prediction"] = y_pred
         df.to_csv(output_pdb.replace(".pdb", ".tsv"),
