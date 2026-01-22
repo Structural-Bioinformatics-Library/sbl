@@ -7,6 +7,8 @@ import shutil
 import glob
 import json
 import os
+import subprocess
+import sys
 
 
 @dataclass
@@ -173,17 +175,87 @@ class PDBLocator:
 		return None
 
 
-class VMDBuilder:
-	"""Generate VMD script for pLDDT-colored structure visualization.
+class AbstraqtRunner:
+	"""Run sbl-alphafold-abstraqt.py to generate Abstraqt-scored PDB file."""
 
-	AlphaFold pLDDT color scheme:
+	def __init__(self):
+		"""Initialize the Abstraqt runner."""
+		self._script_path: Optional[Path] = None
+		self._weights_path: Optional[Path] = None
+		self._reliability_path: Optional[Path] = None
+
+	def _find_resources(self) -> bool:
+		"""Locate the Abstraqt script and weight files (installed by cmake)."""
+		# Find script in PATH (installed by cmake)
+		import shutil as sh
+		script_in_path = sh.which("sbl-alphafold-abstraqt.py")
+		if script_in_path:
+			self._script_path = Path(script_in_path)
+			# Weight files are installed in the same directory as the script
+			scripts_dir = self._script_path.parent
+			self._weights_path = scripts_dir / "abstraqt.joblib"
+			self._reliability_path = scripts_dir / "reliability.txt"
+			if self._weights_path.exists() and self._reliability_path.exists():
+				return True
+
+		return False
+
+	def run(self, input_pdb: str, output_pdb: Path) -> bool:
+		"""Run Abstraqt scoring on input PDB and write to output_pdb.
+		
+		Args:
+			input_pdb: Path to input PDB file (with pLDDT in B-factor)
+			output_pdb: Path for output PDB file (with Abstraqt score in B-factor)
+			
+		Returns:
+			True if successful, False otherwise.
+		"""
+		if not self._find_resources():
+			print("Warning: Could not find Abstraqt resources (script/weights/reliability)")
+			return False
+
+		try:
+			cmd = [
+				sys.executable,
+				str(self._script_path),
+				"--wpath", str(self._weights_path),
+				"-f", input_pdb,
+				"--apath", str(self._reliability_path),
+				"--outpath", str(output_pdb)
+			]
+			
+			result = subprocess.run(
+				cmd,
+				timeout=300  # 5 minute timeout
+			)
+			
+			if result.returncode != 0:
+				print(f"Warning: Abstraqt scoring failed with return code {result.returncode}")
+				return False
+				
+			return output_pdb.exists()
+			
+		except subprocess.TimeoutExpired:
+			print("Warning: Abstraqt scoring timed out")
+			return False
+		except Exception as e:
+			print(f"Warning: Abstraqt scoring failed: {e}")
+			return False
+
+
+class VMDBuilder:
+	"""Generate VMD script for dual structure visualization: pLDDT and Abstraqt.
+
+	Structure 1 (left): pLDDT coloring scheme:
 	- Blue: pLDDT >= 90 (very high confidence)
 	- Cyan: 70 <= pLDDT < 90 (confident)
 	- Yellow: 50 <= pLDDT < 70 (low confidence)
 	- Orange: pLDDT < 50 (very low confidence)
+	
+	Structure 2 (right): Abstraqt score coloring (gradient)
 	"""
 
-	def create(self, post_dir: Path, pdb_file: str) -> Path:
+	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.vmd"
 
@@ -196,17 +268,23 @@ class VMDBuilder:
 		except Exception as e:
 			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
 
+		# Handle Abstraqt PDB
+		abstraqt_basename = None
+		target_abstraqt = None
+		if abstraqt_pdb and os.path.exists(abstraqt_pdb):
+			abstraqt_basename = os.path.basename(abstraqt_pdb)
+			target_abstraqt = post_dir / abstraqt_basename
+			try:
+				if Path(abstraqt_pdb).resolve() != target_abstraqt.resolve():
+					shutil.copy2(abstraqt_pdb, target_abstraqt)
+			except Exception as e:
+				print(f"Warning: failed to copy Abstraqt PDB to {target_abstraqt}: {e}")
+				target_abstraqt = None
+
 		lines = [
-			"# VMD script for AlphaFold structure colored by pLDDT\n",
-			"# AlphaFold pLDDT confidence coloring scheme:\n",
-			"#   Blue (1 0 0 0): pLDDT >= 90 (very high confidence)\n",
-			"#   Cyan (0 1 1 0): 70 <= pLDDT < 90 (confident)\n",
-			"#   Yellow (1 1 0 0): 50 <= pLDDT < 70 (low confidence)\n",
-			"#   Orange (1 0.5 0 0): pLDDT < 50 (very low confidence)\n",
-			"\n",
-			"# Load the structure\n",
-			f"mol load pdb {target_pdb}\n",
-			"set mol [molinfo top]\n",
+			"# VMD script for AlphaFold dual structure visualization\n",
+			"# Structure 1 (left): colored by pLDDT\n",
+			"# Structure 2 (right): colored by Abstraqt score\n",
 			"\n",
 			"# Set display settings\n",
 			"display projection orthographic\n",
@@ -214,59 +292,95 @@ class VMDBuilder:
 			"axes location off\n",
 			"color Display Background white\n",
 			"\n",
-			"# Show protein as cartoon\n",
-			"mol delrep 0 $mol\n",
-			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
-			"mol selection {protein}\n",
-			"mol addrep $mol\n",
+			"# ============================================\n",
+			"# Structure 1: pLDDT coloring (original PDB)\n",
+			"# ============================================\n",
+			f"mol load pdb {target_pdb}\n",
+			"set mol_plddt [molinfo top]\n",
+			"mol rename $mol_plddt \"pLDDT\"\n",
 			"\n",
-			"# Define custom colors for pLDDT ranges\n",
-			"# Color IDs: 0=blue, 10=cyan, 4=yellow, 3=orange\n",
+			"# Delete default representation\n",
+			"mol delrep 0 $mol_plddt\n",
 			"\n",
-			"# Color by pLDDT (stored in B-factor/beta column)\n",
+			"# pLDDT color scheme\n",
 			"# Very high confidence (pLDDT >= 90): Blue\n",
 			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
 			"mol selection {protein and beta >= 90}\n",
 			"mol color ColorID 0\n",
-			"mol addrep $mol\n",
+			"mol addrep $mol_plddt\n",
 			"\n",
 			"# Confident (70 <= pLDDT < 90): Cyan\n",
 			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
 			"mol selection {protein and beta >= 70 and beta < 90}\n",
 			"mol color ColorID 10\n",
-			"mol addrep $mol\n",
+			"mol addrep $mol_plddt\n",
 			"\n",
 			"# Low confidence (50 <= pLDDT < 70): Yellow\n",
 			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
 			"mol selection {protein and beta >= 50 and beta < 70}\n",
 			"mol color ColorID 4\n",
-			"mol addrep $mol\n",
+			"mol addrep $mol_plddt\n",
 			"\n",
 			"# Very low confidence (pLDDT < 50): Orange\n",
 			"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
 			"mol selection {protein and beta < 50}\n",
 			"mol color ColorID 3\n",
-			"mol addrep $mol\n",
+			"mol addrep $mol_plddt\n",
 			"\n",
-			"# Delete the initial default representation\n",
-			"mol delrep 0 $mol\n",
 		]
+
+		# Add Abstraqt structure if available
+		if target_abstraqt:
+			lines.extend([
+				"# ============================================\n",
+				"# Structure 2: Abstraqt score coloring\n",
+				"# ============================================\n",
+				f"mol load pdb {target_abstraqt}\n",
+				"set mol_abstraqt [molinfo top]\n",
+				"mol rename $mol_abstraqt \"Abstraqt\"\n",
+				"\n",
+				"# Delete default representation\n",
+				"mol delrep 0 $mol_abstraqt\n",
+				"\n",
+				"# Abstraqt score gradient (B-factor contains Abstraqt score)\n",
+				"# Using BWR (blue-white-red) color scale for Abstraqt\n",
+				"mol representation NewCartoon 0.300000 10.000000 4.100000 0\n",
+				"mol selection {protein}\n",
+				"mol color Beta\n",
+				"mol addrep $mol_abstraqt\n",
+				"# Set color scale range (must be after addrep)\n",
+				"set abstraqt_rep [expr [molinfo $mol_abstraqt get numreps] - 1]\n",
+				"mol scaleminmax $mol_abstraqt $abstraqt_rep 0 100\n",
+				"\n",
+				"# Translate Abstraqt structure to the right for side-by-side view\n",
+				"set sel [atomselect $mol_abstraqt all]\n",
+				"$sel moveby {50 0 0}\n",
+				"$sel delete\n",
+				"\n",
+			])
+
+		lines.extend([
+			"# Reset view\n",
+			"display resetview\n",
+		])
 
 		out.write_text("".join(lines), encoding="utf-8")
 		return out
 
 
 class PyMOLBuilder:
-	"""Generate PyMOL script for pLDDT-colored structure visualization.
+	"""Generate PyMOL script for dual structure visualization: pLDDT and Abstraqt.
 
-	AlphaFold pLDDT color scheme:
+	Structure 1 (left): pLDDT coloring scheme:
 	- Blue: pLDDT >= 90 (very high confidence)
 	- Cyan: 70 <= pLDDT < 90 (confident)
 	- Yellow: 50 <= pLDDT < 70 (low confidence)
 	- Orange: pLDDT < 50 (very low confidence)
+	
+	Structure 2 (right): Abstraqt score coloring (gradient)
 	"""
 
-	def create(self, post_dir: Path, pdb_file: str) -> Path:
+	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.py"
 
@@ -279,62 +393,102 @@ class PyMOLBuilder:
 		except Exception as e:
 			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
 
+		# Handle Abstraqt PDB
+		abstraqt_basename = None
+		target_abstraqt = None
+		if abstraqt_pdb and os.path.exists(abstraqt_pdb):
+			abstraqt_basename = os.path.basename(abstraqt_pdb)
+			target_abstraqt = post_dir / abstraqt_basename
+			try:
+				if Path(abstraqt_pdb).resolve() != target_abstraqt.resolve():
+					shutil.copy2(abstraqt_pdb, target_abstraqt)
+			except Exception as e:
+				print(f"Warning: failed to copy Abstraqt PDB to {target_abstraqt}: {e}")
+				target_abstraqt = None
+
 		lines = [
-			"# PyMOL script for AlphaFold structure colored by pLDDT\n",
-			"# AlphaFold pLDDT confidence coloring scheme:\n",
-			"#   Blue: pLDDT >= 90 (very high confidence)\n",
-			"#   Cyan: 70 <= pLDDT < 90 (confident)\n",
-			"#   Yellow: 50 <= pLDDT < 70 (low confidence)\n",
-			"#   Orange: pLDDT < 50 (very low confidence)\n",
+			"# PyMOL script for AlphaFold dual structure visualization\n",
+			"# Structure 1 (left): colored by pLDDT\n",
+			"# Structure 2 (right): colored by Abstraqt score\n",
 			"\n",
 			"from pymol import cmd\n",
 			"\n",
-			"# Reinitialize and load structure\n",
+			"# Reinitialize PyMOL\n",
 			"cmd.reinitialize()\n",
-			f"cmd.load('{target_pdb}', 'structure')\n",
+			"\n",
+			"# ============================================\n",
+			"# Structure 1: pLDDT coloring (original PDB)\n",
+			"# ============================================\n",
+			f"cmd.load('{target_pdb}', 'plddt_structure')\n",
 			"\n",
 			"# Show protein as cartoon\n",
-			"cmd.hide('everything', 'all')\n",
-			"cmd.show('cartoon', 'polymer.protein')\n",
+			"cmd.hide('everything', 'plddt_structure')\n",
+			"cmd.show('cartoon', 'plddt_structure and polymer.protein')\n",
 			"\n",
 			"# Apply AlphaFold pLDDT coloring (B-factor contains pLDDT)\n",
 			"# Very high confidence (pLDDT >= 90): Blue\n",
-			"cmd.color('blue', 'polymer.protein and b > 89.999')\n",
+			"cmd.color('blue', 'plddt_structure and polymer.protein and b > 89.999')\n",
 			"\n",
 			"# Confident (70 <= pLDDT < 90): Cyan\n",
-			"cmd.color('cyan', 'polymer.protein and b > 69.000 and b < 90')\n",
+			"cmd.color('cyan', 'plddt_structure and polymer.protein and b > 69.000 and b < 90')\n",
 			"\n",
 			"# Low confidence (50 <= pLDDT < 70): Yellow\n",
-			"cmd.color('yellow', 'polymer.protein and b > 49.999 and b < 70')\n",
+			"cmd.color('yellow', 'plddt_structure and polymer.protein and b > 49.999 and b < 70')\n",
 			"\n",
 			"# Very low confidence (pLDDT < 50): Orange\n",
-			"cmd.color('orange', 'polymer.protein and b < 50')\n",
+			"cmd.color('orange', 'plddt_structure and polymer.protein and b < 50')\n",
 			"\n",
+		]
+
+		# Add Abstraqt structure if available
+		if target_abstraqt:
+			lines.extend([
+				"# ============================================\n",
+				"# Structure 2: Abstraqt score coloring\n",
+				"# ============================================\n",
+				f"cmd.load('{target_abstraqt}', 'abstraqt_structure')\n",
+				"\n",
+				"# Show protein as cartoon\n",
+				"cmd.hide('everything', 'abstraqt_structure')\n",
+				"cmd.show('cartoon', 'abstraqt_structure and polymer.protein')\n",
+				"\n",
+				"# Color by Abstraqt score (in B-factor) using spectrum\n",
+				"# Blue (low) to White (mid) to Red (high)\n",
+				"cmd.spectrum('b', 'blue_white_red', 'abstraqt_structure and polymer.protein', minimum=0, maximum=100)\n",
+				"\n",
+				"# Translate Abstraqt structure to the right for side-by-side view\n",
+				"cmd.translate([50, 0, 0], 'abstraqt_structure')\n",
+				"\n",
+			])
+
+		lines.extend([
 			"# Set display preferences\n",
 			"cmd.bg_color('white')\n",
 			"cmd.set('cartoon_fancy_helices', 1)\n",
 			"cmd.set('depth_cue', 0)\n",
 			"\n",
-			"# Orient and zoom to fit\n",
-			"cmd.orient()\n",
-			"cmd.zoom('all', buffer=2)\n",
-		]
+			"# Orient and zoom to fit both structures\n",
+			"cmd.orient('all')\n",
+			"cmd.zoom('all', buffer=5)\n",
+		])
 
 		out.write_text("".join(lines), encoding="utf-8")
 		return out
 
 
 class NGLBuilder:
-	"""Generate NGL viewer JSON for pLDDT-colored structure visualization.
+	"""Generate NGL viewer JSON for dual structure visualization: pLDDT and Abstraqt.
 
-	AlphaFold pLDDT color scheme:
+	Structure 1: pLDDT coloring scheme:
 	- Blue (#0000FF): pLDDT >= 90 (very high confidence)
 	- Cyan (#00FFFF): 70 <= pLDDT < 90 (confident)
 	- Yellow (#FFFF00): 50 <= pLDDT < 70 (low confidence)
 	- Orange (#FF7F00): pLDDT < 50 (very low confidence)
+	
+	Structure 2: Abstraqt score coloring (blue-white-red gradient)
 	"""
 
-	def create(self, post_dir: Path, pdb_file: str) -> Path:
+	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.json"
 
@@ -347,31 +501,70 @@ class NGLBuilder:
 		except Exception as e:
 			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
 
-		# NGL uses bfactor-based coloring with custom color scheme
-		# Define pLDDT color scheme for NGL
+		# Handle Abstraqt PDB
+		abstraqt_basename = None
+		target_abstraqt = None
+		if abstraqt_pdb and os.path.exists(abstraqt_pdb):
+			abstraqt_basename = os.path.basename(abstraqt_pdb)
+			target_abstraqt = post_dir / abstraqt_basename
+			try:
+				if Path(abstraqt_pdb).resolve() != target_abstraqt.resolve():
+					shutil.copy2(abstraqt_pdb, target_abstraqt)
+			except Exception as e:
+				print(f"Warning: failed to copy Abstraqt PDB to {target_abstraqt}: {e}")
+				target_abstraqt = None
+
+		# Build structures list
+		structures = [
+			{
+				"file": pdb_basename,
+				"name": "pLDDT Structure",
+				"rep": "cartoon",
+				"selection": "protein",
+				"opacity": 1.0,
+				"colorScheme": "bfactor",
+				"colorScale": "RdYlBu",
+				"colorReverse": True,
+				"colorDomain": [0, 100],
+				"translation": {"x": 0, "y": 0, "z": 0},
+			}
+		]
+
+		# Add Abstraqt structure if available
+		if target_abstraqt and abstraqt_basename:
+			structures.append({
+				"file": abstraqt_basename,
+				"name": "Abstraqt Structure",
+				"rep": "cartoon",
+				"selection": "protein",
+				"opacity": 1.0,
+				"colorScheme": "bfactor",
+				"colorScale": "bwr",  # Blue-White-Red for Abstraqt
+				"colorReverse": False,
+				"colorDomain": [0, 100],
+				"translation": {"x": 50, "y": 0, "z": 0},  # Side-by-side offset
+			})
+
+		# Build payload
 		payload: Dict = {
-			"title": "AlphaFold structure colored by pLDDT",
-			"description": "pLDDT confidence coloring: Blue (>=90), Cyan (70-90), Yellow (50-70), Orange (<50)",
-			"structures": [
-				{
-					"file": pdb_basename,
-					"rep": "cartoon",
-					"selection": "protein",
-					"opacity": 1.0,
-					"colorScheme": "bfactor",
-					"colorScale": "RdYlBu",
-					"colorReverse": True,
-					"colorDomain": [0, 100],
-				}
-			],
-			"pLDDTColorScheme": {
-				"description": "AlphaFold pLDDT confidence color scheme",
-				"ranges": [
-					{"min": 90, "max": 100, "color": "#0000FF", "label": "Very high confidence"},
-					{"min": 70, "max": 90, "color": "#00FFFF", "label": "Confident"},
-					{"min": 50, "max": 70, "color": "#FFFF00", "label": "Low confidence"},
-					{"min": 0, "max": 50, "color": "#FF7F00", "label": "Very low confidence"},
-				],
+			"title": "AlphaFold dual structure visualization: pLDDT and Abstraqt",
+			"description": "Left: pLDDT confidence coloring, Right: Abstraqt score coloring",
+			"structures": structures,
+			"colorSchemes": {
+				"pLDDT": {
+					"description": "AlphaFold pLDDT confidence color scheme",
+					"ranges": [
+						{"min": 90, "max": 100, "color": "#0000FF", "label": "Very high confidence"},
+						{"min": 70, "max": 90, "color": "#00FFFF", "label": "Confident"},
+						{"min": 50, "max": 70, "color": "#FFFF00", "label": "Low confidence"},
+						{"min": 0, "max": 50, "color": "#FF7F00", "label": "Very low confidence"},
+					],
+				},
+				"Abstraqt": {
+					"description": "Abstraqt score gradient (Blue=low, White=mid, Red=high)",
+					"gradient": ["#0000FF", "#FFFFFF", "#FF0000"],
+					"domain": [0, 50, 100],
+				},
 			},
 			"display": {
 				"backgroundColor": "#FFFFFF",
