@@ -131,22 +131,35 @@ class PDBUtil:
         return ca_atoms, residue_ids
 
 
+def _find_dssp_path():
+    """Find DSSP executable path from environment or PATH."""
+    if "MKDSSP" in os.environ:
+        return os.environ["MKDSSP"]
+    import shutil
+    for name in ("mkdssp", "dssp"):
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
 class FeatureExtractor:
     def __init__(
         self,
         local_cutoffs=(6, 10),
         arity_cutoff=10,
         arity_percents=(25, 75),
-        dssp_path=os.environ["MKDSSP"],
+        dssp_path=None,
     ):
         self.local_cutoffs = local_cutoffs
         self.arity_cutoff = arity_cutoff
         self.arity_percents = arity_percents
-        self.dssp_path = dssp_path
+        self.dssp_path = _find_dssp_path()
 
 
     @staticmethod
-    def calculate_features(pdb_file, resid_interval=None, local_cutoffs=(6, 10), arity_cutoff=10, arity_percents=(25, 75), dssp_path = os.environ["MKDSSP"]):
+    def calculate_features(pdb_file, resid_interval=None, local_cutoffs=(6, 10), arity_cutoff=10, arity_percents=(25, 75), dssp_path=None):
+        dssp_path = _find_dssp_path()
     
         parser = PDBParser(QUIET=True)
         structure = parser.get_structure("input", pdb_file)
