@@ -8,11 +8,18 @@
     <b>Dependency level</b>: 0\n
     <b>Dependency list</b>: Molecular_system\n
     <b>External Dependency list</b> : None\n
+    
+    This loader uses the unified molecular system loader (T_Unified_molecular_system_loader)
+    as its base class. This enables:
+    - ESBTL for fast PDB file parsing
+    - libcifpp for CIF/mmCIF file parsing
+    
+    The loader automatically selects the appropriate parser based on file extension.
 */
 
 #include <boost/filesystem.hpp>
 
-#include <SBL/IO/Molecular_system_loader.hpp>
+#include <SBL/IO/Unified_molecular_system_loader.hpp>
 #include <SBL/CSB/Molecular_covalent_structure.hpp>
 #include <SBL/CSB/Disulfide_bonds_finder.hpp>
 #include <SBL/CSB/CGAL/EPIC_kernel_with_atom.h>
@@ -29,7 +36,7 @@ namespace SBL {
       }
     */
     template <class Molecular_covalent_structure_builder_>
-    class T_Molecular_covalent_structure_loader : public T_Molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
+    class T_Molecular_covalent_structure_loader : public T_Unified_molecular_system_loader<typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>
     {
     public:
       typedef Molecular_covalent_structure_builder_ Molecular_covalent_structure_builder;
@@ -38,7 +45,7 @@ namespace SBL {
       typedef typename Molecular_covalent_structure_builder_::Molecular_covalent_structure::Particle_info::Particle_traits Particle_traits;
       typedef typename Particle_traits::Molecular_system Molecular_system;
       typedef T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder> Self;
-      typedef  T_Molecular_system_loader<Molecular_system> Base;
+      typedef T_Unified_molecular_system_loader<Molecular_system> Base;
 
       typedef typename Particle_traits::FT FT;
       typedef typename Molecular_covalent_structure_builder::Molecular_covalent_structure Molecular_covalent_structure;

@@ -15,6 +15,7 @@
 #include <memory>
 #include <algorithm>
 #include <filesystem>
+#include <sstream>
 
 #include <SBL/IO/Molecular_system_loader.hpp>
 #include <SBL/IO/ESBTL_molecular_system_loader.hpp>
@@ -146,6 +147,9 @@ public:
             std::cerr << message << std::endl;
             return false;
         }
+
+        // Parse command-line chain/model options into internal format
+        transfer_options();
 
         m_molecular_systems.clear();
         m_file_is_valid.clear();
@@ -284,7 +288,7 @@ public:
         }
     }
 
-private:
+protected:
     void configure_esbtl_loader(ESBTL_loader& loader, const std::vector<std::string>& files) {
         loader.set_loaded_file_paths(files);
         loader.set_loaded_water(m_loaded_water);
@@ -340,16 +344,18 @@ private:
         }
     }
 
-private:
-    // Results
+protected:
+    // Results - accessible to derived classes like T_Molecular_covalent_structure_loader
     std::vector<std::shared_ptr<Molecular_system>> m_molecular_systems;
     std::vector<bool> m_file_is_valid;
     std::vector<std::string> m_file_parser_used;
 
-    // Options
+    // Options - accessible to derived classes
     std::vector<std::string> m_loaded_file_paths;
     std::vector<std::string> m_loaded_chains_option;
     std::vector<std::string> m_loaded_models_option;
+    std::vector<std::vector<std::string>> m_loaded_chains;
+    std::vector<std::vector<std::size_t>> m_loaded_models;
     bool m_loaded_water = false;
     bool m_loaded_hetatoms = false;
     bool m_loaded_hydrogens = false;
@@ -358,6 +364,71 @@ private:
     double m_loaded_b_factor_limit = 80.0;
     bool m_force_esbtl = false;
     bool m_force_cifpp = false;
+    bool m_transfered = false;
+
+public:
+    // Setters and getters for API compatibility with T_Molecular_system_loader
+    void set_loaded_file_paths(const std::vector<std::string>& v) { m_loaded_file_paths = v; }
+    const std::vector<std::string>& get_loaded_file_paths() const { return m_loaded_file_paths; }
+    std::vector<std::string>& get_loaded_file_paths() { return m_loaded_file_paths; }
+
+    void set_loaded_chains(const std::vector<std::vector<std::string>>& v) { m_loaded_chains = v; }
+    const std::vector<std::vector<std::string>>& get_loaded_chains() const { return m_loaded_chains; }
+    std::vector<std::vector<std::string>>& get_loaded_chains() { return m_loaded_chains; }
+
+    void set_loaded_models(const std::vector<std::vector<std::size_t>>& v) { m_loaded_models = v; }
+    const std::vector<std::vector<std::size_t>>& get_loaded_models() const { return m_loaded_models; }
+    std::vector<std::vector<std::size_t>>& get_loaded_models() { return m_loaded_models; }
+
+    void set_loaded_water(bool v) { m_loaded_water = v; }
+    bool get_loaded_water() const { return m_loaded_water; }
+
+    void set_loaded_hetatoms(bool v) { m_loaded_hetatoms = v; }
+    bool get_loaded_hetatoms() const { return m_loaded_hetatoms; }
+
+    void set_loaded_hydrogens(bool v) { m_loaded_hydrogens = v; }
+    bool get_loaded_hydrogens() const { return m_loaded_hydrogens; }
+
+    void set_loaded_alternate_selected(char v) { m_loaded_alternate_selected = v; }
+    char get_loaded_alternate_selected() const { return m_loaded_alternate_selected; }
+
+    void set_loaded_occupancy_mode(unsigned v) { m_loaded_occupancy_mode = v; }
+    unsigned get_loaded_occupancy_mode() const { return m_loaded_occupancy_mode; }
+
+    void set_loaded_b_factor_limit(double v) { m_loaded_b_factor_limit = v; }
+    double get_loaded_b_factor_limit() const { return m_loaded_b_factor_limit; }
+
+    // Transfer options from command line format to internal format
+    void transfer_options() {
+        if (m_transfered)
+            return;
+        
+        m_transfered = true;
+
+        // Parse chain options: "A,B,C" -> vector<string>{"A", "B", "C"}
+        for (const auto& chain_str : m_loaded_chains_option) {
+            std::vector<std::string> chain_list;
+            std::stringstream ss(chain_str);
+            std::string chain;
+            while (std::getline(ss, chain, ',')) {
+                chain_list.push_back(chain);
+            }
+            m_loaded_chains.push_back(chain_list);
+        }
+
+        // Parse model options: "1,2,3" -> vector<size_t>{1, 2, 3}
+        for (const auto& model_str : m_loaded_models_option) {
+            std::vector<std::size_t> model_list;
+            std::stringstream ss(model_str);
+            std::string model;
+            while (std::getline(ss, model, ',')) {
+                try {
+                    model_list.push_back(std::stoul(model));
+                } catch (...) {}
+            }
+            m_loaded_models.push_back(model_list);
+        }
+    }
 };
 
 // Convenience typedef

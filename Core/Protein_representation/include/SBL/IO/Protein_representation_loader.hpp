@@ -237,7 +237,7 @@ namespace SBL {
 
       // TODO : There may be less valid molecular covalent structures than valid molecular systems, first implementation will iterate on covalent structures and identify associated molecular systems. Having a map between valid MCS and associated MS would be handy. In the end, there shouldnt be any such link made until here...
       auto& mcsl_files_valid = m_molecular_covalent_structure_loader.are_files_valid();
-      auto& msl_files_valid = m_molecular_covalent_structure_loader.T_Molecular_system_loader<typename Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>::are_files_valid();
+      auto& msl_files_valid = m_molecular_covalent_structure_loader.T_Unified_molecular_system_loader<typename Molecular_covalent_structure_builder::Molecular_covalent_structure::Particle_info::Particle_traits::Molecular_system>::are_files_valid();
       //TODO check size of both arrays is the same
 
       // TODO : zip both ?
