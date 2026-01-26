@@ -18,6 +18,7 @@
 #include <fstream>
 #include <cassert>
 #include <sstream>
+#include <limits>
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
@@ -116,7 +117,7 @@ private:
                 keep = false;
             }
 
-            if (ESBTL::is_water(atom) && m_water_B_factor_limit <= ESBTL::get_temperature_factor(atom)) {
+            if (ESBTL::get_temperature_factor(atom) > m_water_B_factor_limit) {
                 keep = false;
             }
 
@@ -390,7 +391,7 @@ private:
     bool m_loaded_hydrogens = false;
     char m_loaded_alternate_selected = ' ';
     unsigned m_loaded_occupancy_mode = OP_MAX;  // Default to max occupancy
-    double m_loaded_b_factor_limit = 80.0;
+    double m_loaded_b_factor_limit = std::numeric_limits<double>::max();  // No B-factor filtering by default 
     unsigned m_model_number = 1;
 };
 

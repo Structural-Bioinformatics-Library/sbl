@@ -94,8 +94,8 @@ public:
                 boost::program_options::value<unsigned>(&m_loaded_occupancy_mode)->default_value(4),
                 "Occupancy policy: 1=all, 2=forbidden, 3=none, 4=max (default), 5=min")
             ("B-factor-limit,B",
-                boost::program_options::value<double>(&m_loaded_b_factor_limit)->default_value(80.0),
-                "Temperature factor limit")
+                boost::program_options::value<double>(&m_loaded_b_factor_limit),
+                "Temperature factor limit (default: no limit)")
             ("load-chains",
                 boost::program_options::value<std::vector<std::string>>(&m_loaded_chains_option),
                 "Chains to load (e.g., A,B,C)")
@@ -361,7 +361,7 @@ protected:
     bool m_loaded_hydrogens = false;
     char m_loaded_alternate_selected = ' ';
     unsigned m_loaded_occupancy_mode = 4;  // MAX by default
-    double m_loaded_b_factor_limit = 80.0;
+    double m_loaded_b_factor_limit = std::numeric_limits<double>::max();  // No B-factor filtering by default
     bool m_force_esbtl = false;
     bool m_force_cifpp = false;
     bool m_transfered = false;
