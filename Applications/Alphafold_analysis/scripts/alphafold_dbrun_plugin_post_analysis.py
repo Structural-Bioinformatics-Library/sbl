@@ -7,7 +7,7 @@ import os
 
 from alphafold_dbrun_post_analysis_services import (
 	AFStats, StatsParser, TextWriter, TableWriter, AssetCopier,
-	PDBLocator, VMDBuilder, PyMOLBuilder, NGLBuilder
+	PDBLocator, AbstraqtRunner, VMDBuilder, PyMOLBuilder, NGLBuilder
 )
 
 
@@ -17,6 +17,8 @@ class AlphaFoldPostRunner:
 	Responsibilities:
 	- Parse afstats.csv to build a summary table
 	- Copy required artifacts (struct.png and several PDFs) into post directory with expected names
+	- Run Abstraqt scoring to generate Abstraqt-scored PDB
+	- Generate 3D visualization files showing dual structures (pLDDT + Abstraqt)
 	"""
 
 	def __init__(self, output_dir: Path, post_dir: Path, viewer: Optional[str] = None):
@@ -40,6 +42,7 @@ class AlphaFoldPostRunner:
 		self.table = TableWriter()
 		self.assets = AssetCopier()
 		self.pdb_locator = PDBLocator()
+		self.abstraqt_runner = AbstraqtRunner()
 		self.vmd_builder = VMDBuilder()
 		self.pymol_builder = PyMOLBuilder()
 		self.ngl_builder = NGLBuilder()
@@ -97,18 +100,35 @@ class AlphaFoldPostRunner:
 			pdb_file = self.pdb_locator.find(self.output_dir)
 
 		if pdb_file:
+			# Run Abstraqt scoring to generate Abstraqt-scored PDB
+			abstraqt_pdb: Optional[str] = None
+			try:
+				# Generate output filename for Abstraqt-scored PDB
+				pdb_basename = os.path.basename(pdb_file)
+				pdb_name = os.path.splitext(pdb_basename)[0]
+				abstraqt_output = self.post_dir / f"{pdb_name}_abstraqt.pdb"
+				
+				if self.abstraqt_runner.run(pdb_file, abstraqt_output):
+					abstraqt_pdb = str(abstraqt_output)
+					print(f"Generated Abstraqt-scored PDB: {abstraqt_pdb}")
+				else:
+					print("Warning: Abstraqt scoring did not produce output")
+			except Exception as e:
+				print(f"Warning: Abstraqt scoring failed: {e}")
+
+			# Generate visualization files (dual structure: pLDDT + Abstraqt)
 			try:
 				if self.viewer == "vmd":
-					self.vmd_builder.create(self.post_dir, pdb_file)
+					self.vmd_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
 				elif self.viewer == "pymol":
-					self.pymol_builder.create(self.post_dir, pdb_file)
+					self.pymol_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
 				elif self.viewer == "ngl":
-					self.ngl_builder.create(self.post_dir, pdb_file)
+					self.ngl_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
 				else:
 					# Generate all visualization files by default
-					self.vmd_builder.create(self.post_dir, pdb_file)
-					self.pymol_builder.create(self.post_dir, pdb_file)
-					self.ngl_builder.create(self.post_dir, pdb_file)
+					self.vmd_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
+					self.pymol_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
+					self.ngl_builder.create(self.post_dir, pdb_file, abstraqt_pdb)
 			except Exception as e:
 				print(f"Warning: failed to create visualization file: {e}")
 		else:
