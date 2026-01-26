@@ -206,7 +206,7 @@ class VMDBuilder:
         files = self._find_all(output_dir, self.VMD_PATTERNS)
         header = [
             "# Load protein structure\n",
-            f"mol load pdb {pdb_file}\n",
+            f"mol new {pdb_file}\n",
             "mol modselect 0 top protein\n",
             "mol modstyle 0 top NewCartoon 0.300000 10.000000 4.100000 0\n",
             "mol modmaterial 0 top Transparent\n",

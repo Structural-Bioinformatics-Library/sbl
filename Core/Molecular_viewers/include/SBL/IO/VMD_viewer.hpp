@@ -654,7 +654,7 @@ namespace SBL
       if(this->m_is_cloning) 
 	{
 	  this->m_out << "lassign [molinfo top get filename] fname" << std::endl;
-	  this->m_out << "mol load pdb $fname" << std::endl;
+	  this->m_out << "mol new $fname" << std::endl;
 	}
       else
 	this->m_out << "mol new" << std::endl;
