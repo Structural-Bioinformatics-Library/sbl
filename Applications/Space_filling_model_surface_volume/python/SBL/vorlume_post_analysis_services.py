@@ -187,19 +187,66 @@ class PyMOLBuilder:
     
     
 class NGLBuilder:
+    # VMD color index to RGB mapping (standard VMD colors)
+    VMD_COLORS: Dict[int, List[float]] = {
+        0: [0.0, 0.0, 1.0],      # blue
+        1: [1.0, 0.0, 0.0],      # red
+        2: [0.35, 0.35, 0.35],   # gray
+        3: [1.0, 0.5, 0.0],      # orange
+        4: [1.0, 1.0, 0.0],      # yellow
+        5: [0.5, 0.5, 0.2],      # tan
+        6: [0.6, 0.6, 0.6],      # silver
+        7: [0.0, 1.0, 0.0],      # green
+        8: [1.0, 1.0, 1.0],      # white
+        9: [1.0, 0.6, 0.6],      # pink
+        10: [0.25, 0.75, 0.75],  # cyan
+        11: [0.65, 0.0, 0.65],   # purple
+        12: [0.5, 0.9, 0.4],     # lime
+        13: [0.9, 0.4, 0.7],     # mauve
+        14: [0.5, 0.3, 0.0],     # ochre
+        15: [0.5, 0.5, 0.75],    # iceblue
+        16: [0.0, 0.0, 0.0],     # black
+        17: [0.88, 0.97, 0.02],  # yellow2
+        18: [0.55, 0.9, 0.02],   # yellow3
+        19: [0.0, 0.9, 0.04],    # green2
+        20: [0.0, 0.9, 0.5],     # green3
+        21: [0.0, 0.88, 1.0],    # cyan2
+        22: [0.0, 0.76, 1.0],    # cyan3
+        23: [0.02, 0.38, 0.67],  # blue2
+        24: [0.01, 0.04, 0.93],  # blue3
+        25: [0.27, 0.0, 0.98],   # violet
+        26: [0.45, 0.0, 0.9],    # violet2
+        27: [0.9, 0.0, 0.9],     # magenta
+        28: [1.0, 0.0, 0.66],    # magenta2
+        29: [0.98, 0.0, 0.23],   # red2
+        30: [0.81, 0.0, 0.0],    # red3
+        31: [0.89, 0.35, 0.0],   # orange2
+        32: [0.96, 0.72, 0.0],   # orange3
+    }
+
     def create(self, output_dir: Path, post_dir: Path, pdb_file: str) -> Path:
         vmds = sorted(output_dir.glob("sbl-*boundary.vmd"))
         out = post_dir / "1.json"
         cylinders: List[Dict[str, object]] = []
+        current_color: List[float] = [1.0, 0.0, 0.0]  # default to red
         if vmds:
             for line in vmds[0].read_text(encoding="utf-8", errors="ignore").splitlines():
-                if line.startswith("graphics top cylinder"):
+                # Parse color changes
+                if line.startswith("graphics top color"):
+                    parts = line.split()
+                    if len(parts) >= 4:
+                        try:
+                            color_idx = int(parts[3])
+                            current_color = self.VMD_COLORS.get(color_idx, [1.0, 0.0, 0.0])
+                        except ValueError:
+                            pass
+                elif line.startswith("graphics top cylinder"):
                     f = line.split()
                     if len(f) >= 11:
                         start = [float(f[3].strip("{}")), float(f[4]), float(f[5].strip("{}"))]
                         end   = [float(f[6].strip("{}")), float(f[7]), float(f[8].strip("{}"))]
                         radius = float(f[10])
-                        cylinders.append({"start": start, "end": end, "radius": radius, "color": [1.0, 0.0, 0.0]})
+                        cylinders.append({"start": start, "end": end, "radius": radius, "color": list(current_color)})
         # Ensure the PDB is available relative to the post directory and reference it by basename
         pdb_basename = os.path.basename(pdb_file)
         try:
