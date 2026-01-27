@@ -10,11 +10,48 @@ import re
 import shutil
 import subprocess
 import sys
+import warnings
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from SBL.Kpax_alignment_graph import KpaxAlignmentGraph
+
+
+def _convert_cif_to_pdb(cif_path: Path, pdb_path: Path) -> bool:
+    """Convert a CIF/mmCIF file to PDB format using BioPython.
+
+    Uses auth_residues=True and auth_chains=True to preserve author
+    residue numbering, which is required for correct atom selection
+    in VMD (matching the residue IDs from SBL tools).
+
+    Parameters
+    ----------
+    cif_path : Path
+        Input CIF file path.
+    pdb_path : Path
+        Output PDB file path.
+
+    Returns
+    -------
+    bool
+        True if conversion succeeded, False otherwise.
+    """
+    try:
+        from Bio.PDB import PDBIO
+        from Bio.PDB.MMCIFParser import MMCIFParser
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            parser = MMCIFParser(QUIET=True, auth_residues=True, auth_chains=True)
+            structure = parser.get_structure("structure", str(cif_path))
+            io = PDBIO()
+            io.set_structure(structure)
+            io.save(str(pdb_path))
+        return True
+    except Exception as e:
+        print(f"Failed to convert CIF to PDB: {e}", file=sys.stderr)
+        return False
 
 
 class KpaxPostAnalyzer:
@@ -420,12 +457,13 @@ class KpaxPostAnalyzer:
     def _copy_structures_to_post(self, pdb_paths: List[Path]) -> List[Path]:
         """Copy up to two structures into ``post_dir``.
 
-        Files are named ``tmp_[pdbid].pdb``.
+        Files are named ``tmp_[pdbid].pdb``. CIF/mmCIF files are
+        automatically converted to PDB format for VMD compatibility.
 
         Parameters
         ----------
         pdb_paths : list[Path]
-            Candidate source structures.
+            Candidate source structures (PDB or CIF format).
 
         Returns
         -------
@@ -463,8 +501,17 @@ class KpaxPostAnalyzer:
             dst = self.post_dir / f"tmp_{pdbid}.pdb"
             try:
                 if src.resolve() != dst.resolve():
-                    shutil.copyfile(src, dst)
-                dests.append(dst)
+                    # Check if source is CIF format - convert to PDB for VMD compatibility
+                    if src.suffix.lower() in (".cif", ".mmcif"):
+                        if _convert_cif_to_pdb(src, dst):
+                            dests.append(dst)
+                        else:
+                            print(f"Warning: Failed to convert {src.name} to PDB", file=sys.stderr)
+                    else:
+                        shutil.copyfile(src, dst)
+                        dests.append(dst)
+                else:
+                    dests.append(dst)
             except Exception:
                 continue
         return dests
