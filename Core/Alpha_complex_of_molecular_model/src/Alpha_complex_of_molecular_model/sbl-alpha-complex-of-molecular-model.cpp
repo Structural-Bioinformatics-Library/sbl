@@ -50,6 +50,7 @@ int main(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("filename,f", boost_po::value<std::string>(), "Input file must have .pdb suffix.")
       ("alpha,a", boost_po::value<float>()->default_value(0),  "Alpha value for alpha complex.")
+      ("directory-output,d", boost_po::value<std::string>()->default_value("."), "Output directory containing the output files (default is current).")
 
       ("vertices,v", boost_po::bool_switch()->default_value(false),  "Dump atomid with alpha shape classification status (ext, singular, regular, interior")
       ("edges,e", boost_po::bool_switch()->default_value(false),  "Dump edges")
@@ -70,6 +71,18 @@ int main(int argc, char *argv[]){
     // options passed from the command line
     std::string ifname = vm["filename"].as<std::string>();
     double alpha = vm["alpha"].as<float>();
+    std::string output_dir = vm["directory-output"].as<std::string>();
+
+    // Extract base filename (without path) for output file naming
+    std::string base_ifname = ifname;
+    size_t last_slash = ifname.find_last_of("/\\");
+    if (last_slash != std::string::npos) {
+      base_ifname = ifname.substr(last_slash + 1);
+    }
+    // Ensure output_dir ends with a separator
+    if (!output_dir.empty() && output_dir.back() != '/' && output_dir.back() != '\\') {
+      output_dir += "/";
+    }
   
   // Input PDB file and loader
   //i===============================================================================
@@ -101,8 +114,8 @@ int main(int argc, char *argv[]){
   //i===============================================================================
   if ( vm["vertices"].as<bool>()){
 
-      std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-vertex-classification.txt");
-      std::string ofname_xyz = boost::regex_replace(ifname, re_dot_pdb, "-xyz.txt");
+      std::string ofname = output_dir + boost::regex_replace(base_ifname, re_dot_pdb, "-alpha-complex-vertex-classification.txt");
+      std::string ofname_xyz = output_dir + boost::regex_replace(base_ifname, re_dot_pdb, "-xyz.txt");
       
       std::cout << boost::format("Dumping alpha shape vertex classification for file %s and alpha value=%.2f into output file %s\n") % ifname % alpha % ofname;
       std::cout << boost::format("Dumping xyz coords into output file %s\n") % ofname_xyz;
@@ -132,7 +145,7 @@ int main(int argc, char *argv[]){
   //i===============================================================================
   if ( vm["edges"].as<bool>()){
 
-    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-edges.txt");
+    std::string ofname = output_dir + boost::regex_replace(base_ifname, re_dot_pdb, "-alpha-complex-edges.txt");
     std::cout << boost::format("Dumping alpha shape edge classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
     std::cout << std::flush;
     
@@ -160,7 +173,7 @@ int main(int argc, char *argv[]){
   //i===============================================================================
   if ( vm["triangles"].as<bool>()){
 
-    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-triangles.txt");
+    std::string ofname = output_dir + boost::regex_replace(base_ifname, re_dot_pdb, "-alpha-complex-triangles.txt");
     std::cout << boost::format("Dumping alpha shape triangle classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
     std::cout << std::flush;
     
@@ -195,7 +208,7 @@ int main(int argc, char *argv[]){
   //i===============================================================================
   if ( vm["cells"].as<bool>()){
 
-    std::string ofname = boost::regex_replace(ifname, re_dot_pdb, "-alpha-complex-cells.txt");
+    std::string ofname = output_dir + boost::regex_replace(base_ifname, re_dot_pdb, "-alpha-complex-cells.txt");
     std::cout << boost::format("Dumping alpha shape cell classification for file %s and alpha value=%.2f into output file %s") % ifname % alpha % ofname;
     std::cout << std::flush;
     
