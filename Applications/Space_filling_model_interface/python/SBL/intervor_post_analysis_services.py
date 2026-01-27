@@ -281,10 +281,10 @@ class VMDBuilder:
 
     def _reorder_vmd_sections(self, lines: List[str]) -> List[str]:
         """Reorder VMD sections based on their names."""
-        # Find all "mol load pdb" lines and their indices
+        # Find all "mol new" lines and their indices
         mol_load_indices: List[int] = []
         for i, line in enumerate(lines):
-            if 'mol load pdb' in line:
+            if 'mol new' in line:
                 mol_load_indices.append(i)
         
         if len(mol_load_indices) < 2:
@@ -335,7 +335,7 @@ class VMDBuilder:
         
         new_lines: List[str] = [
             '# Load protein structure\n',
-            f'mol load pdb {pdb_file}\n',
+            f'mol new {pdb_file}\n',
             'set mol1 [molinfo top]\n',
             'set molid(1) $mol1\n',
             '\n',
