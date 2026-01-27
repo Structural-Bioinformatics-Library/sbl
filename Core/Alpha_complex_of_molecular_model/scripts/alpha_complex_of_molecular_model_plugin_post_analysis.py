@@ -32,7 +32,7 @@ class AlphaComplexPostRunner:
         summary = SummaryWriter()
         
         if self.viewer:
-            if self.viewer.lower() == "threejs" or self.viewer.lower() == "web":
+            if self.viewer.lower() in ("threejs", "web", "ngl"):
                 threejs.create()
             else:
                 print(f"Viewer type '{self.viewer}' not supported for Alpha Complex plugin.")
@@ -46,7 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description="Analyze Alpha Complex of Molecular Model data from SBL exe output.")
     parser.add_argument("-d", "--output-dir", required=True, help="Directory containing the output files")
     parser.add_argument("-p", "--post-dir", required=True, help="Directory to store post-analysis outputs")
-    parser.add_argument("--viewer", choices=["threejs", "web"], default="threejs", help="Viewer type for visualization files (threejs)")
+    parser.add_argument("--viewer", choices=["threejs", "web", "ngl"], default="threejs", help="Viewer type for visualization files (threejs, ngl)")
     parser.add_argument(
         "-t", "--type",
         nargs="+",
