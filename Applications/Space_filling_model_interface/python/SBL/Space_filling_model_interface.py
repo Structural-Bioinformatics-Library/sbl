@@ -8,6 +8,7 @@ import textwrap
 
 import numpy as np
 from Bio.PDB import *
+from Bio.PDB.MMCIFParser import MMCIFParser
 
 from SBL.PALSE import *
 
@@ -83,7 +84,8 @@ class Intervor_interface_signature_dumper:
 
         self.abw_mode = abw_mode
         aux = os.path.split(self.ifname_pdb)
-        self.pdbid = re.sub(".pdb", "", aux[1])
+        # Remove .pdb, .cif, or .mmcif extension
+        self.pdbid = re.sub(r"\.(pdb|cif|mmcif)$", "", aux[1], flags=re.IGNORECASE)
 
         self.chainid_to_chain = {}
         self.chainid_min_max_resids = {}
@@ -92,7 +94,12 @@ class Intervor_interface_signature_dumper:
     # Step 1: resid ranges
     def collect_aa_ranges(self, chain_spec):
         # https://github.com/biopython3/biopython/tree/master/Bio/PDB
-        p = PDBParser()
+        # Use appropriate parser based on file extension
+        ext = os.path.splitext(self.ifname_pdb)[1].lower()
+        if ext in ('.cif', '.mmcif'):
+            p = MMCIFParser(QUIET=True)
+        else:
+            p = PDBParser(QUIET=True)
         structure = p.get_structure("my-name", self.ifname_pdb)
         # toto:check there is a single model
         model = structure[0]
