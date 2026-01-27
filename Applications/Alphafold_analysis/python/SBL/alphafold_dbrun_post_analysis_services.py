@@ -453,8 +453,8 @@ class PyMOLBuilder:
 				"cmd.show('cartoon', 'abstraqt_structure and polymer.protein')\n",
 				"\n",
 				"# Color by Abstraqt score (in B-factor) using spectrum\n",
-				"# Blue (low) to White (mid) to Red (high)\n",
-				"cmd.spectrum('b', 'blue_white_red', 'abstraqt_structure and polymer.protein', minimum=0, maximum=100)\n",
+				"# Red (low) to White (mid) to Blue (high)\n",
+				"cmd.spectrum('b', 'red_white_blue', 'abstraqt_structure and polymer.protein', minimum=0, maximum=100)\n",
 				"\n",
 				"# Translate Abstraqt structure to the right for side-by-side view\n",
 				"cmd.translate([50, 0, 0], 'abstraqt_structure')\n",
@@ -485,23 +485,69 @@ class NGLBuilder:
 	- Yellow (#FFFF00): 50 <= pLDDT < 70 (low confidence)
 	- Orange (#FF7F00): pLDDT < 50 (very low confidence)
 	
-	Structure 2: Abstraqt score coloring (blue-white-red gradient)
+	Structure 2: Abstraqt score coloring (red-white-blue gradient, red=low, blue=high)
 	"""
+
+	@staticmethod
+	def _translate_pdb_coordinates(src_pdb: Path, dst_pdb: Path, tx: float, ty: float, tz: float) -> bool:
+		"""Translate all ATOM/HETATM coordinates in a PDB file by (tx, ty, tz).
+		
+		Args:
+			src_pdb: Source PDB file path
+			dst_pdb: Destination PDB file path  
+			tx, ty, tz: Translation offsets in Angstroms
+			
+		Returns:
+			True if successful, False otherwise
+		"""
+		try:
+			with open(src_pdb, "r", encoding="utf-8", errors="ignore") as f:
+				lines = f.readlines()
+		except Exception:
+			return False
+
+		out_lines: List[str] = []
+		for line in lines:
+			if (line.startswith("ATOM") or line.startswith("HETATM")) and len(line) >= 54:
+				try:
+					x = float(line[30:38].strip()) + tx
+					y = float(line[38:46].strip()) + ty
+					z = float(line[46:54].strip()) + tz
+					newline = (
+						line[:30]
+						+ f"{x:8.3f}{y:8.3f}{z:8.3f}"
+						+ line[54:]
+					)
+					out_lines.append(newline)
+				except Exception:
+					out_lines.append(line)
+			else:
+				out_lines.append(line)
+
+		try:
+			with open(dst_pdb, "w", encoding="utf-8") as f:
+				f.writelines(out_lines)
+			return True
+		except Exception:
+			return False
 
 	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.json"
 
 		pdb_basename = os.path.basename(pdb_file)
-		# Copy PDB to post_dir for portability
+		# Copy PDB to post_dir for portability (translated left for side-by-side)
 		target_pdb = post_dir / pdb_basename
 		try:
 			if Path(pdb_file).resolve() != target_pdb.resolve():
-				shutil.copy2(pdb_file, target_pdb)
+				# Translate pLDDT structure to the left (-50 on x-axis)
+				if not self._translate_pdb_coordinates(Path(pdb_file), target_pdb, -50, 0, 0):
+					# Fallback to simple copy if translation fails
+					shutil.copy2(pdb_file, target_pdb)
 		except Exception as e:
 			print(f"Warning: failed to copy PDB to {target_pdb}: {e}")
 
-		# Handle Abstraqt PDB
+		# Handle Abstraqt PDB (translated right for side-by-side)
 		abstraqt_basename = None
 		target_abstraqt = None
 		if abstraqt_pdb and os.path.exists(abstraqt_pdb):
@@ -509,7 +555,10 @@ class NGLBuilder:
 			target_abstraqt = post_dir / abstraqt_basename
 			try:
 				if Path(abstraqt_pdb).resolve() != target_abstraqt.resolve():
-					shutil.copy2(abstraqt_pdb, target_abstraqt)
+					# Translate Abstraqt structure to the right (+50 on x-axis)
+					if not self._translate_pdb_coordinates(Path(abstraqt_pdb), target_abstraqt, 50, 0, 0):
+						# Fallback to simple copy if translation fails
+						shutil.copy2(abstraqt_pdb, target_abstraqt)
 			except Exception as e:
 				print(f"Warning: failed to copy Abstraqt PDB to {target_abstraqt}: {e}")
 				target_abstraqt = None
@@ -522,11 +571,11 @@ class NGLBuilder:
 				"rep": "cartoon",
 				"selection": "protein",
 				"opacity": 1.0,
+				"visible": True,
 				"colorScheme": "bfactor",
 				"colorScale": "RdYlBu",
 				"colorReverse": True,
 				"colorDomain": [0, 100],
-				"translation": {"x": 0, "y": 0, "z": 0},
 			}
 		]
 
@@ -538,11 +587,11 @@ class NGLBuilder:
 				"rep": "cartoon",
 				"selection": "protein",
 				"opacity": 1.0,
+				"visible": True,
 				"colorScheme": "bfactor",
-				"colorScale": "bwr",  # Blue-White-Red for Abstraqt
-				"colorReverse": False,
+				"colorScale": "bwr",  # Blue-White-Red for Abstraqt (reversed: red=low, blue=high)
+				"colorReverse": True,  # Reverse so red=low, blue=high
 				"colorDomain": [0, 100],
-				"translation": {"x": 50, "y": 0, "z": 0},  # Side-by-side offset
 			})
 
 		# Build payload
@@ -561,8 +610,8 @@ class NGLBuilder:
 					],
 				},
 				"Abstraqt": {
-					"description": "Abstraqt score gradient (Blue=low, White=mid, Red=high)",
-					"gradient": ["#0000FF", "#FFFFFF", "#FF0000"],
+					"description": "Abstraqt score gradient (Red=low, White=mid, Blue=high)",
+					"gradient": ["#FF0000", "#FFFFFF", "#0000FF"],
 					"domain": [0, 50, 100],
 				},
 			},
