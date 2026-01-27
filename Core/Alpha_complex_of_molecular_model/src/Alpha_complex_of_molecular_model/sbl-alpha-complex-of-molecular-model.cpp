@@ -48,7 +48,7 @@ int main(int argc, char *argv[]){
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("help,h", "Produce this help message")
-      ("filename,f", boost_po::value<std::string>(), "Input file must have .pdb suffix.")
+      ("filename,f", boost_po::value<std::string>(), "Input file (.pdb or .cif format).")
       ("alpha,a", boost_po::value<float>()->default_value(0),  "Alpha value for alpha complex.")
       ("directory-output,d", boost_po::value<std::string>()->default_value("."), "Output directory containing the output files (default is current).")
 
@@ -66,7 +66,7 @@ int main(int argc, char *argv[]){
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
     
     if ( vm.count("filename")==0  && vm.count("alpha") ==0 ){
-	  std::cerr << "Provide PDB file and alpha value" << desc << std::endl; exit(EXIT_FAILURE);}
+	  std::cerr << "Provide input file (PDB or CIF) and alpha value" << desc << std::endl; exit(EXIT_FAILURE);}
 
     // options passed from the command line
     std::string ifname = vm["filename"].as<std::string>();
@@ -84,11 +84,11 @@ int main(int argc, char *argv[]){
       output_dir += "/";
     }
   
-  // Input PDB file and loader
+  // Input PDB/CIF file and loader
   //i===============================================================================
-  const boost::regex re_dot_pdb(".pdb");
+  const boost::regex re_dot_pdb("\\.(pdb|cif)$", boost::regex::icase);
   if (! boost::regex_search(ifname, re_dot_pdb))
-     {std::cerr << "Provide a PDB file"; exit(EXIT_FAILURE);}
+     {std::cerr << "Provide a PDB or CIF file"; exit(EXIT_FAILURE);}
 
   Molecular_geometry_loader loader;
   loader.set_loaded_file_paths({ifname});
