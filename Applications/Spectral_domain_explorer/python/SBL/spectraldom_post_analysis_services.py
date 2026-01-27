@@ -10,9 +10,46 @@ import json
 import re
 import shutil
 import sys
+import warnings
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+
+def _convert_cif_to_pdb(cif_path: Path, pdb_path: Path) -> bool:
+    """Convert a CIF/mmCIF file to PDB format using BioPython.
+
+    Uses auth_residues=True and auth_chains=True to preserve author
+    residue numbering, which is required for correct atom selection
+    in VMD (matching the residue IDs from SBL tools).
+
+    Parameters
+    ----------
+    cif_path : Path
+        Input CIF file path.
+    pdb_path : Path
+        Output PDB file path.
+
+    Returns
+    -------
+    bool
+        True if conversion succeeded, False otherwise.
+    """
+    try:
+        from Bio.PDB import PDBIO
+        from Bio.PDB.MMCIFParser import MMCIFParser
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            parser = MMCIFParser(QUIET=True, auth_residues=True, auth_chains=True)
+            structure = parser.get_structure("structure", str(cif_path))
+            io = PDBIO()
+            io.set_structure(structure)
+            io.save(str(pdb_path))
+        return True
+    except Exception as e:
+        print(f"Failed to convert CIF to PDB: {e}", file=sys.stderr)
+        return False
 
 
 class SpectraldomPostAnalyzer:
@@ -146,6 +183,7 @@ class SpectraldomPostAnalyzer:
         if not scripts:
             return False, f"No VMD scripts found for k={self.selected_k}"
         dest_wrapper = self.post_dir / "1.vmd"
+        mol_new_pattern = re.compile(r'mol\s+new\s+([^\s]+)')
         try:
             lines: List[str] = []
             lines.append("# Auto-generated spectraldom VMD visualization wrapper\n")
@@ -156,7 +194,50 @@ class SpectraldomPostAnalyzer:
                 local_copy = self.post_dir / sp.name
                 try:
                     if sp.resolve() != local_copy.resolve():
-                        shutil.copy2(sp, local_copy)
+                        # Read the VMD script content
+                        script_content = sp.read_text(encoding="utf-8", errors="ignore")
+                        
+                        # Check if the script references a structure file
+                        mol_match = mol_new_pattern.search(script_content)
+                        if mol_match:
+                            struct_file = mol_match.group(1)
+                            struct_path = Path(struct_file)
+                            
+                            # Try to resolve the structure file path
+                            # Check multiple locations: absolute, relative to script, relative to output_dir
+                            resolved_struct: Optional[Path] = None
+                            if struct_path.is_absolute() and struct_path.exists():
+                                resolved_struct = struct_path
+                            elif (sp.parent / struct_file).exists():
+                                resolved_struct = sp.parent / struct_file
+                            elif (self.output_dir / struct_file).exists():
+                                resolved_struct = self.output_dir / struct_file
+                            elif struct_path.exists():
+                                resolved_struct = struct_path
+                            
+                            if resolved_struct is not None:
+                                if resolved_struct.suffix.lower() in (".cif", ".mmcif"):
+                                    # Convert CIF to PDB
+                                    pdb_name = resolved_struct.stem + ".pdb"
+                                    local_pdb = self.post_dir / pdb_name
+                                    if _convert_cif_to_pdb(resolved_struct, local_pdb):
+                                        # Replace CIF reference with absolute PDB path in the script
+                                        script_content = script_content.replace(struct_file, str(local_pdb))
+                                    else:
+                                        print(f"Warning: Failed to convert {resolved_struct.name} to PDB", file=sys.stderr)
+                                else:
+                                    # Copy PDB file to post_dir
+                                    local_struct = self.post_dir / resolved_struct.name
+                                    if resolved_struct.resolve() != local_struct.resolve():
+                                        shutil.copy2(resolved_struct, local_struct)
+                                    # Update script to use absolute path
+                                    script_content = script_content.replace(struct_file, str(local_struct))
+                            else:
+                                print(f"Warning: Structure file not found: {struct_file}", file=sys.stderr)
+                        
+                        # Write the (possibly modified) script
+                        with open(local_copy, "w", encoding="utf-8") as f:
+                            f.write(script_content)
                 except Exception:
                     pass
                 lines.append(f"# Source {sp.name}\n")
@@ -267,12 +348,21 @@ class SpectraldomPostAnalyzer:
         if not selections:
             selections["dom1"] = "all"
 
-        # Copy PDB into post_dir
+        # Copy structure into post_dir (convert CIF to PDB if needed)
         pdb_path = Path(pdb_file)
-        local_pdb = self.post_dir / pdb_path.name
+        # Determine output filename - always use .pdb extension
+        if pdb_path.suffix.lower() in (".cif", ".mmcif"):
+            local_pdb = self.post_dir / (pdb_path.stem + ".pdb")
+        else:
+            local_pdb = self.post_dir / pdb_path.name
         try:
             if pdb_path.exists() and pdb_path.resolve() != local_pdb.resolve():
-                shutil.copy2(pdb_path, local_pdb)
+                if pdb_path.suffix.lower() in (".cif", ".mmcif"):
+                    # Convert CIF to PDB for viewer compatibility
+                    if not _convert_cif_to_pdb(pdb_path, local_pdb):
+                        print(f"Warning: Failed to convert {pdb_path.name} to PDB", file=sys.stderr)
+                else:
+                    shutil.copy2(pdb_path, local_pdb)
         except Exception:
             pass
 
