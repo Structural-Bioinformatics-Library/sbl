@@ -366,8 +366,8 @@ class KpaxPostAnalyzer:
         AA = A_np - centroid_A
         BB = B_np - centroid_B
 
-        # Covariance
-        H = AA.T @ BB
+        # Covariance: H = B.T @ A to find R such that R @ B ≈ A
+        H = BB.T @ AA
         U, S, Vt = np.linalg.svd(H)
         R = Vt.T @ U.T
         if np.linalg.det(R) < 0:
