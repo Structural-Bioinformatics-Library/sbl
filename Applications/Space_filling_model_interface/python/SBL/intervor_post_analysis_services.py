@@ -13,6 +13,32 @@ from typing import Dict, List, Optional, Tuple
 from SBL.PALSE import *  # type: ignore
 
 
+def _convert_cif_to_pdb(cif_path: Path, output_dir: Path) -> Optional[Path]:
+    """Convert a CIF file to PDB format for VMD compatibility.
+    
+    Uses BioPython with auth_residues=True to preserve author residue numbering.
+    Returns the path to the converted PDB file, or None if conversion failed.
+    """
+    pdb_out = output_dir / (cif_path.stem + "_converted.pdb")
+    
+    try:
+        from Bio.PDB import MMCIFParser, PDBIO
+        # auth_residues=True ensures we use author residue numbering (matches C++ tool output)
+        parser = MMCIFParser(QUIET=True, auth_residues=True, auth_chains=True)
+        structure = parser.get_structure("structure", str(cif_path))
+        io = PDBIO()
+        io.set_structure(structure)
+        io.save(str(pdb_out))
+        if pdb_out.exists():
+            return pdb_out
+    except ImportError:
+        pass
+    except Exception as e:
+        warnings.warn(f"Failed to convert CIF to PDB: {e}")
+    
+    return None
+
+
 class InterfaceStringWriter:
     def _reformat(self, content: str, new_width: int = 50) -> str:
         """Reformat interface strings to a target width, preserving header/ruler style."""
@@ -333,9 +359,20 @@ class VMDBuilder:
         # Reorder sections based on their names
         lines = self._reorder_vmd_sections(lines)
         
+        # Handle CIF files - VMD doesn't support CIF well, convert to PDB
+        pdb_path = Path(pdb_file)
+        ext = pdb_path.suffix.lower()
+        structure_file = pdb_file
+        
+        if ext in ('.cif', '.mmcif'):
+            # Convert CIF to PDB for VMD compatibility
+            converted = _convert_cif_to_pdb(pdb_path, post_dir)
+            if converted:
+                structure_file = str(converted)
+        
         new_lines: List[str] = [
             '# Load protein structure\n',
-            f'mol new {pdb_file}\n',
+            f'mol new {structure_file}\n',
             'set mol1 [molinfo top]\n',
             'set molid(1) $mol1\n',
             '\n',
