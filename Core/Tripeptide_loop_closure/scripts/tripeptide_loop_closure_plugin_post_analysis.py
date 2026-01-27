@@ -28,9 +28,46 @@ import json
 import re
 import shutil
 import sys
+import warnings
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from datetime import datetime
+
+
+def _convert_cif_to_pdb(cif_path: Path, pdb_path: Path) -> bool:
+    """Convert a CIF/mmCIF file to PDB format using BioPython.
+
+    Uses auth_residues=True and auth_chains=True to preserve author
+    residue numbering, which is required for correct atom selection
+    in VMD (matching the residue IDs from SBL tools).
+
+    Parameters
+    ----------
+    cif_path : Path
+        Input CIF file path.
+    pdb_path : Path
+        Output PDB file path.
+
+    Returns
+    -------
+    bool
+        True if conversion succeeded, False otherwise.
+    """
+    try:
+        from Bio.PDB import PDBIO
+        from Bio.PDB.MMCIFParser import MMCIFParser
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            parser = MMCIFParser(QUIET=True, auth_residues=True, auth_chains=True)
+            structure = parser.get_structure("structure", str(cif_path))
+            io = PDBIO()
+            io.set_structure(structure)
+            io.save(str(pdb_path))
+        return True
+    except Exception as e:
+        print(f"Failed to convert CIF to PDB: {e}", file=sys.stderr)
+        return False
 
 
 class TripeptideLoopClosurePostAnalyzer:
@@ -285,9 +322,21 @@ class TripeptideLoopClosurePostAnalyzer:
                 # Load full structure (selected chains) as backbone if available
                 print(f"Preparing VMD visualization for input PDB: {self.input_pdb}")
                 if self.input_pdb and self.input_pdb.exists():
-                    f.write("# Load full structure backbone for selected chains\n")
-                    f.write(f"mol new \"{self.input_pdb}\"\n")
-                    f.write("mol rename top \"Structure\"\n")
+                    # Handle CIF files - convert to PDB for VMD compatibility
+                    if self.input_pdb.suffix.lower() in (".cif", ".mmcif"):
+                        local_struct = self.post_dir / (self.input_pdb.stem + ".pdb")
+                        if not _convert_cif_to_pdb(self.input_pdb, local_struct):
+                            print(f"Warning: Failed to convert {self.input_pdb.name} to PDB", file=sys.stderr)
+                            local_struct = None
+                    else:
+                        local_struct = self.post_dir / self.input_pdb.name
+                        if local_struct.resolve() != self.input_pdb.resolve():
+                            shutil.copy2(self.input_pdb, local_struct)
+                    
+                    if local_struct and local_struct.exists():
+                        f.write("# Load full structure backbone for selected chains\n")
+                        f.write(f"mol new \"{local_struct}\"\n")
+                        f.write("mol rename top \"Structure\"\n")
                     f.write("mol delrep 0 top\n")
                     chain_sel = self._vmd_chain_selection()
                     f.write(f"mol selection {chain_sel} and backbone\n")
@@ -362,13 +411,25 @@ class TripeptideLoopClosurePostAnalyzer:
 
                 # Load full structure (selected chains) as cartoon backbone if available
                 if self.input_pdb and self.input_pdb.exists():
-                    chain_sel = self._pymol_chain_selection()
-                    f.write("# Load full structure backbone for selected chains\n")
-                    f.write(f"cmd.load({_q(self.input_pdb)}, 'structure')\n")
-                    f.write("cmd.hide('everything', 'structure')\n")
-                    f.write(f"cmd.show('lines', f'structure and {chain_sel}')\n")
-                    # Color by residue index (residue identifier)
-                    f.write(f"cmd.spectrum('resi', selection=f'structure and {chain_sel}')\n\n")
+                    # Handle CIF files - convert to PDB for better compatibility
+                    if self.input_pdb.suffix.lower() in (".cif", ".mmcif"):
+                        local_struct = self.post_dir / (self.input_pdb.stem + ".pdb")
+                        if not _convert_cif_to_pdb(self.input_pdb, local_struct):
+                            print(f"Warning: Failed to convert {self.input_pdb.name} to PDB", file=sys.stderr)
+                            local_struct = None
+                    else:
+                        local_struct = self.post_dir / self.input_pdb.name
+                        if local_struct.resolve() != self.input_pdb.resolve():
+                            shutil.copy2(self.input_pdb, local_struct)
+                    
+                    if local_struct and local_struct.exists():
+                        chain_sel = self._pymol_chain_selection()
+                        f.write("# Load full structure backbone for selected chains\n")
+                        f.write(f"cmd.load({_q(local_struct.resolve())}, 'structure')\n")
+                        f.write("cmd.hide('everything', 'structure')\n")
+                        f.write(f"cmd.show('lines', f'structure and {chain_sel}')\n")
+                        # Color by residue index (residue identifier)
+                        f.write(f"cmd.spectrum('resi', selection=f'structure and {chain_sel}')\n\n")
 
                 # Load each solution
                 for i, pdb_file in enumerate(solutions):
@@ -423,22 +484,31 @@ class TripeptideLoopClosurePostAnalyzer:
 
             # Include full structure first if available
             if self.input_pdb and self.input_pdb.exists():
-                full_local = self.post_dir / self.input_pdb.name
-                try:
-                    if full_local.resolve() != self.input_pdb.resolve():
-                        shutil.copy2(self.input_pdb, full_local)
-                except Exception:
-                    full_local = self.input_pdb
-                chain_sel = self._ngl_chain_selection()
-                # Base descriptor with initial backbone representation for selected chains
-                structures_desc.append({
-                    "file": full_local.name,
-                    "name": "Structure",
-                    "rep": "backbone",
-                    "selection": chain_sel,
-                    "colorScheme": "residueindex",
-                    "visible": True
-                })
+                # Handle CIF files - convert to PDB for better compatibility
+                if self.input_pdb.suffix.lower() in (".cif", ".mmcif"):
+                    full_local = self.post_dir / (self.input_pdb.stem + ".pdb")
+                    if not _convert_cif_to_pdb(self.input_pdb, full_local):
+                        print(f"Warning: Failed to convert {self.input_pdb.name} to PDB", file=sys.stderr)
+                        full_local = None
+                else:
+                    full_local = self.post_dir / self.input_pdb.name
+                    try:
+                        if full_local.resolve() != self.input_pdb.resolve():
+                            shutil.copy2(self.input_pdb, full_local)
+                    except Exception:
+                        full_local = self.input_pdb
+                
+                if full_local and full_local.exists():
+                    chain_sel = self._ngl_chain_selection()
+                    # Base descriptor with initial backbone representation for selected chains
+                    structures_desc.append({
+                        "file": full_local.name,
+                        "name": "Structure",
+                        "rep": "backbone",
+                        "selection": chain_sel,
+                        "colorScheme": "residueindex",
+                        "visible": True
+                    })
 
             # Add each solution as a structure with a default licorice base rep
             for i, pdb_file in enumerate(solutions, start=1):
