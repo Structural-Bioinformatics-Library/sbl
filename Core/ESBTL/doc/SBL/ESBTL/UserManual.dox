@@ -7,14 +7,55 @@
 
 \sbl_add_logo_legend{ESBTL}
 
-\sbl_add_authors{J. Bernauer, F. Cazals and S. Loriot}
+\sbl_add_authors{J. Bernauer, F. Cazals and S. Loriot and S. Guo}
 
 \tableofcontents
 
 \section esbtl_intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-ESBTL File formats: PDB and mmCIF
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Molecular systems are (generally) loaded from PDB/mmCIF files:
+
+\li  The (legacy) PDB format: the reference format for biomolecules whose
+  structure has been resolved and are deposited in the Protein Data
+  Bank ( <a href="http://www.rcsb.org">PDB website</a>).
+
+\li The 
+<a HREF="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/beginner%E2%80%99s-guide-to-pdb-structures-and-the-pdbx-mmcif-format"> mmCIF</a> file format.
+
+\li The <a HREF="https://mmcif.wwpdb.org/ "> mmCIF</a> which is now the 
+default format for the Protein Data Bank.
+
+The former is simple and easy to parse; the latter is much more complex/verbose, and requires more efforts.
+
+We therefore use two different parsers: ESBTL for PDB files, and 
+<a HREF="https://pdb-redo.github.io/libcifpp/"> cifpp</a> for mmCIF files.
+The former is optimized for PDB files and about 20 times faster than the latter.
+
+These parser are integrated in a unified parser which uses ESBTL for
+PDB files, and cifpp for mmCIF files--see details below.  This unified
+parser delivers a molecular system, as detailed in the package
+\sbl_ref_package{Molecular_system}.
+
+
+\tored{FC: check this. For molecules other than peptides and proteins,  we use the MOL format
+-- see  section \ref end-user-tuto-data-beyond 
+and <a href="https://en.wikipedia.org/wiki/Chemical_table_file">MOL format</a>.}
+
+
+
+\subsection sec-ESBTL The ESBTL parser
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 ESBTL (Easy Structural Biology Template Library) is a lightweight C++ header-only library 
-for handling PDB data with a data structure suitable for geometric analysis and advanced constructions.
+for handling PDB data with a data structure suitable for geometric analysis and advanced 
+constructions \cite loriot2010esbtl.
 The parser and data model provided by this library allows adequate treatment of usually discarded 
 information (insertion codes, atom occupancy, etc.) while still being able to detect badly formatted files.
 
@@ -24,19 +65,27 @@ which is significantly faster than the generic CIF parser (libcifpp) for PDB for
 
 For more information about the original ESBTL library, see http://esbtl.sf.net.
 
-\section esbtl_architecture Architecture
+\subsection sec-cifpp The cifpp parser
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This C++ parser is described in the library <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> library.
+
+
+
+\section esbtl_all ESBTL
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection esbtl_architecture Architecture
+
 
 The package provides the following main components:
 
 - **T_ESBTL_molecular_system_loader**: A fast PDB-specific loader using ESBTL's optimized line-by-line parser.
   Outputs `SBL::CSB::Molecular_system` objects compatible with the rest of SBL.
 
-- **T_Unified_molecular_system_loader**: A unified loader that automatically selects the best parser 
-  based on file extension:
-  - `.pdb`, `.ent` files → ESBTL (fast)
-  - `.cif`, `.mmcif` files → libcifpp
 
-\section esbtl_hierarchy Hierarchical Data Structure
+
+\subsection esbtl_hierarchy Hierarchical Data Structure
 
 ESBTL provides access to a hierarchical data structure representing molecular systems:
 
@@ -51,7 +100,8 @@ System
 The types `ESBTL::Default_system`, `ESBTL::Default_system::Model`, `ESBTL::Default_system::Chain`, 
 `ESBTL::Default_system::Residue` and `ESBTL::Default_system::Atom` provide access to all hierarchy levels.
 
-\section esbtl_dataflow Data Flow
+\subsection esbtl_dataflow Data Flow
+
 
 The unified loader dispatches to the appropriate parser based on file extension:
 
@@ -82,7 +132,8 @@ The unified loader dispatches to the appropriate parser based on file extension:
                             └─────────────────────────────┘
 \endverbatim
 
-\section esbtl_mcs_integration Integration with Molecular Covalent Structure
+\subsection esbtl_mcs_integration Integration with Molecular Covalent Structure
+
 
 The `T_Molecular_covalent_structure_loader` now inherits from `T_Unified_molecular_system_loader`,
 enabling automatic ESBTL-based parsing for PDB files throughout the MCS loading pipeline:
@@ -97,7 +148,8 @@ T_Molecular_covalent_structure_loader (builds MCS using appropriate builder)
 T_Unified_molecular_system_loader (base class - uses ESBTL for PDB, libcifpp for CIF)
 \endverbatim
 
-\section esbtl_reading Reading a PDB File
+\subsection esbtl_reading Reading a PDB File
+
 
 Reading a PDB file with ESBTL is performed in four stages:
 
@@ -106,7 +158,7 @@ Reading a PDB file with ESBTL is performed in four stages:
 3. A builder is used to fill the system container (see `ESBTL::All_atom_system_builder`).
 4. An occupancy policy has to be chosen (see Occupancy policies).
 
-\subsection esbtl_reading_example Example using ESBTL directly
+\subsubsection esbtl_reading_example Example using ESBTL directly
 
 \code{.cpp}
 #include <ESBTL/default.h>
@@ -119,6 +171,40 @@ std::vector<ESBTL::Default_system> systems;
 ESBTL::All_atom_system_builder<ESBTL::Default_system> builder(systems, sel.max_nb_systems());
 ESBTL::read_a_pdb_file(filename, sel, builder, Accept_none_occupancy_policy());
 \endcode
+
+\subsection esbtl_iterators Iterators
+
+
+Once a system has been built, iterators are provided to access the hierarchy information from any 
+higher level. For 'Father' standing for either System, Model, Chain or Residue, and 'Son' standing 
+for either Model, Chain, Residue or Atom, the following are provided:
+
+- Iterator types: `Father::Sons_const_iterator` and `Father::Sons_iterator`
+- Functions: `Father::sons_begin()`, `Father::sons_end()`
+
+Note that the hierarchy must be respected (e.g., if 'Father' is System, 'Son' can only be Model).
+
+
+
+\subsection esbtl_line_selectors Line Selectors
+
+Line selectors allow filtering atoms during the parsing stage. Each selection can be stored 
+within a different system. ESBTL provides `ESBTL::Generic_line_selector` for custom filtering 
+based on atom properties.
+
+
+\section sec-ESBTL-unified Unified loader
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection esbtl_unified_architecture Architecture
+
+- **T_Unified_molecular_system_loader**: A unified loader that automatically selects the best parser 
+  based on file extension:
+  - `.pdb`, `.ent` files → ESBTL (fast)
+  - `.cif`, `.mmcif` files → libcifpp
+
+
+\fc{the coherence of options ie occupancy policy etc should be discussed}
 
 \subsection esbtl_unified_example Example using the Unified Loader
 
@@ -134,18 +220,10 @@ loader.load(true, std::cout);
 auto& systems = loader.get_molecular_systems();
 \endcode
 
-\section esbtl_iterators Iterators
 
-Once a system has been built, iterators are provided to access the hierarchy information from any 
-higher level. For 'Father' standing for either System, Model, Chain or Residue, and 'Son' standing 
-for either Model, Chain, Residue or Atom, the following are provided:
+\subsection esbtl_occupancy Occupancy Policies
 
-- Iterator types: `Father::Sons_const_iterator` and `Father::Sons_iterator`
-- Functions: `Father::sons_begin()`, `Father::sons_end()`
-
-Note that the hierarchy must be respected (e.g., if 'Father' is System, 'Son' can only be Model).
-
-\section esbtl_occupancy Occupancy Policies
+\fc{are these coherent for esbtl and cifpp??}
 
 ESBTL provides several occupancy policies for handling atoms with alternate locations:
 
@@ -155,11 +233,6 @@ ESBTL provides several occupancy policies for handling atoms with alternate loca
 - `Max_occupancy_policy`: Keep only atoms with maximum occupancy (default in unified loader)
 - `Min_occupancy_policy`: Keep only atoms with minimum occupancy
 
-\section esbtl_line_selectors Line Selectors
-
-Line selectors allow filtering atoms during the parsing stage. Each selection can be stored 
-within a different system. ESBTL provides `ESBTL::Generic_line_selector` for custom filtering 
-based on atom properties.
 
 \sbl_end_package_user_manual{ESBTL}
 */

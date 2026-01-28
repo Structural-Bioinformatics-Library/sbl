@@ -82,7 +82,15 @@ Because a file may contain both proteins and nucleic acids, a loader is paramete
 a builder for proteins, and a builder for nucleic acids.</li>
 </ol>
 
-
+\sbl_begin{remark}
+Coarse grain levels are as follows:
+<ul>
+<li>0: none -- i.e. all atoms;</li>
+<li>1: heavy atoms only;</li>
+<li>2: one vertex/particle per residue;</li>
+<li>3: Martini coarse grain model.</li>
+</ul>
+\sbl_end{remark}
 
 \sbl_begin{comment}
 Three important data structures are provided by this package :
@@ -908,7 +916,8 @@ the main class, which creates the covalent structures, and associates coordinate
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-The loading of PDB and mmCIF files is described in the package  \sbl_ref_package{Molecular_system}.
+The loading of PDB and mmCIF files is described in the packages \sbl_ref_package{ESBTL}
+and   \sbl_ref_package{Molecular_system}.
 
 \subsection covalent-intro-format File formats
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

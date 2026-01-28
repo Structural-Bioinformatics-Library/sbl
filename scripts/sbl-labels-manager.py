@@ -204,7 +204,11 @@ class SBL_labels_doc_manager:
 
         fp.close()
 
-        print("Output labels in %s/sbl-dico-labels.txt" % self.output_dir)
+        ofpath = f"{self.output_dir}/sbl-dico-labels.txt"
+        print(f"Output labels in {ofpath}")
+        if self.options.view:
+            os.system( f"emacs {ofpath}")
+
 
 #i################################################################################
 #i################################################################################
@@ -235,6 +239,7 @@ parser.add_option("-r", dest="replace", help="String:replace")
 parser.add_option("-p", dest="package_labels", action="store_true", help="Recompute the dictionary of labels for packages")
 
 parser.add_option("--dry", dest="dry", action="store_true", default=False, help="Show cmd but do not execute it")
+parser.add_option("-v", "--view", dest="view", action="store_true", default=False, help="View the generated file(s)--e.g. labels")
 
 (options, args) = parser.parse_args()
 

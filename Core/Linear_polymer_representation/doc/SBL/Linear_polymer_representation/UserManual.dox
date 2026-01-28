@@ -88,7 +88,8 @@ are stored in the graph representing the molecule, but are not
 embedded.
 
 
-\sbl_begin{remark} As detailed in the package \sbl_ref_package{Molecular_system}, we use the library
+\sbl_begin{remark} As detailed in the package \sbl_ref_package{ESBTL}, we use the libraries
+ESBTL and 
 <a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> to parse PDB/mmCIF files.  Doing so, atom ids are set as follows:
 \verbatim
 class PDBFileParser : defines  int mAtomID = 0; (class member)
