@@ -204,7 +204,38 @@ based on atom properties.
   - `.cif`, `.mmcif` files → libcifpp
 
 
-\fc{the coherence of options ie occupancy policy etc should be discussed}
+\subsection esbtl_unified_options Loader Options
+
+The unified molecular system loader provides the following command-line options:
+
+\verbatim
+Molecular system loader:
+  -f [ --filename ] arg                 Input file(s) - PDB (.pdb, .ent) or CIF (.cif, .mmcif)
+  --water                               Load water molecules (default: false)
+  --hetatoms                            Load hetero-atoms (default: false)
+  --hydrogens                           Load hydrogen atoms (default: false)
+  -a [ --alternate ] arg (= )           Alternate location to use (default: first found)
+  -p [ --occupancy-policy ] arg (=4)    Occupancy policy: 1=all, 2=forbidden, 3=none, 4=max (default), 5=min
+  -B [ --B-factor-limit ] arg           Temperature factor limit (default: no limit)
+  --load-chains arg                     Chains to load (e.g., A,B,C)
+  --load-models arg                     Models to load (e.g., 1,2,3)
+  --use-esbtl                           Force ESBTL parser for all files (PDB format only)
+  --use-cifpp                           Force libcifpp parser for all files
+\endverbatim
+
+\subsubsection esbtl_unified_options_coherence Option Coherence Between Parsers
+
+All options behave consistently except the `--occupancy-policy` between ESBTL and libcifpp parsers:
+
+\tored{
+Summary of occupancy policy incoherence:
+- ESBTL applies policies to atoms WITHOUT alternate locations (rare edge case)
+- SBL CIF loader applies policies to atoms WITH alternate locations (common case)
+
+This means with `--occupancy-policy 4` (MAX):
+- Loading a `.pdb` file: alternate conformations are all kept
+- Loading a `.cif` file: only the max occupancy alternate is kept
+}
 
 \subsection esbtl_unified_example Example using the Unified Loader
 
