@@ -92,42 +92,45 @@ int main(int argv, char** argc){
          !chain.is_residue_heavy_atoms_embedded(*prevres) || !chain.is_residue_heavy_atoms_embedded(*res))
         continue;
       
-      valid_pairs++;
 
       std::string resname1 = (*prevres).residue_name();
       std::string resname2 = (*res).residue_name();
       
       // inline std::pair<bool, FT> get_phi_angle(const Residue& res) const;
-      double phi1 = chain.get_phi_angle(*prevres).second;
-      double psi1 = chain.get_psi_angle(*prevres).second;
-      double omega1 = chain.get_omega_angle_Cter(*prevres).second;
+      auto [phi1check, phi1] = chain.get_phi_angle(*prevres);
+      auto [psi1check, psi1]= chain.get_psi_angle(*prevres);
+      auto [omega1check, omega1] = chain.get_omega_angle_Cter(*prevres);
 
       Polypeptide_chain::Chi_iterator chi_angles_1 = chain.chi_angles_begin(*prevres);
 
-      double phi2 = chain.get_phi_angle(*res).second;
-      double psi2 = chain.get_psi_angle(*res).second;
-      double omega2 = chain.get_omega_angle_Cter(*res).second;
+      auto [phi2check, phi2] = chain.get_phi_angle(*res);
+      auto [psi2check, psi2] = chain.get_psi_angle(*res);
+      auto [omega2check, omega2] = chain.get_omega_angle_Cter(*res);
 
       Polypeptide_chain::Chi_iterator chi_angles_2 = chain.chi_angles_begin(*res);
 
-      std::string dirpath = "angle_values/" + resname1 + "_" + resname2;
-      std::filesystem::create_directory(dirpath);
-      std::ofstream outfile;
+      if (phi1check && psi1check && phi2check && psi2check){
+        valid_pairs++;
 
-      outfile.open(dirpath + "/" + protein_name, std::ios_base::app); // append instead of overwrite
+        std::string dirpath = "angle_values/" + resname1 + "_" + resname2;
+        std::filesystem::create_directory(dirpath);
+        std::ofstream outfile;
 
-      outfile << phi1 << ',' << psi1 << ',' << omega1;
-      for (Polypeptide_chain::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++){
-        outfile << ',' << (*it).get_dihedral_angle();
+        outfile.open(dirpath + "/" + protein_name, std::ios_base::app); // append instead of overwrite
+
+        outfile << phi1 << ',' << psi1 << ',' << omega1;
+        for (Polypeptide_chain::Chi_iterator it = chi_angles_1; it != chain.chi_angles_end(*prevres); it++){
+          outfile << ',' << (*it).get_dihedral_angle();
+        }
+
+        outfile << ',' << phi2 << ',' << psi2 << ',' << omega2;
+        for (Polypeptide_chain::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++){
+          outfile << ',' << (*it).get_dihedral_angle();
+        }
+
+        outfile << std::endl;
+        outfile.close();
       }
-
-      outfile << ',' << phi2 << ',' << psi2 << ',' << omega2;
-      for (Polypeptide_chain::Chi_iterator it = chi_angles_2; it != chain.chi_angles_end(*res); it++){
-        outfile << ',' << (*it).get_dihedral_angle();
-      }
-
-      outfile << std::endl;
-      outfile.close();
     }
 
     std::cout << "Collected " << valid_pairs << " pairs (out of " << total_pairs << ")\n";

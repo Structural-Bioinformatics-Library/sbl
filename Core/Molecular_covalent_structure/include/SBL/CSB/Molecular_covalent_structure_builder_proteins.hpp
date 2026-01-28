@@ -44,6 +44,7 @@ namespace SBL {
       unsigned m_coarse_level = 0;
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
+      bool m_residue_convert = false;
       Particle_info_builder m_info_builder;
 
     private:       
@@ -120,10 +121,13 @@ namespace SBL {
       template <class Residue>      
       inline void make_arginine(Residue& residue, Molecular_covalent_structure& S, Particle_rep anchor, int ter = 0) const;
 
+      template <class Residue>      
+      inline void make_selenomethionine(Residue& residue, Molecular_covalent_structure& S, Particle_rep anchor, int ter = 0) const;
+ 
 
     public:
-      T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0, bool allow_incomplete_chains=false)
-	: m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains) {}
+      T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false)
+	: m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_convert(residue_convert) {}
 
       // The 3 methods required by T_Molecular_covalent_structure_builder_generic
      template <class Residue_info>
@@ -355,6 +359,12 @@ namespace SBL {
       else if (residue_name == "HIS") { this->make_histidine(residue_info, S, anchor, ter); }
       else if (residue_name == "LYS") { this->make_lysine(residue_info, S, anchor, ter); }
       else if (residue_name == "ARG") { this->make_arginine(residue_info, S, anchor, ter); }
+      else if (residue_name == "MSE") { 
+        if (m_residue_convert)
+          this->make_methionine(residue_info, S, anchor, ter);
+        else
+          this->make_selenomethionine(residue_info, S, anchor, ter);
+      }
       else {
         std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
         b = false; // xfc: fixed this serious omission !!!
@@ -667,6 +677,51 @@ namespace SBL {
       S.add_bond(c_beta, c_gamma);
       S.add_bond(c_gamma, s_delta);
       S.add_bond(s_delta, c_epsilon);
+      
+      if(this->m_coarse_level > 0)
+        return;
+      Particle_rep ha = this->make_atom(residue, S, "HA", ter);
+      Particle_rep hb1 = this->make_atom(residue, S, "HB2", ter);
+      Particle_rep hb2 = this->make_atom(residue, S, "HB3", ter);
+      Particle_rep hg1 = this->make_atom(residue, S, "HG2", ter);
+      Particle_rep hg2 = this->make_atom(residue, S, "HG3", ter);
+      Particle_rep he1 = this->make_atom(residue, S, "HE1", ter);
+      Particle_rep he2 = this->make_atom(residue, S, "HE2", ter);
+      Particle_rep he3 = this->make_atom(residue, S, "HE3", ter);
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_gamma, hg1);
+      S.add_bond(c_gamma, hg2);
+      S.add_bond(c_epsilon, he1);
+      S.add_bond(c_epsilon, he2);
+      S.add_bond(c_epsilon, he3);
+
+      return;
+    }
+
+
+    template <class Molecular_covalent_structure>
+    template <class Residue>
+    void
+    T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
+    make_selenomethionine(Residue& residue, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter)const
+    {
+      if(this->m_coarse_level == 3)
+      {
+        Particle_rep p1 = this->make_atom(residue, S, "C5-MSE-1");
+        S.add_bond(c_alpha, p1);
+        return;
+      }
+      
+      Particle_rep c_beta = this->make_atom(residue, S, "CB", ter);
+      Particle_rep c_gamma = this->make_atom(residue, S, "CG", ter);
+      Particle_rep se_delta = this->make_atom(residue, S, "SE", ter);
+      Particle_rep c_epsilon = this->make_atom(residue, S, "CE", ter);
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, c_gamma);
+      S.add_bond(c_gamma, se_delta);
+      S.add_bond(se_delta, c_epsilon);
       
       if(this->m_coarse_level > 0)
         return;

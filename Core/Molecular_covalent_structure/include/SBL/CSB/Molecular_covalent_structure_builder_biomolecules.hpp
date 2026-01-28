@@ -48,6 +48,7 @@ namespace SBL {
     private:
       bool m_allow_incomplete_chains;
       unsigned m_coarse_level;
+      bool m_residue_convert;
       Particle_info_builder m_info_builder;
       MCS_builder_for_proteins      m_builder_prot;
       MCS_builder_for_nucleic_acids m_builder_na;
@@ -68,11 +69,12 @@ namespace SBL {
 
     public:
       
-      T_Molecular_covalent_structure_builder_for_biomolecules(unsigned coarse_level = 0, bool allow_incomplete_chains=false) :
+      T_Molecular_covalent_structure_builder_for_biomolecules(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false) :
 	m_allow_incomplete_chains(allow_incomplete_chains),
 	m_coarse_level(coarse_level),
-	m_builder_prot(coarse_level, allow_incomplete_chains),
-	m_builder_na(coarse_level, allow_incomplete_chains) {}
+  m_residue_convert(residue_convert),
+	m_builder_prot(coarse_level, allow_incomplete_chains, residue_convert),
+	m_builder_na(coarse_level, allow_incomplete_chains, residue_convert) {}
       
       template <class Residue_info>
       bool operator()(const std::map<std::string, std::vector<Residue_info>>& sys_res_ids, Molecular_covalent_structure& S); //  const;

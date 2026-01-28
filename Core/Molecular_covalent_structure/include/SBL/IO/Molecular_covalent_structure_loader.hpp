@@ -118,6 +118,10 @@ namespace SBL {
        */
       SET_AND_GET(allow_incomplete_chains, bool);
       /*!
+       * \brief By default, set to false, residue alternatives are added to the covalent structure as is
+       */
+      SET_AND_GET(residue_convert, bool);
+       /*!
        * \brief By default set to 0, loading every single atom as a particle in the Molecular_covalent_structure
        * \details 1 for loading heavy atoms only as particles, and 2 for loading residues as particles
        */
@@ -185,8 +189,16 @@ namespace SBL {
        */
       int make_covalent_structure_conformation_mapping(const typename Molecular_system::Model& model, Molecular_covalent_structure& mcs);
 
+      /*!
+       * \brief Converts special residues used in labeling to their corresponding natural residue equivalents in the molecular system
+       * \details Depending on the special residue, replace atoms with their natural residue equivalents. Then change the residue name to the natural residue name.
+       * \returns nothing
+       */
+      void convert_residues(typename Molecular_system::Model& model) ;
+
     protected:
       bool m_allow_incomplete_chains = false;
+      bool m_residue_convert = false;
       unsigned m_coarse_level = 0;
       double m_max_bond_distance = 3.;
       bool m_ss_bond_search = false;
@@ -226,7 +238,10 @@ namespace SBL {
               "Performs additional disulfide bonds calculations")
           ("allow-incomplete-chains",
               boost::program_options::value<bool>(&m_allow_incomplete_chains),
-              "Allows to build a Molecular covalent structure even if residues are missing");
+              "Allows to build a Molecular covalent structure even if residues are missing")
+          ("residue-convert",
+              boost::program_options::value<bool>(&m_residue_convert),
+              "Converts special residue used for labeling into natural residue equivalents");
 
       base_options.add(options);
 
@@ -262,6 +277,14 @@ namespace SBL {
 
       prefix_oss << "_ss_bond_search_";
       if (m_ss_bond_search) {
+        prefix_oss << "yes";
+      } else {
+        prefix_oss << "no";
+      }
+      prefix_oss << "_";
+
+      prefix_oss << "_residue_convert_";
+      if (m_residue_convert) {
         prefix_oss << "yes";
       } else {
         prefix_oss << "no";
@@ -546,6 +569,33 @@ namespace SBL {
       return i;
     }
 
+
+    template <class Molecular_covalent_structure_builder_>
+    void
+    T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
+    convert_residues(typename Molecular_system::Model& model) {
+
+      typename Molecular_system::Model::Residues_iterator rit = model.residues_begin(), rite = model.residues_end();
+
+
+      for( ; rit != rite; rit++) {
+        
+        auto ait = rit->atoms_begin(), aite = rit->atoms_end();
+
+        if (rit->residue_name() == "MSE"){
+          for( ; ait != aite; ait++) {
+
+            if (ait->atom_name() == "SE"){
+              ait->atom_name() = "SD";
+              ait->element() = "S";
+            }
+          }
+          rit->residue_name() = "MET";
+        }
+      }
+    }
+
+
     template <class Molecular_covalent_structure_builder_>
     void
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
@@ -579,7 +629,7 @@ namespace SBL {
 	// operator() does iterate, but dump into the same MCS !!!
         Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
-        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_allow_incomplete_chains);
+        Molecular_covalent_structure_builder mcs_builder(Self::m_coarse_level, Self::m_allow_incomplete_chains, Self::m_residue_convert);
         b = mcs_builder(chain_residue_info, mcs);
 
         if (!b) {
@@ -612,6 +662,11 @@ namespace SBL {
 
           Self::m_number_of_additional_ss_bonds[i] += add_ss_bonds(ss_bonds, mcs);
         }
+
+        // If the special residues incorporated for labeling purposes have been converted to their natural equivalent in the covalent structure
+        // Then we need to convert them in the molecular system
+        if (m_residue_convert)
+          Self::convert_residues(model);
 
         int index = Self::make_covalent_structure_conformation_mapping(model, mcs);
 

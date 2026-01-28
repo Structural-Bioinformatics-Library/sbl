@@ -62,7 +62,7 @@ namespace SBL {
 
     public:
 
-      inline T_Molecular_covalent_structure_builder_for_protein_martini(int coarse_level, bool allow_incomplete_chains);
+      inline T_Molecular_covalent_structure_builder_for_protein_martini(int coarse_level, bool allow_incomplete_chains, bool residue_convert);
 
     private:
       template <class Residue>
@@ -169,7 +169,7 @@ namespace SBL {
 
     template <class Molecular_covalent_structure>
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
-    T_Molecular_covalent_structure_builder_for_protein_martini(int coarse_level, bool allow_incomplete_chains)
+    T_Molecular_covalent_structure_builder_for_protein_martini(int coarse_level, bool allow_incomplete_chains, bool residue_convert)
     {
     }
 

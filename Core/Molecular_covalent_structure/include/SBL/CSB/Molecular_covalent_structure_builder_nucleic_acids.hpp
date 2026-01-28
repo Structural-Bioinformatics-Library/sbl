@@ -43,6 +43,7 @@ namespace SBL {
       unsigned m_coarse_level = 0;
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
+      bool m_residue_convert = false;
       Particle_info_builder m_info_builder;
       
     private:
@@ -75,8 +76,8 @@ namespace SBL {
       
     public:
       
-      T_Molecular_covalent_structure_builder_for_nucleic_acids(unsigned coarse_level = 0, bool allow_incomplete_chains=false) : 
-	m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains) {}
+      T_Molecular_covalent_structure_builder_for_nucleic_acids(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false) : 
+	m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_convert(residue_convert) {}
 
 	// The 3 methods required by T_Molecular_covalent_structure_builder_generic
       template <class Residue_info>
