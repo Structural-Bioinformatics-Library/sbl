@@ -313,13 +313,13 @@ Assume there are \eql{n} residues. Spectral clustering requires
 clustering \eql{n} unit vectors on the sphere \eql{\Sd{k-1}}.  Recall
 that in \latex{\kmeans} or k-medoids, one assigns a data point to the nearest
 center.  To assess whether this assignment is stable, one computes the
-ratio of distances to the first and second nearest centers.  (When
-clusters are well separated, this ratio should be small.)  This
+ratio of distances to the first and second nearest centers: when
+clusters are well separated, this ratio should be small.  This
 average ratio for \eql{n} points is denoted \eql{\kmratiokn{k}{n}}.  To
 compare this value to a null model, let \eql{\kmratiorefkn{k}{n}} be
 the same computed for \eql{n} random points \eql{\Sd{k-1}} -- these
-reference values are called prefactors in the sequel.  The \latex{\spectrus} fitness
-score retained for that value of \eql{k} reads as
+reference values are called prefactors in the sequel.  The 
+final normalized score--the larger the better,  reads as:
 
 \anchor eq-spectrusscore
 \f{equation}
@@ -348,13 +348,14 @@ into SSE is not the goal pursued.
 
 \sbl_begin{remark}
 With respect to \ref eq-spectrusscore .
-Eq. (2) in the Spectrus paper  \cite ponzoni2015spectrus uses a ratio of distances
-dist_to_second_nearest_neighbor(NN)/dist_to_first_nearest_neighbor(NN) and therefore a normalization
-rho(Q)/rho_ref(Q) -- the larger the better.
+Equation (2) in the Spectrus paper  \cite ponzoni2015spectrus 
+actually uses the ratio
+
+rho=dist_to_second_nearest_neighbor/dist_to_first_nearest_neighbor, and therefore a normalization
+rho(Q)/rho(Q_ref), the larger the better.
  Since the ratio dist_to_second_NN/dist_to_first_NN is numerically unstable,
-we  use instead dist_to_first_NN/dist_to_second_NN, with two implications:
-(i) the smaller the better, and (ii) the normalization becomes rho_ref(Q)/rho(Q)
--- whence Eq. \ref eq-spectrusscore.
+we  use instead dist_to_first_NN/dist_to_second_NN -- the smaller the score the better.
+The normalized scores becomes rho(Q)/rho(Q_ref), and like Spectrus, the larger the better.
 \sbl_end{remark}
 
 \subsection sec-spectraldom-opt-params Hyper-parameters: comments
