@@ -433,21 +433,20 @@ class SpectraldomPostAnalyzer:
         except Exception as e:
             return False, f"Failed to read log file: {e}", []
 
-        start_pattern = r"=== \(vmd\) Commands for local maxima--in order of decreasing score:"
-        end_pattern = r"--- Spectraldom-run\.py analysis done"
-        start_match = re.search(start_pattern, content, re.IGNORECASE)
-        if not start_match:
-            return False, "Local maxima section not found in log file", []
-        start_pos = start_match.end()
-        end_match = re.search(end_pattern, content[start_pos:], re.IGNORECASE)
-        if end_match:
-            section = content[start_pos:start_pos + end_match.start()]
-        else:
-            section = content[start_pos:]
-        vmd_pattern = r"vmd\s+-e\s+\S*k(\d+)\.vmd"
-        matches = re.findall(vmd_pattern, section, re.IGNORECASE)
+        # Parse the "K values for local maxima:" line which has k-values in decreasing score order
+        # Example: K values for local maxima: [np.int64(6), np.int64(2), np.int64(8)]
+        k_values_pattern = r"K values for local maxima:\s*\[([^\]]+)\]"
+        k_values_match = re.search(k_values_pattern, content)
+        if not k_values_match:
+            return False, "K values for local maxima not found in log file", []
+        
+        # Extract individual k-values from the matched group
+        # Handles formats like: np.int64(6), np.int64(2) or just 6, 2
+        k_list_str = k_values_match.group(1)
+        k_pattern = r"(?:np\.int64\()?(\d+)\)?"
+        matches = re.findall(k_pattern, k_list_str)
         if not matches:
-            return False, "No local maxima k-values found in log file", []
+            return False, "No k-values found in local maxima list", []
         maxima_list = matches
         return True, f"Found {len(maxima_list)} local maxima: {', '.join(maxima_list)}", maxima_list
 
