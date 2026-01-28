@@ -1031,6 +1031,23 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 molecule from the input PDB / mmCIF file,</li>
 </ul>
 
+\subsection mcs-loader-RC Converting special residue
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Special residues can be present in biomolecule files replacing natural equivalents.
+Most of the time, these were incorporated artificially for labeling purposes.
+For some of these special residues, we provide the possibility of either loading them directly
+or replacing them with their natural counterparts.
+
+Currently the list of supported residues is the following:
+<ul>
+
+<li> Selenomethionine (MSE) : amino acid similar to methionine, with a selenium 
+atom instead of sulfur. This amino acid is often artificially incorporated 
+instead of methionine to help during the crystallography. Can be replaced with 
+Methionine (MET).
+</ul>
+
 \section mcs-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
