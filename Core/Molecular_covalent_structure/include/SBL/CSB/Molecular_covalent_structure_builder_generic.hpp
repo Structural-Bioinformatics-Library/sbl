@@ -45,12 +45,13 @@ namespace SBL {
       unsigned m_coarse_level = 0;
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
+      bool m_residue_convert = false;
       Particle_info_builder m_info_builder;
       Specialized_cov_struct_builder m_cs_builder;
       
     public:
       
-      T_Molecular_covalent_structure_builder_generic(unsigned coarse_level = 0, bool allow_incomplete_chains=false) : m_cs_builder(coarse_level, allow_incomplete_chains) {}
+      T_Molecular_covalent_structure_builder_generic(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false) : m_cs_builder(coarse_level, allow_incomplete_chains, residue_convert) {}
 
       template <class Residue_info>
       bool make_residues(const std::vector<Residue_info>& residue_infos, Molecular_covalent_structure& S) const;

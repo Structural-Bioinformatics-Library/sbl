@@ -1024,7 +1024,6 @@ builder to create the covalent structure. This class has four template
 parameters, all having a default type :
 
 <ul>
-
 <li>\sbl_tparam{MolecularCovalentStructure} : representation of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure \<\> (the parameter
@@ -1039,6 +1038,29 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 <li>\sbl_tparam{MolecularSystem} : representation of the loaded
 molecule from the input PDB / mmCIF file,</li>
 </ul>
+
+\subsection mcs-loader-RC Converting special residues
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Special residues can be present in biomolecules.  In general, these
+are incorporated artificially for labeling purposes in
+crystallographic studies -- molecular replacement.  For some of these
+special residues, we provide the possibility of either loading them
+directly or replacing them with their natural counterparts.
+
+Currently the list of supported residues is the following:
+<ul>
+
+<li> Selenomethionine (MSE) : amino acid similar to methionine, with a selenium 
+atom instead of sulfur. This amino acid is often artificially incorporated 
+instead of methionine to help during the crystallography. Can be replaced with 
+Methionine (MET).
+</ul>
+
+\sbl_begin{remark}
+The conversion from seleno-cystein to cystein will be added upon request, and likewise 
+for other non standard residues.
+\sbl_end{remark}
 
 \section mcs-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

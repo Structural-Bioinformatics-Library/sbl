@@ -319,7 +319,7 @@ int main(int argv, char** argc){
   parse_command_line(argv, argc, loader);
   bool b = loader.load(true, std::cout);
   
-  if(!b)
+  if(!b || loader.get_protein_representations().size() == 0)
     return -1;
 
   Protein_representation& prot = *(loader.get_protein_representations()[0]);
