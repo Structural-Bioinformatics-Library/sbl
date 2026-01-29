@@ -320,9 +320,23 @@ namespace SBL {
           are_options_valid = false;
         }
       }
-        // Ensures that the models to load, if provided, are provided for all files
+      // Also check if chains were set via API (not just command-line option)
+      if (!m_loaded_chains.empty()) {
+        if (m_loaded_chains.size() != m_loaded_file_paths.size()) {
+          message += " If chains are provided, the number of sets of chains must match the number of files.";
+          are_options_valid = false;
+        }
+      }
+      // Ensures that the models to load, if provided, are provided for all files
       if (!m_loaded_models_option.empty()) {
         if (m_loaded_models_option.size() != m_loaded_file_paths.size()) {
+          message += " If model ids are provided, the number of sets of model ids must match the number of files.";
+          are_options_valid = false;
+        }
+      }
+      // Also check if models were set via API (not just command-line option)
+      if (!m_loaded_models.empty()) {
+        if (m_loaded_models.size() != m_loaded_file_paths.size()) {
           message += " If model ids are provided, the number of sets of model ids must match the number of files.";
           are_options_valid = false;
         }
