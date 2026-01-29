@@ -217,12 +217,6 @@ Molecular system loader:
   --use-cifpp                           Force libcifpp parser for all files
 \endverbatim
 
-\subsection esbtl_unified_options_coherence Option Coherence Between Parsers
-
-All options behave consistently except the `--occupancy-policy` between ESBTL and libcifpp parsers, 
-as explained below.
-
-
 \subsection esbtl_unified_example Example using the Unified Loader
 
 \code{.cpp}
@@ -296,15 +290,28 @@ atoms based on `label_alt_id` (alternate location identifier in CIF format).
 
 \subsubsection esbtl_occ_example Example
 
-Consider this structure with two alternate positions for CA, loaded with `OP_MAX`:
+Consider this structure with two alternate positions for CA:
 
 \verbatim
 ATOM    145  CA AALA A  20      10.123  20.456  30.789  0.60 15.00           C
 ATOM    146  CA BALA A  20      10.456  20.123  30.456  0.40 18.00           C
 \endverbatim
 
+With `--occupancy-policy 1` (ALL), both PDB and CIF loaders will keep BOTH atoms 
+(all alternate positions are preserved).
+
+With `--occupancy-policy 2` (NONE), both PDB and CIF loaders will discard BOTH atoms
+(atoms 145 and 146) because they have alternate locations. Only atoms with a single 
+position (no alternate location indicator) are kept.
+
 With `--occupancy-policy 3` (MAX), both PDB and CIF loaders will keep only the atom 
-with occupancy 0.60 (alternate A), discarding the one with 0.40 (alternate B).
+with the highest occupancy: 0.60 (alternate A), discarding the one with 0.40 (alternate B).
+
+With `--occupancy-policy 4` (MIN), both PDB and CIF loaders will keep only the atom 
+with the lowest occupancy: 0.40 (alternate B), discarding the one with 0.60 (alternate A).
+
+\note When multiple alternates have the same occupancy value, the B-factor is used as 
+a tie-breaker (lowest B-factor wins) for both PDB and CIF loaders.
 
 However, for an atom with only one position:
 \verbatim

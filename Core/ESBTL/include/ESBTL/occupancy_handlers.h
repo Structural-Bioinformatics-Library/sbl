@@ -37,6 +37,7 @@
 
 #include <set>
 #include <iostream>
+#include <limits>
 
 namespace ESBTL{
 
@@ -124,17 +125,41 @@ namespace ESBTL{
     class Min_or_max_occupancy_policy{
     protected:
 
-      typedef std::pair<int, std::string>                              System_index_line_pair;
-      typedef std::multimap<double, System_index_line_pair>            Occupancy_to_atom_map;
+      // Store system_index, line, and b_factor for each atom
+      struct Atom_info {
+        int system_index;
+        std::string line;
+        double b_factor;
+        Atom_info(int si, const std::string& l, double bf) : system_index(si), line(l), b_factor(bf) {}
+      };
+      
+      typedef std::multimap<double, Atom_info>                         Occupancy_to_atom_map;
       typedef std::map<std::string, Occupancy_to_atom_map>             Atom_key_to_occupancy_map;
 
       Atom_key_to_occupancy_map keys_map;
       
-      void add_key(const std::string& key, double occupancy_value,const std::string& line,int system_index){
+      void add_key(const std::string& key, double occupancy_value, const std::string& line, int system_index, double b_factor){
         typename Atom_key_to_occupancy_map::iterator it= keys_map.find(key);
         if (it==keys_map.end())
 	  it = keys_map.insert(std::make_pair(key, Occupancy_to_atom_map())).first;
-	it->second.insert(std::make_pair(occupancy_value, System_index_line_pair(system_index, line)));
+	it->second.insert(std::make_pair(occupancy_value, Atom_info(system_index, line, b_factor)));
+      }
+      
+      // Helper to select best atom among those with same occupancy using B-factor as tie-breaker
+      static typename Occupancy_to_atom_map::const_iterator 
+      select_best_with_bfactor(typename Occupancy_to_atom_map::const_iterator begin,
+                               typename Occupancy_to_atom_map::const_iterator end,
+                               double target_occupancy) {
+        typename Occupancy_to_atom_map::const_iterator best = end;
+        double best_bfactor = std::numeric_limits<double>::max();
+        
+        for (typename Occupancy_to_atom_map::const_iterator it = begin; it != end; ++it) {
+          if (it->first == target_occupancy && it->second.b_factor < best_bfactor) {
+            best = it;
+            best_bfactor = it->second.b_factor;
+          }
+        }
+        return best;
       }
       
     public:
@@ -148,6 +173,7 @@ namespace ESBTL{
         
         // Atoms with alternate location are postponed for later selection based on occupancy
         double occupancy_value=line_format.get_occupancy(line);
+        double b_factor=line_format.get_temperature_factor(line);
 	//make a key from the line:
 	std::ostringstream oss;
 	oss << ESBTL::get_chain_identifier(std::make_pair(line_format, line)) << "-"
@@ -155,7 +181,7 @@ namespace ESBTL{
 	    << ESBTL::get_atom_name(std::make_pair(line_format, line));
 	if(ESBTL::get_insertion_code(std::make_pair(line_format, line)) != ' ')
 	  oss << "-" << ESBTL::get_insertion_code(std::make_pair(line_format, line));
-	this->add_key(oss.str(), occupancy_value, line, system_index);
+	this->add_key(oss.str(), occupancy_value, line, system_index, b_factor);
 
         return DISCARD;
       }
@@ -168,25 +194,23 @@ namespace ESBTL{
         int lines_added=0;
 	for(typename Atom_key_to_occupancy_map::const_iterator it = keys_map.begin(); it != keys_map.end(); it++)
 	  {
-	    if((*it).second.size() > 1 &&
-	       ((*it).second.begin()->first == (++(*it).second.begin())->first ||
-		(*it).second.rbegin()->first == (++(*it).second.rbegin())->first))
-	      {
-		std::cerr << "Fatal error: The atom occupancy selection policy is ambiguous (same occupancy for two versions)\n";
-		std::cerr << (*(*it).second.rbegin()).second.second << std::endl;
-		std::cerr << (*(*it).second.begin()).second.second << std::endl;
-		exit(EXIT_FAILURE);
-	      }
+	    const Occupancy_to_atom_map& occ_map = it->second;
+	    typename Occupancy_to_atom_map::const_iterator selected;
+	    
+	    if(take_max) {
+	      // For max: get the highest occupancy value and select by lowest B-factor among ties
+	      double max_occ = occ_map.rbegin()->first;
+	      selected = select_best_with_bfactor(occ_map.begin(), occ_map.end(), max_occ);
+	    } else {
+	      // For min: get the lowest occupancy value and select by lowest B-factor among ties
+	      double min_occ = occ_map.begin()->first;
+	      selected = select_best_with_bfactor(occ_map.begin(), occ_map.end(), min_occ);
+	    }
 	    
 	    ++lines_added;
-	    if(take_max)
-	      builder.interpret_line(Line_format((*(*it).second.rbegin()).second.second), 
-				     (*(*it).second.rbegin()).second.second, 
-				     (*(*it).second.rbegin()).second.first);
-	    else
-	      builder.interpret_line(Line_format((*(*it).second.begin()).second.second), 
-				     (*(*it).second.begin()).second.second, 
-				     (*(*it).second.begin()).second.first);
+	    builder.interpret_line(Line_format(selected->second.line), 
+				   selected->second.line, 
+				   selected->second.system_index);
 	  }
             
         return lines_added;
@@ -200,7 +224,7 @@ namespace ESBTL{
     * is kept if its occupancy value corresponds to the highest found while reading a molecular structure.
     * Note that if a line have been discarded by the selector, then its occupancy value have not been taken
     * into account for computing the maximum. 
-    * In case of ambiguous maximum (0.5), the program will crash with an error message.
+    * In case of ambiguous maximum (same occupancy values), the atom with the lowest B-factor is selected.
     * @tparam Line_format is a helper class to read molecular data files such as ESBTL::PDB::Line_format.
     * \ingroup occpol
     */    
@@ -212,7 +236,7 @@ namespace ESBTL{
     * is kept if its occupancy value corresponds to the lowest found while reading a molecular structure.
     * Note that if a line have been discarded by the selector, then its occupancy value have not been taken
     * into account for computing the minimum.
-    * In case of ambiguous minimum (0.5), the program will crash with an error message.
+    * In case of ambiguous minimum (same occupancy values), the atom with the lowest B-factor is selected.
     * @tparam Line_format is a helper class to read molecular data files such as ESBTL::PDB::Line_format.
     * \ingroup occpol
     */

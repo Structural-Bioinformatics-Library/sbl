@@ -275,7 +275,7 @@ int main(int argc, char *argv[])
             std::size_t nb_kept_ids = 0;
             std::size_t exp_nb_kept_ids = 3;
 
-            std::set<std::size_t> removed_ids = {16, 20, 21, 26};
+            std::set<std::size_t> removed_ids = {17, 20, 21, 26};
 
             Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
             const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();
