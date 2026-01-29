@@ -207,13 +207,13 @@ int main(int argc, char *argv[])
         msl.set_loaded_hydrogens(false);
 
         {
-            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_4__B_max_";
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_3__B_max_";
             if(exp_output_prefix != msl.get_output_prefix()) { std::cerr << __LINE__ << std::endl; return -1; }
         }
 
         {
             msl.set_loaded_b_factor_limit(30);
-            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_4__B_30_";
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_3__B_30_";
             if(exp_output_prefix != msl.get_output_prefix()) { std::cerr << __LINE__ << std::endl; return -1; }
         }
     }
