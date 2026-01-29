@@ -155,8 +155,9 @@ public:
                 "Alternate coordinates: alternative to be used (default: first found).")
             ("occupancy-policy,p",
                 boost::program_options::value<unsigned>(&m_loaded_occupancy_mode),
-                "Selection policy for atoms with partial occupancy.\n"
-                "  1 = all, 2 = none, 3 = max (default), 4 = min")
+                "Selection policy for atoms with multiple alternate positions.\n"
+                "  1 = all, 2 = none, 3 = max (default), 4 = min\n"
+                "  Atoms with only one position are always kept.")
             ("B-factor-limit,B",
                 boost::program_options::value<double>(&m_loaded_b_factor_limit),
                 "Threshold for temperature factors (default: 80).")

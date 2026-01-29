@@ -416,7 +416,7 @@ namespace SBL
 
 	("occupancy-policy,p", 
 	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(3), 
-	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (none)\n -p 3 (max, default)\n -p 4 (min)\n")
+	 "Selection policy for atoms with multiple alternate positions.\nAllowed values are:\n -p 1 (all) \n -p 2 (none)\n -p 3 (max, default)\n -p 4 (min)\nAtoms with only one position are always kept.\n")
 
 	("B-factor-limit,B",
 	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),

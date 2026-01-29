@@ -63,17 +63,18 @@ namespace ESBTL{
    */
   
   /** This object provides no occupancy policy. This results in a crash of the application
-    * when an atom with no alternate location and with occupancy!=1 is encountered.
+    * when an atom with an alternate location is encountered (requires a policy to select among alternates).
+    * Atoms without alternate locations (single position) are always accepted.
     * @tparam Line_format is a helper class to read molecular data files such as ESBTL::PDB::Line_format.
     * \ingroup occpol
     */
   template <class Line_format>
   struct No_occupancy_policy{
     int add_or_postpone(const Line_format& line_format,const std::string& line,int system_index) const{
-      double occupancy_value=line_format.get_occupancy(line);
-      if (occupancy_value==1. || line_format.get_alternate_location(line)!=' ')
+      // Atoms without alternate location (single position) are always accepted
+      if (line_format.get_alternate_location(line)==' ')
         return system_index;
-      std::cerr << "Fatal error: Occupancy factor < 1. No occupancy selection policy is provided to handle line\n";
+      std::cerr << "Fatal error: Atom with alternate location encountered. No occupancy selection policy is provided to handle line\n";
       std::cerr << "<|" << line << "|>\n";
       exit(EXIT_FAILURE);
     }
@@ -97,16 +98,18 @@ namespace ESBTL{
     int finalize(Builder&) const {return 0;}
   };
 
-  /** This object provides a restrictive occupancy policy: All atoms are discarded.
+  /** This object provides a restrictive occupancy policy: All atoms with alternate locations are discarded.
+    * Atoms without alternate locations (single position) are always accepted.
     * @tparam Line_format is a helper class to read molecular data files such as ESBTL::PDB::Line_format.
     * \ingroup occpol
     */  
   template <class Line_format>
   struct Accept_none_occupancy_policy{
     int add_or_postpone(const Line_format& line_format,const std::string& line,int system_index) const {
-      double occupancy_value=line_format.get_occupancy(line);
-      if (occupancy_value==1. || line_format.get_alternate_location(line)!=' ')
+      // Atoms without alternate location (single position) are always accepted
+      if (line_format.get_alternate_location(line)==' ')
         return system_index;      
+      // Atoms with alternate location are discarded
       return DISCARD;
     }
     
@@ -139,10 +142,12 @@ namespace ESBTL{
       Min_or_max_occupancy_policy(){}
 
       int add_or_postpone(const Line_format& line_format,const std::string& line,int system_index){
-        double occupancy_value=line_format.get_occupancy(line);
-        if (occupancy_value==1. || line_format.get_alternate_location(line)!=' ')
+        // Atoms without alternate location (single position) are always accepted
+        if (line_format.get_alternate_location(line)==' ')
           return system_index;
         
+        // Atoms with alternate location are postponed for later selection based on occupancy
+        double occupancy_value=line_format.get_occupancy(line);
 	//make a key from the line:
 	std::ostringstream oss;
 	oss << ESBTL::get_chain_identifier(std::make_pair(line_format, line)) << "-"

@@ -259,94 +259,60 @@ ATOM    146  CA BALA A  20      10.456  20.123  30.456  0.40 18.00           C
                                                    occupancy  B-factor
 \endverbatim
 
-Two kinds of partial occupancy exist in PDB files:
-1. With alternate location (A/B/C...): Multiple conformations explicitly labeled (common)
-2. Without alternate location: Atom simply not always present (rare, problematic case)
+\subsubsection esbtl_occ_principle General Principle
+
+Occupancy policies apply ONLY to atoms with multiple alternate positions. 
+Atoms with a single position (no alternate location) are always kept, regardless of their occupancy value.
 
 \subsubsection esbtl_occ_policies Available Policies
 
-Both loaders use the same policy enumeration (`SBL::IO::Occ_pol`), but they target 
-completely different atom sets:
-
-\warning 
-- ESBTL policies only affect atoms WITHOUT alternate locations (rare edge case)
-- SBL CIF policies only affect atoms WITH alternate locations (common case)
-
-ESBTL behavior (for atoms with `occupancy != 1.0` AND `alt_loc == ' '`):
+Both loaders (ESBTL for PDB and libcifpp for CIF) use the same policy enumeration and apply 
+policies consistently to atoms with multiple alternate positions:
 
 | Policy | Value | Behavior |
 |--------|-------|----------|
-| `OP_ALL` | 1 | Accept all atoms (no filtering) |
-| `OP_NONE` | 2 | Discard these atoms (atoms with alternates are always kept) |
-| `OP_MAX` | 3 | Collect all, keep only max occupancy at end (crash if tie) |
-| `OP_MIN` | 4 | Collect all, keep only min occupancy at end (crash if tie) |
+| `OP_ALL` | 1 | Keep all alternate positions (no filtering) |
+| `OP_NONE` | 2 | Discard all alternate positions |
+| `OP_MAX` | 3 | Keep only the alternate with highest occupancy (B-factor tie-break, default) |
+| `OP_MIN` | 4 | Keep only the alternate with lowest occupancy (B-factor tie-break) |
 
-Note: Atoms with alternate locations (`alt_loc != ' '`) bypass all ESBTL policies and are always accepted.
-
-SBL CIF loader behavior (for atoms with `label_alt_id != "."`):
-
-| Policy | Value | Behavior |
-|--------|-------|----------|
-| `OP_ALL` | 1 | Accept all atoms (no filtering) |
-| `OP_NONE` | 2 | Erase atoms that have any occupancy field |
-| `OP_MAX` | 3 | Keep max occupancy alternate, B-factor tie-break (default) |
-| `OP_MIN` | 4 | Keep min occupancy alternate, B-factor tie-break |
-
-Note: Atoms without alternate locations bypass SBL CIF policies and are always accepted.
-
-\warning `OP_NONE` in the CIF loader erases atoms where `occupancy != ""`. Since most 
-atoms in CIF files have `occupancy=1.0` specified, this may discard nearly all atoms! 
-This behavior may be a bug or unintended.
+\note Atoms with only ONE position (no alternate location) are always kept, regardless 
+of the policy or their occupancy value. The policies only affect the selection among 
+multiple alternate positions of the same atom.
 
 
 \subsubsection esbtl_occ_impl Implementation Details
 
-ESBTL implements occupancy policies as template classes:
-- `Accept_all_occupancy_policy` → `OP_ALL`
-- `Accept_none_occupancy_policy` → `OP_NONE`
-- `Max_occupancy_policy` → `OP_MAX`
-- `Min_occupancy_policy` → `OP_MIN`
+ESBTL implements occupancy policies as template classes that only act on atoms with 
+multiple alternate positions:
+- `Accept_all_occupancy_policy` → `OP_ALL`: keeps all alternates
+- `Accept_none_occupancy_policy` → `OP_NONE`: discards all alternates  
+- `Max_occupancy_policy` → `OP_MAX`: keeps highest occupancy alternate
+- `Min_occupancy_policy` → `OP_MIN`: keeps lowest occupancy alternate
 
-SBL's CIF loader (`T_Molecular_system_loader`) does not use libcifpp's native 
-occupancy policy API. Instead, it implements custom filtering by directly querying 
-and erasing atoms from the `cif::datablock`.
-
-Comparison with libcifpp's native policies:
-
-| libcifpp Native | SBL Equivalent | Compatible? |
-|-----------------|----------------|-------------|
-| `ALL` | `OP_ALL` | Yes |
-| `MAX` | `OP_MAX` | Yes (same tie-breaking: B-factor, then first) |
-| `MIN` | `OP_MIN` | Yes (same tie-breaking) |
-| `UNOCCUPIED` | — | No SBL equivalent |
-| — | `OP_NONE` | Problematic: erases atoms with ANY occupancy field |
+SBL's CIF loader (`T_Molecular_system_loader`) implements the same policies by filtering 
+atoms based on `label_alt_id` (alternate location identifier in CIF format).
 
 
-\subsubsection esbtl_occ_example Example: Same Structure, Different Results
+\subsubsection esbtl_occ_example Example
 
-Consider this structure loaded with `OP_MAX`:
+Consider this structure with two alternate positions for CA, loaded with `OP_MAX`:
 
 \verbatim
 ATOM    145  CA AALA A  20      10.123  20.456  30.789  0.60 15.00           C
 ATOM    146  CA BALA A  20      10.456  20.123  30.456  0.40 18.00           C
 \endverbatim
 
-| Load as... | Parser | Result | Why? |
-|------------|--------|--------|------|
-| `.pdb` | ESBTL | Both atoms kept | Atoms have alternates → bypass ESBTL policy |
-| `.cif` | SBL CIF | Only 0.60 atom kept | Atoms have alternates → SBL applies MAX |
+With `--occupancy-policy 3` (MAX), both PDB and CIF loaders will keep only the atom 
+with occupancy 0.60 (alternate A), discarding the one with 0.40 (alternate B).
 
-\subsubsection esbtl_occ_final Take home message
+However, for an atom with only one position:
+\verbatim
+ATOM    147  CB  ALA A  20      11.000  21.000  31.000  0.80 12.00           C
+\endverbatim
 
-\tored{
-Summary of occupancy policy incoherence:
-- ESBTL applies policies to atoms WITHOUT alternate locations (rare edge case)
-- SBL CIF loader applies policies to atoms WITH alternate locations (common case)
-
-This means with `--occupancy-policy 3` (MAX):
-- Loading a `.pdb` file: alternate conformations are all kept
-- Loading a `.cif` file: only the max occupancy alternate is kept
-}
+This atom is always kept regardless of the policy, even though its occupancy is 0.80 < 1.0.
+The occupancy policy only applies when choosing among multiple alternate positions.
 
 
 \sbl_end_package_user_manual{ESBTL}

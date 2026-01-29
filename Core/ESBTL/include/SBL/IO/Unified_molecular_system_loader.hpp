@@ -92,7 +92,8 @@ public:
                 "Alternate location to use (default: first found)")
             ("occupancy-policy,p",
                 boost::program_options::value<unsigned>(&m_loaded_occupancy_mode)->default_value(3),
-                "Occupancy policy: 1=all, 2=none, 3=max (default), 4=min")
+                "Policy for atoms with multiple alternate positions: 1=all, 2=none, 3=max (default), 4=min.\n"
+                "Atoms with only one position are always kept.")
             ("B-factor-limit,B",
                 boost::program_options::value<double>(&m_loaded_b_factor_limit),
                 "Temperature factor limit (default: no limit)")
