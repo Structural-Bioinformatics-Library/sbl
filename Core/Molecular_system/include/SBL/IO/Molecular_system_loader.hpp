@@ -283,7 +283,7 @@ namespace SBL {
           ("alternate,a",                            boost::program_options::value<char>(&this->m_loaded_alternate_selected),
               "Alternate coordinates: alternative to be used (default is : first found is used).")
           ("occupancy-policy,p",                         boost::program_options::value<unsigned>(&this->m_loaded_occupancy_mode),
-              "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbidden)\n -p 3 (none)\n -p 4 (max, default)\n -p 5 (min)\n")
+              "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (none)\n -p 3 (max, default)\n -p 4 (min)\n")
           ("B-factor-limit,B",                            boost::program_options::value<double>(&this->m_loaded_b_factor_limit),
               "Threshold for temperature factors (default max value is 80).")
           ("load-chains",
@@ -543,10 +543,6 @@ namespace SBL {
             // By default, cif loads all atoms regardless of the occupancy factor
             // regarless of the existence of an alternate location
             // does nothing
-          } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
-            // By default, cif loads all atoms regardless of the occupancy factor
-            // regarless of the existence of an alternate location
-            // does nothing
           } else if (m_loaded_occupancy_mode == OP_NONE) {
             // OP_NONE : accept ONLY if there is no occupancy
             // regarless of the existence of an alternate location
@@ -627,10 +623,6 @@ namespace SBL {
           // Filter alternate location atoms
           // TODO: not efficient, many calls to parse the whole datablock, an option would consist in extracting once the alternate atoms in a separate datablock
           if (m_loaded_occupancy_mode == OP_ALL) {
-            // By default, cif loads all atoms regardless of the occupancy factor
-            // regarless of the existence of an alternate location
-            // Does nothing
-          } else if (m_loaded_occupancy_mode == OP_FORBIDDEN) {
             // By default, cif loads all atoms regardless of the occupancy factor
             // regarless of the existence of an alternate location
             // Does nothing

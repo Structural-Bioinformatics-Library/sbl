@@ -108,7 +108,7 @@ parser.add_argument("-f", "--file", dest="input_list", metavar="FILE", help="Inp
 parser.add_argument("-M", "--mode", dest="mode",  default="proteins-kpax", help="conformations,  proteins-kpax, proteins-apurva, proteins-two (ie kpax+apurva), proteins-three (ie kpax+apurva+fatcat)")
 
 parser.add_argument("-D", "--use-sfd", action="store_true", dest="use_sfd", default=False, help="Use space filling diagram")
-parser.add_argument("-p", "--occupancy-policy", dest="occupancy_policy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
+parser.add_argument("-p", "--occupancy-policy", dest="occupancy_policy",  default="3", help="Occupancy policy for PDB loader -- 1=all, 2=none, 3=max (default), 4=min")
 parser.add_argument("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")
 
 parser.add_argument("-v", "--verbose", action="store_true", dest="verbose", default=False, help="Verbose")

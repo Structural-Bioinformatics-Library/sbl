@@ -165,7 +165,7 @@ parser = OptionParser()
 parser.add_option("-f", "--file", dest="ifname", metavar="FILE", help="Input file name, one 5-tuple per line ie (pdbid, chain, pdbid, chain)")
 parser.add_option("-d", action="store_true", dest="dry", default=False, help="Dry ie do not run")
 
-parser.add_option("-p", "--occupancy", dest="occupancy",  default="4", help="Occupancy policy for PDB loader -- 1 to 5 as usual")
+parser.add_option("-p", "--occupancy", dest="occupancy",  default="3", help="Occupancy policy for PDB loader -- 1=all, 2=none, 3=max (default), 4=min")
 parser.add_option("-a", "--aligner", dest="aligner",  default="seqan", help="Aligner: seqan,  apurva")
 
 #parser.add_option("-s", "--show-diagrams", action="store_true", dest="show_diagrams", default=False, help="Display-show  the diagrams")

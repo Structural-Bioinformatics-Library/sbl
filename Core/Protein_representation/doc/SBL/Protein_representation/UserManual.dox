@@ -501,7 +501,7 @@ appropriate methods :
 \li \sbl_program_option{--hetatoms,loads hetero-atoms} (SBL::IO::T_Protein_representation_loader::set_loaded_hetatoms)
 \li \sbl_program_option_int{--coarse-level,coarse level for the covalent structure (0 : none\, 1 : heavy atoms\, 2 : residues)} (SBL::IO::T_Protein_representation_loader::set_coarse_level)
 \li \sbl_program_option{--no-ss-bonds,does not perform disulfide bonds calculations} (SBL::IO::T_Protein_representation_loader::set_without_disulfide_bonds)
-\li \sbl_program_option{--occupancy-policy,Selection policy for atoms with no alternate location and occupancy not equal to 1. Allowed values are: 1 (all)\, 2 (forbbiden\, default)\, 3 (none)\, 4 (max)\, 5 (min)} (SBL::IO::T_Protein_representation_loader::set_occupancy_factor)
+\li \sbl_program_option{--occupancy-policy,Selection policy for atoms with no alternate location and occupancy not equal to 1. Allowed values are: 1 (all)\, 2 (none)\, 3 (max\, default)\, 4 (min)} (SBL::IO::T_Protein_representation_loader::set_occupancy_factor)
 \li \sbl_program_option_string{--alternate,Alternate coordinates: alternative to be used (char)} (SBL::IO::T_Protein_representation_loader::set_alternate_coordinate)
 \li \sbl_program_option_int{--model-number,ID of the model to be loaded frome the PDB file (default is 1)} (SBL::IO::T_Protein_representation_loader::set_PDB_model_number)
 \li \sbl_program_option_string{--chains,Subset of chains to be loaded.} (SBL::IO::T_Protein_representation_loader::set_loaded_chains)

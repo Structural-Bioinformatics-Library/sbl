@@ -36,7 +36,7 @@ class Structural_motifs_general_options:
             "input_list" : "",
 
             # PDB files
-            "occupancy_policy" : 4,
+            "occupancy_policy" : 3,
 
             # Algo used and options
             "mode" : "proteins-kpax",

@@ -69,7 +69,7 @@ class SBL_runner_for_affinity(object):
         group_inputs.add_option("-s", "--solvation-file-path", dest="solv_fpath", action="store", type=str,
                                    help="Annotation file for the atomic solvation parameters")
         group_inputs.add_option("-o", "--occupancy-policy", dest="occupancy_policy", action="store", type=int,
-                                  help="Occupancy policy for atoms to be passed to the SBL executables", default=4)
+                                  help="Occupancy policy for atoms to be passed to the SBL executables (1=all, 2=none, 3=max, 4=min)", default=3)
         parser.add_option_group(group_inputs)
 
 
