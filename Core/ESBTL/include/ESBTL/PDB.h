@@ -106,7 +106,7 @@ namespace ESBTL{
     static const bool z=true;
     static const bool occupancy=true;
     static const bool temperature_factor=true;
-    static const bool element=true;
+    static const bool element=false;
     static const bool charge_str=false;
     static const bool model_number=true;
 

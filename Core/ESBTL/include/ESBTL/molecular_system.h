@@ -41,11 +41,13 @@
 #include <vector>
 #include <unordered_map>
 #include <cassert>
+#include <cctype>
 #include <string>
 #include <iostream>
 #include <boost/tuple/tuple.hpp>
 #include <boost/iterator/filter_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
+#include <boost/algorithm/string.hpp>
 #include <ESBTL/iterators.h>
 #include <ESBTL/constants.h>
 
@@ -1285,10 +1287,25 @@ public:
     element_(line_format.get_element(line)),
     charge_(line_format.get_charge(line))
   {
-    //IN SOME FILES ... ELEMENT_SYMBOL IS CORRUPTED BY PREVIOUS FIELDS
-    //~ if (element_==" ")
-      //~ element_=line_format.get_element_using_atom_name(line);
-    //~ assert(element_==line_format.get_element_using_atom_name(line));
+    // If element field is empty or space, infer from atom name
+    if (element_.empty() || element_ == " ") {
+      // Extract element from atom name (first non-digit, non-space character(s))
+      std::string name = atom_name_;
+      boost::trim(name);
+      if (!name.empty()) {
+        // First character is typically the element for standard atoms
+        // For atoms like "CA", "CB", etc., the element is "C"
+        // For atoms like "1H", "2H", etc., skip the digit
+        size_t start = 0;
+        while (start < name.size() && std::isdigit(name[start])) {
+          ++start;
+        }
+        if (start < name.size()) {
+          // Take first 1-2 characters as element
+          element_ = std::string(1, std::toupper(name[start]));
+        }
+      }
+    }
   }
   
   /* Molecular_atom(const Molecular_atom& other): */
