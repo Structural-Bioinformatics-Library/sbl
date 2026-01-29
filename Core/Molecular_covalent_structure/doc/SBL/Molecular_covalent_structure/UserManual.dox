@@ -1049,7 +1049,8 @@ Methionine (MET).
 </ul>
 
 \sbl_begin{remark}
-The conversion from seleno-cystein to cystein will be added upon request.
+The conversion from seleno-cystein to cystein will be added upon request, and likewise 
+for other non standard residues.
 \sbl_end{remark}
 
 \section mcs-adv-features Implementation: advanced features
