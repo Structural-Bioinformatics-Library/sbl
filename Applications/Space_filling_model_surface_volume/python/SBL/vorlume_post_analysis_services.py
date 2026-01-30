@@ -156,7 +156,7 @@ class VMDBuilder:
         for line in src.read_text(encoding="utf-8", errors="ignore").splitlines(True):
             s = line.strip()
             if s.startswith('lassign [molinfo top get filename] fname'): continue
-            if s.startswith('mol load pdb $fname'):
+            if s.startswith('mol new $fname'):
                 lines_out.append(f"mol new {pdb_file}\n")
             else:
                 lines_out.append(line)
