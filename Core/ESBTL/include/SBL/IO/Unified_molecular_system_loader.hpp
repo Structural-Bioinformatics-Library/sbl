@@ -91,8 +91,9 @@ public:
                 boost::program_options::value<char>(&m_loaded_alternate_selected)->default_value(' '),
                 "Alternate location to use (default: first found)")
             ("occupancy-policy,p",
-                boost::program_options::value<unsigned>(&m_loaded_occupancy_mode)->default_value(4),
-                "Occupancy policy: 1=all, 2=forbidden, 3=none, 4=max (default), 5=min")
+                boost::program_options::value<unsigned>(&m_loaded_occupancy_mode)->default_value(3),
+                "Policy for atoms with multiple alternate positions: 1=all, 2=none, 3=max (default), 4=min.\n"
+                "Atoms with only one position are always kept.")
             ("B-factor-limit,B",
                 boost::program_options::value<double>(&m_loaded_b_factor_limit),
                 "Temperature factor limit (default: no limit)")
@@ -360,7 +361,7 @@ protected:
     bool m_loaded_hetatoms = false;
     bool m_loaded_hydrogens = false;
     char m_loaded_alternate_selected = ' ';
-    unsigned m_loaded_occupancy_mode = 4;  // MAX by default
+    unsigned m_loaded_occupancy_mode = 3;  // MAX by default (OP_MAX = 3)
     double m_loaded_b_factor_limit = std::numeric_limits<double>::max();  // No B-factor filtering by default
     bool m_force_esbtl = false;
     bool m_force_cifpp = false;

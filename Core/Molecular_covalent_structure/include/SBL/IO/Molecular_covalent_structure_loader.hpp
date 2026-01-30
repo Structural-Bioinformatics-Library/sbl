@@ -148,11 +148,11 @@ namespace SBL {
     private:
 
       /*!
-       * \brief Extract the sequence of aminoacids from a pdb / mmcif file
-       * \details Attempts to open a pdb/mmcif file, if the register containing the sequence of aminoacids is present, the list of aminoacids is built chain by chain.
-       * \returns a bool whether loading the file was sucessful and an appropriate field was found to build the sequence of residues
+       * \brief Extract the sequence of residues from an already-loaded molecular system
+       * \details Extracts residue information directly from the molecular system hierarchy (chains, residues).
+       * \returns true if successful
      */
-      bool get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
+      bool get_residue_sequence_from_molecular_system(std::shared_ptr<Molecular_system> ms, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const;
 
     /*!
      * \brief Adds disulfide bonds from a list of such objects to the Molecular_covalent_structure
@@ -413,42 +413,43 @@ namespace SBL {
     template <class Molecular_covalent_structure_builder_>
     bool
     T_Molecular_covalent_structure_loader<Molecular_covalent_structure_builder_>::
-    get_residue_sequence(const std::filesystem::path& file_path, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const
+    get_residue_sequence_from_molecular_system(std::shared_ptr<Molecular_system> ms, std::map<std::string, std::vector<Residue_info>>& chain_residue_info) const
     {
-      // In the 1vfb.cif file from the PDB, there are two fields of interest to retrieve the sequence of amino acids : _entity_poly_seq (entity_id, num, mon_id, hetero) or _pdbx_poly_seq_scheme (asym_id, entity_id, seq_id, mon_id, ndb_seq_num, pdb_seq_num, auth_seq_num, pdb_mon_id, auth_mon_id, pdb_strand_id, pdb_ins_code, hetero)
-      //
-      // When loading a pdb file with libcifpp with or without seqres, such fields are constructured, for example, entity_poly_seq
-      // asym_id correponds to the chain name
-      // entity_id correponds to the chain id
-      // pdb_seq_num corresponds to the res id with insertion code policy
-      // pdb_ins_code corresponds to the insertion code
-      // ndb_seq_num correponds to the res id on the chain in a numerical order (no insertion code policy)
-      // mon_id corresponds to the name of the residue
-      // hetero correponds to ? (not recovered)
-
-      cif::file file = cif::pdb::read(file_path);
-
-      Residue_info residue_info;
-
-      auto &db = file.front();
-
-      if (db.get("pdbx_poly_seq_scheme") == nullptr) {
-        std::cerr << "Could not find nor reconstruct the sequence of aminoacids." << std::endl;
+      if (!ms) {
         return false;
       }
 
-	  // CHR: Could get the libcifpp entry _pdbx_reference_entity_poly.type for each polymer (residue) in order to determine builder to use
-	  // The _pdbx_reference_entity_poly.type values are (nucleic-acid-like, peptide-like, oligosaccharide, polysaccharide-like)
-      for (auto r : db["pdbx_poly_seq_scheme"].find(cif::all())) {
-        cif::tie(residue_info.seqnum, residue_info.inscode, residue_info.name, residue_info.chain_name, residue_info.seqid) = r.get("pdb_seq_num", "pdb_ins_code", "mon_id", "pdb_strand_id", "seq_id");
-        // c++20
-        // if (!chain_residue_info.contains(chain_id)) {
-        if (chain_residue_info.find(residue_info.chain_name) != chain_residue_info.end()) {
-          chain_residue_info.emplace(std::make_pair(residue_info.chain_name, std::vector<Residue_info>()));
-        }
-        chain_residue_info[residue_info.chain_name].push_back(residue_info);
+      // Get the first model
+      auto model_it = ms->models_begin();
+      if (model_it == ms->models_end()) {
+        return false;
       }
-      return true;
+
+      int seqid = 0;
+      // Iterate through chains and residues
+      for (auto chain_it = model_it->chains_begin(); chain_it != model_it->chains_end(); ++chain_it) {
+        std::string chain_name(1, chain_it->chain_identifier());
+        
+        if (chain_residue_info.find(chain_name) == chain_residue_info.end()) {
+          chain_residue_info.emplace(std::make_pair(chain_name, std::vector<Residue_info>()));
+        }
+        
+        for (auto res_it = chain_it->residues_begin(); res_it != chain_it->residues_end(); ++res_it) {
+          Residue_info residue_info;
+          residue_info.seqnum = res_it->residue_sequence_number();
+          residue_info.inscode = std::string(1, res_it->insertion_code());
+          if (residue_info.inscode == " ") {
+            residue_info.inscode = "";
+          }
+          residue_info.name = res_it->residue_name();
+          residue_info.chain_name = chain_name;
+          residue_info.seqid = ++seqid;
+          
+          chain_residue_info[chain_name].push_back(residue_info);
+        }
+      }
+      
+      return !chain_residue_info.empty();
     }
 
     template <class Molecular_covalent_structure_builder_>
@@ -611,16 +612,17 @@ namespace SBL {
       for (auto& fp : Base::m_loaded_file_paths) {
         // To ensure that the number of covalent structures match the number of molecular systems, Molecular_covalent_structure are only created for valid files that lead to the generation of a Molecular_system. Because the creation of a valid Molecular_system does not enforce that the Molecular_covalent_structure will be valid, the mapping is only achieved for valid Molecular_covalent_structure (and therefore valid Molecular_system).
         // Check if the Molecular_system_loader was able to process the file
-        if (!Base::m_file_is_valid[i]) { continue; }
+        if (!Base::m_file_is_valid[i]) { i++; continue; }
 
 	 // Residues associated to a given chain: map the chain name to its residues
         std::map<std::string, std::vector<Residue_info>> chain_residue_info;
-	// Read the file and identify the residues of a chain
+	// Extract residue sequence directly from the already-loaded molecular system
         std::filesystem::path file_path(fp);
-        bool b = Self::get_residue_sequence(file_path, chain_residue_info);
+        bool b = Self::get_residue_sequence_from_molecular_system(Base::m_molecular_systems[i], chain_residue_info);
 	// std::cerr << Num entries in chain_residue_info_map is " << chain_residue_info.size() << "\n";
         if (!b) {
           std::cerr << "The file " << file_path << " is skipped, and associated molecular system not created." << std::endl;
+          i++;
           continue;
         }
 
@@ -635,6 +637,7 @@ namespace SBL {
         if (!b) {
           std::cerr << "The molecular covalent graph could not be generated. Skipping file." << std::endl;
           Self::m_molecular_covalent_structures.pop_back();
+          i++;
           continue;
         }
 
@@ -674,6 +677,7 @@ namespace SBL {
         if (!Self::m_allow_incomplete_chains && nb_disconnections > 0) {
           std::cerr << "The molecular covalent structure displays incomplete chains. Skipping file." << std::endl;
           Self::m_molecular_covalent_structures.pop_back();
+          i++;
           continue;
         }
 

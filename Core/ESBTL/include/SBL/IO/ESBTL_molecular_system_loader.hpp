@@ -72,10 +72,9 @@ private:
 
     enum Occ_pol {
         OP_ALL = 1,
-        OP_FORBIDDEN = 2,
-        OP_NONE = 3,
-        OP_MAX = 4,
-        OP_MIN = 5
+        OP_NONE = 2,
+        OP_MAX = 3,
+        OP_MIN = 4
     };
 
     // Line selector for filtering atoms
@@ -156,8 +155,9 @@ public:
                 "Alternate coordinates: alternative to be used (default: first found).")
             ("occupancy-policy,p",
                 boost::program_options::value<unsigned>(&m_loaded_occupancy_mode),
-                "Selection policy for atoms with partial occupancy.\n"
-                "  1 = all, 2 = forbidden, 3 = none, 4 = max (default), 5 = min")
+                "Selection policy for atoms with multiple alternate positions.\n"
+                "  1 = all, 2 = none, 3 = max (default), 4 = min\n"
+                "  Atoms with only one position are always kept.")
             ("B-factor-limit,B",
                 boost::program_options::value<double>(&m_loaded_b_factor_limit),
                 "Threshold for temperature factors (default: 80).")
@@ -291,10 +291,6 @@ private:
 
         bool reading_ok = false;
         switch (static_cast<Occ_pol>(m_loaded_occupancy_mode)) {
-            case OP_FORBIDDEN:
-                reading_ok = reader.template read<ESBTL::ASCII>(
-                    filename, No_occupancy_policy(), m_loaded_alternate_selected);
-                break;
             case OP_ALL:
                 reading_ok = reader.template read<ESBTL::ASCII>(
                     filename, Accept_all_occupancy_policy(), m_loaded_alternate_selected);

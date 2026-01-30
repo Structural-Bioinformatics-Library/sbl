@@ -8,21 +8,18 @@ namespace SBL {
     {
       // Do not discard atoms based on occupancy factor
       OP_ALL = 1,
-      // There is no occupancy, not used
-      // Behaves as OP_ALL
-      OP_FORBIDDEN = 2,
       // Accept only if there is no occupancy
-      OP_NONE = 3,
+      OP_NONE = 2,
       // Accept only alternate atoms with their maximal occupancy,
       // if several values are at the maximal occupancy take the alternate with the minimal b factor
       // if several values with the minimal b factor, take the first value
-      OP_MAX = 4,
+      OP_MAX = 3,
       // Accept only alternate atoms with their minimal occupancy,
       // if several values are at the maximal occupancy take the alternate with the minimal b factor
       // if several values with the minimal b factor, take the first value
-      OP_MIN = 5,
+      OP_MIN = 4,
       // Not used, nor considered
-      OP_LIST = 6
+      OP_LIST = 5
     };
   } // namespace IO
 } // namespace SBL

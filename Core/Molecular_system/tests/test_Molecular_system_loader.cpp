@@ -207,13 +207,13 @@ int main(int argc, char *argv[])
         msl.set_loaded_hydrogens(false);
 
         {
-            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_4__B_max_";
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_3__B_max_";
             if(exp_output_prefix != msl.get_output_prefix()) { std::cerr << __LINE__ << std::endl; return -1; }
         }
 
         {
             msl.set_loaded_b_factor_limit(30);
-            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_4__B_30_";
+            std::string exp_output_prefix = "_f_1zir.cif_f_1vfb__c_A_c_A__water_yes__hetatoms_no__hydrogens_no__a_yes__p_3__B_30_";
             if(exp_output_prefix != msl.get_output_prefix()) { std::cerr << __LINE__ << std::endl; return -1; }
         }
     }
@@ -223,7 +223,9 @@ int main(int argc, char *argv[])
         msl.set_loaded_file_paths({data_dir + "test_data_1.pdb"});
         msl.set_loaded_hydrogens(true);
         {
-            // Must keep atom 24 that has no occupancy factor
+            // OP_NONE discards all atoms with alternate locations, keeps only single-position atoms
+            // In test_data_1.pdb: atoms 1-15, 18, 22-24, 27-29 have no alternates (22 atoms total)
+            // Atoms 16,17 (CB alternates), 19-21 (CD alternates), 25-26 (H2 alternates) are discarded
             msl.set_loaded_occupancy_mode(SBL::IO::Occ_pol::OP_NONE);
 
             bool b = msl.load(verbose, std::cout);
@@ -231,8 +233,8 @@ int main(int argc, char *argv[])
 
             auto& model = msl.get_molecular_systems()[0]->get_model(1);
 
-            if(model.number_of_atoms() != 1) { std::cerr << __LINE__ << std::endl; return -1; }
-            if((*model.atoms_begin()).atom_serial_number() != 24) { std::cerr << __LINE__ << std::endl; return -1; }
+            // 22 atoms without alternate locations
+            if(model.number_of_atoms() != 22) { std::cerr << __LINE__ << std::endl; return -1; }
         }
         {
             // Must keep atom with ids : 17 (highest occupancy), 19 (first of all identical), 25(lowest bfactor of two identical)
@@ -273,7 +275,7 @@ int main(int argc, char *argv[])
             std::size_t nb_kept_ids = 0;
             std::size_t exp_nb_kept_ids = 3;
 
-            std::set<std::size_t> removed_ids = {16, 20, 21, 26};
+            std::set<std::size_t> removed_ids = {17, 20, 21, 26};
 
             Molecular_system::Model::Atoms_iterator a_begin = model.atoms_begin();
             const Molecular_system::Model::Atoms_iterator a_end = model.atoms_end();

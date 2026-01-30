@@ -158,11 +158,10 @@ namespace SBL
       enum Occ_pol 
 	{
 	  OP_ALL = 1,
-	  OP_FORBIDDEN = 2,
-	  OP_NONE = 3,
-	  OP_MAX = 4,
-	  OP_MIN = 5,
-	  OP_LIST = 6
+	  OP_NONE = 2,
+	  OP_MAX = 3,
+	  OP_MIN = 4,
+	  OP_LIST = 5
 	}; //enum to select the occupancy policy
       struct Is_loaded_atom;
 
@@ -416,8 +415,8 @@ namespace SBL
 	 "Alternate coordinates: alternative to be used (char).")
 
 	("occupancy-policy,p", 
-	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(1), 
-	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(3), 
+	 "Selection policy for atoms with multiple alternate positions.\nAllowed values are:\n -p 1 (all) \n -p 2 (none)\n -p 3 (max, default)\n -p 4 (min)\nAtoms with only one position are always kept.\n")
 
 	("B-factor-limit,B",
 	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
@@ -645,11 +644,6 @@ namespace SBL
       bool reading_ok = false;
       switch((Occ_pol)Self::s_occupancy_mode)
 	{
-	case OP_FORBIDDEN: 
-	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
-							  No_occupancy_policy(),
-							  Self::s_alternate_selected);
-	  break;
 	case OP_ALL:
 	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_file_name,
 							  Accept_all_occupancy_policy(),
