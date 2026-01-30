@@ -104,8 +104,8 @@ namespace ESBTL{
     static const bool x=true;
     static const bool y=true;
     static const bool z=true;
-    static const bool occupancy=false;
-    static const bool temperature_factor=false;
+    static const bool occupancy=true;
+    static const bool temperature_factor=true;
     static const bool element=false;
     static const bool charge_str=false;
     static const bool model_number=true;
@@ -203,8 +203,8 @@ namespace ESBTL{
     RECOVER_FIELD(x,double,30,37,NO_FLOAT)
     RECOVER_FIELD(y,double,38,45,NO_FLOAT)
     RECOVER_FIELD(z,double,46,53,NO_FLOAT)
-    RECOVER_FIELD(occupancy,double,54,59,1.0)
-    RECOVER_FIELD(temperature_factor,double,60,65,0.0)
+    RECOVER_FIELD(occupancy,double,54,59,NO_FLOAT)
+    RECOVER_FIELD(temperature_factor,double,60,65,NO_FLOAT)
     RECOVER_FIELD(element,std::string,76,77," ")
     /** extract the field charge as a string. */
     RECOVER_FIELD(charge_str,std::string,78,79," ")
