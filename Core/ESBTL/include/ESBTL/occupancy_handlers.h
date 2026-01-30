@@ -126,6 +126,7 @@ namespace ESBTL{
     protected:
 
       // Store system_index, line, and b_factor for each atom
+      // This will allow to select the best atom among those with same occupancy using B-factor as tie-breaker
       struct Atom_info {
         int system_index;
         std::string line;
