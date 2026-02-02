@@ -1,3 +1,10 @@
+# 2.0.0-beta.4
+- Rename plugins
+- Fix the clean up issue of the pdb files when closing the VMD plugin GUI window
+- Integrate pymol plugins into menu entry
+- Change PDB loader to ESBTL
+- Fix the support for CIF result view in plugins
+
 # 2.0.0-beta.3
 - Split Anaconda deployment into `sbl` and `sbl-doc` packages
   - `sbl` includes compiled executables and scripts, Python modeuls, plugins for VMD, PyMOL, and web servers, and header/CMake files for developers.
