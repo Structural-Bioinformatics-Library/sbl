@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-from SBL.Kpax_alignment_graph import KpaxAlignmentGraph
+from SBL.kpax_alignment_graph import KpaxAlignmentGraph
 
 
 def _convert_cif_to_pdb(cif_path: Path, pdb_path: Path) -> bool:
