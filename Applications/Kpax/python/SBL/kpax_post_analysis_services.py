@@ -1337,25 +1337,38 @@ class KpaxPostAnalyzer:
                 "Alignment lRMSD",
                 "Alignment dRMSD"
             ]):
-                # Format the line with 2 decimal places for numeric values
-                formatted_line = self._format_statistics_line(line)
+                # Alignment length should be an integer, others get 2 decimal places
+                if "Alignment length:" in line:
+                    formatted_line = self._format_statistics_line(line, as_integer=True)
+                else:
+                    formatted_line = self._format_statistics_line(line)
                 extracted.append(formatted_line)
 
             i += 1
 
         return extracted
 
-    def _format_statistics_line(self, line: str) -> str:
+    def _format_statistics_line(self, line: str, as_integer: bool = False) -> str:
         """
-        Format a statistics line to show numbers with 2 decimal places.
+        Format a statistics line to show numbers with 2 decimal places (or as integer).
+        
+        Parameters
+        ----------
+        line : str
+            The statistics line to format.
+        as_integer : bool, default=False
+            If True, format the value as an integer instead of 2 decimal places.
         """
         # Extract the numeric value using regex
         match = re.search(r':\s*([\d.]+)', line)
         if match:
             try:
                 value = float(match.group(1))
-                # Format to 2 decimal places
-                formatted_value = f"{value:.2f}"
+                # Format as integer or 2 decimal places
+                if as_integer:
+                    formatted_value = str(int(value))
+                else:
+                    formatted_value = f"{value:.2f}"
                 # Replace the original value with formatted one
                 formatted_line = re.sub(r':\s*[\d.]+', f': {formatted_value}', line)
                 return formatted_line
@@ -1425,7 +1438,7 @@ class KpaxPostAnalyzer:
             
             with open(self.text2_path, "w", encoding="utf-8") as f:
                 # Add header as the first row
-                f.write("Index: Alignment\n")
+                f.write("#: (C1,R1) (C2,R2)\n")
                 
                 # Process each line and add index
                 if content:
@@ -1443,8 +1456,8 @@ class KpaxPostAnalyzer:
                             parts = line.strip().split()
                             if len(parts) >= 4:
                                 chain1, resid1, chain2, resid2 = parts[0], parts[1], parts[2], parts[3]
-                                # Format: right-align index, align first chain with "Alignment", right-align residue IDs in 3 positions
-                                formatted_line = f"{i:>{max_index_width}}: {chain1} {resid1:>3} {chain2} {resid2:>3}"
+                                # Format: Index: (chain1,resid1) (chain2,resid2)
+                                formatted_line = f"{i:>{max_index_width}}: ({chain1},{resid1}) ({chain2},{resid2})"
                                 f.write(f"{formatted_line}\n")
                             else:
                                 # Fallback for lines that don't match expected format

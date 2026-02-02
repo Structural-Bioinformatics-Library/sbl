@@ -208,9 +208,9 @@ class KpaxAlignmentGraph:
         for (cc1_id, cc2_id), count in sorted(self.results['inter_chain_mappings'].items()):
             cc1_residues = self.results['chain1_connected_components'][cc1_id]
             cc2_residues = self.results['chain2_connected_components'][cc2_id]
-            cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}" if len(cc1_residues) > 1 else str(cc1_residues[0])
-            cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}" if len(cc2_residues) > 1 else str(cc2_residues[0])
-            print(f"  CC1_{cc1_id} [{cc1_range}] ({len(cc1_residues)} residues) <-> CC2_{cc2_id} [{cc2_range}] ({len(cc2_residues)} residues) ({count} alignments)")
+            cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}"
+            cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}"
+            print(f"  CC1_{cc1_id} [{cc1_range}] ({len(cc1_residues)} residues) <-> CC2_{cc2_id} [{cc2_range}] ({len(cc2_residues)} residues) ({count} pairs)")
     
     def save_alignment_graph_to_dot(self):
         """
@@ -244,7 +244,7 @@ class KpaxAlignmentGraph:
             
             # Add Chain 1 nodes
             for cc1_id, cc1_residues in enumerate(chain1_ccs):
-                cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}" if len(cc1_residues) > 1 else str(cc1_residues[0])
+                cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}"
                 node_label = f"CC1_{cc1_id}\\n[{cc1_range}]\\n({len(cc1_residues)} residues)"
                 f.write(f'        CC1_{cc1_id} [label="{node_label}"];\n')
             
@@ -258,21 +258,21 @@ class KpaxAlignmentGraph:
             
             # Add Chain 2 nodes
             for cc2_id, cc2_residues in enumerate(chain2_ccs):
-                cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}" if len(cc2_residues) > 1 else str(cc2_residues[0])
+                cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}"
                 node_label = f"CC2_{cc2_id}\\n[{cc2_range}]\\n({len(cc2_residues)} residues)"
                 f.write(f'        CC2_{cc2_id} [label="{node_label}"];\n')
             
             f.write('    }\n\n')
             
             # Add edges for inter-chain mappings
-            f.write('    // Inter-chain alignments\n')
+            f.write('    // Inter-chain pairs\n')
             for (cc1_id, cc2_id), count in sorted(inter_chain_mappings.items()):
-                # Edge thickness based on number of alignments
+                # Edge thickness based on number of pairs
                 thickness = min(5, max(1, count // 5))  # Scale thickness
                 
                 color = 'black'
                 
-                f.write(f'    CC1_{cc1_id} -> CC2_{cc2_id} [label="{count} alignments", ')
+                f.write(f'    CC1_{cc1_id} -> CC2_{cc2_id} [label="{count} pairs", ')
                 f.write(f'penwidth={thickness}, color={color}];\n')
             
             f.write('}\n')
@@ -421,10 +421,10 @@ class KpaxAlignmentGraph:
             for (cc1_id, cc2_id), count in sorted(self.results['inter_chain_mappings'].items()):
                 cc1_residues = chain1_ccs[cc1_id]
                 cc2_residues = chain2_ccs[cc2_id]
-                cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}" if len(cc1_residues) > 1 else str(cc1_residues[0])
-                cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}" if len(cc2_residues) > 1 else str(cc2_residues[0])
+                cc1_range = f"{min(cc1_residues)}-{max(cc1_residues)}"
+                cc2_range = f"{min(cc2_residues)}-{max(cc2_residues)}"
                 
-                f.write(f"# CC1_{cc1_id} [{cc1_range}] <-> CC2_{cc2_id} [{cc2_range}] ({count} alignments)\n")
+                f.write(f"# CC1_{cc1_id} [{cc1_range}] <-> CC2_{cc2_id} [{cc2_range}] ({count} pairs)\n")
                 f.write(f"protein_1_cc_{cc1_id}_chain_{chain1_name}.txt -> protein_2_cc_{cc2_id}_chain_{chain2_name}.txt\n")
             
             f.write("#\n")
