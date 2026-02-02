@@ -586,22 +586,141 @@ class KpaxPostAnalyzer:
             add("}\n\n")
 
             # Create CC molecules per protein from original molecules
+            # Ordering: 1) structures with chain, 2) CC_ALL (backbone, NewRibbons+Lines), 3) CC1_\d+ (blue), 4) CC2_\d+ (red)
             add("proc create_cc_molecules {original_mol_ids protein_data} {\n")
-            add("    # Color palettes per protein\n")
-            add("    set colors_p1 {0 2 10 12 14 15 6}\n")
-            add("    set colors_p2 {1 3 4 5 9 13 11}\n")
-            add("    set colors_pX {7 8 17 18 19 20 21}\n")
+            add("    # Color palettes: blue for protein 1, red for protein 2\n")
+            add("    set colors_p1 {0 23 10 12 14 15}\n")  # blue palette (VMD color IDs)
+            add("    set colors_p2 {1 3 4 5 9 13}\n")  # red palette (VMD color IDs)
+            add("    set colors_pX {7 8 17 18 19 20}\n")
             add("    set created {}\n")
             add("    set proteins [lsort -integer [dict keys $protein_data]]\n")
+            add("    \n")
+            add("    # First: Align the second structure to the first (before Step 1)\n")
+            add("    if {[llength $original_mol_ids] >= 2} {\n")
+            add("        set ref [lindex $original_mol_ids 0]\n")
+            add("        if {[dict exists $protein_data 1] && [dict exists [dict get $protein_data 1] all]} {\n")
+            add("            set ref_info [dict get $protein_data 1 all]\n")
+            add("            set ref_chain [dict get $ref_info chain]\n")
+            add("            set ref_res [dict get $ref_info residues]\n")
+            add("            set ref_sel [atomselect $ref \"chain $ref_chain and resid [join $ref_res \" \"] and name CA\"]\n")
+            add("            for {set i 1} {$i < [llength $original_mol_ids]} {incr i} {\n")
+            add("                set tgt [lindex $original_mol_ids $i]\n")
+            add("                set p [expr {$i + 1}]\n")
+            add("                if {![dict exists $protein_data $p] || ![dict exists [dict get $protein_data $p] all]} { continue }\n")
+            add("                set t_info [dict get $protein_data $p all]\n")
+            add("                set t_chain [dict get $t_info chain]\n")
+            add("                set t_res [dict get $t_info residues]\n")
+            add("                set tgt_sel [atomselect $tgt \"chain $t_chain and resid [join $t_res \" \"] and name CA\"]\n")
+            add("                if {[$ref_sel num] > 0 && [$tgt_sel num] > 0} {\n")
+            add("                    set mat [measure fit $tgt_sel $ref_sel]\n")
+            add("                    # Move the entire target molecule\n")
+            add("                    set all [atomselect $tgt all]\n")
+            add("                    $all move $mat\n")
+            add("                    $all delete\n")
+            add("                }\n")
+            add("                $tgt_sel delete\n")
+            add("            }\n")
+            add("            $ref_sel delete\n")
+            add("        }\n")
+            add("    }\n")
+            add("    \n")
+            add("    # Step 1: Show original structures with chain selection only\n")
             add("    foreach p $proteins {\n")
             add("        set idx [expr {$p - 1}]\n")
             add("        if {$idx >= 0 && $idx < [llength $original_mol_ids]} {\n")
             add("            set src [lindex $original_mol_ids $idx]\n")
-            add("            mol off $src\n")
-            add("            # Choose palette\n")
-            add("            if {$p == 1} { set palette $colors_p1 } elseif {$p == 2} { set palette $colors_p2 } else { set palette $colors_pX }\n")
+            add("            if {[dict exists $protein_data $p all]} {\n")
+            add("                set info [dict get $protein_data $p all]\n")
+            add("                set chain [dict get $info chain]\n")
+            add("                mol modselect 0 $src \"chain $chain\"\n")
+            add("                mol modstyle 0 $src \"NewCartoon 0.300000 10.000000 4.100000 0\"\n")
+            add("                # Color: blue for protein 1, red for protein 2\n")
+            add("                if {$p == 1} { mol modcolor 0 $src \"ColorID 0\" } else { mol modcolor 0 $src \"ColorID 1\" }\n")
+            add("                mol modmaterial 0 $src \"Transparent\"\n")
+            add("                mol off $src\n")
+            add("            } else {\n")
+            add("                mol off $src\n")
+            add("            }\n")
+            add("        }\n")
+            add("    }\n")
+            add("    \n")
+            add("    # Step 2: CC1_ALL and CC2_ALL (backbone only, opaque) - NewRibbons then Lines\n")
+            add("    foreach p {1 2} {\n")
+            add("        if {![dict exists $protein_data $p]} { continue }\n")
+            add("        set idx [expr {$p - 1}]\n")
+            add("        if {$idx < 0 || $idx >= [llength $original_mol_ids]} { continue }\n")
+            add("        set src [lindex $original_mol_ids $idx]\n")
+            add("        if {![dict exists $protein_data $p all]} { continue }\n")
+            add("        set info [dict get $protein_data $p all]\n")
+            add("        set chain [dict get $info chain]\n")
+            add("        set residues [dict get $info residues]\n")
+            add("        set sel [atomselect $src \"chain $chain and resid [join $residues \" \"] and backbone\"]\n")
+            add("        if {[$sel num] > 0} {\n")
+            add("            # Blue for p=1, Red for p=2\n")
+            add("            if {$p == 1} { set color_id 0 } else { set color_id 1 }\n")
+            add("            # NewRibbons representation\n")
+            add("            set tmp \"temp_all_ribbon_${p}_[clock seconds].pdb\"\n")
+            add("            $sel writepdb $tmp\n")
+            add("            set new_id [mol new $tmp]\n")
+            add("            if {[file exists $tmp]} { file delete $tmp }\n")
+            add("            mol rename $new_id \"CC${p}_ALL\"\n")
+            add("            mol modstyle 0 $new_id \"NewRibbons 0.300000 10.000000 4.100000 0\"\n")
+            add("            mol modcolor 0 $new_id \"ColorID $color_id\"\n")
+            add("            mol modmaterial 0 $new_id \"Opaque\"\n")
+            add("            lappend created $new_id\n")
+            add("            # Lines representation (same selection)\n")
+            add("            set tmp2 \"temp_all_lines_${p}_[clock seconds].pdb\"\n")
+            add("            $sel writepdb $tmp2\n")
+            add("            set new_id2 [mol new $tmp2]\n")
+            add("            if {[file exists $tmp2]} { file delete $tmp2 }\n")
+            add("            mol rename $new_id2 \"CC${p}_ALL_Lines\"\n")
+            add("            mol modstyle 0 $new_id2 \"Lines\"\n")
+            add("            mol modcolor 0 $new_id2 \"ColorID $color_id\"\n")
+            add("            mol modmaterial 0 $new_id2 \"Opaque\"\n")
+            add("            lappend created $new_id2\n")
+            add("        }\n")
+            add("        $sel delete\n")
+            add("    }\n")
+            add("    \n")
+            add("    # Step 3: CC1_\\d+ selections (blue palette, NewRibbons)\n")
+            add("    if {[dict exists $protein_data 1]} {\n")
+            add("        set p 1\n")
+            add("        set idx 0\n")
+            add("        set src [lindex $original_mol_ids $idx]\n")
+            add("        set palette $colors_p1\n")
+            add("        set pi 0\n")
+            add("        if {[dict exists $protein_data $p cc]} {\n")
+            add("            set cc_map [dict get $protein_data $p cc]\n")
+            add("            foreach cc [lsort -integer [dict keys $cc_map]] {\n")
+            add("                set info [dict get $cc_map $cc]\n")
+            add("                set chain [dict get $info chain]\n")
+            add("                set residues [dict get $info residues]\n")
+            add("                set sel [atomselect $src \"chain $chain and resid [join $residues \" \"]\"]\n")
+            add("                if {[$sel num] > 0} {\n")
+            add("                    set tmp \"temp_cc_${p}_${cc}_[clock seconds].pdb\"\n")
+            add("                    $sel writepdb $tmp\n")
+            add("                    set new_id [mol new $tmp]\n")
+            add("                    if {[file exists $tmp]} { file delete $tmp }\n")
+            add("                    set color_id [lindex $palette [expr {$pi % [llength $palette]}]]\n")
+            add("                    incr pi\n")
+            add("                    mol rename $new_id \"CC${p}_${cc}\"\n")
+            add("                    mol modstyle 0 $new_id \"NewRibbons 0.300000 10.000000 4.100000 0\"\n")
+            add("                    mol modcolor 0 $new_id \"ColorID $color_id\"\n")
+            add("                    lappend created $new_id\n")
+            add("                }\n")
+            add("                $sel delete\n")
+            add("            }\n")
+            add("        }\n")
+            add("    }\n")
+            add("    \n")
+            add("    # Step 4: CC2_\\d+ selections (red palette, NewRibbons)\n")
+            add("    if {[dict exists $protein_data 2]} {\n")
+            add("        set p 2\n")
+            add("        set idx 1\n")
+            add("        if {$idx < [llength $original_mol_ids]} {\n")
+            add("            set src [lindex $original_mol_ids $idx]\n")
+            add("            set palette $colors_p2\n")
             add("            set pi 0\n")
-            add("            # CCs\n")
             add("            if {[dict exists $protein_data $p cc]} {\n")
             add("                set cc_map [dict get $protein_data $p cc]\n")
             add("                foreach cc [lsort -integer [dict keys $cc_map]] {\n")
@@ -617,70 +736,16 @@ class KpaxPostAnalyzer:
             add("                        set color_id [lindex $palette [expr {$pi % [llength $palette]}]]\n")
             add("                        incr pi\n")
             add("                        mol rename $new_id \"CC${p}_${cc}\"\n")
-            add("                        mol modstyle 0 $new_id \"NewCartoon 0.300000 10.000000 4.100000 0\"\n")
+            add("                        mol modstyle 0 $new_id \"NewRibbons 0.300000 10.000000 4.100000 0\"\n")
             add("                        mol modcolor 0 $new_id \"ColorID $color_id\"\n")
             add("                        lappend created $new_id\n")
             add("                    }\n")
             add("                    $sel delete\n")
             add("                }\n")
             add("            }\n")
-            add("            # ALL residues (hidden, lines)\n")
-            add("            if {[dict exists $protein_data $p all]} {\n")
-            add("                set info [dict get $protein_data $p all]\n")
-            add("                set chain [dict get $info chain]\n")
-            add("                set residues [dict get $info residues]\n")
-            add("                set sel [atomselect $src \"chain $chain and resid [join $residues \" \"]\"]\n")
-            add("                if {[$sel num] > 0} {\n")
-            add("                    set tmp \"temp_all_${p}_[clock seconds].pdb\"\n")
-            add("                    $sel writepdb $tmp\n")
-            add("                    set new_id [mol new $tmp]\n")
-            add("                    if {[file exists $tmp]} { file delete $tmp }\n")
-            add("                    mol rename $new_id \"CC${p}_ALL\"\n")
-            add("                    mol modstyle 0 $new_id \"Lines\"\n")
-            add("                    mol modcolor 0 $new_id \"ColorID 16\"\n")
-            add("                    mol modmaterial 0 $new_id \"Transparent\"\n")
-            add("                    mol off $new_id\n")
-            add("                    lappend created $new_id\n")
-            add("                }\n")
-            add("                $sel delete\n")
-            add("            }\n")
             add("        }\n")
             add("    }\n")
             add("    return $created\n")
-            add("}\n\n")
-
-            # Align proteins using only aligned residues (CA)
-            add("proc align_proteins {original_mol_ids protein_data} {\n")
-            add("    if {[llength $original_mol_ids] < 2} { return }\n")
-            add("    set ref [lindex $original_mol_ids 0]\n")
-            add("    if {![dict exists $protein_data 1] || ![dict exists [dict get $protein_data 1] all]} { return }\n")
-            add("    set ref_info [dict get $protein_data 1 all]\n")
-            add("    set ref_chain [dict get $ref_info chain]\n")
-            add("    set ref_res [dict get $ref_info residues]\n")
-            add("    set ref_sel [atomselect $ref \"chain $ref_chain and resid [join $ref_res \" \"] and name CA\"]\n")
-            add("    for {set i 1} {$i < [llength $original_mol_ids]} {incr i} {\n")
-            add("        set tgt [lindex $original_mol_ids $i]\n")
-            add("        set p [expr {$i + 1}]\n")
-            add("        if {![dict exists $protein_data $p] || ![dict exists [dict get $protein_data $p] all]} { continue }\n")
-            add("        set t_info [dict get $protein_data $p all]\n")
-            add("        set t_chain [dict get $t_info chain]\n")
-            add("        set t_res [dict get $t_info residues]\n")
-            add("        set tgt_sel [atomselect $tgt \"chain $t_chain and resid [join $t_res \" \"] and name CA\"]\n")
-            add("        if {[$ref_sel num] > 0 && [$tgt_sel num] > 0} {\n")
-            add("            set mat [measure fit $tgt_sel $ref_sel]\n")
-            add("            # Move all molecules that belong to protein p (names CCp_*)\n")
-            add("            foreach mol_id [molinfo list] {\n")
-            add("                set name [molinfo $mol_id get name]\n")
-            add("                if {[string match \"CC${p}_*\" $name]} {\n")
-            add("                    set all [atomselect $mol_id all]\n")
-            add("                    $all move $mat\n")
-            add("                    $all delete\n")
-            add("                }\n")
-            add("            }\n")
-            add("        }\n")
-            add("        $tgt_sel delete\n")
-            add("    }\n")
-            add("    $ref_sel delete\n")
             add("}\n\n")
 
             # Load structures
@@ -698,11 +763,9 @@ class KpaxPostAnalyzer:
             # Determine post_dir (directory of this script)
             add("# Determine post directory from this script's location\n")
             add("set post_dir [file dirname [info script]]\n")
-            add("# Parse selections and build CC molecules\n")
+            add("# Parse selections and build CC molecules (alignment happens inside)\n")
             add("set protein_data [parse_selection_files $post_dir]\n")
             add("set created [create_cc_molecules $original_mol_ids $protein_data]\n")
-            add("# Align proteins if multiple\n")
-            add("align_proteins $original_mol_ids $protein_data\n")
             add("# Final view\n")
             add("display resetview\n")
             add("display update\n")
@@ -783,35 +846,77 @@ class KpaxPostAnalyzer:
             add("        p = int(m_all.group(1)); chain = m_all.group(2)\n")
             add("        protein_data.setdefault(p, {})['all'] = {'chain': chain, 'residues': residues}\n")
 
-            # Align proteins using ALL selections (CA)
-            add("def align_proteins(protein_data):\n")
-            add("    pnums = sorted(protein_data.keys())\n")
-            add("    if len(pnums) < 2: return\n")
-            add("    if 1 not in protein_data or 'all' not in protein_data[1]: return\n")
-            add("    ref = protein_data[1]['all']\n")
-            add("    ref_sel = 'protein_1 and chain ' + str(ref['chain']) + ' and resi ' + '+'.join(map(str, ref['residues'])) + ' and name CA'\n")
-            add("    for p in pnums:\n")
-            add("        if p == 1: continue\n")
-            add("        info = protein_data.get(p, {}).get('all')\n")
-            add("        if not info: continue\n")
-            add("        tgt_sel = f'protein_{p} and chain ' + str(info['chain']) + ' and resi ' + '+'.join(map(str, info['residues'])) + ' and name CA'\n")
-            add("        try:\n")
-            add("            cmd.align(tgt_sel, ref_sel)\n")
-            add("        except Exception:\n")
-            add("            pass\n")
-
             # Create CC and ALL objects per protein
+            # Ordering: 1) structures with chain, 2) CC_ALL (backbone, NewRibbons+Lines), 3) CC1_\d+ (blue), 4) CC2_\d+ (red)
             add("def create_objects(protein_data):\n")
-            add("    palette1 = ['blue','cyan','slate','purple','magenta','yellow']\n")
-            add("    palette2 = ['red','orange','yellow','salmon','hotpink','tv_red']\n")
+            add("    palette1 = ['blue','deepteal','slate','purpleblue','density','marine']\n")
+            add("    palette2 = ['red','firebrick','salmon','deepsalmon','raspberry','tv_red']\n")
             add("    paletteX = ['green','lime','forest','olive','tv_green','chartreuse']\n")
+            add("    \n")
+            add("    # First: Align the second structure to the first (before Step 1)\n")
+            add("    pnums = sorted(protein_data.keys())\n")
+            add("    if len(pnums) >= 2 and 1 in protein_data and 'all' in protein_data[1]:\n")
+            add("        ref = protein_data[1]['all']\n")
+            add("        ref_sel = 'protein_1 and chain ' + str(ref['chain']) + ' and resi ' + '+'.join(map(str, ref['residues'])) + ' and name CA'\n")
+            add("        for p in pnums:\n")
+            add("            if p == 1: continue\n")
+            add("            info = protein_data.get(p, {}).get('all')\n")
+            add("            if not info: continue\n")
+            add("            tgt_sel = f'protein_{p} and chain ' + str(info['chain']) + ' and resi ' + '+'.join(map(str, info['residues'])) + ' and name CA'\n")
+            add("            try:\n")
+            add("                cmd.align(tgt_sel, ref_sel)\n")
+            add("            except Exception:\n")
+            add("                pass\n")
+            add("    \n")
+            add("    # Step 1: Show original structures with chain selection only\n")
             add("    for p in sorted(protein_data.keys()):\n")
             add("        orig = f'protein_{p}'\n")
-            add("        try: cmd.disable(orig)\n")
+            add("        info_all = protein_data[p].get('all')\n")
+            add("        if info_all:\n")
+            add("            chain = info_all['chain']\n")
+            add("            # Color: blue for protein 1, red for protein 2\n")
+            add("            color = 'blue' if p == 1 else 'red'\n")
+            add("            try:\n")
+            add("                cmd.show('cartoon', f'{orig} and chain {chain}')\n")
+            add("                cmd.color(color, orig)\n")
+            add("                cmd.set('cartoon_transparency', 0.5, orig)\n")
+            add("                cmd.disable(orig)\n")
+            add("            except Exception: pass\n")
+            add("        else:\n")
+            add("            try: cmd.disable(orig)\n")
+            add("            except Exception: pass\n")
+            add("    \n")
+            add("    # Step 2: CC1_ALL and CC2_ALL (backbone only, opaque) - NewRibbons then Lines\n")
+            add("    for p in [1, 2]:\n")
+            add("        if p not in protein_data: continue\n")
+            add("        orig = f'protein_{p}'\n")
+            add("        info_all = protein_data[p].get('all')\n")
+            add("        if not info_all: continue\n")
+            add("        chain = info_all['chain']; res = info_all['residues']\n")
+            add("        if not res: continue\n")
+            add("        resi = '+'.join(map(str, res))\n")
+            add("        color = 'blue' if p == 1 else 'red'\n")
+            add("        # NewRibbons representation (cartoon in PyMOL)\n")
+            add("        obj_ribbon = f'CC{p}_ALL'\n")
+            add("        sel = f'({orig}) and chain {chain} and resi {resi} and backbone'\n")
+            add("        try:\n")
+            add("            cmd.create(obj_ribbon, sel)\n")
+            add("            cmd.show('ribbon', obj_ribbon)\n")
+            add("            cmd.color(color, obj_ribbon)\n")
             add("        except Exception: pass\n")
-            add("        if p == 1: pal = palette1\n")
-            add("        elif p == 2: pal = palette2\n")
-            add("        else: pal = paletteX\n")
+            add("        # Lines representation\n")
+            add("        obj_lines = f'CC{p}_ALL_Lines'\n")
+            add("        try:\n")
+            add("            cmd.create(obj_lines, sel)\n")
+            add("            cmd.show('lines', obj_lines)\n")
+            add("            cmd.color(color, obj_lines)\n")
+            add("        except Exception: pass\n")
+            add("    \n")
+            add("    # Step 3: CC1_\\d+ selections (blue palette, NewRibbons/cartoon)\n")
+            add("    if 1 in protein_data:\n")
+            add("        p = 1\n")
+            add("        orig = f'protein_{p}'\n")
+            add("        pal = palette1\n")
             add("        i = 0\n")
             add("        cc_map = protein_data[p].get('cc', {})\n")
             add("        for cc in sorted(cc_map.keys()):\n")
@@ -823,27 +928,32 @@ class KpaxPostAnalyzer:
             add("            sel = f'({orig}) and chain {chain} and resi {resi}'\n")
             add("            try:\n")
             add("                cmd.create(obj, sel)\n")
-            add("                cmd.show('cartoon', obj)\n")
+            add("                cmd.show('ribbon', obj)\n")
             add("                cmd.color(pal[i % len(pal)], obj)\n")
             add("                i += 1\n")
-            add("            except Exception:\n")
-            add("                pass\n")
-            add("        info_all = protein_data[p].get('all')\n")
-            add("        if info_all:\n")
-            add("            chain = info_all['chain']; res = info_all['residues']\n")
-            add("            if res:\n")
-            add("                resi = '+'.join(map(str, res))\n")
-            add("                obj = f'CC{p}_ALL'\n")
-            add("                sel = f'({orig}) and chain {chain} and resi {resi}'\n")
-            add("                try:\n")
-            add("                    cmd.create(obj, sel)\n")
-            add("                    cmd.show('lines', obj)\n")
-            add("                    cmd.color('gray70', obj)\n")
-            add("                    cmd.disable(obj)\n")
-            add("                except Exception:\n")
-            add("                    pass\n")
+            add("            except Exception: pass\n")
+            add("    \n")
+            add("    # Step 4: CC2_\\d+ selections (red palette, NewRibbons/cartoon)\n")
+            add("    if 2 in protein_data:\n")
+            add("        p = 2\n")
+            add("        orig = f'protein_{p}'\n")
+            add("        pal = palette2\n")
+            add("        i = 0\n")
+            add("        cc_map = protein_data[p].get('cc', {})\n")
+            add("        for cc in sorted(cc_map.keys()):\n")
+            add("            info = cc_map[cc]\n")
+            add("            chain = info['chain']; res = info['residues']\n")
+            add("            if not res: continue\n")
+            add("            resi = '+'.join(map(str, res))\n")
+            add("            obj = f'CC{p}_{cc}'\n")
+            add("            sel = f'({orig}) and chain {chain} and resi {resi}'\n")
+            add("            try:\n")
+            add("                cmd.create(obj, sel)\n")
+            add("                cmd.show('ribbon', obj)\n")
+            add("                cmd.color(pal[i % len(pal)], obj)\n")
+            add("                i += 1\n")
+            add("            except Exception: pass\n")
 
-            add("align_proteins(protein_data)\n")
             add("create_objects(protein_data)\n")
             add("cmd.orient()\ncmd.zoom()\ncmd.refresh()\n")
             with open(py_dest, "w", encoding="utf-8") as f:
@@ -962,64 +1072,154 @@ class KpaxPostAnalyzer:
                     json.dump({"cylinders": [], "triangles": [], "texts": []}, f, indent=2)
 
             # Build 1.json using viewer schema with named structures and name-based selections
+            # Color palettes for CC selections (as hex strings for NGL)
+            blue_palette = ["#0000FF", "#00BFFF", "#1E90FF", "#4169E1", "#6495ED", "#87CEEB"]
+            red_palette = ["#FF0000", "#FF6347", "#FF4500", "#DC143C", "#B22222", "#CD5C5C"]
+
             # 1) Structures descriptors with 'name' from pdbid and 'file' from tmp_[pdbid].pdb
+            #    Selection: chain only (first in ordering)
             structures_desc = []
             struct_names_by_index: List[str] = []
-            for p in copied:
+            struct_chains_by_index: List[str] = []
+            for idx, p in enumerate(copied):
                 # Derive pdbid from filename 'tmp_[PDBID].pdb'
                 m = re.match(r"tmp_([A-Za-z0-9]+)\\.pdb\Z", p.name, re.IGNORECASE)
                 pdbid = (m.group(1).upper() if m else re.sub(r"[^A-Za-z0-9]", "", p.stem).upper() or p.stem)
                 # Ensure no 'TMP' prefix leaks into the structure name
                 pdbid = re.sub(r"^TMP_?", "", pdbid, flags=re.IGNORECASE)
+                # Get chain from proteins dict (protein indices are 1-based)
+                protein_idx = idx + 1
+                chain = proteins.get(protein_idx, {}).get("all", {}).get("chain", "")
+                chain_selection = f":{chain}" if chain else "protein"
+                # Color: blue for structure 1, red for structure 2 (as hex string)
+                color = "#0000FF" if idx == 0 else "#FF0000"
                 structures_desc.append({
                     "name": pdbid,
                     "file": p.name,
                     "rep": "cartoon",
-                    "selection": "protein",
+                    "selection": chain_selection,
                     "opacity": 0.5,
+                    "color": color,
                     "visible": False
                 })
                 struct_names_by_index.append(pdbid)
+                struct_chains_by_index.append(chain)
 
-            # 2) Selections array from CC maps per protein
+            # 2) Selections array - ordered as requested
             selections_array = []
-            for protein_idx in sorted(proteins.keys()):
-                mapping_name = struct_names_by_index[min(max(protein_idx - 1, 0), len(struct_names_by_index)-1)] if struct_names_by_index else None
-                cc_map = proteins.get(protein_idx, {}).get("cc", {})
-                for ccnum in sorted(cc_map.keys()):
-                    info = cc_map[ccnum]
-                    chain = info.get("chain")
-                    ranges = info.get("res", [])  # list of [start, end]
-                    # Build NGL selection: ":CHAIN and (s1-e1 or s2-e2 ...)"
-                    parts = []
-                    for r in ranges:
-                        try:
-                            s, e = int(r[0]), int(r[1])
-                            parts.append(f"{s}-{e}")
-                        except Exception:
-                            continue
-                    residues_expr = " or ".join(parts) if parts else ""
-                    if chain and residues_expr:
-                        sele = f":{chain} and ({residues_expr})"
-                    elif chain:
-                        sele = f":{chain}"
-                    else:
-                        sele = residues_expr or "protein"
 
-                    # Selection name should not contain any 'TMP' prefix either
-                    base_name = mapping_name or f"PROT{protein_idx}"
+            # Helper to build NGL selection from ranges
+            def _build_ngl_selection(chain: str, ranges: list, backbone_only: bool = False) -> str:
+                parts = []
+                for r in ranges:
+                    try:
+                        s, e = int(r[0]), int(r[1])
+                        parts.append(f"{s}-{e}")
+                    except Exception:
+                        continue
+                residues_expr = " or ".join(parts) if parts else ""
+                if chain and residues_expr:
+                    sele = f":{chain} and ({residues_expr})"
+                elif chain:
+                    sele = f":{chain}"
+                else:
+                    sele = residues_expr or "protein"
+                if backbone_only:
+                    sele = f"({sele}) and backbone"
+                return sele
+
+            # 2a) CC1_ALL and CC2_ALL (backbone only, opaque) - NewRibbons style, then Lines style
+            for protein_idx in sorted(proteins.keys()):
+                if protein_idx > 2:
+                    continue  # Only CC1 and CC2
+                mapping_name = struct_names_by_index[min(max(protein_idx - 1, 0), len(struct_names_by_index)-1)] if struct_names_by_index else None
+                all_info = proteins.get(protein_idx, {}).get("all")
+                if all_info:
+                    chain = all_info.get("chain", "")
+                    ranges = all_info.get("res", [])
+                    sele = _build_ngl_selection(chain, ranges, backbone_only=True)
+                    color = "#0000FF" if protein_idx == 1 else "#FF0000"  # blue for CC1, red for CC2
+                    # NewRibbons style entry (cartoon in NGL)
+                    sel_entry_ribbon = {
+                        "name": f"CC{protein_idx}_ALL",
+                        "selection": sele,
+                        "rep": "cartoon",
+                        "opacity": 1.0,
+                        "color": color,
+                        "visible": True
+                    }
+                    if mapping_name:
+                        sel_entry_ribbon["structure"] = mapping_name
+                    else:
+                        sel_entry_ribbon["compIndex"] = max(protein_idx - 1, 0)
+                    selections_array.append(sel_entry_ribbon)
+                    # Lines style entry
+                    sel_entry_lines = {
+                        "name": f"CC{protein_idx}_ALL_Lines",
+                        "selection": sele,
+                        "rep": "licorice",
+                        "opacity": 1.0,
+                        "color": color,
+                        "visible": True
+                    }
+                    if mapping_name:
+                        sel_entry_lines["structure"] = mapping_name
+                    else:
+                        sel_entry_lines["compIndex"] = max(protein_idx - 1, 0)
+                    selections_array.append(sel_entry_lines)
+
+            # 2b) CC1_\d+ selections (blue palette, cartoon style)
+            if 1 in proteins:
+                mapping_name = struct_names_by_index[0] if struct_names_by_index else None
+                cc_map = proteins[1].get("cc", {})
+                for ci, ccnum in enumerate(sorted(cc_map.keys())):
+                    info = cc_map[ccnum]
+                    chain = info.get("chain", "")
+                    ranges = info.get("res", [])
+                    sele = _build_ngl_selection(chain, ranges, backbone_only=False)
+                    color = blue_palette[ci % len(blue_palette)]
+                    base_name = mapping_name or "PROT1"
                     pdbid_for_name = re.sub(r"^TMP_?", "", base_name, flags=re.IGNORECASE)
                     sel_name = f"{pdbid_for_name}_CC_{ccnum}"
                     sel_entry = {
                         "name": sel_name,
                         "selection": sele,
                         "rep": "cartoon",
-                        "opacity": 0.8
+                        "opacity": 0.8,
+                        "color": color,
+                        "visible": True
                     }
                     if mapping_name:
                         sel_entry["structure"] = mapping_name
                     else:
-                        sel_entry["compIndex"] = max(protein_idx - 1, 0)
+                        sel_entry["compIndex"] = 0
+                    selections_array.append(sel_entry)
+
+            # 2c) CC2_\d+ selections (red palette, cartoon style)
+            if 2 in proteins:
+                mapping_name = struct_names_by_index[1] if len(struct_names_by_index) > 1 else (struct_names_by_index[0] if struct_names_by_index else None)
+                cc_map = proteins[2].get("cc", {})
+                for ci, ccnum in enumerate(sorted(cc_map.keys())):
+                    info = cc_map[ccnum]
+                    chain = info.get("chain", "")
+                    ranges = info.get("res", [])
+                    sele = _build_ngl_selection(chain, ranges, backbone_only=False)
+                    color = red_palette[ci % len(red_palette)]
+                    base_name = mapping_name or "PROT2"
+                    pdbid_for_name = re.sub(r"^TMP_?", "", base_name, flags=re.IGNORECASE)
+                    sel_name = f"{pdbid_for_name}_CC_{ccnum}"
+                    sel_entry = {
+                        "name": sel_name,
+                        "selection": sele,
+                        "rep": "cartoon",
+                        "opacity": 0.8,
+                        "color": color,
+                        "visible": True
+                    }
+                    if mapping_name:
+                        sel_entry["structure"] = mapping_name
+                    else:
+                        sel_entry["compIndex"] = 1
                     selections_array.append(sel_entry)
 
             # Load graphics.json (or empty object)
