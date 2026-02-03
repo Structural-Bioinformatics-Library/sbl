@@ -27,13 +27,13 @@ def get_optimal_layout(images):
     COLSEP_MM = 3
     ROWSEP_MM = 3
 
-    # convert pdf to png if needed
+    # convert pdf to png if needed (use 'magick' for ImageMagick v7+)
     images_png = []
     for image in images:
         if image.endswith(".pdf"):
             image_png = re.sub(r"\.pdf", ".png", image)
             if not os.path.exists(image_png):
-                cmd = f"convert {image} {image_png}"; os.system(cmd)
+                cmd = f"magick {image} {image_png}"; os.system(cmd)
             images_png.append(image_png)
         else:
             images_png.append(image)
@@ -97,7 +97,7 @@ class SBL_pytools:
     @staticmethod
     def convert_eps_to_png(ifname, osize):
         ofname = re.sub(".eps", ".png", ifname)
-        cmd = "convert %s %s" % (ifname, ofname)
+        cmd = "magick %s %s" % (ifname, ofname)
         os.system(cmd)
         #cmd = "gs -sDEVICE=png16m -r%s -dFirstPage=1 -dLastPage=1 -dNOPAUSE -dBATCH -sOutputFile=%s %s" % (osize, ofname,ifname)
         #os.system( cmd )
