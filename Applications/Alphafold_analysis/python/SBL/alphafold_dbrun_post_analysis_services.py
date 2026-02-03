@@ -152,6 +152,72 @@ class AssetCopier:
 			pass
 
 
+class BoundingBoxCalculator:
+	"""Calculate bounding box dimensions of a protein structure from PDB file."""
+
+	def __init__(self, gap: float = 10.0):
+		"""Initialize with gap distance between structures.
+		
+		Args:
+			gap: Additional gap (in Angstroms) to add between structures. Default is 10.
+		"""
+		self.gap = gap
+
+	def calculate(self, pdb_file: str) -> tuple[float, float, float]:
+		"""Calculate bounding box dimensions (width, height, depth) of protein.
+		
+		Args:
+			pdb_file: Path to PDB file
+			
+		Returns:
+			Tuple of (width, height, depth) in Angstroms
+		"""
+		min_x = min_y = min_z = float('inf')
+		max_x = max_y = max_z = float('-inf')
+		
+		try:
+			with open(pdb_file, "r", encoding="utf-8", errors="ignore") as f:
+				for line in f:
+					if (line.startswith("ATOM") or line.startswith("HETATM")) and len(line) >= 54:
+						try:
+							x = float(line[30:38].strip())
+							y = float(line[38:46].strip())
+							z = float(line[46:54].strip())
+							min_x, max_x = min(min_x, x), max(max_x, x)
+							min_y, max_y = min(min_y, y), max(max_y, y)
+							min_z, max_z = min(min_z, z), max(max_z, z)
+						except ValueError:
+							continue
+		except Exception:
+			# Return default dimensions if file cannot be read
+			return (100.0, 100.0, 100.0)
+		
+		# Handle empty or invalid PDB
+		if min_x == float('inf'):
+			return (100.0, 100.0, 100.0)
+		
+		width = max_x - min_x
+		height = max_y - min_y
+		depth = max_z - min_z
+		
+		return (width, height, depth)
+
+	def get_separation_distance(self, pdb_file: str) -> float:
+		"""Calculate the separation distance for side-by-side view.
+		
+		Uses the maximum edge length of the bounding box plus the gap.
+		
+		Args:
+			pdb_file: Path to PDB file
+			
+		Returns:
+			Separation distance in Angstroms
+		"""
+		width, height, depth = self.calculate(pdb_file)
+		max_dimension = max(width, height, depth)
+		return max_dimension + self.gap
+
+
 class PDBLocator:
 	"""Locate the input PDB file from output directory by parsing sbl_command.txt."""
 
@@ -255,6 +321,14 @@ class VMDBuilder:
 	Structure 2 (right): Abstraqt score coloring (gradient)
 	"""
 
+	def __init__(self, gap: float = 10.0):
+		"""Initialize with gap distance between structures.
+		
+		Args:
+			gap: Additional gap (in Angstroms) to add between structures. Default is 10.
+		"""
+		self._bbox_calc = BoundingBoxCalculator(gap=gap)
+
 	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.vmd"
@@ -331,6 +405,25 @@ class VMDBuilder:
 
 		# Add Abstraqt structure if available
 		if target_abstraqt:
+			# Calculate separation distance based on bounding box
+			separation = self._bbox_calc.get_separation_distance(pdb_file)
+			half_sep = separation / 2.0
+			
+			# First, center the pLDDT structure at origin, then move left
+			lines.extend([
+				"# Center pLDDT structure at origin first, then translate left\n",
+				f"# Half separation distance: {half_sep:.1f} Angstroms\n",
+				"set sel_plddt [atomselect $mol_plddt all]\n",
+				"set center_plddt [measure center $sel_plddt]\n",
+				"set cx [lindex $center_plddt 0]\n",
+				"set cy [lindex $center_plddt 1]\n",
+				"set cz [lindex $center_plddt 2]\n",
+				"# Move to origin, then left by half_sep\n",
+				f"$sel_plddt moveby [list [expr {{-$cx - {half_sep:.1f}}}] [expr {{-$cy}}] [expr {{-$cz}}]]\n",
+				"$sel_plddt delete\n",
+				"\n",
+			])
+			
 			lines.extend([
 				"# ============================================\n",
 				"# Structure 2: Abstraqt score coloring\n",
@@ -352,17 +445,23 @@ class VMDBuilder:
 				"set abstraqt_rep [expr [molinfo $mol_abstraqt get numreps] - 1]\n",
 				"mol scaleminmax $mol_abstraqt $abstraqt_rep 0 100\n",
 				"\n",
-				"# Translate Abstraqt structure to the right for side-by-side view\n",
+				"# Center Abstraqt structure at origin, then translate right\n",
+				f"# Separation distance: max bounding box dimension + gap = {separation:.1f} Angstroms\n",
 				"set sel [atomselect $mol_abstraqt all]\n",
-				"$sel moveby {50 0 0}\n",
+				"set center_abstraqt [measure center $sel]\n",
+				"set ax [lindex $center_abstraqt 0]\n",
+				"set ay [lindex $center_abstraqt 1]\n",
+				"set az [lindex $center_abstraqt 2]\n",
+				"# Move to origin, then right by half_sep\n",
+				f"$sel moveby [list [expr {{-$ax + {half_sep:.1f}}}] [expr {{-$ay}}] [expr {{-$az}}]]\n",
 				"$sel delete\n",
 				"\n",
 			])
 
-		lines.extend([
-			"# Reset view\n",
-			"display resetview\n",
-		])
+		# lines.extend([
+		# 	"# Reset view\n",
+		# 	"display resetview\n",
+		# ])
 
 		out.write_text("".join(lines), encoding="utf-8")
 		return out
@@ -379,6 +478,14 @@ class PyMOLBuilder:
 	
 	Structure 2 (right): Abstraqt score coloring (gradient)
 	"""
+
+	def __init__(self, gap: float = 10.0):
+		"""Initialize with gap distance between structures.
+		
+		Args:
+			gap: Additional gap (in Angstroms) to add between structures. Default is 10.
+		"""
+		self._bbox_calc = BoundingBoxCalculator(gap=gap)
 
 	def create(self, post_dir: Path, pdb_file: str, abstraqt_pdb: Optional[str] = None) -> Path:
 		post_dir.mkdir(parents=True, exist_ok=True)
@@ -442,6 +549,8 @@ class PyMOLBuilder:
 
 		# Add Abstraqt structure if available
 		if target_abstraqt:
+			# Calculate separation distance based on bounding box
+			separation = self._bbox_calc.get_separation_distance(pdb_file)
 			lines.extend([
 				"# ============================================\n",
 				"# Structure 2: Abstraqt score coloring\n",
@@ -456,8 +565,9 @@ class PyMOLBuilder:
 				"# Red (low) to White (mid) to Blue (high)\n",
 				"cmd.spectrum('b', 'red_white_blue', 'abstraqt_structure and polymer.protein', minimum=0, maximum=100)\n",
 				"\n",
-				"# Translate Abstraqt structure to the right for side-by-side view\n",
-				"cmd.translate([50, 0, 0], 'abstraqt_structure')\n",
+				f"# Translate Abstraqt structure to the right for side-by-side view\n",
+				f"# Separation distance: max bounding box dimension + gap = {separation:.1f} Angstroms\n",
+				f"cmd.translate([{separation:.1f}, 0, 0], 'abstraqt_structure')\n",
 				"\n",
 			])
 
@@ -487,6 +597,14 @@ class NGLBuilder:
 	
 	Structure 2: Abstraqt score coloring (red-white-blue gradient, red=low, blue=high)
 	"""
+
+	def __init__(self, gap: float = 10.0):
+		"""Initialize with gap distance between structures.
+		
+		Args:
+			gap: Additional gap (in Angstroms) to add between structures. Default is 10.
+		"""
+		self._bbox_calc = BoundingBoxCalculator(gap=gap)
 
 	@staticmethod
 	def _translate_pdb_coordinates(src_pdb: Path, dst_pdb: Path, tx: float, ty: float, tz: float) -> bool:
@@ -535,13 +653,17 @@ class NGLBuilder:
 		post_dir.mkdir(parents=True, exist_ok=True)
 		out = post_dir / "1.json"
 
+		# Calculate separation distance based on bounding box
+		separation = self._bbox_calc.get_separation_distance(pdb_file)
+		half_separation = separation / 2.0
+
 		pdb_basename = os.path.basename(pdb_file)
 		# Copy PDB to post_dir for portability (translated left for side-by-side)
 		target_pdb = post_dir / pdb_basename
 		try:
 			if Path(pdb_file).resolve() != target_pdb.resolve():
-				# Translate pLDDT structure to the left (-50 on x-axis)
-				if not self._translate_pdb_coordinates(Path(pdb_file), target_pdb, -50, 0, 0):
+				# Translate pLDDT structure to the left (-half_separation on x-axis)
+				if not self._translate_pdb_coordinates(Path(pdb_file), target_pdb, -half_separation, 0, 0):
 					# Fallback to simple copy if translation fails
 					shutil.copy2(pdb_file, target_pdb)
 		except Exception as e:
@@ -555,8 +677,8 @@ class NGLBuilder:
 			target_abstraqt = post_dir / abstraqt_basename
 			try:
 				if Path(abstraqt_pdb).resolve() != target_abstraqt.resolve():
-					# Translate Abstraqt structure to the right (+50 on x-axis)
-					if not self._translate_pdb_coordinates(Path(abstraqt_pdb), target_abstraqt, 50, 0, 0):
+					# Translate Abstraqt structure to the right (+half_separation on x-axis)
+					if not self._translate_pdb_coordinates(Path(abstraqt_pdb), target_abstraqt, half_separation, 0, 0):
 						# Fallback to simple copy if translation fails
 						shutil.copy2(abstraqt_pdb, target_abstraqt)
 			except Exception as e:
