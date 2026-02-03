@@ -67,11 +67,11 @@ class AbstraqtRunner:
 
     def run(self, input_pdb, output_pdb):
         """Run Abstraqt scoring on input PDB and write to output_pdb.
-        
+
         Args:
             input_pdb: Path to input PDB file (with pLDDT in B-factor)
             output_pdb: Path for output PDB file (with Abstraqt score in B-factor)
-            
+
         Returns:
             True if successful, False otherwise.
         """
@@ -88,15 +88,15 @@ class AbstraqtRunner:
                 "--apath", str(self._reliability_path),
                 "--outpath", str(output_pdb)
             ]
-            
+
             result = subprocess.run(cmd, timeout=300)  # 5 minute timeout
-            
+
             if result.returncode != 0:
                 print(f"Warning: Abstraqt scoring failed with return code {result.returncode}")
                 return False
-                
+
             return Path(output_pdb).exists()
-            
+
         except subprocess.TimeoutExpired:
             print("Warning: Abstraqt scoring timed out")
             return False
@@ -134,7 +134,7 @@ class Params_run_AF(Params_base, Params_zero):
 # class Arity_triple
 #i################################################################################
 # NB: arity_signature is a list of trippe (quantile_target, arity, quantile_real)
-class Arity_triple:
+class Arity_triple_QAF:
     def __init__(self, quantile, arity, cdf_value):
         self.m_triple = [quantile, arity, cdf_value]
 
@@ -165,7 +165,7 @@ class Persistent_maximum_triple:
 #i################################################################################
 
 
-class AF_filtrations_result:
+class AF_filtrations_results:
     def __init__(self, pdb_fname, radius, num_aa, unique_arities, Ca_histo, arity_triples, plots):
         self.m_pdb_fname = pdb_fname
         self.m_radius = radius
@@ -184,6 +184,13 @@ class AF_filtrations_result:
         # we store pairs (pers_value, num persistent loc max)
         self.m_UFcc_locmax_arity = []
         self.m_UFcc_locmax_pLDDT = []
+        self.m_UFcc_locmax_Abstraqt = []
+
+        # and we also store the max number of cc
+        self.m_numcc_max = {"arity": 0, "pLDDT": 0, "Abstraqt": 0}
+
+    def set_numcc_max(self, num_cc_max, label):
+        self.m_numcc_max[label] = num_cc_max
 
     def get_fname(self):
         return self.m_pdb_fname
@@ -196,6 +203,8 @@ class AF_filtrations_result:
             self.m_UFcc_locmax_arity.append(triple)
         elif re.search("plddt", label, re.IGNORECASE):
             self.m_UFcc_locmax_pLDDT.append(triple)
+        elif re.search("abstraqt", label, re.IGNORECASE):
+            self.m_UFcc_locmax_Abstraqt.append(triple)
 
     def set_PDstats_pLDDT(self, pLDDT_ent):
         self.m_PDstats_pLDDT = pLDDT_ent
@@ -204,7 +213,7 @@ class AF_filtrations_result:
     def set_PDstats_Abstraqt(self, abstraqt_ent):
         self.m_PDstats_Abstraqt = abstraqt_ent
 
-    def pretty_print(self):
+    def pretty_print_values(self):
         line = self.m_pdb_fname + ',' + str(self.m_num_aa)
         values = []
 
@@ -215,7 +224,7 @@ class AF_filtrations_result:
             values.append(str(p.m_triple[1]))
             values.append(str(round(p.m_triple[2],2)))
         # NCC_max_arity
-        values.append(str(-1))  # xfc bug: not recorded actually
+        values.append(str(self.m_numcc_max["arity"]))
 
         # === pLDDT-based statistics ===
         # FPCP, meanP, persH
@@ -225,7 +234,8 @@ class AF_filtrations_result:
         for triple in self.m_UFcc_locmax_pLDDT:
             values.append(str(triple.get_pt())); values.append(str(triple.get_nlm()))
         # NCC_max_pLDDT
-        values.append(str(self.m_UFcc_locmax_pLDDT[0].get_ncc_max()))
+        # values.append(str(self.m_UFcc_locmax_pLDDT[0].get_ncc_max()))
+        values.append( str(self.m_numcc_max["pLDDT"]) )
 
         # === Abstraqt-based statistics ===
         # FPCP_A, meanA, persH_A
@@ -245,7 +255,7 @@ class AF_filtrations_result:
         n = abs(math.floor(math.log10(abs(a)))) + 1
         return int(a * (10 ** n))
 
-    def pretty_print_comment_and_header(self):
+    def pretty_print_header(self):
         tokens = ["name", "num_aa"]
         indices = [0,1]
         cc = 2
@@ -253,15 +263,15 @@ class AF_filtrations_result:
         # === Arity-based statistics ===
         # arity signature
         for p in self.m_arity_triple_list:
-            s = "q%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
-            a = "ar%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
-            c = "cdf%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            s = "q%s" % AF_filtrations_results.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            a = "ar%s" % AF_filtrations_results.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
+            c = "cdf%s" % AF_filtrations_results.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
 
             tokens.append(s); tokens.append(a); tokens.append(c)
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
-        # max num of LM observed for arity
+        # max num of CC observed for arity
         tokens.append("NCC_max_arity"); indices.append(cc); cc += 1
 
         # === pLDDT-based statistics ===
@@ -276,12 +286,14 @@ class AF_filtrations_result:
             tokens.append(vt); tokens.append(vplm)
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
-        # max num of LM observed for pLDDT
+        # max num of CC observed for pLDDT
         tokens.append("NCC_max_pLDDT"); indices.append(cc); cc += 1
 
         # === Abstraqt-based statistics ===
         tokens.append("FPCP_A"); tokens.append("meanA"); tokens.append("persH_A")
         indices.append(cc); cc += 1; indices.append(cc); cc += 1; indices.append(cc); cc += 1
+        # max num of CC observed for Abstraqt
+        tokens.append("NCC_max_Abstraqt"); indices.append(cc); cc += 1
 
         pairs = ["%d:%s" % (indices[i],tokens[i]) for i in range(0, len(tokens))]
         comment = "#" + ','.join(pairs) + "\n"
@@ -436,7 +448,7 @@ class AF_filtrations_analysis:
 
     def generate_abstraqt_pdb(self):
         """Generate Abstraqt-scored PDB file from the input PDB.
-        
+
         Returns:
             Path to the generated Abstraqt PDB file, or None if generation failed.
         """
@@ -444,7 +456,7 @@ class AF_filtrations_analysis:
         pdb_basename = os.path.basename(input_pdb)
         pdb_name = os.path.splitext(pdb_basename)[0]
         output_pdb = Path(self.m_params_run.get_odpath()) / f"{pdb_name}_abstraqt.pdb"
-        
+
         runner = AbstraqtRunner()
         if runner.run(input_pdb, output_pdb):
             self.m_abstraqt_pdb_path = str(output_pdb)
@@ -456,10 +468,10 @@ class AF_filtrations_analysis:
 
     def prep_pairs_Abstraqt(self):
         """Prepare Abstraqt score pairs from the Abstraqt-scored PDB file.
-        
+
         The Abstraqt scores are stored in the B-factor column of the PDB file.
         Returns pairs as [(index, Abstraqt_score), ...] where index is 0 to N-1.
-        
+
         Returns:
             List of (index, Abstraqt_score) pairs sorted by increasing Abstraqt score,
             or None if Abstraqt PDB is not available.
@@ -468,17 +480,17 @@ class AF_filtrations_analysis:
             # Try to generate if not already done
             if self.generate_abstraqt_pdb() is None:
                 return None
-        
+
         # Load Abstraqt scores from the PDB file (scores are in B-factor column)
         pairs, _ = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_abstraqt_pdb_path)
         if pairs == False:
             self.m_params_run.write("Warning: Failed to load Abstraqt scores from PDB")
             return None
-        
+
         # pairs is [(index, bfactor), ...] where bfactor now contains Abstraqt score
         # Sort by increasing Abstraqt score (lower score = less reliable)
         self.m_Abstraqt_pairs = sorted(pairs, key=lambda p: p[1])
-        
+
         return self.m_Abstraqt_pairs
 
     def get_abstraqt_pdb_path(self):
@@ -517,19 +529,19 @@ class AF_filtrations_analysis:
 
         # 3. arity plot
         title = f"Union-Find using -{filetag}"
-        self.plot_uf_pairs_xyz_np(np.array(scores), np.array(uf_wrapper.get_num_ccs_seq()), uf_wrapper.get_cdf(), \
-                               f"{filetag}", "#connected components", "fraction of a.a.", title, filetag)
+        self.simplify_and_plot_uf_pairs(np.array(scores), np.array(uf_wrapper.get_num_ccs_seq()), uf_wrapper.get_cdf(), \
+                                        f"{filetag}", "#connected components", "fraction of a.a.", title, filetag)
 
         # 4. entropy
         ofpath = None
         if self.m_params_run.m_dump_per_model:
             ofpath = self.m_params_run.get_ofpath("afstats-histo.png")
 
+        self.m_filtrations_result.set_numcc_max( uf_wrapper.get_max_num_ccs(), filetag)
         if filetag == "pLDDT":
             self.m_PDstats_pLDDT = uf_wrapper.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
         elif filetag == "Abstraqt":
              self.m_PDstats_Abstraqt = uf_wrapper.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
-
 
     # Here comes the analysis on numNN
     #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -553,11 +565,11 @@ class AF_filtrations_analysis:
             for i in range(0,n):
                 if cdf[i]>q:
                     break
-            arity_triples.append( Arity_triple(q, unique_arities[i], round(cdf[i],2)) )
+            arity_triples.append( Arity_triple_QAF(q, unique_arities[i], round(cdf[i],2)) )
         return arity_triples
 
     # plot 2 polylines (x_i, y_i) and (x_i, z_i)
-    def plot_uf_pairs_xyz_np(self, x, y_num, z_cdf, xlabel, ylabel, zlabel, title, filetag, with_arity_sig_tags=False):
+    def simplify_and_plot_uf_pairs(self, x, y_num, z_cdf, xlabel, ylabel, zlabel, title, filetag, with_arity_sig_tags=False):
         # Plot the first polyline (x, y) on ax1
         # Create a figure and axis
         fig, ax1 = plt.subplots()
@@ -710,13 +722,14 @@ class AF_filtrations_analysis:
         # arity signature
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
         arity_triples = self.CDF_inverse(self.m_unique_arities, Ca_cdf)
-        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
+        self.m_filtrations_result = AF_filtrations_results(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
         self.m_filtrations_result.set_PDstats_arity(self.m_PDstats_arity)
+        self.m_filtrations_result.set_numcc_max(max(num_ccs_seq), "arity")
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
 
-        self.plot_uf_pairs_xyz_np(self.m_unique_arities, num_ccs_seq, Ca_cdf, \
-                               "Arity", "#connected components", "fraction of a.a.", title, filetag, True)
+        self.simplify_and_plot_uf_pairs(self.m_unique_arities, num_ccs_seq, Ca_cdf, \
+                                        "Arity", "#connected components", "fraction of a.a.", title, filetag, True)
 
 
         title = r"Persistence diagram using arity at $r=%.2f$" % radius
@@ -737,7 +750,7 @@ class AF_filtrations_analysis:
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_filtrations_result = AF_filtrations_result(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
+        self.m_filtrations_result = AF_filtrations_results(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
 
     def arity_pLDDT_scatter_plot(self, radius):
         #ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
@@ -824,8 +837,8 @@ class AF_filtrations_analysis:
             ofpath = self.m_params_run.get_ofpath("afstats.csv")
 
             fp = open(ofpath, "w")
-            fp.write(self.m_filtrations_result.pretty_print_comment_and_header())
-            fp.write(self.m_filtrations_result.pretty_print())
+            fp.write(self.m_filtrations_result.pretty_print_header())
+            fp.write(self.m_filtrations_result.pretty_print_values())
             fp.close()
             self.m_params_run.write("Dumped " + ofpath)
 
