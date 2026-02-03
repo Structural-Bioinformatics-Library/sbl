@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1602</width>
-    <height>804</height>
+    <width>1604</width>
+    <height>1203</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -18,8 +18,8 @@
     <rect>
      <x>20</x>
      <y>20</y>
-     <width>461</width>
-     <height>191</height>
+     <width>831</width>
+     <height>351</height>
     </rect>
    </property>
    <property name="frameShape">
@@ -93,45 +93,13 @@
     <enum>QFrame::Shadow::Raised</enum>
    </property>
   </widget>
-  <widget class="QFrame" name="outputFigure1">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>380</y>
-     <width>461</width>
-     <height>401</height>
-    </rect>
-   </property>
-   <property name="frameShape">
-    <enum>QFrame::Shape::StyledPanel</enum>
-   </property>
-   <property name="frameShadow">
-    <enum>QFrame::Shadow::Raised</enum>
-   </property>
-  </widget>
   <widget class="QFrame" name="outputTable1">
    <property name="geometry">
     <rect>
-     <x>500</x>
-     <y>20</y>
-     <width>351</width>
-     <height>351</height>
-    </rect>
-   </property>
-   <property name="frameShape">
-    <enum>QFrame::Shape::StyledPanel</enum>
-   </property>
-   <property name="frameShadow">
-    <enum>QFrame::Shadow::Raised</enum>
-   </property>
-  </widget>
-  <widget class="QFrame" name="outputText1">
-   <property name="geometry">
-    <rect>
      <x>20</x>
-     <y>230</y>
+     <y>390</y>
      <width>461</width>
-     <height>131</height>
+     <height>801</height>
     </rect>
    </property>
    <property name="frameShape">
@@ -146,6 +114,54 @@
     <rect>
      <x>500</x>
      <y>390</y>
+     <width>350</width>
+     <height>391</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+  </widget>
+  <widget class="QFrame" name="outputPDF6">
+   <property name="geometry">
+    <rect>
+     <x>500</x>
+     <y>800</y>
+     <width>350</width>
+     <height>391</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+  </widget>
+  <widget class="QFrame" name="outputPDF7">
+   <property name="geometry">
+    <rect>
+     <x>870</x>
+     <y>800</y>
+     <width>350</width>
+     <height>391</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+  </widget>
+  <widget class="QFrame" name="outputPDF8">
+   <property name="geometry">
+    <rect>
+     <x>1240</x>
+     <y>800</y>
      <width>350</width>
      <height>391</height>
     </rect>

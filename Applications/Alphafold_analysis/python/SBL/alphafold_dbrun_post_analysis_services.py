@@ -15,12 +15,15 @@ import sys
 class AFStats:
 	name: str
 	num_aa: int
+	# Arity-based statistics
 	q25: float
 	ar25: int
 	cdf25: float
 	q75: float
 	ar75: int
 	cdf75: float
+	NCC_max_arity: int
+	# pLDDT-based statistics
 	FPCP: float
 	meanP: float
 	persH: float
@@ -30,15 +33,18 @@ class AFStats:
 	PLM0dot05: int
 	t0dot15: float
 	PLM0dot15: int
-	NCC_max_arity: int
 	NCC_max_pLDDT: int
+	# Abstraqt-based statistics
+	FPCP_A: Optional[float] = None
+	meanA: Optional[float] = None
+	persH_A: Optional[float] = None
 
 
 class StatsParser:
 	"""Parse *afstats.csv into AFStats dataclass.
 
 	Expects a header like:
-	name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_arity,NCC_max_pLDDT
+	name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,NCC_max_arity,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_pLDDT,FPCP_A,meanA,persH_A
 	"""
 
 	def parse(self, output_dir: Path) -> Optional[AFStats]:
@@ -60,27 +66,40 @@ class StatsParser:
 				return None
 			header = rows[0]
 			data = rows[1]
-			# Map by index as specified in the request
+			
+			# Parse Abstraqt fields (may be NA or missing)
+			def parse_optional_float(val: str) -> Optional[float]:
+				if val.strip().upper() == "NA" or val.strip() == "":
+					return None
+				return float(val)
+			
+			# Map by index: new order with Abstraqt at end
 			return AFStats(
 				name=data[0],
 				num_aa=int(float(data[1])),
+				# Arity-based statistics
 				q25=float(data[2]),
 				ar25=int(float(data[3])),
 				cdf25=float(data[4]),
 				q75=float(data[5]),
 				ar75=int(float(data[6])),
 				cdf75=float(data[7]),
-				FPCP=float(data[8]),
-				meanP=float(data[9]),
-				persH=float(data[10]),
-				t0dot025=float(data[11]),
-				PLM0dot025=int(float(data[12])),
-				t0dot05=float(data[13]),
-				PLM0dot05=int(float(data[14])),
-				t0dot15=float(data[15]),
-				PLM0dot15=int(float(data[16])),
-				NCC_max_arity=int(float(data[17])),
+				NCC_max_arity=int(float(data[8])),
+				# pLDDT-based statistics
+				FPCP=float(data[9]),
+				meanP=float(data[10]),
+				persH=float(data[11]),
+				t0dot025=float(data[12]),
+				PLM0dot025=int(float(data[13])),
+				t0dot05=float(data[14]),
+				PLM0dot05=int(float(data[15])),
+				t0dot15=float(data[16]),
+				PLM0dot15=int(float(data[17])),
 				NCC_max_pLDDT=int(float(data[18])),
+				# Abstraqt-based statistics
+				FPCP_A=parse_optional_float(data[19]) if len(data) > 19 else None,
+				meanA=parse_optional_float(data[20]) if len(data) > 20 else None,
+				persH_A=parse_optional_float(data[21]) if len(data) > 21 else None,
 			)
 		except Exception:
 			return None
@@ -115,24 +134,37 @@ class TableWriter:
 				return
 
 			rows = [
+				# General
 				("Sequence Length", stats.num_aa, "aa", "Number of amino acids"),
-				("pLDDT Mean (meanP)", f"{stats.meanP:.3f}", "", "Average pLDDT confidence score"),
-				("FPCP", f"{stats.FPCP:.4f}", "", "Fraction of positions crossing threshold (custom)"),
-				("Persistence H (persH)", f"{stats.persH:.4f}", "", "Persistence-based measure"),
-				("q25", f"{stats.q25:.2f}", "", "First quartile of pLDDT"),
-				("q75", f"{stats.q75:.2f}", "", "Third quartile of pLDDT"),
-				("ar25", stats.ar25, "", "Arity at q25"),
-				("ar75", stats.ar75, "", "Arity at q75"),
-				("cdf25", f"{stats.cdf25:.2f}", "", "CDF at q25"),
-				("cdf75", f"{stats.cdf75:.2f}", "", "CDF at q75"),
-				("t=0.025", f"{stats.t0dot025:.3f}", "", "Threshold 0.025"),
-				("PLM 0.025", stats.PLM0dot025, "", "Piecewise linear model at 0.025"),
-				("t=0.05", f"{stats.t0dot05:.3f}", "", "Threshold 0.05"),
-				("PLM 0.05", stats.PLM0dot05, "", "Piecewise linear model at 0.05"),
-				("t=0.15", f"{stats.t0dot15:.3f}", "", "Threshold 0.15"),
-				("PLM 0.15", stats.PLM0dot15, "", "Piecewise linear model at 0.15"),
-				("NCC max arity", stats.NCC_max_arity, "", "Maximum arity of non-covalent contacts"),
-				("NCC max pLDDT", stats.NCC_max_pLDDT, "", "pLDDT at maximum arity"),
+				("", "", "", ""),  # Separator
+				# === Arity-based statistics ===
+				("--- Arity-based Statistics ---", "", "", ""),
+				("q25", f"{stats.q25:.2f}", "", "First quartile (25th percentile)"),
+				("ar25", stats.ar25, "", "Arity at 25th percentile"),
+				("cdf25", f"{stats.cdf25:.2f}", "", "CDF value at 25th percentile"),
+				("q75", f"{stats.q75:.2f}", "", "Third quartile (75th percentile)"),
+				("ar75", stats.ar75, "", "Arity at 75th percentile"),
+				("cdf75", f"{stats.cdf75:.2f}", "", "CDF value at 75th percentile"),
+				("NCC max arity", stats.NCC_max_arity, "", "Maximum number of connected components (arity-based)"),
+				("", "", "", ""),  # Separator
+				# === pLDDT-based statistics ===
+				("--- pLDDT-based Statistics ---", "", "", ""),
+				("meanP (pLDDT Mean)", f"{stats.meanP:.3f}", "", "Average pLDDT confidence score"),
+				("FPCP", f"{stats.FPCP:.4f}", "", "Fraction of Positive Critical Points"),
+				("persH (Persistence H)", f"{stats.persH:.4f}", "", "Persistence entropy"),
+				("t=0.025", f"{stats.t0dot025:.3f}", "", "Persistence threshold 0.025"),
+				("PLM 0.025", stats.PLM0dot025, "", "Persistent Local Maxima at t=0.025"),
+				("t=0.05", f"{stats.t0dot05:.3f}", "", "Persistence threshold 0.05"),
+				("PLM 0.05", stats.PLM0dot05, "", "Persistent Local Maxima at t=0.05"),
+				("t=0.15", f"{stats.t0dot15:.3f}", "", "Persistence threshold 0.15"),
+				("PLM 0.15", stats.PLM0dot15, "", "Persistent Local Maxima at t=0.15"),
+				("NCC max pLDDT", stats.NCC_max_pLDDT, "", "Maximum number of connected components (pLDDT-based)"),
+				("", "", "", ""),  # Separator
+				# === Abstraqt-based statistics ===
+				("--- Abstraqt-based Statistics ---", "", "", ""),
+				("meanA (Abstraqt Mean)", f"{stats.meanA:.3f}" if stats.meanA is not None else "N/A", "", "Average Abstraqt reliability score"),
+				("FPCP_A", f"{stats.FPCP_A:.4f}" if stats.FPCP_A is not None else "N/A", "", "Fraction of Positive Critical Points (Abstraqt)"),
+				("persH_A (Persistence H)", f"{stats.persH_A:.4f}" if stats.persH_A is not None else "N/A", "", "Persistence entropy (Abstraqt)"),
 			]
 			for prop, val, unit, tip in rows:
 				w.writerow([prop, val, unit, tip])

@@ -2,6 +2,9 @@ import os
 import pdb
 import sys
 import glob
+import subprocess
+import shutil
+from pathlib import Path
 from tqdm import tqdm
 from collections import defaultdict
 import math
@@ -35,6 +38,72 @@ def emd(args):
     M = ot.dist(bins.reshape((max_arity, 1)), bins.reshape((max_arity, 1)))
     d = ot.emd2(Yi_prime, Yj_prime, M)  # cost since emd() returns the matrix
     return (i, j, d)
+
+#i################################################################################
+# class AbstraqtRunner
+# Run sbl-alphafold-abstraqt.py to generate Abstraqt-scored PDB file
+#i################################################################################
+class AbstraqtRunner:
+    """Run sbl-alphafold-abstraqt.py to generate Abstraqt-scored PDB file."""
+
+    def __init__(self):
+        """Initialize the Abstraqt runner."""
+        self._script_path = None
+        self._weights_path = None
+        self._reliability_path = None
+
+    def _find_resources(self):
+        """Locate the Abstraqt script and weight files (installed by cmake)."""
+        script_in_path = shutil.which("sbl-alphafold-abstraqt.py")
+        if script_in_path:
+            self._script_path = Path(script_in_path)
+            # Weight files are installed in the same directory as the script
+            scripts_dir = self._script_path.parent
+            self._weights_path = scripts_dir / "abstraqt.joblib"
+            self._reliability_path = scripts_dir / "reliability.txt"
+            if self._weights_path.exists() and self._reliability_path.exists():
+                return True
+        return False
+
+    def run(self, input_pdb, output_pdb):
+        """Run Abstraqt scoring on input PDB and write to output_pdb.
+        
+        Args:
+            input_pdb: Path to input PDB file (with pLDDT in B-factor)
+            output_pdb: Path for output PDB file (with Abstraqt score in B-factor)
+            
+        Returns:
+            True if successful, False otherwise.
+        """
+        if not self._find_resources():
+            print("Warning: Could not find Abstraqt resources (script/weights/reliability)")
+            return False
+
+        try:
+            cmd = [
+                sys.executable,
+                str(self._script_path),
+                "--wpath", str(self._weights_path),
+                "-f", str(input_pdb),
+                "--apath", str(self._reliability_path),
+                "--outpath", str(output_pdb)
+            ]
+            
+            result = subprocess.run(cmd, timeout=300)  # 5 minute timeout
+            
+            if result.returncode != 0:
+                print(f"Warning: Abstraqt scoring failed with return code {result.returncode}")
+                return False
+                
+            return Path(output_pdb).exists()
+            
+        except subprocess.TimeoutExpired:
+            print("Warning: Abstraqt scoring timed out")
+            return False
+        except Exception as e:
+            print(f"Warning: Abstraqt scoring failed: {e}")
+            return False
+
 
 #i################################################################################
 # class Params_run_AF
@@ -132,27 +201,38 @@ class AF_filtrations_result:
         self.m_PDstats_pLDDT = pLDDT_ent
     def set_PDstats_arity(self, arity_ent):
         self.m_PDstats_pLDDT = arity_ent
+    def set_PDstats_Abstraqt(self, abstraqt_ent):
+        self.m_PDstats_Abstraqt = abstraqt_ent
 
     def pretty_print(self):
         line = self.m_pdb_fname + ',' + str(self.m_num_aa)
         values = []
 
-        # arity signature
+        # === Arity-based statistics ===
+        # arity signature: q25, ar25, cdf25, q75, ar75, cdf75
         for p in self.m_arity_triple_list:
             values.append(str(p.m_triple[0]))
             values.append(str(p.m_triple[1]))
             values.append(str(round(p.m_triple[2],2)))
+        # NCC_max_arity
+        values.append(str(-1))  # xfc bug: not recorded actually
 
-        # [fpcp: fraction of pos crit pts, persE: mean pers, persH]
+        # === pLDDT-based statistics ===
+        # FPCP, meanP, persH
         assert(self.m_PDstats_pLDDT is not None)
-        values.extend(self.m_PDstats_pLDDT.get_three_values_str() )
-
-        # persistent loc maximia: add the consecutive pairs
+        values.extend(self.m_PDstats_pLDDT.get_three_values_str())
+        # persistent loc maxima: t0dot025, PLM0dot025, t0dot05, PLM0dot05, t0dot15, PLM0dot15
         for triple in self.m_UFcc_locmax_pLDDT:
             values.append(str(triple.get_pt())); values.append(str(triple.get_nlm()))
-        # finally: add the max num of LM observed for arity and pLDDT
-        values.append(str(-1)) # xfc bug self.m_UFcc_locmax_arity[0].get_ncc_max())) # not recorded actually
+        # NCC_max_pLDDT
         values.append(str(self.m_UFcc_locmax_pLDDT[0].get_ncc_max()))
+
+        # === Abstraqt-based statistics ===
+        # FPCP_A, meanA, persH_A
+        if self.m_PDstats_Abstraqt is not None:
+            values.extend(self.m_PDstats_Abstraqt.get_three_values_str())
+        else:
+            values.extend(["NA", "NA", "NA"])
 
         line +=  ',' + ','.join(values) + "\n"
         return line
@@ -169,6 +249,8 @@ class AF_filtrations_result:
         tokens = ["name", "num_aa"]
         indices = [0,1]
         cc = 2
+
+        # === Arity-based statistics ===
         # arity signature
         for p in self.m_arity_triple_list:
             s = "q%s" % AF_filtrations_result.infer_integer( p.m_triple[0] ) # quantile converted to ingeger
@@ -179,22 +261,27 @@ class AF_filtrations_result:
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
+        # max num of LM observed for arity
+        tokens.append("NCC_max_arity"); indices.append(cc); cc += 1
 
-        # persent
-        tokens.append("FPCP"); tokens.append("meanP");  tokens.append("persH");
+        # === pLDDT-based statistics ===
+        # persistence stats
+        tokens.append("FPCP"); tokens.append("meanP"); tokens.append("persH")
         indices.append(cc); cc += 1; indices.append(cc); cc += 1; indices.append(cc); cc += 1
-
         # persistent local maxima
         for triple in self.m_UFcc_locmax_pLDDT:
-            t = triple.get_pt();             count = triple.get_nlm()
+            t = triple.get_pt()
             vt  = "t%s" % re.sub(r"\.", "dot", str(t))
             vplm = "PLM%s" % re.sub(r"\.", "dot", str(t))
             tokens.append(vt); tokens.append(vplm)
             indices.append(cc); cc += 1
             indices.append(cc); cc += 1
-        # and max num of LM observed
-        tokens.append("NCC_max_arity"); indices.append(cc); cc += 1
-        tokens.append("NCC_max_pLDDT");   indices.append(cc); cc += 1
+        # max num of LM observed for pLDDT
+        tokens.append("NCC_max_pLDDT"); indices.append(cc); cc += 1
+
+        # === Abstraqt-based statistics ===
+        tokens.append("FPCP_A"); tokens.append("meanA"); tokens.append("persH_A")
+        indices.append(cc); cc += 1; indices.append(cc); cc += 1; indices.append(cc); cc += 1
 
         pairs = ["%d:%s" % (indices[i],tokens[i]) for i in range(0, len(tokens))]
         comment = "#" + ','.join(pairs) + "\n"
@@ -294,6 +381,9 @@ class AF_filtrations_analysis:
         self.m_pLDDT_pairs = None
         self.m_pLDDT_pairs_reindexed = None # used to run UF on a subset of a.a.
 
+        self.m_Abstraqt_pairs = None  # [(index, Abstraqt_score), ...]
+        self.m_abstraqt_pdb_path = None  # Path to generated Abstraqt PDB file
+
         self.m_figs_fpathTitle_pairs = []
         self.m_filtrations_result = None
 
@@ -343,6 +433,57 @@ class AF_filtrations_analysis:
             return self.m_pLDDT_pairs
         else:
             return self.m_pLDDT_pairs_reindexed
+
+    def generate_abstraqt_pdb(self):
+        """Generate Abstraqt-scored PDB file from the input PDB.
+        
+        Returns:
+            Path to the generated Abstraqt PDB file, or None if generation failed.
+        """
+        input_pdb = self.m_params_run.get_ifpath()
+        pdb_basename = os.path.basename(input_pdb)
+        pdb_name = os.path.splitext(pdb_basename)[0]
+        output_pdb = Path(self.m_params_run.get_odpath()) / f"{pdb_name}_abstraqt.pdb"
+        
+        runner = AbstraqtRunner()
+        if runner.run(input_pdb, output_pdb):
+            self.m_abstraqt_pdb_path = str(output_pdb)
+            self.m_params_run.write(f"Generated Abstraqt-scored PDB: {output_pdb}")
+            return str(output_pdb)
+        else:
+            self.m_params_run.write("Warning: Failed to generate Abstraqt-scored PDB")
+            return None
+
+    def prep_pairs_Abstraqt(self):
+        """Prepare Abstraqt score pairs from the Abstraqt-scored PDB file.
+        
+        The Abstraqt scores are stored in the B-factor column of the PDB file.
+        Returns pairs as [(index, Abstraqt_score), ...] where index is 0 to N-1.
+        
+        Returns:
+            List of (index, Abstraqt_score) pairs sorted by increasing Abstraqt score,
+            or None if Abstraqt PDB is not available.
+        """
+        if self.m_abstraqt_pdb_path is None:
+            # Try to generate if not already done
+            if self.generate_abstraqt_pdb() is None:
+                return None
+        
+        # Load Abstraqt scores from the PDB file (scores are in B-factor column)
+        pairs, _ = AF_toolbox.AF_PDB_loader_pLDDT_coords(self.m_abstraqt_pdb_path)
+        if pairs == False:
+            self.m_params_run.write("Warning: Failed to load Abstraqt scores from PDB")
+            return None
+        
+        # pairs is [(index, bfactor), ...] where bfactor now contains Abstraqt score
+        # Sort by increasing Abstraqt score (lower score = less reliable)
+        self.m_Abstraqt_pairs = sorted(pairs, key=lambda p: p[1])
+        
+        return self.m_Abstraqt_pairs
+
+    def get_abstraqt_pdb_path(self):
+        """Return the path to the generated Abstraqt PDB file."""
+        return self.m_abstraqt_pdb_path
 
     # tag: pLDDT or Abstraqt
     # pLDDT: [ (index, -pLDDT) ]
@@ -646,9 +787,14 @@ class AF_filtrations_analysis:
             self.uf_scores(pairs, "pLDDT")
 
             self.m_filtrations_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
-            # todo Sikao: collect Abstraqt scores and call uf_scores on these as follows
-            # self.uf_scores(pairs_index_abstraqt_score, "Abstraqt")
-            # todo Sikao: update  the self.m_filtrations_result to store the info on Abstraqt
+
+            # Generate Abstraqt-scored PDB and run UF analysis on Abstraqt scores
+            abstraqt_pairs = self.prep_pairs_Abstraqt()
+            if abstraqt_pairs is not None:
+                self.uf_scores(abstraqt_pairs, "Abstraqt")
+                self.m_filtrations_result.set_PDstats_Abstraqt(self.m_PDstats_Abstraqt)
+            else:
+                self.m_params_run.write("Warning: Skipping Abstraqt analysis (PDB generation failed)")
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_fpathTitle_pairs)
