@@ -108,8 +108,9 @@ class AF_filtrations_result:
         self.m_arity_triple_list = arity_triples
         self.m_plots = plots
 
-        self.m_PDstats_pLDDT = None
         self.m_PDstats_arity = None
+        self.m_PDstats_pLDDT = None
+        self.m_PDstats_Abstraqt = None
 
         # we store pairs (pers_value, num persistent loc max)
         self.m_UFcc_locmax_arity = []
@@ -292,7 +293,6 @@ class AF_filtrations_analysis:
 
         self.m_pLDDT_pairs = None
         self.m_pLDDT_pairs_reindexed = None # used to run UF on a subset of a.a.
-        self.m_uf_wrapper_pLDDT = None
 
         self.m_figs_fpathTitle_pairs = []
         self.m_filtrations_result = None
@@ -323,63 +323,71 @@ class AF_filtrations_analysis:
 
         tmp = [(i, -values[i]) for i in range(0, len(values))]
         self.m_pLDDT_pairs = sorted(tmp, key=lambda p: p[1])   # sort by increasing -pLDDT
-        self.uf_pLDDT()
+        self.uf_scores(self.m_pLDDT_pairs, "pLDDT")
 
 
-    def get_pLDDT_values(self):
-        assert(self.m_pLDDT_pairs is not None)
-        return [p[1] for p in self.m_pLDDT_pairs]
+    # def get_pLDDT_values(self):
+    #     assert(self.m_pLDDT_pairs is not None)
+    #     return [p[1] for p in self.m_pLDDT_pairs]
 
 
-    def uf_pLDDT(self):
-
+    def prep_pairs_pLDDT(self):
         # 0. possibly select contiguous indices with values in the targetted pLDDT range
         # range passed: focus on the largest cc for that range of values
         if self.m_params_run.m_B_factor_range is not None:
             self.m_pLDDT_pairs = Intervals_tools.filter_uf_pLDDT_pairs(self.m_pLDDT_pairs, -self.m_params_run.m_B_factor_range[1], -self.m_params_run.m_B_factor_range[0])
-            imin = min
+            # imin = min
             self.m_pLDDT_pairs_reindexed = Intervals_tools.reindex_regularized_interval(self.m_pLDDT_pairs )
 
-        # 1. Run UF and possible compute pvalue
-        self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N(), self.m_params_run.m_pvalue_alpha)
         if self.m_params_run.m_B_factor_range is None:
-            self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
+            return self.m_pLDDT_pairs
         else:
-            self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
+            return self.m_pLDDT_pairs_reindexed
 
-        #ofname = "%s-UFpLDDT-pvalues-scatter.pdf" % self.m_pdb_fname
-        # ofpath = "%s/%s" % (self.m_odir, ofname)
-        ofpath = self.m_params_run.get_ofpath("UFpLDDT-pvalues-scatter.pdf")
-        self.m_uf_wrapper_pLDDT.scatter(ofpath)
+    # tag: pLDDT or Abstraqt
+    # pLDDT: [ (index, -pLDDT) ]
+    # Abstraqt: [ (index, score) ]
+    def uf_scores(self, pairs, filetag):
+        scores = [p[1] for p in pairs]
+
+        # old: was for pLDDT only
+        # # 1. Run UF and possible compute pvalue
+        # self.m_uf_wrapper_pLDDT = Union_find_wrapper_pval(self.get_N(), self.m_params_run.m_pvalue_alpha)
+        # if self.m_params_run.m_B_factor_range is None:
+        #     self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs)
+        # else:
+        #     self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
+        # 1. Run UF and possible compute pvalue
+
+        uf_wrapper = Union_find_wrapper_pval(self.get_N(), self.m_params_run.m_pvalue_alpha)
+        uf_wrapper.run_UF(pairs)
+
+        ofpath = self.m_params_run.get_ofpath(f"UF{filetag}-pvalues-scatter.pdf")
+        uf_wrapper.scatter(ofpath)
 
         # 2. PD plot
-        filetag = "pLDDT"
-        #ofname = "%s-UFpd--%s.pdf" % (self.m_pdb_fname, filetag)
-        #ofpath = "%s/%s" % (self.m_odir, ofname)
-        ofpath = self.m_params_run.get_ofpath( ("UFpd--%s.pdf" % filetag) )
+        ofpath = self.m_params_run.get_ofpath(f"UFpd--{filetag}.pdf")
 
-        title = "Persistence diagram using pLDDT"
-        self.m_uf_wrapper_pLDDT.plot_PD(ofpath, title, self.m_params_run.m_dump_per_model, view=False)
+        title = f"Persistence diagram using {filetag}"
+        uf_wrapper.plot_PD(ofpath, title, self.m_params_run.m_dump_per_model, view=False)
         #[elf.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
         self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
 
 
         # 3. arity plot
-        title = "Union-Find using -pLDDT"
-        self.plot_uf_pairs_xyz_np(np.array(self.get_pLDDT_values()), np.array(self.m_uf_wrapper_pLDDT.get_num_ccs_seq()), self.m_uf_wrapper_pLDDT.get_cdf(), \
-                               "-pLDDT", "#connected components", "fraction of a.a.", title, filetag)
-        #self.plot_uf_pairs_xy(pairs, "num-cc=f(pLDDT)", "pLDDT",  "num connected components", "numCC-pLDDT")
-
+        title = f"Union-Find using -{filetag}"
+        self.plot_uf_pairs_xyz_np(np.array(scores), np.array(uf_wrapper.get_num_ccs_seq()), uf_wrapper.get_cdf(), \
+                               f"{filetag}", "#connected components", "fraction of a.a.", title, filetag)
 
         # 4. entropy
         ofpath = None
         if self.m_params_run.m_dump_per_model:
-            #ofname = "%s-afstats-histo.png" % self.m_pdb_fname
-            #ofpath = "%s/%s" % (self.m_odir, ofname)
             ofpath = self.m_params_run.get_ofpath("afstats-histo.png")
 
-        self.m_PDstats_pLDDT = self.m_uf_wrapper_pLDDT.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
-
+        if filetag == "pLDDT":
+            self.m_PDstats_pLDDT = uf_wrapper.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
+        elif filetag == "Abstraqt":
+             self.m_PDstats_Abstraqt = uf_wrapper.get_PD().entropy(ofpath, self.m_params_run.get_vbl())
 
 
     # Here comes the analysis on numNN
@@ -632,10 +640,15 @@ class AF_filtrations_analysis:
 
             self.uf_num_neighbors(r)
 
-        # run UF by increasing pLDDT ... if AF model
+        # If AF model, run UF by increasing -pLDDT
         if self.m_is_AF_model:
-            self.uf_pLDDT()
+            pairs = self.prep_pairs_pLDDT()
+            self.uf_scores(pairs, "pLDDT")
+
             self.m_filtrations_result.set_PDstats_pLDDT(self.m_PDstats_pLDDT)
+            # todo Sikao: collect Abstraqt scores and call uf_scores on these as follows
+            # self.uf_scores(pairs_index_abstraqt_score, "Abstraqt")
+            # todo Sikao: update  the self.m_filtrations_result to store the info on Abstraqt
 
         # finalize report -- todo:fix gen-arity
         # print(self.m_figs_fpathTitle_pairs)
