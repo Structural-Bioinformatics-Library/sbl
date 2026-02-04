@@ -524,8 +524,10 @@ class AF_filtrations_analysis:
             return None
 
         # pairs is [(index, bfactor), ...] where bfactor now contains Abstraqt score
-        # Sort by increasing Abstraqt score (lower score = less reliable)
-        self.m_Abstraqt_pairs = sorted(pairs, key=lambda p: p[1])
+        # Negate scores (like pLDDT) so UF processes from high to low reliability
+        pairs_neg = [(p[0], -p[1]) for p in pairs]
+        # Sort by increasing -Abstraqt score (i.e., decreasing reliability)
+        self.m_Abstraqt_pairs = sorted(pairs_neg, key=lambda p: p[1])
 
         return self.m_Abstraqt_pairs
 
