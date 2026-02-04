@@ -57,7 +57,7 @@ Platforms are supported by various rendering engines.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 - \b CLI: Command Line Interface tool (compiled executable, executable script)
-- \b GUI library: The rendering toolkit used to instantiate widgets and connect them with the backend (e.g., \pyqt6, \tkinter, \panel).
+- \b GUI library: The rendering toolkit used to instantiate widgets and connect them with the backend (e.g., \c pymol.Qt, \pyqt6, \tkinter, \panel).
 - \b Frontend: The set of UI widgets (labels, entries, checkboxes, buttons, output panels).
 - \b Backend: The logic that converts frontend inputs into a CLI command, executes it, maps results back to output panels, and updates the output panels and molecular viewer.
 - \b Platform: The hosting environment where the generated GUI runs (e.g., a \VMD plugin, a \PyMOL plugin, or a web application).
@@ -81,11 +81,12 @@ bash run_generator.sh
 \endcode
 
 \sbl_begin{remark}
-We pair \tkinter with \VMD and \pyqt6 with \PyMOL because each host application is built around a different GUI stack.
-VMD’s UI is Tcl/Tk-based and its Python plugin hooks are designed to create Tk windows; using Tkinter keeps us 
-inside the same event loop, matches VMD’s native look-and-feel, and avoids bundling an extra toolkit.
-\PyMOL, in contrast, runs a Qt UI and exposes pymol.Qt/addmenuitemqt for plugins; building the plugin in 
-\pyqt6 integrates cleanly with PyMOL’s Qt event loop, docking behavior, and styling.
+We pair \tkinter with \VMD and \c pymol.Qt with \PyMOL because each host application is built around a different GUI stack.
+VMD's UI is Tcl/Tk-based and its Python plugin hooks are designed to create Tk windows; using Tkinter keeps us 
+inside the same event loop, matches VMD's native look-and-feel, and avoids bundling an extra toolkit.
+\PyMOL, in contrast, runs a Qt UI and exposes \c pymol.Qt and \c addmenuitemqt for plugins. We use the 
+\c pymol.Qt compatibility layer which abstracts over PyQt5 and PyQt6, ensuring our plugins work seamlessly
+with both Qt5-based and Qt6-based \PyMOL installations without code changes.
 \pyqt6 in \VMD is only practical as a separate external window (launched as another process). 
 Embedding Qt inside VMD’s Tk application risks event-loop conflicts and complicates distribution. 
 \tkinter in \PyMOL is theoretically possible if the embedded Python ships with _tkinter, but modern 
@@ -555,7 +556,7 @@ the Output area and/or the 3D display.
 A formal specification of the layout for the Input and Output areas is automatically generated.
 Plugin generation.  (C) The python code of plugins is automatically generated.
 From the JSON, we synthesize frontend and backend code for the GUI
-libraries targeted (\pyqt6, \tkinter, or \panel).  Widget types are mapped
+libraries targeted (\c pymol.Qt, \pyqt6, \tkinter, or \panel).  Widget types are mapped
 to their platform–specific counterparts and the generated backend logic
 constructs the CLI command, executes it, runs the post–analysis (if
 any), refreshes outputs, and displays results in the molecule viewer.
@@ -582,6 +583,7 @@ The previously described workflow is implemented by the following modules (Fig. 
 <li> \latex{\texttt{python/SBL/gui\_ui2json.py}} and \latex{\texttt{gui\_ui2json\_*.py}}: UI parsing and helpers for building the formal specification.</li>
 <li> \latex{\texttt{python/SBL/gui\_codegen.py}}: dispatch to backends. Backends include:
   <ul>
+  <li> SBL::gui_codegen_pymol::GeneratorPyMOL (\latex{\texttt{python/SBL/gui\_codegen\_pymol.py}}): uses \c pymol.Qt for Qt5/Qt6 compatibility</li>
   <li> SBL::gui_codegen_PyQt6::GeneratorPyQt6 (\latex{\texttt{python/SBL/gui\_codegen\_PyQt6.py}})</li>
   <li> SBL::gui_codegen_Tkinter::GeneratorTkinter (\latex{\texttt{python/SBL/gui\_codegen\_Tkinter.py}})</li>
   <li> SBL::gui_codegen_panel::GeneratorPanel (\latex{\texttt{python/SBL/gui\_codegen\_panel.py}})</li>
