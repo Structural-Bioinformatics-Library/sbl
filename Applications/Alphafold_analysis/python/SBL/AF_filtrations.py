@@ -220,7 +220,7 @@ class AF_filtrations_results:
 
     def set_Abstraqt_score_stats(self, abstraqt_pairs):
         """Compute and store min/mean/median/max of Abstraqt scores.
-        
+
         Args:
             abstraqt_pairs: List of (index, score) tuples
         """
@@ -564,7 +564,7 @@ class AF_filtrations_analysis:
 
 
         # 3. arity plot
-        title = f"Union-Find using -{filetag}"
+        title = f"Union-Find using {filetag}"
         self.simplify_and_plot_uf_pairs(np.array(scores), np.array(uf_wrapper.get_num_ccs_seq()), uf_wrapper.get_cdf(), \
                                         f"{filetag}", "#connected components", "fraction of a.a.", title, filetag)
 
