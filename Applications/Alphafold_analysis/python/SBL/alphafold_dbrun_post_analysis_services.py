@@ -38,13 +38,14 @@ class AFStats:
 	FPCP_A: Optional[float] = None
 	meanA: Optional[float] = None
 	persH_A: Optional[float] = None
+	NCC_max_A: Optional[int] = None
 
 
 class StatsParser:
 	"""Parse *afstats.csv into AFStats dataclass.
 
 	Expects a header like:
-	name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,NCC_max_arity,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_pLDDT,FPCP_A,meanA,persH_A
+	name,num_aa,q25,ar25,cdf25,q75,ar75,cdf75,NCC_max_arity,FPCP,meanP,persH,t0dot025,PLM0dot025,t0dot05,PLM0dot05,t0dot15,PLM0dot15,NCC_max_pLDDT,FPCP_A,meanA,persH_A,NCC_max_A
 	"""
 
 	def parse(self, output_dir: Path) -> Optional[AFStats]:
@@ -100,6 +101,7 @@ class StatsParser:
 				FPCP_A=parse_optional_float(data[19]) if len(data) > 19 else None,
 				meanA=parse_optional_float(data[20]) if len(data) > 20 else None,
 				persH_A=parse_optional_float(data[21]) if len(data) > 21 else None,
+				NCC_max_A=int(float(data[22])) if len(data) > 22 and data[22].strip().upper() != "NA" and data[22].strip() != "" else None,
 			)
 		except Exception:
 			return None
@@ -145,26 +147,27 @@ class TableWriter:
 				("q75", f"{stats.q75:.2f}", "", "Third quartile (75th percentile)"),
 				("ar75", stats.ar75, "", "Arity at 75th percentile"),
 				("cdf75", f"{stats.cdf75:.2f}", "", "CDF value at 75th percentile"),
-				("NCC max arity", stats.NCC_max_arity, "", "Maximum number of connected components (arity-based)"),
+				("max NCC arity", stats.NCC_max_arity, "", "max num. CC for arity"),
 				("", "", "", ""),  # Separator
 				# === pLDDT-based statistics ===
 				("--- pLDDT-based Statistics ---", "", "", ""),
-				("meanP (pLDDT Mean)", f"{stats.meanP:.3f}", "", "Average pLDDT confidence score"),
+				("pers. expectation", f"{stats.meanP:.3f}", "", "persistence expectation"),
 				("FPCP", f"{stats.FPCP:.4f}", "", "Fraction of Positive Critical Points"),
-				("persH (Persistence H)", f"{stats.persH:.4f}", "", "Persistence entropy"),
+				("pers. entropy", f"{stats.persH:.4f}", "", "persistence entropy"),
 				("t=0.025", f"{stats.t0dot025:.3f}", "", "Persistence threshold 0.025"),
 				("PLM 0.025", stats.PLM0dot025, "", "Persistent Local Maxima at t=0.025"),
 				("t=0.05", f"{stats.t0dot05:.3f}", "", "Persistence threshold 0.05"),
 				("PLM 0.05", stats.PLM0dot05, "", "Persistent Local Maxima at t=0.05"),
 				("t=0.15", f"{stats.t0dot15:.3f}", "", "Persistence threshold 0.15"),
 				("PLM 0.15", stats.PLM0dot15, "", "Persistent Local Maxima at t=0.15"),
-				("NCC max pLDDT", stats.NCC_max_pLDDT, "", "Maximum number of connected components (pLDDT-based)"),
+				("max NCC pLDDT", stats.NCC_max_pLDDT, "", "max num. CC for pLDDT"),
 				("", "", "", ""),  # Separator
 				# === Abstraqt-based statistics ===
 				("--- Abstraqt-based Statistics ---", "", "", ""),
-				("meanA (Abstraqt Mean)", f"{stats.meanA:.3f}" if stats.meanA is not None else "N/A", "", "Average Abstraqt reliability score"),
-				("FPCP_A", f"{stats.FPCP_A:.4f}" if stats.FPCP_A is not None else "N/A", "", "Fraction of Positive Critical Points (Abstraqt)"),
-				("persH_A (Persistence H)", f"{stats.persH_A:.4f}" if stats.persH_A is not None else "N/A", "", "Persistence entropy (Abstraqt)"),
+				("pers. expectation", f"{stats.meanA:.3f}" if stats.meanA is not None else "N/A", "", "persistence expectation"),
+				("FPCP", f"{stats.FPCP_A:.4f}" if stats.FPCP_A is not None else "N/A", "", "Fraction of Positive Critical Points (Abstraqt)"),
+				("pers. entropy", f"{stats.persH_A:.4f}" if stats.persH_A is not None else "N/A", "", "persistence entropy"),
+				("max NCC Abstraqt", stats.NCC_max_A if stats.NCC_max_A is not None else "N/A", "", "max num. CC for Abstraqt"),
 			]
 			for prop, val, unit, tip in rows:
 				w.writerow([prop, val, unit, tip])
