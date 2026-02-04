@@ -189,6 +189,8 @@ class AF_filtrations_results:
         # and we also store the max number of cc
         self.m_numcc_max = {"arity": 0, "pLDDT": 0, "Abstraqt": 0}
 
+    def update_plots(self, plots):
+        self.m_plots = plots
     def set_numcc_max(self, num_cc_max, label):
         self.m_numcc_max[label] = num_cc_max
 
@@ -243,6 +245,7 @@ class AF_filtrations_results:
             values.extend(self.m_PDstats_Abstraqt.get_three_values_str())
         else:
             values.extend(["NA", "NA", "NA"])
+        values.append( str(self.m_numcc_max["Abstraqt"]) )
 
         line +=  ',' + ','.join(values) + "\n"
         return line
@@ -645,7 +648,6 @@ class AF_filtrations_analysis:
         if self.m_params_run.m_dump_per_model:
             plt.savefig(ofpath)
             print("Dumped ",ofpath)
-        # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
         self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
 
         if self.m_params_run.view():
@@ -728,29 +730,22 @@ class AF_filtrations_analysis:
         title = r"Union-Find using arity at $r=%.2f$" % radius
         filetag = "arity-r%.0f" % radius
 
-        self.simplify_and_plot_uf_pairs(self.m_unique_arities, num_ccs_seq, Ca_cdf, \
-                                        "Arity", "#connected components", "fraction of a.a.", title, filetag, True)
-
+        self.simplify_and_plot_uf_pairs(self.m_unique_arities, num_ccs_seq, Ca_cdf, "Arity", "#connected components", "fraction of a.a.", title, filetag, True)
 
         title = r"Persistence diagram using arity at $r=%.2f$" % radius
         PD_pts = np.array(self.m_uf_wrapper_arity.get_PD().get_points())
 
         filetag = "arity"
-        # xfc
-        #self.plot_PD(PD_pts, title, filetag)
-        #ofname = "%s-UFpd--%s.pdf" % (self.m_pdb_fname, filetag)
-        #ofpath = "%s/%s" % (self.m_odir, ofname)
-        ofpath = self.m_params_run.get_ofpath( ("UFpd--%s.pdf" % filetag) )
+        ofpath = self.m_params_run.get_ofpath( f"UFpd--{filetag}.pdf" )
 
         # self.plot_PD(PD_pts, title, filetag)
         Persistence_diagram_mini.plot_PD(PD_pts, title, ofpath, self.m_params_run.m_dump_per_model, view=False)
-        # self.m_figs_fpathTitle_pairs.append( (os.path.basename(ofpath), title) )
         self.m_figs_fpathTitle_pairs.append( (ofpath, title) )
-
 
         # Final result
         #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-        self.m_filtrations_result = AF_filtrations_results(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
+        # self.m_filtrations_result = AF_filtrations_results(self.m_params_run.get_ifname(), radius, self.get_N(), self.m_unique_arities, Ca_histo, arity_triples, self.m_figs_fpathTitle_pairs)
+        self.m_filtrations_result.update_plots(self.m_figs_fpathTitle_pairs)
 
     def arity_pLDDT_scatter_plot(self, radius):
         #ofname = "%s-arity-r%d-x-pLDDT.png" % (self.m_pdb_fname, radius)
