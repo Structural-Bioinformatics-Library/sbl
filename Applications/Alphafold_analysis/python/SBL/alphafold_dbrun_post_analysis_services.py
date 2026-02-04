@@ -39,6 +39,11 @@ class AFStats:
 	meanA: Optional[float] = None
 	persH_A: Optional[float] = None
 	NCC_max_A: Optional[int] = None
+	# Abstraqt score summary statistics
+	minA_score: Optional[float] = None
+	meanA_score: Optional[float] = None
+	medianA_score: Optional[float] = None
+	maxA_score: Optional[float] = None
 
 
 class StatsParser:
@@ -102,6 +107,11 @@ class StatsParser:
 				meanA=parse_optional_float(data[20]) if len(data) > 20 else None,
 				persH_A=parse_optional_float(data[21]) if len(data) > 21 else None,
 				NCC_max_A=int(float(data[22])) if len(data) > 22 and data[22].strip().upper() != "NA" and data[22].strip() != "" else None,
+				# Abstraqt score summary statistics
+				minA_score=parse_optional_float(data[23]) if len(data) > 23 else None,
+				meanA_score=parse_optional_float(data[24]) if len(data) > 24 else None,
+				medianA_score=parse_optional_float(data[25]) if len(data) > 25 else None,
+				maxA_score=parse_optional_float(data[26]) if len(data) > 26 else None,
 			)
 		except Exception:
 			return None
@@ -168,6 +178,12 @@ class TableWriter:
 				("FPCP", f"{stats.FPCP_A:.4f}" if stats.FPCP_A is not None else "N/A", "", "Fraction of Positive Critical Points (Abstraqt)"),
 				("pers. entropy", f"{stats.persH_A:.4f}" if stats.persH_A is not None else "N/A", "", "persistence entropy"),
 				("max NCC Abstraqt", stats.NCC_max_A if stats.NCC_max_A is not None else "N/A", "", "max num. CC for Abstraqt"),
+				("", "", "", ""),  # Separator
+				("--- Abstraqt Score Summary ---", "", "", ""),
+				("min Abstraqt score", f"{stats.minA_score:.3f}" if stats.minA_score is not None else "N/A", "", "Minimum Abstraqt score across residues"),
+				("mean Abstraqt score", f"{stats.meanA_score:.3f}" if stats.meanA_score is not None else "N/A", "", "Mean Abstraqt score across residues"),
+				("median Abstraqt score", f"{stats.medianA_score:.3f}" if stats.medianA_score is not None else "N/A", "", "Median Abstraqt score across residues"),
+				("max Abstraqt score", f"{stats.maxA_score:.3f}" if stats.maxA_score is not None else "N/A", "", "Maximum Abstraqt score across residues"),
 			]
 			for prop, val, unit, tip in rows:
 				w.writerow([prop, val, unit, tip])

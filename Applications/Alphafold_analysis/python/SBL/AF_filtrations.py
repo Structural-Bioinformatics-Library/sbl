@@ -181,6 +181,9 @@ class AF_filtrations_results:
         self.m_PDstats_pLDDT = None
         self.m_PDstats_Abstraqt = None
 
+        # Abstraqt score summary statistics (min, mean, median, max)
+        self.m_Abstraqt_score_stats = None  # dict with keys: min, mean, median, max
+
         # we store pairs (pers_value, num persistent loc max)
         self.m_UFcc_locmax_arity = []
         self.m_UFcc_locmax_pLDDT = []
@@ -215,6 +218,23 @@ class AF_filtrations_results:
     def set_PDstats_Abstraqt(self, abstraqt_ent):
         self.m_PDstats_Abstraqt = abstraqt_ent
 
+    def set_Abstraqt_score_stats(self, abstraqt_pairs):
+        """Compute and store min/mean/median/max of Abstraqt scores.
+        
+        Args:
+            abstraqt_pairs: List of (index, score) tuples
+        """
+        if abstraqt_pairs is None or len(abstraqt_pairs) == 0:
+            self.m_Abstraqt_score_stats = None
+            return
+        scores = [p[1] for p in abstraqt_pairs]
+        self.m_Abstraqt_score_stats = {
+            'min': float(np.min(scores)),
+            'mean': float(np.mean(scores)),
+            'median': float(np.median(scores)),
+            'max': float(np.max(scores))
+        }
+
     def pretty_print_values(self):
         line = self.m_pdb_fname + ',' + str(self.m_num_aa)
         values = []
@@ -246,6 +266,14 @@ class AF_filtrations_results:
         else:
             values.extend(["NA", "NA", "NA"])
         values.append( str(self.m_numcc_max["Abstraqt"]) )
+        # Abstraqt score summary: minA, meanA_score, medianA, maxA
+        if self.m_Abstraqt_score_stats is not None:
+            values.append(str(round(self.m_Abstraqt_score_stats['min'], 3)))
+            values.append(str(round(self.m_Abstraqt_score_stats['mean'], 3)))
+            values.append(str(round(self.m_Abstraqt_score_stats['median'], 3)))
+            values.append(str(round(self.m_Abstraqt_score_stats['max'], 3)))
+        else:
+            values.extend(["NA", "NA", "NA", "NA"])
 
         line +=  ',' + ','.join(values) + "\n"
         return line
@@ -297,6 +325,11 @@ class AF_filtrations_results:
         indices.append(cc); cc += 1; indices.append(cc); cc += 1; indices.append(cc); cc += 1
         # max num of CC observed for Abstraqt
         tokens.append("NCC_max_Abstraqt"); indices.append(cc); cc += 1
+        # Abstraqt score summary statistics
+        tokens.append("minA_score"); indices.append(cc); cc += 1
+        tokens.append("meanA_score"); indices.append(cc); cc += 1
+        tokens.append("medianA_score"); indices.append(cc); cc += 1
+        tokens.append("maxA_score"); indices.append(cc); cc += 1
 
         pairs = ["%d:%s" % (indices[i],tokens[i]) for i in range(0, len(tokens))]
         comment = "#" + ','.join(pairs) + "\n"
@@ -801,6 +834,7 @@ class AF_filtrations_analysis:
             if abstraqt_pairs is not None:
                 self.uf_scores(abstraqt_pairs, "Abstraqt")
                 self.m_filtrations_result.set_PDstats_Abstraqt(self.m_PDstats_Abstraqt)
+                self.m_filtrations_result.set_Abstraqt_score_stats(abstraqt_pairs)
             else:
                 self.m_params_run.write("Warning: Skipping Abstraqt analysis (PDB generation failed)")
 
