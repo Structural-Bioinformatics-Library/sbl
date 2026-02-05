@@ -227,7 +227,9 @@ class AF_filtrations_results:
         if abstraqt_pairs is None or len(abstraqt_pairs) == 0:
             self.m_Abstraqt_score_stats = None
             return
-        scores = [p[1] for p in abstraqt_pairs]
+        # Scores are negative in abstraqt_pairs (for UF filtration from high to low), 
+        # so negate them back to get positive original scores
+        scores = [-p[1] for p in abstraqt_pairs]
         self.m_Abstraqt_score_stats = {
             'min': float(np.min(scores)),
             'mean': float(np.mean(scores)),
