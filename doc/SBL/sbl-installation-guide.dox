@@ -411,15 +411,24 @@ of \OpenMP for parallelizing the for loops.
 \subsection install-get-source-code Getting the source code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p> The source code is available from the following <a
-href="http://sbl.inria.fr/downloads"> tarball</a>.
+<p> The source code can be obtained in two ways:
 
-<p> It may also be obtained by cloning the read-only git repository as
-follows:
+\li <b>Tarball (snapshot, no git history):</b> download the <a
+href="https://sbl.inria.fr/downloads/sbl-v2.0.0.tar.gz">tarball</a> and extract it:
 
-\verbatim
-git clone https://sbl.inria.fr/git/sbl.git
-\endverbatim
+\code{.sh}
+curl -O https://sbl.inria.fr/downloads/sbl-v2.0.0.tar.gz
+tar -xzf sbl-v2.0.0.tar.gz
+\endcode
+
+\li <b>Git bundle (includes full commit history):</b> download the bundle, then clone the develop branch:
+
+\code{.sh}
+curl -O https://sbl.inria.fr/downloads/sbl-v2.0.0.bundle
+git clone --single-branch --branch develop sbl-v2.0.0.bundle sbl
+\endcode
+
+Alternatively, download the bundle directly from: <a href="https://sbl.inria.fr/downloads/sbl-v2.0.0.bundle">sbl-v2.0.0.bundle</a>.
 
 
 In the sequel, we assume that the environment variable SBL_DIR points
