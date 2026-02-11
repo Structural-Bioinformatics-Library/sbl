@@ -83,13 +83,12 @@ class AbstraqtRunner:
             cmd = [
                 sys.executable,
                 str(self._script_path),
-                "--wpath", str(self._weights_path),
+                "--weights-path", str(self._weights_path),
                 "-f", str(input_pdb),
-                "--apath", str(self._reliability_path),
                 "--outpath", str(output_pdb)
             ]
 
-            result = subprocess.run(cmd, timeout=300)  # 5 minute timeout
+            result = subprocess.run(cmd, timeout=1200)  # 20 minute timeout
 
             if result.returncode != 0:
                 print(f"Warning: Abstraqt scoring failed with return code {result.returncode}")
