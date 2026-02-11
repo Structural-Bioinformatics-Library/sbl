@@ -96,6 +96,7 @@ class SpectraldomPostAnalyzer:
         self.k_value_cli = k_value  # user requested k (may be None)
         self.viewer = viewer.lower() if viewer else None
         self.selected_k: Optional[int] = None
+        self.kmax_shading: Optional[int] = None
 
     # ---------------------------
     # Helpers
@@ -134,10 +135,18 @@ class SpectraldomPostAnalyzer:
         if self.k_value_cli is not None:
             return self.k_value_cli
         if maxima_list:
-            try:
-                return int(maxima_list[0])
-            except Exception:
-                return None
+            # Filter by kmax_shading: pick the best k (first in score-ordered list)
+            # that is smaller than kmax_shading to avoid over-segmentation
+            for k_str in maxima_list:
+                try:
+                    k = int(k_str)
+                except Exception:
+                    continue
+                if self.kmax_shading is None or k < self.kmax_shading:
+                    return k
+            # If all candidates larger than or equal to kmax_shading, fall back to kmax_shading itself
+            if self.kmax_shading is not None:
+                return self.kmax_shading
         return None
 
     def _write_pdf_titles(self) -> None:
@@ -423,6 +432,25 @@ class SpectraldomPostAnalyzer:
     # ---------------------------
     # Log parsing
     # ---------------------------
+    def _parse_kmax_shading(self) -> Tuple[bool, str]:
+        """Parse kmax_shading from the log line:
+        'kmax-shading to avoid over-segmentation <value>'
+        """
+        log_path = self._find_first_by_patterns(self.LOG_PATTERNS)
+        if not log_path:
+            return False, "Log file (output.log) not found for kmax_shading"
+        try:
+            with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+        except Exception as e:
+            return False, f"Failed to read log file for kmax_shading: {e}"
+
+        match = re.search(r"kmax-shading to avoid over-segmentation\s+(\d+)", content)
+        if not match:
+            return False, "kmax-shading value not found in log file"
+        self.kmax_shading = int(match.group(1))
+        return True, f"Parsed kmax_shading={self.kmax_shading}"
+
     def _parse_local_maxima(self) -> Tuple[bool, str, List[str]]:
         log_path = self._find_first_by_patterns(self.LOG_PATTERNS)
         if not log_path:
@@ -477,6 +505,10 @@ class SpectraldomPostAnalyzer:
         else:
             errors.append(msg_max)
             maxima_list = []
+
+        ok_kmax, msg_kmax = self._parse_kmax_shading()
+        (events if ok_kmax else errors).append(msg_kmax)
+        print(f"Parsed kmax_shading: {self.kmax_shading}")
 
         self.selected_k = self._select_k_value(maxima_list)
         if self.selected_k is not None:
