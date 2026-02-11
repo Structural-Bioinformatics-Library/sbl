@@ -75,7 +75,7 @@ class AlphaFoldPostRunner:
 		self.assets.copy_first_match(src_dir, "*UFpd--arity*.pdf", self.output_pdf2_path)
 		self.assets.copy_first_match(src_dir, "*UFpLDDT-pvalues-scatter.pdf", self.output_pdf4_path)
 		self.assets.copy_first_match(src_dir, "*UFcc--Abstraqt.pdf", self.output_pdf6_path)
-		self.assets.copy_first_match(src_dir, "*UFpd--Abstraqt.pdf", self.output_pdf7_path)
+		self.assets.copy_first_match(src_dir, "*abstraqt_corr.pdf", self.output_pdf7_path)
 		self.assets.copy_first_match(src_dir, "*UFAbstraqt-pvalues-scatter.pdf", self.output_pdf8_path)
 		# Write PDF titles mapping for GUI viewers
 		try:
@@ -94,7 +94,7 @@ class AlphaFoldPostRunner:
 			if self.output_pdf6_path.exists():
 				titles.append(f"{self.output_pdf6_path.name}: UFcc - Abstraqt")
 			if self.output_pdf7_path.exists():
-				titles.append(f"{self.output_pdf7_path.name}: UFpd - Abstraqt")
+				titles.append(f"{self.output_pdf7_path.name}: pLDDT vs Abstraqt correlation")
 			if self.output_pdf8_path.exists():
 				titles.append(f"{self.output_pdf8_path.name}: Pvalue of Abstraqt")
 			if titles:
