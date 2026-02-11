@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 
+
 // The biomols builder, which handles both proteins and NA
 // The loader parameterized by the builder
 #include <SBL/CSB/Molecular_covalent_structure_builder_biomolecules.hpp>
@@ -28,11 +29,13 @@ typedef SBL::CSB::Protein_loader_HIT                                      Protei
 typedef typename Protein_representation::Conformation_type Conformation;
 typedef typename Protein_representation::Polypeptide_chain Polypeptide_chain;
 
+using namespace boost::program_options;
 
+using namespace std;
 
-
-void parse_command_line(int argc, char *argv[], Protein_loader& loader)
-{
+int main(int argc, char** argv){
+  
+  Protein_loader loader;
   boost::program_options::options_description description("Options");
 
   bool help = false;
@@ -50,20 +53,12 @@ void parse_command_line(int argc, char *argv[], Protein_loader& loader)
     {
       std::cout << description << std::endl;
       exit(EXIT_SUCCESS);
-    }
-}
-
-
-int main(int argv, char** argc){
-  
-  Protein_loader loader;
-  parse_command_line(argv, argc, loader);
-  bool b = loader.load(true, std::cout);
+    } bool b = loader.load(true, std::cout);
   
   if(!b)
     return -1;
 
-  std::string protein_name = std::filesystem::path(argc[2]).stem();
+  std::string protein_name = std::filesystem::path(argv[2]).stem();
   std::filesystem::create_directory("angle_values");
 
   Protein_representation& prot = *(loader.get_protein_representations()[0]); 
@@ -72,6 +67,7 @@ int main(int argv, char** argc){
 
   for(Protein_representation::Polypeptide_chains_iterator it = prot.chains_begin(); it != prot.chains_end(); it++){
     std::cout << "Chain " << chain_idx << "\n";
+    std::cout << "Chain id " << it->first << "\n";
     chain_idx++;
 
     Polypeptide_chain& chain = it->second;    
@@ -95,7 +91,7 @@ int main(int argv, char** argc){
 
       std::string resname1 = (*prevres).residue_name();
       std::string resname2 = (*res).residue_name();
-      
+     
       // inline std::pair<bool, FT> get_phi_angle(const Residue& res) const;
       auto [phi1check, phi1] = chain.get_phi_angle(*prevres);
       auto [psi1check, psi1]= chain.get_psi_angle(*prevres);

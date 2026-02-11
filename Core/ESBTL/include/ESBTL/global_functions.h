@@ -49,7 +49,7 @@ namespace ESBTL {
     * @param atom represents an atom.
   */
 template <class Atom>
-bool is_backbone(const Atom& atom){
+bool is_protein_backbone(const Atom& atom){
   if (get_is_hetatm(atom))
     return false;
   std::string atomname=get_atom_name(atom);
@@ -69,10 +69,10 @@ bool is_backbone(const Atom& atom){
     * @param atom represents an atom.
   */
 template <class Atom>
-bool is_side_chain_or_CA(const Atom& atom){
+bool is_protein_side_chain_or_CA(const Atom& atom){
   if (atom.is_hetatm())
     return false;
-  return !is_backbone(atom) || get_atom_name(atom)=="CA";
+  return !is_protein_backbone(atom) || get_atom_name(atom)=="CA";
 }
 
 /**

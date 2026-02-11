@@ -31,6 +31,7 @@ namespace SBL {
     private:
       typedef T_Molecular_covalent_structure_builder_for_nucleic_acids<Molecular_covalent_structure_> Self;
       typedef typename Molecular_covalent_structure::Particle_info Particle_info;
+      typedef typename Particle_info::Particle_traits::Molecular_system::Model MS_model;
       typedef T_Particle_info_traits<Particle_info> Particle_info_traits;
       typedef typename Particle_info_traits::Aliases Particle_info_aliases;
       typedef typename Particle_info_traits::Builder Particle_info_builder;
@@ -38,12 +39,14 @@ namespace SBL {
       
     private:
 
+      MS_model& m_model;  
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
-      bool m_residue_convert = false;
+      bool m_residue_natural = true;
+      bool m_allow_unknowns = false;
       Particle_info_builder m_info_builder;
       
     private:
@@ -76,8 +79,8 @@ namespace SBL {
       
     public:
       
-      T_Molecular_covalent_structure_builder_for_nucleic_acids(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false) : 
-	m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_convert(residue_convert) {}
+      T_Molecular_covalent_structure_builder_for_nucleic_acids(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool allow_unknowns=false) : 
+	m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_allow_unknowns(allow_unknowns) {}
 
 	// The 3 methods required by T_Molecular_covalent_structure_builder_generic
       template <class Residue_info>

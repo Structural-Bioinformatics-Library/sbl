@@ -32,6 +32,7 @@ namespace SBL {
     private:
       typedef T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure_> Self;
       typedef typename Molecular_covalent_structure::Particle_info Particle_info;
+      typedef typename Particle_info::Particle_traits::Molecular_system::Model MS_model;
       typedef T_Particle_info_traits<Particle_info> Particle_info_traits;
       typedef typename Particle_info_traits::Aliases Particle_info_aliases;
       typedef typename Particle_info_traits::Builder Particle_info_builder;
@@ -39,12 +40,14 @@ namespace SBL {
       
     private:
 
+      MS_model& m_model;
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
-      bool m_residue_convert = false;
+      bool m_residue_natural = true;
+      bool m_allow_unknowns = false;
       Particle_info_builder m_info_builder;
 
     private:       
@@ -123,11 +126,19 @@ namespace SBL {
 
       template <class Residue>      
       inline void make_selenomethionine(Residue& residue, Molecular_covalent_structure& S, Particle_rep anchor, int ter = 0) const;
- 
 
+      template <class Residue>      
+      inline void make_selenocysteine(Residue& residue, Molecular_covalent_structure& S, Particle_rep anchor, int ter = 0) const;
+ 
+      template <class Residue>
+      inline void make_unknown(Residue& residue, Molecular_covalent_structure& S, Particle_rep anchor, int ter = 0) const;
+
+      template <class Residue>
+      inline void convert_residue(Residue& residue) const;
+  
     public:
-      T_Molecular_covalent_structure_builder_for_proteins(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false)
-	: m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_convert(residue_convert) {}
+      T_Molecular_covalent_structure_builder_for_proteins(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool allow_unknowns=false)
+	: m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_allow_unknowns(allow_unknowns) {}
 
       // The 3 methods required by T_Molecular_covalent_structure_builder_generic
      template <class Residue_info>
@@ -351,7 +362,7 @@ namespace SBL {
       else if (residue_name == "PRO") { this->make_proline(residue_info, S, anchor, ter); }
       else if (residue_name == "PHE") { this->make_phenylalanine(residue_info, S, anchor, ter); }
       else if (residue_name == "TYR") { this->make_tyrosine(residue_info, S, anchor, ter); }
-      else if (residue_name == "TRP") {this->make_tryptophan(residue_info, S, anchor, ter);}
+      else if (residue_name == "TRP") { this->make_tryptophan(residue_info, S, anchor, ter);}
       else if (residue_name == "ASP") { this->make_aspartic_acid(residue_info, S, anchor, ter); }
       else if (residue_name == "GLU") { this->make_glutamic_acid(residue_info, S, anchor, ter); }
       else if (residue_name == "ASN") { this->make_asparagine(residue_info, S, anchor, ter); }
@@ -359,16 +370,30 @@ namespace SBL {
       else if (residue_name == "HIS") { this->make_histidine(residue_info, S, anchor, ter); }
       else if (residue_name == "LYS") { this->make_lysine(residue_info, S, anchor, ter); }
       else if (residue_name == "ARG") { this->make_arginine(residue_info, S, anchor, ter); }
-      else if (residue_name == "MSE") { 
-        if (m_residue_convert)
-          this->make_methionine(residue_info, S, anchor, ter);
-        else
-          this->make_selenomethionine(residue_info, S, anchor, ter);
-      }
-      else {
-        std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
-        b = false; // xfc: fixed this serious omission !!!
-	return false;
+      // Special residues below
+      else{ 
+        // If the special residues incorporated for labeling purposes have been converted to their natural equivalent in the covalent structure
+        // Then we need to convert them in the molecular system 
+        if (m_residue_natural) { this->convert_residue(residue_info); }
+        
+        if (residue_name == "MSE") {
+          m_residue_natural ? this->make_methionine(residue_info, S, anchor, ter) : this->make_selenomethionine(residue_info, S, anchor, ter);
+        }
+        else if (residue_name == "SEC") {
+          m_residue_natural ? this->make_cysteine(residue_info, S, anchor, ter) : this->make_selenocysteine(residue_info, S, anchor, ter);
+        }
+        else {
+          //Unknown residue
+          if (m_allow_unknowns){
+            std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Replacing with UNK residue." << std::endl;
+            this->make_unknown(residue_info, S, anchor, ter);
+          }
+          else{
+            std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Aborting the current covalent structure building." << std::endl;
+            b = false; // xfc: fixed this serious omission !!!
+            return false;
+          }
+        } 
       }
       // //Case of coarse graining level 2 only
       // else if(residue_name == "ASX" || residue_name == "B")
@@ -487,7 +512,7 @@ namespace SBL {
       S.add_bond(o_gamma_1, hg1);
       return;
     }
-      
+
     template <class Molecular_covalent_structure>
     template <class Residue>        
     void
@@ -516,6 +541,37 @@ namespace SBL {
       S.add_bond(c_beta, hb1);
       S.add_bond(c_beta, hb2);
       S.add_bond(s_gamma, hg);
+      return;
+    }
+
+    template <class Molecular_covalent_structure>
+    template <class Residue>        
+    void
+    T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
+    make_selenocysteine(Residue& residue, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter)const
+    {
+      if(this->m_coarse_level == 3)
+      {
+        Particle_rep p1 = this->make_atom(residue, S, "C5-CYS-1");
+        S.add_bond(c_alpha, p1);
+        return;
+      }
+      
+      Particle_rep c_beta = this->make_atom(residue, S, "CB", ter);
+      Particle_rep selenium = this->make_atom(residue, S, "SE", ter);
+      S.add_bond(c_alpha, c_beta);
+      S.add_bond(c_beta, selenium);
+      
+      if(this->m_coarse_level > 0)
+        return;
+      Particle_rep ha = this->make_atom(residue, S, "HA", ter);
+      Particle_rep hb1 = this->make_atom(residue, S, "HB2", ter);
+      Particle_rep hb2 = this->make_atom(residue, S, "HB3", ter);
+      Particle_rep hg = this->make_atom(residue, S, "HG", ter);
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(selenium, hg);
       return;
     }
       
@@ -1295,6 +1351,75 @@ namespace SBL {
 
       return;
     }
+
+    template <class Molecular_covalent_structure>
+    template <class Residue>
+    void
+    T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
+    make_unknown(Residue& residue, Molecular_covalent_structure& S, Particle_rep c_alpha, int ter) const {
+      if (this->m_coarse_level == 3) { return; }
+
+      Particle_rep c_beta = this->make_atom(residue, S, "CB", ter);
+      S.add_bond(c_alpha, c_beta);
+     
+      if(this->m_coarse_level > 0) { return; }
+
+      Particle_rep ha = this->make_atom(residue, S, "HA", ter);
+      Particle_rep hb1 = this->make_atom(residue, S, "HB1", ter);
+      Particle_rep hb2 = this->make_atom(residue, S, "HB2", ter);
+      Particle_rep hb3 = this->make_atom(residue, S, "HB3", ter);
+      S.add_bond(c_alpha, ha);
+      S.add_bond(c_beta, hb1);
+      S.add_bond(c_beta, hb2);
+      S.add_bond(c_beta, hb3);
+
+      return;
+    }
+
+
+    template <class Molecular_covalent_structure>
+    template <class Residue>        
+    void
+    T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
+    convert_residue(Residue& residue) const {
+
+      if (!m_model.has_residue(residue.chain_name[0], residue.seqnum))
+        return;
+
+      std::string ms_res_name = m_model.get_residue(residue.chain_name[0], residue.seqnum).residue_name();
+      // Using get_or_create to get non const objects
+      // TODO Non const accessors should be added to molecular system
+      auto& res = m_model.get_or_create_chain(residue.chain_name[0]).get_or_create_residue(ms_res_name, residue.seqnum, residue.inscode == "" ? ' ' : residue.inscode[0]);
+      auto ait = res.atoms_begin(), aite = res.atoms_end();
+
+      if (ms_res_name == "MSE")
+      {
+        for(; ait != aite; ait++) {
+          if (ait->atom_name() == "SE"){
+            ait->atom_name() = "SD";
+            ait->element() = "S";
+          }
+        }
+        res.residue_name() = "MET";
+      }
+      else if (ms_res_name == "SEC"){
+        for(; ait != aite; ait++) {
+
+          if (ait->atom_name() == "SE"){
+            ait->atom_name() = "SG";
+            ait->element() = "S";
+          }
+        }
+        res.residue_name() = "SEC";
+      }
+      else{
+        res.residue_name() = "UNK";
+        res.empty_atoms();
+      } 
+    }
+
+
+
 
   }//end namespace CSB
 }//end namespace SBL

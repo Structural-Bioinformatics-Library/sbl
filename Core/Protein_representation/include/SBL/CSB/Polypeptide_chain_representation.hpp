@@ -155,7 +155,13 @@ namespace SBL {
 
       //! Iterator through all the omega dihedral angles within the polypeptide chain (const)
       typedef boost::filter_iterator<Is_Omega_angle, Dihedral_angle_const_iterator> Omega_const_iterator;
-      
+
+      //! To iterate on the chi dihedral angles of a residue
+      class Chi_iterator;
+
+      //! To iterate on the chi dihedral angles of a residue (const)
+      class Chi_const_iterator;
+
 
       //! To iterate on the chi dihedral angles of a residue
       class Chi_iterator;
@@ -466,8 +472,11 @@ namespace SBL {
       {"THR", {"N", "CA", "CB", "OG1"}},
       {"TRP", {"N", "CA", "CB", "CG", "CD1"}},
       {"TYR", {"N", "CA", "CB", "CG", "CD1"}},
-      {"VAL", {"N", "CA", "CB", "CG1"}}
-    };
+      {"VAL", {"N", "CA", "CB", "CG1"}},
+      {"MSE", {"N", "CA", "CB", "CG", "SE", "CE"}},
+      {"SEC", {"N", "CA", "CB", "SE"}},
+      {"UNK", {}},
+     };
     
     
     template <class ParticleTraits, class MolecularCovalentStructure, class ConformationType>
@@ -493,6 +502,9 @@ namespace SBL {
       {"TRP", 15},
       {"TYR", 13},
       {"VAL", 8},
+      {"MSE", 9},
+      {"SEC", 7},
+      {"UNK", 0}
     };
 
 
@@ -815,6 +827,7 @@ namespace SBL {
     }
 
 
+
     // Named wrappers for get_backbone_torsion_angle(offset, res)
     // E.g., first atom for dihedral phi is at offset -1 in backbone_trace, psi at 0, omega at 1
 
@@ -865,7 +878,7 @@ namespace SBL {
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
-        assert(it != residue.atoms_end());
+        assert(it != residue.atoms_end() || residue.residue_name() == "UNK");
         return it == residue.atoms_end() ? nullptr : &(*it);
       }
 
@@ -902,7 +915,7 @@ namespace SBL {
         typename Residue::Atoms_const_iterator it = residue.atoms_begin();	
         for (; it != residue.atoms_end() && (*it).atom_name().compare("N") != 0; it++){}// locate start atom
 
-        assert(it != residue.atoms_end());
+        assert(it != residue.atoms_end() || residue.residue_name() == "UNK");
         return it == residue.atoms_end() ? nullptr : &(*it);
       }
 

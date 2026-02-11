@@ -45,7 +45,7 @@ namespace CSB{
  * @param atom represents an atom.
  */
   template <class Atom>
-  bool is_backbone(const Atom& atom){
+  bool is_protein_backbone(const Atom& atom){
     if (get_is_hetatm(atom))
       return false;
     std::string atomname=get_atom_name(atom);
@@ -65,10 +65,10 @@ namespace CSB{
  * @param atom represents an atom.
  */
   template <class Atom>
-  bool is_side_chain_or_CA(const Atom& atom){
+  bool is_protein_side_chain_or_CA(const Atom& atom){
     if (atom.is_hetatm())
       return false;
-    return !is_backbone(atom) || get_atom_name(atom)=="CA";
+    return !is_protein_backbone(atom) || get_atom_name(atom)=="CA";
   }
 
 /**
@@ -117,7 +117,7 @@ namespace CSB{
 /**
   * Creator of a coarse grain model creating up to two pseudo-atoms: one as the barycenter of backbone atoms
   * (if relevant) and one as the barycenter of non-barycenter atoms. Backbone atoms
-  * are identified using the global function SBL::is_backbone.
+  * are identified using the global function SBL::is_protein_backbone.
   * \ingroup coarse_creator
   * \tparam Residue is the coarse grain residue type used.
   */
@@ -155,7 +155,7 @@ public:
         ++at_it)
     {
       ++tot_res;
-      if ( is_backbone(*at_it) ){
+      if ( is_protein_backbone(*at_it) ){
         bb.add(*at_it);
         update_coordinates(Xbb,*at_it);
       }
@@ -190,7 +190,7 @@ const std::string Coarse_creator_two_barycenters<Residue>::info_="Coarse model u
 /**
   * Creator of a coarse grain model using one pseudo-atom centered at
   * the atom closest to the barycenter of the side-chain and the C-alpha of a residue.
-  * These atoms are identified using the global function SBL::is_side_chain_or_CA.
+  * These atoms are identified using the global function SBL::is_protein_side_chain_or_CA.
   * \ingroup coarse_creator
   * \tparam Residue is the coarse grain residue type used.
   * \tparam FT_ is the number type of the coordinates.
@@ -232,7 +232,7 @@ public:
         at_it!=res.atoms_end();
         ++at_it)
     {
-      if ( is_side_chain_or_CA(*at_it) ){
+      if ( is_protein_side_chain_or_CA(*at_it) ){
         c_atm.add(*at_it);
         update_coordinates(X_c_atm,*at_it);
         candidate_list.push_back( &(*at_it) );

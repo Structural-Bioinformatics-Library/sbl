@@ -1024,6 +1024,7 @@ builder to create the covalent structure. This class has four template
 parameters, all having a default type :
 
 <ul>
+
 <li>\sbl_tparam{MolecularCovalentStructure} : representation of the
 covalent structure, by default
 SBL::CSB::T_Molecular_covalent_structure \<\> (the parameter
@@ -1039,7 +1040,7 @@ SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins
 molecule from the input PDB / mmCIF file,</li>
 </ul>
 
-\subsection mcs-loader-RC Converting special residues
+\subsection mcs-loader-SR Handling special residues
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Special residues can be present in biomolecules.  In general, these
@@ -1054,13 +1055,19 @@ Currently the list of supported residues is the following:
 <li> Selenomethionine (MSE) : amino acid similar to methionine, with a selenium 
 atom instead of sulfur. This amino acid is often artificially incorporated 
 instead of methionine to help during the crystallography. Can be replaced with 
-Methionine (MET).
+Methionine (MET). <\li>
+
+<li> Selenocysteine (SEC) : amino acid similar to cysteine, with a selenium 
+atom instead of sulfur. This amino acid is artificially incorporated 
+instead of cysteine to help during the crystallography. Can be replaced with 
+cysteine (CYS). <\li>
 </ul>
 
-\sbl_begin{remark}
-The conversion from seleno-cystein to cystein will be added upon request, and likewise 
-for other non standard residues.
-\sbl_end{remark}
+
+For proteins only, we provide the possibility of handling unsupported special residues by loading them in the covalent
+structure as unknown residues (UNK) with a default alanine structure placeholder. 
+Due note that unknown residues atoms are forcibly never embedded, such that the atoms
+of the corresponding unsupported residues will be deleted from the molecular system.
 
 \section mcs-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
