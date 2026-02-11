@@ -85,7 +85,9 @@ class UF_null_model:
         msg = "Filling the pvalue table: %d to be computed out of %d" % (len(pairs), len(pairs_all)); print(msg)
         msg = "nmin and nmax values: %d %d" % (min(values), max(values)); print(msg)
 
-        pool = multiprocessing.Pool()  # Create a multiprocessing Pool
+        # Use 'fork' context to avoid spawn-related issues on macOS/Python 3.12+
+        ctx = multiprocessing.get_context('fork')
+        pool = ctx.Pool()  # Create a multiprocessing Pool
         # Use starmap for functions with multiple arguments
         results = pool.starmap(UF_null_model.get_max_Ck_muk_statistic, pairs)
         pool.close()  # Close the pool

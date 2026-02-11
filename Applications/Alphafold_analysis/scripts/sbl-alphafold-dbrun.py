@@ -125,30 +125,35 @@ class Project:
 
 
 ##================================================================================
-discarded = {"--idpath", "--repeats"}
-base_parser = SBL_base_parser.get_base_parser(discarded)
-parser = argparse.ArgumentParser(description="My specific parser",  parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+
+def main():
+    discarded = {"--idpath", "--repeats"}
+    base_parser = SBL_base_parser.get_base_parser(discarded)
+    parser = argparse.ArgumentParser(description="My specific parser",  parents=[base_parser], formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
 
-parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
-parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10], help="Radii for UF based persistence analysis")
-parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
-parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=False, help="View per model")
-parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
-parser.add_argument("--pval-alpha", dest="m_pvalue_alpha", type=float, default=0.05,  help="pvalue alpha level")
+    parser.add_argument("--idpaths", nargs='+',  dest="m_idpaths", default=[], help="Input directory with input PDB/mmcif files")
+    parser.add_argument("--radii", nargs='*',  dest="m_radii", type=int, default=[10], help="Radii for UF based persistence analysis")
+    parser.add_argument("--quantiles", nargs='+', dest="m_quantiles", default=[0.25, 0.75], type=float,  help="Quantiles")
+    parser.add_argument("--dpm",  dest="m_dump_per_model", action="store_true", default=False, help="View per model")
+    parser.add_argument("--BFR", nargs='+', dest="m_B_factor_range", type=float, default=None,   help="B factor range to select a.a. in the structure. NB: pLDDT stored in the B factor column.")
+    parser.add_argument("--pval-alpha", dest="m_pvalue_alpha", type=float, default=0.05,  help="pvalue alpha level")
 
 
-parser.add_argument("--filter", dest="m_filtered_structures", help="List of PDB fnames used to restrain a directory")
-parser.add_argument("--nm-N", dest="m_N", type=int, default=100,  help="Number of nodes N for the null model")
-parser.add_argument("--nm-mode", dest="m_nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
-parser.add_argument("--nm-val-range", dest="m_nm_range", type=int,  default=100, help="Range of values sampled uniformly to define the null model")
+    parser.add_argument("--filter", dest="m_filtered_structures", help="List of PDB fnames used to restrain a directory")
+    parser.add_argument("--nm-N", dest="m_N", type=int, default=100,  help="Number of nodes N for the null model")
+    parser.add_argument("--nm-mode", dest="m_nm_mode", default='flat', help="Null model predefined types: flat twins stairs")
+    parser.add_argument("--nm-val-range", dest="m_nm_range", type=int,  default=100, help="Range of values sampled uniformly to define the null model")
 
-parser.add_argument("--pval-N-range", nargs='+', dest="m_pval_N_range", type=int,  help="Range of values for which the B values of the test statistic are computed")
+    parser.add_argument("--pval-N-range", nargs='+', dest="m_pval_N_range", type=int,  help="Range of values for which the B values of the test statistic are computed")
 
-parser.add_argument("--mode", dest="m_mode", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
+    parser.add_argument("--mode", dest="m_mode", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
 
 
 
-options = parser.parse_args()
-proj   = Project(options)
-proj.run()
+    options = parser.parse_args()
+    proj   = Project(options)
+    proj.run()
+
+if __name__ == '__main__':
+    main()
