@@ -27,6 +27,7 @@ from SBL.Clustering_visu import *
 
 from SBL.Union_find_with_pvalue import *
 from SBL.Params_base import *
+from SBL.AF_scoring import Abstraqt
 
 import ot
 import ot.plot
@@ -41,64 +42,72 @@ def emd(args):
 
 #i################################################################################
 # class AbstraqtRunner
-# Run sbl-alphafold-abstraqt.py to generate Abstraqt-scored PDB file
+# Load the Abstraqt model and run scoring directly.
 #i################################################################################
 class AbstraqtRunner:
-    """Run sbl-alphafold-abstraqt.py to generate Abstraqt-scored PDB file."""
+    """Load and run the Abstraqt model to produce a scored PDB and correlation figure."""
 
-    def __init__(self):
-        """Initialize the Abstraqt runner."""
-        self._script_path = None
+    def __init__(self, weights_path=None):
+        """Initialize the Abstraqt runner.
+
+        Args:
+            weights_path: Explicit path to abstraqt.joblib. When *None* the
+                          file is looked up next to the installed script.
+        """
         self._weights_path = None
         self._reliability_path = None
+        self._model = None
 
-    def _find_resources(self):
-        """Locate the Abstraqt script and weight files (installed by cmake)."""
-        script_in_path = shutil.which("sbl-alphafold-abstraqt.py")
-        if script_in_path:
-            self._script_path = Path(script_in_path)
-            # Weight files are installed in the same directory as the script
-            scripts_dir = self._script_path.parent
-            self._weights_path = scripts_dir / "abstraqt.joblib"
-            self._reliability_path = scripts_dir / "reliability.txt"
-            if self._weights_path.exists() and self._reliability_path.exists():
-                return True
-        return False
+        if weights_path is not None:
+            self._weights_path = Path(weights_path)
+        else:
+            script_in_path = shutil.which("sbl-alphafold-abstraqt.py")
+            if script_in_path:
+                scripts_dir = Path(script_in_path).parent
+                candidate = scripts_dir / "abstraqt.joblib"
+                if candidate.exists():
+                    self._weights_path = candidate
 
-    def run(self, input_pdb, output_pdb):
+        if self._weights_path is not None and self._weights_path.exists():
+            self._reliability_path = self._weights_path.parent / "reliability.txt"
+
+    def _ensure_model(self):
+        """Load the model lazily. Returns True on success."""
+        if self._model is not None:
+            return True
+        if self._weights_path is None or not self._weights_path.exists():
+            print("Warning: Could not find Abstraqt weights file")
+            return False
+        if self._reliability_path is None or not self._reliability_path.exists():
+            print("Warning: Could not find Abstraqt reliability file")
+            return False
+        try:
+            self._model = Abstraqt.load(str(self._weights_path))
+            self._model.score2d_fn = str(self._reliability_path)
+            return True
+        except Exception as e:
+            print(f"Warning: Failed to load Abstraqt model: {e}")
+            return False
+
+    def run(self, input_pdb, output_pdb, corr_out_fn=None):
         """Run Abstraqt scoring on input PDB and write to output_pdb.
 
         Args:
-            input_pdb: Path to input PDB file (with pLDDT in B-factor)
-            output_pdb: Path for output PDB file (with Abstraqt score in B-factor)
+            input_pdb:   Path to input PDB file (with pLDDT in B-factor).
+            output_pdb:  Path for output PDB file (with Abstraqt score in B-factor).
+            corr_out_fn: Path for the pLDDT vs Abstraqt correlation figure.
+                         When *None* no figure is produced.
 
         Returns:
             True if successful, False otherwise.
         """
-        if not self._find_resources():
-            print("Warning: Could not find Abstraqt resources (script/weights/reliability)")
+        if not self._ensure_model():
             return False
 
         try:
-            cmd = [
-                sys.executable,
-                str(self._script_path),
-                "--weights-path", str(self._weights_path),
-                "-f", str(input_pdb),
-                "--outpath", str(output_pdb)
-            ]
-
-            result = subprocess.run(cmd, timeout=1200)  # 20 minute timeout
-
-            if result.returncode != 0:
-                print(f"Warning: Abstraqt scoring failed with return code {result.returncode}")
-                return False
-
+            self._model.predict_pdb(str(input_pdb), str(output_pdb),
+                                    corr_out_fn=str(corr_out_fn) if corr_out_fn else None)
             return Path(output_pdb).exists()
-
-        except subprocess.TimeoutExpired:
-            print("Warning: Abstraqt scoring timed out")
-            return False
         except Exception as e:
             print(f"Warning: Abstraqt scoring failed: {e}")
             return False
@@ -484,7 +493,10 @@ class AF_filtrations_analysis:
             return self.m_pLDDT_pairs_reindexed
 
     def generate_abstraqt_pdb(self):
-        """Generate Abstraqt-scored PDB file from the input PDB.
+        """Generate Abstraqt-scored PDB file and correlation figure.
+
+        Both the scored PDB and the pLDDT-vs-Abstraqt correlation PDF are
+        written to the output folder.
 
         Returns:
             Path to the generated Abstraqt PDB file, or None if generation failed.
@@ -492,12 +504,15 @@ class AF_filtrations_analysis:
         input_pdb = self.m_params_run.get_ifpath()
         pdb_basename = os.path.basename(input_pdb)
         pdb_name = os.path.splitext(pdb_basename)[0]
-        output_pdb = Path(self.m_params_run.get_odpath()) / f"{pdb_name}_abstraqt.pdb"
+        odpath = Path(self.m_params_run.get_odpath())
+        output_pdb = odpath / f"{pdb_name}_abstraqt.pdb"
+        corr_out_fn = odpath / f"{pdb_name}_abstraqt_corr.pdf"
 
         runner = AbstraqtRunner()
-        if runner.run(input_pdb, output_pdb):
+        if runner.run(input_pdb, output_pdb, corr_out_fn=corr_out_fn):
             self.m_abstraqt_pdb_path = str(output_pdb)
             self.m_params_run.write(f"Generated Abstraqt-scored PDB: {output_pdb}")
+            self.m_params_run.write(f"Generated correlation figure: {corr_out_fn}")
             return str(output_pdb)
         else:
             self.m_params_run.write("Warning: Failed to generate Abstraqt-scored PDB")
