@@ -448,7 +448,36 @@ class Abstraqt:
         print(f"Wrote {output_pdb} with updated B-factors.")
 
 
-    def predict_pdb(self, input_pdb, output_pdb):
+    def plot_correlation(self, plddt_pdb_fn, abstraqt_pdb_fn, corr_out_fn):
+        plddt = {}
+        with open(plddt_pdb_fn) as f:
+            for line in f:
+                if line.startswith("ATOM") and line[12:16].strip() == "CA":
+                    resid = line[22:27]
+                    plddt[resid] = float(line[60:66])
+        
+        abstraqt = {}
+        with open(abstraqt_pdb_fn) as f:
+            for line in f:
+                if line.startswith("ATOM") and line[12:16].strip() == "CA":
+                    resid = line[22:27]
+                    abstraqt[resid] = float(line[60:66])
+        
+        x, y = [], []
+        for i in plddt:
+            x.append(plddt[i])
+            y.append(abstraqt[i])
+        
+        sc = plt.scatter(x, y, c=np.arange(len(x)), cmap='viridis', s=2)
+        cbar = plt.colorbar(sc)
+        cbar.set_label('Residue order')
+
+        plt.xlabel('pLDDT')
+        plt.ylabel('abstraqt')
+        plt.savefig(corr_out_fn)
+
+
+    def predict_pdb(self, input_pdb, output_pdb, corr_out_fn="plddt-abstraqt-corr.pdf"):
         y_pred, featlabels, additional = self.predict(input_pdb)
 
         df = pd.DataFrame(
@@ -463,6 +492,7 @@ class Abstraqt:
                   sep="\t", index=False, float_format="%.3f")
 
         self.assign_b_factors(input_pdb, output_pdb, y_pred)
+        self.plot_correlation(input_pdb, output_pdb, corr_out_fn)
         return df
 
 

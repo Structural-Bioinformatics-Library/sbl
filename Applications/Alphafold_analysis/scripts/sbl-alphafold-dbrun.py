@@ -24,6 +24,7 @@ from SBL.Union_find_null_model import *
 
 from SBL.Params_base import *
 from SBL.AF_filtrations_batch import *
+from SBL.AF_scoring import *
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -40,7 +41,26 @@ class Project:
         self.m_options = options
         self.m_file_to_chains = dict()
 
+        # secure the access to the file containing the weights of the scoring function
+        if self.m_options.weights_path is not None:
+            self.m_joblib = self.m_options.weights_path
+        else:
+            self.m_sbl = getenv_or_die("SBL_DIR")
+            tmp = f"{self.m_sbl}/Applications/Alphafold_analysis/scripts/abstraqt.joblib"
+            if os.path.exists(tmp):
+                self.m_joblib = tmp
+        if self.m_joblib is None:
+            sys.exit( "Weights scores file could not be found; exiting" )
+
+        # also need to secure the access to reliability.txt
+        where  = os.path.dirname(self.m_joblib)
+        self.m_reliability = f"{where}/reliability.txt"
+        assert(os.path.exists(self.m_reliability))
+
     def run(self):
+        # Instatiate Abstraqt class (and crash if it does not work)
+        model = Abstraqt.load(self.m_joblib)
+        model.score2d_fn = self.m_reliability
 
         # Null model, no file needed
         if self.m_options.m_mode.lower() == "null":
@@ -87,6 +107,9 @@ class Project:
             for fpath in self.m_options.m_ifpaths:
                 if self.m_options.m_mode.lower() == "plddt":
                     AF_pLDDT_parallel.AF_pLDDT_one_file(fpath, True, True)
+                    outpdb_path = fpath.replace(".pdb", "-abstraqt.pdb")
+                    corr_out_fn = fpath.replace(".pdb", "-abstraqt-corr.pdf")
+                    model.predict_pdb(fpath, outpdb_path, corr_out_fn=corr_out_fn)
 
                 elif re.search("^filt", self.m_options.m_mode.lower()):
                     ioi_tuple = IOI_tuple(fpath, self.m_options.m_odpath, self.m_options.m_verbose_level, self.m_options.m_viewflag, self.m_options.m_logflag)
@@ -123,7 +146,6 @@ class Project:
                     print( ("Action " + self.m_options.m_mode + " is unknown") )
 
 
-
 ##================================================================================
 
 def main():
@@ -149,6 +171,10 @@ def main():
 
     parser.add_argument("--mode", dest="m_mode", default='filtrations', help="Modes offered: filtrations pLDDT/plddt null pval(-table) cluster")
 
+# Abstraqt options
+parser.add_argument("--weights-path", dest="weights_path", default=None, help="Path to Abstraqt weights joblib file")
+parser.add_argument("--cutoffs", nargs='+',  dest="cutoffs", default=[6, 8, 10, 12, 14], help="Distance cutoffs for arity calculation")
+parser.add_argument("--percentages", nargs='+',  dest="percentages", default=[10, 30, 50, 70, 90], help="Percentages for arity calculation")
 
 
     options = parser.parse_args()
