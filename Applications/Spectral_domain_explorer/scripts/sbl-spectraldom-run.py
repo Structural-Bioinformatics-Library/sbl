@@ -78,7 +78,7 @@ class Project:
         resids = run.get_resids()
         # Do not consider partitions that are on average smaller than a SS element
         kmax_shading = min(self.options["kmax"], int(len(resids)/35))
-
+        print( f"kmax-shading to avoid over-segmentation {kmax_shading}")
         if not path.exists(odirp):
             os.system("mkdir -p" + odirp)
 
