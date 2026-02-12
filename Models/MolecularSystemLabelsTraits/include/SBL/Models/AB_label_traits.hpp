@@ -121,6 +121,15 @@ namespace SBL
 	return s;
       }
 
+      //! \brief Return the chain specification (PDB chain identifiers) for the given label.
+      //! \details For AB_label_traits, A_LABEL maps to the first partner's chains
+      //! and B_LABEL maps to the second partner's chains, as provided via -P options.
+      //! Forwards to Primitive_label_classifier::get_chains_spec.
+      static std::string get_chains_spec(Label label)
+      {
+	return Primitive_label_classifier::get_chains_spec(label);
+      }
+
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.
@@ -132,6 +141,17 @@ namespace SBL
 	static std::vector<std::string>                    s_partners;
 
       public:
+
+	//! \brief Return the chain spec (PDB chain identifiers) for the given label.
+	static std::string get_chains_spec(Label label)
+	{
+	  switch(label)
+	    {
+	    case A_LABEL : return s_partners.size() > 0 ? s_partners[0] : to_string(label);
+	    case B_LABEL : return s_partners.size() > 1 ? s_partners[1] : to_string(label);
+	    default     : assert(false); return "";
+	    }
+	}
 
 	inline void add_partner(const std::string& partner)
 	{

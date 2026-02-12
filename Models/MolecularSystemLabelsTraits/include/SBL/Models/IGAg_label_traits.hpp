@@ -122,6 +122,15 @@ namespace SBL
 	return s;
       }
 
+      //! \brief Return the chain specification (PDB chain identifiers) for the given label.
+      //! \details For IGAg_label_traits, L_LABEL maps to the light chains, H_LABEL to heavy chains,
+      //! AG_LABEL to antigen chains, IG_LABEL to the union of light + heavy chains.
+      //! Forwards to Primitive_label_classifier::get_chains_spec.
+      static std::string get_chains_spec(Label label)
+      {
+	return Primitive_label_classifier::get_chains_spec(label);
+      }
+
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.
@@ -137,6 +146,19 @@ namespace SBL
 	static std::string                                 s_ag;
 
       public:
+
+	//! \brief Return the chain spec (PDB chain identifiers) for the given label.
+	static std::string get_chains_spec(Label label)
+	{
+	  switch(label)
+	    {
+	    case L_LABEL  : return s_igL;
+	    case H_LABEL  : return s_igH;
+	    case AG_LABEL : return s_ag;
+	    case IG_LABEL : return s_igL + s_igH;
+	    default       : assert(false); return "";
+	    }
+	}
 
 	inline bool set_options(boost::program_options::options_description& options)const
 	{

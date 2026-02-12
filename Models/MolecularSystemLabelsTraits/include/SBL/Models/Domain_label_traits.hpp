@@ -158,6 +158,13 @@ namespace SBL
 	return Self::s_strings[Self::s_current_set_of_labels_index][label - 1];
       }
 
+      //! \brief Return the chain specification for the given label.
+      //! \details For Domain_label_traits, defaults to the label's string representation.
+      inline static std::string get_chains_spec(Label label)
+      {
+	return to_string(label);
+      }
+
       //! Return the current index of set of labels to be used
       inline static int get_current_set_of_labels_index(void)
       {

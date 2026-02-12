@@ -143,6 +143,13 @@ namespace SBL
 	return Self::s_strings[label - 1];
       }
 
+      //! \brief Return the chain specification for the given label.
+      //! \details For Chain_label_traits, the label itself is the chain identifier.
+      static std::string get_chains_spec(Label label)
+      {
+	return to_string(label);
+      }
+
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.

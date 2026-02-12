@@ -1201,7 +1201,16 @@ In the xml file, these sections correspond to the tagds
 		    "__interfaces.xml";
 		  std::ofstream xml_out(f_name.c_str());
 		  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
-	  
+
+		  // Serialize the partner chain specifications (e.g. "AB" and "C") into the xml file,
+		  // so that downstream tools can retrieve them without parsing the filename.
+		  {
+		    std::string p1_chains = Partner_labels_traits::get_chains_spec(partner_1);
+		    std::string p2_chains = Partner_labels_traits::get_chains_spec(partner_2);
+		    *xml << boost::serialization::make_nvp("partner_1_chains", p1_chains);
+		    *xml << boost::serialization::make_nvp("partner_2_chains", p2_chains);
+		  }
+
 		  // typical case if only  2 labels:  the AB__interfaces.xml file for interface AB
 		  if(!this->get_bicolor_interface(partner_1, partner_2).is_empty())
 		    {
