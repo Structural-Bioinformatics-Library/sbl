@@ -13,13 +13,26 @@ from multiprocess import Pool
 import multiprocessing
 import matplotlib.pyplot as plt
 import itertools
-from Bio.PDB import MMCIFParser, PDBIO
+from Bio.PDB import MMCIFParser, PDBIO, Select
 from Bio import PDB
 
 from SBL import SBL_PDB_toolbox
 from SBL_PDB_toolbox  import SBL_PDB_toolbox
 
 
+class Chain_selector(Select):
+    def __init__(self, chain_id):
+        self.chain_id = chain_id
+
+    def accept_chain(self, chain):
+        return chain.get_id() == self.chain_id
+
+def chains_in_structure(structure):
+    chain_ids = set()
+    for model in structure:
+        for chain in model:
+            chain_ids.add(chain.get_id())
+    return chain_ids
 
 class Project:
     def __init__(self, options):
@@ -31,7 +44,7 @@ class Project:
 
     def run(self):
 
-        pairs_pdb_chain = []
+        pairs_pdb_chain = [] # a list of pairs (pdb_filepath, chainid)
         # file listing the pdb files and the chains
         if self.options.fname:
             lines = open(self.options.fname,"r").read().split()
@@ -44,7 +57,7 @@ class Project:
                 if len(self.options.fnames) == len(self.options.chains):
                     pairs_pdb_chain.append( (self.options.fnames[i], self.options.chains[i]) )
                 else:
-                    # empty list: parse all chains
+                    # empty list: no chain spec => parse all chains
                     pairs_pdb_chain.append( (self.options.fnames[i], []) )
 
         elif self.options.idir:
@@ -55,6 +68,7 @@ class Project:
 
         ## ACTIONS
         # batch of files
+        pdb.set_trace()
         if "convert" in self.options.actions:
             for (fpath,c) in pairs_pdb_chain:
                 ofpath = re.sub(r"\.cif", r".pdb", fpath)
@@ -65,7 +79,27 @@ class Project:
                 io.save(ofpath)
                 print("Saved ",ofpath)
 
-        # a few files
+                io = PDBIO()
+                io.set_structure(structure)
+                io.save("chain_A.pdb", Chain_selector("A"))
+
+        # split a cif file into pdb files
+        elif "split" in self.options.actions:
+            for (fpath,c) in pairs_pdb_chain:
+                ofpath_prefix = re.sub(r"\.cif", "", fpath)
+                parser = MMCIFParser()
+                structure = parser.get_structure('structure_id', fpath)
+                chains = chains_in_structure(structure)
+                for c in chains:
+                    io = PDBIO()
+                    io.set_structure(structure)
+
+                    ofpath = ofpath_prefix + f"-{c}.pdb"
+                    print(f"dumping {ofpath}")
+                    io.save(ofpath)
+
+
+        # a few files: just provide info of the chains specified, or all chains
         else:
             for i in range(0, len(pairs_pdb_chain)):
                 p = pairs_pdb_chain[i]
@@ -98,7 +132,7 @@ parser.add_argument('-l', action="store_true", dest="to_lower", default=False, h
 
 
 
-parser.add_argument("-a", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold convert:cif-to-pdb clashes:clashes")
+parser.add_argument("-a, --action", dest="actions", nargs='+', default=['c'], help="Actions: c:chains h:helices af:alphafold convert:cif-to-pdb clashes:clashes split:split-by-chain-cif-into-pdb")
 
 options = parser.parse_args()
 proj   = Project(options)
