@@ -39,7 +39,7 @@ namespace SBL {
       
     private:
 
-      MS_model& m_model;  
+      MS_model* m_model;  
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
@@ -79,7 +79,7 @@ namespace SBL {
       
     public:
       
-      T_Molecular_covalent_structure_builder_for_nucleic_acids(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false) : 
+      T_Molecular_covalent_structure_builder_for_nucleic_acids(MS_model* model=nullptr, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false) : 
 	m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_residue_unknown(residue_unknown) {}
 
 	// The 3 methods required by T_Molecular_covalent_structure_builder_generic

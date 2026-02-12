@@ -40,7 +40,7 @@ namespace SBL {
       
     private:
 
-      MS_model& m_model;
+      MS_model* m_model;
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
@@ -137,7 +137,7 @@ namespace SBL {
       inline void convert_residue(Residue& residue) const;
   
     public:
-      T_Molecular_covalent_structure_builder_for_proteins(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false)
+      T_Molecular_covalent_structure_builder_for_proteins(MS_model* model=nullptr, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false)
 	: m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_residue_unknown(residue_unknown) {}
 
       // The 3 methods required by T_Molecular_covalent_structure_builder_generic
@@ -1382,14 +1382,14 @@ namespace SBL {
     void
     T_Molecular_covalent_structure_builder_for_proteins<Molecular_covalent_structure>::
     convert_residue(Residue& residue) const {
-
-      if (!m_model.has_residue(residue.chain_name[0], residue.seqnum))
+      
+      if (!m_model || !m_model->has_residue(residue.chain_name[0], residue.seqnum))
         return;
 
-      std::string ms_res_name = m_model.get_residue(residue.chain_name[0], residue.seqnum).residue_name();
+      std::string ms_res_name = m_model->get_residue(residue.chain_name[0], residue.seqnum).residue_name();
       // Using get_or_create to get non const objects
       // TODO Non const accessors should be added to molecular system
-      auto& res = m_model.get_or_create_chain(residue.chain_name[0]).get_or_create_residue(ms_res_name, residue.seqnum, residue.inscode == "" ? ' ' : residue.inscode[0]);
+      auto& res = m_model->get_or_create_chain(residue.chain_name[0]).get_or_create_residue(ms_res_name, residue.seqnum, residue.inscode == "" ? ' ' : residue.inscode[0]);
       auto ait = res.atoms_begin(), aite = res.atoms_end();
 
       if (ms_res_name == "MSE")

@@ -617,7 +617,7 @@ namespace SBL {
 	// operator() does iterate, but dump into the same MCS !!!
         Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
-        Molecular_covalent_structure_builder mcs_builder(model, Self::m_coarse_level, Self::m_allow_incomplete_chains, Self::m_residue_natural, Self::m_residue_unknown);
+        Molecular_covalent_structure_builder mcs_builder(&model, Self::m_coarse_level, Self::m_allow_incomplete_chains, Self::m_residue_natural, Self::m_residue_unknown);
         b = mcs_builder(chain_residue_info, mcs);
 
         if (!b) {

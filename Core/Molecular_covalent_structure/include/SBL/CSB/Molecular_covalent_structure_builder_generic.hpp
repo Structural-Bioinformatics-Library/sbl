@@ -41,7 +41,7 @@ namespace SBL {
       
     private:
 
-      MS_model& model;
+      MS_model* model;
       //Level of coarse graining the structure : 0 for none, 1 for
       //only heavy atoms, 2 for one vertex per residue, 3 martini coarse grain.
       unsigned m_coarse_level = 0;
@@ -54,7 +54,7 @@ namespace SBL {
       
     public:
       
-      T_Molecular_covalent_structure_builder_generic(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false) : 
+      T_Molecular_covalent_structure_builder_generic(MS_model* model=nullptr, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false) : 
       m_cs_builder(model, coarse_level, allow_incomplete_chains, residue_natural, residue_unknown) {}
 
       template <class Residue_info>

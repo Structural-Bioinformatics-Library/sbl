@@ -59,12 +59,12 @@ namespace SBL {
       typedef typename Molecular_covalent_structure::Particle_rep Particle_rep;
 
     private:
-      MS_model& m_model;
+      MS_model* m_model;
       Particle_info_builder m_info_builder;
 
     public:
 
-      inline T_Molecular_covalent_structure_builder_for_protein_martini(MS_model& model, int coarse_level, bool allow_incomplete_chains, bool residue_natural, bool residue_unknown);
+      inline T_Molecular_covalent_structure_builder_for_protein_martini(MS_model* model, int coarse_level, bool allow_incomplete_chains, bool residue_natural, bool residue_unknown);
 
     private:
       template <class Residue>
@@ -171,7 +171,7 @@ namespace SBL {
 
     template <class Molecular_covalent_structure>
     T_Molecular_covalent_structure_builder_for_protein_martini<Molecular_covalent_structure>::
-    T_Molecular_covalent_structure_builder_for_protein_martini(MS_model& model, int coarse_level, bool allow_incomplete_chains, bool residue_natural, bool residue_unknown) :
+    T_Molecular_covalent_structure_builder_for_protein_martini(MS_model* model, int coarse_level, bool allow_incomplete_chains, bool residue_natural, bool residue_unknown) :
     m_model(model)
     {
     }
