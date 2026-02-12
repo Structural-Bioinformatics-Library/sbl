@@ -7,7 +7,7 @@
 
 \sbl_add_logo_legend{Molecular_covalent_structure}
 
-\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus}
+\sbl_add_authors{F. Cazals and G. Carriere and A. Chevallier and T. Dreyfus}
 
 \tableofcontents
 
@@ -1050,24 +1050,46 @@ special residues, we provide the possibility of either loading them
 directly or replacing them with their natural counterparts.
 
 Currently the list of supported residues is the following:
-<ul>
 
-<li> Selenomethionine (MSE) : amino acid similar to methionine, with a selenium 
+\li Selenomethionine (MSE) : amino acid similar to methionine, with a selenium 
 atom instead of sulfur. This amino acid is often artificially incorporated 
 instead of methionine to help during the crystallography. Can be replaced with 
-Methionine (MET). <\li>
+Methionine (MET).
 
-<li> Selenocysteine (SEC) : amino acid similar to cysteine, with a selenium 
+\li Selenocysteine (SEC) : amino acid similar to cysteine, with a selenium 
 atom instead of sulfur. This amino acid is artificially incorporated 
 instead of cysteine to help during the crystallography. Can be replaced with 
-cysteine (CYS). <\li>
-</ul>
+cysteine (CYS).
 
 
-For proteins only, we provide the possibility of handling unsupported special residues by loading them in the covalent
-structure as unknown residues (UNK) with a default alanine structure placeholder. 
-Due note that unknown residues atoms are forcibly never embedded, such that the atoms
-of the corresponding unsupported residues will be deleted from the molecular system.
+<br><p><b> For proteins only..</b>  We provide the possibility of
+handling unsupported special residues by loading them into the
+covalent structure as unknown residues (name: UNK) with a 
+placeholder covalent structure matching that of  alanine.    Indeed, since
+the topology of UNK is unknown, one cannot build the corresponding covalent subgraph.
+The benefit of doing so is to enable the creation of the MCS, e.g.
+to enable statistical analysis of internal coordinates.
+
+This design choice has two consequences:
+
+\li No atom of an UNK residue is embedded--even those of the backbone.
+\li The corresponding atoms are removed from the molecular system
+to ensure consistency.
+
+These options are passed on the command line as --residue-natural and --residue-unknown --  See Figure below.
+
+\anchor fig-res-loading
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/residues-loading-conversion-sbl.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Options to handle non standard residues when building a covalent structure.</b>
+</td></tr>
+</table>
+</center>
+
 
 \section mcs-adv-features Implementation: advanced features
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
