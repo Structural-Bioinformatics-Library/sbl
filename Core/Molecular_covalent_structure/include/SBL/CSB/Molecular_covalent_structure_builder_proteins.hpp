@@ -47,7 +47,7 @@ namespace SBL {
       // Chain construction returns false if aminoacids ids are not contiguous
       bool m_allow_incomplete_chains = false;
       bool m_residue_natural = true;
-      bool m_allow_unknowns = false;
+      bool m_residue_unknown = false;
       Particle_info_builder m_info_builder;
 
     private:       
@@ -137,8 +137,8 @@ namespace SBL {
       inline void convert_residue(Residue& residue) const;
   
     public:
-      T_Molecular_covalent_structure_builder_for_proteins(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool allow_unknowns=false)
-	: m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_allow_unknowns(allow_unknowns) {}
+      T_Molecular_covalent_structure_builder_for_proteins(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool residue_unknown=false)
+	: m_model(model), m_coarse_level(coarse_level), m_allow_incomplete_chains(allow_incomplete_chains), m_residue_natural(residue_natural), m_residue_unknown(residue_unknown) {}
 
       // The 3 methods required by T_Molecular_covalent_structure_builder_generic
      template <class Residue_info>
@@ -384,7 +384,7 @@ namespace SBL {
         }
         else {
           //Unknown residue
-          if (m_allow_unknowns){
+          if (m_residue_unknown){
             std::cerr << "Error : residue " << residue_name << " number " << residue_info.seqid << " in chain " << residue_info.chain_name << " is not a conventional residue. Replacing with UNK residue." << std::endl;
             this->make_unknown(residue_info, S, anchor, ter);
           }

@@ -124,7 +124,7 @@ namespace SBL {
        /*!
        * \brief By default, set to false, unknown residues are added to the covalent structure as residue UNK
        */
-      SET_AND_GET(allow_unknowns, bool);
+      SET_AND_GET(residue_unknown, bool);
        /*!
        * \brief By default set to 0, loading every single atom as a particle in the Molecular_covalent_structure
        * \details 1 for loading heavy atoms only as particles, and 2 for loading residues as particles
@@ -196,7 +196,7 @@ namespace SBL {
     protected:
       bool m_allow_incomplete_chains = false;
       bool m_residue_natural = true;
-      bool m_allow_unknowns = false;
+      bool m_residue_unknown = false;
       unsigned m_coarse_level = 0;
       double m_max_bond_distance = 3.;
       bool m_ss_bond_search = false;
@@ -240,8 +240,8 @@ namespace SBL {
           ("residue-natural",
               boost::program_options::value<bool>(&m_residue_natural),
               "Converts special residues used for labeling into natural residue equivalents (default: true)")
-          ("allow-unknowns",
-              boost::program_options::value<bool>(&m_allow_unknowns),
+          ("residue-unknown",
+              boost::program_options::value<bool>(&m_residue_unknown),
               "Encode unknown residues in the covalent structure as residue UNK (default: false)");
 
       base_options.add(options);
@@ -292,8 +292,8 @@ namespace SBL {
       }
       prefix_oss << "_";
 
-      prefix_oss << "_allow_unknowns_";
-      if (m_allow_unknowns) {
+      prefix_oss << "_residue_unknown_";
+      if (m_residue_unknown) {
         prefix_oss << "yes";
       } else {
         prefix_oss << "no";
@@ -617,7 +617,7 @@ namespace SBL {
 	// operator() does iterate, but dump into the same MCS !!!
         Self::m_molecular_covalent_structures.push_back(Molecular_covalent_structure());
         auto& mcs = Self::m_molecular_covalent_structures.back();
-        Molecular_covalent_structure_builder mcs_builder(model, Self::m_coarse_level, Self::m_allow_incomplete_chains, Self::m_residue_natural, Self::m_allow_unknowns);
+        Molecular_covalent_structure_builder mcs_builder(model, Self::m_coarse_level, Self::m_allow_incomplete_chains, Self::m_residue_natural, Self::m_residue_unknown);
         b = mcs_builder(chain_residue_info, mcs);
 
         if (!b) {
