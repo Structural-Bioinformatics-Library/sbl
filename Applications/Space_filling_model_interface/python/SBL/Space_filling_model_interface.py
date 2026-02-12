@@ -127,8 +127,13 @@ class Intervor_interface_signature_dumper:
         seen = set()
         #for atom in pdbchain.get_atoms():
         #    residue = atom.get_parent()
+
         for residue in pdbchain:
-            if len(residue)==0:  # ensure it has atoms
+            #if len(residue)==0:  # ensure it has atoms
+            #    continue
+            assert(len(residue)>0)
+            if not is_aa(residue, standard=True):
+                print(f"Skipping non std residue {resname}")
                 continue
 
             hetflag, resseq, icode = residue.get_id()
@@ -137,15 +142,12 @@ class Intervor_interface_signature_dumper:
 
             if p in seen:
                 continue
-            if not is_aa(residue, standard=True):
-                print(f"Skipping non std residue {resname}")
-                continue
 
             seen.add(p)
             residic_all.append(p)
 
         self.chain_to_residic[chain_spec] = residic_all
-        print(residic_all)
+        #print(residic_all)
 
     # Step 2: collect all interface particles, in 3 steps
     # a. collect particles defined in the 3 sections of the xml file ie particles / contacts / frontier
@@ -156,7 +158,7 @@ class Intervor_interface_signature_dumper:
         database = PALSE_xml_DB()
 
         # Match any interfaces.xml file in the directory
-        regex_string_for_interface_file = ".*interfaces\.xml"
+        regex_string_for_interface_file = r".*interfaces.xml"
         if self.verbose in [1, 3]:
             print(regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
@@ -407,7 +409,7 @@ class Intervor_interface_signature_dumper:
         """Load the interfaces XML and extract partner chain specs
         (partner_1_chains, partner_2_chains) serialized by the C++ side."""
         database = PALSE_xml_DB()
-        regex_string = ".*interfaces\.xml"
+        regex_string = r".*interfaces.xml"
         if self.verbose in [1, 3]:
             print("Discovering partners from XML with regex:", regex_string)
         database.load_from_directory(self.dir_xml, regex_string)
