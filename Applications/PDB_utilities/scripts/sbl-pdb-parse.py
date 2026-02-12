@@ -68,7 +68,6 @@ class Project:
 
         ## ACTIONS
         # batch of files
-        pdb.set_trace()
         if "convert" in self.options.actions:
             for (fpath,c) in pairs_pdb_chain:
                 ofpath = re.sub(r"\.cif", r".pdb", fpath)
