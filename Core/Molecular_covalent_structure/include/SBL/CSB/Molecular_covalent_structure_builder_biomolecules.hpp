@@ -40,15 +40,18 @@ namespace SBL {
     private:
       typedef T_Molecular_covalent_structure_builder_for_biomolecules<CovStructBuilderForProteins,CovStructBuilderForNucleicAcids> Self;
       typedef typename Molecular_covalent_structure::Particle_info Particle_info;
+      typedef typename Particle_info::Particle_traits::Molecular_system::Model MS_model;
       typedef T_Particle_info_traits<Particle_info> Particle_info_traits;
       typedef typename Particle_info_traits::Aliases Particle_info_aliases;
       typedef typename Particle_info_traits::Builder Particle_info_builder;
       typedef typename Molecular_covalent_structure::Particle_rep Particle_rep;
       
     private:
+      MS_model& m_model;
       bool m_allow_incomplete_chains;
       unsigned m_coarse_level;
-      bool m_residue_convert;
+      bool m_residue_natural;
+      bool m_allow_unknowns;
       Particle_info_builder m_info_builder;
       MCS_builder_for_proteins      m_builder_prot;
       MCS_builder_for_nucleic_acids m_builder_na;
@@ -69,12 +72,14 @@ namespace SBL {
 
     public:
       
-      T_Molecular_covalent_structure_builder_for_biomolecules(unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_convert=false) :
+      T_Molecular_covalent_structure_builder_for_biomolecules(MS_model& model, unsigned coarse_level = 0, bool allow_incomplete_chains=false, bool residue_natural=true, bool allow_unknowns=false) :
+  m_model(model),
 	m_allow_incomplete_chains(allow_incomplete_chains),
 	m_coarse_level(coarse_level),
-  m_residue_convert(residue_convert),
-	m_builder_prot(coarse_level, allow_incomplete_chains, residue_convert),
-	m_builder_na(coarse_level, allow_incomplete_chains, residue_convert) {}
+  m_residue_natural(residue_natural),
+  m_allow_unknowns(allow_unknowns),
+	m_builder_prot(model, coarse_level, allow_incomplete_chains, residue_natural, allow_unknowns),
+	m_builder_na(model, coarse_level, allow_incomplete_chains, residue_natural, allow_unknowns) {}
       
       template <class Residue_info>
       bool operator()(const std::map<std::string, std::vector<Residue_info>>& sys_res_ids, Molecular_covalent_structure& S); //  const;

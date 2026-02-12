@@ -1395,7 +1395,6 @@ namespace SBL {
 
 
 
- 
     template <class ParticleInfo>
     void
     T_Molecular_covalent_structure<ParticleInfo>::set_atom_serial_number_particle(int atom_serial_number, Particle_rep p)

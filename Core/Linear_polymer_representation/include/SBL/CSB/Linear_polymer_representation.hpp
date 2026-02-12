@@ -2175,7 +2175,7 @@ Iterative enumeration of torsion angles by finding consecutive four-tuples along
       {
         unsigned num_atoms = m_atoms_list->size();
 
-        this->m_end_angle_index = atoms_list->size() - 3;
+        this->m_end_angle_index = std::max(atoms_list->size() - 3, (size_t) 0);
 
         if (!starting_atom || num_atoms < 4){ // not enough to construct the first dihedral angle
           this->m_current_angle_index = this->m_end_angle_index; // set to iterator end
@@ -2306,7 +2306,7 @@ Iterative enumeration of torsion angles by finding consecutive four-tuples along
       {
         unsigned num_atoms = m_atoms_list->size();
 
-        this->m_end_angle_index = atoms_list->size() - 3;
+        this->m_end_angle_index = std::max(atoms_list->size() - 3, (size_t) 0);
 
         if (!starting_atom || num_atoms < 4){ // not enough to construct the first dihedral angle
           this->m_end_angle_index = 0;

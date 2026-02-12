@@ -80,6 +80,9 @@ namespace SBL {
       Atoms_const_iterator atoms_begin() const {return Atoms_const_iterator(atom_container_.begin(),atom_container_.end());}
       /** \ingroup grp_iters*/
       Atoms_const_iterator atoms_end()   const {return Atoms_const_iterator(atom_container_.end());}
+
+      void empty_atoms() {atom_container_.clear();}
+
       //-------
 
       DECLARE_AND_ACCESS(residue_name,std::string)
