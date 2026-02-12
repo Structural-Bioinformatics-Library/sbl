@@ -43,6 +43,10 @@ Step 4. also dump a vmd-pdbid.vmd file containing one selection for each chain c
 
 """
 
+# string of resid + insertion code if != ""
+def resid_with_ins_code(pair):
+    (r,c) = pair
+    return  ("%s%s" % (str(r), c) if c!=' ' else '')
 
 # i################################################################################
 class Intervor_interface_signature_dumper:
@@ -87,12 +91,11 @@ class Intervor_interface_signature_dumper:
         # Remove .pdb, .cif, or .mmcif extension
         self.pdbid = re.sub(r"\.(pdb|cif|mmcif)$", "", aux[1], flags=re.IGNORECASE)
 
-        self.chainid_to_chain = {}
-        self.chainid_min_max_resids = {}
-        self.chainid_to_interf_resids_set = {}
+        self.chainid_to_pdbchain = {}
+        self.chain_to_residic = {}
 
     # Step 1: resid ranges
-    def collect_aa_ranges(self, chain_spec):
+    def collect_chains(self, chain_spec):
         # https://github.com/biopython3/biopython/tree/master/Bio/PDB
         # Use appropriate parser based on file extension
         ext = os.path.splitext(self.ifname_pdb)[1].lower()
@@ -105,17 +108,11 @@ class Intervor_interface_signature_dumper:
         model = structure[0]
         chain = model[chain_spec]
         # save that chain
-        self.chainid_to_chain[chain_spec] = chain
+        # class 'Bio.PDB.Chain.Chain'>
+        self.chainid_to_pdbchain[chain_spec] = chain
 
-        # collect all a.a. ... discarding HOH HETATOMS etc that may be ascribed to that chain
-        resids = []
-        for residue in chain:
-            if residue.id[0] == " ":  # Not an heteroatom
-                # print(residue)
-                resids.append(residue.get_full_id()[3][1])
-        min_resid = min(resids)
-        max_resid = max(resids)
-        self.chainid_min_max_resids[chain_spec] = (min_resid, max_resid)
+
+
 
     # Step 2: collect all interface particles, in 3 steps
     # a. collect particles defined in the 3 sections of the xml file ie particles / contacts / frontier
@@ -141,9 +138,7 @@ class Intervor_interface_signature_dumper:
         # Particles defined in the "particles" section
         # particles/atoms involved at the AB interface
         try:
-            particles_ab = database.get_all_elements_from_database(
-                "AB_interface_output/AB_interface_details/connected_component/particles/particle"
-            )[0]
+            particles_ab = database.get_all_elements_from_database("AB_interface_output/AB_interface_details/connected_component/particles/particle")[0]
             if self.verbose in [1, 3]:
                 print("AB", len(particles_ab))
         except:
@@ -153,8 +148,7 @@ class Intervor_interface_signature_dumper:
         try:
             # particles/atoms involved at the ABW interface
             particles_aw_bw = database.get_all_elements_from_database(
-                "AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle"
-            )[0]
+                "AW-BW_interface_output/AW-BW_interface_details/connected_component/particles/particle")[0]
             if self.verbose in [1, 3]:
                 print("AW-BW", len(particles_aw_bw))
         except:
@@ -166,10 +160,7 @@ class Intervor_interface_signature_dumper:
         particles_contact_ab, particles_contact_aw_bw = [], []
         for particle_type in ["particle_1", "particle_2"]:
             try:
-                particles_contact_ab += database.get_all_elements_from_database(
-                    "AB_interface_output/AB_interface_details/connected_component/contacts/contact/%s"
-                    % particle_type
-                )[0]
+                particles_contact_ab += database.get_all_elements_from_database(f"AB_interface_output/AB_interface_details/connected_component/contacts/contact/{particle_type}")[0]
             except:
                 pass
 
@@ -223,77 +214,90 @@ class Intervor_interface_signature_dumper:
             )
 
         # filter the particles that are part of the chain
-        filtered_by_chain = database.filter_elements_by_data_values_equal_to(
-            particles, "chain_identifier", chain_spec
-        )
+        filtered_by_chain = database.filter_elements_by_data_values_equal_to(particles, "chain_identifier", chain_spec)
 
         # filter the particles, to keep only those involved in a contact
-        list_particles_id_contact = set(
-            [particle.get("object_id_reference") for particle in particles_contact]
-        )  # list containing the object_id of each particle involved in a contact
+        list_particles_id_contact = set([particle.get("object_id_reference") for particle in particles_contact])  # list containing the object_id of each particle involved in a contact
         filtered_by_contact = []
         for particle in filtered_by_chain:
             if particle.get("object_id") in list_particles_id_contact:
-                if database.get_all_data_values_from_elements(
-                    [particle], "is_atom", int
-                )[0][
-                    0
-                ]:  # A boolean to check if it's an atom
-                    if (
-                        database.get_all_data_values_from_elements(
-                            [particle], "residue_name"
-                        )[0][0]
-                        != "HOH"
-                    ):  # Check if it's not water
+                if database.get_all_data_values_from_elements([particle], "is_atom", int)[0][0]:  # A boolean to check if it's an atom
+                    if (database.get_all_data_values_from_elements([particle], "residue_name")[0][0] != "HOH"):  # Check if it's not water
                         filtered_by_contact.append(particle)
 
         # grab all resids
-        res_ids = database.get_all_data_values_from_elements(
-            filtered_by_contact, "residue_sequence_number", int
-        )
-        res_ids = PALSE_DS_manipulator.convert_listoflists_to_list(res_ids)
-        res_ids_set = set(res_ids)
-        res_ids_list = sorted(list(set(res_ids)))
-        msg = "Interface %s for chain(s) %s contains %s residues:" % (
-            self.abw_mode,
-            chain_spec,
-            len(res_ids_list),
-        )
-        self.chainid_to_interf_resids_set[chain_spec] = res_ids_set
+        resids = database.get_all_data_values_from_elements(filtered_by_contact, "residue_sequence_number", int)
+        ins_codes = database.get_all_data_values_from_elements(filtered_by_contact, "insertion_code", int)
+        ins_codes = [chr(p[0]) for p in ins_codes] # list of insertion codes
+        resids = PALSE_DS_manipulator.convert_listoflists_to_list(resids) # list of resids
+
+        # NEW
+        # sort by increasing resid
+        pairs = list(zip(resids, ins_codes)) # map resid to its insertion code
+        pairs.sort(key=lambda x: x[0])
+        iresids_tmp = [ (p[0], p[1]) for p in pairs ]
+
+        iresids = [] # interface resids
+        seen = set()
+        for p in iresids_tmp:
+            (r,c) = p
+            if p in seen:
+                continue
+            seen.add( p )
+            iresids.append(p)
+
+        msg = "Interface %s for chain(s) %s contains %s residues:" % (self.abw_mode, chain_spec, len(iresids))
+        self.chain_to_residic[chain_spec] = iresids
+        out = " ".join(resid_with_ins_code(e) for e in iresids)
+
+
+        # OLD
+        #resids_set = set(resids)
+        #resids_list = sorted(list(set(resids)))
+        #msg = "Interface %s for chain(s) %s contains %s residues:" % (self.abw_mode, chain_spec, len(resids_list))
+        #self.chain_to_residic[chain_spec] = resids_set
+        #out = " ".join(str(e) for e in resids_list)
 
         if self.odir:
             ofn = "%s/%s_%s_interface_resids.txt" % (self.odir, self.pdbid, chain_spec)
         else:
             ofn = "%s_%s_interface_resids.txt" % (self.pdbid, chain_spec)
         ofp = open(ofn, "w")
-        out = " ".join(str(e) for e in res_ids_list)
         ofp.write(out)
         ofp.close()
 
     # Step 3: dump interface string
     def interface_string_for_chain(self, chain_spec, width: int = 50):
-        sequence = self.chainid_to_chain[chain_spec]
-        resids_min_max = self.chainid_min_max_resids[chain_spec]
-        resids_interf = self.chainid_to_interf_resids_set[chain_spec]
+        # Biopython PDB chain
+        pdbchain = self.chainid_to_pdbchain[chain_spec]
+        resic_all = [] # collect all pairs (resid, insertion code)
+        for residue in pdbchain:
+            hetflag, resseq, icode = residue.get_id()
+            resic_all.append((resseq, icode))
+        min_max = (min([p[0] for p in resic_all]), max(p[0] for p in resic_all))
+
+        #resids_min_max = self.chainid_min_max_resids[chain_spec]
+        iresids_ic = self.chain_to_residic[chain_spec] # pairs (resid, insertion_code)
+        iresids_ic_set = set(iresids_ic)
+        iresids = [p[0] for p in iresids_ic] # resids only
 
         if self.verbose in [2, 3]:
             print("\n+++Dumping interface string for chain", chain_spec)
-            print("--Min-max resids for string", chain_spec, resids_min_max)
-            print(
-                "--Chain",
-                chain_spec,
-                "has",
-                len(list(resids_interf)),
-                "interface a.a.:",
-                sorted(resids_interf),
-            )
+            #print("--Min-max resids for string", chain_spec, resids_min_max)
+            print("--Min-max resids for string", chain_spec, min_max)
+            print("--Chain", chain_spec, "has", len(list(iresids_ic)), "interface a.a.:",  sorted(iresids_ic))
             print("--Interface code (wrapped at", width, "):")
 
         # Build the full code string as a list of characters first
         chars = []
-        for resid in range(resids_min_max[0], resids_min_max[1] + 1):
-            if resid in resids_interf:
-                aa3 = sequence[resid].get_resname()
+        #for resid in range(resids_min_max[0], resids_min_max[1] + 1):
+        #    if resid in iresids:
+        print(f"== About to process {len(iresids_ic)} amino acids at the interface")
+
+        for res in resic_all:
+            if res in iresids_ic_set: # must be an interface residue
+                residue = pdbchain[(' ', res[0], res[1])]
+                aa3 = residue.get_resname()
                 try:
                     aa1 = Polypeptide.index_to_one(Polypeptide.three_to_index(aa3))
                 except Exception:
@@ -302,14 +306,14 @@ class Intervor_interface_signature_dumper:
                 chars.append(aa1)
             else:
                 chars.append("-")
-
         code = "".join(chars)
 
         # Format into lines with start/end residue IDs for each chunk
         lines = []
         total = len(code)
-        start_resid_global = resids_min_max[0]
-        end_resid_global = resids_min_max[1]
+        # Sikao: check here
+        start_resid_global = min_max[0] # resids_min_max[0]
+        end_resid_global = min_max[1] # resids_min_max[1]
 
         # Build a ruler like: "    |....:....|....:....|..."
         def build_ruler(n):
@@ -348,20 +352,23 @@ class Intervor_interface_signature_dumper:
 
         with open(ofn, "w", encoding="utf-8") as ofp:
             ofp.write(wrapped_text)
-            ofp.write(str(resids_min_max) + "\n")
+            # ofp.write(str(resids_min_max) + "\n")
+            ofp.write(str(min_max) + "\n")
+
 
     # Finally, also dump into a file the VMD selection for interface residues
+    # NB: selection with insertion codes: chain B and (residue 1 or residue 3 or residue 5A)
     def vmd(self):
         if self.odir:
             ofn = "%s/vmd-%s.vmd" % (self.odir, self.pdbid)
         else:
             ofn = "vmd-%s.vmd" % self.pdbid
         ofp = open(ofn, "w")
-        for chain in iter(self.chainid_to_interf_resids_set.keys()):
-            resids = sorted(list(self.chainid_to_interf_resids_set[chain]))
-            sel = "chain %s and (resid = %s" % (chain, resids[0])
-            for i in range(1, len(resids)):
-                sel += " or resid = %s" % resids[i]
+        for chain in iter(self.chain_to_residic.keys()):
+            iresids_ic =  self.chain_to_residic[chain]
+            sel = "chain %s and (resid = %s" % (chain, resid_with_ins_code(iresids_ic[0]))
+            for i in range(1, len(iresids_ic)):
+                sel += " or resid = %s" % resid_with_ins_code(iresids_ic[i])
             sel += ")\n\n"
             ofp.write(sel)
         ofp.close()
@@ -370,9 +377,9 @@ class Intervor_interface_signature_dumper:
 
         # Step 1: sequences and a.a. randes
         for chain in self.partner_A_chains:
-            self.collect_aa_ranges(chain)
+            self.collect_chains(chain)
         for chain in self.partner_B_chains:
-            self.collect_aa_ranges(chain)
+            self.collect_chains(chain)
         if self.verbose in [1, 3]:
             print("Ranges of aa for chains of partners:", self.chainid_min_max_resids)
 
