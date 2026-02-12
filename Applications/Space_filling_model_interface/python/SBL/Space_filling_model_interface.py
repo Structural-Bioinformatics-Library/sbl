@@ -57,9 +57,9 @@ class Intervor_interface_signature_dumper:
         self,
         ifname_pdb,
         dir_xml,
-        partner_A_chains,
-        partner_B_chains,
-        abw_mode,
+        partner_A_chains=None,
+        partner_B_chains=None,
+        abw_mode="ABW",
         verbose=0,
         odir=None,
     ):
@@ -68,30 +68,35 @@ class Intervor_interface_signature_dumper:
         self.dir_xml = dir_xml
         self.verbose = verbose
         self.odir = odir
-
-        re_chains = re.compile("([A-Z]+)")
-        remA = re_chains.search(partner_A_chains)
-        if remA:
-            self.partner_A_chains_str = partner_A_chains  # "AB"
-            self.partner_A_chains = list(remA.group(1))  # ['A', 'B']
-
-        remB = re_chains.search(partner_B_chains)
-        if remB:
-            self.partner_B_chains_str = partner_B_chains
-            self.partner_B_chains = list(remB.group(1))
-
-        if len(self.partner_A_chains) == 0 or len(self.partner_B_chains) == 0:
-            sys.exit(
-                (
-                    "Problems with chains spec for partners: %s %s"
-                    % (partner_A_chains, partner_B_chains)
-                )
-            )
-
         self.abw_mode = abw_mode
+
         aux = os.path.split(self.ifname_pdb)
         # Remove .pdb, .cif, or .mmcif extension
         self.pdbid = re.sub(r"\.(pdb|cif|mmcif)$", "", aux[1], flags=re.IGNORECASE)
+
+        # Partners may be provided explicitly or discovered from the XML file
+        self.partner_A_chains_str = None
+        self.partner_A_chains = None
+        self.partner_B_chains_str = None
+        self.partner_B_chains = None
+
+        if partner_A_chains is not None and partner_B_chains is not None:
+            re_chains = re.compile("([A-Z]+)")
+            remA = re_chains.search(partner_A_chains)
+            if remA:
+                self.partner_A_chains_str = partner_A_chains  # "AB"
+                self.partner_A_chains = list(remA.group(1))  # ['A', 'B']
+
+            remB = re_chains.search(partner_B_chains)
+            if remB:
+                self.partner_B_chains_str = partner_B_chains
+                self.partner_B_chains = list(remB.group(1))
+
+            if not self.partner_A_chains or not self.partner_B_chains:
+                sys.exit(
+                    "Problems with chains spec for partners: %s %s"
+                    % (partner_A_chains, partner_B_chains)
+                )
 
         self.chainid_to_pdbchain = {}
         self.chain_to_residic = {} # all (resid, ic) of that chain
@@ -150,18 +155,16 @@ class Intervor_interface_signature_dumper:
         # Record the res_id from the RBD interface
         database = PALSE_xml_DB()
 
-        # sbl-intervor-ABW-atomic__radius_water_1dot4__f_6lzg__P_B__P_A___alpha_0__AB__interfaces.xml
-        # regex_string_for_interface_file = ".*interfaces.xml"
-        # print("Regex for interface file:", regex_string_for_interface_file)
-        # regex_string_for_interface_file = "%s.*interfaces.xml" % self.pdbid
-        regex_string_for_interface_file = "%s.*__P_%s.*__P_%s.*interfaces.xml" % (
-            self.pdbid,
-            self.partner_A_chains_str,
-            self.partner_B_chains_str,
-        )
+        # Match any interfaces.xml file in the directory
+        regex_string_for_interface_file = ".*interfaces\.xml"
         if self.verbose in [1, 3]:
             print(regex_string_for_interface_file)
         database.load_from_directory(self.dir_xml, regex_string_for_interface_file)
+
+        if len(database.database) == 0:
+            print("WARNING: no XML interface files found in '%s' matching '%s'" % (self.dir_xml, regex_string_for_interface_file))
+            self.chain_to_iresidic[chain_spec] = []
+            return
 
         # Particles defined in the "particles" section
         # particles/atoms involved at the AB interface
@@ -300,7 +303,7 @@ class Intervor_interface_signature_dumper:
 
         #resids_min_max = self.chainid_min_max_resids[chain_spec]
         residic = self.chain_to_residic[chain_spec] # pairs (resid, insertion_code)
-        min_max = [residic[0][0], residic[0][0] + len(residic)-1]
+        min_max = (residic[0][0], residic[0][0] + len(residic)-1)
 
 
         iresidic = self.chain_to_iresidic[chain_spec] # pairs (resid, insertion_code)
@@ -343,8 +346,8 @@ class Intervor_interface_signature_dumper:
         # Build a ruler like: "    |....:....|....:....|..."
         def build_ruler(n):
             ruler = []
-            for i in range(n):
-                # mark each 10th column with '|', 5th with ':', others '.'
+            for i in range(1, n + 1):
+                # mark each 10th position with '|', 5th with ':', others '.'
                 if i % 10 == 0:
                     ruler.append("|")
                 elif i % 5 == 0:
@@ -391,6 +394,8 @@ class Intervor_interface_signature_dumper:
         ofp = open(ofn, "w")
         for chain in iter(self.chain_to_iresidic.keys()):
             iresidic =  self.chain_to_iresidic[chain]
+            if len(iresidic) == 0:
+                continue
             sel = "chain %s and (resid = %s" % (chain, resid_with_ins_code(iresidic[0]))
             for i in range(1, len(iresidic)):
                 sel += " or resid = %s" % resid_with_ins_code(iresidic[i])
@@ -398,7 +403,36 @@ class Intervor_interface_signature_dumper:
             ofp.write(sel)
         ofp.close()
 
+    def _discover_partners_from_xml(self):
+        """Load the interfaces XML and extract partner chain specs
+        (partner_1_chains, partner_2_chains) serialized by the C++ side."""
+        database = PALSE_xml_DB()
+        regex_string = ".*interfaces\.xml"
+        if self.verbose in [1, 3]:
+            print("Discovering partners from XML with regex:", regex_string)
+        database.load_from_directory(self.dir_xml, regex_string)
+
+        try:
+            p1_elems = database.get_all_elements_from_database("partner_1_chains")
+            p2_elems = database.get_all_elements_from_database("partner_2_chains")
+            p1_str = p1_elems[0][0].text.strip()
+            p2_str = p2_elems[0][0].text.strip()
+        except (IndexError, AttributeError) as e:
+            sys.exit("Could not extract partner chain specs from XML file: %s" % str(e))
+
+        self.partner_A_chains_str = p1_str
+        self.partner_A_chains = list(p1_str)
+        self.partner_B_chains_str = p2_str
+        self.partner_B_chains = list(p2_str)
+
+        if self.verbose in [1, 3]:
+            print("Partners discovered from XML: A=%s, B=%s" % (p1_str, p2_str))
+
     def run(self):
+
+        # Step 0: discover partners from the XML if not provided on the command line
+        if self.partner_A_chains is None or self.partner_B_chains is None:
+            self._discover_partners_from_xml()
 
         # Step 1: sequences and a.a. randes
         for chain in self.partner_A_chains:
