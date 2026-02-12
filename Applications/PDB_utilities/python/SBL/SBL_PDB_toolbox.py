@@ -112,29 +112,29 @@ amino_acid_bonds = {
             ("CB", "CG2")]
 }
 
+## Class aggregating info on a chain in a model
 class PDB_chain_info_in_model:
-    def __init__(self, pdb_id, model_index, chain_id):
+    def __init__(self, fpath_pdb, model_index, chain_id):
+        self.fpath_pdb = fpath_pdb
+        self.pdbid = os.path.basename(fpath_pdb)
 
-        self.pdb_id = pdb_id
         self.model_index = model_index
         self.chain_id = chain_id
 
         self.seq = None
+        self.seq_from_struct = None # set only of SeqIO omde
+        self.primary_seq_mode = None # SeqIO or SeqFromStruct
         self.num_aa_in_seq = None
 
-        self.resid_min = None
-        self.resid_max = None
-        self.resid_span = None
+        # List of record = (resname, rid, ic)
         self.residues_full_desc = None
 
     def set_seq_info(self, seq):
         self.seq = seq
         self.num_aa_in_seq = len(seq)
 
-    def set_struct_info(self, resid_min, resid_max, residues_full_desc, res_with_incomplete_backbone):
-        self.resid_min = resid_min
-        self.resid_max = resid_max
-        self.resid_span = resid_max-resid_min+1
+    def set_struct_info(self, primary_sequence_mode, residues_full_desc, res_with_incomplete_backbone):
+        self.primary_seq_mode = primary_sequence_mode
         self.residues_full_desc = residues_full_desc
         self.residues_with_incomplete_backbone = res_with_incomplete_backbone
 
@@ -145,18 +145,33 @@ class PDB_chain_info_in_model:
         pairs  = [(t[1],t[2]) for t in self.residues_full_desc if t[2]!=' ']
         return sorted(pairs, key=lambda x: (x[0], x[1]))
 
+    # self.primary_seq_mode = None # SeqIO
+    def set_seq_from_struct(self):
+        protein_letters_3to1 = {value.upper(): key for key, value in IUPACData.protein_letters_1to3.items()}
+        letters = [ protein_letters_3to1.get(r[0].upper(), "X") for r in self.residues_full_desc]
+        self.seq_from_struct = ''.join(letters)
+
     def dump(self, seq_range=None, with_aa=False):
         num_aa_in_struct = len(self.residues_full_desc)
-        msg = "pdbid:%s model idx:%d chain_id:%s aa_in_primary_seq:%d aa_in_struct:%d resid_min:%d resid_max:%d resid_span:%d" % \
-            (self.pdb_id, self.model_index, self.chain_id, self.num_aa_in_seq, num_aa_in_struct, self.resid_min, self.resid_max, self.resid_span)
+        resids = [t[1] for t in self.residues_full_desc] # triple is (hetero_flag, residue_number, insertion_code)
+        resid_min = min(resids); resid_max = max(resids); resid_span = resid_max-resid_min+1
+        ins_codes = set( [t[0] for t in self.residues_full_desc] )
+
+        if self.primary_seq_mode == "SeqIO":
+            self.set_seq_from_struct()
+
+        msg = f"\n=== pdbid:{self.pdbid} chain_id:{self.chain_id} seq_mode={self.primary_seq_mode} model idx:{self.model_index}  aa_in_primary_seq:{self.num_aa_in_seq} resid_min:{resid_min} resid_max:{resid_max} resid_span:{resid_span}  aa_in_struct:{num_aa_in_struct}"
         print(msg)
+
         if seq_range is None:
-            print(len(self.seq), ";", self.seq)
+            print(f"({self.primary_seq_mode}) length:{len(self.seq)} seq:{self.seq}")
+            if self.set_seq_from_struct is not None:
+                print(f"(SeqFromStruct) length:{len(self.seq_from_struct)} seq:{self.seq_from_struct}")
         else:
-            print(len(self.seq), ";", self.seq[seq_range[0] : seq_range[-1]], "...")
+            print(f"({self.primary_seq_mode}) length:{len(self.seq)} seq_range:{self.seq[seq_range[0] : seq_range[-1]]}")
+
         if with_aa:
             print(sorted(self.resids_set))
-
 
         if len(self.residues_with_incomplete_backbone)>0:
             print("\nWARNING: residues with incomplete backbone N CA or C:")
@@ -175,10 +190,9 @@ class PDB_chain_info_in_model:
             print(stretches)
             print("Size of gaps:", gaps_sizes)
             print("Missing residues in gaps:", sum(gaps_sizes))
-            print("Num aa_in_struct should be resids_span - gaps + num insertion codes:")
-            tot = self.resid_span-sum(gaps_sizes) + len(ic)
-            msg = "%d - %d + %d = %d" %  (self.resid_span, sum(gaps_sizes), len(ic), tot)
-            print(msg)
+            tot = resid_span-sum(gaps_sizes) + len(ic)
+            print(f"aa_in_struct_expected is resids_span-gaps+num_insertion_codes: {resid_span}-{sum(gaps_sizes)}+{len(ic)} = {tot}")
+
 
 
 # Class SBL_PDB_toolbox
@@ -208,7 +222,7 @@ class SBL_PDB_toolbox:
         return atoms
 
     @staticmethod
-    def residue_backbone_complete(res):
+    def is_residue_backbone_complete(res):
         N=False; CA=False; C=False
         for atom in res:
             if atom.name == "N":
@@ -223,7 +237,7 @@ class SBL_PDB_toolbox:
 
     # https://biopython.org/docs/1.75/api/Bio.SeqRecord.html
     @staticmethod
-    def build_chain_seq(chain):
+    def build_chain_seq_primary(chain):
         # work with upper cases only
         protein_letters_3to1 = {value.upper(): key for key, value in IUPACData.protein_letters_1to3.items()}
 
@@ -239,7 +253,7 @@ class SBL_PDB_toolbox:
 
     @staticmethod
     def build_chain_seq_record(chain):
-        seq = SBL_PDB_toolbox.build_chain_seq(chain)
+        seq = SBL_PDB_toolbox.build_chain_seq_primary(chain)
         # https://biopython.org/docs/1.75/api/Bio.SeqRecord.html#
         # IUPACData.protein
         record = SeqRecord(Seq(seq,  None), id="pipo", name="NA", description="AF prediction")
@@ -273,39 +287,7 @@ class SBL_PDB_toolbox:
                 handle.write(line)
                 print("Dumped fasta file ", ofname)
 
-    @staticmethod
-    def process_chain(pdb_id, model_index, seq_of_chain, chain):
-        chain_id = chain.get_id()
-        chain_in_model = PDB_chain_info_in_model(pdb_id, model_index, chain_id)
 
-        resids_full_desc_set = set()    # full description
-
-        num_aa_in_chain = 0
-        res_with_incomplete_backbone = []
-        for res in chain:
-            if PDB.is_aa(res):
-                # ('my-name.pdb', 0, 'A', (' ', 2, ' ')) pdb/model/chain/residue
-                fid = res.get_full_id()
-                rid = fid[3][1] # resid
-                ic = fid[3][2]  # insertion code
-
-                if num_aa_in_chain == 0:
-                    rid_min = rid; rid_max = rid
-                else:
-                    rid_min = min(rid_min, rid)
-                    rid_max = max(rid_max, rid)
-                num_aa_in_chain += 1
-                resids_full_desc_set.add( fid[3] )
-                res_bb_ok = SBL_PDB_toolbox.residue_backbone_complete(res)
-                if not res_bb_ok:
-                    res_with_incomplete_backbone.append( fid )
-
-
-        # record iff the chain is from a protein
-        if num_aa_in_chain>0:
-            chain_in_model.set_seq_info(seq_of_chain)
-            chain_in_model.set_struct_info(rid_min, rid_max, resids_full_desc_set, res_with_incomplete_backbone)
-            return chain_in_model
 
 
 
@@ -323,7 +305,7 @@ class SBL_PDB_toolbox:
 
         coords = np.array([atom.coord for atom in atoms])
         atom_ids = [atom.get_full_id() for atom in atoms]
-        pdb.set_trace()
+
         # Compute pairwise distances
         dist_matrix = squareform(pdist(coords))
         # Find clashes
@@ -341,73 +323,7 @@ class SBL_PDB_toolbox:
 
 
 
-    # returns a set <pdb_id
-    @staticmethod
-    def list_chains(fpath_pdb, list_of_chains, seq_range=None, dump=True):
-        structure = SBL_PDB_toolbox.get_structure(fpath_pdb)
 
-        file_to_chains = dict()
-        chains = set(list_of_chains)
-        cs = {} # chain set
-
-        # real size of the chain from sequences
-        # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
-        # NB: parse() returns  a SetIO iterator
-        # NB: record : Bio.SeqRecord.SeqRecord; record.seq : Bio.Seq.Seq
-        num_aa_in_seq = dict()
-        seq_of_chain = dict()
-        chains_set = False # some PDB files do not contain the SEQRES info
-        for record in SeqIO.parse(fpath_pdb, "pdb-seqres"):
-            #print("seq:", record.seq)
-            chain_id = record.annotations["chain"]
-            num_aa_in_seq[chain_id] = len(record.seq)
-            seq_of_chain[chain_id] = record.seq
-            chains_set = True
-
-        # counting residues present in the chain
-        # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
-        model_index = -1
-        ppb=PPBuilder()
-        for model in structure:
-            model_index += 1
-            rid_min = 0
-            rid_max = 0
-
-            for chain in model:
-                # PDB file does not contain SEQRES info: build it
-                if not chains_set:
-                    chain_id = chain.get_id()
-                    seq = SBL_PDB_toolbox.build_chain_seq(chain)
-                    seq_of_chain [chain_id] = seq
-                    num_aa_in_seq[chain_id] = len(seq)
-
-                # Check: disregards chains containing only HETATM or DNA bases
-                pp = ppb.build_peptides(chain, aa_only=True) # WARNING ! WILL NOT PROCESS DNA!
-                if not pp:
-                    print(f"Skipping chain {chain.get_id()} as it does not contain any valid AA residue.")
-                    continue
-
-                if len(chains)>0 and not chain.get_id() in chains:
-                    continue
-
-                chain_id = chain.get_id()
-                chain_in_model = SBL_PDB_toolbox.process_chain(fpath_pdb, model_index, seq_of_chain[chain_id], chain)
-
-                # check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
-                if chain_id in num_aa_in_seq:
-                    cs[chain_id] = chain_in_model # cs.append(chain_in_model)
-
-            # chains
-            if dump:
-                msg = "\nPDB_utils processing file %s with num chains %d\n" % (fpath_pdb, len(seq_of_chain))
-                print(msg)
-                for (k,v) in iter(cs.items()):
-                    # Check : disregards empty objects -> something went wrong in the lines above!
-                    if v is None:
-                        print(f"Warning: object {k} is None, skipping")
-                        continue
-                    v.dump(seq_range) # True)
-            return cs
 
     #https://www.wwpdb.org/documentation/file-format-content/format33/sect5.html
     # HELIX    1   1 LYS P   24  GLU P   38  1                                  15
@@ -499,3 +415,114 @@ class SBL_PDB_toolbox:
         print( ("Dumped " + ofp) )
         cmd = " -f %s.pdb --domain-labels %s --load-chains %s" % (fpath_pdb, ofp, chain)
         return cmd
+
+    @staticmethod
+    def process_chain(fpath_pdb, primary_sequence_mode, model_index, seq_of_chain, chain):
+        chain_id = chain.get_id()
+        chain_in_model = PDB_chain_info_in_model(fpath_pdb, model_index, chain_id)
+
+        resids_full_desc = []
+
+        num_aa_in_chain = 0
+        res_with_incomplete_backbone = []
+        for res in chain:
+            assert(len(res)>0) # since res in chain ... not the result of SeqIO
+
+            if not PDB.is_aa(res, standard=True): # keep a.a. only, discard HOH and other fancy residues
+                continue
+
+            # ('my-name.pdb', 0, 'A', (' ', 2, ' '))
+            # For the triple:(hetero_flag, residue_number, insertion_code)
+            # eg (' ', 2, ' '), 'CA')
+            fid = res.get_full_id()
+            resname = res.get_resname()
+
+            rid = fid[3][1] # resid
+            ic = fid[3][2]  # insertion code
+            record = (resname, rid, ic)
+            print("haha", record)
+            num_aa_in_chain += 1
+            resids_full_desc.append( record )
+
+            res_bb_ok = SBL_PDB_toolbox.is_residue_backbone_complete(res)
+            if not res_bb_ok:
+                res_with_incomplete_backbone.append( fid )
+
+
+        # record iff the chain is from a protein
+        if num_aa_in_chain>0:
+            chain_in_model.set_seq_info(seq_of_chain)
+            chain_in_model.set_struct_info(primary_sequence_mode, resids_full_desc, res_with_incomplete_backbone)
+        return chain_in_model
+
+    # returns a set <pdb_id, chain>
+    @staticmethod
+    def list_chains(fpath_pdb, chains_selected, seq_range=None, dump=True):
+        primary_seq_mode = None # SeqIO or SeqFromStruct
+        structure = SBL_PDB_toolbox.get_structure(fpath_pdb)
+
+        file_to_chains = dict()
+        chain_selector = set(chains_selected)
+        cs = {} # chain set
+
+        # real size of the chain from sequences
+        # https://biopython.org/docs/1.75/api/Bio.SeqIO.PdbIO.html
+        # NB: parse() returns  a SetIO iterator
+        # NB: record : Bio.SeqRecord.SeqRecord; record.seq : Bio.Seq.Seq
+        chainid_to_numaa = dict()
+        chainid_to_seq = dict()
+        are_chains_set = False # some PDB files do not contain the SEQRES info
+        for record in SeqIO.parse(fpath_pdb, "pdb-seqres"):
+            #print("seq:", record.seq)
+            chain_id = record.annotations["chain"]
+            chainid_to_numaa[chain_id] = len(record.seq)
+            chainid_to_seq[chain_id] = record.seq
+            are_chains_set = True
+            primary_seq_mode = "SeqIO"
+
+
+        # counting residues present in the chain
+        # https://stackoverflow.com/questions/38027353/how-can-i-get-the-length-of-a-protein-chain-from-a-pdb-file-with-biopython
+        model_index = -1
+        ppb=PPBuilder()
+        for model in structure:
+            model_index += 1
+            rid_min = 0
+            rid_max = 0
+
+
+            for chain in model:
+                # PDB file does not contain SEQRES info: build it
+                if are_chains_set is False:
+                    primary_seq_mode =  "SeqFromStruct"
+                    chain_id = chain.get_id()
+                    seq = SBL_PDB_toolbox.build_chain_seq_primary(chain)
+                    chainid_to_seq [chain_id] = seq
+                    chainid_to_numaa[chain_id] = len(seq)
+
+                # Check: disregards chains containing only HETATM or DNA bases
+                pp = ppb.build_peptides(chain, aa_only=True) # WARNING ! WILL NOT PROCESS DNA!
+                if not pp:
+                    print(f"Skipping chain {chain.get_id()} as it does not contain any valid AA residue.")
+                    continue
+
+                if len(chain_selector)>0 and not chain.get_id() in chain_selector:
+                    continue
+                chain_id = chain.get_id()
+                chain_in_model = SBL_PDB_toolbox.process_chain(fpath_pdb, primary_seq_mode, model_index, chainid_to_seq[chain_id], chain)
+
+                # check aims at getting rid of HET lines, cf "GLN A 227" in 1wdn.pdb e.g.
+                if chain_id in chainid_to_numaa:
+                    cs[chain_id] = chain_in_model # cs.append(chain_in_model)
+
+            # chains
+            if dump:
+                msg = "\nPDB_utils processing file %s with num chains %d\n" % (fpath_pdb, len(chainid_to_seq))
+                print(msg)
+                for (k,v) in iter(cs.items()):
+                    # Check : disregards empty objects -> something went wrong in the lines above!
+                    if v is None:
+                        print(f"Warning: object {k} is None, skipping")
+                        continue
+                    v.dump(seq_range) # True)
+            return cs
