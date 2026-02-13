@@ -3,8 +3,11 @@ import os
 import pdb
 import sys
 import re
+import gzip
+import shutil
 import multiprocessing
 import bisect
+from pathlib import Path
 
 from SBL.Union_find import *
 
@@ -17,6 +20,9 @@ def getenv_or_die(name, msg=None):
     else:
         return os.environ.get(name)
 
+def _getenv_or_none(name):
+    return os.environ.get(name, None)
+
 #i################################################################################
 ##\sbl_add_package_main_class{PDB_utilities, SBL::PDB_utilities::UF_null_model ,
 ##  Long: this class implements the null model for filtrations
@@ -25,6 +31,78 @@ def getenv_or_die(name, msg=None):
 #i################################################################################
 
 class UF_null_model:
+
+    # In-memory cache: {n (int): raw_line (str)} loaded from bundled pval-B2000.txt.gz
+    _pval_cache = {}
+    _pval_cache_loaded = False
+
+    # ------------------------------------------------------------------
+    # Bundled pval data helpers
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _find_bundled_pval_path(B=2000):
+        """Locate the shipped pval-B<B>.txt.gz inside the parameters/ directory."""
+        fname = f"pval-B{B}.txt.gz"
+        # 1. Next to the installed script in PATH
+        script = shutil.which("sbl-alphafold-abstraqt.py")
+        if script:
+            candidate = Path(script).parent / "parameters" / fname
+            if candidate.exists():
+                return candidate
+        # 2. Via SBL_DIR environment variable
+        sbl_dir = _getenv_or_none("SBL_DIR")
+        if sbl_dir:
+            candidate = (Path(sbl_dir) /
+                         "Applications/Alphafold_analysis/scripts/parameters" / fname)
+            if candidate.exists():
+                return candidate
+        return None
+
+    @classmethod
+    def _ensure_pval_cache(cls, B=2000):
+        """Load the bundled pval-B<B>.txt.gz into *_pval_cache* (once)."""
+        if cls._pval_cache_loaded:
+            return
+        path = cls._find_bundled_pval_path(B)
+        if path is not None:
+            with gzip.open(str(path), 'rt') as fh:
+                for line in fh:
+                    line = line.rstrip()
+                    if not line:
+                        continue
+                    n_str = line.split(None, 1)[0]
+                    try:
+                        n = int(n_str)
+                    except ValueError:
+                        continue
+                    cls._pval_cache[n] = line
+        cls._pval_cache_loaded = True
+
+    @classmethod
+    def _flush_pval_cache(cls, B=2000):
+        """Rewrite the bundled pval-B<B>.txt.gz from the in-memory cache."""
+        path = cls._find_bundled_pval_path(B)
+        if path is None:
+            # Try to create it in a writable location
+            script = shutil.which("sbl-alphafold-abstraqt.py")
+            if script:
+                params_dir = Path(script).parent / "parameters"
+                params_dir.mkdir(parents=True, exist_ok=True)
+                path = params_dir / f"pval-B{B}.txt.gz"
+            else:
+                sbl_dir = _getenv_or_none("SBL_DIR")
+                if sbl_dir:
+                    params_dir = (Path(sbl_dir) /
+                                  "Applications/Alphafold_analysis/scripts/parameters")
+                    params_dir.mkdir(parents=True, exist_ok=True)
+                    path = params_dir / f"pval-B{B}.txt.gz"
+        if path is None:
+            return
+        # Write all cached lines sorted by n
+        with gzip.open(str(path), 'wt') as fh:
+            for n in sorted(cls._pval_cache.keys()):
+                fh.write(cls._pval_cache[n].rstrip() + '\n')
+        print(f"Updated bundled pval archive: {path}")
 
     @staticmethod
     def flat_model(values_range, N):
@@ -70,11 +148,15 @@ class UF_null_model:
     # for each value of n in nmin..nmax
     @staticmethod
     def compute_max_Ck_muk_table(nmin, nmax, B):
+        UF_null_model._ensure_pval_cache(B)
         pairs_all = [(n, B) for n in range(nmin, nmax+1)]
         pairs = []
         for n in range(nmin, nmax+1):
+            # Already in bundled cache?
+            if n in UF_null_model._pval_cache:
+                continue
             sought = UF_null_model.get_MC_pvalue_ofpath(n, B)
-            if not os.path.exists(sought):
+            if sought is None or not os.path.exists(sought):
                 pairs.append( (n,B) )
 
         values = [p[0] for p in pairs]
@@ -93,28 +175,47 @@ class UF_null_model:
         pool.close()  # Close the pool
         pool.join()  # Wait for all processes to finish
 
-        # since B is large: one file for each value of n
+        # since B is large: store in cache and optionally write individual files
         for line in results:
             aux = re.split(r"\s+", line.rstrip())
             n = aux[0]
+            # Always store in memory cache
+            try:
+                UF_null_model._pval_cache[int(n)] = line.rstrip()
+            except ValueError:
+                pass
             ofpath = UF_null_model.get_MC_pvalue_ofpath(n, B)
-            fp = open(ofpath, "w")
-            fp.write(line)
-            fp.close()
-            print("Dumped ",ofpath)
+            if ofpath is not None:
+                fp = open(ofpath, "w")
+                fp.write(line)
+                fp.close()
+                print("Dumped ",ofpath)
+
+        # Persist newly computed values into the bundled .gz archive
+        UF_null_model._flush_pval_cache(B)
 
     @staticmethod
     def get_MC_pvalue_ofpath(n, B):
-        odir = getenv_or_die("AFDB", "From get_MC_pvalue_ofpath") + "/pval-B%d" % B
+        """Return path for a per-n pval file under $AFDB. Returns None if $AFDB is unset."""
+        afdb = _getenv_or_none("AFDB")
+        if afdb is None:
+            afdb = _getenv_or_none("afdb")
+        if afdb is None:
+            return None
+        odir = afdb + "/pval-B%d" % B
         if not os.path.exists(odir):
-            cmd = "mkdir %s" % odir
-            os.system(cmd)
+            os.makedirs(odir, exist_ok=True)
         return "%s/Ck-MC-pval-n%s.txt" % (odir, n)
 
     @staticmethod
     def get_MC_pvalue_from_file(Tobs, ifpath):
         assert( os.path.exists(ifpath) )
         line = open(ifpath).readlines()[0]
+        return UF_null_model._pvalue_from_line(Tobs, line)
+
+    @staticmethod
+    def _pvalue_from_line(Tobs, line):
+        """Compute the MC p-value from a single text line (shared by file and cache paths)."""
         floats = re.findall(r"[-+]?\d*\.\d+|\d+", line.rstrip())
         floats = [float(x) for x in floats[1:]]
         B = len(floats)
@@ -134,19 +235,31 @@ class UF_null_model:
 
     @staticmethod
     def get_MC_pvalue(n, Tobs, B=2000):
+        # 1. Try bundled compressed archive first
+        UF_null_model._ensure_pval_cache(B)
+        if n in UF_null_model._pval_cache:
+            return UF_null_model._pvalue_from_line(Tobs, UF_null_model._pval_cache[n])
+
+        # 2. Fall back to individual file under $AFDB
         sought = UF_null_model.get_MC_pvalue_ofpath(n, B)
-        if not os.path.exists(sought):
-            if n>1000:
-                print("Too large: run offline.\n")
-                pval = -1  # which it should never be
-            else:
-                print("On the fly calculation of the MC p-value...")
-                UF_null_model.compute_max_Ck_muk_table(n, n, B)
-                pval = UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
+        if sought is not None and os.path.exists(sought):
+            return UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
+
+        # 3. Compute on the fly (if small enough)
+        if n > 1000:
+            print("Too large: run offline.\n")
+            return -1  # which it should never be
         else:
-            pval = UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
-        return pval
-        # https://docs.python.org/3/library/bisect.html
+            print("On the fly calculation of the MC p-value...")
+            if sought is not None:
+                UF_null_model.compute_max_Ck_muk_table(n, n, B)
+                return UF_null_model.get_MC_pvalue_from_file(Tobs, sought)
+            else:
+                # No $AFDB — compute, cache, persist to .gz, and return
+                line = UF_null_model.get_max_Ck_muk_statistic(n, B)
+                UF_null_model._pval_cache[n] = line.rstrip()
+                UF_null_model._flush_pval_cache(B)
+                return UF_null_model._pvalue_from_line(Tobs, line)
 
     @staticmethod
     def get_MC_pvalue_from_seq(Ck_seq, B=2000):
