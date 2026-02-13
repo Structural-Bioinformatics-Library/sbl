@@ -64,7 +64,7 @@ class AbstraqtRunner:
             script_in_path = shutil.which("sbl-alphafold-abstraqt.py")
             if script_in_path:
                 scripts_dir = Path(script_in_path).parent
-                candidate = scripts_dir / "parameters" / "abstraqt.joblib"
+                candidate = scripts_dir / "parameters" / "abstraqt.joblib.gz"
                 if candidate.exists():
                     self._weights_path = candidate
 

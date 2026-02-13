@@ -23,7 +23,7 @@ class Project:
             self.m_joblib = self.m_options.weights_path
         else:
             self.m_sbl = getenv_or_die("SBL_DIR")
-            tmp = f"{self.m_sbl}/Applications/Alphafold_analysis/scripts/parameters/abstraqt.joblib"
+            tmp = f"{self.m_sbl}/Applications/Alphafold_analysis/scripts/parameters/abstraqt.joblib.gz"
             if os.path.exists(tmp):
                 self.m_joblib = tmp
         if self.m_joblib is None:

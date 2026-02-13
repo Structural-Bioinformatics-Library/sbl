@@ -501,6 +501,21 @@ class Abstraqt:
 
     @staticmethod
     def load(path):
+        """Load an Abstraqt model from *path*.
+
+        Supports gzip-compressed files (\*.gz): the archive is
+        decompressed into a temporary file before deserialisation.
+        """
+        if str(path).endswith('.gz'):
+            import gzip, tempfile, shutil as _sh
+            with tempfile.NamedTemporaryFile(suffix='.joblib', delete=False) as tmp:
+                with gzip.open(str(path), 'rb') as f_in:
+                    _sh.copyfileobj(f_in, tmp)
+                tmp_path = tmp.name
+            try:
+                return load(tmp_path)
+            finally:
+                os.unlink(tmp_path)
         return load(path)
 
 
