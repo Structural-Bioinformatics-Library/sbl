@@ -95,7 +95,7 @@ class Project:
 
                     ofpath = ofpath_prefix + f"-{c}.pdb"
                     print(f"dumping {ofpath}")
-                    io.save(ofpath)
+                    io.save(ofpath, Chain_selector(c))
 
 
         # a few files: just provide info of the chains specified, or all chains
