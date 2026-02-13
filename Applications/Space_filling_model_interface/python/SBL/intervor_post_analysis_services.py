@@ -41,18 +41,33 @@ def _convert_cif_to_pdb(cif_path: Path, output_dir: Path) -> Optional[Path]:
 
 class InterfaceStringWriter:
     def _reformat(self, content: str, new_width: int = 50) -> str:
-        """Reformat interface strings to a target width, preserving header/ruler style."""
+        """Reformat interface strings to a compact width, showing only chain header + ruler + sequence."""
         lines = content.strip().split('\n')
         result_lines: List[str] = []
         i = 0
         while i < len(lines):
             line = lines[i]
-            if line.strip().startswith('--Interface code (wrapped at'):
-                result_lines.append(f"--Interface code (wrapped at {new_width} ):")
+            stripped = line.strip()
+
+            # Detect chain header: "+++Dumping interface string for chain X"
+            if stripped.startswith('+++Dumping interface string for chain'):
+                chain_name = stripped.split('chain')[-1].strip()
+                result_lines.append(f"\nInterface string for chain {chain_name}:")
                 i += 1
-                # Skip ruler line if present (contains '|' and ':')
-                if i < len(lines) and '|' in lines[i] and ':' in lines[i]:
-                    i += 1
+                continue
+
+            # Skip verbose diagnostic lines
+            if stripped.startswith('--Min-max resids') or \
+               stripped.startswith('--Chain') or \
+               stripped.startswith('--Interface code') or \
+               stripped.startswith('== About to process'):
+                i += 1
+                continue
+
+            # Ruler line — collect the sequence block that follows it
+            if '|' in stripped and ':' in stripped and '.' in stripped and not any(c.isalpha() for c in stripped.replace('|','').replace(':','').replace('.','').replace(' ','')):
+                # Skip this ruler; we'll emit our own after collecting the sequence
+                i += 1
                 sequence_chars: List[str] = []
                 start_resid: Optional[int] = None
                 while i < len(lines):
@@ -60,17 +75,17 @@ class InterfaceStringWriter:
                     if not s or s.startswith('+++'):
                         break
                     parts = s.split()
-                    if len(parts) >= 3 and parts[0].isdigit() and parts[-1].isdigit():
+                    if len(parts) >= 2 and parts[0].lstrip('-').isdigit():
                         if start_resid is None:
                             start_resid = int(parts[0])
-                        # find segment between first and last number positions in original line
+                        # Extract sequence segment between first and last number
                         first_num_pos = lines[i].find(parts[0]) + len(parts[0])
-                        last_num_pos = lines[i].rfind(parts[-1])
+                        last_num_pos = lines[i].rfind(parts[-1]) if len(parts) >= 3 and parts[-1].lstrip('-').isdigit() else len(lines[i])
                         if last_num_pos > first_num_pos:
                             seq = lines[i][first_num_pos:last_num_pos].strip()
                             sequence_chars.extend(list(seq))
                     i += 1
-                # Write ruler and chunks
+                # Emit ruler and re-wrapped chunks
                 if sequence_chars and start_resid is not None:
                     ruler_parts = []
                     for j in range(1, new_width + 1):
@@ -80,12 +95,12 @@ class InterfaceStringWriter:
                             ruler_parts.append(':')
                         else:
                             ruler_parts.append('.')
-                    result_lines.append('       |' + ''.join(ruler_parts))
+                    result_lines.append('       ' + ''.join(ruler_parts))
                     current = start_resid
                     for chunk_start in range(0, len(sequence_chars), new_width):
                         chunk = sequence_chars[chunk_start:chunk_start + new_width]
                         end_resid = current + len(chunk) - 1
-                        result_lines.append(f"  {current:4d} {''.join(chunk):<{new_width}}  {end_resid:4d}")
+                        result_lines.append(f"{current:>6} {(''.join(chunk)):<{new_width}} {end_resid:>6}")
                         current = end_resid + 1
                 continue
             else:
@@ -150,8 +165,8 @@ class InterfaceStringWriter:
                 last_idx = idx
         filtered = stdout_lines[last_idx + 1:] if last_idx >= 0 else stdout_lines
         content = ('\n'.join(filtered)).rstrip() + ('\n' if filtered else '')
-        if wrap_width and isinstance(wrap_width, int) and wrap_width > 0:
-            content = self._reformat(content, wrap_width)
+        reformat_width = wrap_width if (wrap_width and isinstance(wrap_width, int) and wrap_width > 0) else 50
+        content = self._reformat(content, reformat_width)
         out_path.write_text(content, encoding='utf-8')
         return out_path
 
