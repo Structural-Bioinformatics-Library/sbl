@@ -310,8 +310,8 @@ class AbstraqtRunner:
 			self._script_path = Path(script_in_path)
 			# Weight files are installed in the same directory as the script
 			scripts_dir = self._script_path.parent
-			self._weights_path = scripts_dir / "abstraqt.joblib"
-			self._reliability_path = scripts_dir / "reliability.txt"
+			self._weights_path = scripts_dir / "parameters" / "abstraqt.joblib"
+			self._reliability_path = scripts_dir / "parameters" / "reliability.txt"
 			if self._weights_path.exists() and self._reliability_path.exists():
 				return True
 
