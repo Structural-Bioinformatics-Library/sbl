@@ -682,6 +682,13 @@ execution (server) and rendering (browser) simplifies deployment under
 web security policies. A schematic is shown in
 Fig. \ref fig-panel-nglviewer-workflow .
 
+\sbl_begin{remark}
+Web visualization (NGL Viewer / three.js).
+For Panel targets, the generated interface embeds an NGL Viewer iframe for molecular structures
+or a three.js iframe for geometric primitives. The iframe is reloaded after each execution to
+present the updated molecular model or geometry output.
+\sbl_end{remark}
+
 
 \anchor fig-panel-nglviewer-workflow
 <center>
