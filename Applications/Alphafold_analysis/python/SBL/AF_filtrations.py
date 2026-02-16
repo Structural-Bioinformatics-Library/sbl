@@ -555,6 +555,11 @@ class AF_filtrations_analysis:
     # pLDDT: [ (index, -pLDDT) ]
     # Abstraqt: [ (index, score) ]
     def uf_scores(self, pairs, filetag):
+        n = self.get_N()
+        if n > 2000:
+            print(f"n={n} > 2000: pvalue computation skipped.")
+            return
+
         scores = [p[1] for p in pairs]
 
         # old: was for pLDDT only
@@ -566,7 +571,7 @@ class AF_filtrations_analysis:
         #     self.m_uf_wrapper_pLDDT.run_UF(self.m_pLDDT_pairs_reindexed)
         # 1. Run UF and possible compute pvalue
 
-        uf_wrapper = Union_find_wrapper_pval(self.get_N(), self.m_params_run.m_pvalue_alpha)
+        uf_wrapper = Union_find_wrapper_pval(n, self.m_params_run.m_pvalue_alpha)
         uf_wrapper.run_UF(pairs)
 
         ofpath = self.m_params_run.get_ofpath(f"UF{filetag}-pvalues-scatter.pdf")
