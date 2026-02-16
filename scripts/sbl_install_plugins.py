@@ -88,6 +88,9 @@ class PluginInstaller:
                 )
             self._run_cmake_module(target.module, defines)
 
+        # Deploy parameter files from share/SBL/Applications/*/parameters/ into bin/parameters/
+        self._install_parameters()
+
         if self.args.dry_run:
             _debug("Dry-run requested; skipping shell profile configuration and dot -c")
             return
@@ -325,6 +328,36 @@ class PluginInstaller:
         if before:
             return before + "\n"
         return after
+
+    def _install_parameters(self) -> None:
+        """Copy parameter files from share/SBL/Applications/*/parameters/ into bin/parameters/."""
+        apps_root = self.sbl_root / "Applications"
+        if not apps_root.is_dir():
+            _debug(
+                f"No Applications directory found under {self.sbl_root}; "
+                "skipping parameter deployment.",
+            )
+            return
+
+        bin_params = self.env_root / "bin" / "parameters"
+        copied = 0
+        for params_dir in sorted(apps_root.glob("*/parameters")):
+            if not params_dir.is_dir():
+                continue
+            for src_file in sorted(params_dir.iterdir()):
+                if src_file.is_file():
+                    if not self.args.dry_run:
+                        bin_params.mkdir(parents=True, exist_ok=True)
+                        import shutil
+
+                        shutil.copy2(src_file, bin_params / src_file.name)
+                    _debug(f"  parameter: {src_file.name} -> bin/parameters/")
+                    copied += 1
+
+        if copied:
+            _debug(f"Deployed {copied} parameter file(s) into {bin_params}.")
+        else:
+            _debug("No parameter files found to deploy.")
 
     @staticmethod
     def _refresh_graphviz_cache() -> None:

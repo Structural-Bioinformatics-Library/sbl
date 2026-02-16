@@ -222,8 +222,11 @@ find_package(Python 3 REQUIRED COMPONENTS Interpreter Development)
       endforeach()
 
       # Install parameter files from scripts/parameters directory (e.g., Abstraqt weight files: .joblib and .txt)
+      # Deployed to both bin/parameters (for direct use) and share/SBL/Applications/<pkg>/
+      # (so sbl-install-plugins can re-deploy them later).
       if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/parameters)
         install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/parameters DESTINATION bin COMPONENT scripts)
+        install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/scripts/parameters DESTINATION share/SBL/Applications/${dir} COMPONENT plugins)
       endif()
 
       if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins)
