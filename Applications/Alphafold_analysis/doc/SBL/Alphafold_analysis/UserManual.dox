@@ -1,8 +1,6 @@
 /**
 \sbl_new_Integrated_package{Alphafold_analysis, F. Cazals and E. Sarti, Here you should put an abstract of your package}
-*/
 
-/**
 \sbl_start_package_user_manual{Alphafold_analysis}
 
 \sbl_add_logo_legend{Alphafold_analysis}
@@ -206,6 +204,24 @@ Written  /user/fcazals/home/mols-archives/AFDB/MJannaschii/MJannaschii-gen-pLDDT
 \sbl_end{example}
 
 
+\subsection sec-pdbu-AF-abstraqt Analysis: ABSTRAQT confidence score
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Despite its outstanding accuracy, AlphaFold2 still presents a bias towards certain types of
+local conformations. Notably, it has the tendency to create very long and unphysically bent
+alpha helices, and unlikely and unstable "beta-helix" structures. Moreover, our analysis
+on AlphaFoldDB hints at errors in the prediction of intrinsically disordered regions.
+
+Frequently, these errors are not reflected by low pLDDT values. ABSTRAQT is an SVM-powered, 
+arity-based scoring function conceived to detect unphysical local arrangements and unlikely 
+intrinsically disordered regions. Its global and per-residue values are automatically
+calculated together with the pLDDT statistics (option -a plddt).
+
+Importantly, even when a protein has a high per-residue score, the global score can
+be lower: indeed, incorrect assemblies of perfectly normal local arrangements can
+occur.
+
+
 \subsection sec-pdbu-AF-impl Implementation notes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -241,6 +257,7 @@ Step 3: Choose an output directory (optional, a default is provided).
 Step 4: Launch the computation.
 Step 5: Review the results in GUI.
 \sbl_end_fig
+
 
 \section sec-Alphafold_analysis-depend  External dependencies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
