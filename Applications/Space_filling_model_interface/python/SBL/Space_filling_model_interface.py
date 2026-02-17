@@ -81,7 +81,7 @@ class Intervor_interface_signature_dumper:
         self.partner_B_chains = None
 
         if partner_A_chains is not None and partner_B_chains is not None:
-            re_chains = re.compile("([A-Z]+)")
+            re_chains = re.compile("([A-Z1-9]+)") # NB: some pdb uses integers instead of letters as chainid
             remA = re_chains.search(partner_A_chains)
             if remA:
                 self.partner_A_chains_str = partner_A_chains  # "AB"
