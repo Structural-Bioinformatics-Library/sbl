@@ -143,16 +143,39 @@ def _parse_args(argv: Sequence[str]) -> tuple[argparse.Namespace, Sequence[str]]
         type=Path,
         help="Path to the pixi project whose pixi.toml should be updated if dependencies are missing.",
     )
+    parser.add_argument(
+        "--port", "-p",
+        type=int,
+        default=None,
+        help=(
+            "Port for the launcher to listen on (default: 8700). "
+            "Can also be set via the SBL_LAUNCHER_PORT environment variable. "
+            "If the chosen port is already in use, a free port is selected automatically."
+        ),
+    )
+    parser.add_argument(
+        "--host",
+        default=None,
+        help="Host/IP for the launcher to bind to (default: 127.0.0.1).",
+    )
     return parser.parse_known_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args, remainder = _parse_args(argv or sys.argv[1:])
+
+    # Forward --port / --host to launcher.py if provided
+    forwarded: list[str] = list(remainder)
+    if args.port is not None:
+        forwarded.extend(["--port", str(args.port)])
+    if args.host is not None:
+        forwarded.extend(["--host", args.host])
+
     config = LauncherConfig(
         plugins_dir=_resolve_plugins_dir(args.plugins_dir),
         pixi_project=args.pixi_project.expanduser().resolve() if args.pixi_project else None,
         skip_install=args.skip_install,
-        passthrough_args=remainder,
+        passthrough_args=forwarded,
     )
     launcher = PluginLauncher(config)
     return launcher.run()

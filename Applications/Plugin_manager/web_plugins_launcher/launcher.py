@@ -317,11 +317,57 @@ async def healthz():
     return {"ok": True, "running": len(RUNNING)}
 
 
+DEFAULT_PORT = 8700
+
+
+def _find_launcher_port(preferred: int = DEFAULT_PORT) -> int:
+    """Return *preferred* if it is free, otherwise pick a random free port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.bind(("127.0.0.1", preferred))
+            # Port is available – return it.
+            return preferred
+        except OSError:
+            pass
+    # Preferred port is busy – let the OS choose one.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 if __name__ == "__main__":
+    import argparse
+
     # Allow running via `python launcher.py` for convenience
     try:
         import uvicorn  # type: ignore
     except Exception:
         print("Please install uvicorn: pip install uvicorn[standard]", file=sys.stderr)
         sys.exit(1)
-    uvicorn.run("launcher:app", host="127.0.0.1", port=8700, reload=True)
+
+    parser = argparse.ArgumentParser(description="SBL Plugins Launcher")
+    parser.add_argument(
+        "--port", "-p",
+        type=int,
+        default=int(os.environ.get("SBL_LAUNCHER_PORT", str(DEFAULT_PORT))),
+        help=(
+            f"Port to listen on (default: {DEFAULT_PORT}). "
+            "Can also be set via SBL_LAUNCHER_PORT env var. "
+            "If the chosen port is already in use, a free port is selected automatically."
+        ),
+    )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Host/IP to bind to (default: 127.0.0.1)",
+    )
+    args = parser.parse_args()
+
+    port = _find_launcher_port(args.port)
+    if port != args.port:
+        print(
+            f"Port {args.port} is already in use – launching on port {port} instead.",
+            file=sys.stderr,
+        )
+    print(f"Starting SBL Plugins Launcher at http://{args.host}:{port}")
+    uvicorn.run("launcher:app", host=args.host, port=port, reload=True)

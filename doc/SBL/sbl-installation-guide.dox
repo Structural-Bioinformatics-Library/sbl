@@ -118,6 +118,16 @@ sbl-web-plugins-launcher
 Then open the URL printed in the terminal (typically
 \c http://127.0.0.1:8700/) in your web browser.
 
+<b>Multi-user machines.</b>
+By default the launcher listens on port 8700. On a shared machine where
+several users need their own instance, the port can be changed in two ways:
+
+\li Via the command line: \c sbl-web-plugins-launcher \c --port \c 9000
+\li Via the environment variable \c SBL_LAUNCHER_PORT: \c SBL_LAUNCHER_PORT=9000 \c sbl-web-plugins-launcher
+
+If the chosen port is already in use (e.g. by another user), the launcher
+automatically selects a free port and prints the actual URL to the terminal.
+
 \subsection install-quick-pixi-dev Installing the latest dev version of SBL with Pixi
 
 <b>Initial setup</b>
