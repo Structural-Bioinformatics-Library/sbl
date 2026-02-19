@@ -71,27 +71,58 @@ class SBLApp:
                 pass
 
     # --- lifecycle ---
+    def _prepare_session_viewer(self) -> None:
+        """Create a per-session viewer directory with symlinked static assets.
+
+        This ensures each Panel session gets its own isolated viewer directory
+        so that result files (JSON, PDB) from concurrent sessions do not
+        interfere with each other.
+        """
+        vd = self._config.viewer_dir
+        vd.mkdir(parents=True, exist_ok=True)
+        assets_src = self._config.ngl_assets_dir
+        if not assets_src.exists():
+            print(f'Warning: NGL assets directory not found at {assets_src}')
+            return
+        for item in assets_src.iterdir():
+            target = vd / item.name
+            if target.exists():
+                continue
+            try:
+                target.symlink_to(item.resolve())
+            except OSError:
+                # Symlinks may fail on some systems; fall back to copy
+                if item.is_dir():
+                    shutil.copytree(item, target)
+                else:
+                    shutil.copy2(item, target)
+
     def start_server(self):
+        # Prepare isolated session viewer directory
+        self._prepare_session_viewer()
         # Start the lightweight HTTP server that serves the NGL viewer
         # assets, choosing a free port so multiple apps can run
         # concurrently without conflicts.
         self._server_manager.start()
         self._viewer_port = self._server_manager.port
         if self._viewer_port is not None:
+            url_path = self._config.viewer_url_path
             print(
-                f'Starting NGL viewer server at http://localhost:{self._viewer_port}/ngl_viewer/index.html (cwd={self._config.root_dir})'
+                f'Starting NGL viewer server at http://localhost:{self._viewer_port}/{url_path}/index.html (cwd={self._config.root_dir})'
             )
             print(
-                f'NGL viewer server started at http://localhost:{self._viewer_port}/ngl_viewer/index.html'
+                f'NGL viewer server started at http://localhost:{self._viewer_port}/{url_path}/index.html'
             )
 
     def cleanup(self):
-        """Clean *.pdb/*.json in gui and ngl_viewer and stop the server."""
+        """Remove the per-session viewer directory and stop the server."""
         try:
             script_dir = str(self._config.root_dir)
-            ngl_viewer_dir = str(self._config.viewer_dir)
             self._safe_clean_dir(script_dir)
-            self._safe_clean_dir(ngl_viewer_dir)
+            # Remove the entire per-session viewer directory
+            viewer_dir = self._config.viewer_dir
+            if viewer_dir.exists():
+                shutil.rmtree(viewer_dir, ignore_errors=True)
         except Exception:
             pass
         try:
@@ -134,6 +165,7 @@ class SBLApp:
             self._output_widgets,
             self._placement,
             self._viewer_port or self._config.server_port,
+            self._config.viewer_url_path,
         )
 
         # Attach callbacks
