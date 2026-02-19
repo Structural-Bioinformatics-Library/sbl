@@ -9,6 +9,7 @@ BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GEN="../../../Applications/Plugin_manager/generate_gui.sh"
 
 compress_targets=""
+formats_override=""
 
 usage() {
     cat <<USAGE
@@ -16,6 +17,7 @@ Usage: $0 [options]
 
 Options:
     -c, --compress <targets>   Compress generated contents. Targets: all|vmd|pymol|web|comma,separated
+    -f, --formats  <formats>   Override GUI formats (e.g. panel-threejs, tkinter,pyqt,panel-ngljs)
     -h, --help                 Show this help and exit
 USAGE
 }
@@ -28,6 +30,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --compress=*)
             compress_targets="${1#*=}"
+            shift 1
+            ;;
+        -f|--formats)
+            formats_override="${2:-}"
+            shift 2
+            ;;
+        --formats=*)
+            formats_override="${1#*=}"
             shift 1
             ;;
         -h|--help)
@@ -47,7 +57,7 @@ bash "$GEN" \
     --post alpha_complex_of_molecular_model_plugin_post_analysis.py \
     --plugin-name alpha_complex_of_molecular_model \
     --plugin-title "Alpha complex of molecule" \
-    --formats panel-threejs
+    --formats "${formats_override:-panel-threejs}"
 
 # Ensure VMD launcher is executable when present
 if [[ -f step3_generated_code/vmd/gui.py ]]; then
