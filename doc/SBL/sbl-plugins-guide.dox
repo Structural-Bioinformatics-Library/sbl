@@ -15,10 +15,12 @@
 Plugins are graphical user interfaces with three main functions: enabling the specification of inputs,
 running calculations, and displaying results. 
 
-In the SBL, plugins are developed using the framework proposed in the packages
-\sbl_ref_package{Plugin_manager}, which provides a coherent framework to handle
-targeted platforms such as \PyMOL, \VMD, and \NGLViewer.
-
+In the SBL, plugins are developed using the following 
+<a HREF="http://arxiv.org/abs/2602.16047"> generic framework</a>, 
+ proposed in the package 
+\sbl_ref_package{Plugin_manager}. This framework makes it possible to handle coherently
+all targeted platforms, including \PyMOL, \VMD, and \NGLViewer.
+ 
 
 \sbl_begin{remark}
 VMD Multi-Instance Limitation: Each VMD plugin communicates with VMD through a fixed network port (default: 5555). 
