@@ -1,3 +1,6 @@
+# 2.0.1
+- Improve stability of web plugins in multi-user and multi-session scenarios by fixing related issues
+
 # 2.0.0-beta.4
 - Rename plugins
 - Fix the clean up issue of the pdb files when closing the VMD plugin GUI window

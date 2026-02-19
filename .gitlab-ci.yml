@@ -46,7 +46,7 @@ build-linux-master:
   tags:
     - linux
   only:
-    - develop
+    - master
   script:
     - export CMAKE_BUILD_PARALLEL_LEVEL=1
     - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/linux-64"
@@ -72,7 +72,7 @@ build-linux-documentation:
   tags:
     - linux
   only:
-    - documentaion
+    - documentation
   script:
     - export CMAKE_BUILD_PARALLEL_LEVEL=1
     - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/linux-64"
@@ -98,7 +98,7 @@ build-osx-64-master:
   tags:
     - osx-64
   only:
-    - develop
+    - master
   script:
     - ulimit -n 4096
     - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/osx-64"
@@ -150,7 +150,7 @@ build-osx-arm64-master:
   tags:
     - osx-arm64
   only:
-    - develop
+    - master
   script:
     - ulimit -n 4096
     - export PIXI_OUTPUT_DIR="${CI_PROJECT_DIR}/artifacts/osx-arm64"
