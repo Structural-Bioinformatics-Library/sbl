@@ -11,28 +11,22 @@
 \section install-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-sbl-install-tiers Tiers/Targets
+\subsection sec-sbl-install-tiers Software tiers
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The \SBL is organized into four software tiers:
 
-The SBL consists of several software tiers/targets:
+\li <b>(T1) Executables, scripts, and Python modules.</b>
+Compiled executables and scripts, Python modules.
 
-\li (T1) Compiled executables and scripts, Python modules
-\li (T2) Plugins for VMD, PyMOL, and web servers
-\li (T3) Documentation
-\li (T4) C++ include files for developers
+\li <b>(T2) Plugins.</b>
+The plugins wrap selected command-line executables and scripts from T1 in graphical user interfaces.
+See the <a HREF="https://sbl.inria.fr/doc/sbl-plugins-guide.html">plugins page</a> for details.
 
-<br><p><b> (T1) Executables, scripts, python modules.</b>
-The installation procedures described below mainly focus on installing the compiled executables and scripts, as well as the plugins for VMD, PyMOL, and web servers.
-
-<br><p><b> (T2) Plugins. </b> The plugins use selected
-command line executables from T1, embedded in suitable graphical user interfaces, see
-the <a HREF="https://sbl.inria.fr/doc/sbl-plugins-guide.html"> plugins page</a>.
-
-<br><p><b> (T3) Documentation.</b>
-The SBL documentation is accessible in two ways:
-\li Online: Accessible directly from https://sbl.inria.fr/doc/ and https://sbl.inria.fr/doc/topics.html
-\li Local installation: To generate the documentation locally, clone the SBL Git repository and run the following commands:
+\li <b>(T3) Documentation.</b>
+The \SBL documentation is accessible in two ways:
+  - Online: <a HREF="https://sbl.inria.fr/doc/">https://sbl.inria.fr/doc/</a> and <a HREF="https://sbl.inria.fr/doc/topics.html">https://sbl.inria.fr/doc/topics.html</a>
+  - Locally: clone the \SBL Git repository and generate the documentation with:
 
 \code{.sh}
 cd scripts
@@ -41,52 +35,51 @@ cd scripts
 
 Note: Doxygen version 1.14.0 is required.
 
+\li <b>(T4) C++ include files.</b>
+Developers who wish to reuse the C++ packages are recommended to clone the \SBL Git repository directly.
 
-There are three main options to use the \SBL:
+\subsection sec-sbl-install-options Installation options
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li \ref install-quick-pixi
+There are three main ways to install the \SBL:
 
-\li Singularity image file (Linux 64)
-
-\li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
-
-<br><p><b> (T4) C++ include files.</b> Developers
-should git clone the sbl to reuse the C++ packages provides.
+\li \ref install-quick-pixi (Linux 64, macOS 64, macOS ARM64) — recommended
+\li Singularity image file (Linux 64) — available upon request
+\li \ref install-with-compilation (Linux 64, macOS 64, macOS ARM64) — advanced
 
 \subsection sec-sbl-install-master-vs-dev Master versus develop
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We offer below two install options:
+Two branches are available:
 
-\li Master: the currently released version. This version can be installed directly using
-anaconda/pixi.
+\li <b>Master:</b> the latest released version, installable directly via Pixi.
+\li <b>Develop:</b> a version with additional features not yet included in a release.
+This branch must be installed from the source code.
 
-\li Develop: a version with additional features, which did not trigger a version update yet.
-This version must be installed from the source code.
-
-\section install-quick-pixi Installing the Master version with Pixi (Linux 64, OSX 64, OSX ARM64)
+\section install-quick-pixi Installing the Master version with Pixi (Linux 64, macOS 64, macOS ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We deploy two packages, \c sbl and \c sbl-doc, to the Anaconda \c sbl channel. Using Pixi, you can install them easily.
-The \c sbl package contains the compiled executables and scripts, Python modules, plugins for VMD, PyMOL and the Web dashboard, and the
-header and CMake files needed by developers. The \c sbl-doc package contains the documentation source files, figures,
-examples and demos only.
+Two packages are deployed to the Anaconda \c sbl channel:
 
-<b> Prerequisites </b>
+\li \c sbl — executables, scripts, Python modules (T1), plugins for VMD, PyMOL, and the Web dashboard (T2), and header/CMake files for C++ developers (T4).
+\li \c sbl-doc — documentation source files, figures, examples, and demos (T3). <em>Optional.</em>
 
-Install Pixi if you haven't already. Follow the <a HREF="https://pixi.sh/latest/installation/">official installation instructions</a>, 
-which provide one-line commands for macOS/Linux:
+\subsection install-quick-pixi-prereq Prerequisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Install <a HREF="https://pixi.sh/latest/installation/">Pixi</a> if you haven't already (one-line command for macOS/Linux):
 \code{.sh}
 curl -fsSL https://pixi.sh/install.sh | sh
 \endcode
 
-After installation, restart your terminal to ensure Pixi is available in your PATH.
+Restart your terminal after installation so that \c pixi is available in your PATH.
 
 \subsection install-quick-pixi-env Installing the Master version
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b>Initial setup</b>
+<b>Step 1 — Create a Pixi workspace</b>
 
-Create a fresh Pixi workspace dedicated to SBL, for example:
+Create a fresh Pixi workspace dedicated to the \SBL:
 \code{.sh}
 mkdir -p ~/envs
 cd ~/envs
@@ -94,27 +87,27 @@ pixi init sbl-pixi
 cd sbl-pixi
 \endcode
 
-<b>Add the SBL package</b>
+<b>Step 2 — Add the \SBL channels and packages</b>
 
-The order of the channels matters and differs by platform:
+The channel order matters and differs by platform.
 
-OSX (macOS):
+macOS:
 \code{.sh}
 pixi workspace channel add bioconda
 pixi workspace channel add sbl
-pixi add sbl
-pixi add sbl-doc # Optional: install the documentation package
+pixi add sbl  # (T1, T2, T4)
+pixi add sbl-doc  # optional (T3): documentation package
 \endcode
 
 Linux 64:
 \code{.sh}
 pixi workspace channel add sbl
 pixi workspace channel add bioconda
-pixi add sbl
-pixi add sbl-doc # Optional: install the documentation package
+pixi add sbl  # (T1, T2, T4)
+pixi add sbl-doc  # optional (T3): documentation package
 \endcode
 
-<b>Install and configure SBL</b>
+<b>Step 3 — Install and configure (T1, T2, T4; T3 if \c sbl-doc was added in Step 2)</b>
 
 \code{.sh}
 pixi install
@@ -122,31 +115,30 @@ pixi shell
 sbl-install-plugins
 \endcode
 
-The last command installs the SBL plugins into the VMD Extensions menu
-and the PyMOL Plugin menu, and sets up a launcher for the Web plugins.
-It also updates your shell configuration files (e.g., \c .bashrc, \c .zshrc)
-to export the necessary environment variables so that SBL tools are
-available in future shell sessions.
+The \c sbl-install-plugins command:
+\li installs the \SBL plugins into the VMD Extensions menu and the PyMOL Plugin menu (T2),
+\li sets up a launcher for the Web plugins (T2),
+\li updates your shell configuration files (\c .bashrc, \c .zshrc) to export the necessary environment variables so that \SBL tools are available in future shell sessions (T1).
 
 Restart your terminal to apply these changes.
 
-To launch the Web plugins dashboard, run:
+<b>Step 4 — Launch the Web plugins dashboard (T2, optional)</b>
+
 \code{.sh}
 sbl-web-plugins-launcher
 \endcode
 
-Then open the URL printed in the terminal (typically
-\c http://127.0.0.1:8700/) in your web browser.
+Open the URL printed in the terminal (typically \c http://127.0.0.1:8700/) in your web browser.
 
 <b>Multi-user machines.</b>
 By default the launcher listens on port 8700. On a shared machine where
 several users need their own instance, the port can be changed in two ways:
 
-\li Via the command line: \c sbl-web-plugins-launcher \c --port \c 9000
-\li Via the environment variable \c SBL_LAUNCHER_PORT: \c SBL_LAUNCHER_PORT=9000 \c sbl-web-plugins-launcher
+\li Command line: \c sbl-web-plugins-launcher \c --port \c 9000
+\li Environment variable: \c SBL_LAUNCHER_PORT=9000 \c sbl-web-plugins-launcher
 
-If the chosen port is already in use (e.g. by another user), the launcher
-automatically selects a free port and prints the actual URL to the terminal.
+If the chosen port is already in use, the launcher automatically selects a free port
+and prints the actual URL to the terminal.
 
 
 
