@@ -424,21 +424,21 @@ of \OpenMP for parallelizing the for loops.
 <p> The source code can be obtained in two ways:
 
 \li <b>Tarball (snapshot, no git history):</b> download the <a
-href="https://sbl.inria.fr/downloads/sbl-v2.0.0.tar.gz">tarball</a> and extract it:
+href="https://sbl.inria.fr/downloads/sbl.tar.gz">tarball</a> and extract it:
 
 \code{.sh}
-curl -O https://sbl.inria.fr/downloads/sbl-v2.0.0.tar.gz
-tar -xzf sbl-v2.0.0.tar.gz
+curl -O https://sbl.inria.fr/downloads/sbl.tar.gz
+tar -xzf sbl.tar.gz
 \endcode
 
 \li <b>Git bundle (includes full commit history):</b> download the bundle, then clone the develop branch:
 
 \code{.sh}
-curl -O https://sbl.inria.fr/downloads/sbl-v2.0.0.bundle
-git clone --single-branch --branch develop sbl-v2.0.0.bundle sbl
+curl -O https://sbl.inria.fr/downloads/sbl.bundle
+git clone --single-branch --branch develop sbl.bundle sbl
 \endcode
 
-Alternatively, download the bundle directly from: <a href="https://sbl.inria.fr/downloads/sbl-v2.0.0.bundle">sbl-v2.0.0.bundle</a>.
+Alternatively, download the bundle directly from: <a href="https://sbl.inria.fr/downloads/sbl.bundle">sbl.bundle</a>.
 
 
 In the sequel, we assume that the environment variable SBL_DIR points
