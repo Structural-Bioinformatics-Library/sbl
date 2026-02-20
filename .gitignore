@@ -42,3 +42,9 @@ pnpm-debug.log*
 *.aux
 *.fdb_latexmk
 *.fls
+
+# Vim swap files
+*.swp
+*.swo
+*~
+
