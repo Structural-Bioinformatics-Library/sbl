@@ -11,17 +11,25 @@
 \section install-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The SBL consists of several software tiers:
+\subsection sec-sbl-install-tiers Tiers/Targets
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\li Compiled executables and scripts, Python modules
-\li Plugins for VMD, PyMOL, and web servers
-\li Documentation
-\li C++ include files for developers
 
-<br><p><b> Executables, scripts, python modules.</b>
+The SBL consists of several software tiers/targets:
+
+\li (T1) Compiled executables and scripts, Python modules
+\li (T2) Plugins for VMD, PyMOL, and web servers
+\li (T3) Documentation
+\li (T4) C++ include files for developers
+
+<br><p><b> (T1) Executables, scripts, python modules.</b>
 The installation procedures described below mainly focus on installing the compiled executables and scripts, as well as the plugins for VMD, PyMOL, and web servers.
 
-<br><p><b> Documentation.</b>
+<br><p><b> (T2) Plugins. </b> The plugins use selected
+command line executables from T1, embedded in suitable graphical user interfaces, see
+the <a HREF="https://sbl.inria.fr/doc/sbl-plugins-guide.html"> plugins page</a>.
+
+<br><p><b> (T3) Documentation.</b>
 The SBL documentation is accessible in two ways:
 \li Online: Accessible directly from https://sbl.inria.fr/doc/ and https://sbl.inria.fr/doc/topics.html
 \li Local installation: To generate the documentation locally, clone the SBL Git repository and run the following commands:
@@ -41,10 +49,22 @@ There are three main options to use the \SBL:
 \li Singularity image file (Linux 64)
 
 \li Via compilation and installation (Linux 64, OSX 64, OSX ARM64, WINDOWS - advanced)
-<br><p><b> C++ include files.</b> Developers
+
+<br><p><b> (T4) C++ include files.</b> Developers
 should git clone the sbl to reuse the C++ packages provides.
 
-\section install-quick-pixi Installing the SBL with Pixi (Linux 64, OSX 64, OSX ARM64)
+\subsection sec-sbl-install-master-vs-dev Master versus develop
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We offer below two install options:
+
+\li Master: the currently released version. This version can be installed directly using
+anaconda/pixi.
+
+\li Develop: a version with additional features, which did not trigger a version update yet.
+This version must be installed from the source code.
+
+\section install-quick-pixi Installing the Master version with Pixi (Linux 64, OSX 64, OSX ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We deploy two packages, \c sbl and \c sbl-doc, to the Anaconda \c sbl channel. Using Pixi, you can install them easily.
@@ -62,7 +82,7 @@ curl -fsSL https://pixi.sh/install.sh | sh
 
 After installation, restart your terminal to ensure Pixi is available in your PATH.
 
-\subsection install-quick-pixi-env Installing the latest stable SBL in a dedicated Pixi environment
+\subsection install-quick-pixi-env Installing the Master version
 
 <b>Initial setup</b>
 
@@ -128,42 +148,7 @@ several users need their own instance, the port can be changed in two ways:
 If the chosen port is already in use (e.g. by another user), the launcher
 automatically selects a free port and prints the actual URL to the terminal.
 
-\subsection install-quick-pixi-dev Installing the latest dev version of SBL with Pixi
 
-<b>Initial setup</b>
-
-Create a dedicated Pixi workspace for the development build, for example:
-\code{.sh}
-mkdir -p ~/envs
-cd ~/envs
-pixi init sbl-pixi-dev
-cd sbl-pixi-dev
-\endcode
-
-<b>Add the SBL dev package</b>
-
-As for the stable channel, the order of channels matters and differs by platform:
-
-OSX (macOS):
-\code{.sh}
-pixi workspace channel add bioconda
-pixi workspace channel add sbl
-pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
-pixi add "sbl/label/dev::sbl"
-pixi add "sbl/label/dev::sbl-doc" # Optional: install the documentation package
-\endcode
-
-Linux 64:
-\code{.sh}
-pixi workspace channel add sbl
-pixi workspace channel add https://conda.anaconda.org/sbl/label/dev/
-pixi workspace channel add bioconda
-pixi add "sbl/label/dev::sbl"
-pixi add "sbl/label/dev::sbl-doc" # Optional: install the documentation package
-\endcode
-
-The remaining steps (installation, plugin setup, and web launcher usage)
-are identical to those described for the stable Pixi environment above.
 
 \section install-simg Installing the SBL via a Singularity image file (all Linux OS)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
