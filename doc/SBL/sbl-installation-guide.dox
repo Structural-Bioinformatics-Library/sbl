@@ -47,16 +47,7 @@ There are three main ways to install the \SBL:
 \li Singularity image file (Linux 64) — available upon request
 \li \ref install-with-compilation (Linux 64, macOS 64, macOS ARM64) — advanced
 
-\subsection sec-sbl-install-master-vs-dev Master versus develop
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Two branches are available:
-
-\li <b>Master:</b> the latest released version, installable directly via Pixi.
-\li <b>Develop:</b> a version with additional features not yet included in a release.
-This branch must be installed from the source code.
-
-\section install-quick-pixi Installing the Master version with Pixi (Linux 64, macOS 64, macOS ARM64)
+\section install-quick-pixi Installing with Pixi (Linux 64, macOS 64, macOS ARM64)
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Two packages are deployed to the Anaconda \c sbl channel:
@@ -74,7 +65,7 @@ curl -fsSL https://pixi.sh/install.sh | sh
 
 Restart your terminal after installation so that \c pixi is available in your PATH.
 
-\subsection install-quick-pixi-env Installing the Master version
+\subsection install-quick-pixi-env Installation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b>Step 1 — Create a Pixi workspace</b>
@@ -149,6 +140,7 @@ Available upon request.
 
 \section install-dependencies (Advanced) Compilation dependencies  
 \sbl_comment{%%i%%%%%%%%%%%%%ste%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\note This section can be skipped if you will use the provided pixi.toml file in the SBL repo to manage dependencies, as it will install them automatically.
 
 The section presents the dependencies required  to install and compile the SBL.
 The following are two important remarks:
@@ -398,25 +390,11 @@ of \OpenMP for parallelizing the for loops.
 \subsection install-get-source-code Getting the source code
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<p> The source code can be obtained in two ways:
-
-\li <b>Tarball (snapshot, no git history):</b> download the <a
-href="https://sbl.inria.fr/downloads/sbl.tar.gz">tarball</a> and extract it:
+<p> The source code can be obtained via:
 
 \code{.sh}
-curl -O https://sbl.inria.fr/downloads/sbl.tar.gz
-tar -xzf sbl.tar.gz
+git clone https://github.com/Structural-Bioinformatics-Library/sbl.git
 \endcode
-
-\li <b>Git bundle (includes full commit history):</b> download the bundle, then clone the develop branch:
-
-\code{.sh}
-curl -O https://sbl.inria.fr/downloads/sbl.bundle
-git clone --single-branch --branch develop sbl.bundle sbl
-\endcode
-
-Alternatively, download the bundle directly from: <a href="https://sbl.inria.fr/downloads/sbl.bundle">sbl.bundle</a>.
-
 
 In the sequel, we assume that the environment variable SBL_DIR points
 to the directory containing the source code.
