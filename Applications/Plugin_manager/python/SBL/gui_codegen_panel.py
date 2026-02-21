@@ -9,8 +9,10 @@ The generated app:
     dimensions, avoiding conflicting sizing parameters.
 - Registers output widgets so they can be refreshed after the CLI or optional
     post-analysis step completes.
-- Hosts an embedded NGL viewer via a lightweight HTTP server for molecular
-    visualization, reloading it automatically after outputs refresh.
+- Embeds an NGL/Three.js viewer whose session files are served as **static
+    files** by Nginx (or the FastAPI launcher) — no per-plugin HTTP server
+    subprocess is started.  The viewer iframe points to a public URL such as
+    ``/plugins/ngl/<session_id>/index.html``.
 
 Primary API:
 

@@ -29,17 +29,22 @@ class WidgetBuilder:
 
         return output_widgets, placement
 
-    def assemble_layout(self, input_grid: pn.GridSpec, outputs: list, placement: dict, server_port: int, viewer_url_path: str = 'threejs_viewer') -> tuple[pn.GridSpec, pn.pane.HTML, str]:
+    def assemble_layout(self, input_grid: pn.GridSpec, outputs: list, placement: dict, viewer_public_url: str) -> tuple[pn.GridSpec, pn.pane.HTML, str]:
         """Assemble the full GridSpec with inputs and outputs, and create viewer iframe.
 
-        Returns: (gspec, ngl_iframe, ngl_iframe_url)
+        Parameters
+        ----------
+        viewer_public_url:
+            Full public URL to the viewer ``index.html``.
+
+        Returns: (gspec, viewer_iframe, viewer_iframe_url)
         """
 
         # TOGEN: The input widgets need to be placed here
 
         # TOGEN: The output widgets need to be placed here
 
-        viewer_iframe_url = f'http://localhost:{server_port}/{viewer_url_path}/index.html'
+        viewer_iframe_url = viewer_public_url
         viewer_iframe = pn.pane.HTML(
             f'<iframe id="geom_frame" src="{viewer_iframe_url}" width="800" height="600"></iframe>',
             width=800, height=600

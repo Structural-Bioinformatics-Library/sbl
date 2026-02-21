@@ -28,8 +28,15 @@ class WidgetBuilder:
 
         return output_widgets, placement
 
-    def assemble_layout(self, input_grid: pn.GridSpec, outputs: list, placement: dict, server_port: int, viewer_url_path: str = 'ngl_viewer') -> tuple[pn.GridSpec, pn.pane.HTML, str]:
+    def assemble_layout(self, input_grid: pn.GridSpec, outputs: list, placement: dict, viewer_public_url: str) -> tuple[pn.GridSpec, pn.pane.HTML, str]:
         """Assemble the full GridSpec with inputs and outputs, and create viewer iframe.
+
+        Parameters
+        ----------
+        viewer_public_url:
+            The full public URL to the NGL viewer ``index.html``, e.g.
+            ``/plugins/ngl/<session_id>/index.html``.  This is used as the
+            ``src`` of the embedded ``<iframe>``.
 
         Returns: (gspec, ngl_iframe, ngl_iframe_url)
         """
@@ -38,7 +45,7 @@ class WidgetBuilder:
 
         # TOGEN: The output widgets need to be placed here
 
-        ngl_iframe_url = f'http://localhost:{server_port}/{viewer_url_path}/index.html'
+        ngl_iframe_url = viewer_public_url
         ngl_iframe = pn.pane.HTML(
             f'<iframe id="ngl_frame" src="{ngl_iframe_url}" width="800" height="600"></iframe>',
             width=800, height=600
