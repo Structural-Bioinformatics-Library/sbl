@@ -152,7 +152,7 @@ class PortRegistry:
 
     # ── internals ───────────────────────────────────────────────────────────
 
-    class _locked_state:
+    class _LockedState:
         """Context manager that reads the registry, yields a mutable dict,
         and writes it back — all under an exclusive file lock."""
 
@@ -198,8 +198,8 @@ class PortRegistry:
         # method that returns the context manager.
 
     # Override so ``self._locked_state()`` works as a call.
-    def _locked_state(self):  # type: ignore[override]
-        return PortRegistry._locked_state(self)
+    def _locked_state(self):
+        return PortRegistry._LockedState(self)
 
     @staticmethod
     def _reap_dead(state: Dict) -> None:
