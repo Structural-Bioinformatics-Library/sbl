@@ -21,6 +21,7 @@ Environment variables
 from __future__ import annotations
 
 import os
+import errno
 import shlex
 import subprocess
 import textwrap
@@ -87,8 +88,20 @@ def sync_map_and_reload(
         tmp_path.write_text(content, encoding="utf-8")
         tmp_path.replace(map_path)
     except OSError as exc:
-        print(f"[nginx-map] Failed to write {map_path}: {exc}")
-        return False
+        can_fallback_inplace = (
+            exc.errno in (errno.EACCES, errno.EPERM)
+            and map_path.exists()
+            and os.access(map_path, os.W_OK)
+        )
+        if not can_fallback_inplace:
+            print(f"[nginx-map] Failed to write {map_path}: {exc}")
+            return False
+        try:
+            map_path.write_text(content, encoding="utf-8")
+            print(f"[nginx-map] Wrote {map_path} via in-place fallback")
+        except OSError as fallback_exc:
+            print(f"[nginx-map] Failed to write {map_path}: {fallback_exc}")
+            return False
 
     print(f"[nginx-map] Wrote {map_path} ({len(entries)} plugin(s))")
 
