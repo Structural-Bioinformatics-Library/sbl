@@ -3,13 +3,18 @@
 #
 # Run as root (or with sudo) on the target VM.
 #
+# Tailored to the existing sbl.inria.fr server:
+#   - User: sbl  (already exists, home /srv/sbl)
+#   - Python: /srv/sbl/miniforge3/envs/sbl/bin/
+#   - Nginx: RHEL-style (conf.d/, proxy.d/) — NO sites-available
+#   - TLS: managed externally at /etc/dsissl/auto/sbl.inria.fr/
+#
 # What it does:
-#   1. Creates the sblweb system user
-#   2. Creates runtime directories with correct ownership
-#   3. Installs the sudoers rule (nginx reload without password)
+#   1. Creates runtime directories with correct ownership
+#   2. Installs the sudoers rule (nginx reload without password)
+#   3. Installs Nginx plugin map (http level) + location snippet (server level)
 #   4. Installs the systemd service unit
-#   5. Installs Nginx site config + initial plugin map
-#   6. Enables and starts the launcher service
+#   5. Enables and starts the launcher service
 #
 # Usage:
 #   sudo bash sbl-install-server.sh
@@ -17,38 +22,25 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-SVC_USER="sblweb"
-SVC_HOME="/opt/sblwebplugins"
+SVC_USER="sbl"
+SVC_HOME="/srv/sbl"
 
 # ── helpers ─────────────────────────────────────────────────────────────
 info()  { echo "==> $*"; }
 warn()  { echo "WARNING: $*" >&2; }
 
-# ── 1. Service user ────────────────────────────────────────────────────
-if id "$SVC_USER" &>/dev/null; then
-    info "User '$SVC_USER' already exists — skipping creation."
-else
-    info "Creating system user '$SVC_USER' ..."
-    useradd --system --create-home \
-        --home-dir "$SVC_HOME" \
-        --shell /usr/sbin/nologin \
-        "$SVC_USER"
-fi
-
-# ── 2. Runtime directories ─────────────────────────────────────────────
+# ── 1. Runtime directories ─────────────────────────────────────────────
 info "Creating runtime directories ..."
-mkdir -p "$SVC_HOME"
 mkdir -p /var/lib/sblwebplugins/ngl
 mkdir -p /var/lib/sblwebplugins/sessions
-chown -R "$SVC_USER":"$SVC_USER" "$SVC_HOME"
 chown -R "$SVC_USER":"$SVC_USER" /var/lib/sblwebplugins
 
-# ── 3. Sudoers rule (nginx reload) ─────────────────────────────────────
-SUDOERS_FILE="/etc/sudoers.d/sblweb-nginx"
+# ── 2. Sudoers rule (nginx reload) ─────────────────────────────────────
+SUDOERS_FILE="/etc/sudoers.d/sbl-nginx"
 info "Installing sudoers rule → $SUDOERS_FILE"
-cat > "$SUDOERS_FILE" <<'EOF'
-# Allow the sblweb service user to reload nginx without a password.
-sblweb ALL=NOPASSWD: /bin/systemctl reload nginx
+cat > "$SUDOERS_FILE" <<EOF
+# Allow the $SVC_USER service user to reload nginx without a password.
+$SVC_USER ALL=NOPASSWD: /bin/systemctl reload nginx
 EOF
 chmod 0440 "$SUDOERS_FILE"
 # Validate syntax
@@ -57,31 +49,36 @@ if ! visudo -cf "$SUDOERS_FILE" &>/dev/null; then
     rm -f "$SUDOERS_FILE"
 fi
 
-# ── 4. Nginx map file ownership ────────────────────────────────────────
-info "Preparing Nginx map file ..."
-NGINX_MAP="/etc/nginx/sbl_plugins_map.conf"
+# ── 3. Nginx map file (http level → conf.d/) ──────────────────────────
+NGINX_MAP="/etc/nginx/conf.d/sbl_plugins_map.conf"
+info "Preparing Nginx plugin map → $NGINX_MAP"
 if [ -f "$SCRIPT_DIR/nginx/sbl_plugins_map.conf" ]; then
     cp "$SCRIPT_DIR/nginx/sbl_plugins_map.conf" "$NGINX_MAP"
 else
-    touch "$NGINX_MAP"
+    # Minimal empty map so nginx -t won't fail on missing $panel_upstream
+    cat > "$NGINX_MAP" <<'MAPEOF'
+map $plugin $panel_upstream {
+    default 127.0.0.1:9100;
+}
+MAPEOF
 fi
 chown "$SVC_USER":"$SVC_USER" "$NGINX_MAP"
 chmod 0644 "$NGINX_MAP"
 
-# ── 5. Nginx site config ───────────────────────────────────────────────
+# ── 4. Nginx location snippet (server level → proxy.d/) ───────────────
+mkdir -p /etc/nginx/proxy.d
 if [ -f "$SCRIPT_DIR/nginx/sbl-plugins.conf" ]; then
-    info "Installing Nginx site config ..."
-    cp "$SCRIPT_DIR/nginx/sbl-plugins.conf" /etc/nginx/sites-available/sbl-plugins.conf
-    ln -sf /etc/nginx/sites-available/sbl-plugins.conf /etc/nginx/sites-enabled/
+    info "Installing Nginx proxy locations → /etc/nginx/proxy.d/sbl-plugins.conf"
+    cp "$SCRIPT_DIR/nginx/sbl-plugins.conf" /etc/nginx/proxy.d/sbl-plugins.conf
     info "Testing Nginx configuration ..."
     nginx -t
     info "Reloading Nginx ..."
     systemctl reload nginx
 else
-    warn "nginx/sbl-plugins.conf not found — skipping Nginx site setup."
+    warn "nginx/sbl-plugins.conf not found — skipping Nginx location setup."
 fi
 
-# ── 6. Systemd service unit ────────────────────────────────────────────
+# ── 5. Systemd service unit ────────────────────────────────────────────
 UNIT_SRC="$SCRIPT_DIR/systemd/sbl-web-plugins-launcher.service"
 UNIT_DST="/etc/systemd/system/sbl-web-plugins-launcher.service"
 
@@ -101,13 +98,12 @@ fi
 echo ""
 info "Setup complete."
 echo ""
-echo "Next steps:"
-echo "  1. Edit /etc/nginx/sites-available/sbl-plugins.conf to configure TLS certs."
-echo "  2. Deploy plugin code to $SVC_HOME/ (gui.py, templates/, static/, etc.)."
-echo "  3. Verify: curl -s http://127.0.0.1:9000/healthz"
-echo "  4. Logs:  journalctl -u sbl-web-plugins-launcher -f"
+echo "Verify:"
+echo "  curl -s http://127.0.0.1:9000/healthz"
+echo "  curl -sk https://sbl.inria.fr/plugins/"
+echo "  journalctl -u sbl-web-plugins-launcher -f"
 echo ""
-echo "Environment overrides (set in a drop-in: systemctl edit sbl-web-plugins-launcher):"
+echo "Environment overrides (systemctl edit sbl-web-plugins-launcher):"
 echo "  SBL_PUBLIC_HOST         hostname for WebSocket origin (default: sbl.inria.fr)"
 echo "  SBL_DEV_MODE=1          enable --dev on panel serve"
 echo "  SBL_NGINX_RELOAD_CMD='' disable auto nginx reload (dev)"

@@ -4,14 +4,14 @@ Every time a plugin starts or stops the launcher calls
 :func:`sync_map_and_reload` which:
 
 1. Reads the current port-registry snapshot (live allocations).
-2. Writes ``/etc/nginx/sbl_plugins_map.conf`` (or a configurable path).
+2. Writes ``/etc/nginx/conf.d/sbl_plugins_map.conf`` (or a configurable path).
 3. Runs ``nginx -s reload`` so the new mapping takes effect.
 
 Environment variables
 ---------------------
 ``SBL_NGINX_MAP_PATH``
     Absolute path to the generated map file.
-    Default: ``/etc/nginx/sbl_plugins_map.conf``
+    Default: ``/etc/nginx/conf.d/sbl_plugins_map.conf``
 
 ``SBL_NGINX_RELOAD_CMD``
     Shell command executed after rewriting the map file.
@@ -32,7 +32,7 @@ from port_registry import PortRegistry
 
 # ── configurable paths ──────────────────────────────────────────────────
 NGINX_MAP_PATH = Path(
-    os.environ.get("SBL_NGINX_MAP_PATH", "/etc/nginx/sbl_plugins_map.conf")
+    os.environ.get("SBL_NGINX_MAP_PATH", "/etc/nginx/conf.d/sbl_plugins_map.conf")
 )
 NGINX_RELOAD_CMD: str = os.environ.get(
     "SBL_NGINX_RELOAD_CMD", "sudo /bin/systemctl reload nginx"

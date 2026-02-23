@@ -1,31 +1,31 @@
 [Unit]
 Description=SBL Web Plugins Launcher (FastAPI)
-After=network-online.target
+After=network-online.target nginx.service
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=sblweb
-Group=sblweb
-WorkingDirectory=/opt/sblwebplugins
+User=sbl
+Group=sbl
+WorkingDirectory=/srv/sbl/web_plugins_launcher
 
-# Ensure PATH points to the pixi/venv python with panel, uvicorn, etc.
-Environment="PATH=/opt/sblwebplugins/.pixi/envs/default/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+# PATH must include the conda/miniforge env that has panel, uvicorn, etc.
+Environment="PATH=/srv/sbl/miniforge3/envs/sbl/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="PYTHONUNBUFFERED=1"
 
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
-#   SBL_PUBLIC_HOST        – hostname for --allow-websocket-origin (default: sbl.inria.fr)
-#   SBL_LAUNCHER_PORT      – launcher listen port (default: 9000)
-#   SBL_PORT_RANGE_START   – first Panel port (default: 9100)
-#   SBL_PORT_RANGE_END     – last  Panel port (default: 9199)
-#   SBL_NGINX_MAP_PATH     – path to generated map file
-#   SBL_NGINX_RELOAD_CMD   – command to reload Nginx after map update
+#   SBL_PUBLIC_HOST         – hostname for --allow-websocket-origin (default: sbl.inria.fr)
+#   SBL_LAUNCHER_PORT       – launcher listen port (default: 9000)
+#   SBL_PORT_RANGE_START    – first Panel port (default: 9100)
+#   SBL_PORT_RANGE_END      – last  Panel port (default: 9199)
+#   SBL_NGINX_MAP_PATH      – path to generated map file (default: /etc/nginx/conf.d/sbl_plugins_map.conf)
+#   SBL_NGINX_RELOAD_CMD    – command to reload Nginx after map update
 #   SBL_VIEWER_SESSION_ROOT – NGL static-file root
-#   SBL_DEV_MODE           – set to "1" for --dev on panel serve
+#   SBL_DEV_MODE            – set to "1" for --dev on panel serve
 
 # Run launcher on localhost only (Nginx is the public entry point)
-ExecStart=/opt/sblwebplugins/.pixi/envs/default/bin/python3 \
-    /opt/sblwebplugins/launcher.py \
+ExecStart=/srv/sbl/miniforge3/envs/sbl/bin/python3 \
+    /srv/sbl/web_plugins_launcher/launcher.py \
     --host 127.0.0.1 \
     --port 9000
 
