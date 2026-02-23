@@ -23,6 +23,14 @@ from nginx_map_manager import sync_map_and_reload
 
 ROOT = Path(__file__).resolve().parent
 
+# Public hostname that Nginx presents to browsers.  Panel needs this in
+# ``--allow-websocket-origin`` so that WebSocket upgrade requests coming
+# from the reverse-proxy are accepted.
+PUBLIC_HOST: str = os.environ.get("SBL_PUBLIC_HOST", "sbl.inria.fr")
+
+# Set to "1" / "true" to append ``--dev`` to ``panel serve`` (live-reload).
+_DEV_MODE: bool = os.environ.get("SBL_DEV_MODE", "").lower() in ("1", "true", "yes")
+
 # Jinja2 environment
 jinja_env = Environment(
     loader=FileSystemLoader(str(ROOT / "templates")),
@@ -182,12 +190,13 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
         "panel",
         "serve",
         "gui.py",
-        "--dev",
-        "--port",
-        str(port),
-        "--allow-websocket-origin",
-        f"localhost:{port}",
+        "--port", str(port),
+        "--address", "127.0.0.1",
+        "--allow-websocket-origin", PUBLIC_HOST,
+        "--num-procs", "1",
     ]
+    if _DEV_MODE:
+        cmd.insert(3, "--dev")  # right after gui.py
     print(f"[launcher] Starting {plugin.name} on port {port}: {' '.join(cmd)}")
     preexec = os.setsid if hasattr(os, "setsid") else None
     try:
@@ -279,7 +288,7 @@ async def api_start(name: str):
             if pp and pp.process.poll() is None:
                 return JSONResponse({
                     "id": pp.id,
-                    "url": f"http://localhost:{pp.port}",
+                    "url": f"/plugins/app/{pp.name}/",
                     "port": pp.port,
                     "name": pp.name,
                     "already_running": True,
@@ -304,7 +313,7 @@ async def api_start(name: str):
                 time.sleep(0.2)
     return JSONResponse({
         "id": pp.id,
-        "url": f"http://localhost:{pp.port}",
+        "url": f"/plugins/app/{pp.name}/",
         "port": pp.port,
         "name": pp.name,
         "already_running": False,
@@ -352,7 +361,7 @@ async def api_ports():
     })
 
 
-DEFAULT_PORT = 8700
+DEFAULT_PORT = int(os.environ.get("SBL_LAUNCHER_PORT", "9000"))
 
 
 def _find_launcher_port(preferred: int = DEFAULT_PORT) -> int:
@@ -384,7 +393,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--port", "-p",
         type=int,
-        default=int(os.environ.get("SBL_LAUNCHER_PORT", str(DEFAULT_PORT))),
+        default=DEFAULT_PORT,
         help=(
             f"Port to listen on (default: {DEFAULT_PORT}). "
             "Can also be set via SBL_LAUNCHER_PORT env var. "
