@@ -88,7 +88,7 @@ if [ -f "$UNIT_SRC" ]; then
     systemctl daemon-reload
     systemctl enable sbl-web-plugins-launcher
     info "Starting the launcher service ..."
-    systemctl start sbl-web-plugins-launcher
+    systemctl restart sbl-web-plugins-launcher
     systemctl --no-pager status sbl-web-plugins-launcher || true
 else
     warn "systemd/sbl-web-plugins-launcher.service not found — skipping."

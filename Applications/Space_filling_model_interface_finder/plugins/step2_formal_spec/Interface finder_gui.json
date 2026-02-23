@@ -1,0 +1,140 @@
+{
+  "window": {
+    "title": "Interface finder GUI",
+    "width": 1200,
+    "height": 800,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 571,
+        "height": 181,
+        "col_start": 1,
+        "col_end": 115,
+        "row_start": 1,
+        "row_end": 37,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_0",
+                "entry_type": "isInputStructure"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Input file(s) - PDB (.pdb, .ent) or CIF (.cif, .mmcif)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--directory-output",
+                "flag": "--directory-output",
+                "widgetvariable": "directory_output_0",
+                "defaultvalue": ".",
+                "entry_type": "isOutputDir"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "directory_output_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "output directory containing the output files"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run Interface finder \u24d8",
+            "action": "run_command",
+            "hint": "sbl-bif-chainsW-atomic is an application to model interfaces within a macro-molecular assembly, at atomic or coarse grain resolution. The interface particles are reported, together with a number of geometric, topological and bio-physical statistics describing the interfaces. This application is designed for the atomic level, and each chain is considerated as a partner. Copyright Inria / Algorithms - Biology - Structure, 2026. Version: 2.1.0."
+          }
+        ]
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 610,
+        "y": 20,
+        "width": 571,
+        "height": 181,
+        "col_start": 119,
+        "col_end": 233,
+        "row_start": 1,
+        "row_end": 37
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF1.pdf",
+        "x": 20,
+        "y": 210,
+        "width": 571,
+        "height": 571,
+        "col_start": 1,
+        "col_end": 115,
+        "row_start": 39,
+        "row_end": 153
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF2.pdf",
+        "x": 610,
+        "y": 209,
+        "width": 571,
+        "height": 571,
+        "col_start": 119,
+        "col_end": 233,
+        "row_start": 38,
+        "row_end": 152
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-bif-chainsW-atomic.exe",
+    "post_script": "bif_plugin_post_analysis.py"
+  }
+}

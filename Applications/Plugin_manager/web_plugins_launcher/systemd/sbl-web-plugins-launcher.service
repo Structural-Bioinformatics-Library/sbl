@@ -7,10 +7,13 @@ Wants=network-online.target
 Type=simple
 User=sbl
 Group=sbl
-WorkingDirectory=/srv/sbl/web_plugins_launcher/Applications/Plugin_manager/web_plugins_launcher
+
+# Default install location: ~/sblwebplugins (created by sbl-install-plugins --web).
+# This directory is self-contained: launcher code + plugin folders side-by-side.
+WorkingDirectory=/srv/sbl/sblwebplugins
 
 # PATH must include the pixi env that has panel, uvicorn, etc.
-Environment="PATH=/srv/sbl/web_plugins_launcher/.pixi/envs/default/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="PATH=/srv/sbl/envs/sbl/.pixi/envs/default/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="PYTHONUNBUFFERED=1"
 
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
@@ -21,12 +24,13 @@ Environment="PYTHONUNBUFFERED=1"
 #   SBL_WEB_PLUGINS_DIRS    – colon-separated plugin roots (default includes ~/sblwebplugins)
 #   SBL_NGINX_MAP_PATH      – path to generated map file (default: /etc/nginx/conf.d/sbl_plugins_map.conf)
 #   SBL_NGINX_RELOAD_CMD    – command to reload Nginx after map update
+#   SBL_ROOT_PATH           – ASGI root_path for reverse-proxy prefix (default: /plugins)
 #   SBL_VIEWER_SESSION_ROOT – NGL static-file root
 #   SBL_DEV_MODE            – set to "1" for --dev on panel serve
 
 # Run launcher on localhost only (Nginx is the public entry point)
-ExecStart=/srv/sbl/web_plugins_launcher/.pixi/envs/default/bin/python3 \
-    /srv/sbl/web_plugins_launcher/Applications/Plugin_manager/web_plugins_launcher/launcher.py \
+ExecStart=/srv/sbl/envs/sbl/.pixi/envs/default/bin/python3 \
+    /srv/sbl/sblwebplugins/launcher.py \
     --host 127.0.0.1 \
     --port 9000
 

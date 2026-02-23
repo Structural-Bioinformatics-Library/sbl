@@ -63,7 +63,11 @@ async def lifespan(app: FastAPI):
         sync_map_and_reload(PORT_REGISTRY)
 
 
-app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan)
+# The reverse proxy (Nginx) strips the /plugins/ prefix before forwarding.
+# Setting root_path ensures url_for() generates correct public URLs.
+ROOT_PATH: str = os.environ.get("SBL_ROOT_PATH", "/plugins")
+
+app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan, root_path=ROOT_PATH)
 
 # Serve static files
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -448,4 +452,4 @@ if __name__ == "__main__":
             file=sys.stderr,
         )
     print(f"Starting SBL Plugins Launcher at http://{args.host}:{port}")
-    uvicorn.run("launcher:app", host=args.host, port=port, reload=True)
+    uvicorn.run("launcher:app", host=args.host, port=port, reload=True, root_path=ROOT_PATH)
