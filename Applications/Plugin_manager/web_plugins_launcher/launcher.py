@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from port_registry import PortRegistry
+from nginx_map_manager import sync_map_and_reload
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,6 +34,8 @@ jinja_env = Environment(
 async def lifespan(app: FastAPI):
     # Startup: reap any stale port allocations left by a previous crash
     PORT_REGISTRY.snapshot()  # triggers reap of dead PIDs as a side-effect
+    # Write the Nginx map to reflect whatever survived the reap
+    sync_map_and_reload(PORT_REGISTRY)
     try:
         yield
     finally:
@@ -44,6 +47,8 @@ async def lifespan(app: FastAPI):
                 PORT_REGISTRY.release(pp.port)
             RUNNING.clear()
             RUNNING_BY_PLUGIN.clear()
+        # Write an empty map so Nginx stops routing to dead upstreams
+        sync_map_and_reload(PORT_REGISTRY)
 
 
 app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan)
@@ -285,7 +290,9 @@ async def api_start(name: str):
         pp = _start_panel_process(plugins[name])
         RUNNING[pp.id] = pp
         RUNNING_BY_PLUGIN[name] = pp.id
-    # Optionally, wait briefly for server to start listening
+    # Update Nginx map so it can route to the new upstream
+    sync_map_and_reload(PORT_REGISTRY)
+    # Wait briefly for server to start listening
     deadline = time.time() + 8.0
     while time.time() < deadline:
         with socket.socket() as s:
@@ -316,6 +323,8 @@ async def api_stop(id: Optional[str] = None, name: Optional[str] = None):
         RUNNING_BY_PLUGIN.pop(pp.name, None)
     _kill_process_tree(pp.process)
     PORT_REGISTRY.release(pp.port)
+    # Update Nginx map so it stops routing to the now-dead upstream
+    sync_map_and_reload(PORT_REGISTRY)
     return JSONResponse({"stopped": True, "name": pp.name, "port_released": pp.port})
 
 
