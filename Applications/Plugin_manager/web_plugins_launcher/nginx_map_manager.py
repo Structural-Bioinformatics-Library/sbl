@@ -34,7 +34,9 @@ from port_registry import PortRegistry
 NGINX_MAP_PATH = Path(
     os.environ.get("SBL_NGINX_MAP_PATH", "/etc/nginx/sbl_plugins_map.conf")
 )
-NGINX_RELOAD_CMD: str = os.environ.get("SBL_NGINX_RELOAD_CMD", "nginx -s reload")
+NGINX_RELOAD_CMD: str = os.environ.get(
+    "SBL_NGINX_RELOAD_CMD", "sudo /bin/systemctl reload nginx"
+)
 
 _DEFAULT_UPSTREAM = "127.0.0.1:9100"
 
