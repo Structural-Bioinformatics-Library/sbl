@@ -7,10 +7,10 @@ Wants=network-online.target
 Type=simple
 User=sbl
 Group=sbl
-WorkingDirectory=/srv/sbl/web_plugins_launcher
+WorkingDirectory=/srv/sbl/web_plugins_launcher/Applications/Plugin_manager/web_plugins_launcher
 
-# PATH must include the conda/miniforge env that has panel, uvicorn, etc.
-Environment="PATH=/srv/sbl/miniforge3/envs/sbl/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+# PATH must include the pixi env that has panel, uvicorn, etc.
+Environment="PATH=/srv/sbl/web_plugins_launcher/.pixi/envs/default/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="PYTHONUNBUFFERED=1"
 
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
@@ -24,8 +24,8 @@ Environment="PYTHONUNBUFFERED=1"
 #   SBL_DEV_MODE            – set to "1" for --dev on panel serve
 
 # Run launcher on localhost only (Nginx is the public entry point)
-ExecStart=/srv/sbl/miniforge3/envs/sbl/bin/python3 \
-    /srv/sbl/web_plugins_launcher/launcher.py \
+ExecStart=/srv/sbl/web_plugins_launcher/.pixi/envs/default/bin/python3 \
+    /srv/sbl/web_plugins_launcher/Applications/Plugin_manager/web_plugins_launcher/launcher.py \
     --host 127.0.0.1 \
     --port 9000
 
