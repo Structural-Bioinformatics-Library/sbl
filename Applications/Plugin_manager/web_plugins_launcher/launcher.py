@@ -23,6 +23,10 @@ from nginx_map_manager import sync_map_and_reload
 
 ROOT = Path(__file__).resolve().parent
 
+# Optional plugin roots (":"-separated), e.g.:
+# SBL_WEB_PLUGINS_DIRS="/srv/sbl/sblwebplugins:/opt/sbl/web_plugins"
+PLUGIN_DIRS_ENV: str = os.environ.get("SBL_WEB_PLUGINS_DIRS", "")
+
 # Public hostname that Nginx presents to browsers.  Panel needs this in
 # ``--allow-websocket-origin`` so that WebSocket upgrade requests coming
 # from the reverse-proxy are accepted.
@@ -145,16 +149,45 @@ LOCK = threading.Lock()
 PORT_REGISTRY = PortRegistry()
 
 
+def _plugin_search_roots() -> List[Path]:
+    roots: List[Path] = [ROOT]
+
+    if PLUGIN_DIRS_ENV.strip():
+        for raw in PLUGIN_DIRS_ENV.split(":"):
+            candidate = raw.strip()
+            if candidate:
+                roots.append(Path(candidate).expanduser())
+    else:
+        # Default install location used by SBL_InstallWebPlugins.cmake
+        roots.append(Path.home() / "sblwebplugins")
+
+    resolved: List[Path] = []
+    seen: set[str] = set()
+    for root in roots:
+        resolved_root = root.resolve()
+        key = str(resolved_root)
+        if key in seen or not resolved_root.exists() or not resolved_root.is_dir():
+            continue
+        seen.add(key)
+        resolved.append(resolved_root)
+    return resolved
+
+
 def find_plugins() -> List[PluginInfo]:
-    plugins: List[PluginInfo] = []
-    for entry in ROOT.iterdir():
-        if not entry.is_dir():
-            continue
-        # Skip typical non-plugin folders
-        if entry.name.startswith(".") or entry.name in {"templates", "static", "__pycache__"}:
-            continue
-        gui_file = entry / "gui.py"
-        if gui_file.exists():
+    plugins_by_name: Dict[str, PluginInfo] = {}
+    for root in _plugin_search_roots():
+        for entry in root.iterdir():
+            if not entry.is_dir():
+                continue
+            # Skip typical non-plugin folders
+            if entry.name.startswith(".") or entry.name in {"templates", "static", "__pycache__", "nginx", "systemd"}:
+                continue
+            gui_file = entry / "gui.py"
+            if not gui_file.exists():
+                continue
+            # Keep first occurrence for each plugin name
+            if entry.name in plugins_by_name:
+                continue
             # Look for optional icon files
             icon = None
             for icon_name in ("icon.png", "icon.jpg", "icon.jpeg", "icon.svg"):
@@ -167,14 +200,15 @@ def find_plugins() -> List[PluginInfo]:
             display_name = meta.get("display_name", entry.name)
             message = meta.get("message", "")
             order = meta.get("order", 999)  # unlisted plugins go to end
-            plugins.append(PluginInfo(
+            plugins_by_name[entry.name] = PluginInfo(
                 name=entry.name,
                 display_name=display_name,
                 message=message,
                 path=entry,
                 icon=icon,
                 order=order,
-            ))
+            )
+    plugins = list(plugins_by_name.values())
     # Sort by configured order, then alphabetically by display_name
     plugins.sort(key=lambda p: (p.order, p.display_name.lower()))
     return plugins

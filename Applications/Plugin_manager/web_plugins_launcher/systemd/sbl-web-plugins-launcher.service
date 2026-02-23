@@ -18,6 +18,7 @@ Environment="PYTHONUNBUFFERED=1"
 #   SBL_LAUNCHER_PORT       – launcher listen port (default: 9000)
 #   SBL_PORT_RANGE_START    – first Panel port (default: 9100)
 #   SBL_PORT_RANGE_END      – last  Panel port (default: 9199)
+#   SBL_WEB_PLUGINS_DIRS    – colon-separated plugin roots (default includes ~/sblwebplugins)
 #   SBL_NGINX_MAP_PATH      – path to generated map file (default: /etc/nginx/conf.d/sbl_plugins_map.conf)
 #   SBL_NGINX_RELOAD_CMD    – command to reload Nginx after map update
 #   SBL_VIEWER_SESSION_ROOT – NGL static-file root
