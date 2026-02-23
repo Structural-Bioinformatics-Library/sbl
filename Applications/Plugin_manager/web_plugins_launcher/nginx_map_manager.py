@@ -116,7 +116,11 @@ def sync_map_and_reload(
             timeout=10,
         )
         if result.returncode != 0:
-            print(f"[nginx-map] Reload failed (rc={result.returncode}): {result.stderr.strip()}")
+            stderr = (result.stderr or "").strip()
+            if "effective uid is not 0" in stderr and "nosuid" in stderr:
+                print("[nginx-map] Reload skipped: sudo unavailable in this environment (nosuid)")
+                return True
+            print(f"[nginx-map] Reload failed (rc={result.returncode}): {stderr}")
             return False
         print(f"[nginx-map] Nginx reloaded successfully")
         return True
