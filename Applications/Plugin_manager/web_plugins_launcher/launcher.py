@@ -18,6 +18,8 @@ from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from port_registry import PortRegistry
+
 ROOT = Path(__file__).resolve().parent
 
 # Jinja2 environment
@@ -29,14 +31,17 @@ jinja_env = Environment(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup logic could go here
+    # Startup: reap any stale port allocations left by a previous crash
+    PORT_REGISTRY.snapshot()  # triggers reap of dead PIDs as a side-effect
     try:
         yield
     finally:
-        # Shutdown cleanup: terminate all running plugin processes
+        # Shutdown cleanup: terminate all running plugin processes and
+        # release their ports from the registry.
         with LOCK:
             for pid, pp in list(RUNNING.items()):
                 _kill_process_tree(pp.process)
+                PORT_REGISTRY.release(pp.port)
             RUNNING.clear()
             RUNNING_BY_PLUGIN.clear()
 
@@ -121,6 +126,11 @@ RUNNING: Dict[str, PluginProcess] = {}
 RUNNING_BY_PLUGIN: Dict[str, str] = {}
 LOCK = threading.Lock()
 
+# Fixed-range port pool (default 9100-9199) backed by a JSON registry file.
+# Replaces the old OS-assigned ephemeral ports so that Nginx reverse-proxy
+# rules can use predictable upstream addresses.
+PORT_REGISTRY = PortRegistry()
+
 
 def find_plugins() -> List[PluginInfo]:
     plugins: List[PluginInfo] = []
@@ -157,24 +167,12 @@ def find_plugins() -> List[PluginInfo]:
     return plugins
 
 
-def get_free_port(preferred: Optional[int] = None) -> int:
-    if preferred:
-        s = socket.socket()
-        try:
-            s.bind(("127.0.0.1", preferred))
-            return preferred
-        except OSError:
-            pass
-        finally:
-            s.close()
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
-    port = get_free_port()
-    # Ensure process runs in its own process group so we can terminate children
+    # Pre-allocate port from the fixed pool so ``panel serve`` gets the right
+    # --port flag.  We record PID=0 initially; once the subprocess is alive we
+    # patch in the real PID via ``update_pid``.
+    port = PORT_REGISTRY.allocate(plugin.name, pid=0)
+
     cmd = [
         "panel",
         "serve",
@@ -185,14 +183,22 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
         "--allow-websocket-origin",
         f"localhost:{port}",
     ]
-    print(f"cmd: {' '.join(cmd)}")
-    # For macOS/Linux use setsid to start new process group
+    print(f"[launcher] Starting {plugin.name} on port {port}: {' '.join(cmd)}")
     preexec = os.setsid if hasattr(os, "setsid") else None
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(plugin.path),
-        preexec_fn=preexec,
-    )
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(plugin.path),
+            preexec_fn=preexec,
+        )
+    except Exception:
+        # If spawn fails, release the port immediately
+        PORT_REGISTRY.release(port)
+        raise
+
+    # Patch the real PID into the existing allocation (atomic, no race)
+    PORT_REGISTRY.update_pid(port, proc.pid)
+
     pp = PluginProcess(
         id=str(uuid.uuid4()),
         name=plugin.name,
@@ -309,12 +315,32 @@ async def api_stop(id: Optional[str] = None, name: Optional[str] = None):
         pp = RUNNING.pop(target_id)
         RUNNING_BY_PLUGIN.pop(pp.name, None)
     _kill_process_tree(pp.process)
-    return JSONResponse({"stopped": True, "name": pp.name})
+    PORT_REGISTRY.release(pp.port)
+    return JSONResponse({"stopped": True, "name": pp.name, "port_released": pp.port})
 
 
 @app.get("/healthz")
 async def healthz():
     return {"ok": True, "running": len(RUNNING)}
+
+
+@app.get("/api/ports")
+async def api_ports():
+    """Return the current port-pool state (useful for debugging / monitoring)."""
+    snap = PORT_REGISTRY.snapshot()
+    return JSONResponse({
+        "range": [PORT_REGISTRY._port_start, PORT_REGISTRY._port_end],
+        "allocated": len(snap),
+        "available": (PORT_REGISTRY._port_end - PORT_REGISTRY._port_start + 1) - len(snap),
+        "entries": {
+            port: {
+                "plugin_name": alloc.plugin_name,
+                "pid": alloc.pid,
+                "allocated_at": alloc.allocated_at,
+            }
+            for port, alloc in sorted(snap.items())
+        },
+    })
 
 
 DEFAULT_PORT = 8700
