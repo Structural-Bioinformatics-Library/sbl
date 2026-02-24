@@ -23,7 +23,7 @@
 
 // Classes
 //i===============================================================================
-
+//TODO FUSE LOOP CONSTRAINTS and tripeptide loop constraints as well as anchors in TLC and LS
 
 namespace SBL
 {
@@ -148,6 +148,55 @@ struct T_TLC_constraint_double_dump{
         };
 
 
+        template <class NT>
+        class T_Loop_anchors{
+          public:
+            typedef CGAL::Point_3<CGAL::Cartesian<NT>> Point;
+            typedef std::pair<Point,Point> Anchor;
+          protected:
+              Anchor left;
+              Anchor right;
+        public:
+
+              //! \name Accessors
+              //! @{
+              void set_left(Point N,Point CA){left=Anchor(N,CA);}
+              void set_right(Point CA,Point C){right=Anchor(CA,C);}
+              void set_left(Anchor A){left=A;}
+              void set_right(Anchor A){right=A;}
+              Anchor& get_left_anchor(){return left;}
+              Anchor& get_right_anchor(){return right;}
+              const Anchor& get_left_anchor_const()const{return left;}
+              const Anchor& get_right_anchor_const()const{return right;}
+              //! @}
+
+        };
+        template <class NT>
+        class T_Loop_constraints{
+        public:
+          typedef T_Loop_anchors<NT> Anchors;
+
+          protected:
+              Anchors anchors;
+              std::vector<NT> bond_length;
+              std::vector<NT> bond_angle;
+              std::vector<NT> omega_angle;
+           public:
+
+              //! \name Accessors
+              //! @{
+              std::vector<NT>& get_bond_lengths(){return bond_length;}
+              std::vector<NT>& get_bond_angles(){return bond_angle;}
+              std::vector<NT>& get_omega_angles(){return omega_angle;}
+              T_Loop_anchors<NT>& get_anchors(){return anchors;}
+              const std::vector<NT>& get_const_bond_lengths(){return bond_length;}
+              const std::vector<NT>& get_const_bond_angles(){return bond_angle;}
+              const std::vector<NT>& get_const_omega_angles(){return omega_angle;}
+              const T_Loop_anchors<NT>& get_const_anchors(){return anchors;}
+              //! @}
+
+
+        };
   }
 }
 

@@ -1,17 +1,22 @@
+#pragma once
 
-#ifndef _TRIPEPTIDE_LOOP_CLOSURE_HPP_
-#define _TRIPEPTIDE_LOOP_CLOSURE_HPP_
+#include <vector>
+#include <cmath>
 
+
+#include <CGAL/config.h>
 #include <CGAL/Algebraic_kernel_d_1.h>
+#include <CGAL/Gmpq.h>
 #include <CGAL/Point_3.h>
 #include <CGAL/Vector_3.h>
 #include <CGAL/number_utils.h>
 #include <CGAL/Kernel/global_functions_3.h>
 #include <CGAL/Cartesian.h>
 #include <CGAL/Sqrt_extension.h>
-#include <cmath>
 #define CGAL_USE_MPFI
 #include <CGAL/Gmpfi.h>
+
+
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 
 #include <SBL/CSB/TLC_utilities.hpp>
@@ -832,7 +837,7 @@ operator()(const T_Tripeptide_anchors<NT> Anchors, Contants_for_embedding<NT>& C
 
                 if(!rts[i_soln].is_rational())
                 {
-                    half_tan[2]=rts[i_soln].to_double();
+                    half_tan[2]=(rts[i_soln]).to_double();
                 }
                 else
                 {
@@ -940,5 +945,3 @@ operator()(const T_Tripeptide_anchors<NT> Anchors, Contants_for_embedding<NT>& C
 
   }
 }
-
-#endif
