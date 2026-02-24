@@ -1,3 +1,10 @@
+# 2.0.2
+- Web plugins launcher: add local and remote operating modes
+- NGL/Three.js viewer: switch from a dedicated server process to static file serving (Nginx alias in remote mode, FastAPI StaticFiles mount in local mode)
+- Add production deployment files for sbl.inria.fr/plugins
+- Add file-locked port registry (ports 9100–9199) with stale-process reaping for robust concurrent session management
+- Update Plugin_manager user manual with detailed deployment stack documentation
+
 # 2.0.1
 - Improve stability of web plugins in multi-user and multi-session scenarios by fixing related issues
 

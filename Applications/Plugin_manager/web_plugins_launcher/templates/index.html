@@ -4,18 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ title }}</title>
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="{{ request.url_for('static', path='style.css') }}" />
   </head>
   <body>
     <header>
-      <h1>🧪 SBL Plugins Launcher</h1>
+      <h1>SBL Plugins Launcher</h1>
       <div class="badge">{{ plugins|length }} plugins detected</div>
     </header>
     <div class="container">
       <div class="plugins">
         {% for p in plugins %}
         <div class="plugin-row" id="row-{{ p.name }}">
-          <img src="/plugin-icon/{{ p.name }}" alt="{{ p.display_name }} icon" />
+          <img src="{{ request.url_for('plugin_icon', name=p.name) }}" alt="" />
           <div>
             <div class="plugin-name">{{ p.display_name }}</div>
             <div class="plugin-message">{{ p.message }}</div>
@@ -34,6 +34,9 @@
     <script>
       const openedWindows = new Map(); // id -> window
 
+      const apiStartUrl = "{{ request.url_for('api_start') }}";
+      const apiStopUrl = "{{ request.url_for('api_stop') }}";
+
       async function openPlugin(name) {
         const openBtn = document.getElementById(`btn-open-${name}`);
         const statusSpan = document.getElementById(`status-${name}`);
@@ -45,7 +48,7 @@
           if (statusSpan) {
             statusSpan.textContent = 'Starting plugin, please wait...';
           }
-          const res = await fetch(`/api/start?name=${encodeURIComponent(name)}`, { method: 'POST' });
+          const res = await fetch(`${apiStartUrl}?name=${encodeURIComponent(name)}`, { method: 'POST' });
           if (!res.ok) {
             const msg = await res.text();
             alert(`Failed to start ${name}: ${msg}`);
@@ -76,7 +79,7 @@
               clearInterval(interval);
               openedWindows.delete(id);
               try {
-                await fetch(`/api/stop?id=${encodeURIComponent(id)}`, { method: 'POST' });
+                await fetch(`${apiStopUrl}?id=${encodeURIComponent(id)}`, { method: 'POST' });
               } catch (e) { /* ignore */ }
             }
           }, 1000);
@@ -93,7 +96,7 @@
 
       async function stopPlugin(name) {
         try {
-          await fetch(`/api/stop?name=${encodeURIComponent(name)}`, { method: 'POST' });
+          await fetch(`${apiStopUrl}?name=${encodeURIComponent(name)}`, { method: 'POST' });
         } catch (e) { /* ignore */ }
       }
 
@@ -101,7 +104,7 @@
       window.addEventListener('beforeunload', async () => {
         for (const [id, w] of openedWindows.entries()) {
           try { if (!w.closed) w.close(); } catch (_) {}
-          try { await fetch(`/api/stop?id=${encodeURIComponent(id)}`, { method: 'POST', keepalive: true }); } catch (_) {}
+          try { await fetch(`${apiStopUrl}?id=${encodeURIComponent(id)}`, { method: 'POST', keepalive: true }); } catch (_) {}
         }
       });
     </script>

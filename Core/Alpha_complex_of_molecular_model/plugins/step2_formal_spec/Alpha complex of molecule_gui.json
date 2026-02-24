@@ -1,0 +1,233 @@
+{
+  "window": {
+    "title": "Alpha complex of molecule GUI",
+    "width": 544,
+    "height": 780,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 501,
+        "height": 471,
+        "col_start": 1,
+        "col_end": 101,
+        "row_start": 1,
+        "row_end": 95,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Input file (.pdb or .cif format)."
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--alpha",
+                "flag": "--alpha",
+                "widgetvariable": "alpha_0",
+                "defaultvalue": "0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Alpha value for alpha complex."
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--vertices",
+                "flag": "--vertices"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Dump atomid with alpha shape classification status (ext, singular, regular, interior"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--edges",
+                "flag": "--edges"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Dump edges"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--triangles",
+                "flag": "--triangles"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Dump triangles"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--cells",
+                "flag": "--cells"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Dump cells ie tets"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--directory-output",
+                "flag": "--directory-output",
+                "widgetvariable": "directory_output_0",
+                "defaultvalue": "."
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "directory_output_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "files (default is current)."
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run Alpha complex of molecule \u24d8",
+            "action": "run_command",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 20,
+        "y": 650,
+        "width": 501,
+        "height": 121,
+        "col_start": 1,
+        "col_end": 101,
+        "row_start": 127,
+        "row_end": 151
+      },
+      {
+        "type": "Frame",
+        "label": "Update Panel",
+        "x": 20,
+        "y": 510,
+        "width": 501,
+        "height": 121,
+        "col_start": 1,
+        "col_end": 101,
+        "row_start": 99,
+        "row_end": 123,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Type",
+                "flag": "-t",
+                "widgetvariable": "update_t_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Select one or more types to display: 0=SINGULAR 1=REGULAR 2=INTERIOR"
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Update Results",
+            "action": "update_analysis",
+            "hint": "Update post-analysis results with the specified parameters"
+          }
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-alpha-complex-of-molecular-model.exe",
+    "post_script": "alpha_complex_of_molecular_model_plugin_post_analysis.py"
+  }
+}

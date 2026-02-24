@@ -1,36 +1,37 @@
+"""Session-directory service (replaces the old per-plugin HTTP server).
+
+Instead of spawning ``python -m http.server`` for every plugin session,
+the viewer files are now written to a well-known directory on disk and
+served as **static files** by Nginx (or the FastAPI launcher).
+"""
 from __future__ import annotations
-from dataclasses import dataclass
+
+import shutil
 from pathlib import Path
-import subprocess
-import sys
-import time
 
-@dataclass
-class ServerHandle:
-    proc: subprocess.Popen
 
-class ServerService:
-    def start(self, root_dir: Path, port: int = 8000) -> ServerHandle:
-        cmd = [sys.executable or 'python3', '-m', 'http.server', str(port)]
-        proc = subprocess.Popen(
-            cmd,
-            cwd=str(root_dir),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        time.sleep(1.0)
-        return ServerHandle(proc=proc)
+class SessionDirService:
+    """Create / populate / remove an on-disk session directory."""
 
-    def stop(self, handle: ServerHandle) -> None:
-        if not handle or not handle.proc:
+    @staticmethod
+    def create(session_static_dir: Path, assets_src: Path) -> None:
+        session_static_dir.mkdir(parents=True, exist_ok=True)
+        if not assets_src.exists():
+            print(f"Warning: viewer assets directory not found at {assets_src}")
             return
-        try:
-            if handle.proc.poll() is None:
-                handle.proc.terminate()
-                try:
-                    handle.proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    handle.proc.kill()
-        finally:
-            pass
+        for item in assets_src.iterdir():
+            target = session_static_dir / item.name
+            if target.exists():
+                continue
+            try:
+                target.symlink_to(item.resolve())
+            except OSError:
+                if item.is_dir():
+                    shutil.copytree(item, target)
+                else:
+                    shutil.copy2(item, target)
+
+    @staticmethod
+    def destroy(session_static_dir: Path) -> None:
+        if session_static_dir and session_static_dir.exists():
+            shutil.rmtree(session_static_dir, ignore_errors=True)

@@ -1,0 +1,241 @@
+{
+  "window": {
+    "title": "Kpax aligner GUI",
+    "width": 1322,
+    "height": 784,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 501,
+        "height": 281,
+        "col_start": 1,
+        "col_end": 101,
+        "row_start": 1,
+        "row_end": 57,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_0",
+                "entry_type": "isInputStructure"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "first structure file"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--load-chains",
+                "flag": "--load-chains",
+                "widgetvariable": "load_chains_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "chains of first structure (such as: A)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_1",
+                "entry_type": "isInputStructure"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_1"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_1"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "second structure file"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--load-chains",
+                "flag": "--load-chains",
+                "widgetvariable": "load_chains_1"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "chains of second structure (such as: A)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--directory-output",
+                "flag": "--directory-output",
+                "widgetvariable": "directory_output_0",
+                "defaultvalue": ".",
+                "entry_type": "isOutputDir"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "directory_output_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "output directory containing the output files"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run Kpax aligner \u24d8",
+            "action": "run_command",
+            "hint": "KPAX is a structural alignment algorithm introduced by Dave Ritchie (2012). PDB/mmCIF Files Copyright Inria / Algorithms - Biology - Structure, 2026. Version: 2.1.0."
+          }
+        ]
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText2.txt",
+        "x": 530,
+        "y": 20,
+        "width": 201,
+        "height": 751,
+        "col_start": 103,
+        "col_end": 143,
+        "row_start": 1,
+        "row_end": 151
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputPDF1.pdf",
+        "x": 740,
+        "y": 110,
+        "width": 571,
+        "height": 661,
+        "col_start": 145,
+        "col_end": 259,
+        "row_start": 19,
+        "row_end": 151
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 20,
+        "y": 310,
+        "width": 501,
+        "height": 461,
+        "col_start": 1,
+        "col_end": 101,
+        "row_start": 59,
+        "row_end": 151
+      },
+      {
+        "type": "Frame",
+        "label": "Update Panel",
+        "x": 740,
+        "y": 20,
+        "width": 571,
+        "height": 81,
+        "col_start": 145,
+        "col_end": 259,
+        "row_start": 1,
+        "row_end": 17,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Gap Threshold",
+                "flag": "-g",
+                "widgetvariable": "update_g_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Gap threshold controls residue connectivity. Lower values create more fragments. Higher values merge nearby residues."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Update Results",
+            "action": "update_analysis",
+            "hint": "Update post-analysis results with the specified parameters"
+          }
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-kpax-iterative-alignment.exe",
+    "post_script": "kpax_plugin_post_analysis.py"
+  }
+}

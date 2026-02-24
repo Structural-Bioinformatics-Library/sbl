@@ -668,19 +668,18 @@ panel serve app.py
 While suitable for prototyping, this mode lacks production features
 such as HTTPS, traffic routing, process supervision and standard web
 port exposure. These limitations are addressed via our deployment
-stack.
+stack (Sec. \ref sec-plugins-panel-stack).
 
 \subsection sec-plugins-panel-ngl NGL viewer integration
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Our Panel-based web GUIs embed advanced 3D viewers - for example NGL
+Our Panel-based web GUIs embed advanced 3D viewers — for example NGL
 Viewer (molecular structures) or Three.js (geometry) — via
 iframes. Data (PDB/JSON) are exported by the post-analysis routine,
 the viewer is re-loaded with a cache-busting query parameter, and the
 rendering is handled entirely client-side. This separation of
 execution (server) and rendering (browser) simplifies deployment under
-web security policies. A schematic is shown in
-Fig. \ref fig-panel-nglviewer-workflow .
+web security policies. 
 
 \sbl_begin{remark}
 Web visualization (NGL Viewer / three.js).
@@ -690,38 +689,171 @@ present the updated molecular model or geometry output.
 \sbl_end{remark}
 
 
-\anchor fig-panel-nglviewer-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/panel-nglviewer.png"  width="600"/>
-</td></tr>
-<tr><td class="caption"> 
-<b> Panel–NGL/Three.js integration workflow. </b>
-The Panel-based web GUI embeds a dedicated viewer via an <iframe>; structural and geometric data are exported to JSON and PDB files, and the viewer is reloaded with a cache-busting query string to fetch updated content.
-</td></tr>
-</table>
-</center>
-
-
 \subsection sec-plugins-panel-stack Deployment Stack
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Since the default panel serve app.py mode is intended for development rather than production, our deployment uses a robust production stack (Fig. \ref fig-panel-deployment: the Panel app (via Bokeh server) is managed by the OS service manager (e.g., systemd), and sits behind Nginx which handles TLS termination and proxies HTTP/WebSocket traffic. Multiple apps can be hosted via URL prefixes.
+Since the default \c panel \c serve \c app.py mode is intended for development rather
+than production, our deployment uses a robust two-tier production stack.
+
+<br><p><b>Two-tier architecture.</b>
+
+\li <b>Tier 1 — FastAPI launcher.</b>
+A central <a HREF="https://fastapi.tiangolo.com/">FastAPI</a> application
+(\c web_plugins_launcher/launcher.py) serves an HTML dashboard listing all
+discovered plugins and exposes a REST API for plugin lifecycle management.
+It runs on a single port (8700 in local mode, 9000 in remote/production mode).
+
+\li <b>Tier 2 — Per-plugin Panel servers.</b>
+Each plugin runs as an independent Panel/Bokeh server spawned on demand via
+\c panel \c serve \c gui.py.  Each instance gets its own port from a shared pool
+(9100–9199), supports up to 100 concurrent plugin sessions.
 
 
-\anchor fig-panel-deployment
+\subsection sec-plugins-panel-launcher Launcher API and plugin discovery
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>REST API.</b>
+The launcher exposes the following endpoints:
+
 <center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/panel_deployment_overview.png" width="600"/>
-</td></tr>
-<tr><td class="caption"> 
-<b> Production deployment architecture for Panel apps. </b>
-The Panel‐based web application (Bokeh server) listens on a local port (e.g., 5006) and is managed via systemd, while Nginx handles public access (ports 80/443), TLS termination, and forwards HTTP/WebSocket traffic to the app.
-</td></tr>
+<table  border="1">
+<tr><th> Method </th><th> Path </th><th> Purpose </th></tr>
+<tr><td> GET  </td><td> \c /             </td><td> HTML dashboard listing all discovered plugins </td></tr>
+<tr><td> POST </td><td> \c /api/start    </td><td> Start (or reuse) a plugin server; returns JSON with \c id, \c url, \c port </td></tr>
+<tr><td> POST </td><td> \c /api/stop     </td><td> Stop a plugin server and release its port </td></tr>
+<tr><td> GET  </td><td> \c /healthz      </td><td> Health check — returns \c {"ok":true,"running":N} </td></tr>
+<tr><td> GET  </td><td> \c /api/ports    </td><td> Debug — shows the full port-pool state </td></tr>
 </table>
 </center>
+
+<br><p><b>Plugin discovery.</b>
+The launcher discovers plugins by scanning for directories that contain a
+\c gui.py file. It searches the following roots in order:
+\li The launcher's own directory.
+\li Directories listed in the environment variable \c SBL_WEB_PLUGINS_DIRS (colon-separated).
+\li The default fallback path \c ~/sblwebplugins.
+
+A directory is recognized as a plugin if it contains \c gui.py.
+Directories named \c templates, \c static, \c __pycache__, \c nginx, or
+\c systemd are skipped.  Optional icon files (\c icon.png, \c icon.svg, etc.)
+are picked up and served on the dashboard.
+
+\subsection sec-plugins-panel-ports Port allocation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Port allocation is managed by a file-backed JSON registry
+(\c port_registry.py) using POSIX file locking (\c fcntl.flock) for
+mutual exclusion across concurrent threads and processes.
+
+\li <b>Port range:</b> 9100–9199 (configurable via \c SBL_PORT_RANGE_START / \c SBL_PORT_RANGE_END).
+\li <b>Backing store:</b> \c port_registry.json — located under \c ~/.sbl/web_plugins_launcher/ (local mode) or \c /var/lib/sblwebplugins/ (remote mode).
+\li <b>Allocation:</b> On each request, stale entries (dead PIDs detected via \c os.kill(pid,0)) are reaped first, then the lowest available port is assigned.
+\li <b>Error handling:</b> A \c PortPoolExhausted exception is raised if all 100 ports are in use.
+
+\subsection sec-plugins-panel-lifecycle Plugin lifecycle and auto-cleanup
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>Plugin start.</b>
+When a user clicks a plugin card on the dashboard:
+\li 1) If the plugin is already running and its process is alive, the existing URL is returned immediately.
+\li 2) Otherwise, a port is allocated from the pool, and \c panel \c serve \c gui.py is spawned as a subprocess in its own process group (\c os.setsid).
+\li 3) The launcher polls the port for up to 8 seconds until the Panel server accepts TCP connections.
+\li 4) In remote mode, the Nginx routing map is updated and Nginx is reloaded.
+\li 5) The plugin URL is returned to the browser, which opens it in a new tab.
+
+<br><p><b>Plugin stop.</b>
+\li 1) The entire process group is sent \c SIGTERM, with a 5-second grace period followed by \c SIGKILL if needed.
+\li 2) The port is released back into the pool.
+\li 3) In remote mode, the Nginx map is updated accordingly.
+
+<br><p><b>Browser-side heartbeat.</b>
+A JavaScript heartbeat on the dashboard page polls every 1 second to detect
+when a plugin's browser tab has been closed. Upon detection, it automatically
+calls \c /api/stop to shut down the server and free resources.
+On page unload (\c beforeunload), all active plugin windows are closed and
+stop requests are sent with \c keepalive:true to ensure delivery.
+
+<br><p><b>Launcher shutdown.</b>
+On shutdown (via signal or lifespan exit), the launcher iterates all running
+plugin processes, kills each process tree, releases all ports, and — in
+remote mode — writes an empty Nginx map so that no traffic is routed to
+stale upstream ports.
+
+\subsection sec-plugins-panel-nginx Nginx reverse proxy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In production (remote) mode, an Nginx reverse proxy sits in front of the
+entire stack. The routing is organized as follows:
+
+<center>
+<table  border="1">
+<tr><th> Route </th><th> Target </th><th> Notes </th></tr>
+<tr><td> \c /plugins/               </td><td> FastAPI launcher (port 9000) </td><td> Dashboard and API </td></tr>
+<tr><td> \c /plugins/api/           </td><td> FastAPI launcher (port 9000) </td><td> REST endpoints </td></tr>
+<tr><td> \c /plugins/ngl/           </td><td> Static file alias            </td><td> NGL/Three.js viewer assets </td></tr>
+<tr><td> \c /plugins/app/&lt;name&gt;/ </td><td> Panel server (port 9100–9199) </td><td> Per-plugin; full WebSocket support </td></tr>
+</table>
+</center>
+
+<br><p><b>Dynamic Nginx map.</b>
+Each time a plugin starts or stops, the launcher regenerates an Nginx
+\c map configuration file (\c sbl_plugins_map.conf) that maps plugin names to
+their assigned \c 127.0.0.1:&lt;port&gt; upstream. The file is written atomically
+(write to \c .tmp then \c rename) and Nginx is reloaded via
+\c sudo \c /bin/systemctl \c reload \c nginx.
+
+<br><p><b>WebSocket support.</b>
+The Panel/Bokeh server requires WebSocket connections for real-time
+interactivity.  The Nginx location blocks for \c /plugins/app/ include
+\c proxy_http_version \c 1.1, \c Upgrade, and \c Connection headers, with
+300-second read/send timeouts.
+
+\subsection sec-plugins-panel-modes Local vs. remote operating modes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The launcher operates in two modes, controlled by the \c SBL_SERVER_MODE
+environment variable or the \c --mode CLI flag:
+
+<center>
+<table  border="1">
+<tr><th> Aspect </th><th> Local </th><th> Remote </th></tr>
+<tr><td> Launcher port          </td><td> 8700                        </td><td> 9000 </td></tr>
+<tr><td> URL prefix             </td><td> (none)                      </td><td> \c /plugins </td></tr>
+<tr><td> Nginx                  </td><td> Not used                    </td><td> Required reverse proxy </td></tr>
+<tr><td> Plugin URL             </td><td> \c http://127.0.0.1:&lt;port&gt;/gui (direct) </td><td> \c /plugins/app/&lt;name&gt;/ (via Nginx) </td></tr>
+<tr><td> NGL viewer files       </td><td> Served by FastAPI from \c ~/.sbl/ </td><td> Served by Nginx from \c /var/lib/sblwebplugins/ngl/ </td></tr>
+<tr><td> Port registry location </td><td> \c ~/.sbl/web_plugins_launcher/ </td><td> \c /var/lib/sblwebplugins/ </td></tr>
+<tr><td> WebSocket origins      </td><td> \c localhost, \c 127.0.0.1  </td><td> \c SBL_PUBLIC_HOST (default: \c sbl.inria.fr) </td></tr>
+</table>
+</center>
+
+In local mode, the launcher is started via:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+and the dashboard is accessible at \c http://127.0.0.1:8700/.
+
+\subsection sec-plugins-panel-install Server installation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+For production deployment, the install script \c sbl-install-server.sh (run as root)
+performs the following steps:
+\li 1) Creates runtime directories \c /var/lib/sblwebplugins/{ngl,sessions} owned by the \c sbl user.
+\li 2) Installs a sudoers rule (\c /etc/sudoers.d/sbl-nginx) so the \c sbl user can reload Nginx without a password.
+\li 3) Installs the Nginx map file to \c /etc/nginx/conf.d/.
+\li 4) Installs the Nginx location snippet to \c /etc/nginx/proxy.d/, tests, and reloads Nginx.
+\li 5) Installs a systemd service unit (\c sbl-web-plugins-launcher.service), enables and starts it.
+
+The systemd unit runs under user \c sbl, sets \c SBL_SERVER_MODE=remote and
+\c SBL_PUBLIC_HOST=sbl.inria.fr, and is configured to restart automatically on failure.
+
+After installation, the production instance is accessible at
+\c https://sbl.inria.fr/plugins/. Verification:
+\code{.bash}
+curl -s http://127.0.0.1:9000/healthz
+curl -sk https://sbl.inria.fr/plugins/
+journalctl -u sbl-web-plugins-launcher -n 80 --no-pager
+\endcode
 
 
 \sbl_end_package_user_manual{Plugin_manager}

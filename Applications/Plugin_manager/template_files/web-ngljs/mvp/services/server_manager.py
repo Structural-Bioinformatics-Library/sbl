@@ -1,64 +1,57 @@
+"""Session-directory manager (replaces the old AppServerManager).
+
+Lifecycle:
+    1. ``start()`` — creates the static session directory and populates it
+       with viewer assets (symlinked or copied).
+    2. ``stop()``  — removes the static session directory on cleanup.
+
+No subprocess is started; the directory is served by Nginx / the launcher.
+"""
 from __future__ import annotations
+
+import atexit
 from dataclasses import dataclass
 from pathlib import Path
-import atexit
-import socket
-import time
+
 import panel as pn
 
-from .server_service import ServerService, ServerHandle
+from .server_service import SessionDirService
 
 
 @dataclass
-class AppServerManager:
-    root_dir: Path
-    port: int
-    handle: ServerHandle | None = None
+class SessionDirManager:
+    """Manages an on-disk NGL/Three.js session directory."""
 
-    def _get_free_port(self) -> int:
-        """Return a free TCP port, preferring the configured one if available.
-
-        This allows multiple Panel apps (and their NGL viewer servers) to run
-        concurrently without hard port clashes: we first try the preferred
-        ``self.port`` and fall back to an ephemeral OS-assigned port if it is
-        already in use.
-        """
-        preferred = self.port
-        if preferred:
-            s = socket.socket()
-            try:
-                s.bind(("127.0.0.1", preferred))
-                return preferred
-            except OSError:
-                pass
-            finally:
-                s.close()
-
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            return s.getsockname()[1]
+    session_static_dir: Path   # e.g. /var/lib/sblwebplugins/ngl/<session_id>
+    assets_src: Path           # e.g. <plugin_root>/ngl_viewer
+    _started: bool = False
 
     def start(self) -> None:
-        if self.handle:
+        """Create the session directory and populate it with viewer assets."""
+        if self._started:
             return
         try:
-            # Resolve an available port (respecting the preferred config value
-            # when possible) and remember it so the GUI can build the iframe
-            # URL with the actual port.
-            self.port = self._get_free_port()
-            self.handle = ServerService().start(self.root_dir, self.port)
+            SessionDirService.create(self.session_static_dir, self.assets_src)
+            self._started = True
             atexit.register(self.stop)
             try:
-                pn.state.on_session_destroyed(lambda session_context: self.stop())
+                pn.state.on_session_destroyed(lambda ctx: self.stop())
             except Exception:
                 pass
-            time.sleep(0.5)
-        except Exception as e:
-            print(f'Error starting server: {e}')
+            print(
+                f"Session directory ready at {self.session_static_dir}"
+            )
+        except Exception as exc:
+            print(f"Error creating session directory: {exc}")
 
     def stop(self) -> None:
-        if self.handle:
+        """Remove the session directory (best-effort)."""
+        if self._started:
             try:
-                ServerService().stop(self.handle)
+                SessionDirService.destroy(self.session_static_dir)
             finally:
-                self.handle = None
+                self._started = False
+
+
+# Backward-compatible alias so existing imports still work during transition.
+AppServerManager = SessionDirManager
