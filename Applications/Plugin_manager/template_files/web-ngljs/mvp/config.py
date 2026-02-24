@@ -11,15 +11,37 @@ from pathlib import Path
 # These are overridden by environment variables so that the same code works
 # both locally (``panel serve gui.py``) and behind the Nginx reverse-proxy
 # on https://sbl.inria.fr/plugins/.
+#
+# In local mode (SBL_SERVER_MODE=local, or when no SBL_PUBLIC_HOST is set)
+# the session root is a user-writable directory and the URL base matches
+# the FastAPI-served /ngl/ mount.
 # ---------------------------------------------------------------------------
-_DEFAULT_PUBLIC_BASE = os.environ.get(
-    "SBL_VIEWER_PUBLIC_BASE_URL",
-    "/plugins/ngl",                       # Nginx location prefix
-)
-_DEFAULT_SESSION_ROOT = Path(os.environ.get(
-    "SBL_VIEWER_SESSION_ROOT",
-    "/var/lib/sblwebplugins/ngl",         # Static-file root served by Nginx
-))
+_server_mode = os.environ.get("SBL_SERVER_MODE", "").lower()
+if _server_mode == "remote":
+    _IS_LOCAL = False
+elif _server_mode == "local":
+    _IS_LOCAL = True
+else:
+    _IS_LOCAL = "SBL_PUBLIC_HOST" not in os.environ
+
+if _IS_LOCAL:
+    _DEFAULT_PUBLIC_BASE = os.environ.get(
+        "SBL_VIEWER_PUBLIC_BASE_URL",
+        "/ngl",
+    )
+    _DEFAULT_SESSION_ROOT = Path(os.environ.get(
+        "SBL_VIEWER_SESSION_ROOT",
+        str(Path.home() / ".sbl" / "web_plugins_launcher" / "ngl"),
+    ))
+else:
+    _DEFAULT_PUBLIC_BASE = os.environ.get(
+        "SBL_VIEWER_PUBLIC_BASE_URL",
+        "/plugins/ngl",                       # Nginx location prefix
+    )
+    _DEFAULT_SESSION_ROOT = Path(os.environ.get(
+        "SBL_VIEWER_SESSION_ROOT",
+        "/var/lib/sblwebplugins/ngl",         # Static-file root served by Nginx
+    ))
 
 
 @dataclass(frozen=True)

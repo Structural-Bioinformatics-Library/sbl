@@ -23,14 +23,32 @@ from nginx_map_manager import sync_map_and_reload
 
 ROOT = Path(__file__).resolve().parent
 
+# ── Mode detection ──────────────────────────────────────────────────────
+# local  – single-user desktop; no Nginx, direct Panel URLs, port 8700
+# remote – production server behind Nginx reverse-proxy, port 9000
+#
+# Explicit: SBL_SERVER_MODE=local|remote   or   --mode on the CLI
+# Auto:     "remote" when SBL_PUBLIC_HOST is set, "local" otherwise.
+_server_mode_env = os.environ.get("SBL_SERVER_MODE", "").lower()
+if _server_mode_env == "remote":
+    LOCAL_MODE = False
+elif _server_mode_env == "local":
+    LOCAL_MODE = True
+else:
+    LOCAL_MODE = "SBL_PUBLIC_HOST" not in os.environ
+
 # Optional plugin roots (":"-separated), e.g.:
 # SBL_WEB_PLUGINS_DIRS="/srv/sbl/sblwebplugins:/opt/sbl/web_plugins"
 PLUGIN_DIRS_ENV: str = os.environ.get("SBL_WEB_PLUGINS_DIRS", "")
 
 # Public hostname that Nginx presents to browsers.  Panel needs this in
 # ``--allow-websocket-origin`` so that WebSocket upgrade requests coming
-# from the reverse-proxy are accepted.
-PUBLIC_HOST: str = os.environ.get("SBL_PUBLIC_HOST", "sbl.inria.fr")
+# from the reverse-proxy are accepted.  In local mode the origin is the
+# browser address itself (localhost / 127.0.0.1).
+if LOCAL_MODE:
+    PUBLIC_HOST: str = "localhost"
+else:
+    PUBLIC_HOST: str = os.environ.get("SBL_PUBLIC_HOST", "sbl.inria.fr")
 
 # Set to "1" / "true" to append ``--dev`` to ``panel serve`` (live-reload).
 _DEV_MODE: bool = os.environ.get("SBL_DEV_MODE", "").lower() in ("1", "true", "yes")
@@ -46,8 +64,9 @@ jinja_env = Environment(
 async def lifespan(app: FastAPI):
     # Startup: reap any stale port allocations left by a previous crash
     PORT_REGISTRY.snapshot()  # triggers reap of dead PIDs as a side-effect
-    # Write the Nginx map to reflect whatever survived the reap
-    sync_map_and_reload(PORT_REGISTRY)
+    if not LOCAL_MODE:
+        # Write the Nginx map to reflect whatever survived the reap
+        sync_map_and_reload(PORT_REGISTRY)
     try:
         yield
     finally:
@@ -59,18 +78,31 @@ async def lifespan(app: FastAPI):
                 PORT_REGISTRY.release(pp.port)
             RUNNING.clear()
             RUNNING_BY_PLUGIN.clear()
-        # Write an empty map so Nginx stops routing to dead upstreams
-        sync_map_and_reload(PORT_REGISTRY)
+        if not LOCAL_MODE:
+            # Write an empty map so Nginx stops routing to dead upstreams
+            sync_map_and_reload(PORT_REGISTRY)
 
 
 # The reverse proxy (Nginx) strips the /plugins/ prefix before forwarding.
 # Setting root_path ensures url_for() generates correct public URLs.
-ROOT_PATH: str = os.environ.get("SBL_ROOT_PATH", "/plugins")
+# In local mode there is no prefix.
+if LOCAL_MODE:
+    ROOT_PATH: str = os.environ.get("SBL_ROOT_PATH", "")
+else:
+    ROOT_PATH: str = os.environ.get("SBL_ROOT_PATH", "/plugins")
 
 app = FastAPI(title="SBL Plugins Launcher", lifespan=lifespan, root_path=ROOT_PATH)
 
 # Serve static files
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
+
+# In local mode, serve NGL session files directly (Nginx does this in remote mode).
+if LOCAL_MODE:
+    _ngl_dir = Path(
+        os.environ.get("SBL_VIEWER_SESSION_ROOT", str(Path.home() / ".sbl" / "web_plugins_launcher" / "ngl"))
+    )
+    _ngl_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/ngl", StaticFiles(directory=str(_ngl_dir), follow_symlink=True), name="ngl")
 
 
 # Plugin metadata: display name, description message, and display order
@@ -150,7 +182,16 @@ LOCK = threading.Lock()
 # Fixed-range port pool (default 9100-9199) backed by a JSON registry file.
 # Replaces the old OS-assigned ephemeral ports so that Nginx reverse-proxy
 # rules can use predictable upstream addresses.
-PORT_REGISTRY = PortRegistry()
+# In local mode use a user-writable directory instead of /var/lib/...
+if LOCAL_MODE:
+    _registry_dir = Path(
+        os.environ.get("SBL_PORT_REGISTRY_DIR", str(Path.home() / ".sbl" / "web_plugins_launcher"))
+    )
+else:
+    _registry_dir = Path(
+        os.environ.get("SBL_PORT_REGISTRY_DIR", "/var/lib/sblwebplugins")
+    )
+PORT_REGISTRY = PortRegistry(registry_dir=_registry_dir)
 
 
 def _plugin_search_roots() -> List[Path]:
@@ -230,18 +271,42 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
         "gui.py",
         "--port", str(port),
         "--address", "127.0.0.1",
-        "--allow-websocket-origin", PUBLIC_HOST,
         "--num-procs", "1",
     ]
+    if LOCAL_MODE:
+        # In local mode the browser connects directly to each Panel server,
+        # so accept WebSocket origins from both localhost and 127.0.0.1.
+        cmd.extend(["--allow-websocket-origin", f"localhost:{port}"])
+        cmd.extend(["--allow-websocket-origin", f"127.0.0.1:{port}"])
+    else:
+        cmd.extend(["--allow-websocket-origin", PUBLIC_HOST])
     if _DEV_MODE:
         cmd.insert(3, "--dev")  # right after gui.py
     print(f"[launcher] Starting {plugin.name} on port {port}: {' '.join(cmd)}")
     preexec = os.setsid if hasattr(os, "setsid") else None
+
+    # Build subprocess environment.  In local mode, tell each plugin where
+    # the NGL session root is and what URL base the launcher serves it on.
+    child_env = os.environ.copy()
+    if LOCAL_MODE:
+        child_env.setdefault("SBL_SERVER_MODE", "local")
+        child_env.setdefault(
+            "SBL_VIEWER_SESSION_ROOT",
+            str(Path.home() / ".sbl" / "web_plugins_launcher" / "ngl"),
+        )
+        # Absolute URL so the iframe inside the Panel tab resolves to the
+        # launcher's NGL static-file mount, not the Panel server itself.
+        child_env.setdefault(
+            "SBL_VIEWER_PUBLIC_BASE_URL",
+            f"{LAUNCHER_ORIGIN}/ngl",
+        )
+
     try:
         proc = subprocess.Popen(
             cmd,
             cwd=str(plugin.path),
             preexec_fn=preexec,
+            env=child_env,
         )
     except Exception:
         # If spawn fails, release the port immediately
@@ -324,9 +389,13 @@ async def api_start(name: str):
             pid = RUNNING_BY_PLUGIN[name]
             pp = RUNNING.get(pid)
             if pp and pp.process.poll() is None:
+                if LOCAL_MODE:
+                    reuse_url = f"http://127.0.0.1:{pp.port}/gui"
+                else:
+                    reuse_url = f"/plugins/app/{pp.name}/"
                 return JSONResponse({
                     "id": pp.id,
-                    "url": f"/plugins/app/{pp.name}/",
+                    "url": reuse_url,
                     "port": pp.port,
                     "name": pp.name,
                     "already_running": True,
@@ -337,8 +406,9 @@ async def api_start(name: str):
         pp = _start_panel_process(plugins[name])
         RUNNING[pp.id] = pp
         RUNNING_BY_PLUGIN[name] = pp.id
-    # Update Nginx map so it can route to the new upstream
-    sync_map_and_reload(PORT_REGISTRY)
+    if not LOCAL_MODE:
+        # Update Nginx map so it can route to the new upstream
+        sync_map_and_reload(PORT_REGISTRY)
     # Wait briefly for server to start listening
     deadline = time.time() + 8.0
     while time.time() < deadline:
@@ -349,9 +419,13 @@ async def api_start(name: str):
                 break
             except OSError:
                 time.sleep(0.2)
+    if LOCAL_MODE:
+        plugin_url = f"http://127.0.0.1:{pp.port}/gui"
+    else:
+        plugin_url = f"/plugins/app/{pp.name}/"
     return JSONResponse({
         "id": pp.id,
-        "url": f"/plugins/app/{pp.name}/",
+        "url": plugin_url,
         "port": pp.port,
         "name": pp.name,
         "already_running": False,
@@ -370,8 +444,9 @@ async def api_stop(id: Optional[str] = None, name: Optional[str] = None):
         RUNNING_BY_PLUGIN.pop(pp.name, None)
     _kill_process_tree(pp.process)
     PORT_REGISTRY.release(pp.port)
-    # Update Nginx map so it stops routing to the now-dead upstream
-    sync_map_and_reload(PORT_REGISTRY)
+    if not LOCAL_MODE:
+        # Update Nginx map so it stops routing to the now-dead upstream
+        sync_map_and_reload(PORT_REGISTRY)
     return JSONResponse({"stopped": True, "name": pp.name, "port_released": pp.port})
 
 
@@ -399,7 +474,17 @@ async def api_ports():
     })
 
 
-DEFAULT_PORT = int(os.environ.get("SBL_LAUNCHER_PORT", "9000"))
+_DEFAULT_PORT_FALLBACK = "8700" if LOCAL_MODE else "9000"
+DEFAULT_PORT = int(os.environ.get("SBL_LAUNCHER_PORT", _DEFAULT_PORT_FALLBACK))
+
+# In local mode, the absolute origin (scheme + host + port) of the launcher,
+# used to build NGL viewer URLs that the browser can resolve from any Panel
+# server tab.  Set via env-var by ``__main__`` after resolving the actual port.
+_LAUNCHER_HOST = os.environ.get("SBL_LAUNCHER_HOST", "127.0.0.1")
+LAUNCHER_ORIGIN: str = os.environ.get(
+    "SBL_LAUNCHER_ORIGIN",
+    f"http://{_LAUNCHER_HOST}:{DEFAULT_PORT}",
+)
 
 
 def _find_launcher_port(preferred: int = DEFAULT_PORT) -> int:
@@ -443,7 +528,30 @@ if __name__ == "__main__":
         default="127.0.0.1",
         help="Host/IP to bind to (default: 127.0.0.1)",
     )
+    parser.add_argument(
+        "--mode",
+        choices=["local", "remote"],
+        default=None,
+        help=(
+            "Operating mode. 'local' (default) for single-user desktop use "
+            "(no Nginx, direct Panel URLs, port 8700). "
+            "'remote' for production behind Nginx reverse-proxy (port 9000). "
+            "Can also be set via the SBL_SERVER_MODE env var."
+        ),
+    )
     args = parser.parse_args()
+
+    # CLI --mode overrides module-level detection (for this process only).
+    if args.mode is not None and (args.mode == "local") != LOCAL_MODE:
+        print(
+            f"Note: --mode {args.mode} overrides auto-detected mode "
+            f"({'local' if LOCAL_MODE else 'remote'}). "
+            "Restart required for mode change to take full effect.",
+            file=sys.stderr,
+        )
+        os.environ["SBL_SERVER_MODE"] = args.mode
+
+    mode_label = "local" if LOCAL_MODE else "remote"
 
     port = _find_launcher_port(args.port)
     if port != args.port:
@@ -451,5 +559,13 @@ if __name__ == "__main__":
             f"Port {args.port} is already in use – launching on port {port} instead.",
             file=sys.stderr,
         )
-    print(f"Starting SBL Plugins Launcher at http://{args.host}:{port}")
+
+    # Publish the actual launcher origin so that the module (re-imported by
+    # uvicorn --reload) and child Panel processes can build absolute NGL URLs.
+    actual_origin = f"http://{args.host}:{port}"
+    os.environ["SBL_LAUNCHER_ORIGIN"] = actual_origin
+    os.environ["SBL_LAUNCHER_PORT"] = str(port)
+    os.environ["SBL_LAUNCHER_HOST"] = args.host
+
+    print(f"Starting SBL Plugins Launcher at http://{args.host}:{port}  [mode={mode_label}]")
     uvicorn.run("launcher:app", host=args.host, port=port, reload=True, root_path=ROOT_PATH)

@@ -17,6 +17,8 @@ Environment="PATH=/srv/sbl/envs/sbl/.pixi/envs/default/bin/:/usr/local/sbin:/usr
 Environment="PYTHONUNBUFFERED=1"
 Environment="PYTHONPATH=/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages/SBL:/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages"
 Environment="LIBCIFPP_DATA_DIR=/srv/sbl/envs/sbl/.pixi/envs/default/share/libcifpp"
+Environment="SBL_SERVER_MODE=remote"
+Environment="SBL_PUBLIC_HOST=sbl.inria.fr"
 
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
 #   SBL_PUBLIC_HOST         – hostname for --allow-websocket-origin (default: sbl.inria.fr)

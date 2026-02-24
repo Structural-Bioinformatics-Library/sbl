@@ -158,18 +158,31 @@ def _parse_args(argv: Sequence[str]) -> tuple[argparse.Namespace, Sequence[str]]
         default=None,
         help="Host/IP for the launcher to bind to (default: 127.0.0.1).",
     )
+    parser.add_argument(
+        "--mode",
+        choices=["local", "remote"],
+        default=None,
+        help=(
+            "Operating mode. 'local' (default) runs without Nginx, opening "
+            "plugins directly in the browser. 'remote' is for production "
+            "behind an Nginx reverse-proxy. Can also be set via the "
+            "SBL_SERVER_MODE environment variable."
+        ),
+    )
     return parser.parse_known_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args, remainder = _parse_args(argv or sys.argv[1:])
 
-    # Forward --port / --host to launcher.py if provided
+    # Forward --port / --host / --mode to launcher.py if provided
     forwarded: list[str] = list(remainder)
     if args.port is not None:
         forwarded.extend(["--port", str(args.port)])
     if args.host is not None:
         forwarded.extend(["--host", args.host])
+    if args.mode is not None:
+        forwarded.extend(["--mode", args.mode])
 
     config = LauncherConfig(
         plugins_dir=_resolve_plugins_dir(args.plugins_dir),
