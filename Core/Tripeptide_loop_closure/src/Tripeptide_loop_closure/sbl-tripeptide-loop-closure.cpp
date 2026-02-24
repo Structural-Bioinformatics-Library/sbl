@@ -2,7 +2,7 @@
 #define CGAL_USE_MPFI
 
 #include <SBL/CSB/TLC_engine.hpp>
-#include "TLC_types.hpp"
+#include <SBL/CSB/TLC_traits.hpp>
 
 using namespace SBL::CSB;
 
