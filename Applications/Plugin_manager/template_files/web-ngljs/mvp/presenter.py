@@ -30,6 +30,14 @@ class Presenter:
             if not copied:
                 self.notify.show('info', 'No NGL visualization files (.json) found in post directory.', 5000)
                 return
+
+            # Also copy results into the Nginx-served session directory so
+            # the remote browser's iframe can actually fetch them.
+            static_dir = self.config.session_static_dir
+            if static_dir and static_dir.exists():
+                self.files.clean(static_dir, ['*.json', '*.pdb'])
+                self.viewer.stage_post_outputs(post_dir, static_dir)
+
             self.notify.show('success', f'Successfully loaded {len(copied)} viewer files: {", ".join(copied)}', 5000)
             preferred = '1.json' if '1.json' in copied else copied[0]
             self.view.reload_viewer(preferred)

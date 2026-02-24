@@ -1,6 +1,6 @@
 [workspace]
 name = "sbl"
-version = "2.0.1"
+version = "2.0.2"
 description = "Structural Bioinformatics Library"
 authors = ["SBL Team"]
 channels = ["sbl", "conda-forge", "bioconda"]
@@ -79,6 +79,7 @@ xgboost = ">=3.1.3,<4"
 shap = ">=0.50.0,<0.51"
 dssp = "==4.5.5"
 imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"
 
 [pypi-dependencies]
 pymupdf = "*"
@@ -88,7 +89,7 @@ pyqt6-webengine = "*"
 
 [package]
 name = "sbl"
-version = "2.0.1"
+version = "2.0.2"
 description = "Structural Bioinformatics Library"
 
 [package.build]
@@ -149,11 +150,15 @@ pot = ">=0.9.6.post1,<0.10"
 pymol-open-source = ">=3.1.0,<4"
 pytest = ">=9.0.0,<10"
 fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
 mpld3 = ">=0.5.12,<0.6"
 xgboost = ">=3.1.3,<4"
 shap = ">=0.50.0,<0.51"
 dssp = "==4.5.5"
 imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"
 
 [package.run-dependencies]
 cmake = ">=3.16.0"
@@ -200,8 +205,12 @@ pot = ">=0.9.6.post1,<0.10"
 pymol-open-source = ">=3.1.0,<4"
 pytest = ">=9.0.0,<10"
 fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
 mpld3 = ">=0.5.12,<0.6"
 xgboost = ">=3.1.3,<4"
 shap = ">=0.50.0,<0.51"
 dssp = "==4.5.5"
 imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"

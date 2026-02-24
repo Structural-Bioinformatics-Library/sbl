@@ -11,7 +11,7 @@ from mvp.services.notify_service import NotifyService
 from mvp.presenter import Presenter
 from mvp.services.output_service import OutputService
 from mvp.services.cmd_service import CmdService
-from mvp.services.server_manager import AppServerManager
+from mvp.services.server_manager import SessionDirManager
 from mvp.ui.widget_builders import WidgetBuilder
 from mvp.ui.preview_modal import PreviewModal
 
@@ -34,11 +34,14 @@ class SBLApp:
         self._notify = NotifyService()
         self._outputs = OutputService()
         self._cmds = CmdService()
-        self._server_manager = AppServerManager(root_dir=self._config.root_dir, port=self._config.server_port)
 
-        # Actual NGL viewer HTTP server port (may differ from preferred
-        # config.server_port if that port is already in use).
-        self._viewer_port = None
+        # Session-directory manager (replaces the old HTTP-server manager).
+        # It creates/destroys the on-disk directory that Nginx serves as
+        # static files — no subprocess, no random port.
+        self._session_mgr = SessionDirManager(
+            session_static_dir=self._config.session_static_dir,
+            assets_src=self._config.ngl_assets_dir,
+        )
 
         # UI state holders
         self._created_widgets = {}
@@ -74,10 +77,19 @@ class SBLApp:
     def _prepare_session_viewer(self) -> None:
         """Create a per-session viewer directory with symlinked static assets.
 
-        This ensures each Panel session gets its own isolated viewer directory
-        so that result files (JSON, PDB) from concurrent sessions do not
-        interfere with each other.
+        Two directories are set up:
+        1. ``viewer_dir`` (local working dir under the app root) — used by
+           the presenter / viewer-service to stage JSON + PDB results.
+        2. ``session_static_dir`` (well-known path served by Nginx) — the
+           SessionDirManager populates this with the viewer HTML/JS assets
+           and it is the directory whose contents are served under the
+           public ``/plugins/ngl/<session_id>/`` URL.
+
+        After analysis results are staged into ``viewer_dir``, they are
+        *also* copied/symlinked into ``session_static_dir`` so that the
+        remote browser can fetch them.
         """
+        # Local working dir (same as before — used by presenter)
         vd = self._config.viewer_dir
         vd.mkdir(parents=True, exist_ok=True)
         assets_src = self._config.ngl_assets_dir
@@ -91,43 +103,28 @@ class SBLApp:
             try:
                 target.symlink_to(item.resolve())
             except OSError:
-                # Symlinks may fail on some systems; fall back to copy
                 if item.is_dir():
                     shutil.copytree(item, target)
                 else:
                     shutil.copy2(item, target)
 
-    def start_server(self):
-        # Prepare isolated session viewer directory
-        self._prepare_session_viewer()
-        # Start the lightweight HTTP server that serves the NGL viewer
-        # assets, choosing a free port so multiple apps can run
-        # concurrently without conflicts.
-        self._server_manager.start()
-        self._viewer_port = self._server_manager.port
-        if self._viewer_port is not None:
-            url_path = self._config.viewer_url_path
-            print(
-                f'Starting NGL viewer server at http://localhost:{self._viewer_port}/{url_path}/index.html (cwd={self._config.root_dir})'
-            )
-            print(
-                f'NGL viewer server started at http://localhost:{self._viewer_port}/{url_path}/index.html'
-            )
+        # Static session dir (served by Nginx) — handled by SessionDirManager
+        self._session_mgr.start()
 
     def cleanup(self):
-        """Remove the per-session viewer directory and stop the server."""
+        """Remove session directories and stop the session-dir manager."""
         try:
             script_dir = str(self._config.root_dir)
             self._safe_clean_dir(script_dir)
-            # Remove the entire per-session viewer directory
+            # Remove the local per-session viewer directory
             viewer_dir = self._config.viewer_dir
             if viewer_dir.exists():
                 shutil.rmtree(viewer_dir, ignore_errors=True)
         except Exception:
             pass
         try:
-            # Stop server if running
-            self._server_manager.stop()
+            # Remove the static session directory (served by Nginx)
+            self._session_mgr.stop()
         except Exception:
             pass
 
@@ -153,8 +150,8 @@ class SBLApp:
 
     # --- UI assembly ---
     def build(self) -> pn.viewable.Viewable:
-        # Ensure server is started
-        self.start_server()
+        # Prepare session directories (local + static for Nginx)
+        self._prepare_session_viewer()
 
         # Build widgets via WidgetBuilder class
         builder = WidgetBuilder()
@@ -164,8 +161,7 @@ class SBLApp:
             input_panel,
             self._output_widgets,
             self._placement,
-            self._viewer_port or self._config.server_port,
-            self._config.viewer_url_path,
+            self._config.viewer_public_url,
         )
 
         # Attach callbacks
