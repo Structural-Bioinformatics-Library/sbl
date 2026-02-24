@@ -15,6 +15,8 @@ WorkingDirectory=/srv/sbl/sblwebplugins
 # PATH must include the pixi env that has panel, uvicorn, etc.
 Environment="PATH=/srv/sbl/envs/sbl/.pixi/envs/default/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONPATH=/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages/SBL:/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages"
+Environment="LIBCIFPP_DATA_DIR=/srv/sbl/envs/sbl/.pixi/envs/default/share/libcifpp"
 
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
 #   SBL_PUBLIC_HOST         – hostname for --allow-websocket-origin (default: sbl.inria.fr)
@@ -39,7 +41,9 @@ RestartSec=2
 
 # Hardening
 NoNewPrivileges=true
-PrivateTmp=true
+# PrivateTmp disabled: SBL executables use /tmp for output directories
+# and expect the real /tmp to be visible.
+PrivateTmp=false
 
 [Install]
 WantedBy=multi-user.target
