@@ -17,6 +17,8 @@
 #   5. Enables and starts the launcher service
 #
 # Usage:
+#   # generate the web plugins using plugin manager; pixi run install to get the sblwebplugins/ directory
+#   # copy the sblwebplugins/ directory to the target server, then run this script from within that directory:
 #   sudo bash sbl-install-server.sh
 #
 set -euo pipefail
