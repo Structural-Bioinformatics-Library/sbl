@@ -1,12 +1,17 @@
 //#include "Workflow_for_tripeptide_loop_closure.hpp"
 #define CGAL_USE_MPFI
 
+#include <CGAL/Gmpfr.h>
+
 #include <SBL/CSB/TLC_engine.hpp>
 #include <SBL/CSB/TLC_traits.hpp>
 
 using namespace SBL::CSB;
 
 // Selected types used in main()
+
+typedef T_TLC_traits<double, CGAL::Gmpfr> TLC_traits;
+
 typedef typename TLC_traits::Polypeptide_chain_representation Polypeptide_chain_representation;
 typedef typename TLC_traits::Protein_representation           Protein_representation;
 typedef typename TLC_traits::Protein_representation_loader    Protein_representation_loader;

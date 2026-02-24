@@ -37,30 +37,33 @@ namespace SBL
 
 // The class gluing pieces together
 //i===============================================================================
-template <class Traits>
+template <class TLCTraits>
 class T_Tripeptide_loop_closure_engine{
 public:
-  // geometric types
-  typedef T_Tripeptide_loop_closure_engine<Traits>          Tripeptide_loop_closure_engine;
-  typedef typename Traits::NT NT;                 // high precision number type
-  typedef typename Traits::Point_NT Point_NT;     // associated point
-  typedef typename Traits::Vector_NT Vector_NT;  // and vector
+  typedef TLCTraits TLC_traits;
+  // typedef T_Tripeptide_loop_closure_engine<TLC_traits>          Tripeptide_loop_closure_engine;
   
-  typedef typename Traits::Point_d Point_d;      // Point_3 with double as coordinates
-  typedef typename Traits::Vector_d Vector_d;    // and associated vector
+  // geometric types
+  typedef typename TLC_traits::NT NT;                 // high precision number type
+  typedef typename TLC_traits::Point_NT Point_NT;     // associated point
+  typedef typename TLC_traits::Vector_NT Vector_NT;  // and vector
+  
+  typedef typename TLC_traits::Point_d Point_d;      // Point_3 with double as coordinates
+  typedef typename TLC_traits::Vector_d Vector_d;    // and associated vector
   
   // Protein
-  typedef typename Traits::Covalent_structure               Covalent_structure;
-  typedef typename Traits::Polypeptide_chain_representation Polypeptide_chain_representation;
-  typedef typename Traits::Protein_representation           Protein_representation;
+  typedef typename TLC_traits::Covalent_structure               Covalent_structure;
+  typedef typename TLC_traits::Polypeptide_chain_representation Polypeptide_chain_representation;
+  typedef typename TLC_traits::Protein_representation           Protein_representation;
 
   // TLC
-  typedef typename Traits::TLC_options                      TLC_options;
-  typedef typename Traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
-  typedef typename Traits::TLC_solver TLC_solver;
+  typedef typename TLC_traits::TLC_options                      TLC_options;
+  typedef typename TLC_traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
+  typedef typename TLC_traits::TLC_solver TLC_solver;
   
-  typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
-  typedef typename TLC_constraints_loader::TLC_constraints TLC_constraints;
+  //typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
+  typedef typename TLC_traits::TLC_constraints_loader           TLC_constraints_loader;
+  typedef typename TLC_constraints_loader::TLC_constraints      TLC_constraints;
   
 
         //! [typedefs]

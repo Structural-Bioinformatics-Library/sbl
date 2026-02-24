@@ -183,6 +183,24 @@ The corresponding class, which is parameterized by a Traits class defined the re
 template <class Traits> class T_Tripeptide_loop_closure_engine
 \endcode
 
+
+\anchor fig-TLC-classes-uml
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/TLC-classes-uml.png" height="150"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Main classes.</b>
+FTapprox and FTmp respectively stand for FloatTypeApprox (typically double) and
+FloatTypeMultiPrecision (typically CGAL::Gmpfr).
+</td></tr>
+</table>
+</center>
+
+
+
+
 <br><p><b> Application.</b> The final application undertakes the following steps
 
 \li Parses the command line
