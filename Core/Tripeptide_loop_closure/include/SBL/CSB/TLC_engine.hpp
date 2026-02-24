@@ -58,7 +58,7 @@ public:
 
   // TLC
   typedef typename TLC_traits::TLC_options                      TLC_options;
-  typedef typename TLC_traits::TLC_solutions_embeddings         TLC_solutions_embeddings;
+  typedef typename TLC_traits::TLC_solutions_embeddings_NTmp         TLC_solutions_embeddings_NTmp;
   typedef typename TLC_traits::TLC_solver TLC_solver;
   
   //typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
@@ -82,7 +82,7 @@ protected:
   TLC_constraints m_constraints;
  
   // std::vector<std::array<CGAL::Gmpfr,27>> m_sols_coords; //now in TLC_traits
-  TLC_solutions_embeddings m_sols_coords;
+  TLC_solutions_embeddings_NTmp m_sols_coords;
   
   unsigned m_num_atoms_dumped=0;
 protected:
@@ -115,8 +115,8 @@ public:
   TLC_constraints& constraints(){return m_constraints;}
   std::vector<Point_NT>& P0(){return m_P0;}
       
-  TLC_solutions_embeddings& solutions_embeddings() {return m_sols_coords;}
-  const TLC_solutions_embeddings& solutions_embeddings() const {return m_sols_coords;}
+  TLC_solutions_embeddings_NTmp& solutions_embeddings() {return m_sols_coords;}
+  const TLC_solutions_embeddings_NTmp& solutions_embeddings() const {return m_sols_coords;}
   
   void run(unsigned verbose, std::ostream& out);
 

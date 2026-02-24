@@ -34,26 +34,35 @@
 using namespace SBL::CSB;
 
 // FloatTypes, typically: approx (double) and multi-precision (Gmpfr)
-template <class FTapprox, class FTmp = CGAL::Gmpfr>
+template <class NTapprox, class NTmp = CGAL::Gmpfr>
 class T_TLC_traits{
 public:    
   // Geometry and algebra
     // xfc test typedef SBL::CSB::T_Conformation_traits<std::vector<CGAL::Gmpfr> >    Conformation_traits;
-  typedef SBL::CSB::T_Conformation_traits<std::vector<FTapprox> >    Conformation_traits;
-  typedef Conformation_traits::Conformation                             Conformation;
+  typedef SBL::CSB::T_Conformation_traits<std::vector<NTapprox> >    Conformation_traits;
+  typedef Conformation_traits::Conformation                          Conformation;
 
   // typedef CGAL::Gmpfr NT;
   // typedef std::vector<std::array<CGAL::Gmpfr,27>> TLC_solutions_embeddings;
   // typedef CGAL::Point_3<CGAL::Cartesian<CGAL::Gmpfr>> Point_NT;
   // typedef CGAL::Vector_3<CGAL::Cartesian<CGAL::Gmpfr>> Vector_NT;
-  typedef FTmp NT;
-  typedef std::vector<std::array<FTmp,27>> TLC_solutions_embeddings;
-  typedef CGAL::Point_3<CGAL::Cartesian<FTmp>> Point_NT;
-  typedef CGAL::Vector_3<CGAL::Cartesian<FTmp>> Vector_NT;
+  typedef NTmp NT;
+  typedef NTmp NT_multiprecision;
+  typedef std::vector<std::array<NTmp,27>> TLC_solutions_embeddings_NTmp; // was: TLC_solutions_embeddings
+  typedef CGAL::Point_3<CGAL::Cartesian<NTmp>> Point_NT;
+  typedef CGAL::Vector_3<CGAL::Cartesian<NTmp>> Vector_NT;
+  typedef CGAL::Point_3<CGAL::Cartesian<NTmp>> Point_NTmp;
+  typedef CGAL::Vector_3<CGAL::Cartesian<NTmp>> Vector_NTmp;
 
-  typedef CGAL::Point_3<CGAL::Cartesian<FTapprox>> Point_d;
-  typedef CGAL::Vector_3<CGAL::Cartesian<FTapprox>> Vector_d;
-  // typedef SBL::GT::T_Point_cloud_rigid_registration_3<FTapprox> registration;
+  // todo: Point_d is confusing (cf d-dim): use suffix _NTapprox instead
+  typedef NTapprox NT_approx;
+  typedef CGAL::Point_3<CGAL::Cartesian<NTapprox>> Point_d;
+  typedef CGAL::Vector_3<CGAL::Cartesian<NTapprox>> Vector_d;
+  typedef CGAL::Point_3<CGAL::Cartesian<NTapprox>> Point_NTapprox;
+  typedef CGAL::Vector_3<CGAL::Cartesian<NTapprox>> Vector_NTapprox;
+  typedef std::vector<std::array<NTapprox,27>> TLC_solutions_embeddings_NTapprox; // was: TLC_solutions_embeddings
+  
+  // typedef SBL::GT::T_Point_cloud_rigid_registration_3<NTapprox> registration;
 
   // Atom
   typedef SBL::Models::T_Atom_with_hierarchical_info_traits<>                               Particle_traits;
@@ -72,6 +81,7 @@ public:
   typedef SBL::IO::T_Protein_representation_loader<Protein_representation, MCS_loader_biomols>               Protein_representation_loader; // Protein_loader_HIT;
   
   typedef T_TLC_constraints_loader<Polypeptide_chain_representation, Point_NT>  TLC_constraints_loader;
+  typedef typename TLC_constraints_loader::TLC_constraints                      TLC_constraints;
   
   // TLC
   typedef CGAL::Algebraic_kernel_d_1<CGAL::Gmpq>                                K;
