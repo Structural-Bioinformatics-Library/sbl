@@ -188,12 +188,13 @@ template <class Traits> class T_Tripeptide_loop_closure_engine
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/TLC-classes-uml.png" height="150"/>
+<IMG align="MIDDLE" src="../fig/TLC-classes-uml.png" height="100"/>
 </td></tr>
 <tr><td class="caption"> 
 <b> Main classes.</b>
-FTapprox and FTmp respectively stand for FloatTypeApprox (typically double) and
-FloatTypeMultiPrecision (typically CGAL::Gmpfr).
+NTmp  and NTapprox respectively stand for
+NumberTypeMultiPrecision (typically CGAL::Gmpfr) and  NumberTypeApprox (typically double).
+The former is used to solve the TLC degree 16 algebraic system, and the latter is used to return solutions.
 </td></tr>
 </table>
 </center>
