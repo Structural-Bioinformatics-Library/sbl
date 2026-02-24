@@ -20,6 +20,11 @@ Environment="LIBCIFPP_DATA_DIR=/srv/sbl/envs/sbl/.pixi/envs/default/share/libcif
 Environment="SBL_SERVER_MODE=remote"
 Environment="SBL_PUBLIC_HOST=sbl.inria.fr"
 
+# Disable in-process nginx reload — the companion sbl-nginx-map-reload.path
+# unit watches the map file and reloads nginx as root, avoiding the
+# NoNewPrivileges/sudo conflict.
+Environment="SBL_NGINX_RELOAD_CMD="
+
 # Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
 #   SBL_PUBLIC_HOST         – hostname for --allow-websocket-origin (default: sbl.inria.fr)
 #   SBL_LAUNCHER_PORT       – launcher listen port (default: 9000)

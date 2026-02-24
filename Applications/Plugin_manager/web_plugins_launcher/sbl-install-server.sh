@@ -60,7 +60,7 @@ else
     # Minimal empty map so nginx -t won't fail on missing $panel_upstream
     cat > "$NGINX_MAP" <<'MAPEOF'
 map $plugin $panel_upstream {
-    default 127.0.0.1:9100;
+    default 127.0.0.1:1;
 }
 MAPEOF
 fi
@@ -80,20 +80,41 @@ else
     warn "nginx/sbl-plugins.conf not found — skipping Nginx location setup."
 fi
 
-# ── 5. Systemd service unit ────────────────────────────────────────────
+# ── 5. Systemd service units ───────────────────────────────────────────
 UNIT_SRC="$SCRIPT_DIR/systemd/sbl-web-plugins-launcher.service"
 UNIT_DST="/etc/systemd/system/sbl-web-plugins-launcher.service"
 
 if [ -f "$UNIT_SRC" ]; then
     info "Installing systemd unit → $UNIT_DST"
     cp "$UNIT_SRC" "$UNIT_DST"
-    systemctl daemon-reload
+else
+    warn "systemd/sbl-web-plugins-launcher.service not found — skipping."
+fi
+
+# ── 6. Nginx map-reload path unit (watches map file, reloads nginx) ────
+PATH_SRC="$SCRIPT_DIR/systemd/sbl-nginx-map-reload.path"
+PATH_SVC_SRC="$SCRIPT_DIR/systemd/sbl-nginx-map-reload.service"
+if [ -f "$PATH_SRC" ] && [ -f "$PATH_SVC_SRC" ]; then
+    info "Installing nginx map-reload path unit ..."
+    cp "$PATH_SRC"     /etc/systemd/system/sbl-nginx-map-reload.path
+    cp "$PATH_SVC_SRC" /etc/systemd/system/sbl-nginx-map-reload.service
+else
+    warn "systemd/sbl-nginx-map-reload.{path,service} not found — skipping."
+fi
+
+# Reload systemd and enable all units
+systemctl daemon-reload
+if [ -f "$UNIT_DST" ]; then
     systemctl enable sbl-web-plugins-launcher
+fi
+if [ -f /etc/systemd/system/sbl-nginx-map-reload.path ]; then
+    systemctl enable --now sbl-nginx-map-reload.path
+    info "Nginx map-reload path unit enabled."
+fi
+if [ -f "$UNIT_DST" ]; then
     info "Starting the launcher service ..."
     systemctl restart sbl-web-plugins-launcher
     systemctl --no-pager status sbl-web-plugins-launcher || true
-else
-    warn "systemd/sbl-web-plugins-launcher.service not found — skipping."
 fi
 
 # ── Done ────────────────────────────────────────────────────────────────
@@ -108,4 +129,9 @@ echo ""
 echo "Environment overrides (systemctl edit sbl-web-plugins-launcher):"
 echo "  SBL_PUBLIC_HOST         hostname for WebSocket origin (default: sbl.inria.fr)"
 echo "  SBL_DEV_MODE=1          enable --dev on panel serve"
-echo "  SBL_NGINX_RELOAD_CMD='' disable auto nginx reload (dev)"
+echo "  SBL_NGINX_RELOAD_CMD='' disable auto nginx reload (handled by path unit)"
+echo ""
+echo "Nginx map-reload:"
+echo "  The sbl-nginx-map-reload.path unit watches the map file and"
+echo "  reloads nginx automatically when it changes. Check status:"
+echo "  systemctl status sbl-nginx-map-reload.path"

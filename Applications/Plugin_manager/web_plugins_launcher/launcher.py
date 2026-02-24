@@ -280,6 +280,12 @@ def _start_panel_process(plugin: PluginInfo) -> PluginProcess:
         cmd.extend(["--allow-websocket-origin", f"127.0.0.1:{port}"])
     else:
         cmd.extend(["--allow-websocket-origin", PUBLIC_HOST])
+        # Tell Panel about the reverse-proxy prefix so it generates correct
+        # browser-side URLs (static resources, WebSocket, etc.) and scopes
+        # session cookies to the plugin's own path.  Without this, every
+        # plugin produces the same paths (/gui, /static/…, /gui/ws) and
+        # cookies at "/", causing cross-plugin and cross-user collisions.
+        cmd.extend(["--prefix", f"/plugins/app/{plugin.name}"])
     if _DEV_MODE:
         cmd.insert(3, "--dev")  # right after gui.py
     print(f"[launcher] Starting {plugin.name} on port {port}: {' '.join(cmd)}")

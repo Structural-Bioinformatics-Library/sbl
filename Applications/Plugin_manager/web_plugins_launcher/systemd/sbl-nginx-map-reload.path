@@ -1,0 +1,12 @@
+[Unit]
+Description=Watch SBL plugins Nginx map for changes
+Documentation=https://sbl.inria.fr
+After=nginx.service
+
+[Path]
+# Trigger the companion .service whenever the map file is written.
+# inotify-based on Linux — near-instant detection (no polling delay).
+PathChanged=/etc/nginx/conf.d/sbl_plugins_map.conf
+
+[Install]
+WantedBy=multi-user.target

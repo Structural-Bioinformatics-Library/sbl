@@ -39,7 +39,7 @@ NGINX_RELOAD_CMD: str = os.environ.get(
     "SBL_NGINX_RELOAD_CMD", "sudo /bin/systemctl reload nginx"
 )
 
-_DEFAULT_UPSTREAM = "127.0.0.1:9100"
+_DEFAULT_UPSTREAM = "127.0.0.1:1"  # unreachable — yields 502 for unknown plugin names
 
 
 def _render_map(entries: Dict[str, int], default_upstream: str = _DEFAULT_UPSTREAM) -> str:
@@ -105,8 +105,12 @@ def sync_map_and_reload(
 
     print(f"[nginx-map] Wrote {map_path} ({len(entries)} plugin(s))")
 
-    # Reload Nginx (skip if command is empty — useful during development)
+    # Reload Nginx.  When the reload command is empty the caller is expected
+    # to handle reloads externally (e.g. via the sbl-nginx-map-reload.path
+    # systemd unit that watches the map file with inotify).
     if not reload_cmd.strip():
+        print("[nginx-map] In-process reload disabled (SBL_NGINX_RELOAD_CMD is empty); "
+              "relying on sbl-nginx-map-reload.path to trigger nginx reload")
         return True
     try:
         result = subprocess.run(
@@ -117,12 +121,18 @@ def sync_map_and_reload(
         )
         if result.returncode != 0:
             stderr = (result.stderr or "").strip()
-            if "effective uid is not 0" in stderr and "nosuid" in stderr:
-                print("[nginx-map] Reload skipped: sudo unavailable in this environment (nosuid)")
-                return True
+            if "effective uid is not 0" in stderr or "nosuid" in stderr:
+                print(
+                    f"[nginx-map] WARNING: reload command failed ({reload_cmd!r}): "
+                    f"{stderr}\n"
+                    "  The launcher runs with NoNewPrivileges=true, which blocks sudo.\n"
+                    "  Install the sbl-nginx-map-reload.path systemd unit and set\n"
+                    '  SBL_NGINX_RELOAD_CMD="" to let it handle reloads instead.'
+                )
+                return False
             print(f"[nginx-map] Reload failed (rc={result.returncode}): {stderr}")
             return False
-        print(f"[nginx-map] Nginx reloaded successfully")
+        print("[nginx-map] Nginx reloaded successfully")
         return True
     except FileNotFoundError:
         print(f"[nginx-map] Reload command not found: {reload_cmd!r} (skipping)")
