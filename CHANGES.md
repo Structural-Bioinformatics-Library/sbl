@@ -1,12 +1,7 @@
 # 2.0.2
 - Web plugins launcher: add local and remote operating modes
-  - Local mode runs on port 8700 for single-user desktop use (no Nginx required)
-  - Remote mode runs on port 9000 behind Nginx with TLS, systemd service management, and dynamic routing via an auto-generated Nginx map
 - NGL/Three.js viewer: switch from a dedicated server process to static file serving (Nginx alias in remote mode, FastAPI StaticFiles mount in local mode)
 - Add production deployment files for sbl.inria.fr/plugins
-  - Nginx reverse-proxy configuration with WebSocket support for Panel/Bokeh
-  - systemd service unit for the web plugins launcher
-  - Server install script (`sbl-install-server.sh`) automating runtime directories, sudoers rules, Nginx setup, and service activation
 - Add file-locked port registry (ports 9100–9199) with stale-process reaping for robust concurrent session management
 - Update Plugin_manager user manual with detailed deployment stack documentation
 
