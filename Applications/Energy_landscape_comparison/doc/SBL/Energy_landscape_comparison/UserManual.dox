@@ -1,0 +1,464 @@
+/**
+\sbl_new_Conformational_package{Energy_landscape_comparison, F. Cazals and T. Dreyfus and D. Mazauric, This package package provides method to perform various comparisons of two samples energy landscapes\, taking into account the location of local minima\, their occupancy probabilities\, and possible their connections as encoded in  a transition graph.}
+*/
+
+/**
+\sbl_start_package_user_manual{Energy_landscape_comparison}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and D. Mazauric}
+
+\sbl_add_logo_legend{Energy_landscape_comparison}
+
+\tableofcontents
+
+This package package provides method to perform various comparisons of two samples energy landscapes, taking into account the location of local minima, their occupancy probabilities, and possible their connexsions as encoded in  a transition graph.
+
+\section sec-elc-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Comparing two (sampled) energy landscapes is of interest in various
+settings, e.g., to assess the coherence of two force fields for a
+given system (atomic, coarse grained), to compare two related systems
+(e.g. a wild type and mutant protein), or simply to compare
+simulations launched with different initial conditions (and check
+whether the same regions in conformational space have been visited).
+
+In comparing two landscapes, two categories of criteria are of
+interest, namely
+
+<ul>
+<li>
+features of the basins, in particular the local minima and their associated occupancy probabilities,
+called masses for the sake of genericity in the sequel.
+</li>
+
+<li> transitions between these basins.</li>
+</ul>
+
+This package provides methods to compare (sampled) energy landscapes,
+in two guises:
+<ul>
+<li>
+Earth Mover Distance: a comparison method exploiting
+  solely the location of local minima, and the masses of the basins.
+</li>
+
+<li> EMD with connectivity constraints: a comparison method also
+  taking into account the connectivity of the basins.</li>
+</ul>
+
+These functionalities are available in the programs \eql{\sblELCL} and \eql{\sblELCE}.
+
+
+
+\section sec-elc-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-elc-using-prereqs-tg Landscapes modeled as transition graphs
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+<p><b>Landscapes and vertex weighted TG.</b> In the sequel, we assume
+that the energy landscape (EL) is coded in a compressed transition
+graphs, as defined in section \ref sec-ca-landscapes . We also assume
+that each vertex is endowed with a mass, typically the volume or the
+occupancy probability of its catchment basin. The reader is also
+referred to the package dedicated to the construction of transition
+graph, see
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} .
+
+In the following we provide two comparison methods: the first one deals
+with features of the basins only, while the second one additionally exploits
+the information on transitions.
+
+<p><b>Basins and their masses.</b>Consider the basin \eql{B} of a local
+minimum.  Abusing notations, the footprint of the basin in the
+conformational space \eql{\calC} is also denoted \eql{B}. Denoting \eql{k_B} is
+the Boltzmann constant and \eql{Z} the partition function.
+
+
+<ul>
+
+<li> For small systems, the mass of the system may be obtained by
+  integrating the Boltzmann factor over the basin region, namely:
+
+\anchor eq-basin-weight
+\sbl_eqlc{w(B) = \frac{1}{Z} \int_B \exp{ \frac{-V(c)}{k_B T}} dc.}
+</li>
+
+<li>If minima are found by optimization (e.g., basin hopping), the \eql{w(B)}
+can be estimated using the eigenvalues of the Hessian (curvature)
+matrix evaluated at those points \cite wales2003energy .  Such a calculation
+amounts to focusing on the vibrational entropy of the system.</li>
+
+<li>If, on the other hand, the samples are obtained from a thermodynamic
+ensemble, as is typically the case for molecular dynamics and Monte
+Carlo procedures, Boltzmann weighting is automatically satisfied; the
+basin weight can correspondingly be estimated from the number of
+points \eql{n_B} falling in the basin region:
+
+\anchor eq-basin-weight-fraction
+\sbl_eqlc{w(B) = \frac{n_B}{n}.}
+</li>
+
+</ul>
+
+\subsection sec-elc-using-prereqs-emd Earth mover distance
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Consider two landscapes, for which masses of the basins have been computed.
+
+For the sake of exposure, we call these two landscapes the source
+landscape \eql{\PELsource} and the demand landscape \eql{\PELdemand}. We also
+denote \eql{n_s} and \eql{n_d}, respectively, their numbers of basins.
+
+The local minima and the associated basins of the source landscape are denoted
+\eql{s_i} and \eql{\basinof{s_i}}, respectively. For the demand landscape,
+local minima and basins are denoted \eql{d_j} and \eql{\basinof{d_j}}.
+
+We also assume that the weights of the basins have been
+computed. Denoting these
+\eql{\sbasinw} and \eql{\dbasinw} for a source and demand basin
+respectively, we define the sum of weights
+\eql{W_s  = \sum_i \sbasinw} and \eql{W_d = \sum_j \dbasinw}.
+Finally, so that the distance between the two aforementioned
+local minima is \eql{\dCalC(\PELsourcemin{i}, \PELdemandmin{j})}.
+
+To compare the two landscapes, we use the <em>earth mover distance</em>
+\cite rubner2000earth , which is a particular case of mass
+transportation \cite cedric2003topics . Intuitively, the technique
+fills basins in  the target (aka demand) landscape using mass from
+basins of the source landscape.
+A basin from \eql{\PELsource} can be split into several parts, and
+equivalently, a basin from \eql{\PELdemand} can be filled from several basins
+from \eql{\PELsource} (Fig. \ref fig-comparison-of-basins-energy-landscapes).
+Denote \eql{\flowij} the mass from 
+\eql{\basinof{s_i}\in \PELsource} moved into \eql{\basinof{d_j}\in \PELdemand}.
+The cost of moving \eql{\flowij} units of mass depends linearly on
+the distances between the minima \eql{\PELsourcemin{i}} associated with
+\eql{\basinof{s_i}} and
+\eql{\PELdemandmin{j}} associated with \eql{\basinof{d_j}}.
+A <em>transport plan</em> from \eql{\PELsource} to \eql{\PELdemand} is defined by
+triples \eql{(\PELsourcemin{i}, \PELdemandmin{j}, \flowij)}, with
+\eql{\flowij>0}. Note that there are at most \eql{n_s\times n_d} such triples.
+
+Finding the optimal i.e. least cost transport plan amounts to solving the following
+linear program (LP):
+
+\anchor eq-emd-lp
+\sbl_eqlc{
+LP
+\begin{cases}
+\mbox{Min} \sum_{i=1,\dots,n_s, j=1,\dots,n_d} \flowij \times \dCalC(\PELsourcemin{i}, \PELdemandmin{j})\\
+\sum_{i =1,\dots,n_s} \flowij = \dbasinw      &    \forall j \in 1,\dots,n_d, \\
+\sum_{j = 1,\dots,n_d} \flowij \leq \sbasinw & \forall i \in 1,\dots,n_s, \\
+\flowij \geq 0 & \forall i \in 1,\dots,n_s, \forall j \in 1,\dots,n_d.
+\end{cases}
+}
+
+The first equation is the linear functional to be minimized, while the
+remaining ones define linear constraints. In particular, the second
+one expresses the fact that every basin from \eql{\PELdemand} need to be
+filled, while the third one indicates that a basin from \eql{\PELsource}
+cannot provide more than it contains.
+(To simplify matters, we have
+assumed that \eql{W_s \geq W_d}. Handling the case \eql{W_s < W_d} poses no
+difficulty, and the reader is referred to \cite rubner2000earth .)
+
+
+Based on this linear program, we introduce
+the <em>total number of edges</em>,
+the <em>total flow</em>,
+the <em>total cost</em>, and
+their ratio, known as the <em>earth mover distance</em>
+\cite rubner2000earth :
+
+\anchor eq-emd-lp-dist
+\sbl_eqlc{
+\begin{cases}
+\numedgesPemd = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowPemd = \sum_{i,j} \flowij,\\
+\costPemd =  \sum_{i,j} \flowij \dCalC(\PELsourcemin{i}, \PELdemandmin{j}),\\
+\distPemd = \costPemd / \flowPemd.
+\end{cases}
+}
+
+\sbl_begin{remark}
+If the sum of basins from both landscapes match i.e.
+are identical, then the LP is symmetric. If not, one should consider solving
+the two LP.
+\sbl_end{remark}
+
+
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing two energy landscapes \eql{\PELsource} and \eql{\PELdemand}, fig-comparison-of-basins-energy-landscapes, 300}
+The landscape \eql{\PELsource} is partitioned into the basins
+associated to its local minima (three of them on this example), and
+likewise for \eql{\PELdemand} (four local minima).  Comparing the
+landscapes is phrased as a mass transportation problem on the
+bipartite graph defined by the two sets of minima. Note that sets of
+connected basins from the top landscape are mapped to connected basins
+of the bottom landscape.
+\sbl_end_fig
+
+\subsection sec-elc-using-prereqs-wcc Earth mover distance with connectivity constraints
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+The previous comparison ignores transitions
+between local minima. To take these  connections into account, we modify
+the method by imposing connectivity constraints to transport plans.
+To see whether a transport plan is valid, pick <em>any</em> connected
+subgraph \eql{S} from \eql{\PELsource} -- that is \eql{S} connects selected local
+minima in \eql{\PELsource}. Let \eql{D} be the set of vertices from
+\eql{\PELdemand} such that for each vertex \eql{d_j} in \eql{D}, there is at least
+one edge emanating from a vertex \eql{s_i} of the subgraph \eql{S} with
+\eql{\flowij>0}. The transport plan is called valid iff the subgraph \eql{D}
+is also connected. We summarize this discussion with the following definition--see also
+(Fig. \ref fig-emd-LP-not-edge-connectivity-violated):
+
+
+\anchor def-tp-cc
+\sbl_begin{definition}
+A transport plan is said to respect connectivity constraints iff any
+connected set of basins from \eql{\PELsource} induces, through edges
+carrying strictly positive flow, a connected set of basins from \eql{\PELdemand}.
+\sbl_end{definition}
+
+An important remark is the following: a transport plan respecting
+connectivity constraints may not fully satisfy the demand. (It can
+actually be shown that there exist instance such that no transport
+plan fully satisfies the demand.)
+
+Since EMD-CC does not necessarily admit a solution
+ fully satisfying the demand, we define the problem
+<em>
+Earth Mover Distance with Cost and Connectivity Constraints
+ </em>:
+
+\anchor def-pb-emd-ccc
+\sbl_begin{definition} The problem EMD-CCC (maximum-flow under cost
+and connectivity constraints problem) aims at computing the largest
+volume of flow that can be supported respecting the connectivity
+constraints, and such that the total cost is less than a given bound
+C.
+\sbl_end{definition}
+
+
+Note that the previous definition calls for two algorithms:
+
+<ul>
+<li>
+algorithm \latex{\algoemdcccg}: computes
+a transport plan given a upper bound \eql{C} on the transport cost.
+</li>
+
+<li> algorithm \latex{\algoemdcccgi}: computes transport plans whose
+cost lies in a given interval.
+</ul>
+
+The latter algorithm actually has 2 recursion modes. To see which,
+assume that an interval \eql{[0,C_{max}]} of possible costs is
+given. The two modes are:
+
+<p><em> Recursion mode: refined.</em>
+Given two costs \eql{C_{inf}} and \eql{C_{sup}}, \latex{\algoemdcccg}
+is called three times for the different costs \eql{C_{inf}},
+\eql{C=(C_{inf}+C_{sup})/2}, and \eql{C_{sup}}. Then:
+
+<ul>
+<li> a) If the two total volumes of flow with cost \eql{C_{inf}} and \eql{C} are different, then
+\latex{\algoemdcccgi} is called with the interval \eql{[C_{inf},C]}.
+</li>
+
+<li> b) If the two total volumes of flow with cost \eql{C} and \eql{C_{sup}} are different,
+then \latex{\algoemdcccgi} is called with the interval \eql{[C,C_{sup}]}.</li>
+</ul>
+
+<p> <em>Recursion mode: coarse.</em> Similar to refined mode,
+except that  only option b) is considered.
+
+\sbl_begin_fig{emd-LP-not-edge-connectivity-violated.png, The solution of the linear program may not satisfy  connectivity constraints, fig-emd-LP-not-edge-connectivity-violated, 300}
+A transport plan between a source and a
+  demand graph each consisting of a linear chain of four vertices. The
+  vertices of the edge \eql{\{s_1,s_2\}} of the source graph export towards
+  the vertices \eql{d_1} and \eql{d_3} of the demand graph. The subgraph of
+  the demand graph induced by these vertices is not connected -- there
+  is no edge linking \eql{d_1} to \eql{d_3}.
+\sbl_end_fig
+
+
+
+
+\section sec-elc-using Using sbl-energy-landscape-comparison-euclid.exe and sbl-energy-landscape-comparison-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we specify the two programs
+sbl-energy-landscape-comparison-euclid.exe and sbl-energy-landscape-comparison-lrmsd.exe, which
+differ by the type of metric used to compare distances between the points associated to vertices
+defining the graphs.
+
+\subsection sec-elc-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<b>Main options. </b>
+\sbl_begin{options}
+\sbl_program_options_header{sbl-energy-landscape-comparison-euclid.exe}
+\sbl_program_option_string{--transition-graph, transition graph XML archives (used twice for target and source transition graphs)}
+\sbl_program_option_string{--with-connectivity-constraints, run Earth Mover Distance with connectivity constraints}
+\sbl_program_option_string{--symmetric-mode, when using connectivity constraints, moving also from target to source}
+\sbl_end{options}
+
+
+<b>Input.</b>
+
+\li (xml format, suffix tg.xml) The two transition graphs, built with the package
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} must be provided.
+
+\li Possibly, the options displayed above.
+
+<b>Main output. </b>
+
+\li (txt format, suffix log.txt) Main log file
+
+\li (xml format, suffix emd_engine.xml) Transport plan in xml format, from
+first landscape (say A) to the second landscape (say B)
+
+\li (xml format, suffix engine_symmetric.xml) As above, but for the transport plan from B to A
+
+\li (dot format, suffix transportation_plan.dot) Transportation plan
+in dot format, to be rendered with graphviz (dot, circo)
+
+\li (dot format, suffix transportation_plan_symmetric.dot) As above,
+but for the transport plan from B to A
+
+<b>Optional output. </b>
+<b>Comments.</b>
+
+
+
+
+
+\section sec-elc-algos Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-elc-algos-emd Earth mover distance
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Once the weights of basins have been computed, solving the linear
+program of Eq. (\ref eq-emd-lp) has polynomial complexity \cite karmarkar1984new . Practically, various solvers can be used, e.g. the
+one from the Computational Geometry Algorithms Library \cite cgal , <a
+href="http://sourceforge.net/projects/lpsolve"> lp_solve</a>, the <a
+href="http://www-304.ibm.com/ibm/university/academic/pub/page/ban_ilog_programming">CPLEX
+solver</a> from IBM, etc.  In the following, the algorithm solving the
+linear program of Eq. (\ref eq-emd-lp) is called \latex{\algoEMDLP} .
+
+
+\subsection sec-elc-algos-wcc Earth mover distance with connectivity constraints
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Finding transport plans respecting connectivity constraints turns out
+to be a hard combinatorial problem \cite cazals2016optimal . The problem
+is not in APX, which means that if \eql{\Pcc \neq \NPcc} holds, then,
+no polynomial algorithm with constant approximation factor exist.
+
+
+
+Following definition \ref def-tp-cc, we provide two algorithms:
+
+<ul>
+<li>
+\latex{\algoemdcccg}: computes a transport plan respecting connectivity constraints, given a bound C.
+</li>
+
+<li>
+\latex{\algoemdcccgi}: computes different transport plans for
+different bounds not given by the user.  More precisely, since the
+maximum cost is upper-bounded by \eql{C_{max}}, \latex{\algoemdcccgi}
+computes different flow solutions by calling \latex{\algoemdcccg} for
+different costs in the range [0,C-max] in a loop.  There are two
+different modes for determining such set of costs.
+</li>
+</ul>
+
+\sbl_begin{comment}
+However, a greedy algorithm providing admissible solutions respecting
+connectivity constraints, denoted \latex{\algoemdcccg} for 
+<em>earth   mover distance with cost and connectivity constraints</em>, has
+been reported in \cite cazals2016optimal .
+\sbl_end{comment}
+
+Using the previous algorithm(s), in a manner analogous to Eq. (\ref
+eq-emd-lp-dist), we define the
+<em>total number of edges</em>, the <em>total flow</em>, the <em>total
+  cost</em>, and their ratio:
+
+\anchor eq-emd-ccc-dist
+\sbl_eqlc{
+\begin{cases}
+\numedgesAemdccc = \sum_{i,j \mid \flowij > 0} 1,\\
+\flowAemdccc =  \sum_{i,j} \flowij,\\
+\costAemdccc = \sum_{i,j} \flowij \dCalC(\PELsourcemin{i}, \PELdemandmin{j}),\\
+\distAemdccc = \costAemdccc / \flowAemdccc.
+\end{cases}
+}
+
+\sbl_begin{remark}
+It can be shown that the Earth Mover Distance
+as defined by Eq. (\ref eq-emd-lp) yields a  metric,
+provided that  \eql{\dCalC} is itself a metric, and that the sum of
+weights for the source and the demand graphs are equal
+\cite rubner2000earth .
+On the other hand, the EMD with connectivity constraints fails to
+satisfy the triangle inequality \cite cazals2016optimal .  The EMD with
+connectivity constraints is not symmetric either, but is easily made
+so in taking a symmetric function of the one sided quantities.
+To assess this lack of symmetry, we introduce the following ratios,
+respectively geared towards the flow and the cost:
+
+\anchor eq-emd-cc-sym-ratio
+\sbl_eqlc{
+\begin{cases}
+\ratiosymFlow =
+\frac{ \min(\flowAemdccc(A, B), \flowAemdccc(B, A)) }{\max(\flowAemdccc(A, B), \flowAemdccc(B, A))}
+,\\ \\
+\ratiosymCost = \frac{ \min(\costAemdccc(A, B), \costAemdccc(B, A)) }{\max(\costAemdccc(A, B), \costAemdccc(B, A))}.
+\end{cases}
+}
+\sbl_end{remark}
+
+\section sec-elc-code Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sbl_ref_package{Energy_landscape_comparison}
+described above are based upon generic C++ classes, so that additional
+versions can easily be developed.
+
+In order to derive other versions, there are two important
+ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-elc-code-workflow-traits The Traits Class
+
+T_Energy_landscape_comparison_traits:
+
+\copydetails T_Energy_landscape_comparison_traits
+
+\subsection sec-elc-code-workflow-class The Workflow Class
+
+T_Energy_landscape_comparison_interface_workflow:
+
+\anchor fig-elc-workflow
+
+\dotfile sbl-energy-landscape-comparison-euclid__workflow.dot width=5cm
+
+
+\section sec-elc-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Energy_landscape_comparison/Energy_landscape_comparison.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Energy_landscape_comparison/jupyter.html
+
+
+
+\sbl_end_package_user_manual{Energy_landscape_comparison}
+*/

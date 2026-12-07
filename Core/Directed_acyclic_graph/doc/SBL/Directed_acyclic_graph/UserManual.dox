@@ -1,0 +1,186 @@
+/**
+\sbl_new_CADS_package{Directed_acyclic_graph, F. Cazals and T.Dreyfus, Data structure representing a Directed Acyclic Graph (DAG)}
+*/
+
+/**
+\sbl_start_package_user_manual{Directed_acyclic_graph}
+
+\sbl_add_logo_legend{Directed_acyclic_graph}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+\section dag-intro Introduction
+
+A partial order \f$ \prec \f$ is a relation which is reflexive,
+antisymmetric, and transitive. A set equipped with a partial order is
+called a partially ordered set, and can be represented by a <b>
+Directed Acyclic Graph (DAG)</b>.
+
+Each element of this set is represented by a vertex of the DAG. If
+there is a directed edge from u to v, then we say u is a \b parent of
+v and v is a \b child of u. If there is a directed path from u to v,
+we say u is an \b ancestor of v and v is \b descendant of u. 
+
+Consider two vertices u and v with u \f$\prec\f$ v. Note that there
+are two options for the semantics of the directed edge between u and v
+in the DAG:
+
+\li (i) The directed edge points from v to u: the roots of the DAG are
+the maximal elements of the partially ordered set, and we say the DAG
+is <em> maximal-root oriented </em>,
+
+\li (ii) The directed edge points from u to v: the roots of the DAG
+ are the minimal elements of the partially ordered set, and we say the
+ DAG is <em> minimal-root oriented </em>,
+
+By default, the DAG is maximal-root oriented, but it can be reverted
+to the minimal-root orientation one thanks to a tag in the class.
+
+\sbl_begin{example}
+Consider the following set of 5 sorted sets of integers:
+\f$\{\{0\},\{1\},\{2\},\{0, 1\},\{0, 1, 2\}\}\f$. If we associate to
+this set the partial order \f$\subset\f$, we obtain the DAG of
+Fig. \ref image-dag-max-poset-example "1" (maximal-root
+orientation). For example we have \f$\{\{0\}\subset\{0, 1, 2\}\}\f$,
+and we observe in the DAG that \f$\{0, 1, 2\}\f$ is an ancestor of
+\f$\{0\}\f$.
+\sbl_end{example}
+
+\anchor image-dag-max-poset-example 
+\image html "dag-max-poset-example.jpg"
+
+A <b>layered DAG</b> is a DAG such that each vertex is also endowed
+with an integer starting at 0, which we call a \b height in the
+sequel. The vertices having the same height are grouped onto layers,
+inducing a partition of the vertices of the layered DAG.
+
+This package provides classes representing a DAG and a layered
+DAG. For each class, the construction can be done in two ways:
+
+\li By <b> enumeration</b>: one constructs the DAG by providing the list of
+vertices and of ordered edges.
+
+\li By <b> inference</b>: one constructs the DAG by listing the vertices, and
+one directed edge is created for each pair of vertices with a parent -
+child relationship (see above for the distinction between parent -
+child and ancestor - descendant relationships).
+
+A functor is also provided for printing the DAG and the layered DAG in
+a Dot file, allowing the user to visualize it with the Graphviz
+software (see <a href="http://www.graphviz.org"> Graphviz homepage </a>).
+
+\sbl_begin{remark}
+This package is of special interest to represent so-called Hasse diagrams, 
+see e.g.  the  <a HREF="https://en.wikipedia.org/wiki/Hasse_diagram"> wikipedia page</a>.
+\sbl_end{remark}
+
+\section dag-implementation Implementation
+
+The main class is SBL::CADS::T_Directed_acyclic_graph
+< \sbl_tparam{VertexProperty}, \sbl_tparam{EdgeProperty} >, and relies upon an
+adjacency graph from the Boost Graph Library (BGL) (see the <a
+href=http://www.boost.org/doc/libs/1_37_0/libs/graph/doc/adjacency_list.html>
+BGL adjacency_list user manual </a>). The two template parameters of
+the SBL::CADS::T_Directed_acyclic_graph class are two template parameters
+of the BGL adjacency_list, the other ones being fixed :
+
+ \li \sbl_tparam{VertexProperty}: the property attached to the vertices.
+
+ \li \sbl_tparam{EdgeProperty}: the property attached to the edges. 
+
+Note that default properties are provided for both vertices and edges
+when no particular data has to be attached.
+
+The fixed template parameters are:
+
+\li The container type for out-going edges: a list type is used, to
+allow the efficient removal of edges in the DAG, without invalidating
+the iterators (see the <a
+href=http://www.boost.org/doc/libs/1_37_0/libs/graph/doc/adjacency_list.html>
+BGL adjacency_list user manual </a>).
+
+\li The container type for vertices: a list type is used, similarly to
+ vertices.
+ 
+\li The type of edges: this type is \em bidirectional in our case. Note that
+whatever the convention on the semantics of ordered edges, this allows
+accessing in-going (parents) and out-going (children) edges associated
+with a particular node.
+
+\li the properties of the graph and the container type of edges: these
+are the default parameters (see the <a
+href=http://www.boost.org/doc/libs/1_37_0/libs/graph/doc/adjacency_list.html>
+BGL adjacency_list user manual </a>).
+
+An example is provided in the \ref dag-example section.
+
+The class SBL::CADS::T_Directed_acyclic_graph_with_layers
+ <\sbl_tparam{VertexProperty}, \sbl_tparam{EdgeProperty}>, inherits from
+ SBL::CADS::T_Directed_acyclic_graph, and implements the layered DAG data
+ structure.
+
+Note that the layer based structure modifies the behavior of several
+overloaded methods, ad mentioned in the reference manual of
+SBL::CADS::T_Directed_acyclic_graph_with_layers. An example is provided in
+the \ref layer-dag-example section.
+
+Finally, the class SBL::CADS::T_Directed_acyclic_graph_dot_output
+ <\sbl_tparam{VertexProperty}, \sbl_tparam{EdgeProperty}> allows to print into
+ an output stream both data structures in the Dot format.
+
+\subsection dag-implementation-dependencies Dependencies
+
+This package has no internal dependency. 
+
+The only external dependency is the Boost library, for the graph
+representation (BGL library) and for customized iterators over
+vertices and edges of the DAG (Boost.Iterator library). Note that
+these two Boost libraries are generic and consist only of C++ header
+files.
+
+Note also that for visualizing a DAG in Dot format, one should install
+Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
+</a>).
+
+\section dag-examples Examples
+
+Following the two construction modes mentioned in the Introduction,
+this section provides two examples to build a DAG:
+
+\li First example: by enumeration -- see above.
+
+\li Second example: by inference of the 
+parent - child relationship, based on a functor.
+
+\subsection dag-example Directed_acyclic_graph example
+
+ This example presents the SBL::CADS::T_Directed_acyclic_graph
+ <\sbl_tparam{VertexProperty}, \sbl_tparam{EdgeProperty}> class. A DAG is
+ built from the partially ordered set of the example 1, and then
+ printed in Dot format. Note that the DAG is maximal-root oriented,
+ meaning that the largest sets of integers or at the roots of the DAG.
+
+ \include example_directed_acyclic_graph.cpp
+
+\subsection layer-dag-example Directed_acyclic_graph_with_layers example
+
+This example presents the
+ SBL::CADS::T_Directed_acyclic_graph_with_layers <\sbl_tparam{VertexProperty},
+ \sbl_tparam{EdgeProperty}>. Let a protein complex consists of a set of
+ protein types, a type being represented by a string. In a protein
+ complex, the protein types are sorted by the lexicographic order.  We
+ consider the partial order on the set of protein complexes defined by
+ the strict inclusion: \f$ \prec \equiv \subsetneq\f$.
+
+The example loads a set of protein complexes from an input file,
+constructs the layered DAG of this set, where the height of a protein
+complex is the number of proteins it contains. Finally, the
+corresponding graph is printed on the standard output in the Dot file
+format. Note that the DAG is maximal-root oriented, meaning that the
+largest sets of proteins or at the roots of the DAG.
+
+ \include example_directed_acyclic_graph_with_layers_partially_ordered_set.cpp
+
+\sbl_end_package_user_manual{Directed_acyclic_graph}
+*/

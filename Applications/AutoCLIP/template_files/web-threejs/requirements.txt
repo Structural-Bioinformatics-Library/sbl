@@ -1,0 +1,6 @@
+# Python packages for this AutoCLIP Panel web plugin: pip install -r requirements.txt
+# The 3D viewer loads three.js 0.161.0 from unpkg.com.
+panel>=1.8.2,<2
+plotly>=6.4,<7
+pandas>=2.3,<3
+pymupdf>=1.24

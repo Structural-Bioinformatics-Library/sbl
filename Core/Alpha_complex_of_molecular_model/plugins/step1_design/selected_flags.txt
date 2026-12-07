@@ -1,0 +1,7 @@
+-f,,,isInputStructure
+-a
+-v
+-e
+-t
+-c
+-d

@@ -1,0 +1,17 @@
+/**
+\sbl_new_GT_package{Morse_Smale_Witten_chain_complex, F. Cazals and T. Dreyfus and C. Roth, Data structure and algorithms for building the Morse Smale Witten Chain Complex from an elevated graph}
+*/
+
+/**
+\sbl_start_package_user_manual{Morse_Smale_Witten_chain_complex}
+
+
+\sbl_add_logo_legend{Morse_Smale_Witten_chain_complex}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
+
+\tableofcontents
+
+Under construction...
+
+\sbl_end_package_user_manual{Morse_Smale_Witten_chain_complex}
+*/

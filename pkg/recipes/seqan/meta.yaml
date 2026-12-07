@@ -1,0 +1,33 @@
+# This file created by conda-build 3.17.6
+# meta.yaml template originally from:
+# /Users/ci/conda-recipes/seqan, last modified Tue Jan 15 14:52:09 2019
+# ------------------------------------------------
+
+package:
+    name: seqan-library
+    version: 2.4.0
+source:
+    fn: seqan-library-2.4.0.tar.xz
+    url: https://github.com/seqan/seqan/releases/download/seqan-v2.4.0/seqan-library-2.4.0.tar.xz
+build:
+    number: '0'
+    script: cp -r include share $PREFIX
+    string: '0'
+about:
+    description: 'SeqAn contains a header only library and some associated tools.
+
+        This package does *not* contain those tools, but only the library
+
+        (the files in `include` and `share`).
+
+        '
+    dev_url: https://github.com/seqan/seqan
+    home: https://www.seqan.de
+    license: BSD-3-Clause
+    license_file: share/doc/seqan/LICENSE
+    summary: SeqAn is a C++ library for the analysis of biological sequence data.
+extra:
+    copy_test_source_files: true
+    final: true
+    recipe-maintainers:
+        - aseyboldt

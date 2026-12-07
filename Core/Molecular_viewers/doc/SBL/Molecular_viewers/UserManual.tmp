@@ -1,0 +1,108 @@
+/**
+\sbl_new_IO_package{Molecular_viewers, F. Cazals and T. Dreyfus, Data structures and framework for writing visualization files for molecular softwares.}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_viewers}
+
+\sbl_add_logo_legend{Molecular_viewers}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+Here, you should provide the user manual of your package.
+
+
+The program \VMD is used to visualize various output results, be they
+collections of atoms extracted from PDB files, or geometric
+constructions related to the particular problem being solved
+(molecular interfaces, binding patches, coarse-grain approximations,
+etc). The vizualisation state format of \VMD is used for storing the
+output.
+
+<p> Note that two categories of objects are printed in a \VMD
+output file:
+
+\li objects containing atoms directly loaded from a PDB file. These objects are amenable
+to the usual coloring and selection mechanisms provided by \VMD .
+
+\li objects containing simple primitives (balls, line segments,
+polygons, etc) provided by \VMD .
+
+<p> Note also that in representing atoms with balls, several sets of radii
+may be used:
+
+\li van der Waals radii provided by \VMD (based on the element type);
+
+\li group radii,   as defined in section  \ref def-atomic-radii;
+
+\li expanded group radii used to represent solvent accessible models, 
+as defined in section \ref def-SAS-model.
+
+
+This multiplicity of choices imposes a specific processing to
+visualize an atom in its expanded solvent accessible
+representation. Consider for example \sbl_eql{C_{\alpha}} carbons to be
+visualized, upon being viewed identified by an application such as
+\sfmintervor or \sfmpatchencoding. The visualization instructions dumped by a
+program (from \sfmintervor or \sfmpatchencoding) into the \VMD file to be loaded by
+<em> Load state</em>, are as follows:
+
+\fc{3.1 and stuff: too detailed; we are in a user}
+
+\verbatim
+set sel [atomselect top "name CA"]
+$sel set radius 3.1
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \sbl_eql{C_{\alpha}} atom. Note that this latter
+radius comes from the program itself (to be precise, from the
+package \sbl_ref_package{ParticleAnnotator}), rather than from \VMD .
+
+\toblue{check the following}
+
+The \SBL library also provides a number of plugins for \VMD that can
+be automatically installed as specified in section \ref
+install-advanced-vmd . Two important plugins are:
+
+\li Fast Load : a plugin to load visualization state files faster than with the 
+load option. This is mandatory for the output \VMD files created by
+programs of the  \SBL, which typically contains detailed geometric descriptors.
+
+\fc{below: link to files with the group radii etc?}
+
+\fc{default = radii of VMD or our group radii?}
+
+\li Atomic Group Radii : a plugin to modify the radii of the atoms of
+the current VMD molecule. To see why, recall that \SBL library use
+specific radii for the atoms, in particular so-called group radii.
+
+default = ???
+
+It is also possible to add a constant value to all radii, e.g 1.4
+\sbl_eql{\AA} for the SAS model.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In \PyMOL, this action corresponds to make a
+selection of all the atoms sharing the same radius, and to set to the
+new radius associated to the selection:
+
+\verbatim
+cmd.select('sele', "element C and name CA")
+cmd.alter('sele', "vdw=3.1")
+cmd.rebuild()
+cmd.delete('sele')
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \sbl_eql{C_{\alpha}} atom. The third operation
+rebuilds the visual objects so as to see the spheres with the new
+radii, and the last operation removes the selection.
+
+
+\sbl_end_package_user_manual{Molecular_viewers}
+*/

@@ -1,0 +1,9 @@
+points-file           = data/himmelbleau_sampling.txt
+energies              = data/himmelbleau_heights.txt
+from-sampling         = true
+num-neighbors         = 8
+persistence-threshold = 10
+verbose               = 2
+output-prefix         = IMPLICIT
+log                   = true
+directory-output      = results

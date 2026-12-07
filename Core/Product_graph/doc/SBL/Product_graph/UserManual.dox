@@ -1,0 +1,16 @@
+/**
+\sbl_new_CADS_package{Product_graph, F. Cazals and T. Dreyfus, Data structures for building the product graph of two input graphs}
+*/
+
+/**
+\sbl_start_package_user_manual{Product_graph}
+
+\sbl_add_logo_legend{Product_graph}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Product_graph}
+*/

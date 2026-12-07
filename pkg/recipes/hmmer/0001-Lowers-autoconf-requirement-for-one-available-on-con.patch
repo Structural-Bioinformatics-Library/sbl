@@ -1,0 +1,26 @@
+From ef7dad43b319935b7921e7e07088ee2d68adfe9f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?=
+ <clebreto@clebreto-MacBook-Pro.local>
+Date: Wed, 30 Nov 2022 20:44:02 +0100
+Subject: [PATCH] Lowers autoconf requirement for one available on conda
+
+---
+ configure.ac | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 4a19b66d..62af6970 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -55,7 +55,7 @@
+ ################################################################
+ # Autoconf 2.61 (circa 2006) has a bug in AC_FUNC_FSEEKO; don't use it.
+ # 2.63 was released in 2008.
+-AC_PREREQ([2.71])
++AC_PREREQ([2.69])
+ 
+ # Our extra macros are with Easel, in easel/m4.
+ # It's sort of standard to expect them in m4/, don't
+-- 
+2.37.1 (Apple Git-137.1)
+

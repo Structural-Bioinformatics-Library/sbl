@@ -1,0 +1,108 @@
+/**
+\sbl_new_CSB_package{Secondary_structure_identification, F. Cazals and S. Guo, Secondary structure elements of proteins with DSSP 4 computed in memory from backbone coordinates}
+*/
+
+/**
+\sbl_start_package_user_manual{Secondary_structure_identification}
+
+\sbl_add_logo_legend{Secondary_structure_identification}
+
+\sbl_add_authors{F. Cazals and S. Guo}
+
+\tableofcontents
+
+
+\section sec-Secondary_structure_identification-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package labels the residues of a protein with the secondary structure elements of DSSP 4 \cite hekkelman2025dssp,
+after Kabsch and Sander \cite kabsch1983dictionary:
+\li G, H, I: 3-10, alpha and pi helices;
+\li P: PPII helices;
+\li B, E: beta bridge and extended strand;
+\li S: bend;
+\li T: turn;
+\li '-': none.
+
+The labels are computed in main memory from the N, CA, C and O atoms, so that a sampler can call DSSP on
+every conformation it produces: no file is written, no process is started, and no mmCIF dictionary is
+needed. On a 40-residue chain a call takes well under a millisecond, where running \c mkdssp on a PDB
+file takes about a second.
+
+
+\section sec-Secondary_structure_identification-algo Algorithm and code
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The engine is the code of DSSP 4.5.5 (https://github.com/PDB-REDO/dssp, tag v4.5.5), shipped with the
+SBL under its BSD-2-Clause license:
+\li <b>SSE_DSSP4_upstream.hpp</b>: upstream \c dssp.hpp and \c dssp.cpp in one header, in namespace
+\c SBL::CSB::dssp4. The secondary structure assignment (H-bond energies, bridges, ladders, sheets,
+helices, polyproline helices, turns, bends) is unchanged. The input is a vector of backbone residues
+instead of a libcifpp datablock. Surface accessibility, chi angles, disulfide bonds (which only rename
+cysteines in the sequence column), the PDB header lines and the file writers are removed. The header
+lists every change.
+\li <b>SSE_DSSP4.hpp</b>: the SBL interface. \c SSE_DSSP4::compute() takes one \c DSSP4_residue per
+residue (chain, number, name, N, CA, C, O), in chain order, and returns one \c DSSP4_annotation per
+residue: the label, a chain break flag, phi and psi, the two best N-H-->O and O-->H-N H-bonds (partner
+and energy), the helix flags, the beta-bridge partners with their ladder and sheet, the bend, and the
+TCO, kappa and alpha of a DSSP file. The counts and histograms of the header of a DSSP file come as a
+\c DSSP4_statistics. \c SSE_DSSP is the enumeration of labels.
+
+DSSP reads atoms as \c mkdssp does when it is given the same coordinates: the amide H is placed from
+the previous C=O, a chain break is a C-N distance above 2.5 A, and chains are named in the order they
+appear. A caller that reads a PDB file with alternate locations gets the labels of \c mkdssp by giving,
+for each atom, its last record.
+
+
+\section sec-Secondary_structure_identification-program Program
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\c sbl-sse-dssp.exe reads a PDB or mmCIF file and writes the DSSP file of its polypeptide chains:
+
+\verbatim
+sbl-sse-dssp.exe -f 1pga.pdb -o 1pga.dssp
+sbl-sse-dssp.exe -f 4ge2.pdb --load-chains A > 4ge2_A.dssp
+\endverbatim
+
+The file is read by the loader of \c sbl-protein-info.exe, with its options: \c --load-chains for a
+subset of chains, \c --alternate and \c --occupancy-policy for alternate locations. A chain with missing
+residues is accepted: DSSP reports the breaks. Without \c --output, the file goes to the standard
+output and the log of the loader to the standard error. \c --min-pp-stretch is the minimal length of a
+PPII helix, 2 or 3 (the default, as \c mkdssp).
+
+The output is the legacy DSSP format of <tt>mkdssp --output-format dssp</tt>, column for column
+(\c SSE_DSSP4_legacy_writer.hpp): the header with the counts of H-bonds and the histograms, then one
+line per residue with the secondary structure, the helix flags, the bend and chirality, the bridge
+partners and sheet label, the four H-bonds, TCO, kappa, alpha, phi, psi and the CA. What the built-in
+DSSP does not compute is left empty:
+\li the ACC column and the accessible surface of the header are 0;
+\li a cysteine is always \c C (no SS-bridge letter), and the number of SS-bridges is 0;
+\li the HEADER, COMPND, SOURCE and AUTHOR lines are blank.
+
+Two differences with \c mkdssp come from the reader. For an atom with alternate locations, \c mkdssp
+keeps the last record, the SBL loader the one of highest occupancy, or that of \c --alternate; the
+backbones, then the angles and H-bond energies, may differ on those residues. By default the loader
+skips HETATM records, so that a modified residue written as HETATM (MSE, for instance) is a gap.
+
+
+\section sec-Secondary_structure_identification-tests Tests
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\c test_sse_dssp4 runs \c sbl-sse-dssp.exe on five structures taken from the Loop_sampling package
+and kept in \c tests/data (1QX8, 7QIG, 4ABM, 2RBT with alternate locations, 4GE2 with two chains and gaps)
+and compares each file, line by line, with the output of \c mkdssp 4.5.5 kept in \c tests/data. The date, the PDB header lines, the
+accessible surface, the ACC column and the SS-bridge letters are left out of the comparison. 2RBT is
+run with <tt>--alternate B</tt>; the four lines around Arg 166, whose CA has a third alternate
+location, may differ. The test also checks the letter conversions of \c SSE_DSSP and the report of bad
+input. It needs \c sbl-sse-dssp.exe to be built (CMake variable \c SBL_SSE_DSSP_EXE).
+
+
+\section sec-Secondary_structure_identification-license License of DSSP
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+DSSP is Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute, and is distributed under the
+BSD-2-Clause license. The full text is in \c LICENSE-DSSP.txt at the root of this package; it must be
+reproduced with any binary distribution that contains this code.
+
+\sbl_end_package_user_manual{Secondary_structure_identification}
+*/

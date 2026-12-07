@@ -1,0 +1,15 @@
+[Unit]
+Description=Reload Nginx after SBL plugin map change
+Documentation=https://sbl.inria.fr
+
+# Only meaningful when Nginx is running.
+Requires=nginx.service
+After=nginx.service
+
+[Service]
+Type=oneshot
+
+# Small delay so back-to-back writes (start + stop in quick succession)
+# coalesce into a single reload.
+ExecStartPre=/bin/sleep 0.3
+ExecStart=/bin/systemctl reload nginx

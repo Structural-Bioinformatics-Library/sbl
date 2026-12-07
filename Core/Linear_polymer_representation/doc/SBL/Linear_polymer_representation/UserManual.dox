@@ -1,0 +1,383 @@
+/**
+\sbl_new_CSB_package{Linear_polymer_representation, G. Carri&egrave;re and F. Cazals and C. Robert, Generic implementation for linear polymers}
+*/
+
+/**
+\sbl_start_package_user_manual{Linear_polymer_representation}
+
+\sbl_add_logo_legend{Linear_polymer_representation}
+
+\sbl_add_authors{G. Carri&egrave;re and F. Cazals and C. Robert}
+
+\tableofcontents
+
+
+\section sec-Linear_polymer_representation-intro Introduction: linear polymers and associated iterators
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The current package is used to represent the two main classes of biomolecules offered in the SBL:
+
+\li Polypeptide chains and proteins: see the package \sbl_ref_package{Protein_representation}.
+
+\li Nucleic acids: see the package \sbl_ref_package{Nucleic_acid_representation}.
+
+The main goal is to provide a coherent interface in term of iterators, to easily access all relevant pieces of information
+via iterators:
+
+\li residues,
+\li atoms,
+\li atoms in residue,
+\li backbone torsion angles,
+\li side chain torsion angles.
+
+
+
+\section sec-Linear_polymer_representation-concepts Concepts and prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Linear_polymer_representation-reps Representations for polymers and their atoms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p><b> Biomolecules: a mix of geometry, topology, biophysics, and biology.</b>
+Biomolecules in general and polypeptide chains (PC in this package) in
+particular are complex objects. Their description indeed involves
+
+\li topological information i.e.  the covalent bonds -- see also \sbl_ref_package{Molecular_covalent_structure},
+
+\li geometric information i.e. the coordinates which may be Cartesian or internal
+-- see also \sbl_ref_package{Molecular_coordinates} ,
+
+\li biophysical annotations inherently associated to the PCs:
+the hierarchical organization of PCs (atoms, amino-acids, whole chain),
+and also selected annotations (e.g. secondary structures).
+(See also \sbl_ref_package{Molecular_system} for data structures giving access to such pieces of information.)
+
+It should be stressed that these three categories of information exist independently
+and may be used independently. For example:
+
+\li The study of interfaces within protein complexes using space filling models
+(solvent accessible models) only require lists of atoms and their radii.
+See e.g. the applications
+\sbl_ref_package{Space_filling_model_interface_finder} and
+\sbl_ref_package{Space_filling_model_interface}.
+
+\li The study of conformations, say in the context of the exploration
+of potential (and free) energy landscape requires
+geometric and topological information to compute energies
+See e.g. the packages
+\sbl_ref_package{Molecular_potential_energy}
+and \sbl_ref_package{Landscape_explorer} .
+
+
+<br><p><b> Indices.</b>
+As detailed in Section \ref mcs-creation-atoms-indices, 
+the manipulation of atoms involves the following sets of indices:
+
+\li Serial number: from the PDB/cif file,
+\li Atomid: consecutive indices assigned by the file reader/molecular system loader,
+\li Linear position: atom position in the structure, once gaps havebeen removed.
+
+\li Particle representation, aka Vertex id: vertex id of the atom in
+the boost graph used to represent the molecular topology. This type is
+provided by the graph library used, boost graph in our case.
+
+
+Finally, recall that an atom is termed <em>embedded </em> if it has
+Cartesian coordinates. In particular, all missing atoms in a PDB files
+are stored in the graph representing the molecule, but are not
+embedded.
+
+
+\sbl_begin{remark} As detailed in the package \sbl_ref_package{ESBTL}, we use the libraries
+ESBTL and 
+<a HREF="https://github.com/PDB-REDO/libcifpp"> libcifpp</a> to parse PDB/mmCIF files.  Doing so, atom ids are set as follows:
+\verbatim
+class PDBFileParser : defines  int mAtomID = 0; (class member)
+Function PDBFileParser::ParseCoordinate(int modelNr) performs the increment: ++mAtomID;
+\endverbatim
+\sbl_end{remark}
+
+<br><p><b> Concepts.</b>
+We briefly review the main concepts used in this package, and refer
+the user to the template parameters of the class
+SBL::CSB::T_Linear_polymer_representation  for precise definition. These concepts are:
+
+\li residue: the basic building block of a linear polymer, that is amino acids (proteins) or nucleotides (nucleic acids).
+
+\li backbone trace: the vector of atom names constituting the pattern, which when repeated, defines the backbone
+of the biopolymer.  For proteins, the trace consists of the triple of atoms "N", "CA", "C".
+
+\li molecular covalent structure (MCS): the covalent structure used to store the molecular graph. See the
+package \sbl_ref_package{Molecular_covalent_structure}.
+
+\li chain:  instance(s) of  (MCS)
+
+\li conformation: the data structure used to access coordinates, see the package
+\sbl_ref_package{Molecular_conformation}.
+
+
+\li Dihedral_angles_map_type: the map used to name the dihedral angles found on the backbone of the biopolymer.
+NB: this is a static data member which is initialized in the derived classes.
+
+\sbl_begin{example}
+For proteins, one has:
+\verbatim
+        Base::s_da_map =  {
+          {P_phi, std::make_tuple("C", "N", "CA", "C")},
+          {P_psi, std::make_tuple("N", "CA", "C", "N")},
+          {P_omega,std::make_tuple("CA", "C", "N", "CA")}
+        };
+\endverbatim
+And for nucleic acids:
+\verbatim
+        Base::s_da_map =  {
+          {NT_alpha,   std::make_tuple("O3'", "P",   "O5'", "C5'")},  // O3' here is in residue i-1
+          {NT_beta,    std::make_tuple("P",   "O5'", "C5'", "C4'")},
+          {NT_gamma,   std::make_tuple("O5'", "C5'", "C4'", "C3'")},
+          {NT_delta,   std::make_tuple("C5'", "C4'", "C3'", "O3'")},
+          {NT_epsilon, std::make_tuple("C4'", "C3'", "O3'",   "P")},  // here P is in residue i+1
+          {NT_zeta,    std::make_tuple("C3'", "O3'",   "P", "O5'")},  // here P and O5' are in residue i+1
+          //The following are the orientation dihedral "Chi" for pyrimidine/purine bases
+          {NT_pyr,     std::make_tuple("O4'", "C1'",  "N1",  "C2")},  // same as Chi (pyrimidine base)
+          {NT_pur,     std::make_tuple("O4'", "C1'",  "N9",  "C4")}   // same as Chi (purine base)
+        };
+\endverbatim
+\sbl_end{example}
+
+
+<br><p><b> Iterators.</b>
+Iterators used to access a <em> named</em> piece of information are implemented using
+<a HREF="https://www.boost.org/doc/libs/1_88_0/libs/iterator/doc/filter_iterator.html"> boost filtered iterators</a>.
+
+Let us take two examples:
+
+\li Heavy atoms: the filter iterator uses a predicate targetting non hydrogen atoms:
+\verbatim
+ typedef boost::filter_iterator<Is_Heavy, Atoms_iterator>                      Heavy_iterator;
+\endverbatim
+
+\li Iterator providing torsion angles of a given type (cf types given in the map Dihedral_angles_map_type):
+the filter iterator uses a predicate
+ <em>has_type()</em> indicating wither the instance's type matches
+that if the in the aforementioned Dihedral_angles_map_type
+
+\verbatim
+typedef boost::filter_iterator<Is_Chosen_angle,  Dihedral_angle_const_iterator>   Chosen_angle_const_iterator;
+\endverbatim
+
+
+\section sec-Linear_polymer_representation-TA-algos Torsion angles: generic algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Linear_polymer_representation-ta-bb Backbone torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Notations.</b>
+Since we deal with branched polymers, we assume the following quantities are
+well defined:
+
+\li \latex{\traceBB}: the backbone trace, whose size is denoted \eql{s}. Example: \eql{[N, CA, C]} for a protein, with \eql{s=3}.
+
+\li \latex{\traceSC}: the side chain trace, that is the list of heavy atoms on the side chain.
+
+A dihdedral angle is defined by a 4-tuple, corresponding in practice
+to four atoms of the molecular covalent structure (a boost graph).
+Given a covalent structure and a specific covalent angle, the goal is
+therefore to have a generic procedure to identifying these four atoms.
+
+<br><p><b> BB torsion angles.</b>
+For a backbone trace of size \eql{s} and omitting the first and last
+residues, there are exactly \eql{s+1} torsion angles involving the \eql{s}
+atoms of that residue (Fig. \ref{fig:bb-torsion-angles}).
+
+Indexing the atoms of the backbone trace with \eql{s\in [0,s-1]}, these
+torsion angles are as follows:
+
+\li The first one uses rotates around the covalent bond connecting
+the residue to the previous one.
+Its first atom has offset -2.
+
+\li The last one rotates around
+the covalent bond connecting the residue to the next one.
+Its first atom has offset \eql{s-2}
+
+In total, we therefore get \eql{s-2+2+1=s+1} angles.  Note that for
+proteins, these two extreme torsion angles correspond to the \eql{\omega}
+angles with the a.a. preceding and following the one of interest.
+
+\sbl_begin{observation}
+Given an offset \eql{o\in [-2,s-1]}, the  first atom defining the four tuple of a torsion angle is \eql{\traceBB[ (s+o) \mod s]}.
+\sbl_end{observation}
+
+Assuming \eql{s\geq 2},  find a torsion  faces 3 cases (only two for proteins):
+
+\li Atoms in \eql{res_{i-1}} and \eql{res_{i}},
+\li Atoms in \eql{res_{i}} only,
+\li Atoms in \eql{res_{i}} and \eql{res_{i+1}}.
+
+Therefore it suffices to provide 3 functions:
+
+\li \latex{\codecx{Find\_slice\_in\_previous\_residue}}(offset\_slice)
+\li \latex{\codecx{Find\_slice\_in\_current\_residue}}(offset\_slice)
+\li \latex{\codecx{Find\_slice\_in\_next\_residue}}(offset\_slice)
+
+
+\anchor fig-bb-torsion-angles
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/backbone-torsion-angles.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> Backbone torsion angles with a backbone trace of size \eql{s}: \eql{s+1} angles.  </b>
+Application: 4 torsion angles for a protein since its backbone trace is \eql{[N, CA, C]}
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-Linear_polymer_representation-ta-sc Side chain torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The description above applies to a side chain whose atoms
+are linearly ordered.
+
+In that case, we assume that the table
+\latex{\traceSC} contains this linear ordering.
+
+
+\section sec-Linear_polymer_representation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Linear_polymer_representation-generic Generic functions and accessors
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> (Important) accessors.</b>
+The implementation of the generic functions presented in the previous section  use the following generic accessors:
+
+The following comments are in order:
+\li Atoms iterators return const references, as one should not be able to modify atoms from
+Molecular_system.
+
+\li Residue_atoms_iterator sanity checks that atoms are present in the covalent structure
+by fetching their corresponding nodes using their serial atom number
+
+\li Getting atoms using atom names through get_atom() and get_incident_atom() return a <bool, Atom *>
+pair to cover the case where the atom is not found.
+
+
+\sbl_begin{example}
+\verbatim
+inline std::pair<bool, const Atom*> get_atom(const std::string& atom_name, const Residue& res) const;
+inline std::pair<bool, const Atom*> get_incident_atom(const std::string& incident_atom_name, const Atom& atom) const;
+inline std::pair<bool, FT> get_backbone_torsion_angle(int offset_starting_atom, const Residue& res) const;
+\endverbatim
+\sbl_end{example}
+
+\subsection sec-Linear_polymer_representation-sc Side chains and their torsion angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The backbone trace mentioned above enables processing coherently proteins and nucleic acids.
+
+Side chains tough requires a specific processing. However, the following is a generic iterator
+used to process all sides chains coherently:
+\verbatim
+  //! \brief Generic dihedral angle iterator for arbitrary ordred atom chain
+      class Ordered_chain_iterator;
+\endverbatim
+
+The ordered chain iterator is given an atom names list, corresponding to the side chain, to follow from a starting atom.
+Each consecutive 4-tuple of atoms encountered by the iterator is then returned as a dihedral angle of the side chain.
+
+At each step the next atom is searched using its name among the incident atoms of the current atom.
+This process stops when the next atom in the list is not embedded or the end of the list is reached,
+at which point all available dihedral angles of the side chain have been covered and an iterator end is returned.
+
+
+The reader is referred to  the  following classes for more details:
+\li class SBL::CSB::T_Polypeptide_chain_representation of the package \sbl_ref_package{Protein_representation},
+\li class SBL::CSB::T_Nucleic_acid_representation of the package \sbl_ref_package{Nucleic_acid_representation}.
+
+
+\subsection sec-Linear_polymer_representation-cons Construction
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The reader is referred to the following resources for the construction of linear polymers:
+
+\li package  \sbl_ref_package{Molecular_covalent_structure} , section \ref mcs-inst of the package,
+\li package \sbl_ref_package{Biomolecular_complex}
+
+\subsection sec-Linear_polymer_representation-advanced Advanced
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Coordinates in two guises.</b>
+The \eql{xyz} coordinates are accessible in two guises:
+
+\li Coordinates from the atom of the molecular system. These coordinates are static are do not change over time in the course
+of a simulation.
+
+\li Coordinates from the Conformation type defined in the traits class. These are the coordinates
+which may change over time. Note that the float type used for these coordinates may be a type supporting
+arbitrary precision -- as in the package \sbl_ref_package{Tripeptide_loop_closure}.
+
+This explains the following design:
+\code
+      //! Representation of the number type
+      // typedef typename SBL::CSB::EPIC_kernel_with_atom::FT                       FT; // Formerly: not correct. imposes a double type incompatible with the Conformation
+      typedef typename Conformation_traits::FT                                      FT; // Float type from the ConformationTraits... != FT from MolecularSystem
+      //! Geometric representation of an atom, i.e. a  3D point
+      typedef          CGAL::Simple_cartesian<FT>::Point_3                           Point_3;
+      // NB: design explanations
+      // typedef typename  SBL::CSB::EPIC_kernel_with_atom::Point_3                  Point_3;// Formerly: erroneous since this uses double for xyz coords
+      //typedef typename Conformation_type::Point_3                                  Point_3;// Not possible: the conformation does not have to define a Point_3
+\endcode
+
+<br><p><b> Representations versus values.</b> A consequence of the previous is the following
+distinction for internal coordinates:
+
+\li Representation: the symbolic representation, e.g. a four tuple of atoms for a dihedral angle.
+
+\li Value: the numerical value of the coordinate, e.g. a value in \eql{[0,\pi)} for a dihedral angle.
+
+As illustration, one may consider the following function  from the SBL::CSB::Dihedral_angle class:
+\code
+      //! Return the value of this angle
+      FT get_dihedral_angle() const
+      {
+        //get the internal particle reps
+        Particle_rep a = this->m_P->m_atomId_to_particleRep.at(boost::get<0>(this->m_dihedral_angle).atom_serial_number());
+        Particle_rep b = this->m_P->m_atomId_to_particleRep.at(boost::get<1>(this->m_dihedral_angle).atom_serial_number());
+        Particle_rep c = this->m_P->m_atomId_to_particleRep.at(boost::get<2>(this->m_dihedral_angle).atom_serial_number());
+        Particle_rep d = this->m_P->m_atomId_to_particleRep.at(boost::get<3>(this->m_dihedral_angle).atom_serial_number());
+
+        //get the interal bond reps
+        std::pair<bool, Bond_rep> bond1 = this->m_P->m_covalent_structure.get_bond_rep(a, b);
+        std::pair<bool, Bond_rep> bond2 = this->m_P->m_covalent_structure.get_bond_rep(b, c);
+        std::pair<bool, Bond_rep> bond3 = this->m_P->m_covalent_structure.get_bond_rep(c, d);
+        assert(bond1.first && bond2.first && bond3.first);
+
+        //get the internal bond angle rep
+        std::pair<bool, Torsion_angle_rep> dihedral_angle = this->m_P->m_covalent_structure.get_torsion_angle_rep(bond1.second, bond2.second, bond3.second);
+
+        //return the valence angle
+        return this->m_ic.get_dihedral_angle(this->m_P->m_conformation, this->m_P->m_covalent_structure, dihedral_angle.second);
+      }
+    };//end class Dihedral_angle
+\endcode
+
+
+
+\section sec-Linear_polymer_representation-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Two examples are provided in the SBL:
+
+\li For proteins, see \sbl_ref_package{Protein_representation} : the class SBL::CSB::T_Polypeptide_chain_representation   inherits
+from SBL::CSB::T_Linear_polymer_representation.
+
+\li For nucleic acids: see \sbl_ref_package{Nucleic_acid_representation} : SBL::CSB::T_Nucleic_acid_representation
+ inherits from SBL::CSB::T_Linear_polymer_representation.
+
+\sbl_end_package_user_manual{Linear_polymer_representation}
+*/

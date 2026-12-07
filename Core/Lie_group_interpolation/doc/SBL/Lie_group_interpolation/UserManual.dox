@@ -1,0 +1,229 @@
+/**
+\sbl_new_GT_package{Lie_group_interpolation, F. Cazals and N. Feyeux, Interpolation and rigid-body motions on the Lie groups SO(3) and SE(3).}
+*/
+
+/**
+\sbl_start_package_user_manual{Lie_group_interpolation}
+
+\sbl_add_logo_legend{Lie_group_interpolation}
+
+\sbl_add_authors{F. Cazals and N. Feyeux}
+
+\tableofcontents
+
+\section sec-Lie_group_interpolation-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides a generic C++ library for rigid-body motions based on the
+Lie group \eql{\SEn{3}}  and its associated Lie algebra \eql{\SEnlie{3}}.
+All classes are templated on a kernel modelling the concept SBL::GT::LieKernel,
+which wraps the number type, the Eigen vector, matrix and quaternion types
+built on it. SBL::GT::Double_kernel is
+the model in double precision; a higher-precision one supplies the same
+members over its own number type.
+
+The library is header-only. The main entry points are the group and algebra
+classes together with the \c exp / \c log free functions.
+
+<br><p><b> Two different \eql{\SEn} implementations.</b>
+
+The package provides two different \eql{\SEn} implementations:
+\li SBL::GT::T_SE3 implements the Lie group \eql{\SEn} of rigid transforms with law \eql{(R_1, T_1)\cdot(R_2, T_2) = (R_1R_2, R_1T_2 + T_1)}.
+The undelying algebra SBL::GT::T_se3 is also provided as a natural extension of the group. 
+\li SBL::GT::T_Poses3 implements the groups of poses, seeing \eql{\SEn} as the decoupled \eql{\SOn \times \mathbb R^3} with 
+group law \eql{(R_1, T_1)\cdot(R_2, T_2) = (R_1R_2, T_2 + T_1)}. 
+
+
+\section sec-Lie_group_interpolation-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Lie_group_interpolation-explog Exponential and Logarithmic Maps
+
+The central operations are the exponential map
+\eql{\exp : \SEnlie{3}  \to \SEn{3}} and \eql{\exp : \SOnlie{3}  \to \SOn{3}} and its inverse
+\eql{\log : \SEn{3} \to \SEnlie{3}} and \eql{\log : \SOn{3} \to \SOnlie{3}}, implemented in
+\c Exp.hpp and \c Log.hpp respectively. Closed-form expressions
+using Rodrigues formulae \cite eberly2017interpolation and \cite eadeNAlie are used, with
+Taylor expansions near the identity to ensure numerical stability.
+
+\subsection sec-Lie_group_interpolation-motions Interpolation strategies
+
+Two concrete motion types are provided:
+
+- SBL::GT::T_Screw_motion — the Lie-related motion in \f$\mathrm{SE}(3)\f$. Given
+  endpoints \eql{G_0, G_1} the motion is
+  \eql{G(t) = \exp(t\xi)G_0} with constant twist
+  \eql{\xi = \log(G_1 G_0^{-1})}. The exponential multiplying on the left, that
+  twist is the spatial one: every point obeys \eql{\dot X = \omega \wedge X + v} in
+  world coordinates, and traces a helix.
+
+- SBL::GT::T_Linear_motion implementing a decoupled \eql{SO(3)\times \mathbb R^3} motion.
+Given two points \eql{G_0} and \eql{G_1}, it gives the motion interpolating rotation and translations independently.
+The \c motion.at(t) method gives the value of G(t). There are two possible group operations, 
+namely the operation on rigid transforms \eql{(R_1, T_1)\cdot(R_2, T_2) = (R_1R_2, R_1T_2 + T_1)} (aka \eql{\SEn} implemented in T_SE3), and
+\eql{(R_1, T_1)\cdot(R_2, T_2) = (R_1R_2, T_2 + T_1)} (aka "Poses" implemented in T_Poses3), and 
+SBL::GT::T_Linear_motion can actually code both of them. That's why the user is provided with
+T_Linear_SE3_motion<K> := T_Linear_motion<K, T_SE3<K>> and T_Linear_poses_motion<K> := T_Linear_motion<K, T_Poses3<K>>
+
+All of them derive from SBL::GT::T_Motion_base and provide the bounds continuous
+collision detection prunes with, described in the next subsection.
+
+
+\subsection sec-Lie_group_interpolation-metric \eql{\SEn} as a metric space.
+The trio T_se3 as an Euclidean space, T_Poses3 as a Riemannian space and T_Linear_poses_motion makes a united family:
+\li In T_se3, the dot product is implemented  \eql{\xi_1\cdot\xi_2 := v_1\cdot v_2 + r^2 \omega_1\cdot \omega_2}
+\li By integrating it, it naturally recovers the T_Poses3 distance \eql{\sqrt{\|T_2-T_1\|^2 + r^2\theta^2}}.
+We could also have this distance on T_SE3 with the limitation that it is not bi-invariant on this space, breaking somehow
+all the links. It is more natural on T_Poses3.
+\li For this distance on T_Poses3, the geodesics lines are exactly provided by T_Linear_poses_motion. The T_Screw_motion motion is
+not a geodesic for any distance.
+
+\subsection sec-Lie_group_interpolation-bounds Bounds for continuous collision detection
+
+Two estimations on the trajectories lengths are provided, both conservative and both expressed for the whole
+parameter range \eql{[0,1]}. They are used in T_Continuous_collision_detection, as it needs criteria to
+assess for the absence of collision in given motion, shapes and time interval. 
+
+\subsubsection sec-Lie_group_interpolation_absolute-bounds Absolute bound for a motion
+
+Given a motion between times \eql{t=0} and \eql{t=1}, and a ball \eql{(C, r)} (center C radius r),
+the motion_bound(C, r) provides an upper bound on the length of trajectories of any point in the ball.
+This bound should be homogeneous in time, namely, the bound on interval \eql{[t_a, t_b]} is just the bound
+on the interval \eql{[t_0, t_1]} multiplied by \eql{t_b-t_a}.
+
+\subsubsection sec-Lie_group_interpolation_relative-bounds Relative bounds between two motions
+
+Given two motions, and two balls each following one motion, one needs to control the variation in
+the distance between points on the ball. Namely, motion_bound_relative() is giving an
+upper-bound on \eql{|\frac{dD(t)}{dt}|} where
+\eql{D(t) = dist(A(t), B(t))}, for any point \eql{A} and \eql{B} in each ball.
+
+By default, it can be the sum of motion_bound() for the two balls taken separately. But computations
+can show that this bound can be refined, e.g. in Linear_motion, use \eql{\|\Delta T_B - \Delta T_A\|} instead
+of \eql{\|\Delta T_A\|+\|\Delta T_B\|}. 
+
+T_ContinuousCollisionDetectionDeep optimizes the use of bounds. First, bounds should be homogoneous in time
+such that the computation on bounds in interval \eql{[t_a, t_b]} is simply done by multiplying the already computed
+bound by \eql{(t_b-t_a)}. Second, the motion_bound_relative() is computed indirectly, by calling two different functions. Generally,
+motion_bound_relative between two motions A and B is generally by the sum of three terms : an independent part linked to A,
+an independent part linked to B and a coupled part between A and B. Every independent parts are stored in BVH nodes.
+All coupled parts are stored in CCD queries.
+
+\section sec-Lie_group_interpolation-exples Implementation and functionalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Classes — Lie Algebra.</b>
+
+- SBL::GT::T_so3 — element of \eql{\SOnlie{3}}, stored as an  axis-angle vector \eql{\omega \in \Rd{3}}.
+
+- SBL::GT::T_se3 — element of \eql{\SEnlie{3}}, stored as a twist  \eql{ (\omega, v) \in \Rd{6} }.
+
+<br><p><b> Classes — Groups.</b>
+
+- SBL::GT::T_SO3 — element of \eql{\SOn{3}}, stored as a unit
+  quaternion. Provides group multiplication, inverse, action on 3-vectors, and
+  the static \c distance(RA, RB), the geodesic distance of the bi-invariant
+  metric, i.e. the angle of \eql{R_A^{-1} R_B} in \eql{[0,\pi]}.
+
+- SBL::GT::T_SE3 — element of \eql{\SEn{3}},  stored as
+  \eql{(R, t)} with \eql{R \in \SOn{3} } and  \eql{ t \in \Rd{3}}.
+
+- SBL::GT::T_Poses3 — the same pair \eql{(R, t)} carrying the direct product law
+  of \eql{\SOn{3} \times \Rd{3}} rather than that of \eql{\SEn{3}}: composition
+  leaves the translations unrotated.
+
+<br><p><b> Classes — Motions.</b>
+
+- SBL::GT::T_Motion_base — abstract base. A concrete motion supplies the
+evaluation \c at(t) with its \c start() and \c end(), the total angle
+\c get_angle(), and the bounds \c motion_bound(p, r),
+\c relative_bound_independent_part(p, r) and the two overloads of
+\c relative_bound_coupled_part(). The base assembles \c motion_bound_relative
+from the last two.
+
+- SBL::GT::T_Screw_motion — screw (geodesic) motion.
+
+- SBL::GT::T_Linear_motion — decoupled linear/SLERP motion, can be called using T_Linear_SE3_motion or T_Linear_poses_motion
+
+<br><p><b> Utilities.</b>
+
+- SBL::GT::LieKernel — the concept every class is templated on;
+  SBL::GT::Double_kernel is its model in double precision.
+- SBL::GT::FloatingPointKernel — retains a native floating-point scalar
+  such as \c float or <tt>long double</tt> in generic motion consumers.
+- SBL::GT::MPFRKernel — optional \c MPFRKernel<PrecisionBits=256>
+  model using CGAL::Gmpfr; include \c MPFRKernel.hpp explicitly.
+- \c Exp.hpp, \c Log.hpp — free functions \c exp and \c log, for both
+  \eql{\SOnlie{3} \to \SOn{3}} and \eql{\SEnlie{3} \to \SEn{3}}.
+
+<br><p><b> Critical operations / numerics.</b>
+
+The matrix exponential and logarithm are evaluated using closed-form
+trigonometric expressions \cite eberly2017interpolation \cite eadeNAlie.
+For \eql{\theta\in[0, \epsilon]}, with \eql{\epsilon} value given by the LieKernel,
+Taylor expansions replace the full formulae to avoid division by zero.
+
+
+\sbl_begin{remark}
+For higher-precision computations, include \c SBL/GT/MPFRKernel.hpp
+and instantiate the group with \c SBL::GT::MPFRKernel<256> (or another
+binary precision). This optional header requires CGAL, MPFR and GMP;
+double-only consumers do not need to include it. Import double inputs
+using \c K::from_double and convert outputs explicitly with
+\c K::to_double. The corresponding \c from_scalar and \c to_scalar<T>
+helpers also support native float and long double without an intermediate
+double conversion. Native kernel mathematical operations use MPFR
+round-to-nearest with destination precision at least equal to the configured
+precision and the input precisions. Ordinary Eigen/Gmpfr arithmetic follows
+CGAL's operand-precision and ambient-rounding rules. Neither global
+precision nor rounding mode is changed. Tolerances use the kernel's
+configured precision. This is floating-point arithmetic, not an interval
+enclosure or an exact geometric predicate. Custom kernels can still model
+SBL::GT::LieKernel by supplying the scalar/Eigen types and mathematical
+operations listed in \c Lie_kernel.hpp.
+\sbl_end{remark}
+
+
+\section sec-Lie_group_interpolation-example Example
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following program draws two random poses, interpolates between them with
+SBL::GT::T_Linear_poses_motion, and reports at each instant the distance to either
+endpoint. The distance used is the one carried by SBL::GT::T_Poses3, namely the
+product one \eql{d^2 = \|\Delta t\|^2 + \theta^2} pairing the translation gap with
+the geodesic distance on the rotations.
+
+\include example_lie_group_interpolation_poses.cpp
+
+Its output exhibits the property that makes this motion the natural interpolation
+for that group:
+
+\verbatim
+        |------------ linear (Poses3) -----------|  |--- screw ---|
+    t     d(P0,P(t))   d(P(t),P1)   sum      t*span   d(P0,G(t))
+  0.0     0.000000    11.303400  11.303400   0.000000     0.000000
+  0.2     2.260680     9.042720  11.303400   2.260680     2.655948
+  0.5     5.651700     5.651700  11.303400   5.651700     6.386677
+  0.8     9.042720     2.260680  11.303400   9.042720     9.556067
+  1.0    11.303400     0.000000  11.303400  11.303400    11.303400
+\endverbatim
+
+The last column runs SBL::GT::T_Screw_motion between the same two placements. It
+agrees at both ends, as it must, but departs in between: it is the geodesic of
+\eql{\SEn{3}}, not of \eql{\SOn{3} \times \Rd{3}}, and the two groups do not
+measure the same thing.
+
+\anchor fig-anchor-Lie_group_interpolation
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Lie_group_interpolation_logo.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> Interpolating between two rigid motions, each defined by a frame. </b>
+</td></tr>
+</table>
+</center>
+
+\sbl_end_package_user_manual{Lie_group_interpolation}
+*/

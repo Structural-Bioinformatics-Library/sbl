@@ -1,0 +1,10 @@
+points-file           = data/bln69_database_minima_conformations.txt
+energies              = data/bln69_database_minima_energies.txt
+samples-to-mins       = data/bln69_database_transitions.txt
+points-file           = data/bln69_database_transitions_conformations.txt
+energies              = data/bln69_database_transitions_energies.txt
+from-DB               = true
+verbose               = 2
+output-prefix         = sbl-tg-builder-lrmsd_bln69_database
+log                   = true
+directory-output      = results

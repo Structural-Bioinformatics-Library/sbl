@@ -1,0 +1,28 @@
+Version 0.1047-3.6-Ic-107
+Running:  ../../../../Space_filling_model_interface_finder/src/build/intervor-bif-atomic.exe -f 1DANrepSHELL.pdb -w -v -o -d results/1DAN -l
+
+
+Step 1: Loading and parsing the PDB file...
+Number of loaded systems: 1
+Number of particles per system:
+-- system 1: 4630
+Number of discarded atoms: 0
+Number of discarded water: 0
+Number of discarded hydrogens: 0
+Number of other discarded hetatoms: 0
+
+Step 2: Find the binary interfaces...
+Found 6 non empty bicolor interfaces over 6 pairs of chains.
+-- HL: 243 atoms found in : 2 connected components.
+-- HT: 83 atoms found in : 2 connected components.
+-- HU: 48 atoms found in : 1 connected components.
+-- LT: 124 atoms found in : 2 connected components.
+-- LU: 161 atoms found in : 3 connected components.
+-- TU: 298 atoms found in : 1 connected components.
+See the graph with:  dot -Tpdf results/1DAN/intervor-bif__f_1DANrepSHELL__w__graph.dot -o results/1DAN/intervor-bif__f_1DANrepSHELL__w__graph.pdf
+
+Times elapsed for computations (in seconds):
+-- loading the PDB file: 0.033
+-- finding the interfaces: 0.192
+Total: 0.225
+Application terminated.

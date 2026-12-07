@@ -1,0 +1,7 @@
+v = 1
+l = true
+o = IMPLICIT
+init-sample = data/bln69_global_minimum.txt
+moveset-mode = atomic
+nb-samples = 100
+d = results

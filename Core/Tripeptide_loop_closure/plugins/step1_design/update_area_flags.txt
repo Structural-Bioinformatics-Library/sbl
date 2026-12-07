@@ -1,0 +1,1 @@
+-s, Solution, Solution index start from 1; input 0 to show all solutions

@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<data>
+<entry>
+  <complex_pdb>1A2K</complex_pdb>
+  <chainsA>AB</chainsA>
+  <StructureA>1A2K_r_b.pdb</StructureA>
+  <chainsB>C</chainsB>
+  <StructureB>1A2K_l_b.pdb</StructureB>
+  <Type>OG</Type>
+  <UnboundPDBA>1OUN</UnboundPDBA>
+  <chainsUA>AB</chainsUA>
+  <StructureA>1A2K_r_u.pdb</StructureA>
+  <UnboundPDBB>1QG4</UnboundPDBB>
+  <chainsUB>A</chainsUB>
+  <StructureB>1A2K_l_u.pdb</StructureB>
+  <Complex_PDB>1A2K_C:AB</Complex_PDB>
+  <Type>OG</Type>
+  <Unbound_PDB>1QG4_A</Unbound_PDB>
+  <Protein_A>Ran GTPase-GDP</Protein_A>
+  <Unbound_PDB>1OUN_AB</Unbound_PDB>
+  <Protein_B>Nuclear transport factor 2</Protein_B>
+  <Pubmed>10681579</Pubmed>
+  <Kd_M>1.5e-07</Kd_M>
+  <dG>9.31</dG>
+  <I-RMSD>1.11</I-RMSD>
+  <DASA_>1603</DASA_>
+  <Method>ITC</Method>
+  <Final_Comments></Final_Comments>
+  <Temperature_C>25</Temperature_C>
+  <pH>7.5</pH>
+  <BufferIonic_Strength>20 mM KH2PO4, 5 mm MgCl2</BufferIonic_Strength>
+  <Cofactors_bound>GDP/Mg</Cofactors_bound>
+  <Cofactors_unbound>GDP/Mg</Cofactors_unbound>
+  <Cofactors_binding>GDP/Mg</Cofactors_binding>
+  <Extra_Data>Microtitre plates: Kd = 2.4e-7.  Fluorescence: Kd = 7.5e-8.</Extra_Data>
+  <Corroborating_Data></Corroborating_Data>
+  <Exact_finding_in_>Fig. 1</Exact_finding_in_>
+</entry>
+<entry>
+  <complex_pdb>1ACB</complex_pdb>
+  <chainsA>E</chainsA>
+  <StructureA>1ACB_r_b.pdb</StructureA>
+  <chainsB>I</chainsB>
+  <StructureB>1ACB_l_b.pdb</StructureB>
+  <Type>EI</Type>
+  <UnboundPDBA>4CHA</UnboundPDBA>
+  <chainsUA>A</chainsUA>
+  <StructureA>1ACB_r_u.pdb</StructureA>
+  <UnboundPDBB>1EGL</UnboundPDBB>
+  <chainsUB>A</chainsUB>
+  <StructureB>1ACB_l_u.pdb</StructureB>
+  <Complex_PDB>1ACB_E:I</Complex_PDB>
+  <Type>EI</Type>
+  <Unbound_PDB>4CHA_A</Unbound_PDB>
+  <Protein_A>Chymotrypsin</Protein_A>
+  <Unbound_PDB>1EGL_A</Unbound_PDB>
+  <Protein_B>Eglin C</Protein_B>
+  <Pubmed>3071573</Pubmed>
+  <Kd_M>2e-10</Kd_M>
+  <dG>13.05</dG>
+  <I-RMSD>1.08</I-RMSD>
+  <DASA_>1544</DASA_>
+  <Method>Spectrophotometric inhibition assay</Method>
+  <Final_Comments>calculated from Ka</Final_Comments>
+  <Temperature_C>21</Temperature_C>
+  <pH>8</pH>
+  <BufferIonic_Strength>0.1M PBS</BufferIonic_Strength>
+  <Cofactors_bound></Cofactors_bound>
+  <Cofactors_unbound></Cofactors_unbound>
+  <Cofactors_binding></Cofactors_binding>
+  <Extra_Data>DG(STP) = -13.0, dH(STP) = +2.0, dS(STP) = +51.  Data at different pH values available</Extra_Data>
+  <Corroborating_Data>PMID 1741752:  Kd = 4e-13, (50mM Hepes, 100mM NaCl, pH 7.4, 25C): has stop-flow, spectrometric and gel values.  Kon = 4e6 and koff = 1.6e-6.  Also has values at many various temperatures and pH values. </Corroborating_Data>
+  <Exact_finding_in_>Table 1, calculated from Ka; PMID 1741752: p.31</Exact_finding_in_>
+</entry>
+<entry>
+  <complex_pdb>1AHW</complex_pdb>
+  <chainsA>AB</chainsA>
+  <StructureA>1AHW_r_b.pdb</StructureA>
+  <chainsB>C</chainsB>
+  <StructureB>1AHW_l_b.pdb</StructureB>
+  <Type>A</Type>
+  <UnboundPDBA>1FGN</UnboundPDBA>
+  <chainsUA>LH</chainsUA>
+  <StructureA>1AHW_r_u.pdb</StructureA>
+  <UnboundPDBB>1TFH</UnboundPDBB>
+  <chainsUB>A</chainsUB>
+  <StructureB>1AHW_l_u.pdb</StructureB>
+  <Complex_PDB>1AHW_AB:C</Complex_PDB>
+  <Type>A</Type>
+  <Unbound_PDB>1FGN_LH</Unbound_PDB>
+  <Protein_A>Fab 5g9</Protein_A>
+  <Unbound_PDB>1TFH_A</Unbound_PDB>
+  <Protein_B>Tissue factor</Protein_B>
+  <Pubmed>9480775</Pubmed>
+  <Kd_M>3.4e-09</Kd_M>
+  <dG>11.55</dG>
+  <I-RMSD>0.69</I-RMSD>
+  <DASA_>1899</DASA_>
+  <Method>Competitive Inhibition assay</Method>
+  <Final_Comments></Final_Comments>
+  <Temperature_C>ambient</Temperature_C>
+  <pH>not stated</pH>
+  <BufferIonic_Strength>5 mM CaCl2</BufferIonic_Strength>
+  <Cofactors_bound></Cofactors_bound>
+  <Cofactors_unbound></Cofactors_unbound>
+  <Cofactors_binding></Cofactors_binding>
+  <Extra_Data></Extra_Data>
+  <Corroborating_Data></Corroborating_Data>
+  <Exact_finding_in_>Table 4</Exact_finding_in_>
+</entry>
+<entry>
+  <complex_pdb>1AK4</complex_pdb>
+  <chainsA>A</chainsA>
+  <StructureA>1AK4_r_b.pdb</StructureA>
+  <chainsB>D</chainsB>
+  <StructureB>1AK4_l_b.pdb</StructureB>
+  <Type>OX</Type>
+  <UnboundPDBA>2CPL</UnboundPDBA>
+  <chainsUA>A</chainsUA>
+  <StructureA>1AK4_r_u.pdb</StructureA>
+  <UnboundPDBB>1E6J</UnboundPDBB>
+  <chainsUB>P</chainsUB>
+  <StructureB>1AK4_l_u.pdb</StructureB>
+  <Complex_PDB>1AK4_A:D</Complex_PDB>
+  <Type>OX</Type>
+  <Unbound_PDB>2CPL_A</Unbound_PDB>
+  <Protein_A>Cyclophilin</Protein_A>
+  <Unbound_PDB>1E6J_P</Unbound_PDB>
+  <Protein_B>HIV capsid</Protein_B>
+  <Pubmed>9223641</Pubmed>
+  <Kd_M>1.6e-05</Kd_M>
+  <dG>6.43</dG>
+  <I-RMSD>1.33</I-RMSD>
+  <DASA_>1029</DASA_>
+  <Method>ITC</Method>
+  <Final_Comments></Final_Comments>
+  <Temperature_C>20</Temperature_C>
+  <pH>6.5</pH>
+  <BufferIonic_Strength>25 mM KPO4, 5 mM beta-mercaptoethanol, 100 mM KCl</BufferIonic_Strength>
+  <Cofactors_bound></Cofactors_bound>
+  <Cofactors_unbound></Cofactors_unbound>
+  <Cofactors_binding></Cofactors_binding>
+  <Extra_Data>SPR (same conditions): Kd = 1.8e-5.  Equillibrium sedimentation (same conditions): Kd = 1.8e-5, DH = -9.5</Extra_Data>
+  <Corroborating_Data>PMID 19767750 (ITC):  Kd = 5e-5, dCp = -285 dH = -6.053, dS = +3.49 (pH 8.3).  PMID 8980234: Kd = 1.7e-5, data not shown. PMID 19073742: (ITC), Kd = 5e-6 to 7e-6, data not shown. </Corroborating_Data>
+  <Exact_finding_in_>Fig. 4; PMID 19767750: Fig.2, PMID 8980234: p.1287; PMID 19073742: p.2046</Exact_finding_in_>
+</entry>
+</data>

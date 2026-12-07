@@ -1,0 +1,32 @@
+
+Dependencies (from Space_filling_model_interface_finder):
+
+-- in Core: 
+      Core/Alpha_complex_of_molecular_model
+      Core/Buried_surface_area
+      Core/Directed_acyclic_graph
+      Core/Module_base
+      Core/Molecular_geometric_model_classifier
+      Core/Molecular_structure_classifier
+      Core/Molecular_viewers
+      Core/Multiple_archives_serialization
+      Core/Spherical_kernel_extension_3
+      Core/Triangulations_extensions_3
+      Core/Union_find
+      Core/Union_of_balls_boundary_3
+      Core/Union_of_balls_surface_volume_3
+-- in Models: 
+      Models/MolecularGeometryLoader
+      Models/MolecularSystemLabelsTraits
+      Models/ParticleAnnotator
+      Models/ParticleTraits
+-- external: 
+      Boost
+      CGAL
+
+      mpfi
+
+List of Modules:
+
+      Buried_surface_area_without_label_module
+      Space_filling_model_interface_finder_module

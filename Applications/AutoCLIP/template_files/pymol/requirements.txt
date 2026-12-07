@@ -1,0 +1,6 @@
+# Python packages for this AutoCLIP PyMOL plugin, to install in PyMOL's Python:
+#   pip install -r requirements.txt
+matplotlib>=3.10,<4
+numpy>=2.2,<3
+pillow>=10
+pymupdf>=1.24

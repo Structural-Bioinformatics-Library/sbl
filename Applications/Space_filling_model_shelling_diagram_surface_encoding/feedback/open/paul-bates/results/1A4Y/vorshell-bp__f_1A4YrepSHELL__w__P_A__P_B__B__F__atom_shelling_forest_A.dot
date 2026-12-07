@@ -1,0 +1,22 @@
+digraph H{
+splines=false
+rankdir=TB
+V0[rank=2,label="1",shape=box,style=filled,fillcolor="cyan"];
+V1[rank=1,label="1",shape=box,style=filled,fillcolor="blue"];
+V2[rank=1,label="1",shape=box,style=filled,fillcolor="blue"];
+V3[rank=2,label="2",shape=box,style=filled,fillcolor="cyan"];
+V4[rank=2,label="5",shape=box,style=filled,fillcolor="cyan"];
+V5[rank=1,label="9",shape=box,style=filled,fillcolor="blue"];
+V6[rank=0,label="22",shape=box,style=filled,fillcolor="purple"];
+V7[rank=1,label="26",shape=box,style=filled,fillcolor="blue"];
+V8[rank=1,label="30",shape=box,style=filled,fillcolor="blue"];
+V9[rank=0,label="76",shape=box,style=filled,fillcolor="purple"];
+V6 -> V5[label=""];
+V7 -> V3[label=""];
+V7 -> V4[label=""];
+V8 -> V0[label=""];
+V9 -> V2[label=""];
+V9 -> V1[label=""];
+V9 -> V7[label=""];
+V9 -> V8[label=""];
+}

@@ -1,0 +1,15 @@
+package:
+  name: rapidxml
+  version: 1.13
+
+source:
+  git_url: https://github.com/discordapp/rapidxml
+  git_tag: master
+
+build:
+  number: 1
+
+about:
+  home: http://rapidxml.sourceforge.net/
+  license: Boost
+  summary: fast XML parser written in modern C++ 

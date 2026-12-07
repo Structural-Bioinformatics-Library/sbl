@@ -1,0 +1,444 @@
+/**
+\page sbl-devel-with-sbl-tutorial Developers Using SBL: Tutorial
+
+\brief Tutorial guiding a developer for creating programs using the SBL library.
+
+\details
+
+\tableofcontents
+
+\section devel-with-sbl-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As seen from Fig.  \ref fig-intro-sbl-architecture , the \SBL is a
+library providing various resources for developers. The goal of this
+tutorial is to help developers willing to develop programs based on
+the \SBL library. In the following, each section focuses on a
+particular task:
+
+-- in section \ref devel-with-sbl-compile : compiling a program using the \SBL library,
+
+-- in section \ref devel-with-sbl-models : using the existing \SBLA with different \SBLM, or user-defined \SBLM ,
+
+-- in section \ref devel-with-sbl-workflow : creating an application using the \ref sbl-core-modules framework.
+
+\section devel-with-sbl-compile Compiling with SBL
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As mentioned in the \ref sbl-installation-guide , <a
+href="http://www.cmake.org/">CMake</a> is used to compile programs based on
+the \SBL library. CMake uses a configuration file called
+<em>CMakeLists.txt</em>, from which the makefile monitoring the
+compilation of individual targets is created.
+
+Given a CMakeLists.txt file, compiling a program that
+uses the SBL is only few commands. Assuming that your working
+directory contains the CMakeLists.txt file, and that the \SBL library
+is installed in a standard location :
+
+\verbatim
+> mkdir build; cd build;
+> cmake ..
+> make
+\endverbatim
+
+If you are working directly with an uninstalled version of the \SBL (a
+cloned repository, or a downloaded tarball), you have to define the
+path to the root directory of the \SBL library when running the cmake
+command :
+
+\verbatim
+> cmake .. -DSBL_DIR=</path/to/sbl/dir>
+\endverbatim
+
+If you installed the \SBL library in a non-standard location, you have
+to tell CMake where to find the configuration files for the \SBL :
+
+\verbatim
+> cmake .. -DCMAKE_MODULE_PATH=</path/to/install/sbl/dir>/share/cmake/Modules
+\endverbatim
+
+Here is an example configuration file used to compile files found in
+the standard distribution:
+
+\include "Alpha_complex_of_molecular_model/CMakeLists.txt"
+
+The different functions used in the <em>CMakeLists.txt</em> file are:
+
+\verbatim
+cmake_minimum_required(VERSION 2.6)
+\endverbatim
+
+This function checks whether the current version
+of <a href="http://www.cmake.org/">CMake</a> is at least 2.6.
+
+\verbatim
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+\endverbatim
+
+This function sets all the libraries used by the \SBL libraries for
+compiling the programs, as explained in section \ref
+devel-with-sbl-compile-libs .
+
+\verbatim
+find_package(SBL)
+\endverbatim
+
+This function seeks a  file <em>SBLConfig.cmake</em> on standard path of cmake,
+or in  a directory pointed by the environment variable SBL_DIR, as
+explained in section \ref devel-with-sbl-compile-find .
+
+\verbatim
+include(${SBL_USE_FILE})
+\endverbatim
+
+This function sets a number of flags for including headers and linking
+to libraries during the compilation, as explained in section \ref
+devel-with-sbl-compile-use-file .
+
+\verbatim
+create_sbl_program(example_alpha_complex_of_molecular_model)
+\endverbatim
+
+This function creates a target in the make file for compiling the
+example_alpha_complex_of_molecular_model.cpp source file, as explained
+in section \ref devel-with-sbl-compile-create .
+
+
+\subsection devel-with-sbl-compile-libs Compiling SBL programs using external libraries
+
+<p><b> General mechanism to use a library/libraries.</b></p>  We use
+make, and therefore assume that the library to be used, say LIB_NAME,
+provides a general config file named LIB_NAMEConfig.cmake.  The cmake
+method find_package() indeed searches this file to the resources of a
+library.
+
+
+<p> In the following, we review the mechanism used in the SBL to make the
+process of using libraries homogeneous for all libraries.
+
+The general idea is to list
+all the libraries used in a variable named
+<em>SBL_USE_LIBS</em>. To this end, we define two files
+for each library: a Find file, and a Use file.
+
+<p><b>The Find file: FindLIB_NAME.cmake</b></p>
+In a nutshell, this  file checks several options so as finally
+to identify (i) the directory containing the included files provided by
+the library, and (ii) the lib files (.so, .a) provided by the library.
+
+\li If  LIB_NAME is located in a standard system location,  nothing specific has to be done.
+\li If not, one should define environment variables LIB_NAME_DIR or the
+like, which are used within FindLIB_NAME.cmake so as to locate the
+included and lib files.
+
+<p><b>The Use file: SBL_Use\<LIB_NAME\>.cmake</b></p>
+Assume that the library has been
+found, so that the INCLUDE_DIR AND LIBRARY_DIR (or LIBRARIES_DIR)
+directories are known.  Using these directories, this file defines the
+resources of the library:
+
+
+\li Include files. One defines the include directory:
+\verbatim
+include_directories(${LIB_NAME_INCLUDE_DIR})
+\endverbatim
+
+\li Link files. We use the common (shared by all libraries) variable
+SBL_COMMON_LIBS to aggregate info on all the libraries used:
+
+
+\verbatim
+link_directories(${Marmote_LIBRARIES_DIR})
+set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS}   LIB_NAME_file1.so/a  LIB_NAME_file2.so/a
+\endverbatim
+
+The following example shows the file <em>SBL_UseGMP.cmake</em>
+to use the \GMP library within the SBL:
+
+\include "SBL_UseGMP.cmake"
+
+\sbl_begin{remark}
+The cmake method
+<em>target_link_libraries</em> allows to link the libraries, but in
+order to have an homogeneous way to link all the libraries during the
+compilation, using the cmake variable SBL_COMMON_LIBS) is recommended.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+If the files are not in the standard path, it is possible to indicate
+the directories that contain them using the cmake
+variable <em>CMAKE_MODULE_PATH</em>.
+\sbl_end{remark}
+
+
+<p><b> The CMakeList.txt</b> </p> While a CMakeList can naturally use all the primary
+command seen above, namely find_package(), link_directories(),
+target_link_libraries(), etc,
+the mechanisms presented above eases the process.
+Indeed, instructions specific to a library have been factored out
+in its Find and Use files.
+
+Using these, a typical CMakeList merely assembles all these resources:
+
+\li List the libs used:
+\verbatim
+set(SBL_USE_LIBS Boost LIB_NAME1 LIB_NAME2 LIB_NAME3)
+\endverbatim
+
+
+\li Run  find_package(LIB_NAME) for all libs, in order to update the include and link resources.
+
+\li Define executable and commands:   add_executable(),  target_link_libraries(), etc.
+
+The developer is referred to CMakeList files present in all packages, e.g. those
+from the Applications group.
+
+<!-- find the library location, for example using the cmake function -->
+<!-- <em>find_package</em>, as explained in section \ref -->
+<!-- devel-with-sbl-compile-find (note that some libraries are using other -->
+<!-- software than <a href="http://www.cmake.org/">CMake</a> for -->
+<!-- configuring the make files: please check that it is supported by <a -->
+<!-- href="http://www.cmake.org/">CMake</a> on its documentation), -->
+<!-- In the latter case, one uses the cmake variable <em>SBL_USE_LIBS</em> -->
+<!-- in your -->
+<!-- <em>CMakeLists.txt</em> file: for each library listed in -->
+<!-- <em>SBL_USE_LIBS</em>, a cmake configuration file of this library will -->
+<!-- be searched and used for setting the includes and links. This -->
+<!-- framework allows one to use his/her libraries in different projects -->
+<!-- without duplicating the configuration code. -->
+
+
+\subsection devel-with-sbl-compile-find Finding the SBL location
+
+In order to find the location of the \SBL library, the cmake
+method <em>find_package</em> is used: this method looks for a
+<em>SBLConfig.cmake</em> file (or possibly a <em>FindSBL.cmake</em>
+file) in the cmake path. As mentioned in section \ref
+devel-with-sbl-compile-libs , if one's copy of the \SBL s not in a standard
+path, the cmake variable <em>CMAKE_MODULE_PATH</em> lists all the
+directories where <a href="http://www.cmake.org/">CMake</a> should
+look for these files.
+
+The following example is the <em>SBLConfig.cmake</em> file implemented
+in the library, to find all the cmake configuration files related to
+the \SBL:
+
+\include "SBLConfig.cmake"
+
+When found, this file is processed and a cmake variable
+<em>SBL_FOUND</em> is created and set to <em>ON</em>, indicating that
+the library was correctly found. In addition, it sets a number of
+cmake variables for finding all other files used by <a
+href="http://www.cmake.org/">CMake</a> with the \SBL library. In
+particular, it sets the cmake variable SBL_USE_FILE to the location of
+the file <em>UseSBL.cmake</em> that will include all the dependencies
+of the \SBL library.
+
+\subsection devel-with-sbl-compile-use-file Setting Include and Link
+
+As mentioned in section \ref devel-with-sbl-compile-find, including
+the file pointed by the cmake variable <em>SBL_USE_FILE</em> will configure
+most of the other cmake variables required for compiling a program. In
+particular, it does the following tasks:
+
+\li setting the version number of the \SBL library,
+
+\li setting the compile mode to Release if no one has been given,
+
+\li including the header <em>SBLConfig.h</em> used in all applications,
+
+\li configuring all the external libraries by including the headers
+and configuring the link to the programs,
+
+\li including all headers from the \SBLC and \SBLM parts of the \SBL
+library,
+
+\li including the cmake methods designed specially for the \SBL
+library,
+
+\li adding all the possible warnings (excepting the unused local
+typedefs warning) if compiling in debug mode,
+
+\li including the mandatory flags for compiling in static mode, if the
+cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
+<em>ON</em>.
+
+All these operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
+
+\include "UseSBL.cmake"
+
+\subsection devel-with-sbl-compile-use-SBL-compiled Using Pre-compiled high level functionalities
+
+It is possible to use pre-compiled functionalities of the \SBL by
+adding SBL to the list of librairies SBL_USE_LIBS.  The incentive to do so
+is  twofold:
+
+\li Reduce the compilation time -- main motivation.
+
+\li Enjoy the high level functionalities available from the headers under
+include/SBL/lib . Note that for a given package, the resources
+made available this way (cpp files and headers)
+are  located the lib/src
+and include/SBL/lib subfolders of the package. As an example, one may check
+\sbl_ref_package{Molecular_potential_energy}  .
+
+
+
+\subsection devel-with-sbl-compile-create Creating a program
+
+
+We provide two methods to create a program using the \SBL
+library--see also illustrations in section \ref
+devel-with-sbl-compile :
+
+\li <em>create_sbl_program</em> : takes at least one argument, that
+is the name of the main source file (<em>.cpp</em>) without extension;
+all other optional arguments are other source files (<em>.cpp</em>)
+required to compile the main source file.
+
+\li <em>create_sbl_application</em> : does the same, but offers in
+ addition the possibility to install the resulting program, i.e to
+ copy it in a <em>bin</em> target directory.
+
+In both cases, a program will be created with the name of the main
+source file, and the extension <em>.exe</em>. It is also in this
+method that all the libraries listed in <em>SBL_USE_LIBS</em> (or the
+flags in <em>SBL_COMMON_LIBS</em>) are linked.
+
+These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>:
+
+\include "SBL_CreateSBLProgram.cmake"
+
+\subsection devel-with-sbl-advanced-cmake Advanced CMake Configuration
+
+
+<p><b>Profiling.</b></p>
+In order to use gprof for profiling the code, it is possible to use the CMake option SBL_PROFILING :
+
+\verbatim
+cmake . -DSBL_PROFILING=ON
+\endverbatim
+
+This option will add the necessary links to use gprof.  The
+generation of the "gmon.out" file which contains the execution
+information requires compiling and running the executable:
+
+\verbatim
+make <executable.exe>
+./<executable.exe>
+\endverbatim
+
+Finally, one  runs gprof and  saves the output :
+
+\verbatim
+gprof <executable.exe> > myprofile.txt
+\endverbatim
+
+gprof has many options, see : <a href="https://www.sourceware.org/binutils/docs/gprof/Compiling.html#Compiling">gprof page</a>.
+
+
+\section devel-with-sbl-models Creating one's programs based on existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+All the \SBLA in the \SBL library are instantiated with one or more
+C++ models, leading to different programs solving the same problem,
+with different input or different algorithms.
+
+<p> Reusing C++ classes from the \SBL, developers may
+  create programs re-using the main classes defined for the
+  \SBLA , in two ways:
+
+  \li by instantiating the \SBLA with existing \SBLM
+  (section \ref devel-with-sbl-models-reuse),
+
+  \li (more ambitious) by instantiating the \SBLA with novel models
+(section   \ref devel-with-sbl-models-devel)
+
+\subsection devel-with-sbl-models-reuse Re-using existing SBL C++ models
+
+An application in \SBL is based on two important classes:
+
+\li the Workflow class, that is the C++ class that defines how loaders and
+modules are combined to run the calculations,
+
+\li the Traits class, that is the C++ class that defines the types
+used by the Workflow for instantiating the modules and loaders.
+
+Usually, the Traits class is a C++ template class, the template
+arguments being some C++ concepts for which we provide C++ models in
+\SBLM. For example, the Traits class
+T_Space_filling_model_interface_traits for the application
+\sfmintervor have five template parameters, each of them being the
+C++ model of a C++ concept defined in \SBLM. Thus, developing a program for an
+application consists on creating a unique source file (.cpp) that:
+
+\li instantiates the Traits class of the application with the C++ models
+corresponding to the required C++ concepts,
+
+\li instantiates the Workflow class with the instantiated Traits class,
+
+\li defines the main method where an object of the class Workflow is
+created and the method <em>start</em> of the class Workflow is
+called.
+
+Here is an example of a program for the \sfmintervor application that
+computes the interface in a binary complex made of atoms, each atom
+being annotated with a name and a radius:
+
+\include "Space_filling_model_interface/sbl-intervor-ABW-atomic.cpp"
+
+To use this code with different C++ models, it is sufficient to replace the
+corresponding C++ model of interest when instantiating the Traits
+class.  The usable C++ models for each template parameter of the
+Traits class are described in the reference manual of the Traits
+class. Note that each template parameter is documented and refers to
+the C++ concept it represents in the \SBLM documentation.
+
+\subsection devel-with-sbl-models-devel Developing SBL C++ Models
+
+Developing a C++ model consists of developing a C++ class that follows a C++
+concept described in one of the packages in \SBLM . For example, the
+C++ concept \sbl_ref_package{ParticleTraits} defines types defining a
+particle. A C++ model of this C++ concept is the class
+SBL::Models::T_Atom_with_flat_info_traits, that represents an atom
+where the coordinates are represented with double number type. For
+adding a radius to an atom, one should use the class
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits that adds to the
+atom an annotated name and an annotated radius. In practice, the class
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits inherits from
+the class SBL::Models::T_Atom_with_flat_info_traits and redefines
+some types related to the atom.
+
+All the requirements of a C++ concept is described in the user manual of
+the corresponding package in \SBLM. Furthermore, each time that a
+class has as template argument a C++ concept represented by a package in
+\SBLM, this template argument is documented and references the
+corresponding package in \SBLM.
+
+
+\section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+All \SBL applications are designed with a workflow class (see class
+SBL::Modules::Module_based_workflow in package
+\sbl_ref_package{Module_base}). Such as class registers modules and
+loaders, and links them in a directed graph describing the flow of
+calculations along the run process.  The main class to use is the
+class SBL::Modules::Module_based_workflow , which offers all the
+functionalities to create and manage the previous graph.
+
+<p> To create one's  loaders and modules, it is sufficient to
+inherit from the base classes SBL::IO::Loader_base and
+SBL::Modules::Module_base. These classes have pure virtual methods,
+so that selected methods will have to be re-implemented in order to
+use them in the workflow.
+
+For a detailed description of the classes
+SBL::Modules::Module_based_workflow, SBL::IO::Loader_base and
+SBL::Modules::Module_base, and their underlying mechanisms, we refer
+you to the user manual of the package \sbl_ref_package{Module_base}.
+
+
+*/

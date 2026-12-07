@@ -1,0 +1,317 @@
+/**
+\sbl_new_CSB_package{Buried_surface_area, F. Cazals and T. Dreyfus, Algorithm for computing the surface area of a molecule buried in another molecule}
+*/
+
+/**
+\sbl_start_package_user_manual{Buried_surface_area}
+
+\sbl_add_logo_legend{Buried_surface_area}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-bsa-intro Introduction
+
+<p><b>BSA.</b>
+Consider a complex involving two species, \sbl_eql{a_i} and \sbl_eql{a_j},
+called partner's labels --- see the package
+\sbl_ref_package{MolecularSystemLabelsTraits} for a description of such
+labels. Denote \sbl_eql{{\cal B}[a_i]} and \sbl_eql{{\cal B}[a_j]}
+their associated molecular models.  In general, each such model is
+represented by a collection of balls defining the partner's solvent
+accessible model. With these notations, the complex involving the two
+partners is defined by \sbl_eql{{\cal B} = {\cal B}[a_i]\cup {\cal
+B}[a_j]}.
+
+The <b>Buried Surface Area</b> (BSA for short) of the molecular model
+\sbl_eql{\cal B} is the area of the surface of \sbl_eql{{\cal B}[a_i]} and
+\sbl_eql{{\cal B}[a_j]} which gets buried within \sbl_eql{\cal B}.
+\sbl_comment{%%}
+More formally, let \sbl_eql{\partial{\cal B}[a_i]} be the boundary of the
+union of balls in \sbl_eql{{\cal B}[a_i]}, and likewise for \sbl_eql{{\cal
+B}[a_j]}. The BSA is defined by the surface area exposed by the
+individual partners, minus that of the complex:
+
+<center>
+\sbl_eql{BSA({\cal B}) = \marea{\partial{\cal B}[a_i]} + \marea{\partial{\cal B}[a_j]} - \marea{\partial{\cal B}}}.
+</center>
+
+The BSA can be assigned to the individual partners, which yields an
+algorithms to compute it.  To see how, let \sbl_eql{\partial{\cal
+B}[a_i]\cap\partial{\cal B}} be the surface of \sbl_eql{\cal B} restricted
+to the exposed surface of \sbl_eql{{\cal B}[a_i]}, that is, prosaically,
+the contribution of \sbl_eql{{\cal B}[a_i]} to the exposed surface of the
+complex.
+
+The BSA associated with the partners \sbl_eql{a_i} verifies
+
+<center>
+\sbl_eql{BSA({\cal B}[a_i]) = \marea{\partial{\cal B}[a_i]} - \marea{\partial{\cal B}[a_i]\cap\partial{\cal B}}},
+</center>
+
+so that one has
+
+<center>
+\sbl_eql{BSA({\cal B}) = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
+</center>
+
+<p> <b>This package.</b> Provides tools to 
+
+\li compute the BSA of one partner in a molecular structure, possibly
+at different scales (the label of the partner may be primitive or
+hierarchical);
+
+\li possibly serialize the BSA on a per particle basis.
+
+\anchor fig-bsa-example-binary
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/bsa-2d-example-binary.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b>Illustration of BSA computation of a binary complex</b> The
+molecular complex \sbl_eql{\cal B} is decomposed using two labels \sbl_eql{a}
+(blue) and \sbl_eql{b} (red). The straight circular arcs are the surfaces
+of the restrictions \sbl_eql{{\cal B}[a]} and \sbl_eql{{\cal B}[b]}, while the
+dashed circular arcs are the buried surfaces of \sbl_eql{{\cal B}[a]} and
+\sbl_eql{{\cal B}[b]}. The BSA of \sbl_eql{\cal B} is the sum of the BSAs of
+each restriction.
+
+</td></tr>
+</table>
+</center>
+
+\section sec-bsa-algo Algorithms
+
+In order to compute the BSA in the context of hierarchical labels (see
+the package \sbl_ref_package{MolecularSystemLabelsTraits} for a description
+of this hierarchy), we need to extend the formulae in the section \ref
+sec-bsa-intro .
+
+Remind that in this context, labels are the nodes of rooted trees. Let
+\sbl_eql{a} be a hierarchical label such that it is a root of one of these
+trees, and \sbl_eql{P(a)} the set of primitive labels having \sbl_eql{a} as
+ancestor in the tree. The formulae in the section \ref sec-bsa-intro
+apply for \sbl_eql{a} but not for labels in \sbl_eql{P(a)}, since for some
+couple of labels in \sbl_eql{P(a)}, the associated restrictions possibly
+intersect : this means that we cannot sum the BSA of the restrictions
+to the labels in \sbl_eql{P(a)} for computing the BSA of \sbl_eql{a}.
+
+To overcome this difficulty, we consider only the restrictions to a
+label that is a root of a tree. Thus, there are two cases for
+computing the BSA associated to a label \sbl_eql{l}:
+
+\li \sbl_eql{l} is a root of a tree and we can apply formulae in section
+\ref sec-bsa-intro .
+
+\li \sbl_eql{l} is not a root of a tree: considering \sbl_eql{r} the root of the
+tree containing \sbl_eql{l}, we use the restriction to \sbl_eql{r} for
+computing the BSA, but we only count the area of the surface of balls
+having the label \sbl_eql{l};
+
+In this way, the BSA of any label remains additive. This case is
+illustrated on Fig. \ref fig-bsa-example-IGAg with a IG-Ag complex.
+
+There are two important remarks related to the computation of the BSA
+for any restriction of a molecular structure:
+
+\li the BSA depends on the mediators: if a partner's particle with a
+label \sbl_eql{l} is partially buried in an interfacial mediator's
+particle, the buried portion of this partner's particle counts in the
+computation of the BSA. However, non-interfacial mediator's particles
+does not count in the computation. To distinguish these two types of
+mediator's particles, we just consider the non-interfacial mediator's
+particles as part of \sbl_eql{{\cal B}[l]}.
+
+\li the BSA does not depend on the extras: as for the non-interfacial
+mediator's particles, the extra particles does not count in the
+computation of the BSA, and we treat them in the same way.
+
+
+\anchor fig-bsa-example-IGAg
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/bsa-2d-example-IGAg.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b>Illustration of BSA computation of a IGAg complex</b> The
+immunoglobulin (IG) in red is decomposed onto its heavy (H) and light
+(L) chains. The antigen (Ag) is in blue. The straight circular arcs
+represent the exposed surface of the whole complex, and the non
+straight circular arcs represent the buried surface of each
+restriction in the whole complex. The dashed circular arcs represent
+the surface of each restriction that is buried in the whole complex,
+but exposed in its own partner. The sum of the BSA of the restrictions
+to H and L is the BSA of the restriction to IG.
+
+</td></tr>
+</table>
+</center>
+
+\section sec-bsa-implementation Implementation
+
+
+In the context of a molecular structure, each particle has a system's
+label identifying which partner, mediator or extra partner it belongs
+to. This information is mandatory for computing the BSA, but it may
+happen that in some context, the partners are not clearly identified,
+so that the particles has no label.
+
+In section \ref sec-bsa-implementation-main, one can find the two main
+classes provided by the package \sbl_ref_package{Buried_surface_area}
+corresponding to the two possible situations. Then, each of these two
+main class leads to a module shown in section \ref sec-bsa-implementation-modules .
+
+\subsection sec-bsa-implementation-main Main classes
+
+The package \sbl_ref_package{Buried_surface_area} provides two ways
+for computing the BSA:
+
+<b>With labels. </b> When the partners can be specified using labels, one should use
+the class
+SBL::CSB::T_Buried_surface_area_with_labels<\sbl_tparam{ParticleWithSystemLabelTraits},
+\sbl_tparam{ParticleBSARecord}, \sbl_tparam{FT}> : it is a functor 
+(1) computing the BSA associated to a
+partner's label using the algorithm described in section \ref
+sec-bsa-algo , and (2) 
+storing the BSA on a per particle basis, using a type Particle_BSA_record -- see below.
+
+The three template parameters read as follows:
+
+\li The first template parameter is a traits class defining
+a particle with an attached system's label, as defined in the package
+\sbl_ref_package{ParticleTraits}. 
+
+\li The second template parameter is a class used to record BSA
+information on a per particle basis. In addition to the BSA, 
+when  the particle is an atom, one record the 
+atomid, the resid, the chain id, etc; when the particle is a pseudo-atom,
+one may want to record the coordinates, radius, etc.
+Default implementations of these behaviors are provided 
+with the classes 
+SBL::CSB::T_BSA_record_atomic and
+and SBL::CSB::T_BSA_record_pseudoatom .
+Nb: the type corresponding to this second template parameter is passed
+to the BSA algorithm as a type of the traits calss passed to the class
+SBL::Modules::T_Buried_surface_area_with_labels_module<\sbl_tparam{ModuleTraits}>
+, see below.
+
+
+\li The third  template parameter is the type
+of the returned BSA (it is set by default to an interval certified to
+contain the true surface area). See \ref sec-bsa-example-with-labels
+for an example.
+
+<b>Without labels. </b> 
+\li when the partners cannot be specified using labels (e.g there is
+no label), one should use the class
+SBL::CSB::T_Buried_surface_area_without_label<\sbl_tparam{ParticleTraits},
+\sbl_tparam{FT}> : it is a functor for computing the BSA associated to a
+given partner. In this version, no partner label is attached to the
+particles, but the functor takes as argument a predicate checking that
+a particle is in the partner for which we want the BSA. See \ref
+sec-bsa-example-without-label for an example.
+
+While the first version takes advantage of the knowledge on the
+composition of each partner for computing the BSAs of all primitive
+partners at the construction of the functor, the second version
+recompute the volume of the input partner each time the functor is
+called. Furthermore, there is no notion of hierarchy in the second
+version.
+
+An object of the class SBL::CSB::T_Buried_surface_area_with_labels or
+SBL::CSB::T_Buried_surface_area_without_label may be constructed on two
+ways:
+
+\li by providing the alpha-complex of the molecular structure.
+
+\li by providing a range of particles defining the molecular structure
+(in this case, it is possible to add a constant value (i) to the
+radius of all particles and (ii) to the squared radius of all
+particles. For a discussion about these two parameters, see the section ...).
+
+Once the object is constructed, it can be used as a function taking as
+argument:
+
+\li a partner's label (hierarchical or primitive) for
+SBL::CSB::T_Buried_surface_area_with_labels ,
+
+\li a predicate checking that a particle is in a partner for
+SBL::CSB::T_Buried_surface_area_without_label
+
+In both cases, the functor returns the BSA of the particles in the
+input partner.
+
+\subsection sec-bsa-implementation-modules Modules
+
+In addition to these two classes, two modules are available:
+
+\li
+SBL::Modules::T_Buried_surface_area_with_labels_module<\sbl_tparam{ModuleTraits}>
+: the template parameter \sbl_tparam{ModuleTraits} has to define the
+type Alpha_complex that is used for computing the surface area of the
+partners. See an example in section \ref sec-bsa-example-with-labels-module .
+
+
+\sbl_begin{remark}
+The ModuleTraits class must defined the type Particle_BSA_record which is used
+to store information on a per particle basis.
+\sbl_end{remark}      
+
+\li
+SBL::Modules::T_Buried_surface_area_without_label_module<\sbl_tparam{ModuleTraits}>
+: the template parameter \sbl_tparam{ModuleTraits} has to define the
+type Alpha_complex that is used for computing the surface area of the
+partner, and the type Is_in_partner that is a predicate checking if a
+particle is in the partner. See an example in section \ref
+sec-bsa-example-without-label-module .
+
+\section sec-bsa-examples Examples
+
+\subsection sec-bsa-example-with-labels Computing the BSA with partner's labels
+
+In this example, atoms of a molecule are loaded from a PDB file, then
+annotated with default radii and systems' label, and inserted in a
+\sbl_eql{\alpha}-complex data structure. Then, the BSA data structure
+is created from the \sbl_eql{\alpha}-complex and the BSA of each chain
+is then printed.
+
+\include example_buried_surface_area_with_labels.cpp
+
+\subsection sec-bsa-example-with-labels-module Using the module computing the BSA with partner's labels
+
+This example does the same work as the example of section \ref sec-bsa-example-with-labels, 
+but using the module SBL::CSB::T_Buried_surface_area_with_labels_module.
+
+\include example_buried_surface_area_with_labels_module.cpp
+
+\subsection sec-bsa-example-without-label Computing the BSA with a predicate
+
+This example shows how to compute the BSA associated to selected
+partners in a molecular structure when atoms do not have an associated
+system's label. Assuming the input molecule is composed of three
+chains A, B and C, three predicates are defined for checking whether
+an atom is in a chain or another one. Then, after loading, annotating
+the particles and inserting them in the \sbl_eql{\alpha}-complex, the
+BSA is computed for each chain using the three predicates.
+
+\include example_buried_surface_area_without_label.cpp
+
+\subsection sec-bsa-example-without-label-module Using the module computing the BSA with a predicate
+
+This example generalizes the work done by the example of section \ref
+sec-bsa-example-without-label by using the module
+SBL::CSB::T_Buried_surface_area_without_label_module. The main
+difference is that a generic predicate Is_in_partner is defined such
+that it is possible to iterate over the chains of the input molecule
+and to set the chain identifier of the current chain as the chain
+identifier of the predicate.
+
+\include example_buried_surface_area_without_label_module.cpp
+
+\sbl_end_package_user_manual{Buried_surface_area}
+*/

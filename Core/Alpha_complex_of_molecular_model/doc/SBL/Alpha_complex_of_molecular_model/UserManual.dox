@@ -1,0 +1,286 @@
+/** \sbl_new_CSB_package{Alpha_complex_of_molecular_model, F. Cazals and T. Dreyfus, 3D weighted \f$\alpha\f$-complex from the CGAL library where vertices have an attached particle} */
+
+/**
+\sbl_start_package_user_manual{Alpha_complex_of_molecular_model}
+
+\sbl_add_logo_legend{Alpha_complex_of_molecular_model}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-alpha-complex-molecular-model-intro Introduction
+
+  A molecular structure has two components:
+
+  \li the molecular systems provide a hierarchy of groups of
+  the particles of the molecular structure,
+
+  \li the <b> geometric model </b> provides geometric features for
+  each particle of the molecular structure, such as a shape and
+  coordinates.
+
+  When particles are represented by 3D balls, a natural way to model
+  the shape of a molecule is the 3D weighted \sbl_eql{\alpha}-complex
+  : it is a simplicial complex whose topology is exactly the one of
+  the union of the particles.
+
+  This package provides wrappers for using the \CGAL 3D
+  \sbl_eql{\alpha}-complex data structures over a collection of
+  particles.
+
+
+\sbl_begin{remark}(Advanced) The \eql{\alpha}-complex requires
+initial atomic radii for the input atoms.  The choice of radii may
+impact the status of simplices, namely exterior, singular, regular, or
+interior.  The case of 0-simplices i.e. vertices is of special
+interest.  Indeed, depending on the atomic radii used, vertices
+corresponding to hydrogen atoms may be hidden or exterior. The first
+case corresponds to a hydrogen atom which does not have a Voronoi cell
+in the power diagram.  The second one corresponds to a hydrogen atom
+which has a cell, yet, such that the restriction of this ball is
+empty. Such cases are rarely found and should trigger a careful
+inspection of the atomic coordinates.  
+\sbl_end{remark}
+
+\section sec-alpha-complex-molecular-model-implementation Implementation
+
+  This package was designed with a two-fold aim:
+
+  \li being as most as possible generic: the \sbl_eql{\alpha}-complex
+  of particles data structure can be highly customized; in particular,
+  the \CGAL library defines two different data structures for
+  representing the \sbl_eql{\alpha}-complex: both can be used for
+  representing the \sbl_eql{\alpha}-complex of particles;
+
+  \li being as most as possible simple: except the representation of a
+  particle, all template parameters have a default type. 
+
+  In the following, we introduce the main classes, then the different
+  functionality of the package
+  \sbl_ref_package{Alpha_complex_of_molecular_model} .
+
+\subsection sec-alpha-complex-molecular-model-implementation-main Main Classes
+
+  The main class is SBL::CSB::T_Alpha_complex_of_molecular_model\<
+  \sbl_ref_package{ParticleTraits},
+  \sbl_tparam{TAlphaComplexVertexBase},
+  \sbl_tparam{TAlphaComplexCellBase}, \sbl_tparam{TAlphaComplexBase}\>
+  . It inherits from the template parameter
+  \sbl_tparam{TAlphaComplexBase} and adds the functionality for
+  inserting a particle whose type is provided by the concept
+  \sbl_ref_package{ParticleTraits}. The four template parameters are:
+
+  \li \sbl_ref_package{ParticleTraits} : concept that defines the type
+  of the particle (Particle_type), the geometric primitives to use
+  (Geometric_kernel) and the geometric representation of the particle
+  (Get_geometric_representation).
+
+  \li \sbl_tparam{TAlphaComplexBase} : base representation of the
+  \sbl_eql{\alpha}-complex templated by its underlying triangulation
+  and a tag checking if critical values of \sbl_eql{\alpha} are
+  exactly compared during the algorithm computing the
+  \sbl_eql{\alpha}-complex. Two models exist: (i) the \CGAL class
+  CGAL::Alpha_shape_3, or (ii) the \SBL class
+  SBL::CSB::T_Alpha_complex_base_3 that directly inherits from the
+  \CGAL class CGAL::Fixed_alpha_shape_3. While (i) allows to
+  dynamically change the \sbl_eql{\alpha}-value, (ii) is faster. The
+  default type is (ii).
+
+  \li \sbl_tparam{TAlphaComplexVertexBase} : base representation of a
+  vertex in the underlying triangulation of the
+  \sbl_eql{\alpha}-complex. It is templated itself such that tow
+  models can be used: (i) the \CGAL class
+  CGAL::Alpha_shape_vertex_base_3 or (ii) the \SBL class
+  SBL::CSB::T_Alpha_complex_vertex_base_3 that directly inherits from
+  the \CGAL class CGAL::Fixed_alpha_shape_vertex_base_3. The default
+  type is (ii).
+
+  \li \sbl_tparam{TAlphaComplexCellBase} : base representation of a
+  cell in the underlying triangulation of the
+  \sbl_eql{\alpha}-complex. It is templated itself such that tow
+  models can be used: (i) the \CGAL class
+  CGAL::Alpha_shape_cell_base_3 or (ii) the \SBL class
+  SBL::CSB::T_Alpha_complex_cell_base_3 that directly inherits from
+  the \CGAL class CGAL::Fixed_alpha_shape_cell_base_3. The default
+  type is (ii).
+
+  The type of the underlying triangulation is the class
+  SBL::CSB::T_Triangulation_of_molecular_model\<
+  \sbl_ref_package{ParticleTraits},
+  \sbl_tparam{TAlphaComplexVertexBase},
+  \sbl_tparam{TAlphaComplexCellBase}\>, whose template parameters were
+  already described.
+
+  Finally, types such as geometric and combinatorial primitives, and
+  the base data structure of the 3D triangulation are automatically
+  instantiated from the traits class
+  SBL::CSB::T_Alpha_complex_of_molecular_model_traits\<
+  \sbl_ref_package{ParticleTraits},
+  \sbl_tparam{TAlphaComplexVertexBase},
+  \sbl_tparam{TAlphaComplexCellBase}\>, where the template parameters
+  are the same as the class
+  SBL::CSB::T_Triangulation_of_molecular_model.
+
+  Three examples are given for illustrating the different
+  possibilities of use of the class
+  SBL::CSB::T_Alpha_complex_of_molecular_model :
+
+  \li the simplest case is shown in section \ref sec-alpha-complex-molecular-model-examples-simple .
+
+  \li a case using the \CGAL class CGAL::Alpha_shape_3 is shown in section \ref sec-alpha-complex-molecular-model-examples-unfixed .
+
+  \li a case with a custom particle type is shown in section \ref sec-alpha-complex-molecular-model-examples-union-find .
+
+\subsection sec-alpha-complex-molecular-model-implementation-serialization Serialization
+
+Vertices of the \CGAL \sbl_eql{\alpha}-complex data structures are
+partially serialized from the package
+\sbl_ref_package{Alpha_complexes_extensions}. In addition, the base
+class SBL::CSB::T_Particle_vertex_base, used for representing vertices
+in the \sbl_eql{\alpha}-complex with an attached particle, is
+serialized. In order to use the serialization of the vertices, one
+just has to include the file
+\"SBL/IO/Alpha_complex_of_molecular_model_serialize.hpp\" in its own
+source file.
+
+\subsection sec-alpha-complex-molecular-model-implementation-viewer Molecular Viewers
+
+Vertices, edges and faces of the \sbl_eql{\alpha}-complex of particles
+are drawable by including the file
+\"SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp\", as
+explained in the package \sbl_ref_package{Molecular_viewers}. An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-draw
+
+\subsection sec-alpha-complex-molecular-model-implementation-module Module
+
+This package provides also the module
+SBL::CSB:T_Alpha_complex_of_molecular_model_module\<\sbl_tparam{ModuleTraits}\>
+that computes the \sbl_eql{\alpha}-complex of an input container of
+particles and computes statistics on the topology of the output
+\sbl_eql{\alpha}-complex. The parameter \sbl_tparam{ModuleTraits} just
+has to define the input container type (Particles_container) and the
+output \sbl_eql{\alpha}-complex type (Alpha_complex).
+An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-module
+
+\sbl_begin{remark} 
+This module requires that particles has a radius, that generally can
+be modified via options of the program. For example, default radii of
+atoms as defined in the package \sbl_ref_package{ParticleAnnotator}
+are increased by \sbl_eql{1.4 \AA} to define the
+\sbl_ref{def-SAS-model} of the input molecule. This value can be
+modified with the option <em>-r \<value\></em>. Note that this option
+differs from the option <em>--alpha \<value\></em> of this module,
+which adds a fixed weight (homogeneous to a squared radius) to all
+balls during the computation of the \sbl_eql{\alpha}-complex.
+\sbl_end{remark}
+
+\section sec-alpha-complex-molecular-model-examples Examples
+
+\subsection sec-alpha-complex-molecular-model-examples-simple A Simple Example
+
+In this example, atoms of a molecule are loaded from a PDB file, then
+annotated with default radii, and finally inserted in a
+\sbl_eql{\alpha}-complex data structure. The number of finite
+simplices is printed at the end of calculations.
+
+\include example_alpha_complex_of_molecular_model.cpp
+
+\subsection sec-alpha-complex-molecular-model-examples-unfixed Varying Alpha
+
+This example presents the \CGAL class CGAL::Alpha_shape_3 with
+the \SBL class SBL::CSB:T_Alpha_complex_of_molecular_model for varying
+the parameter \sbl_eql{\alpha} after constructing the
+\sbl_eql{\alpha}-complex. This example is very similar to the example
+of section \ref sec-alpha-complex-molecular-model-examples-simple,
+except for three steps:
+
+\li the template parameters of
+SBL::CSB::T_Alpha_complex_of_molecular_model now involve the classes
+CGAL::Alpha_shape_vertex_base_3, CGAL::Alpha_shape_cell_base_3 and
+CGAL::Alpha_shape_3.
+
+\li the \CGAL class CGAL::Alpha_shape_3 has a default mode called
+REGULARIZED such that singular simplices in the
+\sbl_eql{\alpha}-complex are skipped: this mode is set to GENERAL in
+our case.
+
+\li if the user gives an \sbl_eql{\alpha} value, the \sbl_eql{\alpha}
+value of the \sbl_eql{\alpha}-complex is changed and statistics are computed again.
+
+\include example_unfixed_alpha_complex_of_molecular_model.cpp
+
+\subsection sec-alpha-complex-molecular-model-examples-union-find Running Union-Find over the Vertices
+
+This example shows how to compute the \sbl_eql{\alpha}-complex of a
+container of custom particle types. In particular, it adds a
+Union-Find structure to the particles and compute the number of
+connected component in the \sbl_eql{\alpha}-complex.
+
+\include example_alpha_complex_of_molecular_model_with_union_find.cpp
+
+\subsection sec-alpha-complex-molecular-model-examples-draw Drawing the Simplices
+
+This example shows how to draw the simplices of an
+\sbl_eql{\alpha}-complex in a visualization state file for VMD. In
+particular, it uses the molecular viewer SBL::IO::VMD_viewer and does
+the following steps:
+
+\li cloning an existing PDB file in VMD for selecting the atoms of this PDB file,
+
+\li setting the representation of atoms to van der Waals, that is a 3D ball with van der Waals radius,
+
+\li setting the color of atoms and simplices to blue,
+
+\li drawing the atoms,
+
+\li drawing the edges and faces of the \sbl_eql{\alpha}-complex.
+
+\include example_alpha_complex_of_molecular_model_VMD_view.cpp
+
+\subsection sec-alpha-complex-molecular-model-examples-module Using the Module
+
+This example presents the module
+SBL::Modules::T_Alpha_complex_of_molecular_model_module with the
+particle type
+SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits. 
+
+First, the Module_traits class has to define the type Alpha_complex
+and the type Particles_container. In order to avoid any duplication of
+particles, the type Particles_container is defined as a wrapper of the
+class Molecular_system::Molecular_model that contains all the loaded atoms. Then,
+the \sbl_eql{\alpha}-complex module is parametrized by the
+Module_traits class.
+
+Second, the particles are loaded and annotated, and the module is
+created and initialized with the input atoms.
+
+Third, the module is run and statistics are printed.
+
+\include example_alpha_complex_of_molecular_model_module.cpp
+
+\section  sec-alpha-complex-molecular-model-applications Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package also offers the following application(s):
+
+\li <b> sbl-alpha-complex-of-molecular-model.exe</b>: a program
+computing the alpha complex of a molecular model from a PDB file, and
+dumping information on vertices (atom id and their status in the
+alpha-complex) and edges (pairs of atom ids) found in the
+alpha-complex for the given alpha.
+
+\section sec-alpha-complex-molecular-model-plugin   Visualization, Plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides Web plugin for `sbl-alpha-complex-of-molecular-model.exe`. Open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). \sbl_ref{fig-sbl-alpha-complex-of-molecular-model-plugin, GUI} below shows the user interface of the plugin. 
+
+\sbl_begin_fig{sbl-alpha-complex-of-molecular-model-plugin.png, sbl-alpha-complex-of-molecular-model plugin user interface., fig-sbl-alpha-complex-of-molecular-model-plugin}
+The user interface for the sbl-alpha-complex-of-molecular-model plugin. The typical workflow is:
+Step 1: Provide input file.
+Step 2: Specify the parameters for the analysis.
+Step 3: Launch the computation.
+Step 4: Review the results in viewer.
+Step 5: (Optional) Use the update panel to control the type to view.
+\sbl_end_fig
+
+\sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
+*/

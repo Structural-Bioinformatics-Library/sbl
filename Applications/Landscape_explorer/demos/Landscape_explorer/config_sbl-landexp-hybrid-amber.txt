@@ -1,0 +1,10 @@
+verbose = 1
+log = true
+init-sample = data/ala5.txt
+nb-main-selector = 10
+moveset-mode = atomic
+nb-samples = 100
+directory-output = results
+filename = data/ala5.pdb
+ff-type = amber
+ff-parameters-filename = data/amber-ff14sb.xml

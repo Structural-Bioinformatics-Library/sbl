@@ -1,0 +1,219 @@
+{
+  "window": {
+    "title": "Vorlume GUI",
+    "width": 1200,
+    "height": 800,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 631,
+        "height": 270,
+        "col_start": 1,
+        "col_end": 127,
+        "row_start": 1,
+        "row_end": 54,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_0",
+                "entry_type": "isInputStructure"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Input file(s) - PDB (.pdb, .ent) or CIF (.cif, .mmcif)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--water",
+                "flag": "--water",
+                "defaultvalue": false
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "load water molecules"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--hetatoms",
+                "flag": "--hetatoms"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Load hetero-atoms (default: false)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--hydrogens",
+                "flag": "--hydrogens"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Load hydrogen atoms (default: false)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--sampling-epsilon",
+                "flag": "--sampling-epsilon",
+                "widgetvariable": "sampling_epsilon_0",
+                "defaultvalue": "1"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Maximal distance between two nearest points of the sampling (default: 1)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--directory-output",
+                "flag": "--directory-output",
+                "widgetvariable": "directory_output_0",
+                "defaultvalue": ".",
+                "entry_type": "isOutputDir"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "directory_output_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "output directory containing the output files (default: .)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run Vorlume \u24d8",
+            "action": "run_command",
+            "hint": "Space_filling_model_surface_volume is an application to compute the surface area and volumes of molecules, at atomic or coarse grain resolution. The algorithms used certify that the true results are within the reported intervals. This program takes as input a PDB file. Copyright Inria / Algorithms - Biology - Structure, 2026. Version: 2.1.0."
+          }
+        ]
+      },
+      {
+        "type": "TableView",
+        "file_path": "outputTable1.csv",
+        "x": 340,
+        "y": 310,
+        "width": 311,
+        "height": 471,
+        "col_start": 65,
+        "col_end": 127,
+        "row_start": 59,
+        "row_end": 153
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 20,
+        "y": 310,
+        "width": 300,
+        "height": 471,
+        "col_start": 1,
+        "col_end": 60,
+        "row_start": 59,
+        "row_end": 153
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputFigure1.png",
+        "x": 670,
+        "y": 20,
+        "width": 511,
+        "height": 371,
+        "col_start": 131,
+        "col_end": 233,
+        "row_start": 1,
+        "row_end": 75
+      },
+      {
+        "type": "ImageView",
+        "file_path": "outputFigure2.png",
+        "x": 670,
+        "y": 409,
+        "width": 511,
+        "height": 371,
+        "col_start": 131,
+        "col_end": 233,
+        "row_start": 78,
+        "row_end": 152
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-vorlume-pdb.exe",
+    "post_script": "vorlume_pdb_plugin_post_analysis.py"
+  }
+}

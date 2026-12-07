@@ -1,0 +1,54 @@
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/Regular_triangulation_3.h>
+#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
+#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
+#include <CGAL/Fixed_alpha_shape_3.h>
+
+#include <CGAL/Exact_spherical_kernel_3.h>
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
+
+#include <iostream>
+#include <fstream>
+
+typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
+typedef CGAL::Regular_triangulation_vertex_base_3<K>      Vbb;
+typedef CGAL::Fixed_alpha_shape_vertex_base_3<K,Vbb>      Vb;
+typedef CGAL::Regular_triangulation_cell_base_3<K>        Rcb;
+typedef CGAL::Fixed_alpha_shape_cell_base_3<K,Rcb>        Cb;
+typedef CGAL::Triangulation_data_structure_3<Vb,Cb>       Tds;
+typedef CGAL::Regular_triangulation_3<K,Tds>              Triangulation_3;
+typedef CGAL::Fixed_alpha_shape_3<Triangulation_3>        Alpha_complex;
+
+#ifndef NDEBUG
+typedef CGAL::Exact_spherical_kernel_3                           SK;
+#else
+typedef CGAL::Simple_cartesian<double>                           KE;
+typedef CGAL::Algebraic_kernel_for_spheres_2_3<double>           AK;
+typedef CGAL::Spherical_kernel_3<KE, AK>                         SK;
+#endif
+
+typedef SBL::GT::T_Union_of_balls_surface_volume_3<Alpha_complex, SK>    Union_of_balls_surface_volume_3;
+
+int main(int argc, char *argv[])
+{
+
+  if(argc < 2) return -1;
+  std::ifstream in(argv[1]);
+  std::vector<K::Sphere_3> spheres;
+  while(!in.eof())
+    {
+      K::Point_3 p;
+      K::FT r;
+      in >> p >> r;
+      if(!in.eof())
+	spheres.push_back(K::Sphere_3(p, r*r));
+    }
+  in.close();
+
+  Union_of_balls_surface_volume_3 surface_volume(spheres.begin(), spheres.end());
+  std::cout << "Total volume:" << surface_volume.volume() << std::endl;
+  std::cout << "Total area:" << surface_volume.area() << std::endl;
+  return 0;
+}
+
+

@@ -1,0 +1,465 @@
+/**
+\page sbl-manual-contributors Contributors: Manual
+
+\brief Manual guiding a contributor for using the \SBL library.
+
+\details
+
+\tableofcontents
+
+
+\section contributor-git Manipulating the Git repository
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following section details the architecture of the git of the SBL.
+The architecture is of prime importance for all collaborators
+contributing to the SBL.
+
+
+
+\anchor fig-doc-git-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/git-schema.png" height="350"/>
+</td></tr>
+<tr><td class="caption">
+<b> Overview of the git architecture: boxes represent the different
+types of branches and arrows the permitted operations between
+branches. The three categories of branches are the mature branches,
+the branches under development, and the archives.</b>
+</td></tr>
+</table>
+</center>
+
+\subsection contributor-git-master Release / production: the master branch
+
+The code released is stored in the <b>master</b> branch. The master
+branch is only used for public purposes and is never directly
+edited. In particular, it is only updated by merging from the develop
+branch, as specified in the next section. Note that the master branch
+exists on two repositories : the GForge repository, only accessible
+from contributors, and the sbl.inria.fr repository, accessible from
+every body. All other remote branches are only available from the
+GForge repository.
+
+\subsection contributor-git-develop Development / pre-production: the develop branch
+
+The pre-production of the library is represented by the <b>develop</b>
+branch. The develop branch is used for three purposes :
+
+
+<ul>
+<li>to update the production.</li>
+
+<li>to share between all contributors all the code which is in
+  production, and is about to migrate to the master branch.</li>
+
+<li>to receive new experimental features which have been thoroughly
+  tested,  and which are schedule to move into production.</li>
+</ul>
+
+Basically, updating the production consists on a simple merge :
+
+\verbatim
+> git checkout master
+> git merge origin/develop
+\endverbatim
+
+Similarly, updating a particular branch so that it is up to date with
+the develop branch is a simple merge.
+
+\subsection contributor-git-exp Experimental features: the exp/XXX branches
+
+In order to ease the development and the sharing of experimental
+features, each such feature should be developed in separate
+branches. For example, developing a new algorithm for computing the
+potential energy of a molecule will be done in a new branch. The name
+of those branches are determined by the prefix "exp/", followed by a
+short name for the feature (e.g <b>exp/energy</b>). First, one should
+create this branch locally from the develop branch:
+
+\verbatim
+> git branch exp/energy origin/develop
+> git checkout exp/energy
+\endverbatim
+
+Once the work is ready to be shared, the branch has to be pushed on
+the GForge repository, commonly called origin :
+
+\verbatim
+> git push -u origin exp/energy
+\endverbatim
+
+Note that the option <em>-u</em> is a short-hand for <em>--set-upstream</em>, allowing to track the branch being pushed onto
+a repository.  If a collaborator want to access this particular
+feature, he has to track the corresponding branch :
+
+\verbatim
+> git checkout --track origin/exp/energy
+\endverbatim
+
+Once the feature is enough stable and should be included in the
+production, it is merged into the develop branch :
+
+\verbatim
+> git checkout develop
+> git merge origin/exp/energy
+\endverbatim
+
+Note that once a feature is integrated into the develop branch, the
+branch of the feature is no more living and has to be deleted :
+
+\verbatim
+> git push origin :exp/energy
+\endverbatim
+
+Note the <em>:</em> just before the name of the branch to remove : it
+means that the remote branch should be replaced by nothing, i.e it is
+deleted. It is also possible to use a feature <b>exp/energy</b> not yet
+in develop into another feature <b>exp/more-energy</b> :
+
+\verbatim
+> git checkout exp/more-energy
+> git merge origin/exp/energy
+\endverbatim
+
+\subsection contributor-git-user Personal laboratories: the user/login branches
+
+Personal laboratories are branches specific to a collaborator -
+contributor to the SBL. There name are prefixed by "user/" followed by
+the login of the corresponding collaborator. A personal laboratory is
+created from the develop branch and <em>should never be merged into
+  any other branch</em> : it is a personal version of the library
+containing the work of a collaborator. Creating a personal laboratory
+is done as :
+
+\verbatim
+> git branch user/login origin/develop // create from origin/develop
+> git checkout user/login              // move into the new branch
+> git push -u origin user/login        // push the branch and track it
+\endverbatim
+
+In order to be up-to-date with all the recent works that is integrated
+into the production, one has to merge the develop branch regularly
+into its own branch :
+
+\verbatim
+> git checkout user/login
+> git merge origin/develop
+\endverbatim
+
+Note that you should always commit your work before making any merge
+operations : if you are already in the branch you want to update, the
+<em>checkout</em> command will revert all your unstage modified files to
+their last commit version. It is also possible to use experimental
+features not yet integrated into the develop branch :
+
+\verbatim
+> git checkout user/login
+> git merge origin/exp/energy
+\endverbatim
+
+A common case is that of  a feature is developed on a personal laboratory,
+until the point where this feature is mature enough  to be shared with other
+collaborators, or even in production. It is a better practice to
+develop a feature as soon as possible on a separate branch, but if it
+is not the case, the contributor has to create a new feature branch
+from develop, and to manually copy the modified / new files from its
+feature into this new branch :
+
+\verbatim
+> git branch exp/energy origin/develop           // new branch for the specific feature
+> git checkout exp/energy                        // move into it
+> git diff user/login > diff.txt              // files which differ in user/login
+> git checkout user/login -- /path/to/my/file // pull version from user/login
+\endverbatim
+
+Note that the diff command is used for targeting which files differ
+from the develop branch, so that it is easier to group files to
+include in the new branch. The last command allows to copy one by one
+those files / directories into the new branch. Note that if there is
+an existing file / directory in the same path, it will be replaced
+with no warning.
+
+When a collaborator is no longer working on the SBL,
+its branch is renamed "alumni/login" :
+
+\verbatim
+> git branch alumni/login origin/user/login // create new branch
+> git push -u origin alumni/login              // push the branch and track it//
+> git push origin :user/login                  // delete the old remote branch
+\endverbatim
+
+
+\subsection contributor-git-admin Administration: the admin branch
+
+The administration part of the SBL is represented in the <b>admin</b>
+branch and is never used for updating any other branch. In particular,
+it contains the folders administration, website and
+sbl-scripts-devel. It is also the branch that contains the script that
+automates the update of the website and of the production branch. In
+order to work properly, the admin branch should be regularly
+up-to-date with the develop branch.
+
+
+\section contributor-coding Coding style
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we provide selected recommendations for C++ coding.
+
+\subsection contributor-algo-progs-output Algorithms,  programs and their output
+
+Programs from the SBL typically dump their output into xml files,
+which is especially convenient to parse these output and compute
+statistics -- see the package \sbl_ref_package{PALSE}.
+
+On the other hand, the algorithms themselves may dump run level
+statistics and/or concise high level statistics. Note that by high
+level statistics we refer to simple / overall statistics, as opposed
+to exhaustive statistics which are dumped into xml files. The level of
+information provided to the user is controlled by a <em>verbose
+level</em>, specified as follows:
+
+\li Verbose level 0 (default) : no output gets printed.
+
+\li Verbose level 1 (run level): the program prints intermediate statistics on the tasks performed.
+
+\li Verbose level 2  (final statistics): the program prints the final statistics.
+
+\li Verbose level 3 (all, implicit behavior if -v is used): run level + final statistics.
+
+
+Summarizing, the following is recommended:
+
+\li The implementation of algorithms should use a flage verbose whose
+semantics is that just decribed.
+
+\li Algorithms are integrated within workflows using so-called Modules
+-- see the package \sbl_ref_package{Module_base} , which offer a program line
+option --verbose. This option should be used to retrieve the verbose
+level passes to the algorithm at hand.
+
+
+\subsection contributor-coding-file  File organization
+
+\li First declare the list of classes implemented in the file.
+
+
+
+\subsection contributor-coding-class Class description
+
+\li Ordering: it  is recommended to comply with the following ordering:
+
+types, attributes, constructors, functors (if any), functions sorted by functionality.
+
+
+\li Blocks. To ease reading, blocks of declaration are recommended. These can in particular be
+isolated / materialized by the keywords private / public. Also, use
+doxygen tags to specify the name of the bloc namely
+
+\verbatim
+(//! @} Accessors @{).
+\endverbatim
+
+\li  Method: declaration versus implementation. Avoid implementating
+while declaring, unless the method is very concise -- and is likely to
+be inlined.
+
+\li End the class with  //end class \<nom_class\>
+
+
+
+\subsection contributor-coding-types Types defined in a class
+
+\li Only those types used in the class interface must be public; that is, all internal types must
+be private.
+
+\li Use the following conventions:
+
+<ol>
+<li>	Template parameters: single word (no blank), first letter of each word capitalized.
+</li>
+
+<li>	Template classes: prefixed with "T_", then the first word starting with a capital letter, then
+	the remaining words separated by underscores.
+</li>
+
+<li>	All other types: first letter capitalized, remaining words separated by underscores.
+</li>
+
+</ol>
+
+
+
+\subsection contributor-class-attributes  Class attributes
+
+\li Favor those which are private or protected. Define accessors modifiers to manipulate them -- instead of returning references
+or pointers.
+
+\li static attribute: s_my_attribute
+
+\li non static attribute: m_my_attribute
+
+\li constant in uppercase,  with words separated by underscores
+
+\li  variables in lowercase, with words separated by underscores
+
+\li  methods: lowercase, with words separated by underscores
+
+
+\subsection contributor-impl Class implementation
+
+\li body of method: short -- fit on a screen that is circa 50 lines. split into subroutines if needed.
+
+\li  code duplication via copy-paste is forbidden
+
+\li  variables with identical names is nested scopes: to be avoided. this bad practice is often resorted to for iterators, which
+are all called it or it_beg or it_end.
+
+
+\subsection contributor-cpp-std C++ standard
+
+As of early 2020, unless otherwise stated, 
+all packages are C++ compiled with  the directives
+
+\verbatim
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
+\endverbatim
+
+Those packages using more advanced features of C++ must adapt their CMakeLists
+accordingly.
+
+
+\section contributor-python-utils Generic structure of packages
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following generic  architecture is used for all  packages:
+\verbatim
+Package_name
+Package_name/include/SBL/{CADS, GT, CSB, IO}
+Package_name/src
+Package_name/python/SBL
+Package_name/scripts
+Package_name/demos/Package_name/{data, whatever}
+Package_name/examples/Package_name
+Package_name/tests/Package_name
+Package_name/prod
+\endverbatim
+
+
+It is recommended to used these directories as follows:
+
+<p><b> Package_name/include/SBL/{CADS, GT, CSB, IO}:</b> for packages from
+the core, include files, ascribed to the following categories: CADS:
+combinatorial algorithms and data structures, GT: geometry and
+topology, CSB: computational structural biology, IO: input output.
+
+<p><b> Package_name/src:</b>
+directory hosting the source code of cpp files
+compiled and to be installed at the user's convenience.
+The directory is primarily meant for application packages, but core packages
+offering generic utilities also provide one.
+
+<p><b> Package_name/python/SBL:</b>
+ optional directory meant to host package
+specific python modules (Nb: general/generic python modules are found
+in $SBL_DIR/python/SBL). We note in passing that the directory
+$SBL_DIR/python/SBL contains a mechanism (function
+make_modules_path()) browsing all such directories, and storing them
+in one's Python path. (Nb: use the command <em>from SBL import
+xxx </em> to import the module xxx.)
+
+<br><b>Nb:</b> 
+
+\li Package_name/python/SBL should be considered as
+an <em>include</em> directory, since the installation procedure will
+install it into $SBL_DIR_INSTALL/lib/pythonXX.YY. As a corollary, the
+directory Package_name/python is not expected to contain anything
+else.
+
+<p><b> Package_name/scripts:</b>  optional directory containing
+all scripts of the package, include the python ones.
+
+<br><b>Nb:</b>
+\li The installation procedure will install these scripts
+together with the executables, into  $SBL_DIR_INSTALL/bin
+
+\li The python shebang should be #!/usr/bin/python3
+
+<p><b> Package_name/prod:</b> optional directory hosting python utilities which are
+convenient to run large scale experiments / have been used to write
+(a) publication(s) accompanying the package.
+
+<p><b> Package_name/demos/Package_name:</b> directory containing data files for demos, and possibly
+demo scripts.
+Examples from the documentation are run from this directory, assuming an access
+to the various executables and python scripts.
+
+<p><b> Package_name/examples/Package_name:</b>  example programs / scripts, illustrating features and/or 
+functionalities of the package.
+
+<p><b>  Package_name/tests/Package_name:</b> (ideally) units tests for the package.
+
+\section contributor-demos Demos and jupyter  notebooks
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Jupyter notebooks are used to give live demos of functionalities of applications -- and also of selected packages.
+
+\subsection contributor-struct-user-dox Structure adopted for UserManual
+
+Similar to that of an  Application package, with the specific section Applications and Notebook:
+<ol>
+<li>Applications</li>
+
+The goal is to provides a concise example illustrating (i) how to
+perform a calculation, and (ii) how to exploit the results, ideally
+using PALSE.
+
+<ol>
+<li>Programs</li>
+<li>Main specifications</li>
+<b>Main options. </b>
+<b>Input.</b>
+<b>Output. </b>
+<b>Remarks.</b>
+</ol>
+
+
+<li>Jupyter demo.</li> Provides a file jupyter.ipynb, and also embeds the corresponding html version.</li>
+</ol>
+
+\subsection contributor-python-code-nb Python code in notebooks
+
+<p> To ease the adoption of SBL functionalities, it is recommended to deliver
+python code providing two types of functionalities: (i) running the executables, (ii) performing simple analysis.
+This python code should preferably be developed in the module
+Package_name/python/SBL/Package_name.py
+
+
+<p> The general python module SBL_pytools.py provides several classes
+with useful functions:
+
+\li finding files with a prescribed suffix, etc.
+\li converting files and generating images
+\li showing images, showing the main log file, etc.
+
+<p> Such python modules can then be used directly from Jupyter -- just make
+sure  sure sbl/python/SBL is in one's PYTHONPATH environment variable:
+\verbatim
+# Using the general python tools
+from SBL.SBL_pytools import SBL_pytools as sblpyt
+
+# Using python code specific to a package
+from SBL import Structural_motifs
+
+help(sblpyt)
+\endverbatim
+As an example, one may consult \sbl_ref_package{Structural_motifs} and the associated notebook.
+
+
+
+
+
+*/

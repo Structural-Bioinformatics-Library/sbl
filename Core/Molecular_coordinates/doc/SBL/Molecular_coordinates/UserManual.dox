@@ -1,0 +1,934 @@
+/**
+\sbl_new_CSB_package{Molecular_coordinates, F. Cazals and T. Dreyfus and T. O'Donnell, Conversion between coordinate systems for a molecule}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_coordinates}
+
+\sbl_add_logo_legend{Molecular_coordinates}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and  T. O'Donnell}
+
+\tableofcontents
+
+
+\section mol-coords-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package discusses the representations used to represent molecular
+conformations. Such coordinates are cornerstones of the following tasks
+\cite schlegel2003exploring , \cite wales2003energy , \cite hratchian2005finding :
+
+<ul>
+<li> Energy calculations: computing the potential energy of a
+  (macro-)molecular system, using a so-called force field, see the 
+package \sbl_ref_package{Molecular_potential_energy}.</li>
+
+
+<li> Structure minimization: minimizing the potential energy of a system 
+by following its negative gradient.</li>
+
+<li> Structure generation: generating a novel structure given a known
+  structure -- aka a move set.</li>
+</ul>
+
+\section mol-coords-prereq Pre-requisites: representing molecular conformations
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-IC Internal coordinates
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+ We consider a molecular graph,  as introduced in the package
+\sbl_ref_package{Molecular_covalent_structure}. 
+
+Internal coordinates represent the geometry of a molecule in terms of
+bond lengths, valence angles, and dihedral angles
+\cite parsons2005practical . 
+
+<p><b>Bond lengths.</b></p>
+Bonds are defined by two points connected in the molecular covalent
+graph~(Fig. \ref fig-ic-bl-va (A)).
+
+<p><b> Valence angles.</b></p>
+Valence angles are defined by around a particle participating in two
+such bonds, thereby defining an angle (Fig. \ref fig-ic-bl-va (B)).
+
+<p><b> Dihedral angles.</b></p>
+Dihedral angles come into two guises: proper and improper.
+
+For proper angles, consider four consecutive atoms on a path: the
+dihedral angle in the angle between the two planes defined by the
+first three and the last three atoms
+(Fig. \ref fig-ic-dh (A)).
+
+For improper angles, consider a central atom \eql{A_j} connected to three
+atoms, say \eql{A_i, A_k, A_l}.
+(Fig. \ref fig-ic-dh (B)). Pick a second atom the define a hinge, 
+e.g. \eql{A_k} to define the hinge \eql{A_jA_k}. The improper dihedral angle is the
+angle between the planes \eql{A_jA_kA_i} and \eql{A_jA_kA_l}
+(Fig. \ref fig-ic-dh (B) ).  Note that an improper angle can
+be thought as the off planarity angle of atom \eql{A_l} with respect to
+the plane \eql{A_jA_kA_i}.
+
+\sbl_begin{remark}
+The types used to represent IC are obtained
+from the class 
+SBL::CSB::T_Molecular_covalent_structure. In particular,
+SBL::CSB::T_Molecular_covalent_structure::Particle_rep
+is used to define the types
+Covalent_structure::Bond_rep, 
+Covalent_structure::Bond_angle_rep, 
+Covalent_structure::Torsion_angle_rep.
+
+A canonical i.e. unique representation of each internal coordinate
+representation can be obtained, as explained in the package
+\sbl_ref_package{Molecular_covalent_structure}.  
+\sbl_end{remark}
+
+\sbl_begin_fig{internalcoord-bond-angle-valence-angle.png, Bond length and valence angle, fig-ic-bl-va, 300}
+The bond length is the distance between two atoms. The valence angle is the angle at the apex of the triangle
+formed by two covalent bonds sharing a central atom.
+\sbl_end_fig
+
+\sbl_begin_fig{internalcoord-dihedral-angle.png, Dihedral angle: proper and improper, fig-ic-dh, 300}
+A proper dihedral angle is defined by three consecutive atoms.
+An improper dihedral angle is defined by a central atom connected to three others:  the angle
+is that defined by two planes sharing an edge of the tetrahedron involving the four atoms.
+\sbl_end_fig
+
+
+
+\sbl_begin{remark} A proper dihedral angle is usually stored with the
+four tuple of atoms forming the path of length four.  To store an
+improper angle, one must identify the central atom and the hinge.  In
+\latex{\charmm} for example \cite schleif2013concise , the semantics
+of the four tuple \eql{(A, B, C, D)} is as follow: \eql{A} is the
+central atom; the angle is that between the two planes \eql{(A, B, C)}
+and \eql{B, C, D}. Note that this amounts to take the pair \eql{(B,
+C)} as hinge -- even though it may not be a chemical bond.
+\sbl_end{remark}
+
+
+\subsection mol-coords-prereq-freedom Coordinates and degrees of freedom
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition} 
+<b>Primitive internal coordinates</b> 
+refer to the set of all internal coordinates (bond lengths, valence
+angles, dihedral angles) defined from a covalent structure.
+\sbl_end{definition}
+
+
+Internal coordinates 
+are   classically represented using a so-called Z-matrix
+(<a href="https://en.wikipedia.org/wiki/Z-matrix_(chemistry)#cite_note-NERF-2">Z-matrix</a>).
+
+To understand subtleties between the various types of coordinates, 
+the  following notations will be useful:
+<ul>
+<li> \sbl_eql{\numat}: number of particles.</li>
+
+<li> \sbl_eql{\numcc}: number of Cartesian coordinates. One has  \sbl_eql{\numcc = 3\times \numat}.</li>
+
+<li>\sbl_eql{\numdof}: number of degrees of freedom. For a non-linear molecules, removing 
+rigid motions (3 degrees of freedom for rotation and translation), one gets
+\sbl_eql{\numdof = 3\numat - 6}. (NB: we omit in the sequel the case of linear molecules.)</li>
+
+<li> \sbl_eql{\numic}: number of primitive internal coordinates.
+In general, one has \sbl_eql{\numic >
+  \numdof}. This set of coordinates depends on the topology of the
+  molecule studied, see examples \ref exple-ic-cyclobutane
+and \ref exple-ic-fluoroethylene .</li>
+</ul>
+
+We now discuss several examples illustrating these definitions.
+
+\anchor exple-ic-one 
+\sbl_begin{example} Consider the two molecules
+from Fig. \ref fig-internal-coords-examples (A,B). Both involve
+\sbl_eql{\numat = 4}, wich results in \sbl_eql{\numcc=12} and
+\sbl_eql{\numic = \numdof = 12-6 = 6}. However, for case (A), these 6
+internal coordinates are three bond lengths, two valence angles, and
+one dihedral angle.  But for case (B), one gets three bond lengths and
+three valence angles.  That is, the internal coordinates available
+depend on the graph topology.  \sbl_end{example}
+
+
+\anchor exple-ic-cyclobutane
+\sbl_begin{example}
+Consider the   cyclobutane  from Fig. \ref fig-internal-coords-examples (C). 
+With 4 bond lengths, 4 valence angles, 4 dihedral angles, one gets \sbl_eql{\numic = 12}.
+On the other hand, \sbl_eql{\numdof = 4\times 3 - 6 = 6}. The following internal coordinates are sufficient to represent uniquely the geometry:
+four bond lengths, one valence angle, one dihedral angle.
+\sbl_end{example}
+
+\anchor exple-ic-fluoroethylene
+\sbl_begin{example}
+Consider the fluoroethylene from
+Fig. \ref fig-internal-coords-examples (D).  It is easily seen that there
+are 5 bond lengths, 6 valence angles, 4 dihedral angles. For the
+latter, observe that once one has fixed the \sbl_eql{C=C} bond, one can form 4
+tuples (whence four dihedral angles) by taking the Cartesian products
+of the groups of atoms bonded to the two carbons.
+Thus, \sbl_eql{\numic = 15}. But since  \sbl_eql{\numdof = 3\times 6 -6 = 12},
+it turns out that the 15 internal coordinates have three redundancies.
+They can be identified as explained in \cite baker1996generation .
+\sbl_end{example}
+
+
+
+
+\sbl_begin_fig{covalent-structure-internal-coordinates.png, Covalent structure and coordinates: Cartesian
+    coordinates\, internal coordinates\, and degrees of freedom., fig-internal-coords-examples} 
+See examples \ref exple-ic-one , \ref exple-ic-cyclobutane and
+\ref exple-ic-fluoroethylene for details.
+<b>(A)</b> A molecular graph with 4 covalent bond lengths, 2 valence angles, and
+1 dihedral angle.
+<b>(B)</b> A molecular graph with  3 covalent bond lengths and 3 valence angles
+<b>(C)</b> Cyclobutane: 4 bond lengths, 4 valence angles, 4 dihedral angles.
+<b>(D)</b> Fluoroethylene: 5 bond lengths, 6 valence angles, 4 dihedral
+angles.  Inset: indices of the atoms for the z-matrix representation
+of Fig. \ref fig-z-matrix-fluoroethylene .
+\sbl_end_fig
+
+
+\sbl_begin_fig{z-matrix-fluoroethylene.png, Z-matrix representation of fluoroethylene from Fig. \ref fig-internal-coords-examples (D), fig-z-matrix-fluoroethylene, 250}
+(From \cite baker1996generation .)
+\sbl_end_fig
+
+
+\verbatim
+C2H3F
+APtclcactv11091612353D 0   0.00000     0.00000
+ 
+  6  5  0  0  0  0  0  0  0  0999 V2000
+   -1.0606    0.1723    0.0001 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1319   -0.4627   -0.0005 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2458    0.2325    0.0001 C   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1690   -1.5420    0.0030 H   0  0  0  0  0  0  0  0  0  0  0  0
+    2.1991   -0.2751   -0.0004 H   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2087    1.3119    0.0010 H   0  0  0  0  0  0  0  0  0  0  0  0
+  1  2  1  0  0  0  0
+  2  3  2  0  0  0  0
+  2  4  1  0  0  0  0
+  3  5  1  0  0  0  0
+  3  6  1  0  0  0  0
+M  END
+$$$$
+\endverbatim
+<center><b>Fluoroethylene in MOL/SDF format.</b>Generated with Jmol (right mouse click / File / Save.</center>
+
+
+
+\subsection mol-coords-prereq-internal-types Internal coordinates: primitive, natural, delocalized
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As illustrated by example \ref exple-ic-fluoroethylene, the choice of
+a coordinate system to represent a molecule may be non trivial. It is
+even more so in the presence of cycles.  The choice of the
+representation depends on the problem tackled, and is of paramount
+importance when geometric optimization (minimization of the potential
+energy) is carried out.  The reader is referred to the excellent
+overview provided in the Q-Chem user manual
+(<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/index.html">Q-Chem</a>
+and more specifically
+<a href="http://www.q-chem.com/qchem-website/manual/qchem43_manual/sect0077.html">here</a>).
+
+In short:
+<ul>
+
+<li> Primitive internal coordinates are encoded in the graph topology.
+As illustrated by example \ref exple-ic-fluoroethylene, such
+coordinates are usually redundant, so that deciding of a non redundant
+set of coordinates does not admit a unique solution.  See also \cite schlegel1984estimating .</li>
+
+
+<li> 
+To reduce the coupling, both harmonic and anharmonic, between internal
+coordinates, <b>natural internal coordinates</b> were designed
+\cite pulay1979systematic , and algorithms to derive them proposed
+\cite fogarasi1992calculation . These algorithms remain complex,
+though.</li>
+
+<li> 
+Following the spirit of natural internals, yet with much simpler
+generation algorithms, <b>delocalized internal coordinates</b> were
+finally proposed \cite baker1996generation .
+In a nutshell, these coordinates, which stem for a linear
+transformation between redundant internal coordinates and Cartesian
+coordinates, are characterized as follows:
+<ul>
+<li> they form a complete and non redundant set of \sbl_eql{\numdof} internal coordinates,</li>
+<li> each such coordinate is a linear combination of a number of all
+  internal coordinates.</li></li>
+</ul>
+</ul>
+
+In the sequel, we focus on primitive internal coordinates (PIC) and
+delocalized internal coordinates (DIC).
+
+
+\section mol-coords-pic Primitive internal coordinates (PIC)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-pic-algo Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Given a molecular graph, see package
+\sbl_ref_package{Molecular_covalent_structure}, all primitive internal
+coordinates are generated as follows:
+
+<ul>
+<li> bond lengths: one iterates over the edges of the graph.</li>
+
+<li> valence angles: one iterates over the pairs of consecutive edges of the graph.</li>
+
+<li> proper dihedral angles: one iterates over the edges \sbl_eql{e=(a,b)} of the
+  graph; for each edge, one takes the Cartesian products of the particles
+  bonded to a and b, and generate a dihedral angle for each such
+  pair. See for example the four dihedral angles in example
+  \ref exple-ic-fluoroethylene .</li>
+</ul>
+
+\subsection mol-coords-pic-rep Representation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The primitive internal coordinates are computed using the class
+SBL::CSB::T_Molecular_primitive_internal_coordinates
+\<\sbl_tparam{ConformationType}, \sbl_tparam{CovalentStructure}\>,
+where \sbl_tparam{ConformationType} represents a conformation with
+Cartesian coordinates as defined in the package
+\sbl_ref_package{Molecular_conformation}, and
+\sbl_tparam{CovalentStructure} represents a covalent structure as
+defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.
+
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates provides methods
+for computing the primitive internal coordinates of :
+
+\li a given bond : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_distance ,
+
+\li a valence angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angle ,
+
+\li a proper dihedral angle : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angle .
+
+\sbl_begin{remark}
+Consider the case of dihedral angles involving a double bond. Its
+cis-trans configuration is determined using the method
+SBL::CSB::T_Molecular_primitive_internal_coordinates::get_cis_trans_orientation
+returning an enum value (ISOMERISM_CIS, ISOMERISM_TRANS or
+ISOMERISM_UNDEF).
+\sbl_end{remark}
+
+The class SBL::CSB::T_Molecular_primitive_internal_coordinates
+provides also methods to fill arrays (or other compliant data
+structures) with all primitive internal coordinates for :
+
+\li bonds : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_distances ,
+
+\li valence angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_bond_angles ,
+
+\li dihedral angles : SBL::CSB::T_Molecular_primitive_internal_coordinates::get_dihedral_angles .
+
+
+
+
+
+\section mol-coords-prereq-cart-internal From Cartesian coordinates to internal coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-cc-ic-conversion Conversion
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b><p>Equations.</b></p>
+Internal coordinates are defined as follows:
+
+
+<b>Bond length.</b> 
+The bond length between two particles \sbl_eql{A_i} and \sbl_eql{A_j}
+satisfies:
+
+\anchor eq-bond-length
+\sbl_begin{equation}
+\f$
+\dij = \sqrt{ (x_i-x_j)^2 + (y_i-y_j)^2 + (z_i-z_j)^2}.
+\f$
+\sbl_end{equation}
+
+<b>Valence angle.</b> The valence angle at particle \sbl_eql{A_j} is defined by:
+\anchor eq-valence-angle
+\sbl_begin{equation}
+\f$
+\theta = \arccos{ \frac{ \dotp{A_jA_i}{A_jA_k} } { \vvnorm{A_jA_i}\vvnorm{A_jA_k} } }.
+\f$
+\sbl_end{equation}
+
+
+<b>Dihedral angle (proper).</b> Denoting \sbl_eql{n_1} and \sbl_eql{n_2} the normal
+vectors to the two planes defined by particles \sbl_eql{A_1\dots A_3} and particles
+\sbl_eql{A_2\dots A_4}, the dihedral angle is defined by:
+\anchor eq-torsion-angle  
+\sbl_begin{equation}
+\f$
+\Phi = \arccos \frac{\dotp{n_1}{n_2}} {\vvnorm{n_1} \vvnorm{n_2}}.
+\f$
+\sbl_end{equation}
+
+Note that the orientations of \sbl_eql{n_1} and \sbl_eql{n_2}
+determine the sign of the dot product between \sbl_eql{n_1} and
+\sbl_eql{n_2}, whence the value of \sbl_eql{\Phi}.
+
+The two possible orientations of \sbl_eql{\Phi} can be illustrated
+with 
+<a HREF="https://en.wikipedia.org/wiki/Cis%E2%80%93trans_isomerism"> cis-trans isomerism</a>: in the <em>trans</em> configuration, the
+dihedral angle is expected to be \sbl_eql{\pi}, while in the
+<em>cis</em> configuration, it is expected to be
+\sbl_eql{0}.
+
+<b><p>From internal coordinates to Cartesian coordinates.</b></p>
+
+There exist several strategies to convert back internal coordinates to
+Cartesian coordinates, and these differ in several respects, namely
+the number and the type of floating point operations. As shown in
+\cite parsons2005practical , the most efficient one in the so-called
+SN-NeFR method. 
+
+
+\subsection mol-coords-prereq-wilson The Wilson B matrix
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Displacements in internal and Cartesian coordinates are related
+by the so-called B matrix. To define it, consider:
+<ul>
+<li> \sbl_eql{q}: \sbl_eql{n\times 1} vector of internal coordinates. </li>
+
+<li> \sbl_eql{X}: \sbl_eql{\numcc \times 1} vector of Cartesian coordinates.</li>
+</ul>
+
+Following \cite schlegel2003exploring , \cite hratchian2005finding and the references therein, we define:
+\sbl_begin{definition}
+The Wilson \sbl_eql{B} matrix is the \sbl_eql{n\times \numcc} matrix defined as the
+Jacobian of the transformation converting Cartesian coordinates into
+internal coordinates, that is, denoting
+\sbl_eql{d} the differential used in multivariate calculus:
+\f$
+dq = B\ dX.
+\f$
+\sbl_end{definition}
+
+Practically, a row of matrix \sbl_eql{B} is obtained by differentiating the
+relevant equation ( Eq. (\ref eq-bond-length) or
+Eq. (\ref eq-valence-angle) or Eq. (\ref eq-torsion-angle)) with
+respect to the Cartesian coordinates defining the variable associated
+with the row.
+
+\section mol-coords-ictocc From internal coordinates to Cartesian coordinates
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We cover several embedding operations:
+\li Embedding a 4-rth atom using a dihedral angle
+\li Embedding the \eql{\Cbeta} carbon using distances and valence angles
+\li Reconstructing derived protein atoms from backbone coordinates
+
+
+\subsection mol-coords-ictocc-regular-dihedral Embedding for a dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The operation which consists of computing the Cartesian coordinates of
+one atom is called the <em>embedding</em>  step.  This operation requires a
+<em>context</em>, that is 3 atoms already embedded, with respect to which
+the new atom is positioned.
+
+This operation is then repeated to embed all atoms.
+
+
+
+\subsubsection mol-coords-ictocc-regular-dihedral-nerf The Nerf and SN-NeRF algorithms
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+In the following, we present the \latex{\snnerf} method, from \cite parsons2005practical.
+
+Given a set of points \eql{A_i} with \eql{i\in\{1,2,3,4\}} with known
+embeddings for the first three and the relative position of the fourth
+(\eql{d_3,\theta_2,\tau_1}) (Fig. \ref fig-nerf-embedding), the aim is
+to embed \eql{A_4}.  
+
+The first operation plainly consists of using spherical coordinates in
+a suitable coordinate system centered at \eql{A_3}}. (Nb: this
+coordinate system is called <em>specialized reference frame </em> in
+\cite alquraishi2019parallelized .) This yields the following
+coordinates for \eql{A_4^*}: \f{equation}{
+A_4^*=(d_3cos(\theta_2),d_3cos(\tau_1)sin(\theta_2),d_3sin(\tau_1)sin(\theta_2))
+\f}
+
+The second operation consists performing a rotation + translation to
+transform the previous coordinate system into that of the
+world/lab. The final position of point \eql{A_4} reads as
+
+\f{equation}{
+A_4=RA_4^*+A_3,
+\f}
+
+with
+
+\eql{\hat{A}_{2-3}=\frac{A_2A_3}{|A_2A_3|}} and 
+\eql{\hat{n}=\frac{A_{1}A_{2}\times\hat{A}_{2-3}}{|A_{1}A_{2}\times\hat{A}_{2-3}|}} 
+
+we obtain \eql{R}:
+\f{equation}{
+R=[\hat{A}_{2-3},\hat{n}\times\hat{A}_{2-3},\hat{n}]
+\f}
+
+
+\anchor fig-nerf-embedding
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/Cartesian-embedding-SN-NERF-v3.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Cartesian embedding of a point given 
+(i) a context defined by three points/atoms, and (ii) a dihedral angle. </b>
+</td></tr>
+</table>
+</center>
+
+\sbl_begin{remark}
+The \latex{\snnerf} algorithm (Self-Normalizing Natural Extension Reference Frame)
+\cite parsons2005practical simplifies the \latex{\nerf}  method by avoiding
+normalization operations on vectors.
+Parallel versions have also recently been proposed, see
+\cite alquraishi2019parallelized, \cite bayati2020high, and \cite alcaide2022mp.
+\sbl_end{remark}
+
+\subsubsection mol-coords-ictocc-regular-dihedral-iter Iterative embedding
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+We use the previous operation to iteratively embed a molecule, given all internal coordinates.
+
+<p><b>Initialization.</b>
+The initialization consists of embedding three particles connected in a
+path, using two distances and an angle in an arbitrary Cartesian
+reference frame. In our case (Fig. \ref fig-from-ic-to-cc):
+
+\li \eql{A_1(0,0,0)}
+\li \eql{A_2(0,0,d_1)}
+\li \eql{A_3(0,sin(\theta_1)*d_2,d_1-cos(\theta_1)*d_2)}
+
+<b>Iterative embedding of the remaining particles.</b>
+The embedding of the remaining particles in the coordinate system
+defined by the first three  is computed while performing a
+traversal of the molecular covalent graph.  To describe the algorithm,
+we use the notion of <em>context</em>, namely three connected atoms which
+have already been embedded, and with respect to which the new particle
+is positioned.
+
+The traversal is performed using two stacks: one corresponding to the
+points to be embedded next; the second one refers to the contexts (one for each
+atom to be embedded).
+
+Note that the initialization makes it possible to stack all the
+neighbors of the first three atoms -- their context is defined by
+these three atoms.
+
+Then, the algorithm proceeds iteratively as follows:
+
+\li The particle on the top of the stack is popped, and is embedded using
+its context.  The particles linked to it by an edge in the covalent
+graph and not already visited are stacked, together with their
+context.
+
+\li Each time an embedded particle is stacked it is tagged to avoid
+  processing twice.
+
+The process terminates when the stacks are empty.
+
+\anchor fig-from-ic-to-cc
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/nerf-ic-to-cc-embedding.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Conversion from internal to Cartesian coordinates. </b>
+In  this illustration the graph is traversed from left to right and each
+  colored particle is embedded using the previous three as context and
+  the three internal coordinates with the same color.
+</td></tr>
+</table>
+</center>
+
+
+\sbl_begin{remark}
+For graphs with multiple connected components (c.c.), the process is
+iterated for each c.c.
+\sbl_end{remark}
+
+\sbl_begin{remark} The difference between NeRF and \latex{\snnerf} is
+that when computing \eql{\hat{n}\times\hat{A}_{2-3}}, no normalization
+is used as it equals 1 by construction.  Whence the 
+<em>Self-Normalizing Natural Extension Reference Frame</em> name.  Also the
+norm \eql{|A_2A_3|} used when embedding a point is stored as the
+points of the covalent graph are embedded such that it is not
+recomputed.  \sbl_end{remark}
+
+
+
+<p><b>Implementation: main class.</b>
+The conversion is performed using the operator of class
+SBL::CSB::T\_Molecular\_cartesian\_coordinates. The template arguments
+are the Conformation type and the Covalent structure. As parameter for
+the operator the covalent structure and the internal coordinates are
+required (bond lengths, bond angles and dihedral angles).
+
+<p><b>Implementation: utilities.</b>
+Static functions are defined in
+SBL::CSB::Molecular\_coordinates\_utilities. These can be used to
+compute bond and dihedral angles given vectors and to embed a particle
+given three others and internal coordinates as done in \latex{\snnerf} .
+
+
+\subsection mol-coords-ictocc-Cbeta Embedding the Cbeta carbon atom
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To graft the \eql{\Cbeta} carbon of  a side chain on a known backbone, one uses
+the following internal coordinates:
+
+\li The three valence angles \eql{\theta_N = \angle N\Calpha C_\beta,
+\theta_C = \angle C\Calpha C_\beta, \theta = \angle N\Calpha C}.  The
+half-angle is denoted \eql{\theta' = \theta/2}.
+
+\li The bond length \eql{d=\vvnorm{\Calpha\Cbeta}}.
+We also denote \eql{d_N = \vvnorm{\Calpha N}, d_C=\vvnorm{\Calpha C}}.
+
+Analytically,  define the following :
+\f{align}{
+t^2 = &+4*\cos\theta'^2*\cos\theta_N*\cos\theta_C - 4*\sin\theta'^4 - 4*\cos\theta'^2 - \\
+                 &\cos\theta_N^2 - 2*\cos\theta_N*\cos\theta_C - \cos\theta_C^2 + 4
+\f}
+
+One obtains the two possible embeddings for \eql{\Cbeta}:
+\f{equation}{
+\begin{cases}
+y &= \frac{-d*(\cos\theta_N - \cos\theta_C)}{2*\sin\theta'}\\
+z &= \frac{-d*(\cos\theta_N + \cos\theta_C)}{2*\cos\theta'}\\
+x_{\pm} = \frac{d * t_{\pm}} { \sin\theta}
+\end{cases}
+\f}
+
+
+\sbl_begin{remark} To graft a side chain onto a backbone, an option to
+position the \eql{\Cbeta} is to use an improper dihedral angle with
+respect to the plane \eql{N \Calpha C}.  However, because in force
+fields the force constants are much stiffer for valence angles (and
+bond lengths), the solution which respects two valences angles is
+preferable.  
+\sbl_end{remark}
+
+
+\anchor fig-cbeta
+<center>
+<table  border="1" class="image">
+<tr>
+<td> <IMG align="MIDDLE" src="../fig/cbeta-placement-illustration1-montage.png" height="300"/> </td>
+<td> <IMG align="MIDDLE" src="../fig/cbeta-placement-illustration2-montage.png" height="300"/> </td>
+</tr>
+<tr><td class="caption"> 
+<b>  Placing the \eql{\Cbeta} carbon.</b>
+Using three valence angles and one distance yields  two solutions, the correct one being selected by a chirality argument.
+</td></tr>
+</table>
+</center>
+
+The correct solutions is selected by chirality, noting that the volume
+of the tetrahedron defined by \eql{N, C, \Calpha, \Cbeta} is positive
+-- in known structures.
+
+\subsection mol-coords-ictocc-derived-atoms Derived protein atom reconstruction
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When a protein backbone is represented by the atoms \eql{N},
+\eql{\Calpha} and \eql{C}, the package provides lightweight utilities
+to reconstruct derived atoms needed by backbone-only workflows. These
+functions are defined in \c SBL::CSB::Molecular_coordinates_utilities
+and use double precision CGAL points, namely
+\c SBL::CSB::Molecular_coordinates_utilities::Point_3d .
+
+The reconstruction functions do not contain standard bond lengths or
+angles. Instead, the caller supplies force-field-specific scalar
+values. Lengths must use the same unit as the Cartesian coordinates,
+and all angles must be in radians.
+
+\li \c residue_has_Cbeta(residue_name) checks whether a residue should
+receive a reconstructed \eql{\Cbeta}. The residue name comparison is
+case-insensitive; glycine (\c GLY) is the only residue excluded.
+
+\li \c reconstruct_Cbeta(N,Ca,C,CaCb_len,NCaCb_ang,CbCaC_ang)
+places the side-chain \eql{\Cbeta} using the requested
+\eql{\Calpha\Cbeta} length and the \eql{N\Calpha\Cbeta} and
+\eql{\Cbeta\Calpha C} angles. The observed \eql{N\Calpha C} angle is
+obtained from the input coordinates.
+
+\li \c reconstruct_carbonyl_O(N,Ca,C,C_O_len,Ca_C_O_ang)
+reconstructs the carbonyl oxygen from the local residue backbone. This
+variant is used when the next peptide nitrogen is not available.
+
+\li \c reconstruct_carbonyl_O_from_next_N(Ca,C,next_N,C_O_len,Ca_C_O_ang)
+reconstructs the carbonyl oxygen when the following residue's nitrogen
+is available.
+
+\li \c reconstruct_terminal_OXT(Ca,C,O,C_OXT_len,Ca_C_OXT_ang)
+reconstructs a terminal \eql{OXT} atom from \eql{\Calpha}, \eql{C},
+and an already placed carbonyl \eql{O}.
+
+The oxygen helpers enforce the supplied \eql{C O} or \eql{C OXT}
+length and the supplied \eql{\Calpha C O} or
+\eql{\Calpha C OXT} angle. The remaining atom (\eql{N}, the following
+\eql{N}, or \eql{O}) only selects the opposite side of the local plane.
+Consequently, the second angle at \eql{C} is emergent: the functions do
+not independently enforce \eql{N C O}, \eql{N_{next} C O}, or
+\eql{O C OXT}.
+
+Each reconstruction function returns \c std::optional\<Point_3d\>.
+It returns \c std::nullopt when a coordinate or scalar is not finite,
+when a length is not strictly positive, or when an angle is outside
+the open interval \eql{(0,\pi)}. For a regular nondegenerate frame,
+C-beta reconstruction also fails when the two requested angles are
+incompatible with the observed \eql{N\Calpha C} geometry or no
+positive-chirality solution exists.
+Finite coincident or collinear anchors use a deterministic direction
+and always retain the supplied length. A supplied angle is honored when
+its reference direction exists; when all relevant anchors coincide, no
+angle is geometrically meaningful and only the deterministic direction
+and supplied length are guaranteed.
+
+\subsubsection mol-coords-ictocc-derived-atoms-force-field Obtaining the scalars from an ffxml force field
+
+A force-field-aware application can load its ffxml file with
+\c SBL::IO::T_Potential_energy_parameters_loader\<CovalentStructure,UnitSystemTraits\>
+and query the equilibrium quantities before calling the reconstruction
+functions. Configure the units used by the input file before loading:
+
+\verbatim
+typedef SBL::IO::T_Potential_energy_parameters_loader<
+    Covalent_structure, Unit_system_traits>
+    Potential_energy_parameters_loader;
+
+Potential_energy_parameters_loader parameters;
+parameters.set_file_name(ffxml_file);
+parameters.set_is_nanometer(input_lengths_are_nanometers);
+parameters.set_is_degree(input_angles_are_degrees);
+parameters.set_is_kilojoule(input_energies_are_kilojoules);
+parameters.set_is_coulomb(input_charges_are_coulombs);
+std::string message;
+if(!parameters.check_options(message))
+  throw std::runtime_error(message);
+parameters.load();
+
+const auto ca_cb = parameters.get_equilibrium_bond_length(S, Ca, Cb);
+const auto n_ca_cb = parameters.get_equilibrium_bond_angle(S, N, Ca, Cb);
+const auto cb_ca_c = parameters.get_equilibrium_bond_angle(S, Cb, Ca, C);
+const double ca_cb_length =
+  Potential_energy_parameters_loader::Unit_system_traits::value(ca_cb);
+const double n_ca_cb_angle =
+  Potential_energy_parameters_loader::Unit_system_traits::value(n_ca_cb);
+const double cb_ca_c_angle =
+  Potential_energy_parameters_loader::Unit_system_traits::value(cb_ca_c);
+\endverbatim
+
+The second particle passed to \c get_equilibrium_bond_angle is the
+angle center. With the AKMA traits, the trait's \c value() function
+yields lengths in Angstrom and angles in radians. Other unit systems
+must be converted to scalar values matching the Cartesian-coordinate
+unit and radians. When the same parameter loader is also used for
+energy evaluation, configure its energy and charge input-unit flags as
+required by the ffxml file as well.
+
+The complete force-field lookup tuples are:
+
+\li \eql{\Cbeta}: bond \c (Ca,Cb), angles \c (N,Ca,Cb) and
+\c (Cb,Ca,C).
+
+\li Carbonyl \eql{O}, for either oxygen reconstruction variant: bond
+\c (C,O) and angle \c (Ca,C,O).
+
+\li Terminal \eql{OXT}: bond \c (C,OXT) and angle
+\c (Ca,C,OXT).
+
+Parameter lookup uses the residue and atom names stored on the
+covalent-structure particles. The target \eql{\Cbeta}, \eql{O}, or
+\eql{OXT} must therefore exist as a topology particle even when its
+Cartesian coordinate is missing. For a terminal residue, retain the
+terminal template names built by the protein topology (for example,
+\c CALA rather than \c ALA) so that both carbonyl and \eql{OXT}
+parameters come from the force field's C-terminal template. These
+terminal values can differ from the nonterminal carbonyl values even
+when terminal \eql{O} and \eql{OXT} share the same force-field type.
+
+A missing atom type or unmatched parameter is returned by the current
+parameter accessors as a zero quantity. Since zero is not a valid bond
+length or valence angle here, check every extracted value before
+reconstruction and propagate failure. Do not replace a failed lookup
+with a package-wide generic length or angle: doing so can make the
+reconstructed geometry inconsistent with the force field used for the
+energy calculation.
+
+
+
+\section mol-coords-dic Delocalized internal coordinates (DIC)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection mol-coords-dic-alg Algorithm
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To derive the DIC, we follow \cite baker1996generation :
+
+<ul>
+<li> 1. Compute \sbl_eql{G = B B^t}</li>
+<li> 2. Extract the eigenvector/values of \sbl_eql{G}. Denote \sbl_eql{m} the num. of  \sbl_eql{>0}
+eigenvalues. Typically, \sbl_eql{m=\numdof = 3\numat - 6}.</li>
+
+<li> Denote \sbl_eql{U} and \sbl_eql{R}, respectively, the eigenvectors associated to
+strictly positive and null eigenvalues. The eigen equation of \sbl_eql{G} satisfies
+\sbl_begin{equation}
+\f$G (U R)=
+(U R) 
+\left[
+\begin{array}{c|c}
+\Lambda & 0 \\
+\hline
+0 & 0
+\end{array}
+\right]\f$
+\sbl_end{equation}
+
+One may say that:
+<ul>
+<li> \sbl_eql{U}: spans the non redundant subspace of the original space of primitive coordinates</li>
+<li> \sbl_eql{R}: spans the redundant subspace.</li>
+</ul></li>
+</ul>
+
+<b><p>And their derivatives.</b></p> For the gradient in internal coordinates,
+see \cite schlegel2003exploring , \cite hratchian2005finding and the
+references therein.
+
+
+\sbl_begin{comment}
+subsection mol-coords-dic-rep Representation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+matrices from eigen
+\sbl_end{comment}
+
+
+\subsection mol-coords-dic-impl Implementation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{underdev}
+Delocalized internal coordinates are not yet implemented.
+\sbl_end{underdev}
+
+\sbl_begin{comment}
+Later: rep is using matrices
+
+<b><p>DIC.</b></p>
+
+<b><p>And their derivatives.</b></p>
+\sbl_end{comment}
+
+\section mol-coords-apps Applications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This package offers also offers sbl-coordinates-converter.exe and
+sbl-coordinates-file-converter.exe  to perform various conversions of coordinates.
+
+
+
+
+\subsection mol-coords-dic-conv Converting IC to CC : back and forth
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+ 
+The application  sbl-coordinates-converter.exe provides the following conversions:
+
+\li Converting Cartesian coordinates into internal coordinates, and
+\li Converting internal coordinates into  Cartesian coordinates,
+\li converting XTC files s (if \Gromacs is installed) into the Point-d file format
+used.
+
+We note in passing that our encoding of internal coordinates is based
+on atom ids, as provided in PDB files.
+
+
+
+<br><p><b> Converting Cartesian coordinates to internal
+coordinates.</b>  Given a PDB file, this executable generates all IC
+(bond lengths, valence angles, dihedral angles):
+
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file data/ala5.pdb
+\endverbatim
+
+This call simply generates one txt file  for each type of coordinate:
+\verbatim
+==> ala5_bonds.txt <==
+#Chain X
+#Atom ids bond length(Angstrom)
+1 5 1.45994
+5 11 1.51006
+
+==> ala5_bond_angles.txt <==
+#Chain X
+#Atom ids bond angle(radii)
+5 1 2 1.90268
+5 1 3 1.90217
+
+==> ala5_dihedral_angles.txt <==
+#Chain X
+#Atom ids dihedral angle(radii)
+2 1 5 11 0
+2 1 5 7 0.979966
+\endverbatim
+
+<br><p><b> Converting internal coordinates into Cartesian coordinates: all coordinates provided.</b>
+A simple case is that were all IC are provided. In that case, one needs to provide
+
+\li A pdb file which is used to learn the topology of the
+molecule. (Nb: the Cartesian coordinates are of no interest.)
+
+\li Three files respectively providing the bond length, valence angles, and dihedral angles:
+
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file ala5.pdb  --bond-lengths-file  ala5_bonds.txt --bond-angles-file ala5_bond_angles.txt  --dihedral-angles-file ala5_dihedral_angles.txt
+\endverbatim
+
+This call simply generates a txt file containing the Cartesian coordinates --  ala5_cartesian.txt 
+in the previous example.
+
+<br><p><b> Converting internal coordinates into Cartesian coordinates: selected coordinates missing.</b>
+In case selected IC are missing, a force field can be passed so as to use
+the equilibrium values of the corresponding models. For example, using \latex{\amber}:
+
+\verbatim
+sbl-cartesian-internal-converter.exe --pdb-file ala5.pdb --bond-angles-file ala5_bond_angles.txt  --dihedral-angles-file ala5_dihedral_angles.txt --force-field-file data/amber-ff14sb.xml
+\endverbatim
+
+\sbl_begin{remark} As noted above, IC are encoded using atom
+ids. Developers can also use the vertex ids used in the molecular
+graph.  The reader is referred to the
+\sbl_ref_package{Molecular_coordinates} package for more details.
+\sbl_end{remark}
+
+\subsection mol-coords-dic-xtc-to-pointd Conversion xtc -- point_d format
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The executable sbl-coordinates-file-converter.exe convertes xtc files to the Point_d format.
+This conversion is useful by several executables from the SBL -- see
+e.g. the package \sbl_ref_package{Landscape_explorer} .
+
+
+
+
+\sbl_end_package_user_manual{Molecular_coordinates}
+*/

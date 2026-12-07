@@ -1,0 +1,68 @@
+/**
+\sbl_new_GT_package{Union_of_balls_mesh_3, F. Cazals and T. Dreyfus, Algorithm for meshing and sampling the boundary of the union of a family of 3D balls.}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_mesh_3}
+
+\sbl_add_logo_legend{Union_of_balls_mesh_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-union-balls-mesh-intro Introduction
+
+ This package provides a generic geometric data structure for meshing
+ the boundary of the union of a family of 3D balls. For a given family
+ of 3D balls, it returns a \eql{\epsilon}-sampling of the boundary of
+ its union, that is a sampling such that for any point \eql{p} on the
+ boundary, there is at least one 3D point \eql{s} of the sampling that
+ is at a distance lower than \eql{\epsilon} from \eql{p}.
+
+ The algorithm for computing this \eql{\epsilon}-sampling consists on two steps:
+
+ \li do the \eql{\epsilon}-sampling of the boundary of the 3D unit ball using the \CGAL 3D mesher,
+
+ \li scale and translate the sampling of the unit ball to each input 3D ball, and select the points of the sampling on the boundary of the union.
+
+\section sec-union-balls-mesh-implementation Implementation
+
+\subsection sec-union-balls-mesh-implementation-main Main Class
+
+The main class is
+SBL::GT::T_Union_of_balls_epsilon_mesh_3\<\sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3}, \sbl_tparam{EXTERIOR_TAG}\> : it is a
+functor taking as input a boundary data structure and an epsilon
+value, and returns am \eql{\epsilon}-sampling that meshes the
+boundary. The two template parameters are:
+
+\li \sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3} :  data structure representing the boundary of
+the union of the input 3D balls, as specified in the package
+\sbl_ref_package{Union_of_balls_boundary_3}; a model for
+\sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3} is
+the class SBL::GT::T_Union_of_balls_boundary_3_data_structure;
+
+\li  \sbl_tparam{EXTERIOR_TAG} : tag for meshing only the exterior boundary (if True) or the whole boundary (default is False).
+
+The tag \sbl_tparam{EXTERIOR_TAG} is used to skip the meshing of the
+boundary of voids in the union of 3D balls, allowing to focus only on
+the exterior boundary.
+
+
+\section sec-union-balls-mesh-example Example: Sampling the Boundary of Input 3D Balls and Drawing the Sampling
+
+This example shows how to make the sampling of the boundary of the
+union of a family of 3D balls, and how to make a visualization state
+file for VMD for visualizing this sampling:
+
+\li (i) the 3D balls are loaded from a given file,
+
+\li (ii) the boundary of their union is computed,
+
+\li (iii) the points of the meshing are computed and stored in a vector,
+
+\li (iv) and the points are dumped in a VMD visualization state file using the package \sbl_ref_package{Molecular_viewers}
+
+\include "Union_of_balls_mesh_3/example_union_of_balls_mesh_3.cpp"
+
+\sbl_end_package_user_manual{Union_of_balls_mesh_3}
+*/

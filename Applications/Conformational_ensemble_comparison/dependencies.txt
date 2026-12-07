@@ -1,0 +1,26 @@
+
+Dependencies (from Conformational_ensemble_comparison):
+
+-- in Core: 
+      Core/Minimal_oriented_spanning_forest
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Multiple_archives_serialization
+      Core/Point_cloud_rigid_registration_3
+      Core/Spatial_search
+-- in Models: 
+      Models/MolecularGeometryLoader
+      Models/SampleRepresentation
+-- external: 
+      Boost
+      CGAL
+
+      Eigen
+      mpfi
+
+List of Modules:
+
+      Conformational_ensemble_symmetric_difference_module
+      Minimal_oriented_spanning_forest_module
+      Point_cloud_hausdorff_distance_d_module
+      Spatial_search_module

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="10">
+<Binary_interfaces_graph class_id="0" tracking_level="0" version="0">
+	<V>4</V>
+	<E>6</E>
+	<vertex_property class_id="1" tracking_level="0" version="0">
+		<property_value>0</property_value>
+		<property_base class_id="2" tracking_level="0" version="0">
+			<property_value>H</property_value>
+			<property_base class_id="3" tracking_level="0" version="0"></property_base>
+		</property_base>
+	</vertex_property>
+	<vertex_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>L</property_value>
+			<property_base></property_base>
+		</property_base>
+	</vertex_property>
+	<vertex_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>T</property_value>
+			<property_base></property_base>
+		</property_base>
+	</vertex_property>
+	<vertex_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>U</property_value>
+			<property_base></property_base>
+		</property_base>
+	</vertex_property>
+	<u>0</u>
+	<v>1</v>
+	<edge_property class_id="4" tracking_level="0" version="0">
+		<property_value>0</property_value>
+		<property_base class_id="5" tracking_level="0" version="0">
+			<property_value>HL</property_value>
+			<property_base class_id="6" tracking_level="0" version="0">
+				<property_value>243</property_value>
+				<property_base class_id="7" tracking_level="0" version="0">
+					<property_value>2</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<u>0</u>
+	<v>2</v>
+	<edge_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>HT</property_value>
+			<property_base>
+				<property_value>83</property_value>
+				<property_base>
+					<property_value>2</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<u>0</u>
+	<v>3</v>
+	<edge_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>HU</property_value>
+			<property_base>
+				<property_value>48</property_value>
+				<property_base>
+					<property_value>1</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<u>1</u>
+	<v>2</v>
+	<edge_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>LT</property_value>
+			<property_base>
+				<property_value>124</property_value>
+				<property_base>
+					<property_value>2</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<u>1</u>
+	<v>3</v>
+	<edge_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>LU</property_value>
+			<property_base>
+				<property_value>161</property_value>
+				<property_base>
+					<property_value>3</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<u>2</u>
+	<v>3</v>
+	<edge_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>TU</property_value>
+			<property_base>
+				<property_value>298</property_value>
+				<property_base>
+					<property_value>1</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<graph_property></graph_property>
+</Binary_interfaces_graph>
+</boost_serialization>
+

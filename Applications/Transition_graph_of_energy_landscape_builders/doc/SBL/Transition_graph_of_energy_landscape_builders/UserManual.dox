@@ -1,0 +1,500 @@
+/**
+\sbl_new_Conformational_package{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, This package provides methods to build transition graphs\, i.e. graphs connecting local minima of an energy landscape\, across index one saddles.}
+*/
+
+/**
+\sbl_start_package_user_manual{Transition_graph_of_energy_landscape_builders}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
+
+\sbl_add_logo_legend{Transition_graph_of_energy_landscape_builders}
+
+\tableofcontents
+
+This package provides methods to build transition graphs, i.e. graphs connecting local minima of an energy landscape, across index one saddles.
+
+\section sec-Transition_graph_of_energy_landscape_builders-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This package provides various methods dealing with the construction of
+transition graphs (TG), i.e. graphs connecting local minima and index
+one saddles (Fig. \ref fig-tg-builder-himmelblau-basins-TG and definition
+\ref def-transition-graph). The TGs
+built are meant to be used as input for the analysis presented in the
+following packages:
+
+<ul>
+
+<li> \sbl_ref_package{Energy_landscape_analysis},</li>
+
+<li> \sbl_ref_package{Energy_landscape_comparison} .</li>
+
+</ul>
+
+In the sequel, we consider a conformational ensemble \eql{C = \{ c_1, \dots, c_n\}}. We may also assume that the local minimum \eql{q(c_i)}
+associated with each conformation \eql{c_i}, that is obtained by
+following the negative gradient of the potential energy, is known.
+Following classical terminology, this minimization process is called
+<em>quenching</em>. This set is denoted \eql{C_q = \{ q(c_1), \dots, q(c_n)\}}.  We
+assume that the (potential) energy \eql{E(\cdot)} of each conformation is
+known.
+
+Methods to build TG are provided in three settings:
+
+<ul>
+
+<li>From a database of stationary points (local minima and index one saddles). </li>
+
+<li>From a conformational ensemble \eql{C\cup C_q} with \eql{C} a set of conformations,
+and  \eql{C_q} the local minima associated to all conformations -- obtained upon quenching.
+</li>
+
+<li>From a dense sampling  \eql{C = \{ c_1, \dots, c_n\}}.</li>
+
+</ul>
+
+\sbl_begin_fig{himmelblau-basins-TG.png, Himmelblau: (Compressed) Transition graph, fig-tg-builder-himmelblau-basins-TG, 200}
+<b>(A)</b> The landscape of Himmelblau, decomposed into the catchment basins of the four local minima
+<b>(B)</b> The transition graph, with one node for each critical (i.e., stationary) point
+<b>(C)</b> The compressed transition graph, where the information associated with saddles
+is stored in the edges joining local minima.
+\sbl_end_fig
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<p> We first recall the following two definitions (details \ref
+def-transition-graph)): 
+
+\sbl_begin{definition} A <em>transition
+graph</em> is a graph such that (i) nodes are local minima and saddle
+points, and (ii) an edge connects one local minimum and one saddle.
+A <em> compressed transition graph</em> is a graph in which the two
+edges emanating from a saddle have been merged.  
+\sbl_end{definition}
+
+<p> The construction of the transition graph also output a weight for
+each local minimum. The weight is expected to code the probability of
+occupancy of the basin associated with the local minimum. Note that
+when persistence is used, the weight is the sum of the weights from
+the basins associated to the persistent local minimum.
+
+<p> Because weights are only on minima, we use the compressed
+transition graph representation, and set the weights on the vertices.
+There are two ways to set the weights:
+
+
+<p> <b> TG built from a DB of stationary points.</b> The  weight of
+ a local minimum is the normalized Boltzmann's factor computed using
+ the energy of this local minimum. Beware of units for systems with
+ reduced units, such as BLN69 for which both Boltzmann constant and
+ temperature are set to unity. The following Python script 
+computes the normalized Boltzmann's factor:
+
+\verbatim
+import sys, numpy
+with open(sys.argv[1]) as fp: 
+    exps = [numpy.exp(-float(l)) for l in fp]
+    vals = [v/numpy.sum(exps) for v in exps]
+    for v in vals: print(v)
+\endverbatim
+
+<p> <b> TG built from sample points.</b>  The weight of a local
+minimum is the fraction of samples in the basin of the local minimum.
+
+
+
+In that case, the user must specify energies only -- since weights are
+computed from the fraction of samples in a basin.
+
+\sbl_begin{remark}
+Ideally, one may compute the weight of a basin by computing the partition function restricted
+to this basin. This task requires the calculation of density of states, which is beyond this
+application.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+Applications from this package return of partition of the input into stable manifolds associated with
+local minima, see below.
+The two options just discussed (TG from sample points, TG from DB of critical points)
+call for one comment concerning the partition reported, which may or may not involve
+the stable manifold of saddle points.
+The reader is referred to  section \ref sec-mtba-msw-opts for more details on
+these two options. Also check the --skip-saddle-SM option of the applications in this package.
+\sbl_end{remark}
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-database  Using sbl-tg-builder-lrmsd.exe from a database of stationary points
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-database-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When a database of connected critical points (local minima and index
+one saddles) is available, building a transition  graph is trivial.
+
+We note that compressed transition graphs (rather than transition
+graphs) are built (definition \ref def-compressed-tg), to minimize
+the memory footprint.
+
+
+\subsection sec-tgbuilder-using-main-spec-from-db Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+\sbl_begin{options}
+\sbl_program_options_header{sbl-tg-builder-lrmsd.exe}
+\sbl_program_option{--from-DB, run transition graph building from a database}
+\sbl_program_option{--discard-loops, remove from the transition graph all transitions incident to only one minimum}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points (first for minima, second for transitions)}
+\sbl_program_option_string{--energies, plain text file listing all energies (first for minima, second for transitions)}
+\sbl_program_option_string{--weights, plain text file listing weights on minima (e.g Boltzmann factors)}
+\sbl_program_option_string{--samples-to-mins, plain text file listing transitions as pairs of indices of minima}
+\sbl_end{options}
+
+\sbl_begin{remark} Two remarks are in order:
+<ul>
+<li>Points and energies are specified using the same option for both transitions and minima: the minima correspond always to the first specified file.</li>
+<li>The samples-to-mins may appear as confusing since we do not map a sample to a min via quenching. Instead, when building a TG from a DB of stationary points, this option is used to provide  the two indices of local minima connected via a saddle.</li>
+</ul>
+\sbl_end{remark}
+
+
+
+<b>Input.</b>
+The input consists of five files:
+
+\li (txt format, suffix transitions.txt)
+ Transition states: text file listing the
+pairs of minima linked by the transition states, on transition state
+per line
+
+\li (Point_d format, suffix minima_conformations.txt) Local minima, geometry:
+text file listing the conformations of the local minima.
+
+\li (txt format, suffix minima_energies.txt) Local minima, energy:
+text file listing the energies of the local minima.
+
+\li (Point_d format, suffix transitions_conformations.txt) Transition states, geometry:
+text file listing the conformations of the TS.
+
+\li (txt format, suffix suffix transitions_energies.txt) Transition states,  energy:
+text file listing the energies of the TS.
+
+
+\sbl_comment{
+Executing sbl-tg-builder-lrmsd.exe 
+--from-DB 
+--samples-to-mins data/bln69_database_transitions.txt
+--points-file data/bln69_database_minima_conformations.txt 
+--energies data/bln69_database_minima_energies.txt 
+--points-file data/bln69_database_transitions_conformations.txt 
+--energies data/bln69_database_transitions_energies.txt             
+}
+
+
+<b>Main output. </b>
+
+\li (txt format, suffix  log.txt) Main log file.
+
+\li (xml format, suffix tg.xml) Transition graph: 
+output transition graph serialized into an XML archive.
+
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-el  Using sbl-tg-builder-lrmsd.exe from a set of samples and associated local minima
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-el-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider now the case where a plain sampling has been obtained,
+together with the local minimum associated with each sample (obtained
+by quenching) \cite Stillinger1982, \cite Nakagawa2006 .
+Let us also assume that the transitions themselves have not
+been computed.
+In this case, one can locate pairs of conformations, say \eql{(c_i, c_j)} satisfying two conditions (see
+Fig. \ref fig-morse-stable-unstable-manifolds-algo-flow-backward):
+
+<ul>
+<li> the conformations \eql{c_i} and \eql{c_j} are neighbor -- their distance (for some suitable
+distance metric) is less than a user defined threshold;</li>
+
+<li> the conformations \eql{c_i} and \eql{c_j} quench to different local minima.</li>
+</ul>
+
+Such a pairs is said to witness a <em>bifurcation</em>.  
+Note that the same two local minima may be witnessed by multiple pairs.
+For small enough value of the distance threshold, the sample with
+lowest energy amidst such pairs witnesses the adjacency of the
+catchment basins of \eql{q(c_i)} and \eql{q(c_j)}.  An algorithm to detect
+such pairs is sketched below, see section \ref sec-Transition_graph_of_energy_landscape_builders-algos.
+
+
+\subsection sec-tgbuilder-using-main-spec-from-quenched Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+\sbl_begin{options}
+\sbl_program_options_header{bl-tg-builder-lrmsd.exe}
+\sbl_program_option{--from-sampling, run transition graph building from a sampling}
+\sbl_program_option_string{--points-file, plain text file listing all conformations or quenched conformations as D-dimensional points}
+\sbl_program_option_string{--energies, plain text file listing all energies of conformations or quenched conformations}
+\sbl_program_option_string{--samples-to-mins, plain text file listing pairs of indices (conformations, quenched conformations)}
+\sbl_end{options}
+
+<b>Input.</b>
+
+\li (Point_d format, suffix conformations.txt) 
+Conformations, geometry: a text file listing the conformations.
+
+\li (txt format, suffix samples_energies.txt) 
+Conformations, energies: energy of each conformation.
+
+\li (Point_d format, suffix quenches_conformations.txt)
+Local minima, geometry: local minima obtained by quenching the conformations.
+
+\li (txt format,  suffix quenched_energies.txt)
+Quenched conformations, energies: text file with one energy of the
+local minima just described.
+
+\li (txt format, suffix samples_to_quench.txt) Quench mapping:
+a file listing  pairs of indices (conformation index, associated local min).
+
+\sbl_comment{
+Executing sbl-tg-builder-euclid.exe 
+--from-sampling               
+--points-file data/bln69_sampling_samples_conformations.txt 
+--energies data/bln69_sampling_samples_energies.txt 
+--points-file data/bln69_sampling_quenched_conformations.txt 
+--energies data/bln69_sampling_quenched_energies.txt 
+--samples-to-mins data/bln69_sampling_samples_to_quench.txt               
+--directory tmp-results-minima-euclid 
+--verbose --log
+}
+
+<b>Main output. </b>
+
+\li (txt format, suffix log.txt) Main log file
+
+\li (eps format, sufix , suffix disconnectivity_forest.eps)
+Disconnectivity forest in eps file format.
+
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
+
+\li (xml format, suffix stable_manifold_partition.xml) 
+Stable manifold partition: 
+XML archive listing the samples repartition by persistent basin of the landscape.
+
+\li (txt format, suffix persistence_diagram.txt) 
+Persistence diagram,   list of all basins sorted by persistence.
+
+\li (txt format, suffix persistence_histogram.txt)  
+Persistences: list of all finite persistences.
+
+\li (pdf format, suffix persistence_histogram.pdf) 
+Persistence histogram: pdf format, drawn by R.
+
+\li (xml format, suffix wtg.xml) 
+Transition graph:  output transition graph serialized into an XML archive.
+
+<b>Optional output. </b>
+
+
+<b>Comments.</b>
+
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-using-homogen  Using sbl-tg-builder-euclid.exe from a set of samples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-homogen-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Consider finally the cases where only samples are known -- that is the
+local minimum \eql{q(c_i)} associated with a conformation \eql{c_i} is
+unknown.  Also assume that the neighborhood of \eql{c_i} has been
+densely sampled, and that \eql{c_i} has been connected to a set of
+nearest neighbors, using a nearest neighbor graph (NNG, definition \ref def-nng). We estimate the gradient of the potential energy
+at \eql{c_i} using its neighbors in the NNG. More precisely, we
+estimate the gradient using the neighbor \eql{c_k} of \eql{c_i}
+yielding the maximum slope.  Starting from \eql{c_i} and iteratively
+following this estimated gradient eventually leads to a sample having
+all its neighbors above it. One can use this sample as a substitute
+\eql{\tilde{q}(c_i)} for \eql{q(c_i)}.
+
+
+\subsection sec-tgbuilder-using-main-spec-from-samples Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+
+\sbl_begin{options}
+\sbl_program_options_header{bl-tg-builder-euclid.exe}
+\sbl_program_option{--from-sampling, run transition graph building from a sampling}
+\sbl_program_option_string{--points-file, plain text file listing all conformations as D-dimensional points}
+\sbl_program_option_string{--energies, plain text file listing all energies}
+\sbl_program_option_float{--persistence-threshold, persistence threshold for removing not-persistent basins due to noisy data}
+\sbl_end{options}
+
+
+<b>Input.</b>
+\li (Point_d format, suffix conformations.txt) 
+Conformations, geometry: a text file listing the conformations.
+
+\li (txt format, suffix samples_energies.txt) 
+Conformations, energies: energy of each conformation.
+
+\li (real number) Persistence-threshold : 
+threshold used to get rid of non persistent basins.
+
+<b>Main output. </b>
+
+\li (txt format, suffix log.txt) Main log file
+
+\li (eps format, sufix , suffix disconnectivity_forest.eps)
+Disconnectivity forest in eps file format.
+
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
+
+\li (xml format, suffix stable_manifold_partition.xml) 
+Stable manifold partition: 
+XML archive listing the samples repartition by persistent basin of the landscape.
+
+\li (txt format, suffix persistence_diagram.txt) 
+Persistence diagram,   list of all basins sorted by persistence.
+
+\li (txt format, suffix persistence_histogram.txt)  
+Persistences: list of all finite persistences.
+
+\li (pdf format, suffix persistence_histogram.pdf) 
+Persistence histogram: pdf format, drawn by R.
+
+\li (xml format, suffix wtg.xml) 
+Transition graph:  output transition graph serialized into an XML archive.
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+
+
+
+\section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we sketch the construction of the TG from 
+a collection of points and associated local minima. 
+The reader is also referred to the package \sbl_ref_package{Morse_theory_based_analyzer} for
+further details (see also the MTBA module in the workflow, Fig. \ref fig-tgb-workflow).
+
+Assume that one is given a conformational ensemble \eql{C} together with the
+corresponding quenched points \eql{C_q}.
+The algorithm consists of two main steps
+(Fig. \ref fig-morse-stable-unstable-manifolds-algo-flow-backward):
+
+<ul>
+<li>Step 1: Nearest neighbor graph. We build a NNG on the conformations
+\eql{C} -- see package \sbl_ref_package{Nearest_neighbors_graph_builder}, and in addition endow
+each sample \eql{c_i} with an edge to \eql{q(c_i)}. Note that this connection
+directly links each sample to its local minimum.</li>
+
+<li>
+Step 2: Identification of transitions.  Samples are sorted and
+processed by increasing energy. Upon inspecting a sample, we focus on
+its lower star, that is the subset of its neighbors with lower energy.
+We aim at identifying pairs of samples \eql{(c_i,c_j)}, such that (i)
+\eql{c_j} belongs to the lower star of \eql{c_i} (recall that samples are
+processed by increasing height), and (ii) \eql{q(c_i) \neq q(c_j)}. We
+also say that these samples witness a <em> bifurcation</em>.
+When such a pair of samples is found, we record the path from \eql{q(c_i)}
+to \eql{q(c_j)} through the samples \eql{c_i} and \eql{c_j}. The collection of all
+such paths defines a transition graph between the vertices from the
+set \eql{C_q}.</li>
+</ul>
+
+\sbl_begin{remark}
+The following remarks are in order:
+<ul>
+<li>The bifurcations, as defined above, may involve more than two
+  local minima. This is e.g. the case if a sample has in its lower
+  star two or more samples flowing to distinct minima. This situation
+  may occur in different settings: (i) in case of coarse sampling, the
+  connected samples are located in the basins of several minima, (ii)
+  the samples are located in the neighborhood of a critical point of
+  index \eql{>1}, or (iii) they are located in the neighborhood of a
+  degenerate critical point (a so-called monkey saddle). Our method,
+  which uses solely the samples, does not distinguish between these
+  situations.</li>
+<li>The saddles detected provide pessimistic estimates of barriers'
+  heights.  Also, they may not be close to the real saddles (i.e.,
+  critical points of index one of the PEL).  The intuitive reason for
+  this is that the stable manifold (catchment basin) of an index one
+  saddle has dimension \eql{d-1} -- the dimension of the whole
+  configuration space minus one, which leaves ample space.</li>
+</ul>
+But they nevertheless indicate transitions between two basins
+associated with \eql{q(c_i)} and \eql{q(c_j)}.
+\sbl_end{remark}
+
+
+\sbl_begin_fig{flow-both-montage-mins-are-mi.png,  Identifying the connexion between the basins of two local minima 
+by quenching two samples \eql{c_i} and \eql{c_j}, fig-morse-stable-unstable-manifolds-algo-flow-backward, 300}
+Sample \eql{c_i} is quenched to \eql{q(c_i)} while
+\eql{c_j} is quenched to \eql{q(c_j)}. The samples \eql{c_i} and \eql{c_j} <em>sit
+  across</em> the (white) ridge separating the basins of their respective
+\sbl_end_fig
+
+\section sec-Transition_graph_of_energy_landscape_builders-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sbl_ref_package{Transition_graph_of_energy_landscape_builders} described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-tgb-code-workflow-traits The Traits Class
+
+T_Transition_graph_builder_from_sampled_energy_landscape_traits:
+
+\copydetails T_Transition_graph_builder_from_sampled_energy_landscape_traits
+
+\subsection sec-tgb-code-workflow-class The Workflow Class
+
+T_Transition_graph_builder_from_sampled_energy_landscape_workflow:
+
+\anchor fig-tgb-workflow 
+
+\dotfile "sbl-tg-builder-lrmsd__workflow.dot"
+
+\section sec-Transition_graph_of_energy_landscape_builders-others Other Utilities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+For an analysis on the star of a vertex in a weighted graph, we
+recommand the use of the program
+sbl-energy-landscape-analysis-graph-star.exe, defined in the package
+\sbl_ref_package{Energy_landscape_analysis} .
+
+
+
+\section sec-tgbuilder-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Transition_graph_of_energy_landscape_builders/Transition_graph_of_energy_landscape_builders.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Transition_graph_of_energy_landscape_builders/jupyter.html
+
+
+
+\sbl_end_package_user_manual{Transition_graph_of_energy_landscape_builders}
+*/

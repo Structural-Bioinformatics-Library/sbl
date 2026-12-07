@@ -1,0 +1,255 @@
+/**
+\sbl_new_Conformational_package{Conformational_ensemble_comparison, F. Cazals and T. Dreyfus and C. Roth, This package provides methods to compare\, from a geometric/structural standpoint\, two ensembles of conformations.}
+*/
+
+/**
+\sbl_start_package_user_manual{Conformational_ensemble_comparison}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and D. Mazauric and C. Roth}
+
+\sbl_add_logo_legend{Conformational_ensemble_comparison}
+
+\tableofcontents
+
+This package provides methods to compare, from a geometric/structural standpoint, two ensembles of conformations.
+
+
+\section sec-cec-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Consider two conformational ensembles, also called samplings, as
+defined in section \ref sec-ca-ensembles . Let \eql{\dCalC{\cdot}{\cdot}}
+be some distance between two conformations.
+
+This package offers methods two compare these two ensembles in different ways:
+
+<ul>
+
+<li> comparing the two ensembles using minimum spanning forests,</li>
+<li> computing the symmetric difference and the intersection between two samplings,</li>
+<li> computing the Hausdorff distance between ensembles</li>
+
+</ul>
+
+These functionalities are provided in the program  \eql{\sblCECL}.
+
+
+\section sec-cec-using Using sbl-conf-ensemble-comparison-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-cec-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-cec-using-prereqs-msf Minimum spanning forests
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+A standard problem  in analyzing ensembles of conformations consists of comparing
+two such ensembles. For example, one may wish to compare two sets of local minima, or 
+two sets of structures selected for their relevance in a particular context.
+
+To perform such an assessment, consider two sets of conformations,
+denoted for convenience \eql{R} (say the reference set), and
+\eql{C}. In the sequel, we consider a comparison criterion involving
+one distance for each conformation from \eql{C} and \eql{R}.
+
+We do so by computing a minimal spanning forest of a weighted complete
+bipartite graph induced by the two sets \eql{C} and \eql{R}.  More
+precisely, the nodes represent the conformations and there is an edge
+between every node representing a conformation \eql{c\in C} and every
+node representing a conformation \eql{r\in R}.  The weight of an edge
+is the distance \eql{\dCalC{r}{c}}. The problem then consists of
+computing a minimum weight subset of edges such that every node of the
+bipartite graph is incident to at least one edge of this subset. This
+means that every conformation is associated with at least another
+one. More precisely, considering the aforementioned spanning forest as
+directed, each conformation is constrained to have exactly one
+outgoing edge, connecting it to the nearest conformation.
+
+Note that the following pieces of information are returned:
+
+<ul>
+
+<li> High level statistics: the sum of weights of oriented arcs.</li>
+
+<li> Low level statistics: the list of oriented edges and their weight that is a list of triples.</li>
+
+</ul>
+
+\sbl_begin_fig{comparison-of-basins-energy-landscapes-MSF--with-colors.png, Comparing sets of minima using a Minimum Oriented Spanning Forest (MSF), fig-cmp-MSF, 300}
+Each conformation from a sampling picks the nearest neighbor in the second set.
+Note that the process is not symmetric: \eql{r_3} picks \eql{c_4}, but \eql{c_4} picks \eql{r_2}.
+\sbl_end_fig
+
+\subsubsection  sec-cec-using-prereqs-Hausdorff Hausdorff distance between ensembles
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+To get a global criterion, we introduce the so-called Hausdorff
+ distance, a \eql{\max\min} type criterion.
+
+Consider the previous sets of conformations \eql{R} and \eql{C}. To
+assess the coverage of the set \eql{R} by \eql{C}, we compute for
+every sample \eql{r\in R} its nearest neighbor in \eql{C}:
+
+\sbl_eqlc{\forall r\in R: d(r, C) = \min_{c\in C} \dCalC{r}{c}.}
+
+We then report the following triple:
+
+\anchor eq-hausdorff-triple
+\sbl_eqlc{\text{min}_{r\in R}  d(r\,R)\, \text{median}_{r\in R} d(r\,R)\, \text{max}_{r\in R} d(r\,R).}
+
+Note that the third entry in Eq. (\ref eq-hausdorff-triple) is the
+so-called one-sided Hausdorff distance between \eql{R} and \eql{C} -- 
+the sample from \eql{R} which is the most isolated from \eql{C}.
+
+\sbl_begin_fig{hausdorff-distance-conformations.png, One sided Hausdorff distance, fig-hausdorff-distance-conformations, 300}
+Given two sets of conformations, one seeks for each of them the sample
+located furthest in the second sampling. Maximizing this distance
+yields the one sided Hausdorff distance.
+\sbl_end_fig
+
+\subsubsection sec-cec-using-prereqs-sym-dif Intersection and symmetric difference
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Given two samplings \eql{R} and \eql{C}, two useful operations are to compute
+
+<ul>
+
+<li> the intersection \eql{R\cap C}, </li>
+<li> the symmetric difference \eql{R\Delta C}: \eql{R\backslash C} and \eql{C\backslash R}.</li>
+
+</ul>
+
+Note that the previous set operations are performed up to a
+user-specified tolerance \eql{tol} on the distance
+\eql{\dCalC{\cdot}{\cdot}}.
+
+\subsection sec-cec-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The input is two conformational ensembles of the same molecule, and can be provided with several format:
+
+<ul>
+<li> Conformation file: the input is a file listing each conformation as a D-dimensional point, i.e the dimension of the conformation followed by the (x, y, z) coordinates of all the atoms, just separated by a blank
+\verbatim
+6 x11 y11 z11 x12 y12 z12
+6 x21 y21 z21 x22 y22 z22
+6 x31 y31 z31 x32 y32 z32
+...
+\endverbatim
+</li>
+<li> Gromacs xtc file: the input is a file generated by the Gromacs software</li>
+</ul>
+
+All comparisons are optional, so that they have to be specified in the
+command-line. For example, running Hausdorff comparison is done using
+the option <em>--Hausdorff</em>. Thus, a calculation is launched
+as follows:
+
+\verbatim
+> sbl-conf-ensemble-comparison-lrmsd.exe --points-file data/bln69_sampling.txt --points-file data/bln69_10_lowest_minima.txt --Hausdorff --symmetric-difference --identity-threshold 0.01 --exact-search --directory results --verbose --output-prefix --log
+\endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\eql{\sblCECL}}
+\sbl_program_option_string{--points-file, plain text file listing all conformations of one ensemble as D-dimensional points}
+\sbl_program_option{--Hausdorff, run Hausdorff distance based comparison}
+\sbl_program_option{--symmetric-difference, run comparison by computing intersection and symmetric difference ofthe two ensembles}
+\sbl_program_option_float{--identity-threshold, 0.00001, threshold under which two conformations are considered identical}
+\sbl_program_option{--exact-search, run brut force algorithm for searching nearest neighbors}
+\sbl_end{options}
+
+\anchor table-cec-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/bln69_sampling.txt"> BLN69 conformations file </a></td> <td> Sampling done from sbl-landexp-hybrid-BH-TRRT-BLN.exe </td></tr>
+<tr><td><a HREF="../demos/data/bln69_10_lowest_minima.txt"> BLN69 conformations file </a></td> <td> Ten lowest local minima of BLN69 obtained by an external sampling method </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-cec-using-input .</b>
+</center>
+
+\subsection sec-cec-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-cec-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td align="left" colspan="3"><b>General: log file</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt, 150}</td><td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \eql{\sblCECL} </td></tr>
+
+<tr><td align="left" colspan="3"><b>Module MSF analysis: Minimum spanning forest</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt, 150}</td> <td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__msf.txt"> Conformation matches text file </a></td> <td> List of edges of the MSF with the distance between the selected conformations </td></tr>
+
+<tr><td align="left" colspan="3"><b>Module symmetric difference analysis: intersection and symmetric difference</b></td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt, 150}</td> <td> <a HREF="../demos/Conformational_ensemble_comparison/results/sbl-conf-ensemble-comparison-lrmsd__points_file_bln69_sampling__points_file_bln69_10_lowest_minima__use_exact_search__common_conformations.txt"> Conformation matches text file </a></td> <td> List the pair of indices of conformations that match </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref  sec-cec-using-input, classified by modules -- see Fig. \ref fig-cec-workflow .</b>
+</center>
+
+\section sec-cec-algos Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-cec-algos-msf Minimum spanning forests
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+It is easily shown that an optimal subset of edges induces a forest;
+i.e., a subgraph without cycles.  A simple algorithm consists of
+choosing, for every node, the incident edge with the smallest weight.
+This strategy corresponds to the first step of \latex{\boruvka}'s
+algorithm for computing a minimum spanning tree in a graph \cite nevsetvril2001otakar . (See also <a
+href="http://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm">Boruvka's
+algorithm</a>.)  Note that if the weights are not all different, a
+correction step is necessary in order to avoid cycles.
+
+Two strategies are offered to compute the nearest neighbor of each
+sample:
+
+<ul>
+
+<li> Brute force: a linear scan is used to find the exact nearest neighbor. </li>
+
+<li> Approximate: data structures to perform approximate nearest neighbor searches are used, see package \sbl_ref_package{Spatial_search} </li>
+
+</ul>
+
+\subsection  sec-cec-alogs-Hausdorff Hausdorff distance between ensembles
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+The nearest neighbor of each sample is computed during the MSF
+calculations. This information is used to compute the Hausdorff
+triple of Eq. \ref eq-hausdorff-triple.
+
+\section sec-cec-code Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sbl_ref_package{Conformational_ensemble_comparison} described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-cec-code-workflow-traits The Traits Class
+
+T_Conformational_ensemble_comparison_traits:
+
+\copydetails T_Conformational_ensemble_comparison_traits
+
+\subsection sec-cec-code-workflow-class The Workflow Class
+
+T_Conformational_ensemble_comparison_interface_workflow:
+
+\anchor fig-cec-workflow 
+
+\dotfile "sbl-conf-ensemble-comparison__workflow.dot"
+
+\sbl_end_package_user_manual{Conformational_ensemble_comparison}
+*/

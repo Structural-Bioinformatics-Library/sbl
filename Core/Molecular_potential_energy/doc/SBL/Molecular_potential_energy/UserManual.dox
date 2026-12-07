@@ -1,0 +1,1364 @@
+/**
+\sbl_new_CSB_package{Molecular_potential_energy, F. Cazals and A. Chevallier and T. Dreyfus and N. Feyeux, Computation of the potential energy of a molecule}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_potential_energy}
+
+\sbl_add_logo_legend{Molecular_potential_energy}
+
+\sbl_add_authors{F. Cazals and A. Chevallier and T. Dreyfus and N. Feyeux}
+
+\tableofcontents
+
+\section energy-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This package defines generic functors to compute the potential energy
+\eql{U} of a molecular system involving an arbitrary number of covalent structures.
+
+The main, class SBL::CSB::T_Molecular_potential_energy
+is using several types:
+
+\li <b>Term:</b> The mathematical term to be computed, e.g. Coulomb potential or valence bond energy. Each term also provides
+a gradient.
+
+\li <b>Visitor</b>: a class designed to iterate over the atoms or pairs of atoms, to compute the term accordingly.
+-- see also the <a HREF="https://en.wikipedia.org/wiki/Visitor_pattern"> Visitor pattern</a>.
+
+\li <b>std::vector<Covalent_structure>:</b> the covalent structure of all the chains coding the covalent bonds -- see \sbl_ref_package{Molecular_covalent_structure}. In practice, the covalent structure is a SBL::CSB::T_Molecular_covalent_structure_FF_parameterized, built from the covalent structure and the force field loader as in the example of section \ref basic-example .
+
+\li <b>std::vector<Conformation>:</b> the geometric embedding i.e. the atomic coordinates -- see \sbl_ref_package{Molecular_conformation}.
+
+
+
+The main features of the package are:
+<ul>
+<li> Atomic and coarse grain representations are supported.</li>
+
+<li>
+The potential energy decomposes as a sum of
+<em>contributions</em>, which themselves decomposes into <em> terms</em>. The functors give access to contributions and terms.
+</li>
+
+<li>
+ Instantiations of these generic functors are provided for several
+classical force fields, including \wwwCHARMM, \wwwAmber, \wwwMartini. Additional
+force fields are easily incorporated using the FFXML format, from the
+\OpenMM library.
+</li>
+
+<li>
+Novel force fields are also easily defined by defining their specific terms, which
+add up to define contributions.
+</li>
+
+<li>  The ability to support various force fields aims at leveraging three key operations
+on energy landscapes, namely:
+<ul>
+<li>exploring energy landscapes, see package \sbl_ref_package{Landscape_explorer}  </li>
+<li>analyzing energy landscapes, see package \sbl_ref_package{Energy_landscape_analysis}  </li>
+<li>comparing energy landscapes, see package \sbl_ref_package{Energy_landscape_comparison}</li>
+</ul>
+</li>
+
+
+<li>
+The gradient of the potential energy (usually used as forces) is
+computed together with the energy, see \ref potential-energy-gradient .
+A numerical estimate by finite differences is also provided.
+</li>
+
+<li>
+Several molecules, each with its own covalent structure and its own
+conformation, are handled at once: the functors take a vector of
+covalent structures and a vector of conformations, and the non bonded
+terms also include the pairs of particles of distinct molecules.
+</li>
+
+<li>The pairs of particles closer than a threshold (non bonded terms with a cutoff) are found with the package \sbl_ref_package{Fixed_radius_near_neighbors}.</li>
+</ul>
+
+\section basic-example Basic example
+
+In this example we compute an energy together with its gradient :
+
+
+The program loads a PDB file (covalent structure and conformation) and
+the \wwwAmber ff14SB force field, defines the bonded contributions and
+the Lennard-Jones and Coulomb energies of the non bonded pairs, sums
+them into the energy, and computes the energy and its gradient:
+
+\include example_molecular_potential_energy_basic.cpp
+
+To compute the energy only, one could also have done:
+\code
+Energy::Molar_energy_quantity e = energy(Cs, Ss);
+\endcode
+
+\sbl_begin{example}
+On ala5 (<em>data/pdb/ala5.pdb</em>), it prints an energy of
+259.514 kcal/mol. For \wwwAmber, \wwwCHARMM and BLN69, the force field
+classes avoid writing these typedefs, see \ref energy-ff-types-force-fields .
+The other examples of the package are:
+\sbl_end{example}
+
+\fc{RNA, lipids, etc: why not in the table/why wait section 5?}
+
+<ul>
+<li> <em>example_molecular_potential_energy_amber.cpp</em>: each
+contribution of the \wwwAmber energy, for each conformation of a PDB
+file;</li>
+<li> <em>example_molecular_potential_energy_gradient_amber.cpp</em>: the
+analytic gradient, compared with the numerical one;</li>
+<li> <em>example_molecular_potential_energy_multiple_structures_amber.cpp</em>:
+the energies of two molecules, and their interaction energy;</li>
+<li> <em>example_molecular_potential_energy_BLN.cpp</em> and
+<em>example_molecular_potential_energy_gradient_BLN.cpp</em>: the
+coarse grain model BLN69;</li>
+<li> <em>example_molecular_potential_energy_Martini.cpp</em>: the
+\wwwMartini force field, which does not work yet (see \ref
+pe-force-fields).</li>
+</ul>
+
+
+\section pe-terminology Terminology
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection energy-terminology-potential Potential energy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To describe the potential energy of a macro-molecular system,  we shall
+use the following terminology:
+
+<ul>
+<li> <em>particle class</em> (for atoms or pseudo-atoms) : a class
+of particles.
+Example for proteins: C-alpha (CA) carbons. </li>
+
+<li> <em>particle type</em>: a subblass of  a particle class,
+with identical  (chemical, physical) properties.
+The type is in one-to-one correspondence with its so-called <em>identifier</em>.
+Example: the CA carbon of a given amino-acid.
+</li>
+</ul>
+
+To describe a force field, we  shall need:
+<ul>
+<li> (bonded terms) pairs / triples / quadruples of classes of particle types;
+</li>
+
+<li> (non bonded terms) singletons and pairs of particle types.</li>
+</ul>
+
+The following examples stress the roles of particle types versus particle classes.
+
+\sbl_begin{example} For an atomic force field as \wwwAmber ff14SB,
+each particle type has a name, e.g. <em>protein-CX</em> for the
+alpha-carbons, or <em>protein-CT</em> for the sp3 carbons such as the
+CB of alanine, and belongs to a class (here <em>CX</em> and
+<em>CT</em>). The bonded and Lennard-Jones parameters are given per
+particle type, while the charge is given per atom of each residue: all
+the alpha-carbons have the type <em>protein-CX</em>, but their charge
+is 0.0337 in alanine, -0.0249 in serine and -0.0875 in valine.
+\sbl_end{example}
+
+
+\sbl_begin{example} BLN69 is a protein model involving 69 beads i.e
+pseudo amino-acids of three types (B, L, N) -- see \ref data-CA-example-landscapes .\sbl_end{example}
+
+A typical expression for \eql{U} is presented by Eq. (\ref fig-eq-ff),
+and has three components:
+<ul>
+<li> Bonded contributions:  consist of three terms: bond /
+  valence / torsion terms. These terms are best described in terms of
+  internal coordinates.</li>
+
+<li> Non bonded contribution:  typically consists of van der Waals and
+  electrostatic terms.</li>
+
+<li> Knowledge based terms: terms depending on the presence of specific
+sub-structures (SSE, native contacts, etc) in a conformation.</li>
+</ul>
+
+
+\sbl_begin{definition}
+Consider a conformation of a macro-molecular system.
+A <em>potential energy </em> is a real-valued function of the coordinates (internal, cartesian), defined by a sum of <em>contributions </em>, which themselves
+decompose as a sum of <em>terms </em>.  The typical
+expression is as follows:
+\anchor fig-eq-ff
+\sbl_begin{equation}
+\f$
+U_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + (E_{\text{proper}} + E_{\text{improper}}) + (E_{\text{vdw}} + E_{\text{electro}})
+\f$
+\sbl_end{equation}
+with
+<ul>
+<li>
+\eql{E_{\text{bond}}}: contribution for bonds.
+</li>
+
+<li>
+\eql{E_{\text{angle}}}: contribution for covalent angles.
+</li>
+
+<li>
+\eql{E_{\text{proper}}}: contribution for proper dihedral angles.
+</li>
+
+
+<li>
+\eql{E_{\text{improper}}}: contribution for improper dihedral angles.
+</li>
+
+<li>
+\eql{E_{\text{vdw}}}: contribution for van der Walls interactions (typically a  Lennard-Jones potential).
+</li>
+
+<li>
+\eql{E_{\text{electro}}}: contribution for electrostatic interactions.
+</li>
+</ul>
+\sbl_end{equation}
+
+
+
+<br><p><b> General remarks.</b>
+
+<ul>
+<li>
+\wwwCHARMM adds two bonded contributions: the Urey-Bradley terms (see
+\ref energy-ff-rep-angle) and the CMAP correction (see \ref energy-ff-rep-cmap), 
+the latter also used by \wwwAmber ff19SB.
+</li>
+
+<li> Covalent terms are expressed with primitive internal coordinates
+(\sbl_ref_package{Molecular_coordinates}), while
+non-covalent terms are expressed with pairwise distances.
+</li>
+
+
+<li> Knowledge based information may be incorporated into the aforedefined terms.
+For example, information on SSE can be incorporated into the contributions for
+dihedral angles. Below, we illustrate this possibility for the potential energy of
+the BLN69 protein model.
+</li>
+</ul>
+
+<br><p><b> Force field complexity.</b>
+<ul>
+<li>
+Tuple \sbl_eql{S_e = (B,A,PD,ID,LJ,E)}:
+a 6-tuple counting the number  of parameters used to compute these six contributions
+of the PE.
+</li>
+
+<li>
+Tuple \sbl_eql{S_u = (B,A,PD,ID,LJ,E)}: as tuple \eql{S_e}, except that
+identical values are counted once only.
+Consider e.g. two
+carbon types from the same class. If two pairs from this class have
+the same spring constant, this value is counted once.</li>
+
+<li>In \sbl_eql{S_e}, a proper dihedral angle of the force field counts
+once, even if it has several periodicities; in \sbl_eql{S_u}, each
+distinct triple (periodicity, phase, force constant) counts once. Hence
+the entry PD of \sbl_eql{S_u} may exceed that of \sbl_eql{S_e}.</li>
+
+<li> The 6-tuple aims at scaling the complexity of a force field, which
+depends on the different possible combinations of particle types  in
+a force field. See Table below.
+</li>
+</ul>
+
+
+
+
+\subsection pe-force-fields Force fields of the package
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<div style="color:blue; border-left:3px solid blue; padding-left:8px">
+The force fields provided in the directory <em>data</em> of the
+package, with their 6-tuples, are the following ones (the comparisons
+with \OpenMM are in section \ref energy-tests):
+
+<table>
+<tr><th>Force field</th><th>File</th><th>Last update</th><th>\sbl_eql{S_e}; total number of parameters</th><th>\sbl_eql{S_u}; total number of parameters</th></tr>
+<tr><td>\wwwAmber ff14SB</td><td><a href="../demos/data/amber-ff14sb.xml">amber-ff14sb.xml</a></td><td>2026-10-14 (from \OpenMM 8.6.1)</td><td>(90, 258, 202, 29, 34, 1282); 1895</td><td>(40, 63, 236, 3, 14, 758); 1114</td></tr>
+<tr><td>\wwwAmber ff19SB</td><td><a href="../demos/data/amber-ff19sb.xml">amber-ff19sb.xml</a></td><td>2026-10-22 (from \OpenMM 8.6.1)</td><td>(102, 329, 295, 39, 36, 1282); 2083</td><td>(43, 67, 239, 4, 16, 758); 1127</td></tr>
+<tr><td>\wwwCHARMM 36</td><td><a href="../demos/data/charmm36.xml">charmm36.xml</a></td><td>2026-10-22 (from \OpenMM 8.6.1)</td><td>(1135, 3326, 6110, 192, 426, 41876); 53065</td><td>(450, 1019, 981, 66, 138, 207); 2861</td></tr>
+<tr><td>\wwwMartini</td><td><a href="../demos/data/martini.xml">martini.xml</a></td><td>2017-01-02</td><td>(26, 8, 0, 2, 706, 3); 745</td><td>(16, 4, 0, 2, 21, 3); 46</td></tr>
+<tr><td>BLN69</td><td><a href="../demos/data/bln69.xml">bln69.xml</a></td><td>2017-04-13</td><td>(1, 1, 3, 0, 6, 0); 11</td><td>(1, 1, 2, 0, 3, 0); 7</td></tr>
+</table>
+
+<ul>
+<li> For \wwwAmber and \wwwCHARMM, the Lennard-Jones parameters are given
+per particle type (plus 14 NBFIX pairs for \wwwCHARMM), while the charge
+is given for each atom of each residue template, which explains the
+high number of parameters of the electrostatic contribution.</li>
+
+<li> For BLN69, there is a unique set of parameters for bonds and for
+angles, and no electrostatic term; the dihedral terms are knowledge
+based: their coefficients depend on the secondary structure type (H, E
+or T) of the particle, see \ref energy-ff-rep-torsion . The energy and
+the gradient of BLN69 are validated against GMIN and \OpenMM: the
+global minimum (the first conformation of <em>data/bln.txt</em>) has
+the energy -105.16.</li>
+</ul>
+
+\warning The \wwwMartini force field does not work yet: the bead
+names of the coarse grain model (e.g. ALA-P4-ALA-0) are not those of
+the file <em>martini.xml</em> (e.g. ALA-P4), so that the construction
+of the parameters stops the example with an exception.
+
+</div>
+
+
+
+
+
+
+
+\sbl_begin{comment}
+\f$
+  U_{\text{total}} = \sum_{\text{bonds}} K_r(r - r_{eq})^2 + \sum_{\text{angles}}
+  K_\theta(\theta - \theta_{eq})^2 + \sum_{\text{dihedrals}}
+  \frac{V_n}{2}\left[1 + \cos(n\phi - \gamma)\right] + \sum_{i \leq
+    j}\left[\frac{A_{ij}}{R_{ij}^{12}} - \frac{B_{ij}}{R_{ij}^6} +
+    \frac{q_iq_j}{\epsilon R_{ij}}\right]
+\f$
+\sbl_end{comment}
+
+
+\subsection pe-units Potential energy: units
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The units are those of the unit system with which the force field
+parameters are instantiated, see the package
+\sbl_ref_package{UnitSystemTraits}, which also ensures the compile time
+coherence of expressions involving such units. For example, with the
+unit system SBL::Models::T_Unit_system_traits_AKMA used in the examples:
+
+\li <em>length</em>: angstroms
+\li <em>energy</em>: kcal/mol
+\li <em>angle</em>: radians
+\li <em>charge</em>: proton charge
+\li <em>mass</em>: atomic mass units, i.e. daltons
+
+The coordinates of the conformations are always read in angstroms.
+
+\sbl_begin{remark}(Conversions) The constants of a force field file
+may be given in other units: the FFXML files of \OpenMM use nanometers,
+kJ/mol and radians. The units of the file are given to the force field
+loader through the methods
+<span style="color:blue">SBL::IO::T_Potential_energy_parameters_loader::set_is_nanometer,
+SBL::IO::T_Potential_energy_parameters_loader::set_is_kilojoule,
+SBL::IO::T_Potential_energy_parameters_loader::set_is_degree and
+SBL::IO::T_Potential_energy_parameters_loader::set_is_coulomb</span> (or the
+corresponding program options), and the constants are converted into
+the units of the unit system. For the files of the package, a single
+call sets these units and the exclusion of the 1-3 pairs:
+<span style="color:blue">SBL::IO::T_Potential_energy_parameters_loader::set_parameters_amber,
+SBL::IO::T_Potential_energy_parameters_loader::set_parameters_charmm,
+SBL::IO::T_Potential_energy_parameters_loader::set_parameters_BLN and
+SBL::IO::T_Potential_energy_parameters_loader::set_parameters_Martini</span>.
+\sbl_end{remark}
+
+
+\sbl_begin{remark}(Reduced units) At times, units known as
+dimensionless units or reduced units are used.  This allows (i)
+working with numerical values of the order of unity, (ii) simplifying
+the equations of motions. Reduced units are mentioned wherever
+appropriate. In particular, the force field for BLN69 uses reduced
+units. \sbl_end{remark}
+
+\subsection pe-output Output: granularity
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The potential energy \sbl_eql{U} described in Eq. (\ref fig-eq-ff) is
+decomposed in several contributions. This package is designed so that
+each contribution can be computed separately. This package provides
+also data structures computing a group of contributions, as for
+example the sum of the bonded contributions, or the sum of the non
+bonded contributions.
+
+\section energy-ff-rep Generic force field representation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection energy-ff-rep-bonded Bond length terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There is a unique class provided for computing the harmonic bond
+length term that is
+SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic . For
+two bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\frac{k}{2}(d - d_0)^2\f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{d_0} is an equilibrium
+distance constant, and \sbl_eql{d} is the distance between the
+particles.
+
+
+\subsection energy-ff-rep-angle  Valence angle terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Two classes are provided to  compute  the harmonic bond angle term :
+
+<b>  1. Harmonic valence angle term :</b>
+SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic . For
+three bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ \frac{k}{2}(\theta - \theta_0)^2 \f$
+\sbl_end{equation}
+
+with \sbl_eql{k} the force constant, \sbl_eql{\theta_0} the
+equilibrium angle constant, and \sbl_eql{\theta}  the valence angle
+formed by the three bonded particles.
+
+<b>  2. Urey Bradley term :</b>
+SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley
+. For three bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ k(b_0 - r_{1,3})^2 \f$
+\sbl_end{equation}
+
+with  \sbl_eql{k} the force constant, \sbl_eql{b_0} the
+equilibrium distance constant, and \sbl_eql{r_{1,3}} the distance
+between the first and third particles of the valence angle formed by
+the three bonded particles.
+
+This term is only used by \wwwCHARMM: among the force fields of the
+package, only <em>charmm36.xml</em> has Urey-Bradley parameters
+(<em>AmoebaUreyBradleyForce</em>, 1497 entries). It is
+not part of SBL::CSB::T_Molecular_potential_energy_bonded_contribution:
+it is added as a contribution with the visitor
+SBL::CSB::T_Bond_angles_visitor.
+
+
+
+\subsection energy-ff-rep-torsion Torsion angle terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
+
+There are three classes provided for computing the possible torsion angle
+terms :
+
+<b>  1. Harmonic torsion angle term :</b>
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic
+. For four bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$ \frac{k}{2}(\phi - \phi_0)^2 \f$
+\sbl_end{equation}
+
+where \sbl_eql{k} is a force constant, \sbl_eql{\phi_0} is an
+equilibrium angle constant, and \sbl_eql{\phi} is a torsion angle
+formed by the four bonded particles; the difference \sbl_eql{\phi - \phi_0}
+is taken in \sbl_eql{[-\pi, \pi]}.
+
+<b> 2. Periodic torsion angle term :</b> SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic . For
+four bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\sum_{n}(k(1 + \cos(n\phi - \phi_0)))\f$
+\sbl_end{equation}
+
+where \sbl_eql{n} is the periodicity of the term, \sbl_eql{k} is a
+force constant, \sbl_eql{\phi_0} is a phase shift angle, and
+\sbl_eql{\phi} is a torsion angle formed by the four bonded particles.
+
+A Fourier series of the torsion angle, such as the OPLS one
+\sbl_eql{\sum_{n=1}^4 \frac{V_n}{2}(1 + (-1)^{n+1}\cos{n\phi})}, is a sum of
+periodic terms (periodicity \sbl_eql{n}, phase 0 or \sbl_eql{\pi}): it is
+computed by the periodic term, its parameters being given as periodic torsions.
+
+
+<b> 3. Secondary structure knowledge based torsion angle terms: </b> in
+selected coarse grain models, where the covalent structure is a simple
+sequence of pseudo-atoms :
+SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term
+. For four successive particles, the formula is :
+
+
+\sbl_begin{equation}
+\f$a(1 + \cos{\phi}) + b(1 - \cos{\phi}) + c(1 + \cos{\phi}(4\cos{\phi}^2 - 3)) + \frac{d}{\sqrt{2}}(\cos{\phi} + \sin{\phi})\f$
+\sbl_end{equation}
+
+where \sbl_eql{a\,b\,c\,d} are the coefficients of the secondary
+structure type of the first particle, and \sbl_eql{\phi} is the signed
+torsion angle of the four given particles.
+
+\subsection energy-ff-improper Bonded terms: the case of improper dihedral angles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
+
+
+
+Improper dihedral angles are defined in \sbl_ref_package{Molecular_coordinates}.
+Such angles do not correspond to a physical interaction between the four atoms involved;
+instead, they are used to enforce planarity constraints e.g. in cycles.
+
+The difficulty with such angles is the lack of a standard. To see why,
+recall that for a given central atom sharing bonds to three neighbors,
+there are three different improper angles--see
+\sbl_ref_package{Molecular_coordinates}. To make the exploitation of
+improper angles canonical, we proceed as follows, the rationale being
+to enforce geometric planarity:
+
+\sbl_begin{comment}
+\li The three angles are computed and are sorted by increasing value.
+
+\li The first one for which the spring  constants are defined is retained
+to evaluate the penalty.
+
+Due to the lack of a standard, we proceed as follows:
+\sbl_end{comment}
+
+
+<ul>
+<li>The improper angles are those of the force field, found as \OpenMM
+does (see below).</li>
+</ul>
+
+The force fields give the improper angles around a central particle
+bonded to three others, in two forms:
+
+<ul>
+<li> \wwwCHARMM: a harmonic term \sbl_eql{\frac{k}{2}(\phi - \phi_0)^2},
+the difference \sbl_eql{\phi - \phi_0} being taken in
+\sbl_eql{[-\pi, \pi]} (<em>CustomTorsionForce</em> of
+<em>charmm36.xml</em>, whose constant is \sbl_eql{k/2});</li>
+
+<li> \wwwAmber: a periodic term \sbl_eql{\sum_n k_n(1 + \cos(n\phi - \phi_n))},
+as for the proper dihedral angles (in ff14SB, 29 entries, all of
+periodicity 2 and phase \sbl_eql{\pi}, keeping planar e.g. the
+peptide bonds and the aromatic rings).</li>
+</ul>
+
+
+The class SBL::CSB::T_Molecular_potential_energy_improper_angle_term
+computes both forms, with their gradient.
+<span style="color:blue">SBL::CSB::T_Molecular_covalent_structure_FF_parameterized_builder</span>
+creates the improper angles of the structure as \OpenMM does: for each
+particle and each triple of its neighbors, the entry of the force field
+matching their types, the particles being ordered by the rule of the
+force field (Amber or CHARMM). The visitor
+SBL::CSB::T_Improper_angles_visitor visits them, and the improper
+angles are the fourth contribution of
+SBL::CSB::T_Molecular_potential_energy_bonded_contribution. The number
+and the energy of the improper angles are those of \OpenMM, with
+\wwwAmber as with \wwwCHARMM (e.g. 216 improper angles and
+10.75 kcal/mol for the ubiquitin, PDB 1UBQ, with \wwwAmber ff14SB).
+
+\subsection energy-ff-rep-cmap Bonded terms: the CMAP correction
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-}
+
+\wwwCHARMM adds to the torsion terms of the backbone a correction map,
+or CMAP: an energy \sbl_eql{E(\phi, \psi)} of the two successive
+backbone dihedral angles \sbl_eql{\phi} and \sbl_eql{\psi} of a residue,
+given on a regular grid and interpolated between its nodes. The file
+<em>charmm36.xml</em> gives 8 maps (<em>CMAPTorsionForce</em>), of
+\sbl_eql{24 \times 24} nodes, each for a sequence of five particle types
+covering the two dihedral angles.
+
+<b>Formula.</b> A map of size \sbl_eql{n} gives the energies
+\sbl_eql{E_{ij}} at the nodes \sbl_eql{(\phi, \psi) = (i\delta, j\delta)},
+with \sbl_eql{\delta = 2\pi / n} and \sbl_eql{0 \leq i, j < n}. With
+\sbl_eql{\phi} and \sbl_eql{\psi} taken in \sbl_eql{[0, 2\pi)}, the
+point \sbl_eql{(\phi, \psi)} lies in the cell \sbl_eql{(i, j)}, at the
+position \sbl_eql{(t, u)} in this cell:
+
+\sbl_begin{equation}
+\f$ i = \lfloor \phi / \delta \rfloor, \quad t = \phi / \delta - i, \qquad j = \lfloor \psi / \delta \rfloor, \quad u = \psi / \delta - j \f$
+\sbl_end{equation}
+
+and its energy is the bicubic polynomial of the cell:
+
+\sbl_begin{equation}
+\f$ E(\phi, \psi) = \sum_{a=0}^{3} \sum_{b=0}^{3} c^{ij}_{ab} \, t^a u^b \f$
+\sbl_end{equation}
+
+The 16 coefficients \sbl_eql{c^{ij}_{ab}} of each cell are those of the
+bicubic interpolation (Numerical Recipes, <em>bcucof</em>): the
+polynomial takes, at the four corners of the cell, the values
+\sbl_eql{E_{ij}} of the map and the derivatives
+\sbl_eql{\partial E / \partial \phi}, \sbl_eql{\partial E / \partial \psi}
+and \sbl_eql{\partial^2 E / \partial \phi \partial \psi}, which are
+estimated by periodic cubic splines along the rows and the columns of
+the map. The coefficients are computed once, when the force field is
+loaded. The gradient follows from
+\sbl_eql{\partial E / \partial \phi = (\partial E / \partial t) / \delta}
+and \sbl_eql{\partial E / \partial \psi = (\partial E / \partial u) / \delta},
+times the derivatives of the two dihedral angles. All these steps are
+those of the <em>CMAPTorsionForce</em> of \OpenMM.
+
+<b>Classes.</b> <span style="color:blue">SBL::CSB::T_Molecular_covalent_structure_FF_parameterized_builder</span>
+creates the CMAP pairs of the structure as \OpenMM does: the chains of
+five bonded particles, the first four giving \sbl_eql{\phi} and the last
+four \sbl_eql{\psi}, whose types match a map of the force field. The
+visitor SBL::CSB::T_Cmap_pairs_visitor visits these pairs, and the term
+SBL::CSB::T_Molecular_potential_energy_cmap_pair_term computes their
+energy and gradient. The CMAP pairs are the fifth contribution of
+SBL::CSB::T_Molecular_potential_energy_bonded_contribution
+(<em>get_contribution\<4\>()</em>), which is zero for a force field
+without CMAP, such as \wwwAmber ff14SB. Among the force fields of the
+package, \wwwCHARMM and \wwwAmber ff19SB (<em>amber-ff19sb.xml</em>,
+16 maps) have CMAP maps.
+
+\sbl_begin{example}
+The CMAP energies are those of \OpenMM, on ala5 (3 pairs,
+-3.3716 kcal/mol) as on the proteins of PDB codes 1CKB, 1AKE and 2RAN.
+\sbl_end{example}
+
+\subsection energy-ff-rep-nonbond Non bonded terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There are three classes provided for computing the different non bonded terms :
+
+<b> 1. Computing the vdW term:</b> SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term . For
+two non bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\epsilon(\frac{\theta^-}{d^{12}} + \frac{\theta^+}{d^6})\f$
+\sbl_end{equation}
+
+where \sbl_eql{\epsilon} is a constant, \sbl_eql{\theta^-,\theta^+}
+are the repulsive and attractive Lennard-Jones terms, and \sbl_eql{d}
+is the distance between particles.
+For the force fields of \OpenMM, \sbl_eql{\epsilon = \sqrt{\epsilon_i\epsilon_j}},
+\sbl_eql{\theta^- = 4\sigma^{12}} and \sbl_eql{\theta^+ = -4\sigma^6}, with
+\sbl_eql{\sigma = (\sigma_i + \sigma_j)/2}.
+
+
+
+\sbl_begin{remark} The pairs of bonded particles are never visited.
+For the other pairs, the parameters handle the
+special pairs. 
+<ul>
+<li> The pairs of 1-4 particles (the end particles of a
+dihedral angle) are scaled by the factors lj14scale and coulomb14scale
+of the force field.</li>
+<li> The pairs of 1-3 particles (the end particles
+of a valence angle) are ignored if requested to the force field loader
+SBL::IO::T_Potential_energy_parameters_loader::set_ignore_1_3_interactions):
+these pairs  are ignored for \wwwAmber and \wwwCHARMM, and counted for BLN69 and
+\wwwMartini, as set by SBL::IO::T_Potential_energy_parameters_loader::set_parameters_amber
+and the like. </li>
+</ul>
+\sbl_end{remark}
+
+\sbl_begin{remark} The visitor
+SBL::CSB::T_Unbonded_particles_with_threshold_visitor limits the
+number of non bonded pairs included in the calculation: it only visits
+the pairs whose distance is less than a threshold, given in angstroms
+(0 visits all the pairs).
+\sbl_end{remark}
+
+<b>2. Compute the electrostatic term :</b>
+ SBL::CSB::T_Molecular_potential_energy_electrostatic_term  . For
+two non bonded particles, the formula is :
+
+\sbl_begin{equation}
+\f$\frac{q_iq_j}{4\pi\epsilon_0 d}\f$
+\sbl_end{equation}
+
+where \sbl_eql{\epsilon_0} is the vacuum permittivity, \sbl_eql{q_i, q_j} are the
+charges of the two particles, and \sbl_eql{d} is the distance between
+particles.
+The energy of the 1-4 pairs is multiplied by the factor coulomb14scale
+of the force field. In the AKMA unit system, the unit of charge is the elementary charge divided
+by 18.2226, so that \sbl_eql{4\pi\epsilon_0 = 1}: the charges of \wwwAmber and \wwwCHARMM, given in
+elementary charges, are converted at loading. There is no relative permittivity (vacuum), and
+no long-range treatment of the electrostatics (Ewald summation, Particle Mesh Ewald, reaction field):
+this is the NoCutoff method of \OpenMM.
+
+<b> 3. Computing vdW + electrostatics at once :</b>
+SBL::CSB::T_Molecular_potential_energy_LJ_and_Coulomb_term . It
+computes the sum of the two previous terms, the pair and its distance
+being read once. These three terms are the class
+SBL::CSB::T_Molecular_potential_energy_pair_term with one or both
+energies.
+
+\subsection energy-mols-sol Molecules and solvent
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Non protein molecules as well as atoms (ions) can be added into the
+covalent structure defined in the package
+\sbl_ref_package{Molecular_covalent_structure}.  This can be done in
+two ways:
+
+<ul>
+<li> at the application level, by listing the molecules in the file
+describing the molecular system of interest. </li>
+
+<li> at the coding level, by directly adding the molecules of interest
+into the data structure representing the system of interest -- see the
+package \sbl_ref_package{Molecular_covalent_structure} for manually
+adding particles to a covalent structure.</li> </ul>
+
+\section energy-force-field-using Using force fields
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection energy-force-field-using-format--ffxml FFXML format
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We use the FFXML format to represent force fields.
+
+For \wwwAmber and \wwwCHARMM, the \SBL reads the FFXML files of \OpenMM
+as they are: <em>amber-ff14sb.xml</em>, <em>amber-ff19sb.xml</em> and
+<em>charmm36.xml</em> are the files <em>amber14/protein.ff14SB.xml</em>,
+<em>amber19/protein.ff19SB.xml</em> and <em>charmm36.xml</em> of
+\OpenMM 8.6.1, byte for byte. The constants of these files are in the
+units of \OpenMM, set by
+SBL::IO::T_Potential_energy_parameters_loader::set_parameters_amber and the
+like (see \ref pe-units).
+
+<span style="color:blue">As in \OpenMM, a file may include other files
+(<em>\<Include file="..."/\></em>, a path relative to the including
+file).
+The other force fields of the package do not handle nucleic acids:
+<em>amber-ff14sb.xml</em>, <em>amber-ff19sb.xml</em>,
+<em>martini.xml</em> and <em>bln69.xml</em> have no nucleotide, and the
+nucleotides of <em>charmm36.xml</em> are not used yet (the \SBL builds the
+terminal patches of \wwwCHARMM for the amino acids only).
+For nucleic acids, the package has the file
+<a href="https://github.com/openmm/openmm/blob/8.6.1/wrappers/python/openmm/app/data/amber14-all.xml">amber14-all.xml</a>
+of \OpenMM 8.6.1, with the files it includes (directory
+<em>amber14</em>): ff14SB for proteins
+(<em>amber14/protein.ff14SB.xml</em>, i.e. <em>amber-ff14sb.xml</em>), OL15
+for DNA, OL3 for RNA, and Lipid17 for lipids. The parameters of the lipids
+are not used yet, since the package
+\sbl_ref_package{Molecular_covalent_structure} does not build lipids. On a
+DNA (1BNA) and an RNA (2KOC), the energies are those of \OpenMM
+(<em>tests/test_molecular_potential_energy_nucleic_acids.cpp</em>).</span>
+
+\warning The coarse grain force fields BLN69 and \wwwMartini use a
+variant of this format specific to the \SBL, which is work in progress:
+<em>bln69.xml</em> is written by hand for now, and <em>martini.xml</em>
+is produced from the \Gromacs files by the script
+<em>sbl-process-Martini-force-field.py</em>.
+
+\sbl_begin{remark}
+New force fields FFXML files should be found on the OpenMM website. New force fields might not be supported by the SBL loader.
+\sbl_end{remark}
+
+\subsection energy-ff-types-force-fields-using Using a force field class
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The potential energy is a sum of <em>contributions</em>; a
+contribution applies one or several <em>terms</em> to the entities
+(bonds, valence angles, dihedral angles, pairs of particles...)
+enumerated by a <em>visitor</em>. These types are presented below, after
+the simplest way to get them: a force field class, which defines them
+all.
+
+
+The classes SBL::CSB::T_Force_field_Amber, SBL::CSB::T_Force_field_CHARMM
+and SBL::CSB::T_Force_field_BLN (headers
+<em>SBL/CSB/Force_field_Amber.hpp</em>, <em>Force_field_CHARMM.hpp</em>
+and <em>Force_field_BLN.hpp</em>) define all the types of a force field.
+The energy of a PDB file and its gradient, with \wwwAmber:
+
+\code
+#include <SBL/CSB/Force_field_Amber.hpp>
+typedef SBL::CSB::T_Force_field_Amber<> Force_field;
+
+Force_field::Covalent_structure_loader structure_loader;
+structure_loader.set_loaded_file_paths({"ala5.pdb"});
+structure_loader.set_loaded_hydrogens(true);
+structure_loader.load(false, std::cout);
+
+Force_field::Conformations_loader conformation_loader;
+conformation_loader.get_molecular_system_loader().set_loaded_file_paths({"ala5.pdb"});
+conformation_loader.get_molecular_system_loader().set_loaded_hydrogens(true);
+conformation_loader.load(false, std::cout);
+
+Force_field::Potential_energy_parameters_loader parameters_loader;
+parameters_loader.set_file_name("amber-ff14sb.xml");
+Force_field::set_parameters(parameters_loader);
+parameters_loader.load(false);
+
+const std::vector<Force_field::Covalent_structure> Ss = {Force_field::Covalent_structure(structure_loader.get_molecular_covalent_structures()[0], parameters_loader)};
+const std::vector<Force_field::Conformation> Cs(1, conformation_loader.get_conformations()[0][0]);
+
+Force_field::Molecular_potential_energy energy;
+Force_field::Molar_energy_gradients gradients;
+Force_field::Molar_energy e = energy(Cs, Ss, gradients);   // 259.514 kcal/mol for ala5
+\endcode
+
+
+\section energy-ff-types (Advanced) Defining a potential energy: terms, visitors, contributions
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection energy-ff-types-terms Types and terms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main types of a force field class:
+
+<table>
+<tr><th>Type</th><th>Meaning</th></tr>
+<tr><td>Covalent_structure_loader</td><td>loads the covalent structure of a PDB file</td></tr>
+<tr><td>Conformations_loader</td><td>loads the conformations (coordinates) of a PDB file</td></tr>
+<tr><td>Potential_energy_parameters_loader</td><td>reads the force field file; <em>set_parameters</em> sets its units</td></tr>
+<tr><td>Covalent_structure</td><td>the covalent structure with the parameters of its tuples of particles, built from the loaded structure and the parameters loader</td></tr>
+<tr><td>Conformation</td><td>the vector of the cartesian coordinates of the particles</td></tr>
+<tr><td>Bonded_contributions</td><td>the bonded contributions: bond lengths, valence angles, proper and improper dihedral angles, CMAP pairs (BLN69: its dihedral term)</td></tr>
+<tr><td>Non_bonded_visitor</td><td>the non bonded pairs (\wwwAmber, \wwwCHARMM: those closer than the threshold of the visitor, all the pairs by default)</td></tr>
+<tr><td>Lennard_Jones_term, Electrostatic_term</td><td>the non bonded terms</td></tr>
+<tr><td>LJ_contributions, Coulomb_contributions</td><td>the Lennard-Jones and electrostatic contributions (\wwwAmber, \wwwCHARMM), each with its visitor, hence its own threshold: a short threshold suits the Lennard-Jones term, not the electrostatic term</td></tr>
+<tr><td>Non_bonded_contributions</td><td>BLN69 only: the Lennard-Jones contribution</td></tr>
+<tr><td>Molecular_potential_energy</td><td>the energy: bonded plus non bonded contributions (\wwwCHARMM: plus the Urey-Bradley contribution, after the bonded ones)</td></tr>
+<tr><td>make_energy(lennard_jones_threshold, coulomb_threshold)</td><td>\wwwAmber, \wwwCHARMM: the energy whose Lennard-Jones and electrostatic contributions visit the pairs closer than their thresholds, in angstroms (0: all the pairs, as the default energy)</td></tr>
+<tr><td>Molecular_potential_energy_numerical_gradient</td><td>the numerical gradient of this energy (see \ref potential-energy-gradient)</td></tr>
+</table>
+
+
+A <em>term</em> computes the energy of one entity: a bond, a valence
+angle, a dihedral angle, a pair of particles... Its template parameters
+are the conformation type and the covalent structure type, the
+covalent structure carrying the parameters of its tuples of particles.
+A term is called as <em>term(Cs, Ss, entity, out)</em>: it adds the
+energy of the entity to <em>out</em>, and also its gradient if
+<em>out</em> is a SBL::CSB::T_Energy_and_gradients (see \ref
+potential-energy-gradient). The terms derive from
+SBL::CSB::T_Molecular_potential_energy_term_base. The terms of the
+package, whose formulas are given in section \ref energy-ff-rep :
+
+<table>
+<tr><th>Term</th><th>Entity</th><th>Reference to the formula</th></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic</td><td>bond</td><td>\ref energy-ff-rep-bonded</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_bond_angle_term_harmonic</td><td>valence angle</td><td>\ref energy-ff-rep-angle</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_bond_angle_term_Urey_Bradley</td><td>valence angle (\wwwCHARMM)</td><td>\ref energy-ff-rep-angle</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_periodic</td><td>proper dihedral angle</td><td>\ref energy-ff-rep-torsion</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_torsion_angle_term_harmonic</td><td>dihedral angle, harmonic</td><td>\ref energy-ff-rep-torsion</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_torsion_angle_in_linear_structure_term</td><td>dihedral angle of BLN69</td><td>\ref energy-ff-rep-torsion</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_improper_angle_term</td><td>improper dihedral angle</td><td>\ref energy-ff-improper</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_cmap_pair_term</td><td>CMAP pair of dihedral angles</td><td>\ref energy-ff-rep-cmap</td></tr>
+<tr><td>SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term, SBL::CSB::T_Molecular_potential_energy_electrostatic_term, SBL::CSB::T_Molecular_potential_energy_LJ_and_Coulomb_term</td><td>pair of particles</td><td>\ref energy-ff-rep-nonbond</td></tr>
+</table>
+
+\subsection energy-ff-types-visitors Visitors
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A <em>visitor</em> enumerates the entities of a vector of covalent
+structures: its const member function <em>for_each(Cs, Ss, term, out)</em>
+calls <em>term(Cs, Ss, entity, out)</em> on each entity (concept
+SBL::CSB::PotentialEnergyVisitor). An entity of the structure Ss[k]
+carries k: (k, bond), (k, angle)..., and a pair of particles is a pair
+of handles ((k, p), (l, q)), the particles being possibly of distinct
+structures. The settings of a visitor (a threshold, two residues) are
+members, given to its constructor. The visitors of the package, S being
+the covalent structure type and C the conformation type:
+
+<table>
+<tr><th>Visitor</th><th>Entities visited</th></tr>
+<tr><td>SBL::CSB::T_Bonded_particles_visitor\<S\></td><td>the bonds of each structure</td></tr>
+<tr><td>SBL::CSB::T_Bond_angles_visitor\<S\></td><td>the valence angles of each structure</td></tr>
+<tr><td>SBL::CSB::T_Dihedral_angles_visitor\<S\></td><td>the proper dihedral angles of each structure</td></tr>
+<tr><td>SBL::CSB::T_Improper_angles_visitor\<S\></td><td>the improper dihedral angles of each structure (see \ref energy-ff-improper)</td></tr>
+<tr><td>SBL::CSB::T_Cmap_pairs_visitor\<S\></td><td>the CMAP pairs of dihedral angles of each structure (see \ref energy-ff-rep-cmap)</td></tr>
+<tr><td>SBL::CSB::T_Unbonded_particles_visitor\<S\></td><td>the pairs of non bonded particles of each structure, and all the pairs of particles of distinct structures</td></tr>
+<tr><td>SBL::CSB::T_Unbonded_particles_visitor\<S, false\></td><td>the pairs of particles of distinct structures only: the interaction energy between the molecules</td></tr>
+<tr><td>SBL::CSB::T_Unbonded_particles_with_threshold_visitor\<S, C\></td><td>the pairs of SBL::CSB::T_Unbonded_particles_visitor closer than a threshold distance, in angstroms, given to its constructor (0: all the pairs)</td></tr>
+<tr><td>SBL::CSB::T_Residue_pair_particles_visitor\<S, Chain\></td><td>the pairs of particles of two residues, given to its constructor</td></tr>
+</table>
+
+
+\subsection energy-ff-types-contributions Contributions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+A <em>contribution</em>
+SBL::CSB::T_Molecular_potential_energy_contribution\<Visitor, Term,
+Terms...\> applies its terms to the entities visited by its visitor.
+The visitor is given to its constructor (by default, a default visitor)
+and is reached by <em>get_visitor</em>; with several terms, the entities
+are visited once per term. A contribution is called as
+<em>contribution(Cs, Ss)</em> for the energy, or <em>contribution(Cs,
+Ss, gradients)</em> for the energy and its gradient.
+
+The contribution of the bond lengths:
+
+\verbatim
+typedef SBL::CSB::T_Bonded_particles_visitor<Covalent_structure> Visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_bond_length_term_harmonic<Conformation, Covalent_structure> Term;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+Contribution contribution;
+auto e = contribution(Cs, Ss);
+\endverbatim
+
+The Lennard-Jones contribution of the pairs closer than 8 angstroms:
+
+\verbatim
+typedef SBL::CSB::T_Unbonded_particles_with_threshold_visitor<Covalent_structure, Conformation> Visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_Lennard_Jones_term<Conformation, Covalent_structure> Term;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Visitor, Term> Contribution;
+Contribution contribution(Visitor(8.));   // the pairs closer than 8 angstroms
+auto e = contribution(Cs, Ss);
+\endverbatim
+
+The interaction energy between two molecules, i.e. the Lennard-Jones
+and electrostatic energies of the pairs of particles of distinct
+structures (see also the example
+<em>example_molecular_potential_energy_multiple_structures_amber.cpp</em>):
+
+\verbatim
+typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure, false> Inter_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Inter_visitor, Lennard_Jones_term, Electrostatic_term> Interaction_energy;
+std::vector<Covalent_structure> Ss = {S_1, S_2};
+std::vector<Conformation> Cs = {C_1, C_2};
+auto e = Interaction_energy()(Cs, Ss);
+\endverbatim
+
+
+\subsection energy-ff-types-sum Energy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The energy SBL::CSB::T_Molecular_potential_energy\<Contribution,
+Contributions...\> sums contributions, given to its constructor (by
+default, default contributions); the I-th one is given by
+<em>get_contribution\<I\>()</em>. The class
+SBL::CSB::T_Molecular_potential_energy_bonded_contribution is such a
+sum, of the contributions of the bond lengths, the valence angles, the
+proper and improper dihedral angles and the CMAP pairs, in this order.
+The energy of the basic example (section \ref basic-example) is the sum
+of the bonded and non bonded contributions:
+
+\verbatim
+typedef SBL::CSB::T_Molecular_potential_energy_bonded_contribution<Conformation, Covalent_structure> Bonded;
+typedef SBL::CSB::T_Unbonded_particles_visitor<Covalent_structure> Pairs_visitor;
+typedef SBL::CSB::T_Molecular_potential_energy_contribution<Pairs_visitor, Lennard_Jones_term, Electrostatic_term> Non_bonded;
+typedef SBL::CSB::T_Molecular_potential_energy<Bonded, Non_bonded> Energy;
+
+Energy energy;
+auto e = energy(Cs, Ss);                                                       // the energy
+auto e_impropers = energy.get_contribution<0>().get_contribution<3>()(Cs, Ss);  // the improper dihedral angles only
+Energy::Molar_energy_gradients gradients;
+e = energy(Cs, Ss, gradients);                                                 // the energy and its gradient
+\endverbatim
+
+
+
+\section potential-energy-gradient Gradient functors
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+Each potential energy term also computes its gradient. A term is
+called by a visitor as term(Cs, Ss, tuple, out): if out is an energy,
+the term adds the energy of the tuple to it; if out is a
+SBL::CSB::T_Energy_and_gradients, the term adds the energy and the
+gradient of the tuple, computed together. Contributions and energies
+therefore give their gradient with the same visits as their energy:
+
+\verbatim
+Molecular_potential_energy energy;
+Molecular_potential_energy::Molar_energy_gradients gradients; // one vector per structure
+auto e = energy(Cs, Ss, gradients); // the energy; gradients[k] holds the 3 derivatives of each particle of Ss[k]
+\endverbatim
+
+The gradients are reset at each call, and are expressed in the unit
+system of the parameters (kcal/mol/angstrom with
+SBL::Models::T_Unit_system_traits_AKMA).
+
+Recall that potential energy terms are
+expressed with internal coordinates, while the input is expressed with
+cartesian coordinates. Therefore a potential energy term \eql{u} is
+the composition of two functions, namely  the conversion from cartesian to
+internal coordinates \eql{f}, and the actual potential energy
+calculation from internal coordinates \eql{g}. Therefore, the multivariate
+chain rule yields:
+
+\eql{u(x)' =  (g o f)'(x) = f'(x)* g'(f(x))}
+
+The functions SBL::CSB::get_distance_and_gradient,
+SBL::CSB::get_bond_angle_and_gradient and
+SBL::CSB::get_torsion_angle_and_gradient give an internal coordinate
+\eql{f(x)} and its derivatives \eql{f'(x)}, computed together from the
+same vectors (the torsion angle by atan2, its derivatives as in Blondel
+and Karplus, 1996); each term multiplies them by the derivative
+\eql{g'(f(x))} of its energy.
+
+A numerical estimate using finite differences is also provided with
+the class SBL::CSB::T_Molecular_potential_energy_numerical_gradient,
+allowing to verify the accuracy of the computed gradients.
+
+It computes forward differences \eql{(U(x + \epsilon) - U(x)) / \epsilon}
+for each coordinate \eql{x}, with a step \eql{\epsilon} of
+\eql{10^{-5}} angstroms by default, and evaluates the energy given to
+its constructor:
+
+
+<div style="color:blue; border-left:3px solid blue; padding-left:8px">
+\verbatim
+typedef SBL::CSB::T_Molecular_potential_energy_numerical_gradient<Molecular_potential_energy> Numerical_gradient;
+Numerical_gradient numerical_gradient(energy);
+Molecular_potential_energy::Molar_energy_gradients numerical_gradients;
+numerical_gradient(Cs, Ss, numerical_gradients);
+\endverbatim
+</div>
+
+
+
+\section energy-programs Programs and scripts
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The package provides several programs to:
+
+\li compute and dump the energy of each
+term for each conformation, 
+
+\item minimize the potential energy, 
+
+\item Python scripts relying on OpenMM (which can be installed with
+pip install), to (i) prepare the input files (using OpenMM, and (ii)
+compare the energies computed in C++ and directly using OpenMM.
+
+\subsection energy-programs-prep Preparing  a PDB file for energy calculations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The script sbl-pdb-fix-atomic-completeness.py
+from the package \sbl_ref_package{PDB_utilities}  prepares a file for energy calculations, adding
+missing atoms, including hydrogen atoms. The force field passed must naturally correspond
+to the types of molecules processed (protein, nucleic acid, lipid, etc).
+
+\subsection energy-programs-energy Computing energies: sbl-energy-amber, sbl-energy-charmm, sbl-energy-BLN
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Programs sbl-energy-amber, sbl-energy-charmm.</b> These programs compute the
+\wwwAmber (ff14SB or ff19SB) and \wwwCHARMM energies of a protein whose
+PDB file has the hydrogen atoms of the force field (see \ref
+energy-programs-prepare). Their options:
+
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td>-s file.pdb</td><td>PDB file of the covalent structure, and of the conformation without -c</td></tr>
+<tr><td>-c file.txt</td><td>file listing the PDB files of the conformations of this structure (default: the structure itself)</td></tr>
+<tr><td>\-\-ff file.xml</td><td>force field file (e.g. <em>data/force-fields/amber-ff14sb.xml</em>, <em>data/force-fields/amber-ff19sb.xml</em> or <em>data/force-fields/charmm36.xml</em>)</td></tr>
+<tr><td>-t d, -t d1 d2</td><td>distance thresholds of the non bonded pairs, in angstroms: d for the Lennard-Jones and Coulomb pairs, or d1 for the Lennard-Jones pairs and d2 for the Coulomb pairs (default 0: all the pairs, as \OpenMM without cutoff)</td></tr>
+<tr><td>\-\-counts</td><td>also print the numbers of particles and of tuples of each term</td></tr>
+<tr><td>\-\-time</td><td>also print the time of one evaluation of the total energy, in milliseconds (best of several runs)</td></tr>
+<tr><td>-v</td><td>verbose mode</td></tr>
+</table>
+
+The energies are printed in kcal/mol, one term per line, for each
+conformation, in the order of the force field; <em>sbl-energy-charmm</em> also prints the Urey-Bradley
+term, after the CMAP term. For example, on the protein of PDB code 1CKB prepared by
+<em>sbl-pdb-fix-atomic-completeness.py</em>:
+
+\verbatim
+> sbl-energy-amber.exe -s 1ckb-fixed.pdb --ff amber-ff14sb.xml
+conformation 0
+bonds 46.243987
+angles 363.743119
+propers 718.920871
+impropers 7.076155
+cmap 0.000000
+lennard_jones -158.647074
+coulomb -1963.061405
+total -985.724347
+\endverbatim
+
+<b>Program sbl-energy-BLN.</b> It computes the BLN69 energy of the
+conformations of a file (option <em>-C</em>), one conformation per
+line: the number of coordinates, then the coordinates. The options
+<em>\-\-ff</em>, <em>\-\-counts</em>, <em>\-\-time</em> and <em>-v</em> are
+those above. For example, the last of the 10 conformations of
+<em>data/bln.txt</em>:
+
+\verbatim
+> sbl-energy-BLN.exe -C bln.txt --ff bln69.xml
+...
+conformation 9
+bonds 0.909539
+angles 3.183012
+propers 4.267819
+impropers 0.000000
+cmap 0.000000
+lennard_jones -113.136312
+total -104.775941
+\endverbatim
+
+
+\subsection energy-programs-minimize Minimizing the energy: sbl-minimize-potential-energy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Program sbl-minimize-potential-energy.</b> It minimizes the \wwwAmber or \wwwCHARMM
+energy of a protein (option <em>\-\-ff amber</em> or <em>\-\-ff
+charmm</em>, the parameters file given by <em>-p</em>) with the L-BFGS
+algorithm of the library LBFGSpp, the energy and its gradient being
+computed together (see \ref potential-energy-gradient). The options
+<em>-s</em> and <em>-t</em> are those above. The minimization stops
+when the RMS of the gradient is below <em>\-\-rms-gradient</em>
+(default 0.1 kcal/mol/A), or after <em>\-\-max-evaluations</em>
+evaluations of the energy (default 10000). The program prints the
+energy of each term before and after the minimization, and writes
+<em>PREFIX-trace.txt</em> (one line per evaluation: the energy, the RMS
+of the gradient and the lowest energy so far) and
+<em>PREFIX-minimized.pdb</em> (option <em>-o PREFIX</em>);
+<em>\-\-trajectory-every k</em> also writes a trajectory, one model every
+k evaluations. For example, on pentaalanine:
+
+\verbatim
+> sbl-minimize-potential-energy.exe -s ala5.pdb --ff amber -p amber-ff14sb.xml -o ala5-amber --print-every 0
+...
+total 259.513827
+final
+...
+total 3.621538
+status converged
+n_evaluations 221
+n_restarts 0
+rms_gradient_initial 63.190512
+rms_gradient_final 0.090521
+rmsd_to_initial 0.819522
+written ala5-amber-trace.txt ala5-amber-minimized.pdb
+\endverbatim
+
+The script <em>sbl-plot-minimization.py</em> plots the lowest energy
+so far and the RMS of the gradient along the evaluations, one curve per
+trace file, e.g. to compare two force fields (requires matplotlib):
+
+\verbatim
+> sbl-plot-minimization.py ala5-amber-trace.txt ala5-charmm-trace.txt -o ala5-minimization.png
+\endverbatim
+
+Fig. \ref fig-2lyz-minimization shows the minimization of the lysozyme
+(PDB code 2LYZ), prepared by <em>sbl-pdb-fix-atomic-completeness.py</em> (see \ref energy-programs-prepare):
+
+\verbatim
+> sbl-pdb-fix-atomic-completeness.py 2lyz.pdb --ff amber --out-dir .
+> sbl-minimize-potential-energy.exe -s 2lyz-fixed.pdb --ff amber -p amber-ff14sb.xml
+> sbl-plot-minimization.py minimization-trace.txt -o 2lyz-minimization.png
+\endverbatim
+
+\anchor fig-2lyz-minimization
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/2lyz-minimization.png" style="width:60%; max-width:700px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>Minimization of the \wwwAmber ff14SB energy of the lysozyme 2LYZ by sbl-minimize-potential-energy.</b>
+Top: the lowest energy so far, from about 20 700 kcal/mol, mostly the
+Lennard-Jones energy of the clashes of the prepared structure, to about
+-4 000 kcal/mol. Bottom: the RMS of the gradient, down to the stopping
+criterion of 0.1 kcal/mol/A.
+</td></tr>
+</table>
+</center>
+
+\subsection energy-programs-compare Comparing with OpenMM: sbl-compare-energies-openmm.py
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Script sbl-compare-energies-openmm.py.</b> It compares, term by
+term, the energies of the \SBL and of \OpenMM (no cutoff) on the same
+atoms and the same coordinates: it prepares each PDB file as
+<em>sbl-pdb-fix-atomic-completeness.py</em> (unless <em>\-\-as-is</em> is given), runs
+<em>sbl-energy-amber</em> or <em>sbl-energy-charmm</em> (found in
+<em>$SBL_BUILD_DIR</em>, or given by <em>\-\-exe</em>), and computes the
+same terms with \OpenMM, reading the same force field file. The option
+<em>\-\-ff</em> chooses the force field, <em>\-\-time</em> also times one
+evaluation of the energy by both codes, and the exit code is 1 if a
+term differs by more than <em>\-\-tol</em> kcal/mol (default
+\sbl_eql{10^{-3}}) or if a number of tuples differs. For example:
+
+\verbatim
+> sbl-compare-energies-openmm.py 1ckb.pdb --ff amber
+== 1ckb-fixed.pdb
+term (kcal/mol)                           SBL             OpenMM     SBL-OpenMM       rel.  status
+bonds                               46.243987          46.243987      -0.000000  -9.69e-10  ok
+angles                             363.743119         363.743119      -0.000000  -1.85e-11  ok
+propers                            718.920871         718.920871      -0.000000  -3.32e-10  ok
+impropers                            7.076155           7.076155      -0.000000  -1.34e-08  ok
+lennard_jones                     -158.647074        -158.647074       0.000000   2.88e-09  ok
+coulomb                          -1963.061405       -1963.061498       0.000093   4.76e-08  ok
+total                             -985.724347        -985.724440       0.000093   9.48e-08  ok
+tuples                                    SBL             OpenMM
+particles                                1072               1072  ok
+bonds                                    1089               1089  ok
+angles                                   1979               1979  ok
+propers                                  2937               2937  ok
+impropers                                 224                224  ok
+\endverbatim
+
+The tables of section \ref energy-tests were obtained with this
+script. For BLN69, which \OpenMM does not provide, the script
+<em>sbl-compare-energies-openmm-BLN.py</em> builds the model in
+\OpenMM from its published definition, and compares its energies with
+those of <em>sbl-energy-BLN</em> on a file of conformations (by
+default <em>data/bln.txt</em>):
+
+\verbatim
+> sbl-compare-energies-openmm-BLN.py bln.txt
+conf term (epsilon)              SBL           OpenMM   SBL-OpenMM  status
+0    bonds                  0.957790         0.957790    -2.11e-07  ok
+0    angles                 2.790752         2.790752    -1.13e-07  ok
+0    propers                3.920945         3.920945     2.20e-07  ok
+0    lennard_jones       -112.829107      -112.829107     2.53e-07  ok
+0    total               -105.159620      -105.159620     1.49e-07  ok
+...
+all terms agree
+\endverbatim
+
+
+\section energy-tests Tests
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection energy-tests-accuracy Accuracy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+<b>Energies.</b> The energies of the \SBL are compared with those of
+\OpenMM 8.6.1 (platform Reference, double precision, no cutoff) by the
+script <em>sbl-compare-energies-openmm.py</em>: each PDB file is
+completed by PDBFixer and protonated by the <i>Modeller</i> of \OpenMM
+(see \ref energy-programs-prepare), and both codes read
+the same prepared file and the same force field file. Total energies,
+in kcal/mol:
+
+<table>
+<tr><th>Structure (atoms)</th><th>Force field</th><th>SBL</th><th>OpenMM</th></tr>
+<tr><td>ala5 (53)</td><td>ff14SB</td><td>217.154203</td><td>217.154202</td></tr>
+<tr><td>ala5 (53)</td><td>ff19SB</td><td>196.876169</td><td>196.876169</td></tr>
+<tr><td>ala5 (53)</td><td>CHARMM36</td><td>251.034034</td><td>251.034037</td></tr>
+<tr><td>1CKB (1072)</td><td>ff14SB</td><td>-985.724347</td><td>-985.724440</td></tr>
+<tr><td>1CKB (1072)</td><td>ff19SB</td><td>-1369.494514</td><td>-1369.494608</td></tr>
+<tr><td>1CKB (1072)</td><td>CHARMM36</td><td>-801.386983</td><td>-801.387077</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>ff14SB</td><td>-3735.443728</td><td>-3735.444039</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>ff19SB</td><td>-5105.173681</td><td>-5105.173992</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>CHARMM36</td><td>-2844.350684</td><td>-2844.350943</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>ff14SB</td><td>-4067.655926</td><td>-4067.656344</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>ff19SB</td><td>-6144.609820</td><td>-6144.610239</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>CHARMM36</td><td>-2739.976504</td><td>-2739.976839</td></tr>
+</table>
+
+For each structure and force field, each term and its number of tuples
+(bonds, angles, dihedral angles, improper angles, CMAP pairs) are also
+those of \OpenMM. The differences, below \sbl_eql{1.3 \cdot 10^{-7}}
+in relative value, come from the Coulomb energy. For example, the terms
+of 1CKB with \wwwCHARMM, in kcal/mol:
+
+<table>
+<tr><th>Term</th><th>SBL</th><th>OpenMM</th></tr>
+<tr><td>bonds</td><td>109.162055</td><td>109.162055</td></tr>
+<tr><td>angles</td><td>434.864812</td><td>434.864812</td></tr>
+<tr><td>Urey-Bradley</td><td>153.393175</td><td>153.393175</td></tr>
+<tr><td>proper dihedrals</td><td>601.532768</td><td>601.532768</td></tr>
+<tr><td>improper dihedrals</td><td>6.909721</td><td>6.909721</td></tr>
+<tr><td>CMAP</td><td>40.985396</td><td>40.985396</td></tr>
+<tr><td>Lennard-Jones</td><td>-171.435326</td><td>-171.435326</td></tr>
+<tr><td>Coulomb</td><td>-1976.799583</td><td>-1976.799678</td></tr>
+<tr><td>total</td><td>-801.386983</td><td>-801.387077</td></tr>
+</table>
+
+<b>BLN69.</b> \OpenMM has no BLN force field: the script
+<em>sbl-compare-energies-openmm-BLN.py</em> builds the BLN69 model in
+\OpenMM with custom forces, from its published definition (Oakley,
+Wales and Johnston, 2011 and 2012, as computed by GMIN), and not from
+the file <em>bln69.xml</em> of the \SBL; it then compares, term by
+term, the energies of <em>sbl-energy-BLN</em> and of \OpenMM on the 10
+conformations of <em>data/bln.txt</em>. Total energies, in reduced
+units:
+
+<table>
+<tr><th>Conformation</th><th>SBL</th><th>OpenMM</th><th>SBL - OpenMM</th></tr>
+<tr><td>0 (global minimum)</td><td>-105.159620</td><td>-105.159620</td><td>1.5e-07</td></tr>
+<tr><td>1</td><td>-104.942853</td><td>-104.942853</td><td>-4.1e-08</td></tr>
+<tr><td>2</td><td>-104.665588</td><td>-104.665588</td><td>2.8e-07</td></tr>
+<tr><td>3</td><td>-104.659507</td><td>-104.659507</td><td>4.8e-07</td></tr>
+<tr><td>4</td><td>-104.562028</td><td>-104.562028</td><td>-3.4e-07</td></tr>
+<tr><td>5</td><td>-104.953635</td><td>-104.953635</td><td>-4.8e-07</td></tr>
+<tr><td>6</td><td>-104.486904</td><td>-104.486904</td><td>-4.3e-07</td></tr>
+<tr><td>7</td><td>-104.895767</td><td>-104.895767</td><td>-2.1e-07</td></tr>
+<tr><td>8</td><td>-104.486973</td><td>-104.486973</td><td>-4.8e-07</td></tr>
+<tr><td>9</td><td>-104.775941</td><td>-104.775941</td><td>4.8e-07</td></tr>
+</table>
+
+The bonds, angles, dihedral angles and Lennard-Jones terms also agree:
+the differences, below \sbl_eql{5 \cdot 10^{-7}}, are those of the 6
+decimals printed by <em>sbl-energy-BLN</em>. A minimization by \OpenMM
+leaves each of the 10 energies unchanged: the conformations are local
+minima, the first one being the global minimum of BLN69.
+
+<b>Gradient.</b> The analytic gradient g of the \SBL is compared with
+the forces F of \OpenMM (platform Reference, no cutoff), computed on the
+same prepared files and on the coordinates loaded by the \SBL: the
+table gives, over the particles, the largest norm of the force, and the
+largest and the root mean square norms of g + F, in kcal/mol/angstrom.
+
+<table>
+<tr><th>Structure (atoms)</th><th>Force field</th><th>max |F|</th><th>max |g + F|</th><th>RMS |g + F|</th></tr>
+<tr><td>ala5 (53)</td><td>ff14SB</td><td>353.0</td><td>1.1e-06</td><td>3.5e-07</td></tr>
+<tr><td>ala5 (53)</td><td>ff19SB</td><td>353.0</td><td>1.1e-06</td><td>3.5e-07</td></tr>
+<tr><td>ala5 (53)</td><td>CHARMM36</td><td>367.7</td><td>1.2e-06</td><td>4.1e-07</td></tr>
+<tr><td>1CKB (1072)</td><td>ff14SB</td><td>139.7</td><td>2.5e-06</td><td>4.0e-07</td></tr>
+<tr><td>1CKB (1072)</td><td>ff19SB</td><td>139.7</td><td>2.5e-06</td><td>4.0e-07</td></tr>
+<tr><td>1CKB (1072)</td><td>CHARMM36</td><td>354.3</td><td>2.9e-06</td><td>4.3e-07</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>ff14SB</td><td>187.5</td><td>2.6e-06</td><td>3.7e-07</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>ff19SB</td><td>187.5</td><td>2.6e-06</td><td>3.7e-07</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>CHARMM36</td><td>210.9</td><td>2.9e-06</td><td>3.9e-07</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>ff14SB</td><td>1019.0</td><td>2.8e-06</td><td>4.0e-07</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>ff19SB</td><td>1018.7</td><td>2.8e-06</td><td>4.0e-07</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>CHARMM36</td><td>669.9</td><td>3.1e-06</td><td>4.2e-07</td></tr>
+</table>
+
+The gradient equals the opposite of the forces of \OpenMM to
+\sbl_eql{2 \cdot 10^{-8}} in relative value. For BLN69, the gradient
+equals the forces of a reimplementation of the model in \OpenMM to
+\sbl_eql{2 \cdot 10^{-13}}, on the 10 conformations of
+<em>data/bln.txt</em> perturbed by a gaussian noise. The gradient is
+also checked against the numerical gradient:
+
+On ala5 with \wwwAmber ff14SB, the analytic and numerical gradients
+differ by at most 0.009 kcal/mol/angstrom, for gradient coordinates up
+to 303 kcal/mol/angstrom: the error of the forward differences. The
+example <em>example_molecular_potential_energy_gradient_amber.cpp</em>
+computes the analytic gradient and compares it with the numerical one.
+
+\subsection energy-tests-timings Timings
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Time of one evaluation of the total energy with \wwwAmber ff14SB, in
+milliseconds (energy only, without the gradient; loading excluded; best
+of several runs), on an Intel Core Ultra 7 165H, by the script
+<em>sbl-compare-energies-openmm.py</em> (option <em>--time</em>):
+
+<table>
+<tr><th>Structure (atoms)</th><th>SBL</th><th>OpenMM Reference</th><th>OpenMM CPU, 1 thread</th><th>OpenMM CPU, 22 threads</th></tr>
+<tr><td>ala5 (53)</td><td>0.022</td><td>0.021</td><td>0.040</td><td>0.205</td></tr>
+<tr><td>1CKB (1072)</td><td>7.7</td><td>6.6</td><td>2.0</td><td>0.63</td></tr>
+<tr><td>1AKE, chain A (3341)</td><td>77</td><td>65</td><td>15</td><td>2.9</td></tr>
+<tr><td>2RAN, chain A (4986)</td><td>172</td><td>154</td><td>34</td><td>5.3</td></tr>
+</table>
+
+The \SBL (one thread, double precision, no cutoff) is as fast as the
+platform Reference of \OpenMM (one thread, double precision), and about
+5 times slower than its platform CPU on one thread (single precision,
+vectorized code). Both codes visit all the pairs of particles, hence
+times growing as the square of the number of particles.
+
+\sbl_begin{remark} With \wwwCHARMM, the times of \SBL are the same,
+but those of \OpenMM are much longer (e.g. for 2RAN, chain A: 816 ms
+with the platform Reference, 5.7 s with the platform CPU on one thread):
+\OpenMM computes the Lennard-Jones energy of \wwwCHARMM with a
+<em>CustomNonbondedForce</em> (for the NBFIX pairs), much slower than
+its usual non bonded force without cutoff.
+\sbl_end{remark}
+
+\sbl_end_package_user_manual{Molecular_potential_energy}
+*/

@@ -1,0 +1,1 @@
+-t, Type, Select one or more types to display: 0=SINGULAR 1=REGULAR 2=INTERIOR

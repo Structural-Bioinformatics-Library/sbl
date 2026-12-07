@@ -1,0 +1,135 @@
+
+%% Convex volume
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newcommand{\numreflex}{Max_{reflex}}
+
+%% \flowop{t}{q, p} ie q,p passed as single arg
+%\newcommand{\flowop}[2]{\Phi_{#1}(#2)}
+\NewDocumentCommand\flowop{m+g}{% flow op
+\IfNoValueTF{#2}
+{\Phi_{#1}}
+{\Phi_{#1}(#2)
+}}
+
+\NewDocumentCommand\flowopr{m+g}{% flow op with reflexions on the boundary
+\IfNoValueTF{#2}
+{\tilde{\Phi}_{#1}}
+{\tilde{\Phi}_{#1}(#2)
+}}
+\NewDocumentCommand\flowopri{m+g}{% inverse of the flow op
+\IfNoValueTF{#2}
+{\tilde{\Phi}_{#1}^{-1}}
+{\tilde{\Phi}_{#1}^{-1}(#2)
+}}
+\NewDocumentCommand\flowoprpos{m+g}{% flow op, then accessing position with prescript
+\IfNoValueTF{#2}
+{\tilde{\Phi}^{(q)}_{#1}}
+{\tilde{\Phi}^{(q)}_{#1}(#2)
+}}
+\NewDocumentCommand\flowoprvel{m+g}{% flow op, then accessing velocity with prescript
+\IfNoValueTF{#2}
+{\tilde{\Phi}^{(p)}_{#1}}
+{\tilde{\Phi}^{(p)}_{#1}(#2)
+}}
+
+\NewDocumentCommand\flowoprbar{g}{% flow op with reflexions, bar
+\IfNoValueTF{#1}
+{\bar{\Phi}}
+{\bar{\Phi}(#1)
+}}
+\NewDocumentCommand\flowoprbarpos{g}{% flow op with reflexions, bar, position
+\IfNoValueTF{#1}
+{\bar{\Phi}^{(q)}}
+{\bar{\Phi}^{(q)}(#1)
+}}
+\NewDocumentCommand\flowoprbarmom{g}{% flow op with reflexions, bar, position
+\IfNoValueTF{#1}
+{\bar{\Phi}^{(p)}}
+{\bar{\Phi}^{(p)}(#1)
+}}
+
+%\newcommand{\disttv}[2]{d_{TV}(#1, #2)}
+\newcommand{\hmciterp}[1]{p^{(#1)}}
+\newcommand{\hmciterq}[1]{q^{(#1)}}
+
+
+% intersection time
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NewDocumentCommand\hmctcol{g}{%
+\IfNoValueTF{#1}
+{t_c}
+{t_c(#1)}
+}
+
+\newcommand{\hmctcolnid}{t_c^{<}}  % tcol nearest double inferior
+
+\newcommand{\hmctcolp}{t^{+}_c}  % before collision
+\newcommand{\hmctcolm}{t^{-}_c}  % after collision
+
+\newcommand{\hmcncol}{\bfvec{n}_c} % normal at the collision point
+\newcommand{\xalongn}{x_{n_H}}
+\newcommand{\valongn}{u_{n_H}}
+
+
+%% macros for iRRAM
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\irramq}[1]{q^{\irram}(#1)}
+\newcommand{\irram}{\codecx{iRRAM}}
+\newcommand{\irrampd}{\codecx{iRRAM\_point\_d}}
+
+\NewDocumentCommand\nearestinferiordouble{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{\text{\toblue Near\_inf\_double}}}
+{\ensuremath{\text{\toblue Near\_inf\_double}(#1)}}
+}
+
+
+%% high level functions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NewDocumentCommand\isinconvex{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{\text{\toblue Is\_strictly\_in\_convex}}}
+{\ensuremath{\text{\toblue Is\_strictly\_in\_convex}(#1)}}
+}
+
+%\newcommand{\hmcstep}{{\tt \text{HMC}\_\text{step}}\xspace}
+\NewDocumentCommand\hmcstep{g}{%
+\IfNoValueTF{#1}
+{{\tt \text{HMC\_step}}}
+{{\tt \text{HMC\_step}}(#1)}
+}
+
+
+%% low level functions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newcommand{\computetrajparams}{{\tt \tored Compute\_traj\_params}\xspace}
+\NewDocumentCommand\computetrajparams{g}{%
+\IfNoValueTF{#1}
+{{\tt \tored Compute\_traj\_params}}
+{{\tt \tored Compute\_traj\_params}(#1)}
+}
+
+% \newcommand{\hplanesinter}{{\tt \text{\tored Intersect\_hplanes}}\xspace}
+\NewDocumentCommand\hplanesinter{g}{%
+\IfNoValueTF{#1}
+{\tt \text{\tored Intersect\_hyper\_planes}}
+{\tt \text{\tored Intersect\_hyper\_planes}(#1)}
+}
+
+
+
+\NewDocumentCommand\updatetraj{g}{%
+\IfNoValueTF{#1}
+{{\tt \text{\tored Update\_positions\_momenta}}}
+{{\tt \text{\tored Update\_positions\_momenta}}(#1)}
+}
+
+\NewDocumentCommand\reflectnormal{g}{%
+\IfNoValueTF{#1}
+{{\tt \text{\tored Reflect\_normal}}}
+{{\tt \text{\tored Reflext\_normal}}(#1)}
+}
+
+%\newcommand{\computephase}{{\tt \tored Compute\_phase}\xspace}
+

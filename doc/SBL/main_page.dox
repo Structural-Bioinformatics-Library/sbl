@@ -1,0 +1,250 @@
+/**
+\mainpage Home
+\anchor home_page
+
+\tableofcontents
+
+\section home-introduction Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The Structural Bioinformatics Library (\SBL) is a generic C++/python
+library providing combinatorial, geometric and topological tools to
+solve problems in computational structural biology. It ambitions to
+provide high level concepts and methods to foster our understanding of
+the relationship between the structure and the function of
+macro-molecules and their complexes,
+
+The SBL runs on most Unix systems (Linux and MacOS), and also on Windows.
+
+Its design is meant to accommodate both the variety of molecular
+geometric models coding the physical and chemical properties of
+macro-molecular structures, and the variety of operations undertaken
+on these models. The models supported either consist of \ref sec-SFM
+"unions of balls" (e.g., van der Waals models), or \ref sec-CA
+"representations based on Cartesian or internal coordinates".  The
+operations deal with complementary aspects, namely geometric,
+topological, and combinatorial aspects. Software development in this
+context is especially challenging due to the interactions between
+these complex models and operations.
+
+
+<p><b> Main software components: </b></p>
+<center>
+<table align="center"  border="1">
+<tr><td title="A package for end-user providing programs solving a specific biophysical problem, using inputs of different kinds, yet carrying the same semantic">\SBLA</td><td>An application solves a specific biophysical problem</td></tr>
+
+<tr><td title="Low-level generic C++ classes templated by traits classes specifying C++ concepts (the design has been guided by that used in CGAL, the Computational Geometry Algorithm Library)">\SBLC</td><td>Low-level generic C++ classes</td></tr>
+     
+<tr><td title="C++ models matching the C++ concepts required to instantiate classes from the Core">\SBLM</td><td>C++ models matching bio-physical  C++ concepts</td></tr>
+
+<tr><td title="a module is a black box transforming an input into an output. With modules, an application workflow consists of interconnected modules. Modules are C++ classes parameterized by classes from the Core and Models">\ref sbl-core-modules</td><td> Black boxes used in applications</td></tr>
+</table> 
+</center>
+
+
+<p><b> Resources: </b></p>
+<center>
+<table align="center"  border="1">
+<tr>
+<td>Guides</td>
+<td align="center" title="A guide through the documentation">\ref sbl-documentation-guide</td>
+<td align="center" title="Installation instructions">\ref sbl-installation-guide</td>
+<td align="center" title="Plugins">\ref sbl-plugins-guide</td>
+<td></td>
+</tr>
+<tr>
+<td>Tutos</td>
+<td align="center" title="How to use the applications from the  \SBL library, How to navigate across the documentation by means of examples">\ref sbl-end-user-tutorial</td>
+<td align="center" title="Guideline on the development of applications based upon the \SBL library. The aspects discussed span the range from the design of \ref  sbl-core-modules, to the compilation using cmake.">\ref sbl-devel-with-sbl-tutorial</td>
+<td align="center" title="Manual for the contributors of the \SBL library">\ref sbl-manual-contributors "Contributors : Manual"</td>
+</tr>
+<tr>
+<td>Others</td>
+<td align="center" title="Basic concepts and terms used throughout the library">\ref sbl-terminology "Terminology and Concepts"</td>
+<td align="center" title="References mentioned in all packages">\ref citelist "Bibliography"</td>
+<td align="center" title="Data used within the SBL">\ref sbl-data-models </td>
+</tr>
+</table> 
+</center>
+
+<p><b> Overview of the SBL</b></p>
+\anchor fig-intro-sbl-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="286"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>
+Focus areas for end-users, developers, and contributors.
+</b>
+</td></tr>
+</table>
+</center>
+
+<p><b>Publications.</b></p>
+For a  list
+of publications describing or using software components from the SBL, see
+\ref sbl-publications .
+
+\section  home-introduction-end-user The SBL for end-users
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Applications have been defined above.  An iconic example is the
+calculation of molecular surfaces and volumes--the input may indeed
+consist of a collection of balls which can be atoms or pseudo-atoms of
+any kind, see \sbl_ref_package{Space_filling_model_surface_volume}.
+
+
+\subsection  home-introduction-end-user-wp-applications Applications: Work Packages
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Applications from the \SBL are ascribed to the following work packages:
+
+<center>
+<table align="center"  border="1">
+<tr>
+<td align="center" title="Applications dealing with molecular geometric models defined by union of balls">\ref sbl-applications-sfm</td><td>Analyzing molecular geometric models defined by union of balls</td>
+</tr>
+<tr>
+<td align="center" title="Applications dealing with molecular geometric models defined by conformations, and dealing with molecular flexibility and energy landscapes">\ref sbl-applications-conf</td><td>Modeling molecular flexibility and energy landscapes</td>
+</tr>
+<tr>
+<td align="center" title="Applications dealing with macro-molecular assemblies involving from tens to hundreds of macro-molecules">\ref sbl-applications-assemblies</td><td>Modeling macro-molecular assemblies involving from tens to hundreds of macro-molecules</td>
+</tr>
+<tr>
+<td align="center" title="Applications solving problems requiring various building blocks  / applications from the previous work packages">\ref sbl-applications-integrated</td><td>Solving problems requiring various building blocks / applications</td>
+</tr>
+<tr>
+<td align="center" title="Applications to handle input data and results, using standard tools revolving around the XML file format (in particular the XPath query language). These tools allow automating data storage, parsing and retrieval, so that upon running calculations with applications, statistical analysis and plots are a handful of python lines away">\ref sbl-applications-dataM</td><td>Automating data storage, parsing and retrieval</td>
+</tr>
+<tr>
+<td align="center" title="Applications to analyze various data">\ref sbl-applications-dataA</td><td>Data analysis and statistical processing</td>
+</tr>
+</table> 
+</center>
+
+\subsection  home-introduction-end-user-plugins Applications: Visualization, Plugins, GUIs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+At the end-user level, the \SBL provides binary programs that can be
+run from the command line. To ease their use, the \SBL also ships
+graphical plugins for popular molecular visualization tools and a web
+dashboard:
+
+<ul>
+<li> <a href="http://www.ks.uiuc.edu/Research/vmd">Visual Molecular
+Dynamics (VMD)</a></li>
+<li> \PyMOL </li>
+<li> Web dashboards (Panel-based GUIs served in a browser)</li>
+</ul>
+
+The recommended way to install SBL together with these plugins is via
+Pixi; see the <a href="http://sbl.inria.fr/doc/sbl-installation-guide.html#install-quick-pixi">
+<b>SBL Installation Guide – Installing and using SBL with Pixi</b></a>.
+
+\section  home-introduction-developers The SBL for developers
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Development with the \SBL can occur at two levels.
+
+<b>Low level developments.</b> C++ developments may use classes from
+\ref sbl-core and \ref sbl-models. In fact, such developments are
+equivalent to those based upon C++ libraries such as <a
+href="http://www.cgal.org">CGAL</a> or <a
+href="http://www.boost.org">boost C++ libraries</a> . It should be
+noticed that the \SBL heavily relies on these libraries. The \ref
+sbl-core is organized into five sub-sections:
+
+
+<center>
+<table align="center"  border="1">
+<tr>
+<td align="center" title="Combinatorial Algorithms and Data Structures">\ref sbl-core-cads</td><td>Combinatorial Algorithms and Data Structures</td>
+</tr>
+<tr>
+<td align="center" title="Geometry and Topology">\ref sbl-core-gt</td><td>Geometry and Topology</td>
+</tr>
+<tr>
+<td align="center" title="Computational Structural Biology">\ref sbl-core-csb</td><td> Computational Structural Biology</td>
+</tr>
+<tr>
+<td align="center" title="Input / Output">\ref sbl-core-io</td><td>Input / Output</td>
+</tr>
+<tr>
+<td align="center" title="Modules to define workflows">\ref sbl-core-modules</td><td>Modules to define workflows</td>
+</tr>
+</table> 
+</center>
+
+These packages implement algorithms not available elsewhere, or
+which available in non-generic guise. Due to the modular structure of the
+library, should valuable implementations be made available outside the
+\SBL (e.g. in CGAL or boost), a substitution may occur.
+
+<b>Intermediate level developments.</b> To avoid the intricacies
+inherent to low level developments, one should use modules.  Modules
+indeed allow the development of applications without the burden of
+instantiating low level classes. In fact, once modules are available,
+designing an application merely consists of connecting modules.
+
+\section  home-introduction-interoperability Interoperability
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The \SBL is interoperable with existing
+molecular modeling systems, at several levels:
+
+<ul>
+
+<li> At the library level, our state-of-the-art algorithms (e.g. the
+computation of molecular surfaces and volumes) can be integrated
+within existing software (e.g. molecular dynamics software), by
+instantiating the required classes from \ref sbl-core, or using the
+adequate modules. </li>
+
+<li> At the application level, our applications can easily be
+integrated within processing pipelines, since the format used for
+input and output are standard ones.  (For input, the PDB format can
+always be used. For output, our applications generate XML files.) </li>
+
+</ul>
+
+
+\section  home-introduction-releases Releases, distribution, and licence
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+The \SBL is released under a proprietary open source licence. In a
+nutshell, academic users can use and modify the code at their
+discretion, for private purposes. But distributing these changes or
+doing business is forbidden.  However, novel capabilities matching the
+design choices of the library will be welcome.
+
+The version of \SBL is made of three numbers (see the <a
+href="http://en.wikipedia.org/wiki/Software_versioning">Software
+versioning</a> wikipedia page for further details):
+
+\li first, the major version number, corresponding to major changes,
+e.g., the release of a new group of applications (e.g \ref
+sbl-applications-sfm)
+
+\li second, the minor version number, corresponding to the release of
+additional packages into existing groups of applications or into \ref
+sbl-models or \ref sbl-core.
+
+\li third, the patch version number, corresponding to the modification
+of existing packages or applications (e.g for adding a c++ model, or
+fixing a bug).
+
+The source code is distributed 
+from a tarball or a git repository 
+from the <a
+href="http://sbl.inria.fr/downloads">download</a> page of the <a
+href="http://sbl.inria.fr"> SBL web-site</a>.
+
+Bugzilla is used to handle user's feedback and bug tracking.  
+
+*/

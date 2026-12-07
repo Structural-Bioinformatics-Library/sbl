@@ -1,0 +1,94 @@
+/**
+\sbl_new_GT_package{Spherical_kernel_extension_3, F. Cazals and T. Dreyfus, Supplemental predicates and constructions for the CGAL Spherical_kernel_3}
+*/
+/**
+\sbl_start_package_user_manual{Spherical_kernel_extension_3}
+
+\sbl_add_logo_legend{Spherical_kernel_extension_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-spherical-kernel-3-extension-intro Introduction
+
+This package provides constructions and predicates related to the CGAL
+Spherical_kernel_3 \cite cclt-dcska-09 . In particular, it allows to compute an orientation
+for the circular arcs. Given two spheres \f$S_1(c_1, r_1)\f$,
+\f$S_2(c_2, r_2)\f$ that intersect on a circle \f$C(c, r)\f$, a point
+\f$p\f$ on this circle and a circular arc \f$C_p\f$ starting at
+\f$p\f$ oriented with a tangent vector \f$\overrightarrow{T_{C_p}}\f$
+at \f$p\f$, we say that \f$C_p\f$ is <em> counter-clockwise oriented </em> w.r.t \f$S_1\f$ iff the following mixed product is positive:
+\f$\overrightarrow{T_{C_p}}.(\overrightarrow{cp}\times\overrightarrow{c_1c_2})\f$. More
+intuitively, this means that \f$S_1\f$ bounds \f$C_p\f$ on its "left".
+
+While the computation of \f$\overrightarrow{c_1c_2}\f$ is
+straightforward, computing \f$\overrightarrow{cp}\f$ and
+\f$\overrightarrow{T_{C_p}}\f$ require managing degree two algebraic
+operations. To understand why, assume that \f$C_p\f$ is
+counter-clockwise oriented:
+
+\li for \f$\overrightarrow{cp}\f$, while \f$c\f$ has coordinates
+linearly computed from the coordinates and radii of the two spheres,
+\f$p\f$ belongs to the intersection circle and the coordinates may be
+degree two algebraic numbers, resulting on degree two algebraic
+numbers for the coordinates of \f$\overrightarrow{cp}\f$;
+
+\li for \f$\overrightarrow{T_{C_p}}\f$, we can compute its from the
+cross product
+(\f$\overrightarrow{cp}\times\overrightarrow{c_1c_2}\f$), that results
+on a vector with degree two algebraic coordinates.
+
+Now, given a third sphere \f$S_3(c_3, r_3)\f$, assume that \f$p\f$ is
+the intersection point between \f$S_1\f$, \f$S_2\f$ and \f$S_3\f$, and
+consider the plane \f$P\f$ tangent to \f$S_3\f$ at \f$p\f$. Note that
+\f$P\f$ cannot contain \f$\overrightarrow{T_{C_p}}\f$ nor
+\f$\overrightarrow{pc_3}\f$. Since \f$p\f$ is the source of \f$C_p\f$,
+\f$\overrightarrow{T_{C_p}}\f$ and \f$\overrightarrow{pc_3}\f$ have to
+point to different sides of \f$P\f$. If it is not the case, this means
+that \f$C_p\f$ is not counter-clockwise oriented. 
+
+\image html "is-counter-clockwise-oriented.jpg"
+
+We use these properties for determining the orientation of a circular
+arc defining by three intersecting spheres \f$S_1\f$, \f$S_2\f$ and
+\f$S_3\f$, and a reference point \f$p_{ref}\f$ allowing to locate the
+source of the circular arc:
+
+\li \f$S_1\f$ is the reference sphere for the orientation,
+
+\li \f$S_1\f$ and \f$S_2\f$ define the support circle of the circular
+arc, 
+
+\li \f$S_1\f$, \f$S_2\f$, \f$S_3\f$ define at most two possible
+sources of the circular arc, and \f$p_{ref}\f$ determines the side of
+the plane \f$(c_1, c_2, c_3)\f$ that contains the source of the
+circular arc.
+
+\section sec-spherical-kernel-3-extension-implementation Implementation
+
+  The SBL::GT::T_Spherical_kernel_extension_3 <\sbl_tparam{SphericalKernel3}> is designed
+  as a traits class defining the functors corresponding to the
+  different constructions and predicates. The template parameter is
+  one of the CGAL three dimensional spherical kernel, that could be
+  the exact one (CGAL::Exact_spherical_kernel_3) or the generic one
+  (CGAL::Spherical_kernel_3). See the \ref sec-spherical-kernel-3-extension-example section.
+
+\subsection sec-spherical-kernel-3-extension-implementation-dependencies Dependencies
+
+This package has no internal dependency. 
+
+The only one external dependency is the CGAL library, for the
+representation of 3D geometric objects. Note that this part of the
+CGAL library is generic and consists only of C++ header files.
+
+\section sec-spherical-kernel-3-extension-example Example
+
+The following example presents the
+SBL::GT::T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented
+predicate, with exact or inexact computations.
+
+\include "Spherical_kernel_extension_3/example_spherical_kernel_extension_3.cpp"
+
+
+\sbl_end_package_user_manual{Spherical_kernel_extension_3}
+*/

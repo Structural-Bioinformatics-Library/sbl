@@ -1,0 +1,128 @@
+\newcommand{\etaprime}{{\eta^{'}}}
+\newcommand{\minMedianMax}[1]{\text{min/median/max}(#1)}
+\newcommand{\datasetHMM}{{\tt Proteins-HMM}\xspace}
+\newcommand{\datasetCLU}{{\tt DS-Cluster}\xspace}
+\newcommand{\datasetHD}{{\tt DS-HD}\xspace}
+%\newcommand{\datasetclu}{{\tt DS\_Clu.}\xspace}
+
+\newcommand{\numoutliersCOM}{\#\text{outliers(COM)}}
+\newcommand{\numoutliersSC}{\#\text{outliers(SC)}}
+
+%% Function F_\eta
+%% opt args: passed with []: o O{default}; passed with {}: g G{default}
+\NewDocumentCommand\Feta{o g}{
+% arg1: typially \calC ie cell of the arrangement, to define a restriction
+\IfNoValueTF{#1}{F_{\eta}}{F_{\eta|#1}}
+% arg2: point (c) to which the function is evaluated
+\IfNoValueTF{#2}{}{(#2)}
+}
+
+%% Function f_tilda
+\NewDocumentCommand\ftildeeta{O{x_i}  g}{{\tilde{f}_{\eta,#1} \IfNoValueTF{#2}{}{(#2)}}}
+
+% support of a point in the arrangement of sink balls
+%\NewDocumentCommand\supportpoint{g}{\IfNoValueTF{#1}{\toblue \mathcal{I}}{\toblue \mathcal{I}(#1)}}
+% Support of a cell in the arrangement of sink balls
+\NewDocumentCommand\supportcell{g}{\IfNoValueTF{#1}{\mathcal{J}}{\mathcal{J}(#1)}}
+
+
+% opt for a cell 
+\NewDocumentCommand\cstar{G{}}{{c^{\star}_{#1}}}
+
+
+\newcommand{\ksubspace}{\codecx{k-subspaces}}
+
+\newcommand{\compperp}[1]{ (#1)_{\perp V}}
+\newcommand{\comppara}[1]{ (#1)_{\parallel V}}
+
+\newcommand{\powerps}[2]{\pi(#1, #2)}
+
+% s: star to obtain the variance; no star: stddev
+\NewDocumentCommand\stdevdist{s G{\ell}}{
+\IfBooleanTF{#1}
+{\hat{\sigma}^2(c_\ell)}
+{\hat{\sigma}(c_\ell)} }
+
+\NewDocumentCommand\stdevdistpara{s G{\ell}}{
+\IfBooleanTF{#1}
+{\hat{\sigma}_{\parallel V}^2(c_\ell)}
+{\hat{\sigma}_{\parallel V}(c_\ell)} }
+
+\NewDocumentCommand\stdevdistperpl{s G{\ell}}{
+\IfBooleanTF{#1}
+{\hat{\sigma}_{\perp V}^2(c_\ell)}
+{\hat{\sigma}_{\perp V}(c_\ell)} }
+
+
+\NewDocumentCommand\kmfunc{G{l}}{\Phi_{#1}}
+\NewDocumentCommand\Kmfunc{G{k}} {\boldsymbol{\Phi}_{#1}}
+
+\NewDocumentCommand\dSESC{G{x} G{C_\ell}}{{d_\text{SESC}(#1, #2)}}
+
+% Optimal cluster center
+\newcommand{\algOptimize}{{\tt \textcolor{blue}{Optimize}}\xspace}
+\newcommand{\algComputeStep}{{\tt \textcolor{blue}{ComputeStep}}\xspace}
+\newcommand{\algCritMult}{{\tt \textcolor{blue}{CritMult}}\xspace}
+\newcommand{\algPLMin}{{\tt \textcolor{blue}{PLMin}}\xspace}
+\newcommand{\algDer}{{\tt \textcolor{blue}{AlgDer}}\xspace}
+\newcommand{\algRecChaSeed}{{\tt \textcolor{blue}{RecursiveChallengedSeeding}}\xspace}
+
+% \newcommand{\algShortDistToP}{{\tt \textcolor{blue}{Short}}\xspace}
+\NewDocumentCommand\algShortDistToP{g}{
+\IfNoValueTF{#1}
+{{\tt \textcolor{blue}{Short}}\xspace}    % no argument
+{{\tt \textcolor{blue}{Short}}(#1)\xspace}% with argument
+}
+
+\newcommand{\irisds}{\codecx{Iris}}
+\newcommand{\diabetesds}{\codecx{Diabetes}}
+\newcommand{\wineds}{\codecx{Wine}}
+\newcommand{\breastcds}{\codecx{BreastCancer}}
+\newcommand{\affinemix}[1]{\text{AM}_{#1}}
+
+
+
+% opt defined by cell \calC or #1
+\NewDocumentCommand\optcell{G{\calC}}{ c_{I^+(#1)} }
+
+\newcommand{\timeexact}{ t_\text{Exact} }
+\newcommand{\timebfgs}{ t_\text{BFGS} }
+\newcommand{\timelbfgs}{ t_\text{L-BFGS-B} }
+
+\newcommand{\optexact}{\text{opt}_\text{Exact}}
+\newcommand{\optbfgs}{\text{opt}_\text{BFGS}}
+\newcommand{\optlbfgs}{\text{opt}_\text{L-BFGS-B}}
+
+
+\newcommand{\algoexact}{\codecx{\textcolor{blue}{SC-Exact-Solver}}}
+\newcommand{\algexact}{\codecx{\textcolor{blue}{SC-Exact-Solver}}}
+
+\newcommand{\algobfgs}{\codecx{\textcolor{blue}{SC-BFGS-Solver}}}
+\newcommand{\algolbfgs}{\codecx{\textcolor{blue}{SC-LBFGS-Solver}}}
+
+
+
+\NewDocumentCommand\algtele{g}{\codecx{\textcolor{blue}{Teleportation}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algline{g}{\codecx{\textcolor{blue}{LineDescent}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algsphere{g}{\codecx{\textcolor{blue}{SphereDescent}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algsphereinter{g}{\codecx{\textcolor{blue}{SphereIntersection}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algminsphereinter{g}{\codecx{\textcolor{blue}{MinSphereIntersection}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand\algqp{g}{\codecx{\textcolor{blue}{ClarkeQP}}\IfNoValueTF{#1}{}{(#1)}}
+
+
+\newcommand{\algname}[1]{%
+  \renewcommand{\thealgname}{#1}%
+}
+\newcommand{\thealgname}{} % default empty
+\makeatletter
+\renewcommand{\fnum@algorithm}{Algorithm \thealgorithm{} -- \thealgname \\}
+\makeatother
+
+\newcommand{\scal}[2]{#1 \cdot #2}
+\DeclareMathOperator{\sgns}{\mathrm{Signs}}
+\DeclareMathOperator{\Aff}{\mathrm{Aff}}
+\DeclareMathOperator{\Vect}{\mathrm{Vect}}
+
+
+\newcommand{\clarke}{\partial_*}
+

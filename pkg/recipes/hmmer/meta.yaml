@@ -1,0 +1,44 @@
+package:
+  name: hmmer
+  version: 1.1.4
+
+source:
+  git_url: https://github.com/EddyRivasLab/hmmer.git
+  git_tag: h3-arm
+  patches:
+    - 0001-Lowers-autoconf-requirement-for-one-available-on-con.patch
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - make
+    - autoconf
+    - automake
+  run:
+
+test:
+  commands:
+    - alimask -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmalign -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmbuild -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmconvert -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmemit -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmpress -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmscan -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmsearch -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmsim -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmstat -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - jackhmmer -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - phmmer -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - nhmmer -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - nhmmscan -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - hmmpgmd -h 2>&1 | grep "HMMER 3\." > /dev/null
+    - esl-reformat -h 2>&1 | grep "Easel" > /dev/null
+
+about:
+  summary: Biosequence analysis using profile hidden Markov models
+  home: http://hmmer.org/
+  license: BSD
+  license_file: LICENSE

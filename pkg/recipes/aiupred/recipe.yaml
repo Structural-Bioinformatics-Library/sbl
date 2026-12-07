@@ -1,0 +1,43 @@
+context:
+  name: aiupred
+  version: "3.1"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/doszilab/AIUPred/archive/refs/tags/${{ version }}.tar.gz
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - aiupred = aiupred.cli:main
+
+requirements:
+  host:
+    - python >=3.8
+    - pip
+    - setuptools >=61
+  run:
+    - python >=3.8
+    - pytorch >=2.0
+    - numpy >=1.21
+    - scipy >=1.7
+
+tests:
+  - python:
+      imports:
+        - aiupred
+  - script:
+      - aiupred --help
+
+about:
+  homepage: https://github.com/doszilab/AIUPred
+  license: MIT
+  license_file: LICENSE.md
+  summary: Deep learning library for predicting protein disorder and binding propensities based on statistical potential energies.
+  repository: https://github.com/doszilab/AIUPred

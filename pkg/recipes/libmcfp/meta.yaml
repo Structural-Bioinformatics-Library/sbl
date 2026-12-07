@@ -1,0 +1,26 @@
+{% set version = "1.2.3" %}
+
+package:
+  name: libmcfp
+  version: {{ version }}
+
+source:
+  git_url: https://github.com/mhekkel/libmcfp
+  git_tag: "v{{ version }}"
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - cmake
+    - make
+
+about:
+  home: https://github.com/mhekkel/libmcfp
+  license: BSD-2-Clause
+  license_file: LICENSE
+  license_family: BSD
+  summary: Library for parsing command line arguments and configuration files and making them available throughout a program.

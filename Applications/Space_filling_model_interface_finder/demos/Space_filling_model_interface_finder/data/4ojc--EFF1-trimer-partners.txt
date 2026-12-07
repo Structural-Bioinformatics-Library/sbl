@@ -1,0 +1,45 @@
+#example with secret-C_elegans-EFF-1
+
+#define a template of residues
+
+#the first line starts the template and give it a name
+domains-template-begin EFF1
+
+#the following lines contain: the name of the label, then the ranges
+#of residues corresponding to this label (including the bounds)
+
+D1      23-110  211-262  382-392 
+D2      111-210 263-381
+D3      409-509
+LINKER  393-408
+STEM    510-560
+
+#the star denotes the complementary, i.e all residues not
+#mentionned before in the template
+COIL    **
+
+#terminates the template
+end
+
+
+
+#define the partners
+
+#the first line starts the enumeration and give a name to the enum
+chains-enumeration-begin
+
+#For decomposing the chains A, B and C like the template EFF1:
+ABC like EFF1
+
+#For creating one label per chain, but not decomposing (commented)
+#ABC
+
+#terminates the enumeration
+end
+
+#Grouping the chains 
+chains-hierarchy-begin
+ALL A B C
+end
+
+

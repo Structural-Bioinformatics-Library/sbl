@@ -1,0 +1,7 @@
+# flag name, info message, default value, entry type
+-f,,,isInputStructure
+-P, chains of first partner (such as: AB),,
+-P, chains of second parter (such as: C),,
+--water,load water molecules,true,
+--hetatoms,,false,
+-d,output directory containing the output files,,isOutputDir

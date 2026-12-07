@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='style.css') }}" />
+  </head>
+  <body>
+    <header>
+      <h1>SBL Plugins Launcher</h1>
+      <div class="header-actions">
+        <div class="badge">{{ plugins|length }} plugins detected</div>
+        {% if feedback_url %}
+        <a class="btn btn-secondary btn-header-link" href="{{ feedback_url }}" target="_blank" rel="noopener noreferrer">Feedback / Report a bug &#8599;</a>
+        {% endif %}
+      </div>
+    </header>
+    <div class="container">
+      <div class="plugins">
+        {% for p in plugins %}
+        <div class="plugin-row" id="row-{{ p.name }}">
+          <img src="{{ request.url_for('plugin_icon', name=p.name) }}" alt="" />
+          <div>
+            <div class="plugin-name">{{ p.display_name }}</div>
+            <div class="plugin-message">{{ p.message }}</div>
+          </div>
+          <div class="plugin-actions">
+            <button class="btn btn-primary" id="btn-open-{{ p.name }}" onclick="openPlugin('{{ p.name }}')">Open</button>
+            <button class="btn btn-secondary" id="btn-stop-{{ p.name }}" onclick="stopPlugin('{{ p.name }}')">Stop</button>
+            <span class="plugin-status" id="status-{{ p.name }}"></span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="footer">
+        Close an opened plugin tab to auto-stop its server. You can also stop it manually here.
+        <div class="footer-links">
+          <a href="https://sbl.inria.fr/doc/sbl-plugins-guide.html" target="_blank" rel="noopener noreferrer">Plugins Guide</a>
+          {% if feedback_url %}
+          &middot;
+          <a href="{{ feedback_url }}" target="_blank" rel="noopener noreferrer">Report a bug or send feedback &#8599;</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const openedWindows = new Map(); // id -> window
+
+      const apiStartUrl = "{{ request.url_for('api_start') }}";
+      const apiStopUrl = "{{ request.url_for('api_stop') }}";
+
+      async function openPlugin(name) {
+        const openBtn = document.getElementById(`btn-open-${name}`);
+        const statusSpan = document.getElementById(`status-${name}`);
+        try {
+          if (openBtn) {
+            openBtn.disabled = true;
+            openBtn.textContent = 'Opening...';
+          }
+          if (statusSpan) {
+            statusSpan.textContent = 'Starting plugin, please wait...';
+          }
+          const res = await fetch(`${apiStartUrl}?name=${encodeURIComponent(name)}`, { method: 'POST' });
+          if (!res.ok) {
+            const msg = await res.text();
+            alert(`Failed to start ${name}: ${msg}`);
+            if (statusSpan) statusSpan.textContent = '';
+            return;
+          }
+          const data = await res.json();
+          const url = data.url;
+          const id = data.id;
+          const win = window.open(url, '_blank');
+          if (!win) {
+            alert('Please allow popups for this site to open the plugin in a new tab.');
+            return;
+          }
+          if (statusSpan) {
+            statusSpan.textContent = data.already_running ? 'Already running (reused).' : 'Started in new tab.';
+          }
+          if (openBtn) {
+            openBtn.disabled = false;
+            openBtn.textContent = 'Open';
+          }
+          openedWindows.set(id, win);
+          // Poll for window close to auto-stop the server
+          const interval = setInterval(async () => {
+            const w = openedWindows.get(id);
+            if (!w) { clearInterval(interval); return; }
+            if (w.closed) {
+              clearInterval(interval);
+              openedWindows.delete(id);
+              try {
+                await fetch(`${apiStopUrl}?id=${encodeURIComponent(id)}`, { method: 'POST' });
+              } catch (e) { /* ignore */ }
+            }
+          }, 1000);
+        } catch (e) {
+          console.error(e);
+          alert('Unexpected error starting plugin: ' + e);
+        } finally {
+          if (openBtn && openBtn.disabled) {
+            openBtn.disabled = false;
+            openBtn.textContent = 'Open';
+          }
+        }
+      }
+
+      async function stopPlugin(name) {
+        try {
+          await fetch(`${apiStopUrl}?name=${encodeURIComponent(name)}`, { method: 'POST' });
+        } catch (e) { /* ignore */ }
+      }
+
+      // Cleanup on launcher page unload: stop all processes (best effort)
+      window.addEventListener('beforeunload', async () => {
+        for (const [id, w] of openedWindows.entries()) {
+          try { if (!w.closed) w.close(); } catch (_) {}
+          try { await fetch(`${apiStopUrl}?id=${encodeURIComponent(id)}`, { method: 'POST', keepalive: true }); } catch (_) {}
+        }
+      });
+    </script>
+  </body>
+</html>

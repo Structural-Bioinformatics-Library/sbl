@@ -1,0 +1,35 @@
+#example with 2gif decomposed by AcrB
+
+#the first line starts the template and give it a name
+domains-template-begin AcrB
+#the following lines contain: the name of the label, then the ranges
+#of residues corresponding to this label (including the bounds)
+#for the 3rd portion of the TM domain, initially, it started at 874, but since TM8 elongate itself at E state, i decided to start it at 866 (after looking at the structure, thanks to Sennhauser article comment about this helix)
+ACRB_TM 2-28 330-500 537-559 870-1033
+ACRB_aHelix 500-537
+ACRB_PN1 36-130
+ACRB_PN2 137-178 276-326
+ACRB_PC1 567-666
+ACRB_PC2 678-722 813-860
+ACRB_DN 182-272
+ACRB_DC 724-812
+
+#the star denotes the complementary, i.e all residues not
+#mentionned before in the template
+# Coil is not taken into account here to maximize interest of flexible RMSD
+COIL    **
+
+#terminates the template
+end
+
+#enumerates the chains and possibly associates template to them
+chains-enumeration-begin
+ABC like AcrB
+end
+
+#groups hierarchically the chains 
+chains-hierarchy-begin
+M1 A
+M2 B
+M3 C
+end

@@ -1,0 +1,10 @@
+TODO:
+
+add an aggregation functor:
+
+if one want, he can aggregate balls to compute the volume and surface
+area of the aggregation. For example, computing the volume and surface
+area of residues or chains, etc...
+
+A way to do that: the functor take the input model, and returns in the
+output xml the aggregated stats.

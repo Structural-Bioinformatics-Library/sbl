@@ -1,0 +1,428 @@
+/**
+\sbl_new_Conformational_package{Energy_landscape_analysis, F. Cazals and T. Dreyfus and C. Roth, This package provides various methods to analyze sampled energy landscapes\, with in particular various statistics on its transition and connectivity graphs.}
+*/
+
+/**
+\sbl_start_package_user_manual{Energy_landscape_analysis}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
+
+\sbl_add_logo_legend{Energy_landscape_analysis}
+
+\tableofcontents
+
+This package provides various methods to analyze sampled energy landscapes, with in particular various statistics on its transition and connectivity graphs.
+
+\section sec-ela-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We have seen in the package 
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}
+that there are three options to build a transition graph
+(see def. \ref def-transition-graph):
+
+\li from a database of stationary points,
+\li from a collection of pairs (sample, associated local minimum),
+\li from a collection of samples.
+
+In the following, we exploit such transition graphs, to ultimately
+gain insights on the structure and dynamics of molecular systems, see
+\cite wales1998archetypal and \cite despa2005archetypal . In this
+perspective, this package proposes various methods to characterize
+sampled energy landscapes.
+
+The following functionalities are provided on transition graphs  and disconnectivity graphs (see def. \ref def-DG):
+
+<ul>
+<li> Transition graph
+
+<ul>
+<li>topological properties (Betti Numbers) ,</li>
+<li> metric properties i.e. path lengths.</li>
+</ul>
+
+<li> Transition graph: Morse based analysis, including persistence analysis for local minima 
+and distribution of barriers' heights.</li>
+
+<li> Disconnectivity graphs: computation of morphological properties (internal path length),</li>
+
+</ul>
+
+These functionalities are available in the programs \eql{\sblELAL} and \eql{\sblELAE}.
+
+
+\section sec-ela-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-ela-using-prereqs-topo Transition graphs: topology and Betti Numbers
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+A variety of algorithms can be used to explore energy landscapes, and
+their results can be turned into a compressed transition graph --
+definition \ref def-transition-graph, using e.g. methods presented in the package
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders}.
+
+In the sequel, we are interested in topological and geometric
+information characterizing such graphs.
+
+<p><b>Topological information.</b> For a given graph, the number of
+connected components and the number of cycles in this graph are known
+as the first and second Betti numbers \cite edelsbrunner2010computational , and are
+respectively denoted \eql{\beta_0} and \eql{\beta_1}. We report them
+for the transition graph, and we also compute statistics on a per
+connected component basis.
+
+The presence of cycles in a transition graph is especially
+interesting, since such cycles correspond to different paths
+connecting the same local minima.
+Cycles involving two edges are also of interest, as they may arise in
+two situations. The first corresponds to the situation in which a loop around a
+saddle is anchored in a single local minimum (Fig. \ref fig-bump-middle-slope-bassin).
+The second is due to post-sampling processing techniques that may be
+used to group minima. For instance, in the BLN model, enantiomeric
+left and right handed helices may be considered as identical in
+certain contexts; identifying them as such results in the creation of
+a cycle.
+
+<p><b>Geometric information.</b> 
+Assume a distance \eql{\dCalC}  between conformation has been chosen.
+The simplest geometric
+information embodied in a transition graph is the length of its edges,
+and can be assessed with the statistical summary of
+Eq. (\ref eq-stat-triple-edge-lengths).
+
+In particular, the presence of long edges hints at challenging
+landscapes: even when the \eql{\dCalC} between all pairs of local
+minima is small, one may have to follow a <em>long valley </em> to
+reach a saddle connecting two minima.
+
+\sbl_begin_fig{TG-betti-numbers.png, Describing the topology of a transition graph with the first and second Betti numbers, fig-TG-betti-numbers, 300}
+This fictitious examples features a TG with two connected components: the first one involves four local minima 
+and five saddles; the second one involves two local minima and two saddles.
+The Betti numbers are: \eql{\beta_0=2} (two connected components) and \eql{\beta_1=3} (three cycles).
+\sbl_end_fig
+
+\sbl_begin_fig{bump-middle-slope-bassin.png, A loop around a saddle \eql{s} may be anchored in a single local minimum \eql{m} --- a.k.a bump transition, fig-bump-middle-slope-bassin-ela, 150}
+Note that the dotted path is located behind the bump of this
+fictitious 2D landscape.
+\sbl_end_fig
+
+
+\subsection sec-ela-using-prereqs-paths Transition graphs: paths from minima to saddles
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Consider a transition graph, and assume that selected minima called
+<em>landmarks</em> have been singled out. For example, one may select
+the lowest local minima or the most persistent ones (package
+\sbl_ref_package{Morse_theory_based_analyzer}).
+
+For a given landmark, the distribution of distances from that landmark
+to its connected saddles provides an estimate on the size of the basin
+of that landmark \cite doye2005characterizing . Also, a large value
+for the smallest such distance provides information on the distance to
+be traveled to escape from the basin of that minimum. Similarly, the
+relative position of all landmarks is assessed by the statistical
+summary of all pairwise distances.
+
+\sbl_begin{comment}
+The shortest route between two landmarks is not always the easiest
+one, as in particular it may pass through steep sections of the
+landscape. We therefore offer the possibility to filter out a TG in several ways,
+before computing the statistics just defined
+<ul>
+<li> by removing vertices above a certain height</li>
+<li> by removing edges whose gradient magnitude is beyond a certain threshold.</li>
+</ul>
+\sbl_end{comment}
+
+
+\subsection sec-ela-using-prereqs-Morse Morse based analysis
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Morse theory and topological persistence provide a number of concepts
+and tools which are highly relevant to study energy landscapes.
+We describe a few of them in the sequel, and refer the reader to the
+terminology section \sbl_ref{sbl-terminology} 
+for a quick recap on central notions such as 
+sublevel set, key saddle, Morse-Smale-Witten complex.
+
+
+<p> Of particular interest is the pairing between local minima and their
+key saddles (see def.  \ref def-key-saddle). This pairing, and more
+specifically the elevation drop between the key saddle and its minimum
+indeed defines the barrier height.  The elevation of the
+minimum of that of its key saddle may also be seen as the birth date
+and the death date of the catchment basin of the local minimum: when
+scanning the landscape with a horizontal plane, the basin appears at
+the elevation of the local minimum, and disappears i.e. merges with
+another basin at the elevation of its key saddle. Putting together all points
+(birth date, death date) defines the so-called persistence diagram (PD),
+as detailed in the package  \sbl_ref_package{Morse_theory_based_analyzer}.
+
+
+
+<p><b>Persistence diagrams for sublevel sets.</b> The analysis
+presented above for local maxima and super level sets applies directly
+for local minima and sublevel sets, yielding a persistence diagram
+whose points code local minima of the height field. The executive summary concerning
+the PD of a landscape goes as follows:
+
+<ul>
+
+<li> By construction, the lowest local minimum is not paired with any
+saddle. That is, if the height field has \eql{m} local minima, its PD
+contains \eql{m-1} points.</li>
+
+<li> A point of the PD corresponds to a pairing involving one local
+  minimum and one saddle. Mathematically, these points are critical
+  points of the height field: the minimum is an index \eql{0} c.p. (its
+  Hessian has zero negative eigenvalues), while the saddle is an index
+  one c.p. (its Hessian has one negative eigenvalue).</li>
+
+<li> All points of the PD are above the diagonal \eql{y=x}, and the
+  distance from a point to the diagonal is a measure of the stability
+  of the corresponding local minimum.</li>
+
+<li> A PD can also be simplified by re-assigning the basins of non
+  significant minima.  That is, if the points of the PD are clearly
+  separated, those near the diagonal can be removed by merging each
+  such basin into the deeper basin it is connected to.  Note that this
+  simplification removes the least persistent basins first, as opposed
+  to merging the saddles in a given energy slice. Note also that this
+  simplification cancels one (saddle, minimum) pair at a time.</li>
+</ul>
+
+
+\sbl_begin{remark} As discussed in the package
+\sbl_ref_package{Morse_theory_based_analyzer} , Morse theory based
+analysis can be conducted in two rather different settings, namely by
+considering a graph connecting sample points, or a graph connecting
+critical points.
+The reader is referred to  section \ref sec-mtba-msw-opts for more details on
+these two options. Also check the --skip-saddle-SM option of the applications in this package.
+\sbl_end{remark}
+
+\subsection sec-ela-using-prereqs-morph Disconnectivity graphs: morphology
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+The disconnectivity graph (DG) of a landscape describes the merge events of catchment
+basins, which occur at key saddles (see also def. \ref def-DG).
+
+The generic situation expected in a DG is that of a binary merge,
+namely a saddle is linked to two local minima. (Degenerate situations
+may occur, though: for example, a <em>monkey saddle</em> is linked to
+three local minima.) That is a generic DG is a binary tree: each
+internal node representing a saddle is associated with at most two
+children, and each leaf represents a local minimum.
+
+The morphology of a complete binary tree can vary between that of
+a <em> path </em> (in which one child of each internal node is a leaf
+and the other is an internal node) and that of a perfectly balanced
+tree (in which each internal node has two children i.e. subtrees of
+the same size). To assess the structure of such trees, we use the
+so-called external path length (EPL) \cite mahmoud1992evolution .
+Defining the <em> depth </em> of a node as the number of edges
+required to reach it from the root, the EPL is the sum of depths of
+the leaves of the tree. Likewise, the internal path length (IPL) is
+the sum of the depth of internal nodes. If \eql{n} is the number of
+internal nodes (index one saddles in our case), the EPL when the tree
+is a path is \eql{\binom{n}{2}+2n}, which we will write using the
+shorthand \eql{\eplPath}, while that of a perfectly balanced tree is
+\eql{n\log_2 n}.  Since the latter, symmetrical tree is not a
+realistic reference, we use instead the EPL of a random binary search
+tree \cite mahmoud1992evolution , which is asymptotically equivalent
+to \eql{\eplRand \sim 2n\ln n}.
+
+\sbl_begin_fig{epl-ipl.png, Internal and external path lengths of binary trees (IPL and EPL), fig-epl-ipl, 150}
+The IPL counts the number of edges traversed, from the root, to reach internal nodes (disks);
+in the context of disconnectivity graphs for energy landscapes, recall that these refer to key saddles.
+The EPL  counts the number of edges traversed to reach the leaves of the tree; in the
+context of DG, these refer to local minima.
+\sbl_end_fig
+
+
+
+\section sec-ela-using Using sbl-energy-landscape-analysis-euclid.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-ela-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+
+\sbl_begin{options}
+\sbl_program_options_header{\eql{\sblELAE}}
+\sbl_program_option_string{--transition-graph, xml file representing the compressed transition graph of a sampled energy landscape}
+\sbl_program_option{--topology, run topology analysis over the uncompressed transition graph}
+\sbl_program_option{--Morse, run Morse theory based analysis over the uncompressed transition graph with the potential energy as Morse function}
+\sbl_program_option{--skip-saddle-SM, When performing persistence based simplification\, do not report the stable manifold of saddle points}
+\sbl_program_option{--landmarks, run shortest paths analysis through input landmark vertices on the compressed transition graph}
+\sbl_program_option_string{--landmarks-filename, file listing the landmark indices in the compressed transition graph}
+\sbl_end{options}
+
+<b>Input.</b>
+
+The main input is a transition graph of a sampled energy landscape,
+produced by the programs of the application
+\sbl_ref_package{Transition_graph_of_energy_landscape_builders} as XML
+archives. If shortest paths with landmarks are desired, it is required
+to load a file listing the vertices of the input transition graph that
+are the landmarks. A strategy for producing a landmarks file consists
+on comparing the input transition graph with a reference transition
+graph containing only reference conformations. Programs of the
+application \sbl_ref_package{Energy_landscape_comparison} produce a
+\Graphviz file showing the correspondence between the vertices of two
+input transition graphs. This allows to visually select the vertices
+of an input graph that will be landmarks.
+
+\li (xml format, suffix transition_graph.xml) Transition graph: generated by tools
+from the package \sbl_ref_package{Transition_graph_of_energy_landscape_builders}.
+
+\li  (xml format, suffix transition_graph.xml) Landmarks file: 
+--landmarks-filename data/bln69_transition_graph.xml 
+
+<b>Main output. </b>
+
+
+Identical  to those obtained when building the transition graph
+see \ref sec-tgbuilder-using-main-spec-from-quenched, 
+yet possibly corresponding to a different persistence threshold:
+
+
+
+\li (txt format, suffix log.txt) Main log file
+
+\li (eps format, sufix , suffix disconnectivity_forest.eps)
+Disconnectivity forest in eps file format.
+
+\li (xml format, suffix stable_manifold_partition.xml) 
+Stable manifold partition: XML archive listing the samples repartition by persistent basin of the landscape.
+The first sample listed for a basin is the local minimum.
+
+\li (txt format,  txt file, suffix cluster_leaders.txt)
+Cluster leaders:  the index of the leading point associated to a basin.
+
+\li (txt format, suffix persistence_diagram.txt) 
+Persistence diagram,   list of all basins sorted by persistence.
+Nb: by convention, the persistence of the global minimum
+of a connected component is reported as:
+\verbatim
+index (integer) inf (keyword) elevation (floating point number)
+\endverbatim
+
+\li (txt format, suffix persistence_histogram.txt)  
+Persistences: list of all finite persistences.
+
+\li (pdf format, suffix persistence_histogram.pdf) 
+Persistence histogram: pdf format, drawn by R.
+
+\li (xml format, suffix MSW_chain_complex.xml) Morse Smale Witten
+chain complex, which connects critical points in codimension one,
+serialized using Boost into an XML archive.
+
+
+<b>Optional output. </b>
+
+
+
+\section sec-ela-using-lrmsd Using sbl-energy-landscape-analysis-lrmsd.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-ela-using-main-spec-with-lrmsd Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Main options. </b>
+
+\sbl_begin{options}
+\sbl_program_options_header{\eql{\sblELAL}}
+\sbl_program_option_string{--transition-graph, xml file representing the compressed transition graph of a sampled energy landscape}
+\sbl_program_option{--topology, run topology analysis over the uncompressed transition graph}
+\sbl_program_option{--Morse, run Morse theory based analysis over the uncompressed transition graph with the potential energy as Morse function}
+\sbl_program_option{--skip-saddle-SM, When performing persistence based simplification\, do not report the stable manifold of saddle points}
+\sbl_end{options}
+
+
+<b>Input.</b> See section above.
+
+<b>Main output. </b> See section above.
+
+
+\section sec-ela-algos Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-ela-algos-topo Transition graphs: topology and Betti Numbers
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Computing the first and second Betti number of a graph respectively
+require running a traversal of the graph and a union-find algorithm
+\cite edelsbrunner2010computational, \cite cormen2009introduction .
+
+\sbl_begin{comment}
+The classical construction of a transition
+graphs resorts to transition path sampling algorithms to connect local
+minima. We offer an alternative calculation merely requiring a set of samples
+and their quenched counterparts, based on a variant of the algorithm
+explained in section \ref sec-ela-using-prereqs-Morse .
+\sbl_end{comment}
+
+
+\subsection sec-ela-algos-paths Transition graphs: paths
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--}
+
+Computing the distances between landmarks can be done using a variant
+of Dijkstra's shortest path algorithm, where one walks on the graph
+provided, but records and relaxes distances between landmarks only
+\cite cormen2009introduction .
+
+\sbl_begin{comment}
+To compute statistics on a filtered graph one applies
+Dijkstra's (or its variant with landmark), on a filtered graph which
+is the graph induced by the vertices which have not been filtered out
+on the height criterion, and where selected edges have possibly been
+removed.
+\sbl_end{comment}
+
+\section sec-ela-code Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sbl_ref_package{Energy_landscape_analysis} described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive other versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-ela-code-workflow-traits The Traits Class
+
+T_Energy_landscape_analysis_traits:
+
+\copydetails T_Energy_landscape_analysis_traits
+
+\subsection sec-ela-code-workflow-class The Workflow Class
+
+T_Energy_landscape_analysis_interface_workflow:
+
+\anchor fig-ela-workflow 
+\dotfile "sbl-energy-landscape-analysis__workflow.dot"
+
+
+\section sec-ela-others Other Utilities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package provides also the program
+sbl-energy-landscape-analysis-graph-star.exe, allowing to
+select/extract/perform statistics on the star of a vertex in a
+weighted graph.
+
+\section sec-ela-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Energy_landscape_analysis/Energy_landscape_analysis.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Energy_landscape_analysis/jupyter.html
+
+
+\sbl_end_package_user_manual{Energy_landscape_analysis}
+*/

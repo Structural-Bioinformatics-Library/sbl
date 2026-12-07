@@ -1,0 +1,56 @@
+[Unit]
+Description=SBL Web Plugins Launcher (FastAPI)
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sbl
+Group=sbl
+
+# Default install location: ~/sblwebplugins (created by sbl-install-plugins --web).
+# This directory is self-contained: launcher code + plugin folders side-by-side.
+WorkingDirectory=/srv/sbl/sblwebplugins
+
+# PATH must include the pixi env that has panel, uvicorn, etc.
+Environment="PATH=/srv/sbl/envs/sbl/.pixi/envs/default/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONPATH=/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages/SBL:/srv/sbl/envs/sbl/.pixi/envs/default/lib/python3.1/site-packages"
+Environment="LIBCIFPP_DATA_DIR=/srv/sbl/envs/sbl/.pixi/envs/default/share/libcifpp"
+Environment="SBL_SERVER_MODE=remote"
+Environment="SBL_PUBLIC_HOST=sbl.inria.fr"
+
+# Disable in-process nginx reload — the companion sbl-nginx-map-reload.path
+# unit watches the map file and reloads nginx as root, avoiding the
+# NoNewPrivileges/sudo conflict.
+Environment="SBL_NGINX_RELOAD_CMD="
+
+# Override any of these via a drop-in (systemctl edit sbl-web-plugins-launcher):
+#   SBL_PUBLIC_HOST         – hostname for --allow-websocket-origin (default: sbl.inria.fr)
+#   SBL_LAUNCHER_PORT       – launcher listen port (default: 9000)
+#   SBL_PORT_RANGE_START    – first Panel port (default: 9100)
+#   SBL_PORT_RANGE_END      – last  Panel port (default: 9199)
+#   SBL_WEB_PLUGINS_DIRS    – colon-separated plugin roots (default includes ~/sblwebplugins)
+#   SBL_NGINX_MAP_PATH      – path to generated map file (default: /etc/nginx/conf.d/sbl_plugins_map.conf)
+#   SBL_NGINX_RELOAD_CMD    – command to reload Nginx after map update
+#   SBL_ROOT_PATH           – ASGI root_path for reverse-proxy prefix (default: /plugins)
+#   SBL_VIEWER_SESSION_ROOT – NGL static-file root
+#   SBL_DEV_MODE            – set to "1" for --dev on panel serve
+
+# Run launcher on localhost only (Nginx is the public entry point)
+ExecStart=/srv/sbl/envs/sbl/.pixi/envs/default/bin/python3 \
+    /srv/sbl/sblwebplugins/launcher.py \
+    --host 127.0.0.1 \
+    --port 9000
+
+Restart=always
+RestartSec=2
+
+# Hardening
+NoNewPrivileges=true
+# PrivateTmp disabled: SBL executables use /tmp for output directories
+# and expect the real /tmp to be visible.
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

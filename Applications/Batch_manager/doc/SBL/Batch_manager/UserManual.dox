@@ -1,0 +1,689 @@
+/**
+\sbl_new_DataM_package{Batch_manager, F. Cazals and T. Dreyfus,  This package provides tools to automate the execution of a given program on a collection of datasets\, while varying parameters.}
+*/
+
+/**
+\sbl_start_package_user_manual{Batch_manager}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\sbl_add_logo_legend{Batch_manager}
+
+\tableofcontents
+
+
+\section sec-batch-manager-goals  Goals: Managing Computer Experiments
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-batch-manager-goals-overall-goals Overall Goals
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A typical computer experiment consists of rounds, including:
+
+\li Data collection.  This step consists of collecting and organizing
+existing data, or of generating data.
+
+\li Program execution. This step consists of running a computer
+program, in general using various parameter sets.
+
+
+
+The current package provides a solution to handle these two steps,
+using the notion of batch:
+
+\sbl_begin{definition}
+A <em> batch </em>  specifies a coherent set of executions of a program,
+as specified in a so-called run specification file.
+These executions may or may not require input data files.
+In the former case, the batch stems from the association between 
+a dataset and the run specification file.
+\sbl_end{definition}
+
+These notions are defined below.
+
+\sbl_begin{remark} 
+Statistical analysis on data generated is covered
+in the \sbl_ref_package{PALSE} package.  
+\sbl_end{remark}
+
+\section sec-batch-manager-using Using the Batch Manager
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The whole package is written using Python. 
+
+Section \ref sec-batch-manager-using-prereqs discusses the different
+objects manipulated, and in particular so-called <em>batches</em>.
+Section \ref sec-batch-manager-using-input specifies the way batches
+are created.  Finally, section \ref sec-batch-manager-using-output explain how
+to run batches. 
+
+\subsection sec-batch-manager-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We define sequentially the notions required
+to use the batch manager:
+
+\li The run specification: specifies a particular run via
+so-called input file options (IFO) and non input file options (NFO)
+
+\li The run specification files: the file defining IFO and NFO,
+and from which the individual runs are defined.
+
+\li The batches: groups of individual runs.
+
+\subsubsection  sec-batch-manager-using-input-dataset Dataset
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b> Dataset.</b> A <em>dataset</em> is a coherent collection of
+files, meant for processing by a given program, say P.exe in the
+sequel.
+
+<p> A dataset is identified by the directory containing it.
+
+<b> Database.</b> A <em> database</em> is a list of datasets. There
+are two ways to list the entries contained within a database:
+
+\li Enumeration: one lists the individual datasets in the database.
+
+\li Regular Expression: one defines a regular expression identifying
+all the sub-directories of a given directory, to be included in the
+database.
+
+
+\subsubsection  sec-batch-manager-using-prereqs-run-specification Run Specification
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We wish to run the program P.exe on a dataset. Also assume that
+P.exe has a number of command-line options, complying with the
+following usual conventions:
+
+\li the option is composed of one dash followed by one letter, or two dashes and more than one letter,
+
+\li the argument of the option follows directly the option separated
+only by space characters.
+
+<b> Run specification tuples.</b> A <em> run specification tuple</em>
+also called <em> tuple</em> for short is a set of options fully
+specifying one execution of P.exe. The tuple is represented as a list
+of <em>name-value-pair</em>: the name stands for the option, and the
+value for the argument. When the option does not require any
+argument, its value is the empty string.
+
+For example: (f, 1vfb.pdb) stands for <em> -f 1vfb.pdb</em>, (number, 15)
+stands for <em> --number 15</em>, (verbose, ""),  stands for <em> --verbose </em>, etc.
+
+
+A run <em> specification ensemble</em> is a list of run specification
+tuples. The package provides two ways to generate such ensembles:
+
+\li Enumeration: one lists the  individual run specification tuples.
+
+\li Specification file: one loads a file specifying the list of run
+specification tuples -- see section \ref sec-batch-manager-using-input.
+
+
+\subsubsection  sec-batch-manager-using-prereqs-ifo Input File Options
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When the argument of an option is an input file, the option is termed
+an <em> Input File Option </em> (IFO). The number of IFO of a
+program determines its <em> arity </em>. 
+
+Specifying an IFO requires three ingredients: (i) the name of the
+option, (ii) a dataset containing the possible input files of the
+option, and (iii) a rule specifying how to generate the
+name-value-pairs of IFO within a run. 
+
+For the sequel, we wish to stress the following:
+\sbl_begin{definition}
+An IFO declaration specifies a single file (case simple IFO),
+or a tuple of file (declaration tuple IFO).
+\sbl_end{definition}
+
+<b> Simple IFO declaration.</b> The IFO are specified in a run
+specification file formally defined below, with the keyword IFO
+followed by the option name and possibly a regular expression
+characterizing the input file names for this option. In the following
+example, one declares two input files with the option names <b> file-1
+</b> and <b> file-2 </b>, the input files being any text file for the
+former and any PDB file for the latter:
+
+\verbatim 
+IFO file-1 ".*.txt"
+IFO file-2 ".*.pdb"
+\endverbatim
+
+
+\sbl_begin{remark} In the specification of files for IFO, as done above, and
+also while callling the method
+SBL::Batch_manager::BM_Batch::load_dataset (see below), one uses python regular
+expressions, not file specifications with wildcards as done in a shell.
+For example, for PDB files with extensions .pdb, one writes .*.pdb and
+not *.pdb.  
+\sbl_end{remark}
+
+
+<b> Tuple  IFO declaration.</b>
+In using say two simple IFO declaration, both input files are totally
+independent, that is, there is an association rule between them.
+Sometimes, one wishes to group input files, for example by pairs of
+files with a common prefix. This is possible by specifying tuples of
+IFO :
+
+\verbatim 
+IFO (file-1, file-2) "common regex" ("regex_1", "regex_2")
+\endverbatim
+
+In this case, pairs of input files are filtered such that both files
+match the common regular expression exactly in the same way, and each
+file is further specified by its particular regular expression. Note
+that the regular expressions have to be enough specific : if there is
+an ambiguity on how several files should be associated within a tuple,
+an error is returned.
+
+\sbl_begin{remark}
+<b>Advanced</b>
+The tuples are constructed with the following strategy : for each
+regular expression in parenthesis, the list of files having a
+sub-string matching the corresponding regular expression is filtered.
+Then, for each element, the sub-list of filtered files having a
+sub-string matching the common regular expression is computed. At this
+step, the matching sub-string for each file in the sub-list is stored.
+The tuples of files are then constructed by associating files having
+the exact same matching sub-string for each element of the
+tuple.
+Note that if there are multiple files with the same matching
+sub-string for the same element, tuples cannot be constructed in a
+unique way, and an error is returned. This can be avoided by setting
+more specific regular expressions
+\sbl_end{remark}
+
+<b> Specification: Dataset.</b> Specified by the name of the directory
+defining the dataset.
+
+
+<b> Specification: Name-value-pairs.</b> There are five types of rules
+to specify the name-value-pairs. We illustrate each of them with an
+example;
+
+\verbatim 
+IFO-ASSOC-RULE none
+\endverbatim
+
+\li <em> none </em> rule : when a program has no IFO, there is no
+association rule.
+
+
+\verbatim 
+IFO-ASSOC-RULE unary
+\endverbatim
+
+\li <em> unary </em> rule :  this case covers two sub-cases:
+
+<p>Case 1: for a simple IFO declaration: the unary rule states that a
+single file is used as input.
+
+<p>Case 2: for a tuple IFO declaration: the unary rule states that a
+unique/single tuple of input files is used as input.
+
+\verbatim 
+IFO-ASSOC-RULE cartesian-product <arity>
+\endverbatim
+
+\li <em> cartesian-product </em> rule : in this case, k>1 IFO
+specifications (simple or tuple) are provided.  The cartesian product
+between the name-value pairs for these k declarations is taken.
+
+\verbatim 
+IFO-ASSOC-RULE combinatorial <arity>
+\endverbatim
+
+\li <em> combinatorial </em> rule : This case is identical 
+to the cartesian product, yet, the order of name-value pairs does not
+matters. Therefore the \sbl_eql{n \geq k} cases are generated.
+Note that since the order does not matter, the k IFO declarations 
+must be consistent. To enforce this, the user is forced to use
+a single IFO  declaration (simple or tuple).
+
+<b> IFO restrictions.</b> When using the cartesian-product rule, one
+would like to form only a subset of tuples of input files. For
+example, only files starting with the same keyword should form a tuple
+of input files for a given run. To do so, one can use the IFO-REGEX
+specification:
+
+\verbatim 
+IFO-REGEX "regex"
+\endverbatim
+
+This additional specification will constrain all input files of a
+given run to match identically the input regular expression.
+
+\subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When the argument of an option is not an input file, the option is
+termed a <em> Non-input File Option </em> (NFO). The following
+examples illustrate the three ways to declare a NFO:
+
+\li by declaring only a name:
+
+\verbatim 
+NFO verbose
+\endverbatim
+
+\li by declaring a name followed by one or more values seperated by spaces:
+
+\verbatim 
+NFO prefix alice bob
+\endverbatim
+
+\li by declaring one tuple of names followed by tuples of values with
+the same number of elements, so as to instantiate the options of the
+first tuples with the values of the remaining ones (the assignment
+respects the linear ordering):
+
+\verbatim 
+NFO (numvertices, numedges) (10, 9)  (100, 99)  (1000, 999) 
+\endverbatim
+
+Note that the last two options yield a list of values.  If several NFO
+options are declared, the cartesian product of these lists is taken,
+therefore defining the list of possible combinations of NFO.
+
+\subsubsection sec-batch-manager-using-prereqs-run-spec-file Run Specification File
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A <em> run specification file </em> is a file specifying the IFO and
+NFO options just discussed.  Each command line of the specification
+file starts with a keyword, and there are four such keywords:
+
+\li PROGRAM : specifies the path to the program to run.
+
+\li IFO : specifies one input file option (see section \ref
+sec-batch-manager-using-prereqs-ifo).
+
+\li IFO-ASSOC-RULE : specifies the rule for associating the IFO (see
+section \ref sec-batch-manager-using-prereqs-ifo).
+
+\li NFO : specifies non-input file option(s) (see section \ref
+sec-batch-manager-using-prereqs-nfo).
+
+Example run specification files are given in the section \ref
+sec-batch-manager-using-examples
+
+\subsubsection sec-batch-manager-using-prereqs-batches Batches
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As defined in Introduction, a batch is a set of coherent executions, 
+as specified in the run specification file.
+
+If these executions involve a dataset, the files in the dataset are
+used to fill input file options values using the association rules
+specified in the run specification file.
+
+More precisely, given a dataset and a run specification file, a run
+specification ensemble is constructed as follows:
+
+\li First, the association rule is used on the dataset to create the
+IFO part of all run specifications.
+
+
+\li Second, the values provided for the NFO are used to create the NFO
+part of all run specifications.
+
+\li Finally, the set of all run specification tuples is formed by
+taking the cartesian product of the previous two ensembles.
+
+
+A batch yields an output directory containing the output file, the
+directory name being automatically inferred.  A default output
+directory name is given as the name of the program without
+extension followed by the name of the directory of the dataset. For
+example, if on wants to run the program <b> P.exe </b> with the
+dataset <b> data </b>, the name of the output directory will be <b>
+P-data </b>.
+
+In fact, when running a batch, the output directory is created, and
+the program is run from this output directory.
+
+\subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A  batch can be split into smaller batches, in four ways:
+
+\li split per NFO: each resulting is invariant w.r.t all the NFO
+values.
+
+\li split per IFO: each resulting batch is invariant w.r.t all the
+input files.
+
+\li split per option: each resulting batch is invariant w.r.t the
+value associated to an input option name.
+
+\li split per list of options: each resulting batch is invariant w.r.t
+the combination of values associated to the option names present in
+the list passed. (That is, as opposed to the previous case, the batch
+fixes the values for several options.)
+
+When splitting a batch, each resulting batch has its own output
+directory: the name of the output directory of a split batch is the
+one of the parent batch, followed by the name-value-pairs of the
+invariant options. See section \ref
+sec-batch-manager-using-example-datageneration-run for an example.
+
+\subsection sec-batch-manager-using-input Input: Dataset and Run Specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Creating a batch requires two inputs:
+
+\li the input dataset: it is loaded using the method
+SBL::Batch_manager::BM_Batch::load_dataset. This method takes three
+arguments: (i) the directory of the dataset,(ii) a regular expression
+matching all the files to be included in the dataset, and (iii) a tag
+checking whether sub-directories should also be included in the
+dataset to recursively collect the files. The following command loads
+a dataset from the directory <b> input-data </b> with all the PDB files it
+contains (extension .pdb), but without searching in the sub-directories.
+
+\verbatim
+batch.load_dataset("input-data", ".*.pdb", False)
+\endverbatim
+
+\li the run specification file: it specifies the path to the
+program, the list of IFO with an association rule, and the list of
+NFO and their possible values. A run specification file is loaded with
+the method SBL::Batch_manager::BM_Batch::load_run_specification. This
+method takes as unique argument the path to the run specification
+file. The following command loads a run specification file of name <b>
+run-specification.txt </b> in the current directory.
+
+\verbatim
+batch.load_run_specification("run-specification.txt")
+\endverbatim
+
+
+\subsection sec-batch-manager-using-output Output: Runs of Batches
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Once a batch is created and associated to a dataset and a run
+specification ensemble, one can run the batch, i.e running all the
+executions listed in the run specification ensemble. This is done
+using the method SBL::Batch_manager::BM_Batch::run :
+
+\verbatim
+batch.run()
+\endverbatim
+
+If it does not exist, the output directory is created and will be
+filled with the output of the different execution. The method
+SBL::Batch_manager::BM_Batch::print_batch dumps into the console the list
+of command line executions, without running them:
+
+\verbatim
+batch.print_batch()
+\endverbatim
+
+The method SBL::Batch_manager::BM_Batch::get_lists_of_run_options
+returns the lists of options for each run in the batch as name-value
+pairs when a value is specified, and as a simple name when there is no
+value associated to the option:
+
+\verbatim
+nvps = batch.get_lists_of_run_options()
+\endverbatim
+
+It is also possible to run the batch such that each execution is
+repeated a number of time. This feature is of special interest to
+generate several instances of random data, to be used to probe an
+algorithm. The corresponding method is
+SBL::Batch_manager::BM_Batch::repeat:
+
+\verbatim
+batch.repeat(10)
+\endverbatim
+
+In this case, each output data directly created in the output
+directory of the batch is suffixed with <b> _instance_n </b>, where n
+is replaced by the number of the instance of the execution that
+generated this data.
+
+If one wants to create scripts for running each execution
+separately (e.g when using other systems for running the batch, as <a
+href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
+</a>), the method make_scripts create one program python script for
+each execution:
+
+\verbatim
+batch.make_scripts()
+\endverbatim
+
+This will print in the output directory of the batch one file
+per execution with the name <b>
+run_\<output_directory_name\>_\<index\> </b>, where the index
+identifies the execution among all the executions of the batch.
+
+Finally, it is possible to split a batch as mentioned in section \ref
+sec-batch-manager-using-prereqs-batches, and run them separately:
+
+\li split per NFO with the method SBL::Batch_manager::BM_Batch::split_per_NFO :
+
+\verbatim
+for b in batch.split_per_NFO():
+   b.run()
+\endverbatim
+
+\li split per IFO with the method SBL::Batch_manager::BM_Batch::split_per_IFO :
+
+\verbatim
+for b in batch.split_per_IFO():
+   b.run()
+\endverbatim
+
+\li split per option with the method SBL::Batch_manager::BM_Batch::split_per_selected_option :
+
+\verbatim
+for b in batch.split_per_selected_option("option-name"):
+   b.run()
+\endverbatim
+
+\li split per list of options with the method SBL::Batch_manager::BM_Batch::split_per_selected_options :
+
+\verbatim
+for b in batch.split_per_selected_options(["option-name-1", "option-name-2"]):
+   b.run()
+\endverbatim
+
+In all cases, one output directory is created per batch with the
+convention of the section \ref sec-batch-manager-using-prereqs-batches
+
+\sbl_begin{remark}
+Consider the case where the specification file contains NFO, e.g. NFO
+a a-one a-two, where the function split_per_NFO() is called, and where
+the program called does not incorporate the values of the NFO
+options in the output filenames. In that case, the output directory
+does not contains the values of NFO, and the files found in that
+directory do not contain them either. In other words, the files
+produces are lost.  To fix this issue, two options: either use
+split_per_NFO(), or make sure that the option values appear in the
+output filenames.
+\sbl_end{remark}
+
+
+\subsection sec-batch-manager-using-examples Examples
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the following, we present three examples using
+\sbl_ref_package{Batch_manager} : the first one manually specifies a batch;
+the second one uses a run specification file to specify calculations;
+the third one uses two specification files to couple a step of data
+creation and a step of data processing.
+
+\subsubsection sec-batch-manager-using-example-simple-run Specifying the Runs of a Batch
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example shows how to specify one run of an application computing
+the volume of a molecular structure, and run the batch. 
+
+\li <b> batch-simple-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of one given molecular structure.
+
+
+\subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset using one Specification File
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example shows how to specify a batch using a run specification
+file and a dataset, then how to split the batch, and then run the
+splited batches. The first file corresponds to the run specification
+file of the application computing the volume of a molecular
+structure. The second file is the python script running the batches.
+
+\li <b> batch-vorlume-pdb.spec </b> : specification of the computation of the volume of a molecular structure.
+
+\li <b> batch-dataset-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of molecular structures in a given dataset.
+
+
+\subsubsection sec-batch-manager-using-example-datageneration-run Coupling Data Generation and Processing with two Specification Files
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In this example, \sbl_ref_package{Batch_manager} is first used to generate
+data using one program (dumping a collection of balls into a file),
+and then to process these data using a second program (computing
+the volume of the union of balls generated).
+
+This pipeline requires two specification files, namely one 
+to generate the input balls, and one to compute the volumes.
+
+The four files below are as follows: first, the python script
+generating the balls; second and third, the two specification files,
+and fourth, the main python script.
+
+\li <b> generate-random-balls-3.py </b> : python script for generating random 3D balls with centers located in a bounding box.
+
+
+\li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
+
+\li <b> batch-vorlume-txt.spec </b> : specification of the execution of the volume computation of an union of 3D balls.
+
+\li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
+
+\subsubsection sec-batch-manager-using-example-complex-run Using more complex association rules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In this example, \sbl_ref_package{Batch_manager} is first used to
+generate data using one program (dumping a collection of 2D points
+into a file), and then to process these data using a second program
+(clustering those points following their proximity in space). A Python
+script is then called for visualizing the clusters. Finally, the
+clusters from the different data, are compared two by two.
+
+There are two tricks in this pipeline.
+
+<b>The visualisation</b> script requires three input files :
+
+\li the <em>original points</em> file
+
+\li the <em>clusters</em> file, each cluster being represented by an
+index associated to each point in the original points file.
+
+\li the <em>centers</em> file, listing points representing each
+cluster
+
+If one wants to run several times the clustering with different
+parameter values, then we obtain several clusters and centers files :
+we do need to specify how these fiels are associated. Moreover, if
+several original points are generated, we need to associate each
+origin points files to a set of tuples of clusters and centers.
+
+<b>The comparison</b> program requires two input graphs as input, each
+graph being represented by three input files :
+
+\li the <em>points</em> file
+specifying the points to be compared--these are vertices of a graph.
+
+\li the <em>weights</em> file which assigns a weight to each point
+(the size of the corresponding cluster).
+
+\li the <em>edges</em> file which links points (i.e. clusters). To
+compare two clustering, we therefore need to compare all possible
+combinations of those tuples.
+
+This pipeline requires four specification files, namely one to
+generate the input points, one to compute the clusters, one to
+visualize them, and one to compare the clusters.
+
+The five files below are as follows: the four specification files and
+the main python script;
+
+\li <b> batch-generate-points-2.spec </b> : specification of the
+execution of the random 2D points generator.
+
+\li <b> batch-cluster.spec </b> : specification of the execution of
+the cluster machine.
+
+\li <b> batch-cluster-visu.spec </b> : specification of the execution of
+the visualization script.
+
+\li <b> batch-compare-clusters.spec </b> : specification of the
+execution of the comparison of the clusters.
+
+\li <b> batch-create-run-compare-example.py </b> : python script using the
+\sbl_ref_package{Batch_manager} for generating random 2D points,
+computing clusters and comparing those clusters.
+
+\section sec-batch-manager-code Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In addition to SBL::Batch_manager::BM_Batch, the \sbl_ref_package{Batch_manager}
+package involves four main classes:
+
+\li SBL::Batch_manager::BM_Dataset : a class to list the file names in the
+directory defining a dataset. Note that when loading files using the
+method SBL::Batch_manager::BM_Dataset::load_from_directory, the absolute
+path to each loaded file gets stored.
+
+\li SBL::Batch_manager::BM_Database : a class to list datasets. The two
+main methods are SBL::Batch_manager::BM_Database::add_dataset, to add a
+dataset to the database, and
+SBL::Batch_manager::BM_Database::add_datasets_from_directory, to create one
+dataset per sub-directory of the input directory at a given recursive
+level.
+
+\li SBL::Batch_manager::BM_Run_specification_tuple : a class to
+represent the specification of one run. The two main methods are
+SBL::Batch_manager::BM_Run_specification_tuple::add_option that adds a
+name-value-pair option to the current run, and
+SBL::Batch_manager::BM_Run_specification_tuple::add_file_option that adds
+a name-value-pair file option to the current run. In the second case,
+the existence of the file is checked. 
+
+\li SBL::Batch_manager::BM_Run_specification_ensemble : a class to list run
+specification tuples. The three main methods are
+SBL::Batch_manager::BM_Run_specification_ensemble::add_run_specification
+which adds a run specification to the ensemble,
+SBL::Batch_manager::BM_Run_specification_ensemble::build_run_commands which
+returns the list of commands corresponding to the set of run
+specifications, and, SBL::Batch_manager::BM_Run_specification_ensemble::run
+which executes all the runs specified in the ensemble.
+
+\section sec-batch-manager-faq FAQ
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-batch-manager-faq-output-files My output files are created in the dataset directory
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As mentioned in the section \ref sec-batch-manager-code, when loading
+a dataset, the absolute path to each input file is stored. When
+setting the name of an output file from the name of an input file,
+make sure to remove the directory prefix, so as to keep the filename
+only.
+
+\section sec-batch-manager-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Batch_manager/Batch_manager.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Batch_manager/jupyter.html
+
+\sbl_end_package_user_manual{Batch_manager}
+*/

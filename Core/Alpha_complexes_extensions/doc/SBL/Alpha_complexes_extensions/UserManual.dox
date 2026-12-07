@@ -1,0 +1,89 @@
+/**
+\sbl_new_GT_package{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Data structures and algorithms enriching the \sbl_eql{\alpha}-complex data structure of \CGAL}
+*/
+
+/**
+\sbl_start_package_user_manual{Alpha_complexes_extensions}
+
+\sbl_add_logo_legend{Alpha_complexes_extensions}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+
+\section sec-Alpha_complexes_extensions-intro Introduction
+
+The 3D weighted \sbl_eql{\alpha}-complex is intensively used in the \SBL
+library for modeling molecules. This package provides two major tools
+for:
+
+\li visualizing a 3D weighted \sbl_eql{\alpha}-complex using molecular viewers, 
+
+\li serializing a 3D weighted \sbl_eql{\alpha}-complex.
+
+These functionality are provided for the 3D weighted
+\sbl_eql{\alpha}-complex data structures of the \CGAL library, namely
+CGAL::Alpha_shape_3 and CGAL::Fixed_alpha_shape_3.
+
+\section sec-Alpha_complexes_extensions-funct Functionality
+
+\subsection sec-Alpha_complexes_extensions-funct-visu Visualization
+
+It uses the package \sbl_ref_package{Molecular_viewers} for creating
+input files of molecular viewers such as PyMOL or VMD for visualizing
+the simplices of a 3D weighted \sbl_eql{\alpha}-complex, except the
+tetrahedra. The package \sbl_ref_package{Molecular_viewers} works as
+follows : 
+
+\li (i) open a file,
+
+\li (ii) create the viewer (e.g SBL::IO::VMD_viewer) on the open file
+
+\li (iii) output the 3D weighted \sbl_eql{\alpha}-complex using the
+output stream operator on the viewer.
+
+There are two ways to output a 3D weighted \sbl_eql{\alpha}-complex:
+
+\li by iterating over each simplex, and dumping each simplex; it will
+output all simplices of the underlying triangulation whatever is the
+status of the simplex in the \sbl_eql{\alpha}-complex.
+
+\li by dumping directly the \sbl_eql{\alpha}-complex; it will output
+only the edges and faces of the underlying triangulation
+that are in the \sbl_eql{\alpha}-complex.
+
+See \ref sec-Alpha_complexes_extensions-example-visu for an example.
+
+\subsection sec-Alpha_complexes_extensions-funct-serial Serialization
+
+It uses the Boost serialization library for serializing the vertices
+of the \sbl_eql{\alpha}-complex. More precisely, each vertex of the
+\sbl_eql{\alpha}-complex can be serialized exactly as the vertex of
+the underlying triangulation, as defined in the package
+\sbl_ref_package{Triangulations_extensions_3}.
+
+See \ref sec-Alpha_complexes_extensions-example-serial for an example.
+
+\section sec-Alpha_complexes_extensions-examples Examples
+
+\subsection sec-Alpha_complexes_extensions-example-visu Visualization with VMD
+
+The following example load a plain text file of 3D spheres, compute
+the \sbl_eql{\alpha}-complex of the input, and save in a visualization
+state file for VMD the vertices, edges and faces of the
+\sbl_eql{\alpha}-complex. Note that the vertices are represented as 3D
+transparent red spheres, while the other simplices are represented with opaque red geometric objects.
+
+\include example_alpha_complex_3_VMD_view.cpp
+
+\subsection sec-Alpha_complexes_extensions-example-serial Serializing the vertices
+
+The following example load a plain text file of 3D spheres, compute
+the \sbl_eql{\alpha}-complex of the input, and save in an archive the
+vertices of the output \sbl_eql{\alpha}-complex.
+
+\include example_alpha_complex_3_serialize.cpp
+
+
+\sbl_end_package_user_manual{Alpha_complexes_extensions}
+*/

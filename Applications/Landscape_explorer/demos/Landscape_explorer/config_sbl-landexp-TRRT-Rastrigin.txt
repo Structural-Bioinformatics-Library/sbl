@@ -1,0 +1,7 @@
+v = 1
+l = true
+o = IMPLICIT
+init-sample = data/origin-2d.txt
+moveset-mode = global
+nb-samples = 100
+d = results

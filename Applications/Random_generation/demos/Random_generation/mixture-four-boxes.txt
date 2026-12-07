@@ -1,0 +1,4 @@
+model=boxd center=5,5,0 width=1,1,5  n=100
+model=boxd center=5,-5,0 width=1,1,5  n=100
+model=boxd center=-5,5,0 width=1,1,5  n=100
+model=boxd center=-5,-5,0 width=1,1,5  n=100

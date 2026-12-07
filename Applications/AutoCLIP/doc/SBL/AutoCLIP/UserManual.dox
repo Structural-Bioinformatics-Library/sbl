@@ -1,0 +1,1232 @@
+/**
+\sbl_new_DataM_package{AutoCLIP, S. Guo and E. Sarti and F. Cazals, Automatically generate cross-platform GUI plugins for CLI applications}
+*/
+
+/**
+\sbl_start_package_user_manual{AutoCLIP}
+
+\sbl_add_authors{S. Guo and E. Sarti and F. Cazals}
+\sbl_add_logo_legend{AutoCLIP}
+
+\tableofcontents
+
+\section sec-AutoCLIP-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-AutoCLIP-overview-main Overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \c AutoCLIP package enables the automatic creation of cross‑platform
+graphical user‑interface (GUI) plugins for command‑line applications, from a single specification.
+Its objectives are to:
+- Simplify GUI plugin generation for existing command line interface (CLI) tools.
+- Facilitate interactive use of command‑line applications.
+- Provide extensibility for integration with molecular viewers such as \PyMOL, \ChimeraX, \VMD, and \NGLViewer.
+- Extend to general scientific applications beyond structural biology, such as general geometric data analysis and visualization using Three.js viewer.
+
+\subsection sec-AutoCLIP-overview-architecture Architecture overview
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In theory, developing independent GUIs for \eql{n} applications targeting \eql{m} viewers/platforms requires \eql{n\times m} pairwise implementations. In structural bioinformatics, typical target hosts are \VMD, \PyMOL, \ChimeraX, or web servers.
+
+We instead factor this into \eql{n+m} maintenance units
+(Fig. \sbl_ref{fig-plugin-generation, Plugin generation}): (i) one
+specification per application, and (ii) one reusable, platform-specific
+code generator per target host. A layout or selected-option change is made once
+and propagated by regeneration; a raw-output schema change may additionally
+require one update to the shared post-analysis adapter.
+
+\anchor fig-plugin-generation
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/plugin-generation-v2.png" width="880"/>
+</td></tr>
+<tr><td class="caption">
+<b>Plugin generation using one formal specification per application and one code generator per target host.</b><br/>
+For each of the \eql{n} CLI applications \eql{A_i}, the developer supplies a
+user-defined plugin specification (layout, selected CLI options, and, when
+needed, a shared post-analysis script and optional update flags). Within the
+two-layer generation block, the <em>formal spec generator</em> (upper layer)
+automatically compiles each application into one platform-independent JSON
+specification \eql{S_i}, and each host's dedicated <em>code generator</em>
+\eql{C_j} (lower layer) emits the plugin \eql{C_j(S_i)} across the \eql{m}
+target hosts (\VMD, \PyMOL, \ChimeraX, and Web). Combining the two layers
+(\eql{+}) factors \eql{n\times m} pairwise implementations into \eql{n}
+per-application specifications and \eql{m} host generators. Each host renders
+its generated plugins via its corresponding GUI library (\c Tkinter,
+\c pymol.Qt, <tt>Qt (bundle)</tt>, or \c Panel).
+</td></tr>
+</table>
+</center>
+
+
+
+\subsection sec-AutoCLIP-terminology Terminology
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+- \b CLI: Command Line Interface tool (compiled executable, executable script)
+- \b GUI library: The rendering toolkit used to instantiate widgets and connect them with the backend (e.g., \c pymol.Qt, the \c Qt module of \ChimeraX, \pyqt6, \tkinter, \panel).
+- \b Frontend: The set of UI widgets (labels, entries, checkboxes, buttons, output panels).
+- \b Backend: The logic that converts frontend inputs into a CLI command, executes it, maps results back to output panels, and updates the output panels and molecular viewer.
+- \b Platform: The hosting environment where the generated GUI runs (e.g., a \VMD plugin, a \PyMOL plugin, a \ChimeraX bundle, or a web application).
+- \b Plugin: A software component embedded within a Platform.
+- \b panel: An area within the GUI that displays input/update controls or output results.
+
+
+\section sec-AutoCLIP-existing-plugins Using existing plugins for the Structural Bioinformatics Library
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-AutoCLIP-existing-plugins-list Existing plugins
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+A number of plugins are available, see \ref sec-Plugins_guide-list .
+To report bugs, request features, or share feedback on the plugins or \c AutoCLIP, use the
+<a HREF="https://docs.google.com/forms/d/e/1FAIpQLSeNigPiM0wVZPTPfTu8KsqyLUmVrMveBC5kPE4XnYB7-7PLxw/viewform"> SBL Plugins Feedback form</a>.
+
+To regenerate the GUIs for all of the above at once, run the orchestration script (this is not needed to run because we have already generated them):
+\code{.bash}
+cd Applications/AutoCLIP
+bash run_generator.sh
+\endcode
+
+\sbl_begin{remark}
+We pair \tkinter with \VMD and \c pymol.Qt with \PyMOL because each host application is built around a different GUI stack.
+VMD's UI is Tcl/Tk-based and its Python plugin hooks are designed to create Tk windows; using Tkinter keeps us 
+inside the same event loop, matches VMD's native look-and-feel, and avoids bundling an extra toolkit.
+\PyMOL, in contrast, runs a Qt UI and exposes \c pymol.Qt and \c addmenuitemqt for plugins. We use the 
+\c pymol.Qt compatibility layer which abstracts over PyQt5 and PyQt6, ensuring our plugins work seamlessly
+with both Qt5-based and Qt6-based \PyMOL installations without code changes.
+\pyqt6 in \VMD is only practical as a separate external window (launched as another process). 
+Embedding Qt inside VMD’s Tk application risks event-loop conflicts and complicates distribution. 
+\tkinter in \PyMOL is theoretically possible if the embedded Python ships with _tkinter, but modern 
+\PyMOL builds often omit Tk, and mixing Tk with a Qt application is fragile.
+\ChimeraX is also a Qt (PyQt6) application: its plugins are ChimeraX bundles (a \c pyproject.toml and a \c src/ package)
+whose tool window hosts the same Qt widgets as the \PyMOL plugins, imported from the \c Qt module shipped with \ChimeraX.
+\sbl_end{remark}
+
+\subsection sec-AutoCLIP-existing-plugins-install And their installation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-AutoCLIP-existing-plugins-install-conda Pixi installation from the Anaconda sbl channel
+
+Refer to section \ref install-quick-pixi
+in the \ref sbl-installation-guide for detailed steps on creating a Pixi environment,
+installing the \SBL package, and running \c sbl-install-plugins.
+
+Once SBL and the plugins are installed, you can use them as follows:
+
+<b>VMD plugins</b><br/>
+Open \VMD and navigate to <b>Extensions → SBL</b> to access the available plugins.
+
+<b>PyMOL plugins</b><br/>
+Open \PyMOL and navigate to <b>Plugin</b> menu to access the installed SBL plugins. 
+
+<b>ChimeraX plugins</b><br/>
+Open \ChimeraX and navigate to <b>Tools → SBL</b> to access the installed SBL plugins.
+
+<b>Web plugins</b><br/>
+Launch the Web plugins dashboard:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+Then open the URL printed in the terminal in your web browser.
+The URL includes a security token, e.g.
+\c http://127.0.0.1:8700/?token=abc123...  — this token prevents other
+users on the same machine from accessing your dashboard and plugins.
+
+\subsubsection sec-AutoCLIP-existing-plugins-install-individual Installing individual plugins manually
+\sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+If you prefer to install a single plugin independently (without the full SBL installation),
+follow these platform‑specific instructions.
+
+<b>Installing an individual VMD plugin</b><br/>
+
+\li 1) Locate the plugin folder (e.g., \c sbl_vorlume_pdb) containing \c pkgIndex.tcl and \c sbl_pluginname.tcl. 
+\li 2) Copy the folder to VMD's plugin directory:
+\code{.bash}
+cp -r sbl_vorlume_pdb ~/sblvmdplugins/
+\endcode
+Rename \c sbl_pluginname.tcl to match your plugin (e.g., \c sbl_vorlume_pdb.tcl) and update all 
+occurrences of \c pluginname inside both files with the actual plugin name.
+\li 3) Ensure \c ~/sblvmdplugins is in VMD's \c auto_path. Add to \c ~/.vmdrc if needed:
+\code{.tcl}
+set auto_path [linsert $auto_path 0 [file join /path/to/HOME sblvmdplugins]]
+\endcode
+\li 4) Register the plugin extension in \c ~/.vmdrc:
+\code{.tcl}
+vmd_install_extension sbl_vorlume_pdb sbl_vorlume_pdb "SBL/Vorlume"
+\endcode
+\li 5) Add the SBL socket server configuration to \c ~/.vmdrc (required for plugin communication).
+      Skip this step if the configuration is already present:
+\code{.tcl}
+# Start the SBL socket server once, on port 5555
+if {![info exists ::SBL_SOCKET_STARTED]} {
+  if {[catch {socket -server ::sbl_socket_server 5555} err]} {
+    puts "SBL socket server failed on port 5555: $err"
+  } else {
+    set ::SBL_SOCKET_STARTED 1
+    puts "SBL socket server listening on port 5555"
+  }
+
+  proc ::sbl_socket_server {sock addr port} {
+    fconfigure $sock -buffering line -eofchar {}
+    fileevent  $sock readable [list ::sbl_socket_eval $sock]
+  }
+
+  proc ::sbl_socket_eval {sock} {
+    if {[eof $sock]} { catch {close $sock}; return }
+    if {[gets $sock line] < 0} { return }
+    if {[catch {uplevel #0 $line} result]} {
+      puts "VMD socket eval failed: $result"
+      catch {puts $sock "SBL_ERROR: $result"}
+      catch {flush $sock}
+    } else {
+      puts "VMD socket eval success: $line"
+      set _resp [string map {"\n" " " "\r" " "} $result]
+      catch {puts $sock $_resp}
+      catch {flush $sock}
+    }
+  }
+}
+\endcode
+\li 6) Add the \c vmd_visualize_sbl_plugin convenience proc to \c ~/.vmdrc (for loading SBL visualization scripts).
+      Skip this step if the proc is already defined:
+\code{.tcl}
+# Convenience: Load and run SBL .vmd scripts from a post directory
+if {[info commands vmd_visualize_sbl_plugin] eq ""} {
+    proc vmd_visualize_sbl_plugin {post_dir} {
+        # Delete all existing molecules to start with a clean slate
+        set num_mols [molinfo num]
+        if {$num_mols > 0} {
+            puts "INFO: Deleting $num_mols existing molecule(s)"
+            for {set i [expr $num_mols - 1]} {$i >= 0} {incr i -1} {
+                mol delete $i
+            }
+        }
+
+        # Collect .vmd files; sort for deterministic order
+        set pattern [file join $post_dir "*.vmd"]
+        set vmd_files [lsort -dictionary [glob -nocomplain -- $pattern]]
+
+        if {[llength $vmd_files] == 0} {
+            puts "INFO: No VMD command files found matching $pattern"
+            return
+        }
+
+        foreach f $vmd_files {
+            puts "INFO: Sourcing VMD command file $f"
+            source $f
+        }
+    }
+}
+\endcode
+\li 7) Restart VMD. The plugin appears under <b>Extensions → SBL</b>.
+
+<b>Installing an individual Web plugin</b><br/>
+
+\li 1) Copy the plugin folder to the web plugins directory:
+\code{.bash}
+cp -r sbl_vorlume_pdb ~/sblwebplugins/
+\endcode
+\li 2) Ensure the web plugins launcher is installed. Then run:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+\li 3) The plugin will be listed in the dashboard at \c http://127.0.0.1:8700/.
+
+<b>Installing an individual PyMOL plugin</b><br/>
+
+PyMOL plugins using \c pymol.Qt can be installed directly via PyMOL's plugin system:
+
+\li 1) Locate the plugin folder (e.g., \c sbl_vorlume_pdb) containing \c __init__.py and \c gui.py.
+\li 2) Copy the entire plugin folder to PyMOL's startup directory.
+\li 3) Restart PyMOL. The plugin will appear under <b>Plugin</b> menu with its registered name.
+
+Alternatively, use PyMOL's built‑in Plugin Manager:
+\li 1) In PyMOL, go to <b>Plugin → Plugin Manager → Install New Plugin</b>.
+\li 2) Select <b>Install from local file</b> and choose the plugin's \c __init__.py file.
+\li 3) Restart PyMOL to activate the plugin.
+
+<b>Installing an individual ChimeraX plugin</b><br/>
+
+A ChimeraX plugin is a ChimeraX <i>bundle</i> (a folder with a \c pyproject.toml and a \c src/ package),
+shipped as \c chimerax.tar.gz. ChimeraX 1.6 or later is required (tested with ChimeraX 1.12).
+
+\li 1) Locate the plugin archive (e.g., \c Applications/Space_filling_model_surface_volume/plugins/step3_generated_code/chimerax.tar.gz)
+or a generated bundle folder (e.g., \c my_plugins/chimerax).
+\li 2) From the \SBL environment, install it with \c sbl-chimerax-plugin-install.py (in \c Applications/AutoCLIP/scripts),
+which finds \ChimeraX (the \c CHIMERAX environment variable, \c chimerax on the PATH, or the usual installation folders
+of macOS, Linux and Windows), extracts the archive if needed, and runs ChimeraX's own installer:
+\code{.bash}
+# the archive shipped with an application (extracted into ~/.local/share/sbl/chimerax/<app>-chimerax),
+# recording the current (SBL) environment in the plugin
+sbl-chimerax-plugin-install.py $SBL_DIR/Applications/Space_filling_model_surface_volume/plugins/step3_generated_code/chimerax.tar.gz --capture-env
+
+# a generated bundle folder, with a given ChimeraX
+sbl-chimerax-plugin-install.py my_plugins/chimerax --chimerax /Applications/ChimeraX-1.12.app
+
+# show what would be done, without doing it
+sbl-chimerax-plugin-install.py my_plugins/chimerax --dry-run
+
+# uninstall (bundle folder, archive, or bundle name such as ChimeraX-SBLVorlumeGUI)
+sbl-chimerax-plugin-install.py --uninstall my_plugins/chimerax
+\endcode
+\li 3) Restart ChimeraX. The plugin appears under <b>Tools → SBL</b>.
+
+Alternatively, use ChimeraX's own installer:
+\li 1) Extract the archive into a folder.
+\li 2) In the ChimeraX command line, type <tt>devel install /path/to/folder user true</tt>
+(or from a shell: <tt>ChimeraX --nogui --exit --cmd "devel install /path/to/folder user true"</tt>).
+\li 3) Restart ChimeraX to activate the plugin. Uninstall it with <tt>toolshed uninstall ChimeraX-SBLVorlumeGUI</tt>
+(the bundle name is the \c name of \c pyproject.toml).
+
+\sbl_begin{remark}
+\ChimeraX runs its own Python and, when started from the Dock or a desktop launcher, it does not see the
+environment where \SBL is installed. The archives shipped with the applications record no environment
+(they are generated with \c --no-env-capture), so that they can be used on any machine. Either install them
+with \c sbl-install-plugins or with <tt>sbl-chimerax-plugin-install.py --capture-env</tt> from the \SBL environment
+(the environment is then recorded in the plugin), or start \ChimeraX from a terminal where the \SBL environment is
+active (e.g. after <tt>pixi shell</tt>), e.g. <tt>/Applications/ChimeraX-1.12.app/Contents/MacOS/ChimeraX</tt> on macOS.
+If a program is not found, the plugin says so when Run is pressed.
+\sbl_end{remark}
+
+\section sec-AutoCLIP-gen Generating new plugins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-AutoCLIP-gen-workflow Plugin layout
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Plugin: structure.</b>
+A generated plugin is organized into four areas (Fig. \sbl_ref{fig-plugin-arch, GUI architecture}):
+\li 1) \b Input area — receives options and file paths.
+\li 2) \b Output area — displays results produced by the executable (text, tables, figures, PDFs, HTML).
+\li 3) \b 3D graphics area — displays structure or geometric graphics outputs.
+\li 4) \b Update area — optional panel containing widgets to re-run post-analysis and selectively refresh outputs and/or the 3D display.
+
+The Input area is required. The Output and 3D graphics areas are conditional on
+the application exposing processed artifacts, whereas the Update area is
+optional (an input-only wrapper does not require scientific post-analysis).
+
+We adopt the Model–View–Presenter (MVP) pattern for both the generator and the generated plugins:
+\li Model: data and state — the formal JSON specification and runtime metadata.
+\li View: the concrete widget layout rendered by the target toolkit.
+\li Presenter: generated glue that binds Model and View, handles user events, builds and executes the CLI, runs post‑analysis, and refreshes outputs and viewers.
+
+
+<br><p><b> Plugin at work: data flow.</b>
+\li 1) User options are collected in the input area and translated into a CLI command.
+\li 2) After execution, when required, a post‑analysis script converts raw CLI outputs into declared output-panel and viewer artifacts.
+\li 3) Two callbacks are then triggered: one populates output panels; the other drives 3D visualization.
+\li 4) The optional update area allows users to re-run post-analysis with adjusted parameters and selectively refresh outputs and/or 3D graphics.
+
+On desktop platforms, \VMD, \PyMOL and \ChimeraX execute the viewer scripts (\c .vmd, \c .py, or \c 1_chimerax.py)
+produced by the post-analysis script and render them in their display windows.
+In the web platform, a \panel application embeds an \NGLViewer (v2.5.0) or Three.js (v0.161.0) viewer iframe reloaded with a cache-busting query parameter to display the JSON descriptor produced by the post‑analysis script (served by FastAPI in local mode or Nginx in remote mode; see Sec. \ref sec-plugins-panel-ngl).
+
+\sbl_begin_fig{plugin-archi-overview-v5.png, GUI: generic architecture., fig-plugin-arch, 400}
+A plugin consists of four main areas: (1) the Input area, (2) the Output area used to display
+statistics and figures, (3) the 3D graphics area, and (4) the optional Update area to re-run
+post-analysis and refresh outputs and/or the 3D view.
+\sbl_end_fig
+
+\subsection sec-AutoCLIP-gen-steps The three steps
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Plugin design: the three steps.</b>
+A typical plugin generation workflow comprises three steps:
+\li Step 1) \b Design — choose input options, desired outputs, optional update options, and the arrangement of input/output/update areas.
+\li Step 2) \b Formal specification — automatically generate a JSON specification of the plugin layout and behavior.
+\li Step 3) \b Code generation — produce concrete plugin code for the selected platform(s).
+
+The user-defined design files are as follows:
+
+- \c layout.ui (core) — Qt Designer file defining geometry for the Input area and any Output, 3D, or Update placeholders.
+- \c selected_flags.txt (core) — plain‑text list of CLI flags to expose in the Input area.
+- \c post_analysis.py (conditional) — shared Python adapter that converts raw CLI outputs into declared panel‑ready and viewer-ready files, supplied when raw application output requires post-processing.
+- \c update_area_flags.txt (optional) — plain‑text list of flags for the post‑analysis script to expose in the Update area.
+
+<br><p><b> How the options are read.</b>
+For a Python CLI (a \c .py script, or a script with a python shebang), the options are read from its argparse
+parser object: the script is run in a separate interpreter until it calls \c parse_args(), which gives each option
+exactly (flags, value or not, \c type, \c choices, \c nargs, default). If this fails, the help text is parsed instead,
+as for other executables. An option with choices becomes a drop-down list, and an option of type \c int or \c float
+with one value and a numeric default becomes a spin box, so that only valid numbers can be entered. A declaration in
+\c selected_flags.txt (\c isChoice:, \c isSpin:) always takes precedence. Other values are checked by the CLI, whose
+error message is shown by the plugin.
+
+<br><p><b> The script run_generator.sh </b> 
+A convenience script (\c run_generator.sh) 
+in \c Applications/&lt;AppName&gt;/plugins (or \c Core/&lt;AppName&gt;/plugins) automates code generation.
+Running \c bash \c run_generator.sh in the \c plugins/ folder produces the configured target GUIs—for structural bioinformatics applications, typically the four hosts:
+\tkinter for \VMD, \c pymol.Qt for \PyMOL, \panel for the web, and a \ChimeraX Qt bundle—under \c step3_generated_code/
+(whereas geometry-processing packages such as \c Core/Alpha_complex_of_molecular_model/plugins generate the \c panel-threejs web target).
+Fig. \sbl_ref{fig-plugin-example, GUI design example} illustrates the plugin design inputs and generated GUIs across all four target hosts.
+
+<br><p><b> Files generated.</b>
+For each application (under \c $SBL_DIR/Applications/&lt;AppName&gt; or \c $SBL_DIR/Core/&lt;AppName&gt;),
+the \c plugins/ directory contains three subfolders separating authoritative source inputs from reproducible generated outputs:
+
+\li \c step1_design/: developer-prepared inputs for the generator, including
+\c layout.ui, \c selected_flags.txt, and optional \c update_area_flags.txt (the conditional post-analysis adapter lives in the package's \c scripts/ directory on \c PATH or alongside the design files).
+
+\li \c step2_formal_spec/: the auto–generated formal specification in JSON format (\c &lt;title&gt;_gui.json).
+
+\li \c step3_generated_code/: the auto–generated plugin code, stored as per-host folders or packaged as \c vmd.tar.gz, \c pymol.tar.gz, \c web.tar.gz, and/or \c chimerax.tar.gz when invoked with \c --compress.
+
+
+
+
+\sbl_begin_fig{gui-example-v4.png, Plugin design illustrated for an application modeling the interface of a biomolecular complex., fig-plugin-example, 380}
+Plugins generated for the CLI executable \c sbl-intervor-ABW-atomic.exe from the \SBL.
+The developer supplies the layout (\c layout.ui) and selected options (\c selected_flags.txt),
+plus the post-analysis adapter and Update controls used by this application. The formal specification
+and target projects across \VMD, \PyMOL, \ChimeraX, and Web are generated automatically.
+See also Fig. \sbl_ref{fig-autoclip-modules, Plugin generation workflow}.
+\sbl_end_fig
+
+
+\subsection sec-AutoCLIP-using-uifile  Example 1: structural bioinformatics
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-AutoCLIP-using-exple Preparing the input files
+
+<br><p><b> Step 1: Preparing \c layout.ui.</b>
+Requirements:
+- Each area (input, output, optional update) must have a geometry rectangle \c (x, y, width, height).
+- The input area must be named \c inputPanel. The update area is optional and must be named \c updatePanel.
+- Output widgets must be named by type and index:
+  \c outputText\\d*, \c outputFigure\\d*, \c outputPDF\\d*, \c outputTable\\d*, \c outputHtml\\d*, or \c outputHtmlTabs.
+
+This \c .ui file is created using Qt Designer and saved as \c layout.ui.
+
+The following is the layout file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer} :
+
+\snippet example_layout.ui all
+
+<br><p><b> Step 1: Preparing  \c selected_flags.txt.</b> This file lists the options to expose in the \c inputPanel.
+
+\note Avoid underscores (\c _) in flag names; use hyphens (\c -) instead.
+
+The following is the \c selected_flags.txt file
+for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_selected_flags.txt all
+
+ Mapping to widgets:
+ - General options with parameters → an \c Entry (file/directory options also provide a \c Browse \c Button) plus a tooltip \c Label (shows CLI help on hover).
+ - Enumerated options (Python \c argparse \c choices or \c isChoice:&lt;v1&gt;|&lt;v2&gt;|...) → a \c Combobox (drop-down list) plus a tooltip \c Label.
+ - Single-value numeric options (\c int or \c float with a numeric default, or \c isSpin:&lt;min&gt;|&lt;max&gt;|&lt;step&gt;) → a \c Spinbox plus a tooltip \c Label.
+ - Boolean flags → a \c Checkbox plus a tooltip \c Label.
+ - Each flag’s controls are grouped in a \c Frame.
+ - An additional free‑form \c Entry accepts extra CLI options (omit it by passing \c --no-additional-options to \c sbl-autoclip.py).
+ - A \c Run \c Button is appended, with a tooltip displaying the CLI header.
+
+ Advanced usage of \c selected_flags.txt.
+ Beyond the simple "one flag per line" format shown above, an
+ optional CSV‑style format allows you to control tooltips, default
+ values, and widget behaviour on a per‑flag basis. Each non‑comment
+ line can contain up to four comma‑separated fields:
+
+ \code{.txt}
+ flag, info message, default value, entry type
+ \endcode
+
+ Blank fields fall back to the values parsed from the CLI \c --help
+ output. Comment lines starting with \c # are ignored. An example is
+ provided :
+
+ \snippet example_selected_flags_advanced.txt all
+
+ The four columns have the following meaning:
+ \li <b>flag</b>: the CLI flag to expose (exactly as in \c --help).
+ \li <b>info message</b>: optional tooltip text overriding the
+   description taken from \c --help (leave empty to use the help
+   description).
+ \li <b>default value</b>: optional default value overriding the one
+   from \c --help. For flags with an argument this fills the
+   corresponding \c Entry; for boolean flags (no argument) this
+   controls the initial state of the \c Checkbox (accepted truthy
+   values include \c 1/true/yes/on/y/t; false values include
+   \c 0/false/no/off/n/f).
+ \li <b>entry type</b>: optional semantic tag used by the generators to
+   specialise behaviour: \c isInputStructure attaches a structure file chooser
+   (and on desktop viewers—\VMD, \PyMOL, and \ChimeraX—allows picking models
+   already open in the viewer or resolving typed structure IDs from open models
+   or by fetching); \c isOutputDir attaches a directory chooser;
+   \c isChoice:&lt;v1&gt;|&lt;v2&gt;|... forces a \c Combobox with the listed values; and
+   \c isSpin:&lt;min&gt;|&lt;max&gt;|&lt;step&gt; forces a numeric \c Spinbox with optional bounds and step.
+
+<br><p><b> Step 1: Preparing \c post_analysis.py.</b>
+To align with widget names, the post‑analysis script must produce files using the following conventions:
+- \c outputFigure1 → \c outputFigure1.png (static image) and/or \c outputFigure1.dat (data for interactive figures)
+- \c outputPDF1 → \c outputPDF1.pdf (PDF)
+- \c outputTable1 → \c outputTable1.csv (table)
+- \c outputText1 → \c outputText1.txt (text)
+- \c outputHtml1 → \c outputHtml1.html (standalone HTML; \c outputHtmlTabs collects matching \c outputHtml*.html files as tabs)
+- \c 1.vmd / \c 1.py / \c 1_chimerax.py / \c 1.json → viewer script or JSON descriptor for the 3D graphics area
+
+Reference script for the SBL Intervor plugin:
+\c $SBL_DIR/Applications/Space_filling_model_interface/scripts/intervor_abw_atomic_plugin_post_analysis.py
+
+Example call:
+\code{.bash}
+intervor_abw_atomic_plugin_post_analysis.py \
+  -d /path/to/sbl_output \
+  -p /path/to/post_analysis_output \
+  -w 80 \
+  --viewer vmd/pymol/ngl/chimerax
+\endcode
+
+\note The generated plugin invokes the post‑analysis script with
+\c -d (executable output directory), \c -p (post‑analysis output directory),
+\c --post-flag \c <value from Update area, if present>, and
+\c --viewer \c <vmd|pymol|chimerax|ngl|threejs> depending on the target platform (\c ngl and \c threejs for the
+web plugins with the NGL and three.js viewers); a post‑analysis script used with a three.js web plugin must accept \c threejs.
+The plugin then refreshes its Output area and the molecular viewer based on the files produced by the post‑analysis script.
+With \c --viewer \c chimerax, the post‑analysis script writes its \VMD scripts, as with \c --viewer \c vmd, and converts
+them into \c 1_chimerax.py with \c convert_post_dir of the module \c vmd_to_chimerax (package
+\sbl_ref_package{Molecular_viewers}): the \VMD scripts run in a safe Tcl interpreter where the \VMD commands record
+the scene, and each \VMD molecule becomes a \ChimeraX model, so that a \ChimeraX plugin shows what the \VMD plugin shows.
+A \ChimeraX plugin calls a post‑analysis script that does not know \c chimerax with \c --viewer \c pymol, the panels
+of the Output area being the same for all viewers.
+
+The following is the  \c plugin_post_analysis.py file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_plugin_post_analysis.py all
+
+<br><p><b> Step 1: Preparing \c update_area_flags.txt file.</b>
+This optional file lists flags to expose in the \c updatePanel, which parameterize the post‑analysis step to update the outputs.
+
+The following is the \c update_area_flags.txt file for the plugin 
+sbl_spectraldom from the package \sbl_ref_package{Spectral_domain_explorer}:
+
+\snippet example_update_area_flags.txt all
+
+\subsubsection sec-AutoCLIP-using-gen Generating the plugin code
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+<br><p><b> Step 2: Generating the plugin formal specification JSON file.</b>
+Once \c layout.ui, \c intervor_abw_atomic_plugin_post_analysis.py, \c selected_flags.txt, and \c update_area_flags.txt are ready, generate platform‑specific code
+via running the bash script \c run_generator.sh in the plugins folder:
+
+\code{.bash}
+./run_generator.sh --compress all
+\endcode
+
+The above process calls the main generator script \c sbl-autoclip.py:
+\code{.bash}
+sbl-autoclip.py \
+    --ui layout.ui \
+    --exe sbl-intervor-ABW-atomic.exe \
+    --title "Interface modeler" \
+    --flags selected_flags.txt \
+    --post-script intervor_abw_atomic_plugin_post_analysis.py \
+    --update-flags update_area_flags.txt \
+    --format pyqt tkinter panel-ngljs chimerax \
+    --gui-output step3_generated_code/
+\endcode
+
+Optional flags include \c --no-additional-options (hides the free-text
+"Additional options" field when all relevant CLI options already have dedicated
+widgets) and \c --feedback-url \c &lt;URL&gt; (displays a subtle footer feedback link
+in the generated plugin GUIs; on the web launcher dashboard, this link can also
+be overridden via \c SBL_FEEDBACK_URL).
+
+This first produces the formal specification JSON file \c "Interface modeler_gui.json"
+(named \c &lt;title&gt;_gui.json from \c --title, defaulting to \c SBL_gui.json if omitted),
+placed in \c Applications/&lt;AppName&gt;/plugins/step2_formal_spec/.
+
+<br><p><b> Step 3: Generating the plugin code.</b>
+Then it produces the platform-specific plugin code based on the formal specification JSON file.
+This creates the GUIs: \VMD, \PyMOL, Web, and \ChimeraX. The generated code is located under the folder \c Applications/&lt;AppName&gt;/plugins/step3_generated_code as vmd.tar.gz, pymol.tar.gz, web.tar.gz, and chimerax.tar.gz.
+
+To regenerate the plugin code from an existing formal specification (\c plugins/step2_formal_spec) instead of
+parsing \c --ui and the help of the program, use \c --spec; e.g. to regenerate the shipped \ChimeraX archive of an application:
+\code{.bash}
+cd Applications/Space_filling_model_surface_volume/plugins
+sbl-autoclip.py --spec step2_formal_spec/Vorlume_gui.json --exe sbl-vorlume-pdb.exe --title Vorlume \
+                --post-script vorlume_pdb_plugin_post_analysis.py --format chimerax --no-env-capture --gui-output /tmp/vorlume
+tar -czf step3_generated_code/chimerax.tar.gz -C /tmp/vorlume/chimerax .
+\endcode
+
+For \ChimeraX, the format \c chimerax produces a bundle (\c pyproject.toml and \c src/), named after the title
+(e.g. \c ChimeraX-SBLVorlumeGUI, tool <tt>Vorlume GUI</tt>). By default, the current environment (\c PATH,
+\c PYTHONPATH, \c CONDA_PREFIX, \c CONDA_DEFAULT_ENV, \c SBL_DIR, and \c LIBCIFPP_DATA_DIR) is recorded in the plugin, which uses it to run
+the \SBL programs; \c --no-env-capture records nothing, for plugins shared with other machines.
+The generated plugin passes \c vmd to the \c --*-viewer* options of the program, as the \VMD and web plugins do,
+and \c --viewer \c chimerax to the post‑analysis script when it accepts it: the post‑analysis converts the \VMD scene
+for \ChimeraX (see above).
+
+
+\subsection sec-AutoCLIP-example-geometry Example 2: geometry processing
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As a geometry-processing application, the \c Alpha_complex_of_molecular_model
+package demonstrates how to generate a plugin that displays simplices of the
+\eql{\alpha}-complex, a
+simplicial subcomplex of the Delaunay triangulation (\cite e-was-92 and
+<a HREF="https://doc.cgal.org/latest/Alpha_shapes_3/group__PkgAlphaShapes3Ref.html">CGAL 3D alpha shapes</a>).
+This construction is also relevant to structural bioinformatics because
+selected simplices of the \eql{\alpha}-complex encode the combinatorial
+structure of the boundary of a union of balls, such as atoms.
+
+The \c panel-threejs target generates a Panel web application with an embedded
+Three.js viewer. The application provides a wrapper that supplies the current
+design files, executable, post-analysis script, and target format to AutoCLIP:
+
+\code{.bash}
+cd $SBL_DIR/Core/Alpha_complex_of_molecular_model/plugins
+./run_generator.sh
+\endcode
+
+The wrapper runs the code-generation pipeline for
+\c sbl-alpha-complex-of-molecular-model.exe (Fig. \sbl_ref{fig-alpha-complex-web, Alpha-complex web plugin}).
+It writes the formal specification to \c step2_formal_spec/ and the generated
+Panel + Three.js application to \c step3_generated_code/web/ (or archives it as
+\c step3_generated_code/web.tar.gz when invoked with \c --compress \c all).
+
+\sbl_begin_fig{alpha-complex-web-plugin.png, Geometry-processing web plugin generated for the \eql{\alpha}-complex executable., fig-alpha-complex-web, 430}
+Generated with \c --format \c panel-threejs from a 67-line \c layout.ui,
+7 selected CLI flags, and 1 update flag. Steps 1–3: upload an input structure
+(\c 1vfb.pdb), set \eql{\alpha} and simplex types, and run
+\c sbl-alpha-complex-of-molecular-model.exe. Step 4: interactive Three.js
+visualization of the computed simplicial complex and summary in the Output area.
+Step 5: filter singular, regular, or interior simplices via the Update panel
+without rerunning the CLI.
+\sbl_end_fig
+
+
+\subsection sec-AutoCLIP-example-toy Example 3: a self-contained toy CLI
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example uses a small CLI that scales and optionally normalizes a column of
+numbers and writes \c raw_results.json. The complete bundle can be downloaded as
+<a HREF="https://sbl.inria.fr/data/AutoCLIP-Supplementary-Example-S1.zip">AutoCLIP Supplementary Example S1</a>.
+
+<br><p><b>Files and roles in Supplementary Example S1.</b>
+<center>
+<table border="1">
+<tr><th> Status </th><th> Files and role </th></tr>
+<tr><td> Core </td><td> \c toy_stats.py; \c layout.ui with \c inputPanel and \c outputText1; and \c selected_flags.txt selecting five CLI options. </td></tr>
+<tr><td> Conditional/optional </td><td> \c post_analysis.py converts raw JSON to \c outputText1.txt; \c update_area_flags.txt exposes optional display precision. </td></tr>
+<tr><td> Supporting/generated </td><td> Sample input, expected output, run and verification scripts; generated \c ToyStats_gui.json and PyMOL, VMD, ChimeraX, and web projects. </td></tr>
+</table>
+</center>
+
+Run the following command from the extracted \c minimal_toy_example directory
+with the SBL environment activated and \c sbl-autoclip.py on \c PATH:
+
+\code{.bash}
+EXAMPLE_DIR="$(pwd)"
+sbl-autoclip.py \
+  --ui "$EXAMPLE_DIR/layout.ui" \
+  --exe "$EXAMPLE_DIR/toy_stats.py" \
+  --title ToyStats \
+  --flags "$EXAMPLE_DIR/selected_flags.txt" \
+  --post-script "$EXAMPLE_DIR/post_analysis.py" \
+  --update-flags "$EXAMPLE_DIR/update_area_flags.txt" \
+  --format pyqt tkinter chimerax panel-ngljs \
+  --gui-output "$EXAMPLE_DIR/generated_plugins"
+\endcode
+
+The generator reads the options of \c toy_stats.py from its \c argparse parser
+(\c --scale becomes a spin box, \c --normalize and \c --verbose checkboxes),
+writes the common specification as \c ToyStats_gui.json, and emits separate
+projects under \c generated_plugins/pymol/, \c generated_plugins/vmd/,
+\c generated_plugins/chimerax/, and \c generated_plugins/web/. At runtime, the
+GUI executes the CLI and then the post-analysis adapter; the Update button
+reruns only the adapter.
+
+The \ChimeraX project is a bundle (\c pyproject.toml and \c src/) that records
+the current environment, so that \ChimeraX finds the Python running the two
+scripts. Install it from the SBL environment (see \ref sec-AutoCLIP-existing-plugins-install "Installing an individual ChimeraX plugin"),
+restart \ChimeraX, and open it from <b>Tools → SBL → ToyStats GUI</b>
+(or <tt>ui tool show "ToyStats GUI"</tt>); its post-analysis runs with \c --viewer \c chimerax:
+
+\code{.bash}
+sbl-chimerax-plugin-install.py "$EXAMPLE_DIR/generated_plugins/chimerax"
+# uninstall
+sbl-chimerax-plugin-install.py --uninstall "$EXAMPLE_DIR/generated_plugins/chimerax"
+\endcode
+
+The bundle's \c verify_example.sh script checks the CLI/output contract, the
+expected result, Python syntax, and the Qt layout. When an SBL environment is
+available, it also invokes AutoCLIP and validates the common specification and
+all four generated targets.
+
+
+\section sec-AutoCLIP-spec-details (Advanced) Formal specifications: details
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The user-defined files \c layout.ui, \c selected_flags.txt, and (optionally) \c update_area_flags.txt
+are converted to a JSON specification that records widget types, geometry, and metadata.
+
+In the following, we present the types and syntax used for this conversion.
+
+\subsection sec-AutoCLIP-spec-types Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The widget types in the JSON specification currently include (11 types in total):
+\li Structural and input widgets (7): "Frame", "Label", "Entry", "Spinbox", "Combobox", "Checkbox", "Button".
+\li Output widgets (4): "TextArea", "ImageView", "TableView", "HtmlView".
+
+The JSON file consists of four sections--the first three being derived from the ui file:
+
+<br><p><b> Input panel section.</b>
+Based on \c selected_flags.txt, we populate the children of \c inputPanel:
+general flags with parameters become an \c Entry (file/directory entries are paired with
+a \c Button to open a selector), single-value numeric options with defaults (or \c isSpin:)
+become a \c Spinbox, enumerated options (\c choices or \c isChoice:) become a \c Combobox,
+and boolean flags become a \c Checkbox; each control is followed by a tooltip \c Label that shows
+the help text on hover. Each flag’s controls are grouped in a \c Frame.
+An additional free–form \c Entry accepts extra CLI options (unless \c --no-additional-options is passed). Finally,
+a \c Run \c Button is added with a tooltip showing the CLI header.
+
+<br><p><b> Output panel section.</b>
+This section declares the widgets that present artifacts produced by the post-analysis 
+step after the CLI finishes. Concretely, output panels are a set of typed widgets:
+\c TextArea, \c ImageView, \c TableView, and \c HtmlView,
+each with a file pattern and refresh policy. After a run, the generated plugin calls the
+\c refresh_output_panel method: it scans \c output_dir for the newest files 
+matching the source glob of each widget and updates the views accordingly.
+
+- \c TextArea: shows parsed text information from the CLI log and outputs.
+- \c ImageView: shows raster figures written by the post-analysis script (e.g., \c .png) as well as PDF documents (\c outputPDF&lt;N&gt;.pdf, rendered via PyMuPDF, with a \c QtPdf fallback in \ChimeraX when PyMuPDF is not installed). If a sidecar data file \c .dat exists with the same basename, the plugin upgrades the view to an interactive plot (Matplotlib in Tkinter/Qt; Plotly in Panel) with pan/zoom and save-as.
+- \c TableView: loads tabular outputs (\c .csv) into a sortable, filterable table
+  (\c QTableWidget in Qt for \PyMOL and \ChimeraX, \c ttk.Treeview in Tkinter, \c Tabulator in Panel).
+- \c HtmlView: renders standalone HTML outputs (\c .html) in an embedded view
+  (\c QWebEngineView in Qt for \PyMOL and \ChimeraX, \c tkinterweb in Tkinter, \c pn.pane.HTML in Panel).
+
+<br><p><b> Update panel section.</b>
+This optional section declares widgets that control the post-analysis step.
+Based on \c update_area_flags.txt, these controls mirror input widgets but are not passed to the CLI; instead, 
+they parameterize the post‑analysis. Changing any of these parameters and clicking 
+the Update button triggers a re‑run of the post‑analysis and selectively refreshes 
+the affected output widgets and/or the 3D view.
+
+All output widgets are read‑only and refresh automatically after a successful run or 
+when the Update area triggers a refresh.
+
+<br><p><b>Metadata section.</b>
+Includes a \c metadata block (e.g., \c exe_name, \c post_script).
+
+\subsection sec-AutoCLIP-spec-mapping Mapping JSON to backends
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As already discussed, we automatically generate code for the targeted platform from the formal specification (Fig. \sbl_ref{fig-plugin-generation, Plugin generation}). The mapping between formal types and those used by the platforms is as follows:
+
+\anchor fig-json-to-backend
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/JSON-to-targets-table.png" width="850"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Mapping between JSON widget types to types used by the backends.</b>
+</td></tr>
+</table>
+</center>
+
+
+\section sec-AutoCLIP-technical-details (Advanced) Workflow and associated modules
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We detail the implementation of the \c sbl-autoclip method here.
+
+\subsection sec-AutoCLIP-details-workflow  Workflow
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main entry point is
+\c $SBL_DIR/Applications/AutoCLIP/scripts/sbl-autoclip.py.
+
+A convenience script, \c $SBL_DIR/Applications/AutoCLIP/run_generator.sh, orchestrates the generation of all plugins;
+it delegates to each application’s own \c plugins/run_generator.sh.
+
+To generate a concrete plugin for an application, the generator copies the appropriate
+host template verbatim and synthesizes application-specific files: \c mvp/config.py
+and \c mvp/ui/widget_builders.py (plus \c pyproject.toml for \ChimeraX) populated from
+template skeletons, together with \c mvp/services/cli_flags.json (and \c output_dirs.json)
+synthesized directly from the JSON specification (Fig. \sbl_ref{fig-plugin-codegen, Code generation details}).
+
+
+\anchor fig-autoclip-modules
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/plugin-workflow-v6.png" width="900"/>
+</td></tr>
+<tr><td class="caption">
+<b>Plugin generation workflow with the three steps, and execution.</b><br/>
+<b>Step 1:</b> Plugin design. Using a layout editor, the designer (i) arranges the relative positions and sizes of
+widgets for the Input, Output, and/or Update areas; (ii) selects the CLI options (flags and arguments) to expose in the Input area;
+and (iii) specifies post–analysis parameters to expose in the optional Update area, whose changes selectively refresh
+the Output area and/or the 3D display. A post-analysis adapter is supplied only when raw application output must be
+converted into the declared output or viewer artifacts.
+<b>Step 2:</b> Formal specification generation. A formal specification of the layout for the Input and Output areas is automatically generated.
+<b>Step 3:</b> Plugin code generation. The Python code of plugins is automatically generated for all requested hosts (\VMD, \PyMOL, \ChimeraX, and Web).
+<b>Execution:</b> The statistics and graphical contents are generated by the execution of the CLI and post-analysis script, and the GUI is updated via callbacks.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-AutoCLIP-details-modules Modules
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The previously described workflow is implemented by the following modules (Fig. \sbl_ref{fig-autoclip-modules, Plugin generation workflow} and Fig. \sbl_ref{fig-plugin-codegen, Code generation details}); each has a clear responsibility and can be combined to target different GUI frameworks:
+
+<ol>
+<li> \c scripts/sbl-autoclip.py: CLI entry point that invokes SBL::gui_generator_manager::GUIGeneratorManager.</li>
+<li> \c scripts/sbl-chimerax-plugin-install.py: installer helper for \ChimeraX plugin bundles and archives (including \c --capture-env and \c --uninstall).</li>
+<li> SBL::gui_generator_manager::GUIGeneratorManager (\c python/SBL/gui_generator_manager.py): orchestrates the pipeline:
+  <ul>
+  <li> SBL::gui_ui2json::UiToJsonConverter (\c python/SBL/gui_ui2json.py): parses \c layout.ui into a JSON layout.</li>
+  <li> SBL::gui_ui2json_input_panel::GUIInputPanelJsonGenerator (\c python/SBL/gui_ui2json_input_panel.py): adds input–panel controls.</li>
+  <li> SBL::gui_ui2json_update_panel::GUIUpdatePanelJsonGenerator (\c python/SBL/gui_ui2json_update_panel.py): adds optional update–panel controls.</li>
+  <li> SBL::gui_codegen::CodeGenerator (\c python/SBL/gui_codegen.py): validates the JSON specification and emits framework‑specific plugin code.</li>
+  </ul>
+  </li>
+<li> \c python/SBL/gui_json_schema.py: JSON schema, typed dataclasses, and validation helpers.</li>
+<li> \c python/SBL/gui_ui2json_help_message_parsers.py and \c python/SBL/gui_ui2json_grid_assigner.py: CLI \c --help parsing, Python \c argparse introspection, and \panel \eql{5\times 5\,\text{px}} grid quantization with overlap resolution.</li>
+<li> \c python/SBL/gui_codegen.py: dispatches to backend emitters:
+  <ul>
+  <li> SBL::gui_codegen_pymol::GeneratorPyMOL (\c python/SBL/gui_codegen_pymol.py): uses \c pymol.Qt for Qt5/Qt6 compatibility.</li>
+  <li> SBL::gui_codegen_chimerax::GeneratorChimeraX (\c python/SBL/gui_codegen_chimerax.py): subclasses \c GeneratorPyMOL to reuse Qt widget generation for \ChimeraX bundles.</li>
+  <li> SBL::gui_codegen_PyQt6::GeneratorPyQt6 (\c python/SBL/gui_codegen_PyQt6.py): standalone \pyqt6 backend.</li>
+  <li> SBL::gui_codegen_Tkinter::GeneratorTkinter (\c python/SBL/gui_codegen_Tkinter.py): \tkinter backend for \VMD.</li>
+  <li> SBL::gui_codegen_panel::GeneratorPanel (\c python/SBL/gui_codegen_panel.py): \panel backend for Web (\NGLViewer and Three.js).</li>
+  </ul>
+  </li>
+<li> \c gui_panels_generator_*.py and \c gui_widgets_generator_*.py: code‑emission helpers per framework.</li>
+<li> \c gui_codegen_utils.py: shared utilities for code generation.</li>
+</ol>
+
+\anchor fig-plugin-codegen
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/plugin-codegen-v1.png" width="900"/>
+</td></tr>
+<tr><td class="caption">
+<b>Step 3: Plugin code generation details (\c gui_codegen.py).</b><br/>
+<b>Formal spec and templates:</b> the generated formal specification (\c &lt;app&gt;_gui.json) and
+the reusable host templates (\c template_files/&lt;host&gt;/).
+<b>Code generator algorithms:</b> \c CodeGenerator validates the JSON into typed dataclasses
+and dispatches to the target backend emitter (\c GeneratorChimeraX subclasses
+\c GeneratorPyMOL to reuse Qt widget generation).
+<b>Generated plugin code:</b> three files are synthesized per plugin: two Python files populated
+from host template skeletons (\c mvp/config.py and \c mvp/ui/widget_builders.py, plus
+\c pyproject.toml for \ChimeraX) and one JSON metadata file synthesized directly from the
+specification without a template (\c mvp/services/cli_flags.json, with \c output_dirs.json);
+all remaining MVP runtime modules are copied verbatim from the host template.
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-AutoCLIP-geom Layout geometry
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+For Qt (\c pymol.Qt, \ChimeraX Qt, and \pyqt6) and \tkinter, absolute positions and sizes from
+the \c .ui file are stored in JSON for code generation and paired with a proportional window-resize handler.
+
+For Panel, which is row/column–based, we quantize absolute widget coordinates onto a fixed
+\eql{5\,px \times 5\,px} logical grid. Coordinates are translated so that the minimum top‑left corner
+defines the origin \eql{(\min x, \min y)}.  
+
+The grid size is  \eql{\lceil(\max x -\min x)/5 \rceil} columns by \eql{\lceil(\max y -\min y)/5 \rceil} rows.
+
+A widget with bounding box \eql{(x, y, \text{width}, \text{height})} is mapped to 1‑based, inclusive indices:
+\c col_start = floor((x - min_x)/5) + 1; \c col_end = floor((x + width - 1 - min_x)/5) + 1;
+\c row_start = floor((y - min_y)/5) + 1; \c row_end = floor((y + height - 1 - min_y)/5) + 1.
+
+Indices are clamped to the grid bounds. An optional overlap resolver relocates later widgets
+(row‑major scan) to the first free slot that accommodates their span; if no slot exists,
+new rows are appended at the bottom. The final indices are stored in JSON for Panel code generation.
+Widths/heights smaller than one pixel are treated as \eql{1\,px} to ensure each widget occupies at least one grid cell.
+
+
+
+\subsection sec-AutoCLIP-templates  Templates and MVP layout (VMD, PyMOL, ChimeraX, Web)
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\b Templates root.
+Reusable host templates live under \c $SBL_DIR/Applications/AutoCLIP/template_files/ with six subfolders:
+\c vmd/, \c pymol/, \c chimerax/, \c pyqt6/, \c web-ngljs/, and \c web-threejs/.
+
+\b VMD (Tkinter).
+Provides \c gui.py, \c pkgIndex.tcl, \c sbl_pluginname.tcl, and \c requirements.txt, plus an \c mvp/ subtree with \c config.py, \c presenter.py, \c services/, and \c ui/.
+
+\b PyMOL (\c pymol.Qt).
+Provides \c __init__.py, \c gui.py, \c requirements.txt, and the same \c mvp/ structure as \VMD (no Tcl files), using \c pymol.Qt for Qt5/Qt6 compatibility.
+
+\b ChimeraX (Qt bundle).
+Provides \c pyproject.toml, \c requirements.txt, and a \c src/ package containing \c __init__.py, \c tool.py, \c gui.py, and \c mvp/, importing Qt widgets from the \c Qt module shipped with \ChimeraX.
+
+\b Standalone PyQt6 (\c pyqt6/).
+Provides \c __init__.py, \c gui.py, \c requirements.txt, and \c mvp/ for standalone \pyqt6 GUIs outside a molecular viewer.
+
+\b Web-NGL (Panel).
+Mirrors the same \c mvp/ layout (with \c gui.py and \c requirements.txt) and includes an \c ngl_viewer/ directory for NGL static assets.
+
+\b Web-Three.js (Panel).
+Mirrors the same \c mvp/ layout (with \c gui.py and \c requirements.txt) and includes a \c threejs_viewer/ directory for Three.js static assets.
+
+\b NGL viewer assets.
+The NGL static assets are developed in \c $SBL_DIR/Applications/AutoCLIP/viewer_app/ (TypeScript). Build them with:
+\code{.bash}
+cd $SBL_DIR/Applications/AutoCLIP/viewer_app/
+npm install
+npm run build
+\endcode
+By default \c viewer_app/vite.config.ts writes the bundle to \c $SBL_DIR/Applications/AutoCLIP/template_files/web/ngl_viewer/;
+the active web template serves NGL assets from \c $SBL_DIR/Applications/AutoCLIP/template_files/web-ngljs/ngl_viewer/.
+
+\subsection sec-AutoCLIP-reproducibility Dependencies, tested versions, and tests
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\b Dependencies.
+Each template folder contains a \c requirements.txt, copied into every generated project, which lists the Python
+packages the plugin needs (e.g. Panel, Plotly, pandas and PyMuPDF for the web plugins);
+install them with <tt>pip install -r requirements.txt</tt> (in the host's Python for PyMOL and ChimeraX).
+The web viewers load fixed versions of their JavaScript libraries: NGL 2.5.0 and three.js 0.161.0.
+
+\b Tested versions.
+Python 3.12, Panel 1.10, PyMOL (open-source) 3.1, VMD 2.0.0 (also tested on 1.9.4; 1.9.3 or later supported), ChimeraX 1.12 (1.6 or later required),
+NGL 2.5.0 and three.js 0.161.0.
+
+\b Tests.
+The \c pytest suite in \c Applications/AutoCLIP/python/tests covers the help parsers, the \c .ui to JSON conversion,
+the code generators of all targets, the generated command services (argument lists, no shell, upload names),
+and the \c requirements.txt of the templates. Run it from the root of the \SBL repository with:
+\code{.bash}
+pixi run test-autoclip
+\endcode
+It also runs with \c ctest when \SBL is configured with \c -DSBL_PYTHON_TESTS=ON.
+
+\b Smoke tests of the plugins.
+\c test_smoke_generated_plugins.py regenerates, with the current generators and templates, every plugin of the
+applications that have a \c plugins/run_generator.sh, from their committed formal specification (step 2), for every
+target they list (all 33 plugins across VMD, PyMOL, ChimeraX, and web). Each generated Python file must compile,
+\c cli_flags.json must preserve every flag of the specification, and every plugin's generated \c WidgetBuilder and
+\c CmdService are instantiated (real Panel widgets for web; headless Qt/Tkinter shims for PyMOL, ChimeraX, and VMD)
+and executed against a stub CLI and post-analysis script (including \c run_update where an Update panel is declared),
+checking verbatim CLI flags, host-specific \c --viewer dispatch, ChimeraX environment isolation, and outputs. An
+always-on end-to-end test exercises the full pipeline (Step 1 to Step 3, Panel form, CLI, and post-analysis) on a
+self-contained Python CLI. When the \SBL programs and their Python modules are installed, the web plugins of six
+applications with demo data (Tripeptide_loop_closure, Alpha_complex_of_molecular_model, Space_filling_model_interface,
+Space_filling_model_surface_volume, Space_filling_model_interface_finder, and Kpax) are also run end to end against
+their real executables and post-analysis scripts, in the installed environment; a test is skipped when its programs
+are not installed or its post-analysis script cannot start.
+Run these tests after any change to a generator, a template, or a host version.
+
+\section sec-AutoCLIP-panel (Advanced) Web apps and Panel
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-plugins-panel The PANEL framework
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<a HREF="https://panel.holoviz.org/"> PANEL</a> provides a unified
+ framework to build dashboards and interactive applications in Python,
+ leveraging the PyData ecosystem (e.g., Pandas, Matplotlib, Plotly).
+ In our workflow, GUI-generation outputs are translated into Panel
+ widgets and layout primitives. A typical launch command is:
+
+\code{.bash}
+panel serve app.py
+\endcode
+
+While suitable for prototyping, this mode lacks production features
+such as HTTPS, traffic routing, process supervision and standard web
+port exposure. These limitations are addressed via our deployment
+stack (Sec. \ref sec-plugins-panel-stack).
+
+\subsection sec-plugins-panel-ngl NGL viewer integration
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Our Panel-based web GUIs embed advanced 3D viewers — for example NGL
+Viewer (molecular structures) or Three.js (geometry) — via
+iframes. Data (PDB/JSON) are exported by the post-analysis routine,
+the viewer is re-loaded with a cache-busting query parameter, and the
+rendering is handled entirely client-side. This separation of
+execution (server) and rendering (browser) simplifies deployment under
+web security policies. 
+
+\sbl_begin{remark}
+Web visualization (NGL Viewer / three.js).
+For Panel targets, the generated interface embeds an NGL Viewer iframe for molecular structures
+or a three.js iframe for geometric primitives. The iframe is reloaded after each execution to
+present the updated molecular model or geometry output.
+\sbl_end{remark}
+
+
+\subsection sec-plugins-panel-stack Deployment Stack
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Since the default \c panel \c serve \c app.py mode is intended for development rather
+than production, our deployment uses a robust two-tier production stack.
+
+<br><p><b>Two-tier architecture.</b>
+
+\li <b>Tier 1 — FastAPI launcher.</b>
+A central <a HREF="https://fastapi.tiangolo.com/">FastAPI</a> application
+(\c web_plugins_launcher/launcher.py) serves an HTML dashboard listing all
+discovered plugins and exposes a REST API for plugin lifecycle management.
+It runs on a single port (8700 in local mode, 9000 in remote/production mode).
+
+\li <b>Tier 2 — Per-plugin Panel servers.</b>
+Each plugin runs as an independent Panel/Bokeh server spawned on demand via
+\c panel \c serve \c gui.py.  In remote mode each instance gets a port from a
+fixed pool (9100–9199) for deterministic Nginx routing; in local mode the OS
+assigns a free ephemeral port to avoid collisions when multiple users run
+their own launcher on a shared machine.
+
+
+\subsection sec-plugins-panel-launcher Launcher API and plugin discovery
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>REST API.</b>
+The launcher exposes the following endpoints:
+
+<center>
+<table  border="1">
+<tr><th> Method </th><th> Path </th><th> Purpose </th></tr>
+<tr><td> GET  </td><td> \c /             </td><td> HTML dashboard listing all discovered plugins </td></tr>
+<tr><td> POST </td><td> \c /api/start    </td><td> Start (or reuse) a plugin server; returns JSON with \c id, \c url, \c port </td></tr>
+<tr><td> POST </td><td> \c /api/stop     </td><td> Stop a plugin server and release its port </td></tr>
+<tr><td> GET  </td><td> \c /healthz      </td><td> Health check — returns \c {"ok":true,"running":N} </td></tr>
+<tr><td> GET  </td><td> \c /api/ports    </td><td> Debug — shows the full port-pool state </td></tr>
+</table>
+</center>
+
+<br><p><b>Plugin discovery.</b>
+The launcher discovers plugins by scanning for directories that contain a
+\c gui.py file. It searches the following roots in order:
+\li The launcher's own directory.
+\li Directories listed in the environment variable \c SBL_WEB_PLUGINS_DIRS (colon-separated).
+\li The default fallback path \c ~/sblwebplugins.
+
+A directory is recognized as a plugin if it contains \c gui.py.
+Directories named \c templates, \c static, \c __pycache__, \c nginx, or
+\c systemd are skipped.  Optional icon files (\c icon.png, \c icon.svg, etc.)
+are picked up and served on the dashboard.
+
+\subsection sec-plugins-panel-ports Port allocation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Port allocation differs between operating modes:
+
+<br><p><b>Local mode — OS-assigned ports.</b>
+Each plugin server is assigned a free ephemeral port by the operating system
+(\c socket.bind("127.0.0.1",\ 0)).  This eliminates port conflicts when
+multiple users run independent launcher instances on the same shared machine.
+The port registry is not used in local mode.
+
+<br><p><b>Remote mode — fixed-pool allocation.</b>
+Port allocation is managed by a file-backed JSON registry
+(\c port_registry.py) using POSIX file locking (\c fcntl.flock) for
+mutual exclusion across concurrent threads and processes.
+
+\li <b>Port range:</b> 9100–9199 (configurable via \c SBL_PORT_RANGE_START / \c SBL_PORT_RANGE_END).
+\li <b>Backing store:</b> \c port_registry.json — located under \c /var/lib/sblwebplugins/.
+\li <b>Allocation:</b> On each request, stale entries (dead PIDs detected via \c os.kill(pid,0)) are reaped first, then the lowest available port is assigned.
+\li <b>Error handling:</b> A \c PortPoolExhausted exception is raised if all 100 ports are in use.
+
+\subsection sec-plugins-panel-lifecycle Plugin lifecycle and auto-cleanup
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>Plugin start.</b>
+When a user clicks a plugin card on the dashboard:
+\li 1) If the plugin is already running and its process is alive, the existing URL is returned immediately.
+\li 2) Otherwise, a port is allocated from the pool, and \c panel \c serve \c gui.py is spawned as a subprocess in its own process group (\c os.setsid).
+\li 3) The launcher polls the port for up to 8 seconds until the Panel server accepts TCP connections.
+\li 4) In remote mode, the Nginx routing map is updated and Nginx is reloaded.
+\li 5) The plugin URL is returned to the browser, which opens it in a new tab.
+
+<br><p><b>Plugin stop.</b>
+\li 1) The entire process group is sent \c SIGTERM, with a 5-second grace period followed by \c SIGKILL if needed.
+\li 2) The port is released back into the pool.
+\li 3) In remote mode, the Nginx map is updated accordingly.
+
+<br><p><b>Browser-side heartbeat.</b>
+A JavaScript heartbeat on the dashboard page polls every 1 second to detect
+when a plugin's browser tab has been closed. Upon detection, it automatically
+calls \c /api/stop to shut down the server and free resources.
+On page unload (\c beforeunload), all active plugin windows are closed and
+stop requests are sent with \c keepalive:true to ensure delivery.
+
+<br><p><b>Launcher shutdown.</b>
+On shutdown (via signal or lifespan exit), the launcher iterates all running
+plugin processes, kills each process tree, releases all ports, and — in
+remote mode — writes an empty Nginx map so that no traffic is routed to
+stale upstream ports.
+
+\subsection sec-plugins-panel-nginx Nginx reverse proxy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In production (remote) mode, an Nginx reverse proxy sits in front of the
+entire stack. The routing is organized as follows:
+
+<center>
+<table  border="1">
+<tr><th> Route </th><th> Target </th><th> Notes </th></tr>
+<tr><td> \c /plugins/               </td><td> FastAPI launcher (port 9000) </td><td> Dashboard and API </td></tr>
+<tr><td> \c /plugins/api/           </td><td> FastAPI launcher (port 9000) </td><td> REST endpoints </td></tr>
+<tr><td> \c /plugins/ngl/           </td><td> Static file alias            </td><td> NGL/Three.js viewer assets </td></tr>
+<tr><td> \c /plugins/app/&lt;name&gt;/ </td><td> Panel server (port 9100–9199) </td><td> Per-plugin; full WebSocket support </td></tr>
+</table>
+</center>
+
+<br><p><b>Dynamic Nginx map.</b>
+Each time a plugin starts or stops, the launcher regenerates an Nginx
+\c map configuration file (\c sbl_plugins_map.conf) that maps plugin names to
+their assigned \c 127.0.0.1:&lt;port&gt; upstream. The file is written atomically
+(write to \c .tmp then \c rename) and Nginx is reloaded via the command in
+\c SBL_NGINX_RELOAD_CMD (default \c sudo \c /bin/systemctl \c reload \c nginx),
+or automatically via the \c sbl-nginx-map-reload.path systemd watcher installed
+by \c sbl-install-server.sh when \c SBL_NGINX_RELOAD_CMD is set empty.
+
+<br><p><b>WebSocket support.</b>
+The Panel/Bokeh server requires WebSocket connections for real-time
+interactivity.  The Nginx location blocks for \c /plugins/app/ include
+\c proxy_http_version \c 1.1, \c Upgrade, and \c Connection headers, with
+300-second read/send timeouts.
+
+\subsection sec-plugins-panel-modes Local vs. remote operating modes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The launcher operates in two modes, controlled by the \c SBL_SERVER_MODE
+environment variable or the \c --mode CLI flag:
+
+<center>
+<table  border="1">
+<tr><th> Aspect </th><th> Local </th><th> Remote </th></tr>
+<tr><td> Launcher port          </td><td> 8700                        </td><td> 9000 </td></tr>
+<tr><td> URL prefix             </td><td> (none)                      </td><td> \c /plugins </td></tr>
+<tr><td> Nginx                  </td><td> Not used                    </td><td> Required reverse proxy </td></tr>
+<tr><td> Plugin URL             </td><td> \c http://127.0.0.1:&lt;port&gt;/gui?token=… (direct) </td><td> \c /plugins/app/&lt;name&gt;/ (via Nginx) </td></tr>
+<tr><td> NGL viewer files       </td><td> Served by FastAPI from \c ~/.sbl/ </td><td> Served by Nginx from \c /var/lib/sblwebplugins/ngl/ </td></tr>
+<tr><td> Plugin port allocation </td><td> OS-assigned ephemeral port </td><td> Fixed pool 9100–9199 (\c port_registry.json) </td></tr>
+<tr><td> Authentication         </td><td> Startup token (\c SBL_AUTH_TOKEN) </td><td> Nginx / external auth </td></tr>
+<tr><td> WebSocket origins      </td><td> \c localhost, \c 127.0.0.1  </td><td> \c SBL_PUBLIC_HOST (default: \c sbl.inria.fr) </td></tr>
+</table>
+</center>
+
+In local mode, the launcher is started via:
+\code{.bash}
+sbl-web-plugins-launcher
+\endcode
+and the dashboard URL (including a security token) is printed to the terminal, e.g.:
+\code
+Starting SBL Plugins Launcher at http://127.0.0.1:8700/?token=a1b2c3…  [mode=local]
+\endcode
+
+\subsection sec-plugins-panel-security Token authentication (local mode)
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+On shared machines (e.g. campus HPC workstations), binding to \c 127.0.0.1
+is not sufficient to isolate users: any local user on the same host can
+connect to an open loopback port.  To prevent unauthorized access, the
+launcher generates a random security token at startup (following the same
+model as <a HREF="https://jupyter-server.readthedocs.io/en/stable/operators/security.html">Jupyter Notebook</a>).
+
+<br><p><b>How it works.</b>
+\li On startup the launcher generates a cryptographically random token
+    (64 hex characters) and publishes it via the \c SBL_AUTH_TOKEN
+    environment variable.
+\li The full URL including the token is printed to the terminal.
+    Opening this URL in a browser sets a session cookie so that
+    subsequent requests (API calls, static assets) do not require the
+    token in the URL.
+\li Every HTTP request to the launcher is validated by a FastAPI
+    middleware: either the \c token query parameter or the
+    \c sbl_token cookie must match the expected value.  Requests
+    that fail validation receive a \c 403 response.
+\li When a plugin is started, its URL includes the token as a query
+    parameter (\c /gui?token=…).  The child Panel server validates
+    the token via a Bokeh auth module (\c panel_auth.py).
+\li The token is also persisted at
+    \c ~/.sbl/web_plugins_launcher/token (mode \c 0600) for
+    programmatic retrieval by scripts.
+
+<br><p><b>Sharing with colleagues.</b>
+To grant a colleague access to your running launcher instance, simply share
+the startup URL (including the token).  To revoke access, restart the
+launcher — a new token is generated each time.
+
+<br><p><b>Multi-user port isolation.</b>
+In local mode, both the launcher port and all plugin ports are assigned by
+the operating system, so multiple users can run independent instances
+simultaneously without port conflicts.
+
+\subsection sec-plugins-panel-exec Command execution, uploads, and intended deployment
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>No shell.</b>
+All generated plugins (web, VMD, PyMOL, ChimeraX) run the executable, the
+post-analysis script, and the update step as an argument vector
+(\c subprocess with \c shell=False).  Text fields are split into arguments
+with shell-like quoting rules (\c shlex), so that multi-valued options such as
+<tt>A B</tt> keep working, but the text is never interpreted by a shell:
+typing <tt>A; touch x</tt> passes the three literal arguments <tt>A;</tt>,
+<tt>touch</tt>, and <tt>x</tt> to the executable, which typically rejects them.
+The command actually run is logged in \c sbl_command.txt in the output directory.
+
+<br><p><b>Uploaded files and output directories.</b>
+The name of an uploaded file is reduced to its last path component and to the
+characters <tt>[A-Za-z0-9._-]</tt>; the file is written to a private
+temporary directory of the session (cleaned up on session exit), never to the
+working directory of the server.  Subprocesses run with an explicit working
+directory (\c cwd=) rather than mutating the server process CWD.  The filesystem
+root, the home directory, the temporary root and the system directories are
+rejected as output directories by all the plugins.  Before a run, an existing
+output directory is copied to <tt>&lt;name&gt;_vN</tt> and then emptied of the
+previous results; it is left untouched when the copy fails, and when it is (or
+contains) the working directory or the plugin itself.  In remote mode
+(\c SBL_SERVER_MODE=remote) each web session confines its output directory
+(the option marked \c isOutputDir in \c selected_flags.txt, or a known name
+such as \c --directory-output) to a private per-session scratch root, runs a
+CLI without an output option inside that root, and disables loading arbitrary
+server filesystem paths into the viewer.
+
+<br><p><b>Intended deployment.</b>
+A web plugin runs the SBL executables with the privileges of the account that
+started the Panel server.  The intended deployments are therefore
+(i) a single user on a personal machine (local mode, token-protected), and
+(ii) a lab or institutional server behind Nginx and an authentication layer,
+for users who would be allowed to run the same executables from a terminal on
+that server, under a dedicated unprivileged account (the systemd unit installed
+by \c sbl-install-server.sh runs the launcher as the \c sbl user).
+Public anonymous access is not an intended use: the plugins are not full OS
+sandboxes.
+
+\subsection sec-plugins-panel-install Server installation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+For production deployment, the install script \c sbl-install-server.sh (run as root)
+performs the following steps:
+\li 1) Creates runtime directories \c /var/lib/sblwebplugins/{ngl,sessions} owned by the \c sbl user.
+\li 2) Installs a sudoers rule (\c /etc/sudoers.d/sbl-nginx) so the \c sbl user can reload Nginx without a password.
+\li 3) Installs the Nginx map file to \c /etc/nginx/conf.d/.
+\li 4) Installs the Nginx location snippet to \c /etc/nginx/proxy.d/, tests, and reloads Nginx.
+\li 5) Installs a systemd service unit (\c sbl-web-plugins-launcher.service), enables and starts it.
+\li 6) Installs and enables the \c sbl-nginx-map-reload.{path,service} systemd path unit watching \c /etc/nginx/conf.d/sbl_plugins_map.conf to trigger automatic Nginx reloads.
+
+The systemd unit runs under user \c sbl, sets \c SBL_SERVER_MODE=remote and
+\c SBL_PUBLIC_HOST=sbl.inria.fr, and is configured to restart automatically on failure.
+
+After installation, the production instance is accessible at
+\c https://sbl.inria.fr/plugins/. Verification:
+\code{.bash}
+curl -s http://127.0.0.1:9000/healthz
+curl -sk https://sbl.inria.fr/plugins/
+journalctl -u sbl-web-plugins-launcher -n 80 --no-pager
+\endcode
+
+
+\sbl_end_package_user_manual{AutoCLIP}
+*/

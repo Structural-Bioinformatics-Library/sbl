@@ -1,0 +1,42 @@
+# Load chain A from 1vfb.pdb
+# i ##############################################################################
+
+mol new 1vfb.pdb waitfor all
+set molA [molinfo top]
+mol addrep $molA
+mol modselect 0 $molA chain A
+mol modstyle 0 $molA NewCartoon
+mol modcolor 0 $molA ColorID 0  ;# Color chain A (default color index 0)
+
+# Load chain B from 1vfb.pdb
+# i ##############################################################################
+
+mol new 1vfb.pdb waitfor all
+set molB [molinfo top]
+mol addrep $molB
+mol modselect 0 $molB chain B
+mol modstyle 0 $molB NewCartoon
+mol modcolor 0 $molB ColorID 1  ;# Color chain B (default color index 1)
+
+# Add graphics from your original script
+# i ##############################################################################
+mol new
+mol delrep 0 top
+mol rename top {Geom}
+
+# Get the molecule ID
+set vmd_geom [molinfo top]
+set molid(2) $vmd_geom
+
+# Set color for the graphics
+graphics $vmd_geom color 10
+
+# Draw spheres and cylinders
+graphics $vmd_geom sphere {43.7442 -5.43046 3.22223} radius 0.2 resolution 20
+graphics $vmd_geom cylinder {43.7442 -5.43046 3.22223} {43.0861 -6.47848 3.90571} radius 0.1
+graphics $vmd_geom cylinder {43.0861 -6.47848 3.90571} {42.1803 -6.95954 4.49811} radius 0.1
+graphics $vmd_geom cylinder {42.1803 -6.95954 4.49811} {40.6934 -5.19062 4.54342} radius 0.1
+graphics $vmd_geom sphere {42.1803 -6.95954 4.49811} radius 0.2 resolution 20
+
+# Ensure the correct drawing style
+mol modstyle 0 top {Graphics}

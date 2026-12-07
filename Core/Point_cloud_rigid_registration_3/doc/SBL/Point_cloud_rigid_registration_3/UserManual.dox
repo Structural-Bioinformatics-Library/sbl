@@ -1,0 +1,301 @@
+/**
+\sbl_new_GT_package{Point_cloud_rigid_registration_3, F. Cazals and T. Dreyfus, Algorithm superimposing two 3D points' clouds by rotating and translating them.}
+*/
+
+/**
+\sbl_start_package_user_manual{Point_cloud_rigid_registration_3}
+
+\sbl_add_logo_legend{Point_cloud_rigid_registration_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-registration-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Let \eql{X} and \eql{Y} be two 3D point clouds: we aim at finding a
+spatial transformation aligning \eql{Y} onto \eql{X}. The registration
+is said rigid if the distance between all pairs of points is conserved
+by the transformation. This package defines a rigid registration
+between two set of 3D points where the spatial transformation is a
+composition of translations and rotations:
+
+\li Case 1: points clouds of the same cardinality.
+Consider two point sets \eql{X} and \eql{Y} of the same size;
+we also assume an <em> alignment</em> between them, meaning that
+the i-th point of \eql{X} is paired with the i-th point from \eql{Y}.
+We provide the classical superimposition of 
+\eql{X} onto \eql{Y}, obtaining by minimizing
+the sums of square distances between the points matched.
+This calculation is used in particular to compute the 
+<em>least Root Mean Square Deviation </em> between two molecules, see
+\sbl_ref_package{Molecular_distances}
+
+\li Case 2: point clouds of different cardinality. Consider two orthonormal frames,
+\eql{F_X}  for \eql{X}, and \eql{F_Y} for \eql{Y}.
+We compute the rigid motion superimposing \eql{F_Y} onto \eql{F_X},
+and apply it to each point in \eql{Y}.
+
+\section sec-registration-caseI Case I: rigid motion associated with the lRMSD
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-registration-implementation-theory Theory
+
+Assume that we want to perform the registration of the point cloud
+\eql{Y} onto the point cloud \eql{X}.  In doing so, we shall assume that
+the center of mass (aka centroid) of \eql{X} is the reference center of mass,
+and upon applying the optimal rigid motion to \eql{Y}, the centroid
+of this modified point set  will coincide with that of \eql{X}.
+
+The rigid registration is done using a linear algebra algorithm that
+computes the optimal rotation matrix between the two input set of
+points using the Singular Value Decomposition (SVD) of their
+covariance matrix. Basically, once centered on the origin, the
+covariance matrix \sbl_eql{C} of the two input sets of points
+\sbl_eql{X} and \sbl_eql{Y} is computed. The SVD of \sbl_eql{C = V * S
+* \transpose{W}} then produces orthogonal matrices representing rotations
+(\sbl_eql{V, W}).  
+
+More precisely, the  algorithm is as follows :
+
+\li 1) compute the centroids \eql{c_X} and \eql{c_Y} of \sbl_eql{X}
+and \sbl_eql{Y} respectively, so as to center the input set of points,
+and fills the matrices \sbl_eql{M_X} and \sbl_eql{M_Y} of size
+\sbl_eql{(3,N)} and \sbl_eql{(3,M)} with the new centered points;
+
+\li 2) compute the covariance matrix \sbl_eql{C = M_Y * \transpose{M_X}};
+
+\li 3) compute the SVD of \sbl_eql{C = V * S * \transpose{W}};
+
+\li 4) compute the matrix \sbl_eql{E} that is the identity matrix
+\sbl_eql{(3, 3)}, except that \sbl_eql{E(2, 2) = \mid C\mid}, and then
+computes the optimal rotation matrix \sbl_eql{U = W * E * \transpose{V}};
+
+\li 5) rotate the matrix \sbl_eql{M_Y} using \sbl_eql{U};
+denoting \eql{o} the origin of the coordinate system,
+further translate the resulting point cloud 
+with the vector \eql{oc_X} for its center of mass to coincide
+with that of \eql{X}.
+
+\subsection sec-registration-implementation-design Design
+
+The algorithm is coded in the class
+SBL::GT::T_Point_cloud_rigid_registration_3\<\sbl_tparam{FT}\>, where
+\sbl_tparam{FT} is the number type used for representing the
+coordinates of the points (by default, the double type).
+
+The class can be used in two modes :
+
+\li 1) using two point clouds and computing directly the associated rigid
+registration;
+
+\li 2) using two point clouds to initialize a transformation that can be
+reused anytime.
+
+Note that the second one is suited to cases where the same
+transformation has to be applied to a family of point clouds.
+
+The constructor of   SBL::GT::T_Point_cloud_rigid_registration_3 
+takes two containers of points and computes 
+the associated rigid  transformation. Then the class provides
+functors and methods for the aforementioned two  modes :
+
+\li 1) Functor taking two point clouds as argument: computes and
+stores internally the transformation defined by these two point
+clouds.
+
+\li 2) Method <em>transform</em> taking one point cloud as argument: uses the internal
+transformation to transform this point cloud.
+
+For both modes, the input points clouds can be represented in three different ways :
+
+\li random-access containers of points (e.g arrays or vectors),
+
+\li pairs of (begin, end) iterators over the containers of points,
+
+\li triples (size, begin, end), corresponding to the size and
+iterators over containers of the coordinates of the input points.
+
+The last one is useful when the input sets of points are represented
+by D-dimensional points, for exemple when computing the distance
+between molecular conformations (see package
+\sbl_ref_package{Molecular_distances})
+
+\section sec-registration-caseII Case II: rigid motion from bounding boxes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-registration-implementation-theory-general Theory
+
+The transformation is performed as follows:
+
+\li 
+The calculation of the optimal bounding box of a 3D point cloud (that is the bounding box
+minimal the volume) is a non trivial problem, whose solution is polynomial 
+but ineffective in practice  \cite o1985finding . An approximation
+of the optimal box can be obtained by a randomized algorithm 
+ \cite chang2011fast , which is implemented in
+the  <a HREF="https://doc.cgal.org/latest/Optimal_bounding_box/index.html"> CGAL Optimal bounding box</a> package.
+
+We use these bounding boxes to align two point clouds \eql{X} and \eql{Y} as follows:
+
+\li Approximations of the optimal bounding boxes are computed fro the
+two point clouds \eql{X} and \eql{Y}.
+
+\li Each box is used to compute a positive orthonormal frame,
+\eql{F_X} (resp. \eql{F_Y}) for \eql{X} (resp. \eql{Y}).  We do so by
+(i) sorting the three vector emanating from a vertex of the bounding
+box by length, (ii) ensuring that the mixed product of these three
+vectors is positive, and (ii) normalizing these vectors.
+
+If \eql{F_x = (u_x, v_x, w_x)} is the frame obtained, then \eql{F'_x =
+(-u_x, -v_x, w_x)} is another valid frame. That is, the calculation of
+the bounding box yields two possible frames for \eql{X} -- and
+likewise for \eql{Y}.
+
+\li Consider two frames, out of the four possible combinations.  The
+rigid motion \eql{M} bringing \eql{F_Y} onto \eql{F_X} is then
+computed.  See the package \sbl_ref_package{Lie_group_interpolation}.
+The rigid motion \eql{M} is applied to each point in
+\eql{Y}, and the Hausdorff distance is computed between \eql{X} and
+the transformed point set \eql{M(Y)}. Out of the four possible rigid
+body transformations, the one retained is that minimizing this
+Hausdorff distance.
+
+
+\anchor fig-2dr6-alignment-comparison
+<center>
+<table  border="1" class="image">
+<tr>
+<td> <IMG src="../fig/2dr6-chainBmovedCPK--2dr6-chainA--lrmsd.png" height="300"></td>
+<td> <IMG src="../fig/2dr6-chainBmovedCPK--2dr6-chainA--bbox.png" height="300"></td>
+</tr>
+<tr>
+<td class="caption" colspan="2"> 
+<b> Acrb/2dr6: aligning chain B (CPK mode) onto chain A (NewRibbons mode).</b>
+Left: alignment yielded by the riding motion underlying the LRMSD calculation;
+Right: alignment obtained via the alignment of approximated optimal bounding boxes.
+The latter is less accurate, but does not require the same number of atoms.
+</td>
+</tr>
+</table>
+</center>
+
+\sbl_begin{remark}
+The previous alignment method is of interest since it handles point clouds
+of different size. But it suffers from two limitations:
+first, the stability of the randomized algorithm used to compute the bounding box,
+see \cite chang2011fast ; second, the cost of calculating the Hausdorff distance.
+\sbl_end{remark}
+
+\subsection sec-registration-implementation-design-general Design
+
+The constructor of the class
+SBL::GT::T_Point_cloud_rigid_registration_with_bbox_3
+has three arguments: two point containers, and an output iterator to store
+the result.
+
+\section sec-registration-caseIII Case III: rigid motion from convex hulls
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\li Compute the convex hull of the points
+\li Perform PCA
+\li Compute the rigid body motion from the PCA vectors
+
+\section sec-registration-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-registration-examples-simple Registration with rotated and translated set of points
+
+The following example shows how to perform a rigid registration:
+
+\li A point set is loaded (variable points),
+
+\li This point set is rotated (variable points_transformed),
+
+\li points_transformed in then registered onto points (variable points_registered).
+
+\li It is then checked that points and points_registered coincide
+(see also  the  l-RMSD calculation in package \sbl_ref_package{Molecular_distances}).
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3.cpp"
+
+\subsection sec-registration-examples-transform Multiple rigid registrations
+
+The following example shows how to store the transformation defined by
+the rigid registration of a point cloud onto another one, so as to
+later use this  transformation to transform any  point cloud.
+
+Note that in this example, variable points2 is registered onto points1, so that
+the reference centroid is that of point1. Which means that in applying the optimal
+rigid motion to points3, the centroid of the transformed points3 coincides with 
+that of points1.
+
+\include "Point_cloud_rigid_registration_3/example_point_cloud_rigid_registration_3_transform.cpp" 
+
+\section sec-registration-applis Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<br><p><b> Input.</b>
+The program  <b>sbl-align-point-clouds-3.exe</b>  aligns a point cloud (second argument)
+onto a reference point cloud (first argument).
+
+Each cloud is represented as a collection of D dimensional points,
+where D is a multiple of 3. This makes it possible e.g. to align two molecular
+conformations -- then D is three times the number of atoms.
+
+An input file is a text file where each point is represented by its
+dimension followed by its coordinates. Note that breaklines are not
+considered, so that having one D dimensional point per line, or one 3D
+point per line are both acceptable :
+
+\verbatim
+6 0 0 0 1 1 1
+\endverbatim
+
+or
+
+\verbatim
+6
+0 0 0
+1 1 1
+\endverbatim
+
+
+<br><p><b> Options.</b>
+The program proposes two options to align the two point clouds (option <b>--mode</b>):
+lRMSD (which requires the same number of points in both clouds), and bbox (the default).
+
+With option <b>--all-against-one</b>, each line of the second file is instead taken as one
+conformation (a D-dimensional point), and every conformation is registered onto the first
+conformation of the first file.
+
+<br><p><b> Output.</b>
+A text file in  ply is generated, with all points: first cloud in blue, target cloud in green,
+and transformed cloud in red (lRMSD) or orange (bbox).
+With option <b>--all-against-one</b>, the registered conformations are written to
+<i>aligned_point_clouds.txt</i>, one conformation per line, in the input format.
+
+Example call:
+\verbatim
+sbl-align-point-clouds-3.exe --points-file data/1vfb-A-15atoms.txt --points-file data/1vfb-B-15atoms.txt --mode lRMSD
+\endverbatim
+
+\anchor fig-anchor-Point_cloud_rigid_registration_3
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/two-pcs-aligned.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Two point clouds of 15 points (atoms) to be aligned:
+blue, the first 15 atoms of 1vfb/chain A; 
+green: the first 15 atoms of 1vfb/chain B.</b>
+In red (rep. orange): the alignment yielded by the lRMSD (resp. bbox) option.
+</td></tr>
+</table>
+</center>
+
+
+\sbl_end_package_user_manual{Point_cloud_rigid_registration_3}
+*/

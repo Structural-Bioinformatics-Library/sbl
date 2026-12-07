@@ -1,0 +1,7 @@
+-f,,,isInputStructure
+--radii
+--mode
+--pval-alpha
+--pval-cc-size
+--aiu,Perform the AIU pred analysis per c.c.,true,
+--odpath

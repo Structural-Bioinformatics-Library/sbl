@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">AutoCLIP Logo</title>
+  <desc id="desc">Minimalist geometric emblem for AutoCLIP: a blue-to-emerald rounded-square C-bracket enclosing a CLI terminal prompt with a three-node coral-orange and teal molecular cluster snapping into the upper-right opening.</desc>
+  <defs>
+    <linearGradient id="bracketGrad" x1="78" y1="215" x2="412" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="32%" stop-color="#1982E6"/>
+      <stop offset="68%" stop-color="#0BB5B0"/>
+      <stop offset="100%" stop-color="#0CC983"/>
+    </linearGradient>
+    <linearGradient id="orangeNodeGrad" x1="308" y1="122" x2="372" y2="186" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7836"/>
+      <stop offset="100%" stop-color="#F1551C"/>
+    </linearGradient>
+    <linearGradient id="tealNodeGrad" x1="340" y1="56" x2="442" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2086AB"/>
+      <stop offset="100%" stop-color="#166E90"/>
+    </linearGradient>
+  </defs>
+  <g id="autoclip-icon">
+    <!-- Rounded-square C-bracket with concentric molecular cutout -->
+    <path d="M 301.50 98.00 H 136.00 A 76.00 76.00 0 0 0 60.00 174.00 V 378.00 A 76.00 76.00 0 0 0 136.00 454.00 H 340.00 A 76.00 76.00 0 0 0 416.00 378.00 V 281.48 A 5.50 5.50 0 0 0 410.65 275.98 A 50.00 50.00 0 0 1 380.92 265.17 A 5.50 5.50 0 0 0 372.00 269.47 V 378.00 A 32.00 32.00 0 0 1 340.00 410.00 H 136.00 A 32.00 32.00 0 0 1 104.00 378.00 V 174.00 A 32.00 32.00 0 0 1 136.00 142.00 H 278.96 A 5.50 5.50 0 0 0 284.25 138.02 A 58.00 58.00 0 0 1 304.84 107.87 A 5.50 5.50 0 0 0 301.50 98.00 Z" fill="url(#bracketGrad)"/>
+
+    <!-- CLI prompt: >_ -->
+    <path d="M 170.90 221.10 L 233.80 284.00 L 170.90 346.90 L 151.10 327.10 L 194.20 284.00 L 151.10 240.90 Z" fill="#0F1B2D"/>
+    <rect x="242.00" y="318.00" width="88.00" height="28.00" rx="2.5" fill="#0F1B2D"/>
+
+    <!-- 3-node molecular / branching cluster -->
+    <g stroke="url(#tealNodeGrad)" stroke-width="19" stroke-linecap="round">
+      <line x1="340.00" y1="154.00" x2="412.00" y2="82.00"/>
+      <line x1="340.00" y1="154.00" x2="412.00" y2="226.00"/>
+    </g>
+    <circle cx="412.00" cy="82.00" r="30.00" fill="url(#tealNodeGrad)"/>
+    <circle cx="412.00" cy="226.00" r="30.00" fill="url(#tealNodeGrad)"/>
+    <circle cx="340.00" cy="154.00" r="38.00" fill="url(#orangeNodeGrad)"/>
+  </g>
+</svg>

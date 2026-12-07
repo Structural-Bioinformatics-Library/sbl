@@ -1,0 +1,396 @@
+"""Command execution service for PyMol plugin."""
+
+from __future__ import annotations
+from dataclasses import dataclass
+from pathlib import Path
+import os
+import subprocess
+import shutil
+import tempfile
+import shlex
+import re
+import json
+from PyQt6.QtWidgets import QLineEdit, QCheckBox, QComboBox, QAbstractSpinBox
+import sys
+
+
+def split_value(value: str) -> list[str]:
+    """Split a text field into arguments with shell-like quoting rules.
+
+    Multi-valued options (e.g. ``A B``) keep working, but no shell ever sees the
+    text: ``A; touch x`` yields the literal arguments ``A;``, ``touch`` and ``x``.
+    """
+    try:
+        return shlex.split(value)
+    except ValueError:  # unbalanced quotes: pass the text as one argument
+        return [value]
+
+
+
+def _load_cli_flags() -> dict:
+    """CLI flags as written in the help message, by widget variable.
+
+    The generator writes them to ``cli_flags.json`` next to this module, so that
+    flags such as ``-in`` or ``-no_area`` are passed exactly as the CLI expects.
+    """
+    try:
+        return json.loads(Path(__file__).with_name('cli_flags.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+CLI_FLAGS = _load_cli_flags()
+
+
+_SYSTEM_DIRS = ('/etc', '/usr', '/var', '/bin', '/sbin', '/System', '/Library')
+
+
+def check_output_dir(output_dir) -> Path:
+    """Resolve an output directory; refuse the filesystem root, HOME, the temporary root and system folders."""
+    out = Path(output_dir).expanduser().resolve()
+    unsafe = {Path('/').resolve(), Path(os.path.expanduser('~')).resolve(), Path(tempfile.gettempdir()).resolve()}
+    unsafe.update(Path(d).resolve() for d in _SYSTEM_DIRS if Path(d).exists())
+    if out in unsafe:
+        raise PermissionError(f'Unsafe output directory: {out}. Choose a dedicated folder.')
+    return out
+
+
+def holds_working_files(out: Path) -> bool:
+    """Whether out is, or contains, the working directory or this plugin: a run writes there but never cleans it."""
+    plugin_root = Path(__file__).resolve().parents[2]
+    return any(out == p or out in p.parents for p in (Path.cwd().resolve(), plugin_root))
+
+
+def strip_index(key: str) -> str:
+    """Remove the ``_<n>`` suffix of a widget variable (``alpha_12`` -> ``alpha``)."""
+    head, sep, tail = key.rpartition('_')
+    return head if sep and tail.isdigit() else key
+
+
+def cli_flag(key: str, indexed: bool = True) -> str:
+    """CLI flag of a widget variable: the recorded flag, else ``--<name>``."""
+    if key in CLI_FLAGS:
+        return CLI_FLAGS[key]
+    name = strip_index(key) if indexed else key
+    return '--' + name.replace('_', '-').lstrip('-')
+
+def command_line(argv: list[str]) -> str:
+    """Printable form of an argument vector (reproducibility log only)."""
+    return shlex.join(argv)
+
+
+@dataclass
+class CmdResult:
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+class CmdService:
+    def detect_output_dir(self, vars_dict: dict) -> Path:
+        """Extract output directory from PyQt6 variables."""
+        # First, prioritize explicit output directory keys
+        for k, v in vars_dict.items():
+            if isinstance(v, QLineEdit):
+                val = v.text().strip()
+                base = strip_index(k)
+                if val and (base == 'directory_output' or base == 'output_dir' or 'prefix_dir' in base or 'odir' in base or 'odpath' in base):
+                    return Path(val)
+
+        # Next, fallback to alphafold_dbrun-specific filenames parent directory
+        for k, v in vars_dict.items():
+            if isinstance(v, QLineEdit):
+                val = v.text().strip()
+                base = strip_index(k)
+                if val and base == 'ifpaths':
+                    # Use the parent directory of the provided filenames
+                    return Path(val).parent
+
+        # Default fallback if nothing matches
+        return Path('/tmp')
+
+    def determine_exe_type(self, exe_name: str) -> tuple[bool, bool]:
+        """Determine if executable is .exe or .py based on name."""
+        exe_lower = exe_name.lower().strip()
+        tokens = exe_lower.split()
+        is_py = exe_lower.endswith('.py') or (tokens and tokens[-1].endswith('.py'))
+        is_exe = exe_lower.endswith('.exe')
+        return is_exe, is_py
+
+    def get_auto_flags(self, exe_name: str) -> list[str]:
+        """Extract auto flags and viewer flags from executable help output.
+        Only include flags that are present in the help text; append viewer flags with 'pymol'.
+        """
+        try:
+            result = subprocess.run([exe_name, '-h'], capture_output=True, text=True, timeout=30)
+            help_output = (result.stdout or '') + (result.stderr or '')
+
+            candidate_flags = ['--log', '--verbose', '--output-prefix']
+            auto_flags: list[str] = []
+            for flag in candidate_flags:
+                if flag in help_output:
+                    auto_flags.append(flag)
+
+            viewer_pattern = r'--([a-zA-Z0-9-]*viewer[a-zA-Z0-9-]*)'
+            viewer_matches = re.findall(viewer_pattern, help_output, re.IGNORECASE)
+            viewer_flags: list[str] = []
+            for match in viewer_matches:
+                flag = f'--{match}'
+                if flag not in auto_flags:
+                    viewer_flags.extend([flag, 'pymol'])
+
+            all_auto = auto_flags + viewer_flags
+            print(f'Auto-detected flags: {all_auto}')
+            return all_auto
+        except Exception as e:
+            print(f'Failed to auto-detect flags: {e}')
+            return ['--log', '--verbose', '--output-prefix']
+
+    def build_args(self, vars_dict: dict) -> list[str]:
+        """Build command line arguments from PyQt6 variables."""
+        args: list[str] = []
+        
+        for k, v in vars_dict.items():
+            # update_* variables are reserved for post/update commands and
+            # should not be passed to the main executable.
+            if isinstance(k, str) and k.startswith('update_'):
+                continue
+            if isinstance(v, QLineEdit):
+                val = v.text().strip()
+                if val and k != 'additional_options':
+                    args += [cli_flag(k), *split_value(val)]
+            elif isinstance(v, QAbstractSpinBox):
+                # QSpinBox / QDoubleSpinBox: value() keeps the numeric type
+                val = str(v.value()).strip()
+                if val and k != 'additional_options':
+                    args += [cli_flag(k), *split_value(val)]
+            elif isinstance(v, QComboBox):
+                val = v.currentText().strip()
+                if val and k != 'additional_options':
+                    args += [cli_flag(k), *split_value(val)]
+            elif isinstance(v, QCheckBox):
+                if v.isChecked():
+                    args.append(cli_flag(k, indexed=False))
+        
+        # Add additional options if present
+        if 'additional_options' in vars_dict:
+            extra = vars_dict['additional_options']
+            if isinstance(extra, QLineEdit):
+                extra_text = extra.text().strip()
+                if extra_text:
+                    args.extend(split_value(extra_text))
+        
+        return args
+
+    def execute(self, exe_name: str, args: list[str], output_dir: Path, input_file: str = '') -> CmdResult:
+        """Execute the command with given arguments."""
+        cmd = shlex.split(exe_name) + list(args)
+
+        # Validate output_dir before any filesystem mutation (never swallow security errors)
+        output_dir = check_output_dir(output_dir)
+
+        try:
+            if output_dir.exists() and holds_working_files(output_dir):
+                pass
+            elif output_dir.exists():
+                # Create a versioned backup of the existing output_dir
+                try:
+                    parent = output_dir.parent
+                    base_name = output_dir.name
+                    existing_versions = []
+                    prefix = f"{base_name}_v"
+                    for sibling in parent.iterdir():
+                        if sibling.is_dir() and sibling.name.startswith(prefix):
+                            suffix = sibling.name[len(prefix):]
+                            if suffix.isdigit():
+                                existing_versions.append(int(suffix))
+                    next_version = max(existing_versions) + 1 if existing_versions else 1
+                    backup_dir = parent / f"{base_name}_v{next_version}"
+                    shutil.copytree(output_dir, backup_dir)
+                    print(f'Created backup of output_dir: {backup_dir}')
+                except Exception as be:
+                    # Never delete files that could not be backed up.
+                    raise RuntimeError(f'backup of {output_dir} failed ({be}); its files are kept') from be
+
+                # Clean the directory while preserving most .pdb files and pdb/ subdir
+                for name in os.listdir(output_dir):
+                    path = output_dir / name
+                    try:
+                        if path.is_file():
+                            lower_name = name.lower()
+                            if lower_name.endswith('.pdb'):
+                                # Keep most PDB files, but remove those that correspond
+                                # to previous solutions so a new run starts clean.
+                                if 'solution' in lower_name:
+                                    path.unlink()
+                            else:
+                                path.unlink()
+                        elif path.is_dir():
+                            if name != 'pdb':
+                                shutil.rmtree(path)
+                    except Exception as ce:
+                        print(f'Warning: cleanup of {path} failed: {ce}')
+            else:
+                output_dir.mkdir(parents=True, exist_ok=True)
+        except Exception as e:
+            print(f'Warning: failed to prepare output_dir: {e}')
+        
+        # Temporarily change to input file directory if available
+        original_cwd = os.getcwd()
+        print('Original working directory:', original_cwd)
+        try:
+            if input_file and os.path.exists(input_file):
+                run_cwd = os.path.dirname(os.path.dirname(os.path.abspath(input_file)))
+                if os.path.isdir(run_cwd):
+                    os.chdir(run_cwd)
+                    print('Changed working directory to:', run_cwd)
+                    # Copy pdb folder to output_dir if exists
+                    if os.path.exists('./pdb'):
+                        shutil.copytree('./pdb', output_dir / 'pdb')
+            
+            # Save executed command into output directory for reproducibility
+            try:
+                os.makedirs(output_dir, exist_ok=True)
+                with open(os.path.join(output_dir, 'sbl_command.txt'), 'w', encoding='utf-8') as cf:
+                    cf.write(command_line(cmd) + '\n')
+            except Exception as e:
+                print(f'Failed to write sbl_command.txt: {e}')
+
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
+        finally:
+            os.chdir(original_cwd)
+            print('Reverted working directory to:', original_cwd)
+
+    def run_post(self, post_script: str, base_dir: Path, post_dir: Path) -> CmdResult:
+        """Run post-analysis script."""
+        # Backup existing post_dir if present, then recreate it cleanly
+        post_dir = Path(post_dir).expanduser().resolve()
+        if post_dir.exists():
+            try:
+                parent = post_dir.parent
+                base_name = post_dir.name
+                existing_versions = []
+                prefix = f"{base_name}_v"
+                for sibling in parent.iterdir():
+                    if sibling.is_dir() and sibling.name.startswith(prefix):
+                        suffix = sibling.name[len(prefix):]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+                next_version = max(existing_versions) + 1 if existing_versions else 1
+                backup_dir = parent / f"{base_name}_v{next_version}"
+                shutil.copytree(post_dir, backup_dir)
+                print(f'Created backup of post_dir: {backup_dir}')
+            except Exception as be:
+                print(f'Warning: failed to backup post_dir {post_dir}: {be}')
+
+            shutil.rmtree(post_dir)
+
+        post_dir.mkdir(parents=True, exist_ok=True)
+        
+        post_cmd = shlex.split(post_script) + ['-d', str(base_dir), '-p', str(post_dir), '--viewer', 'pymol']
+        result = subprocess.run(post_cmd, capture_output=True, text=True)
+        return CmdResult(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
+
+    def run_main_and_maybe_post(self, exe_name: str, vars_dict: dict, post_script: str | None, input_file: str = '') -> dict:
+        """Run the main command assembled from variables, maybe run post-analysis."""
+        output_dir = self.detect_output_dir(vars_dict)
+        args = self.build_args(vars_dict)
+
+        is_exe, is_py = self.determine_exe_type(exe_name)
+        if is_exe and not is_py:
+            args.extend(self.get_auto_flags(exe_name))
+
+        result = self.execute(exe_name, args, output_dir, input_file)
+
+        # If running a Python script, capture output to log file
+        if is_py:
+            try:
+                log_content = (result.stdout or '')
+                if result.stderr:
+                    log_content += '\n[stderr]\n' + result.stderr
+                (output_dir / 'output.log').write_text(log_content, encoding='utf-8')
+            except Exception:
+                pass
+
+        post_dir: Path | None = None
+        post_result: CmdResult | None = None
+        if result.returncode == 0 and post_script:
+            post_dir = output_dir / 'post'
+            post_result = self.run_post(post_script, output_dir, post_dir)
+
+        return {
+            'output_dir': output_dir,
+            'result': result,
+            'post_dir': post_dir,
+            'post_result': post_result,
+            'is_py': is_py,
+        }
+
+    def run_update(self, post_script: str, vars_dict: dict) -> dict:
+        """Run post-analysis update with collected update_* variables for PyMol template.
+
+        It finds the existing output_dir from vars_dict, clears and recreates post/, builds
+        update flags from variables starting with 'update_', and invokes the post_script
+        with --viewer pymol.
+        """
+        if not post_script:
+            raise ValueError('post_script is required for update')
+
+        output_dir = self.detect_output_dir(vars_dict)
+        if not output_dir or not output_dir.exists():
+            raise FileNotFoundError('Output directory not found; run main analysis first')
+
+        post_dir = (output_dir / 'post').expanduser().resolve()
+        if post_dir.exists():
+            try:
+                parent = post_dir.parent
+                base_name = post_dir.name
+                existing_versions = []
+                prefix = f"{base_name}_v"
+                for sibling in parent.iterdir():
+                    if sibling.is_dir() and sibling.name.startswith(prefix):
+                        suffix = sibling.name[len(prefix):]
+                        if suffix.isdigit():
+                            existing_versions.append(int(suffix))
+                next_version = max(existing_versions) + 1 if existing_versions else 1
+                backup_dir = parent / f"{base_name}_v{next_version}"
+                shutil.copytree(post_dir, backup_dir)
+                print(f'Created backup of post_dir (update): {backup_dir}')
+            except Exception as be:
+                print(f'Warning: failed to backup post_dir {post_dir} during update: {be}')
+
+            shutil.rmtree(post_dir)
+
+        post_dir.mkdir(parents=True, exist_ok=True)
+
+        update_args: list[str] = []
+        for k, v in vars_dict.items():
+            if isinstance(k, str) and k.startswith('update_'):
+                if k in CLI_FLAGS:
+                    flag = CLI_FLAGS[k]
+                else:
+                    var_name = strip_index(k[len('update_'):]).replace('_', '-')
+                    prefix = '-' if len(var_name) == 1 else '--'
+                    flag = f'{prefix}{var_name}'
+                if isinstance(v, QLineEdit):
+                    val = v.text().strip()
+                    if val:
+                        update_args += [flag, *split_value(val)]
+                elif isinstance(v, QAbstractSpinBox):
+                    val = str(v.value()).strip()
+                    if val:
+                        update_args += [flag, *split_value(val)]
+                elif isinstance(v, QComboBox):
+                    val = v.currentText().strip()
+                    if val:
+                        update_args += [flag, *split_value(val)]
+                elif isinstance(v, QCheckBox):
+                    if v.isChecked():
+                        update_args.append(flag)
+
+        update_cmd = shlex.split(post_script) + ['-d', str(output_dir), '-p', str(post_dir), '--viewer', 'pymol'] + list(update_args)
+
+        proc = subprocess.run(update_cmd, capture_output=True, text=True)
+        result = CmdResult(returncode=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
+        return {'result': result, 'post_dir': post_dir}

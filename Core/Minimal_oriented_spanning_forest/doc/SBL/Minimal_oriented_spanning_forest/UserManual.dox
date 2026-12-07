@@ -1,0 +1,16 @@
+/**
+\sbl_new_CADS_package{Minimal_oriented_spanning_forest, F. Cazals and T. Dreyfus and D. Mazauric, Algorithm for computing the Minimal Spanning Forest of a graph.}
+*/
+
+/**
+\sbl_start_package_user_manual{Minimal_oriented_spanning_forest}
+
+\sbl_add_logo_legend{Minimal_oriented_spanning_forest}
+\sbl_add_authors{F. Cazals and T.Dreyfus and D. Mazauric}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Minimal_oriented_spanning_forest}
+*/

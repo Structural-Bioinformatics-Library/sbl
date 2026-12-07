@@ -1,0 +1,12 @@
+sbl-bap-step-1-run-applications.py -i data/example_data.xml -s data/eisenberg_solvation_parameters.txt -p data/structures -n 1 -d results
+
+sbl-bap-step-2-compile-molecular-data.py -f data/example_data.xml -d results -o results/affinity_dataset.xml 
+
+# Quick example: maximum 2-variables models, 10 repetitions and p-value permutations,
+# flexible complexes only (irmsd > 1.5 A), run on a single process
+python sbl-bap-step-3-models-analysis.py -f affinity_dataset.xml -m 2 -n 1 -r 10 -d 4 -p 10  -o flex_quick
+
+# 1000 p-value permutations, all complexes, run on three
+# processes. Performs k-nearest neighbors regression with 10 neighbors
+python sbl-bap-step-3-models-analysis.py -f affinity_dataset.xml -m 4 -n 3 -r 100 -p 1000 -k 10 -d 4 -o all_heavier
+

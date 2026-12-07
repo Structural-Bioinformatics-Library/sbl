@@ -1,0 +1,25 @@
+From 94688388fb8184e4b69dc274b931c46f30644fd2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?= <clebreto@inria.fr>
+Date: Tue, 6 Dec 2022 13:52:04 +0100
+Subject: [PATCH] Fix the patch for interval
+
+---
+ boost/numeric/interval/hw_rounding.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/boost/numeric/interval/hw_rounding.hpp b/boost/numeric/interval/hw_rounding.hpp
+index 5a433c6f7..46d452ee9 100644
+--- a/boost/numeric/interval/hw_rounding.hpp
++++ b/boost/numeric/interval/hw_rounding.hpp
+@@ -34,7 +34,7 @@
+ #  include <boost/numeric/interval/detail/ia64_rounding_control.hpp>
+ #endif
+ 
+-#if defined(__x86_64__) && !defined(BOOST_NO_FENV_H)
++#if defined(BOOST_NUMERIC_INTERVAL_NO_HARDWARE) && !defined(BOOST_NO_FENV_H)
+ #  include <boost/numeric/interval/detail/c99_rounding_control.hpp>
+ #endif
+ 
+-- 
+2.37.1 (Apple Git-137.1)
+

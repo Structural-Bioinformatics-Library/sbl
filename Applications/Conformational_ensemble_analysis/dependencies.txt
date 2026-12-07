@@ -1,0 +1,32 @@
+
+Dependencies (from Conformational_ensemble_analysis):
+
+-- in Core: 
+      Core/Betti_numbers
+      Core/Directed_acyclic_graph
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Morse_Smale_Witten_chain_complex
+      Core/Morse_theory_based_analyzer
+      Core/Multiple_archives_serialization
+      Core/Nearest_neighbors_graph_builder
+      Core/Point_cloud_rigid_registration_3
+      Core/Seeding
+      Core/Spatial_search
+      Core/Union_find
+-- in Models: 
+      Models/MolecularGeometryLoader
+      Models/SampleRepresentation
+-- external: 
+      Boost
+      CGAL
+
+      Eigen
+      mpfi
+
+List of Modules:
+
+      Conformational_ensemble_MST_module
+      Conformational_ensemble_sampling_diversity_analysis_module
+      Morse_theory_based_analyzer_module
+      Nearest_neighbors_graph_builder_module

@@ -1,0 +1,36 @@
+
+Dependencies (from Space_filling_model_coarse_graining):
+
+-- in Core: 
+      Core/Alpha_complex_of_molecular_model
+      Core/Betti_numbers
+      Core/Greedy_selection
+      Core/Module_base
+      Core/Molecular_viewers
+      Core/Multiple_archives_serialization
+      Core/Spherical_kernel_extension_3
+      Core/Triangulations_extensions_3
+      Core/Union_find
+      Core/Union_of_balls_boundary_3
+      Core/Union_of_balls_medial_axis_3
+      Core/Union_of_balls_mesh_3
+      Core/Union_of_balls_surface_volume_3
+-- in Models: 
+      Models/MolecularGeometryLoader
+      Models/ParticleAnnotator
+      Models/ParticleTraits
+-- external: 
+      Boost
+      CGAL
+
+      Eigen
+      mpfi
+
+List of Modules:
+
+      Alpha_complex_of_molecular_model_module
+      Space_filling_model_inner_approximation_module
+      Space_filling_model_interpolated_approximation_module
+      Space_filling_model_outer_approximation_module
+      Union_of_balls_boundary_3_module
+      Union_of_balls_surface_volume_3_module

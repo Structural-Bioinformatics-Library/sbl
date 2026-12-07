@@ -1,0 +1,24 @@
+From 4b321a9b32752b098adcf3736de2152800544055 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?= <come.le-breton@inria.fr>
+Date: Tue, 4 Jul 2023 10:15:23 +0200
+Subject: [PATCH] Add missing cstdint include
+
+---
+ include/cif++/point.hpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/include/cif++/point.hpp b/include/cif++/point.hpp
+index 46ad146..29093fe 100644
+--- a/include/cif++/point.hpp
++++ b/include/cif++/point.hpp
+@@ -31,6 +31,7 @@
+ #include <array>
+ #include <cmath>
+ #include <complex>
++#include <cstdint>
+ #include <functional>
+ #include <valarray>
+ 
+-- 
+1.8.3.1
+

@@ -1,0 +1,25 @@
+CHR 30 Oct 2024
+
+Attention, alpha `o3p` is from preceding residue, zeta `p` and `o5p` are from following residue. 
+
+Polynucleotide backbone and glycoosidic torsions
+IUPAC Markley1998
+
+backbone_torsions
+{'alpha': ('o3p', 'p', 'o5p', 'c5p'),
+ 'beta': ('p', 'o5p', 'c5p', 'c4p'),
+ 'gamma': ('o5p', 'c5p', 'c4p', 'c3p'),
+ 'delta': ('c5p', 'c4p', 'c3p', 'o3p'),
+ 'epsilon': ('c4p', 'c3p', 'o3p', 'p'),
+ 'zeta': ('c3p', 'o3p', 'p', 'o5p'),
+ 'chi_pyr': ('o4p', 'c1p', 'n1', 'c2'),
+ 'chi_pur': ('o4p', 'c1p', 'n9', 'c4')}
+
+sugar_torsions
+{'v0': ('c4p', 'o4p', 'c1p', 'c2p'),
+ 'v1': ('o4p', 'c1p', 'c2p', 'c3p'),
+ 'v2': ('c1p', 'c2p', 'c3p', 'c4p'),
+ 'v3': ('c2p', 'c3p', 'c4p', 'o4p'),
+ 'v4': ('c3p', 'c4p', 'o4p', 'c1p')}
+
+

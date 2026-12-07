@@ -1,0 +1,18 @@
+digraph H{
+splines=false
+rankdir=TB
+V0[rank=19,label="(1)"];
+V1[rank=115,label="(2)"];
+V2[rank=32,label="(3, 4)"];
+V3[rank=109,label="(5)"];
+V4[rank=109,label="(6)"];
+V1 -> V3[label=""];
+V1 -> V4[label=""];
+V2 -> V0[label=""];
+V3 -> V2[label=""];
+V4 -> V2[label=""];
+V3 -> V0[style=invis];
+V4 -> V0[style=invis];
+V1 -> V0[style=invis];
+V1 -> V2[style=invis];
+}

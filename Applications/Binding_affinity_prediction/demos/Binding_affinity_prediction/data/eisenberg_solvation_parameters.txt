@@ -1,0 +1,14 @@
+# annotation_name key_elements annotation_type
+solvation_parameter RES_NAME-ATOM_NAME-ELEMENT double
+ASP-OD1-O -37
+ASP-OD2-O -37
+GLU-OE1-O -37
+GLU-OE2-O -37
+ARG-NH1-N -38
+ARG-NH2-N -38
+LYS-NZ-N -38
+*-*-C 18
+*-*-S -5
+*-*-N -9
+*-*-O -9
+*-*-* 0

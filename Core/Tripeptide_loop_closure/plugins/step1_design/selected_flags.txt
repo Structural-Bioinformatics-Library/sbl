@@ -1,0 +1,6 @@
+-f,,,isInputStructure
+--load-chains,target chains (such as: A),,
+-s,,,
+-i,,,
+--resids,,,
+--odir,output directory containing the output files,,isOutputDir

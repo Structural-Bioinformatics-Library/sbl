@@ -1,0 +1,7 @@
+# a script to load various pdb files at once
+# call as follows: 
+# vmd -e load-pdbs.vmd -args a/b/*.pdb etc.pdb
+
+foreach i $argv {
+  mol new $i
+}

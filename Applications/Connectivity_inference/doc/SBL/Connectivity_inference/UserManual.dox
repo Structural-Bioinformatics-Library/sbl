@@ -1,0 +1,821 @@
+/**
+\sbl_new_Assemblies_package{Connectivity_inference, D. Agarwal and C. Caillouet and F. Cazals and D. Coudert, Connectivity_inference is a package providing programs enumerating the possible pairwise subunits interactions within an assembly from oligomers of this assembly}
+*/
+
+/**
+\sbl_start_package_user_manual{Connectivity_inference}
+
+\sbl_add_authors{D. Agarwal and C. Caillouet and F. Cazals and D. Coudert}
+
+\sbl_add_logo_legend{Connectivity_inference}
+
+\tableofcontents
+
+
+\section sec-MCI-goals  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-motivations Motivations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> <b> Connectivity inference (CI).</b> Consider a macro-molecular
+assembly consisting of <b> subunits</b> (typically proteins or nucleic
+acids). Assume that these subunits are known, but that the pairwise
+contacts between them are not.  Connectivity Inference (CI) aims at
+inferring these unknown contacts (Fig \ref
+fig-lego-example).
+
+<p> To address CI, let an <b>oligomer</b> be a small assembly dissociated
+ from the intact assembly. An <b>oligomer formula</b> is the list of
+ subunits involved in an oligomer.  That is, an oligomer formula is
+ the description of the composition of the oligomer, giving the number
+ of instances of each molecule.  We define a <b> connectivity
+ inference specification</b> (specification for short) as a list of
+ oligomers.
+
+<p> Oligomers typically come from native mass spectrometry
+experiments on a solution containing the assembly of interest, under
+various experimental conditions \cite taverner2008subunit. In
+particular, stringent conditions (e.g. low pH) result in complete
+dissociation of the assembly, so that the individual molecules are
+identified, while less stringent conditions result in the disruption
+of the assembly into multiple overlapping complexes.
+
+<p> Additionally, one may use an <em> interaction likelihood</em>
+qualifying the plausibility of the interaction of two subunits.  On
+the experimental side, various assays have been developed to check
+whether two proteins interact, including yeast-two-hybrid, mammalian
+protein-protein interaction trap, luminescence-based mammalian
+interactome, yellow fluorescent protein complementation assay, etc.
+\cite braun2008experimentally.  On the in silico side, various
+interactions attributes can be used, such as gene expressions patterns
+(proteins with identical patterns are more likely to interact), domain
+interaction data (a known interaction between two domains hints at an
+interaction between proteins containing these domains), common
+neighbors in protein-protein interaction networks, or
+bibliographical data (number of publications providing evidence for a
+particular interaction).
+
+<p> We view a CI problem as a problem on an unknown graph \eql{G}. The
+nodes of this graph are the subunits of the assembly. The edges of the
+graph correspond to the pairwise contacts between these subunits. (<b>NB:
+edges and contacts are used interchangeably in the sequel.</b>) An
+oligomer is the vertex set of a connected subgraph of
+\eql{G}.  Thus, in solving a CI problem, we know the vertices of the
+graph \eql{G}, and wish to discover its edges. Note that this is a non
+trivial task, since in particular, the number of interfaces between
+the subunits in the assembly--or equivalently the number of edges, is
+unknown.
+
+<p> This application provides algorithms solving CI problems, in the following sense:
+
+\anchor def-valid
+\sbl_begin{definition} Consider a set of contacts \eql{E} produced by
+an algorithm solving CI.  This set of contacts (i.e. edges) is called
+<em>valid</em> provided that for each oligomer and also for the whole complex,
+restricting the edges to the vertices of an oligomer formula yields a
+connected graph. A valid edge set is also called a <em> solution</em>.
+\sbl_end{definition}
+
+
+\sbl_begin{remark}If an oligomer is a dimer, then, one edge in the
+solution set must connect its two subunits.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+An edge in a solution must connect to subnits found in at least one oligomer.
+\sbl_end{remark}
+
+
+\subsection sec-uw-and-w Connectivity Inference: Unweighted and Weighted Versions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We actually provide two ways to solve CI problems:
+
+\li In the <b>unweighted version</b>, the input only consists of a
+list of oligomers, and possibly <b> labels</b> to enforce/forbid
+contacts.
+
+\li In the <b>weighted version</b>, one is also given <b>weights</b>
+to favor/unfavor specific contacts.
+
+<p><b>Unweighted case and MCI problems.</b> In this setting, the input
+consists of the list of subunits, of a list of oligomers, and possibly
+<b> labels</b> to enforce/forbid contacts.  The output consists of a
+list of solutions. Again, note that in general, the solution is not
+unique.
+
+<p> We wish to find solutions without speculating on the unknown
+number of contacts in the assembly. We therefore define the <b>
+Minimum Connectivity Inference </b> problem (MCI) as a variant of CI
+such that valid edge sets of minimum cardinality are sought. This
+cardinality is denoted \eql{k} in the sequel. The following comments are in
+order:
+
+\li At the oligomer level, the minimum number of edges sought is the
+number of subunits in the oligomer minus one -- the edges define a
+tree connecting the individual molecules. In solving a MCI problem, we
+actually wish  to combine solutions for all oligomers, so as to obtain
+the smallest size \eql{k} compatible with all the oligomers--a
+difficult task.
+
+
+\li Solving a MCI problem may sound artificial since in practice, the
+assembly studied may contain more edges than the aforementioned
+minimum size \eql{k}.  In fact, MCI is merely a well posed
+mathematical problem used to find solutions. At the end of the day,
+the user is indeed returned plausible edges obtained by combining all
+optimal solutions of size \eql{k}, as we shall see below.
+
+
+<p><b>Weighted case and MWCI problems.</b> Assume, as discussed above,
+that one also has an interaction likelihood, namely a number in the
+range \eql{[0,1]}, qualifying the plausibility of a contact between
+two subunits. In that case, one wishes to find solutions taking into
+account the number of edges, but also their likelihood. We do so using
+a mixed criterion striking a balanced between these criteria. We call
+the resulting optimization problem <b> Minimum Weight Connectivity
+Inference</b> (MWCI), see below. The balance between the relative importance
+of the number of contacts and that of the weights is governed by a
+user defined parameter \eql{\alpha\in [0,1]}. As we shall see later,
+in using \eql{\alpha=1}, weights play no role.
+
+\sbl_begin{remark} As seen from the previous discussion, MWCI problems
+generalize MCI problems.  For this reason, we use the following terms
+intercheangeable: MCI problems, or MWCI problems with \eql{\alpha=1}.
+\sbl_end{remark}
+
+\sbl_begin_fig{Connectivity-inference-lego-example-unweighted-weighted.jpg, MCI and MWCI Toy Examples, fig-lego-example}
+<b> Top row: the unweighted
+case.</b> One wishes to find contacts between subunits given the
+composition, in terms of subunits, of three oligomers.  This task is
+carried out in two steps: first, optimal solutions i.e. solutions
+using as few edges as possible are sought; second, the edges used in
+all these solutions are collected and analyzed.
+
+Note that in addition to the oligomers, the input may also involve
+labels to enforce/forbid contacts.
+
+<b> Bottom row: the weighted case</b> In addition to oligomers, one may specify weights
+to favor/unfavor specific contacts. A value \eql{\alpha \in [0,1]} is then needed
+to balance the relative importance of the number of edges and their weight. 
+\sbl_end_fig
+
+
+
+\subsection sec-getting-started Getting Started: the Lego Example
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We illustrate the input and output of a CI problem on our simple lego
+problem (Fig. \ref fig-lego-example).  The reader is referred to the
+subsequent section for further details.
+
+
+<p> The CI problem is specified by the list of subunits and oligomers:
+
+\li <b> lego-example.txt </b> : specification of the \eql{\mci} problem.
+\sbl_include{data/lego-example.txt}
+
+Upon running the following command:
+\verbatim
+> sbl-mwci.py -f ../demos/data/lego-example.txt -c
+\endverbatim
+
+One gets  the list of two optimal solutions:
+
+\li <b> sbl-mwci__f_lego-example__alpha_1.0__all_solutions.txt </b> : Output returned by the program \latex{\mwciE}:
+\sbl_include{sbl-mwci__f_lego-example__alpha_1.0__all_solutions.txt}
+
+
+\section sec-MCI Solving MCI Problems: example of the Yeast Exosome
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this section, we formally define the MCI problem, and 
+show how to process a real example, the yeast exosome
+(Fig. \ref fig-yeast-exosome).
+
+
+\subsection sec-MCI-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-MCI-pool Candidate edges and labeled edges
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> Consider a set of oligomers \eql{\calO}. Solving the MCI problem
+requires a set of candidate edges to choose from, called the <b>
+pool</b>, and denoted \eql{\poolEAll}.  We provide two options to
+define it.
+
+<p>To specify the first option (which is the default one), consider a
+given oligomer \eql{o} consisting of say \eql{m} subunits.  This
+oligomer defines a set of \eql{\binom{m}{2}} edges corresponding to
+all possible contacts between subunits. Thus, given a collection of
+oligomers, the default pool of edges is the set of all edges defined
+by all oligomers.
+
+<p> The second option consists of annotating the edges from the
+default option: selected edges are forbidden, selected edges are
+enforced, the remaining ones are possible. This specification is
+achieved by means of one label per edge:
+
+<ol>
+
+<li> F: forbidden. </li>
+
+<li> E: enforced (NB: this is equivalent to specifying a dimer
+containing these two subunits).</li>
+
+<li> P: possible (default)</li>
+</ol>
+
+
+While enforcing edges is natural when two subunits are known to interact,
+the possibility to rule out edges is also frequently used. One common
+situation is the connectivity inference for an assembly for which a
+cryo-EM map is known, and for which two subunits can be located in the
+map without ambiguity. If these subunits are located far apart, then,
+the corresponding edge should be forbidden.
+
+The specification of labels also makes it possible to specify the
+possible neighbors of a given subunit by ruling out selected edges
+involving that subunit.
+
+\sbl_begin{remark} If too many edges are tagged as forbidden, the connectivity
+problem may not have a solution.
+\sbl_end{remark}
+
+
+\subsubsection sec-MCI-opt Optimal Solutions, Consensus Solutions, and Consensus Edges
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{comment}
+About MCI.  As should be clear from the previous
+discussion, MCI or MWCI are not the problems solved per se. These are
+two well posed problems, for which all optimal solutions are
+enumerated. The relevant information stems from edges (contacts) collected across
+all such solutions.
+\sbl_end{comment}
+
+<p> As noticed above, a MCI problem does not admit, in general, a
+unique solution.  Therefore, our strategy consists of <b>
+enumerating</b> all optimal solutions, from which various pieces of information
+are returned to the user. We define:
+
+\anchor def-scores-solutions
+\sbl_begin{definition} Consider a <em> solution set</em>
+\eql{\solSet}, i.e. a set of optimal solutions for a MCI
+problem. Given such a set, we define:<br/>
+-- the <em>score of a contact </em> is the number of solutions from
+\eql{\solSet} containing it, <br/>
+-- the <em> top scoring</em> contacts are those achieving the maximum score,<br/>
+-- the <em>score of a solution</em> is the sum of scores of its contacts,<br/>
+-- the <em>consensus solutions</em> are the highest scoring solutions in \eql{\solSet},<br/>
+-- the <em>consensus edges</em> are the edges used in  consensus solutions of \eql{\solSet}.
+\sbl_end{definition}
+
+
+
+\subsubsection sec-solutions-assessment Solutions and their Assessment
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> <b> Sensitivity, specificity, coverage.</b>
+Connectivity inference problems are generally solved when contacts are
+sought. On the other hand, reference contacts may have been obtained
+from biophysical and biochemical experiments such as x-ray
+crystallography, tandem mass spectrometry or cross linking
+experiments. We denote \eql{\contactsRef} such a set of contacts.  In
+the sequel, we report methods to compare the contacts reported by our
+algorithms against these reference contacts.
+
+
+<p> The reference set \eql{\contactsRef} together with the pool
+\eql{\poolEAll} define positive (\eql{P}), negative (\eql{N}), and
+missed contacts (\eql{M}).  From these groups, one further classifies
+the edges of a predicted solution in set \eql{\solSet} into four
+categories, namely true positive (\eql{TP}), false positive (\eql{FP}), true
+negative (\eql{TN}), and false negative (\eql{FN}).
+
+Positives (\eql{P}) and negatives (\eql{N}) decompose as \eql{P = TP+FN}, and
+\eql{N=TN+FP}, from which one defines the sensitivity and the
+specificity as follows:
+
+\anchor eq-roc-sens-spec
+<center>  
+\eql{Sensitivity = \frac{\size{TP}}{\size{P}}},
+  \eql{Specificity = \frac{\size{TN}}{\size{N}}}
+</center>
+
+Note that specificity requires the set \eql{N} to be non empty, which may
+not be the case if \eql{\poolEAll} \eql{\subset} \eql{\contactsRef}.
+
+We also combine the previous values to define the following <em>
+  coverage score</em>, which favors true positives, penalizes false
+positives and false negatives, and scales the results with respect to
+the total number of reference contacts (since \eql{P} might be included
+into \eql{\contactsRef} if the pool size is too small):
+
+\anchor eq-covscore
+<center>
+  \eql{Cov(\solSet) =  
+  \frac{\size{TP} - (\size{FP}+\size{FN})}{\size{\contactsRef}}}
+</center>
+
+Note that the maximum value is one, and that the coverage score may be
+negative.
+
+<p> <b> Signed Contact score. </b> Given a set of reference contacts,
+the signed contact score is the contact score multiplied by \eql{\pm
+1} depending on whether this contact is a true or false positive w.r.t
+\eql{E_{Ref}}.
+
+\sbl_begin_fig{yeast_exosome-summary-fig.jpg, The Yeast Exosome, fig-yeast-exosome}
+<b> The yeast exosome, an assembly consisting of 10 subunits. The
+Connectivity Inference problem consists of inferring contacts between
+the subunits from the composition of oligomers, i.e. connected blocks
+of the assembly. </b>
+
+<b>(Left)</b> Crystal structure <b>(Right)</b> The solid edges reported by the
+program \latex{\mwciE}, while the dashed edges are not present in the solution.  
+\sbl_end_fig
+
+
+\subsection sec-MWCI-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The options offered by the program \latex{\mwciE} can be obtained by
+running \latex{\mwciE\ --help}.  The most important options are the
+following ones:
+
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\mwciE}}
+\sbl_program_option_string{-f,File containing the MCI or MWCI specification}
+\sbl_program_option{-c, Compute solutions}
+\sbl_program_option{-a, Analyze or Assess (if reference contacts are known) solutions}
+\sbl_program_option_float{--alpha,Alpha value in [0\,1] for the MWCI criterion (NB: default is alpha=1\, with focus on the number of edges; alpha=0 yields a focus on the weights of the selected edges)}
+\sbl_program_option{-u,Ignore the weights (solve MCI). Note that this is also achieved in using alpha=1}
+\sbl_end{options}
+<br/>
+
+To solve MCI and analyze the resulting solutions, one runs:
+\verbatim
+> sbl-mwci.py -f demos/data/yeast-exosome-without-Csl4-mwci-spec.txt -c -a 
+\endverbatim
+
+The specification of the yeast exosome, with selected labeled
+contacts, is accessible from the specification file in Table
+\sbl_ref{table-mwci-without-ref-input-files} .
+
+\anchor table-mwci-without-ref-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/yeast-exosome-without-Csl4-mwci-spec.txt"> MWCI Specification File </a></td> <td> Does not contain the reference contacts</td></tr>
+
+</table>
+<b> Input files for the first run described in section \ref sec-MWCI-input .</b>
+</center>
+
+If in addition one wishes to compare the solutions returned against a
+set of reference contacts, in order to compute signed contact scores
+instead of scores, the specification file must contains these
+reference contacts -- see Table
+\sbl_ref{table-mwci-with-ref-input-files} :
+
+\verbatim
+> sbl-mwci.py -f demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref.txt -c -a
+\endverbatim
+
+Note that computation of solutions were already done, so that they are
+skipped by automatically loading them from an output serialized
+archive (<a HREF="https://en.wikipedia.org/wiki/JSON"> json file format</a>).
+
+
+\anchor table-mwci-with-ref-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref.txt"> MWCI Specification File </a></td> <td> Contains the reference contacts</td></tr>
+
+</table>
+<b> Input files for the second run described in section \ref sec-MWCI-input .</b>
+</center>
+
+\subsection sec-MCI-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\subsubsection sec-MCI-output-contacts-stats Contacts and the Associated Statistics
+
+
+For the first command line above, one gets files containing:
+
+\anchor table-mwci-without-ref-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
+
+<tr><td>\sbl_embedded_json{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.json, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_solutions.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of consensus contacts' scores, see Fig. \sbl_ref{fig-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+</table>
+<b> Output files for the first run described in section \ref sec-MWCI-input.</b>
+</center>
+    
+
+\subsubsection sec-MCI-output-contacts-assess Contacts and Their Assessment
+
+
+With respect to the previous call, the following new files are generated:
+
+\anchor table-mwci-with-ref-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_assessment.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_assessment.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__all_contact_distribution.eps"> Contact Signed Scores Plot </a></td> <td>Distribution of contacts' signed scores, see Fig. \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref__alpha_1.0__consensus_contact_distribution.eps"> Consensus Contact Signed Scores Plot </a></td> <td>Distribution of consensus contacts' signed scores, see Fig.  \sbl_ref{fig-signed-contact-scores-yeast-exosome-without-Csl4}</td></tr>
+</table>
+<b> Output files for the second run described in section \ref sec-MWCI-input.</b>
+</center>
+
+\sbl_begin_fig{yeast-exosome-wo-Csl4-contact-scores.jpg, Contact scores for Yeast Exosome (w/o Csl4), fig-contact-scores-yeast-exosome-without-Csl4}
+A. Contact scores in the set of solutions B. Scores for consensus contacts
+\sbl_end_fig
+
+\sbl_begin_fig{yeast-exosome-wo-Csl4-signed-contact-scores.jpg, Signed scores of contacts for Yeast Exosome (without Csl4) with reference set of contacts, fig-signed-contact-scores-yeast-exosome-without-Csl4}
+A. Signed contact scores in the set of solutions B. Signed scores for consensus contacts
+\sbl_end_fig
+
+\section sec-MWCI Solving MWCI Problems: example of the Yeast Exosome
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin{comment}
+If weights are available, tuning \eql{\alpha} in Eq. \ref eq-criterion
+allows one to strike a balance between the number of edges used versus
+the sum of weights of these edges.
+\sbl_end{comment}
+
+
+\subsection sec-MWCI-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Assume that each candidate edge \eql{e} has a confidence \eql{w(e)\in
+[0,1]}, encoding its likelihood. To balance the relative importance of
+edge counts and edge weights, we use a real number \eql{\alpha \in
+[0,1]}. Using this number, the contribution of edge \eql{e} in a
+solution becomes (see details in section \ref sec-MWCI-algos):
+
+\anchor eq-contrib-edge
+\sbl_eqlc{\text{Contribution of edge } e: \frac{\alpha+1}{2} -  (1-\alpha) w(e)}
+
+Thus, in solving an MWCI problem, we wish to find solutions minimizing
+the sum of such weights for all edges of the solution. All edges from
+the pool may carry a weight. Depending on which weights are specified,
+we proceed as follows:
+
+<ol>
+<li> Edges with a weight specified: that weight is used </li>
+
+<li> Edge with no weight specification: a default value of 1/2 is used.
+</ol>
+
+
+The following remarks are in order regarding labels versus weights:
+
+
+\li To forbid an edge, one must use a label.  As can be seen from
+Eq. \ref eq-contrib-edge, this differs from using an arbitrarily small
+weights \eql{w(e)}.  From the same equation, it should also be noticed
+that setting \eql{\alpha=0} shifts the focus on weights--as opposed to
+contact counts.
+
+\li To disfavor an edge, one uses a small weight. Note however, that
+using tiny weights for all edges will result in solution using these
+edges --- even though they are considered as unlikely.
+
+\li To favor an edge, one uses a large weight, the maximum being
+one. However, such an edge may not belong to any solution--which
+typically occurs if alternative edges are also favored.
+
+
+\subsection sec-MWCI-weighted-yeast-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Below, we show how to process the yeast exosome, with weights placed
+on selected edges -- see Table
+\sbl_ref{table-mwci-weighted-input-files} .
+
+\verbatim
+> sbl-mwci.py -f demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights.txt -a -c --alpha 0.25
+\endverbatim
+
+\anchor table-mwci-weighted-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights.txt"> MWCI Specification File </a></td> <td> With weights on selected contacts and reference contacts</td></tr>
+
+</table>
+<b> Input files for the first run described in section \ref sec-MWCI-weighted-yeast-input .</b>
+</center>
+
+\subsection sec-MWCI-weighted-yeast-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The output files of the run described in section
+\sbl_ref{sec-MWCI-weighted-yeast-input} are listed in Table
+\sbl_ref{table-mwci-weighted-with-ref-output-files} .
+
+\anchor table-mwci-weighted-with-ref-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.txt"> Solutions File (txt) </a></td> <td> File summaring the solutions </td></tr>
+
+<tr><td>\sbl_embedded_json{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json"> Solutions File (json) </a></td> <td> Serialized archive of solutions </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_solutions.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_solutions.txt"> Consensus Solutions File </a></td> <td> File summaring the consensus solutions </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_assessment.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_assessment.txt"> Contacts Assessments </a></td> <td>  Assessment of contacts (sensitivity, specificity and coverage score)</td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_assessment.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_assessment.txt"> Consensus Contacts Assessments </a></td> <td>  Assessment of consensus contacts (sensitivity, specificity and coverage score)</td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_contact_distribution.eps"> Contact Scores Plot </a></td> <td>Distribution of signed contacts' scores</td></tr>
+
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__consensus_contact_distribution.eps"> Consensus Contact Scores Plot </a></td> <td>Distribution of signed consensus contacts' scores</td></tr>
+</table>
+<b> Output files for the run described in section \ref sec-MWCI-weighted-yeast-input.</b>
+</center>
+
+
+\section sec-MWCI-boot Solving MWCI in the Weighted Case with the Bootstrap Method
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-MWCI-weighted-yeast-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The set of consensus contacts computed on solving the MWCI is a
+backbone of the protein assembly. It has ben observed \cite agarwal2015unveiling
+that the consensus contacts are small in number
+but are characterized by high specificity which is of great interest
+from strucutral point of view. We therefore seek to extend the set of
+initial set of consensus contacts using a bootstrapping procedure
+which iteratively forbids one consensus contact, so a to trigger a <em>
+rewiring</em> of the solutions:
+
+\li Solve MWCI with a given value of \eql{\alpha} to get initial set of consensus contacts.
+
+\li Barring the dimers in the consensus contacts, each consensus
+contact is precluded (or tagged as "Forbidden") one at a time and MWCI
+is solved for the same list of oligomers.
+
+\li The consensus contacts associated with the consensus solutions of
+this new MWCI problem are computed and added to the initial set of
+contacts.
+
+\li After precluding all consensus contacts from the initial set of
+consensus contacts and computing the union of consensus contacts at each
+stage, the final set of consensus contacts is reported.
+
+\li Note that only initial consensus contacts are precluded in the bootstrapping procedure.
+
+\subsection sec-MWCI-boot-yeast-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The command line to activate the bootstrapping procedure includes "-b"
+option as shown below:
+
+\verbatim
+> sbl-mwci.py -f demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights.txt -s demos/Connectivity_inference/results/res-yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights-alpha-0.25.json -a -b --alpha 0.25
+\endverbatim
+
+\sbl_begin{remark}
+More than one consensus contact can be precluded at
+a time. This might increase in sensitivity but with a risk of lowering
+of specificity.
+\sbl_end{remark}
+
+Note that by providing the json file containing the solutions,
+solutions are not recomputed, so that the focus is on the analysis
+of solutions and on the bootstrap procedure.
+
+\anchor table-mwci-boot-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights.txt"> MWCI Specification File </a></td> <td> With weights on selected contacts and reference contacts</td></tr>
+
+<tr><td><a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__all_solutions.json"> Solutions File (json) </a></td> <td>Computed in the example of section \sbl_ref{sec-MWCI-weighted-yeast-output} </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-MWCI-boot-yeast-input .</b>
+</center>
+
+\subsection sec-MWCI-boot-yeast-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There are three additional output file for this run, listed in Table
+\sbl_ref{table-mwci-bootstrap-output-files} .
+
+\anchor table-mwci-bootstrap-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>Preview</td><td>File Name </td> <td> Description </td></tr>
+
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_set_of_contacts.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_set_of_contacts.txt"> Set of Contacts from Bootstrap </a></td> <td> Set of contacts obtained from the bootstrap procedure </td></tr>
+<tr><td>\sbl_embedded_txt{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_assessment.txt, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_assessment.txt"> Bootstrap Assessment File </a></td> <td> File summaring the bootstrap statistics </td></tr>
+<tr><td>\sbl_embedded_eps{../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_contact_distribution.eps, 150}</td> <td> <a HREF="../demos/Connectivity_inference/results/sbl-mwci__f_yeast-exosome-without-Csl4-mwci-spec-with-ref-with-weights__alpha_0.25__bootstrap_contact_distribution.eps"> Bootstrap Contacts Distribution File </a></td> <td> Histogram of distribution of contacts from the bootstrap procedure </td></tr>
+</table>
+<b> Additional output files for the run described in section \ref sec-MWCI-boot-yeast-input .</b>
+</center>
+
+\section sec-MWCI-algos Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-MCI-unweighted-weighted Connectivity Inference: Weighted and Unweighted Cases
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<p> As shown in \cite agarwal2015unveiling , the weighted and
+unweighted cases can be handled at once by solving an optimization
+problem involving the following criterion \eql{C}, with \eql{\alpha} a real
+number in \eql{[0,1]} and \eql{w(e)} the weight of edge \eql{e}:
+
+\anchor eq-criterion
+
+\sbl_eqlc{C =  \alpha \sum_{e\in S} 1 + (1-\alpha) \sum_{e\in S} (1/2-w(e))}
+
+which rewrites as
+
+\sbl_eqlc{C =  \sum_{e\in S} \big( \frac{\alpha+1}{2} -  (1-\alpha) w(e) \bigr)}
+
+Enumerating the solutions of the optimization problem with criterion
+\eql{C}, yields the consensus solutions of Def. \ref def-scores-solutions.
+
+<p> Note that the previous equation reads as follows:
+
+\li The first term weights the number of edges, i.e. the connectivity,
+
+\li The second term weights the confidence on edges, edges with a probability higher than
+0.5 being favored,
+
+\li Adjusting the level of \eql{\alpha} strikes a balance between both terms.
+
+
+\subsection sec-MWCI-algorithms Algorithms
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+To enumerate the solutions of the previous combinatorial problem, a
+Mixed Integer Linear Programming (MILP) exact formulation is resorted
+to.  See \cite agarwal2013connectivity and \cite agarwal2015unveiling
+for further details on these algorithms.
+
+<p> The reader is also referred to  \cite agarwal2015unveiling
+for a detailed presentation of the bootstrap method.
+
+\sbl_comment{
+\cite agarwal2015unveiling ,
+\cite agarwal2013connectivity and
+
+Once weights have been specified, the algorithm:
+
+\li enumerates solutions by increasing weight
+
+\li for a given weight, solutions get enumerated by increasing number
+of edges, the solutions achieving a minimum number of edges coming
+first.  NB: similarly to \eql{\mci}, if an extra number of edges
+\eql{e} has been specified, solutions with up to \eql{k+e} edges will
+be reported.
+}
+
+
+
+\sbl_comment{
+\subsection sec-advanced Advanced
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p> <b> Trimmed specifications.</b> When numerous experiments have been run,
+oligomers may be redundant. For example, an oligomer containing all
+but one molecule yields a pool of edge which is (almost) the complete
+edge set. This situation is confusing for the algorithm, since false
+positive contacts are more likely.  To avoid this caveat, we define a
+<b> trimmed specification</b> as a subset of oligomers such that their
+union covers all the molecules in the assembly.
+
+Consider a default specification \eql{\olispecDa}. To trim it, we
+resort to the <b> set cover</b> optimization algorithm
+\cite kleinberg2006algorithm .  Given an alphabet and a collection of
+subsets of this alphabet, set cover aims at finding the smallest
+collection of subsets whose union is the whole alphabet. In our case,
+the direct translation is as follows: we wish to find the smallest
+collection of oligomers involving all the individual molecules.
+Determining this subset is a NP-hard problem, fortunately tractable
+for small instances.
+
+Using a set cover problem, we provide trimmed specifications as
+follows:
+
+\li We fix a maximum size of oligomers, say \eql{s},
+
+\li We solve the set cover using as collection of subsets the initial
+oligomers \eql{\olispecD}, up to size \eql{s}.  The oligomers
+selected define \eql{\olispecSC}.
+
+\li We complement this specification by including all oligomers whose
+size is present in \eql{\olispecSC}, thus yielding the specification
+\eql{\olispecSCE}. To understand the complement operation, consider a
+small oligomer, say of size 4.  Such an oligomer codes local (with
+respect to the size of the assembly) contacts. If information at that
+scale is used, then we use it all i.e. all oligomers of that size.
+
+
+<p> <b> Neighbourhood analysis </b>
+The software provides the analysis of neighborhood on per subunit
+basis. The pre-requisite is to have exhaustive set of reference
+contacts. More precisely, for a subunit \eql{p}, let \eql{N(p, S)}
+(resp. \eql{N(p, R)}) be the neighborhood of \eql{p} in the solution
+\eql{S\in S_{A}}(resp. in the reference assembly \eql{R}). The
+agreement between these neighborhoods is assessed by the tr\eql{N(p,
+S) \Delta_s N(p,R)}.
+}
+
+
+
+\section sec-MWCI-depend  External Dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+This code is to be used with the \sage open source mathematics
+  software system (version 5.10 or higher). See also the book \cite stein-al-sage.
+
+\subsection sec-External-dependencies Solver
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+There are several options for the solver used:
+
+\li \glpk : The default solver used, which is especially convenient
+since it is found in the \sage distribution.
+
+\li \cbc : an alternative to \glpk . 
+
+\li \cplex{IBM Cplex} : The \cplex solver developed by IBM, free for
+academia. Possibly the fastest solution, yet, the installation
+requires some work. Installation details for \sage can be found <a
+HREF="http://www.sagemath.org/doc/thematic_tutorials/linear_programming.html#installing-cplex/">
+here</a>.
+
+Create symbolic link from appropriate directories in \sage installed directory to \cplex files 
+
+from ${SAGE_ROOT}/local/lib/ to the file "libcplex.a" in \cplex lib directory, 
+\verbatim
+> ln -s /path/to/lib/libcplex.a .
+\endverbatim
+
+from ${SAGE_ROOT}/local/include/ to the file "cplex.h" in \cplex include directory, type:
+\verbatim
+> ln -s /path/to/include/cplex.h .
+\endverbatim
+
+from ${SAGE_ROOT}/local/include/ to the file "cpxconst.h" in \cplex include directory (if it exists), type:
+\verbatim
+ln -s /path/to/include/cpxconst.h .
+\endverbatim
+
+
+
+
+
+
+
+
+
+
+
+
+\sbl_end_package_user_manual{Connectivity_inference}
+*/

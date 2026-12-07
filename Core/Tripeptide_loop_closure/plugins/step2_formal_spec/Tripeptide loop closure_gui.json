@@ -1,0 +1,227 @@
+{
+  "window": {
+    "title": "Tripeptide loop closure GUI",
+    "width": 673,
+    "height": 696,
+    "children": [
+      {
+        "type": "Frame",
+        "label": "Input Panel",
+        "x": 20,
+        "y": 20,
+        "width": 631,
+        "height": 311,
+        "col_start": 1,
+        "col_end": 127,
+        "row_start": 1,
+        "row_end": 63,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--filename",
+                "flag": "--filename",
+                "widgetvariable": "filename_0",
+                "entry_type": "isInputStructure"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "filename_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Input file(s) - PDB (.pdb, .ent) or CIF (.cif, .mmcif)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--load-chains",
+                "flag": "--load-chains",
+                "widgetvariable": "load_chains_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "target chains (such as: A)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Checkbox",
+                "label": "--standard-internals",
+                "flag": "--standard-internals"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Use standard internal values"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--user-defined-internals",
+                "flag": "--user-defined-internals",
+                "widgetvariable": "user_defined_internals_0"
+              },
+              {
+                "type": "Button",
+                "label": "Select file",
+                "action": "file_dialog",
+                "widgetvariable": "user_defined_internals_0"
+              },
+              {
+                "type": "Button",
+                "label": "Load",
+                "action": "load_file_to_viewer",
+                "widgetvariable": "user_defined_internals_0"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--resids",
+                "flag": "--resids",
+                "widgetvariable": "resids_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "resids(idn) concateneted with eventual insertion codes(cn) in the format id1c1-id2c2-id3c3"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "--odir",
+                "flag": "--odir",
+                "widgetvariable": "odir_0",
+                "defaultvalue": ".",
+                "entry_type": "isOutputDir"
+              },
+              {
+                "type": "Button",
+                "label": "Select dir",
+                "action": "dir_dialog",
+                "widgetvariable": "odir_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "output directory containing the output files (default: .)"
+              }
+            ]
+          },
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Additional options",
+                "widgetvariable": "additional_options"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Enter any extra command-line flags here. These will be appended as-is."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run Tripeptide loop closure \u24d8",
+            "action": "run_command",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "type": "TextArea",
+        "file_path": "outputText1.txt",
+        "x": 20,
+        "y": 350,
+        "width": 631,
+        "height": 201,
+        "col_start": 1,
+        "col_end": 127,
+        "row_start": 67,
+        "row_end": 107
+      },
+      {
+        "type": "Frame",
+        "label": "Update Panel",
+        "x": 20,
+        "y": 570,
+        "width": 631,
+        "height": 111,
+        "col_start": 1,
+        "col_end": 127,
+        "row_start": 111,
+        "row_end": 133,
+        "children": [
+          {
+            "type": "Frame",
+            "layout": "horizontal",
+            "children": [
+              {
+                "type": "Entry",
+                "label": "Solution",
+                "flag": "-s",
+                "widgetvariable": "update_s_0"
+              },
+              {
+                "type": "Label",
+                "label": "\u24d8",
+                "hint": "Solution index start from 1; input 0 to show all solutions"
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Update Results",
+            "action": "update_analysis",
+            "hint": "Update post-analysis results with the specified parameters"
+          }
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "exe_name": "sbl-tripeptide-loop-closure.exe",
+    "post_script": "tripeptide_loop_closure_plugin_post_analysis.py"
+  }
+}

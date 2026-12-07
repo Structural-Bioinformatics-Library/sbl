@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="10">
+<Binary_interfaces_graph class_id="0" tracking_level="0" version="0">
+	<V>2</V>
+	<E>1</E>
+	<vertex_property class_id="1" tracking_level="0" version="0">
+		<property_value>0</property_value>
+		<property_base class_id="2" tracking_level="0" version="0">
+			<property_value>A</property_value>
+			<property_base class_id="3" tracking_level="0" version="0"></property_base>
+		</property_base>
+	</vertex_property>
+	<vertex_property>
+		<property_value>0</property_value>
+		<property_base>
+			<property_value>B</property_value>
+			<property_base></property_base>
+		</property_base>
+	</vertex_property>
+	<u>0</u>
+	<v>1</v>
+	<edge_property class_id="4" tracking_level="0" version="0">
+		<property_value>0</property_value>
+		<property_base class_id="5" tracking_level="0" version="0">
+			<property_value>AB</property_value>
+			<property_base class_id="6" tracking_level="0" version="0">
+				<property_value>334</property_value>
+				<property_base class_id="7" tracking_level="0" version="0">
+					<property_value>2</property_value>
+					<property_base></property_base>
+				</property_base>
+			</property_base>
+		</property_base>
+	</edge_property>
+	<graph_property></graph_property>
+</Binary_interfaces_graph>
+</boost_serialization>
+

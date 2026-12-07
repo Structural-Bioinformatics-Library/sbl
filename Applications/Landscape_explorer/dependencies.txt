@@ -1,0 +1,35 @@
+Dependencies (from Landscape_explorer):
+
+-- in Core: 
+      Core/Module_base
+      Core/Molecular_covalent_structure
+      Core/Molecular_distances
+      Core/Molecular_potential_energy
+      Core/Multiple_archives_serialization
+      Core/Point_cloud_rigid_registration_3
+      Core/Real_value_function_minimizer
+      Core/Spatial_search
+      Core/Spherical_kernel_extension_3
+      Core/Triangulations_extensions_3
+      Core/Union_find
+-- in Models: 
+      Models/ConformationMoveset
+      Models/ConformationTraits
+      Models/ParticleAnnotator
+      Models/ParticleTraits
+      Models/PotentialEnergyParameters
+-- external: 
+      BLN
+      Boost
+      CGAL
+      Eigen
+      mpfi
+
+List of Modules:
+
+      Acceptance_test_module
+      Exploration_parameters_update_module
+      Record_new_sample_module
+      Sample_extender_module
+      Sample_selector_module
+      Stop_criterion_module

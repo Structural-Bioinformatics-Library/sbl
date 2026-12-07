@@ -1,0 +1,208 @@
+/**
+\sbl_new_IO_package{Multiple_archives_serialization, F. Cazals and T. Dreyfus, Boost based framework for serializing a data structure over multiple files.}
+*/
+
+/**
+\sbl_start_package_user_manual{Multiple_archives_serialization}
+
+\sbl_add_logo_legend{Multiple_archives_serialization}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+\section sec-serialization-intro Introduction
+
+This package aims to use the serialization paradigm of the Boost library for
+saving and reconstructing data on several files:
+
+-- the main archive, that is a xml file containing the main data structure
+
+-- the secondary archive, that is a plain text or binary file
+   containing secondary information mandatory for reconstructing the
+   data from the main archive.
+
+\section sec-serialization-boost Serialization from the Boost library
+
+For a complete description of the Serialization package of the Boost
+library, we refer the reader to the <a
+HREF="http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/index.html">
+Boost user manual </a>. The serialization is done on two steps:
+
+\li first, the description of the information of a data structure to
+save into / load from an archive.
+
+\li second, the description of the archive file that contains or will
+contain the information related to a data structure;
+
+For the first step, there are two ways for describing the serialization of a data:
+
+\li in the first version, the existing method
+boost::serialization::serialize is overloaded : this is called the
+non-intrusive serialization since the method is defined outside of the
+structure it serializes (see section \ref
+sec-serialization-examples-non-intrusive).
+
+\li in the second version, a method serialize has to be declared in
+the class itself : this is called the intrusive serialization (see
+section \ref sec-serialization-examples-splitted).
+
+Furthermore, it is possible to split the serialization onto two
+methods: one for loading (method load), and one for saving (method
+save). Examples of splitted serialization are given in the section
+\ref sec-serialization-examples-splitted .
+
+For the second step, Boost provides several archives corresponding to
+different file formats (binary, plain text, xml). To each format
+corresponds two type of archives: for loading (i.e input archives) and
+for saving (i.e output archives). The archives can be used in the same
+way as a stream with the operators \<\< and \>\>. However, for the xml
+archives, a name has to be associated to the data to serialize: this
+name is used as a tag in the xml file encapsulating the serialized
+data. To associate a name to a data, Boost provides the
+boost::serialization::make_nvp method. 
+
+\section sec-serialization-marchives Multiple Archives Serialization
+
+The two main classes are
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive for output archives
+and SBL::IO::T_Multiple_archives_serialization_xml_iarchive for input
+archives. These two classes are described in the following.
+
+\subsection sec-serialization-marchives-output Output
+
+In order to save in several archives a data structure, this package
+provides the class
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive<\sbl_tparam{DataType},
+\sbl_tparam{OutputArchive}, \sbl_tparam{IsLessData}> :
+
+\li the first template argument is the type of data that will be stored
+   in the secondary archive. When saving a data, an index is created
+   and associated to this data in a map from the data to its
+   index.
+
+\li the second template argument is the type of the second archive that
+   will contain the data. It is by default a text output archive, but
+   can be any kind of the boost output archive.
+
+\li the third template argument is an ordering over the data, since we
+   need to store them in a map. By default, it takes the natural
+   ordering over the data.
+
+An example of use of
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive is given in section
+\ref sec-serialization-examples-out-marchives .
+
+\subsubsection sec-serialization-marchives-output-construct Constructing the Archive
+
+There are three ways for creating an object of type SBL::IO::T_Multiple_archives_serialization_xml_oarchive<\sbl_tparam{DataType}, \sbl_tparam{OutputArchive}>:
+
+-- by giving output streams for the xml output archive and the secondary archive,
+
+-- by giving output streams only for the xml output archive,
+
+-- by giving another archive with already serialized data in the secondary archive.
+
+In the latter case, no secondary archive will be created, and all
+information on the data that are not stored in the xml output archive
+will be lost: this is useful when there is no need of reconstruction
+from the xml archive, and it is too heavy to save all the information
+of all data in the xml archive.
+
+
+\subsubsection sec-serialization-marchives-output-saving Saving the Data
+
+During the serialization of a data structure, the data is stored in a
+map with its serialization index, i.e an index identifying the data in
+the map. If a secondary archive exists, the data is also stored in
+this archive. Note that a unique index and a unique copy of each data
+is stored, even if the data exists in multiple copies. 
+
+It is also possible to call the method
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive::store_data for
+storing the data.
+
+\subsubsection sec-serialization-marchives-output-serializing Serializing the Data Structure
+
+This step is exactly the same as usual, except that the index of
+serializing objects of type \sbl_tparam{DataType} will be also
+saved. Since all the data has to be already stored, pointers and
+references over objects of type \sbl_tparam{DataType} are treated exactly
+in the same manner (that is not the case for the boost archives). Note
+that if one wants to serialize partially an object of type
+\sbl_tparam{DataType} in the xml archive (and not only its index), a
+mechanism exists for selecting the information to put in the xml
+archive in any case: the method SBL::IO::is_main_archive
+allows to determine if a given archive is the main one or not. In the
+serialization method of the class \sbl_tparam{DataType}, one should test
+the type of the archive using this method in order to select what are
+the information to put or not in the main archive.
+
+
+\subsection sec-serialization-marchives-input Input
+
+In order to load a data structure from several archives, this package
+provides the class
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive<\sbl_tparam{DataType},
+\sbl_tparam{OutputArchive}>. It works in the same manner as
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive, but with the
+following differences:
+
+-- the class uses a map from the indices to the objects of type
+   \sbl_tparam{DataType}. Since the indices are natural numbers from 0 to
+   n-1, n being the number of stored data, the map is a std
+   vector. When loading the data from the secondary archive, new
+   objects are created and pointers are stored in this vector, at the
+   position corresponding to their index. It is possible to access to
+   the set of all data with the method
+   SBL::IO::T_Multiple_archives_serialization_xml_iarchive::get_data that
+   fill a container of \sbl_tparam{DataType} using an output iterator.
+
+-- there is no possibility to use the class
+   SBL::IO::T_Multiple_archives_serialization_xml_iarchive without
+   secondary archive.
+
+An example of use of
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive is given in section
+\ref sec-serialization-examples-in-marchives
+
+\section sec-serialization-examples Examples
+
+\subsection sec-serialization-examples-non-intrusive Non Intrusive Serialization
+
+This example show how to serialize a simple data structure. First, it
+defines in a non intrusive way the serialization of the data
+structure. Then, in the main method, it saves the data in a xml
+archive, and then load from this xml archive the same data.
+
+\include example_xml_serialization_non_intrusive.cpp
+
+\subsection sec-serialization-examples-splitted Splitted Serialization
+
+This example show how to split the serialization of a simple data
+structure. First, it defines the save and load methods in the data
+structure. Then, in the main method, it saves the data in a xml
+archive, and then load from this xml archive the same data.
+
+\include example_xml_serialization_splitted.cpp
+
+\subsection sec-serialization-examples-out-marchives Output XML Archive
+
+This example shows how to save in two archives a simple data structure:
+a text archive will contain the list of serialized data to retain, and
+a xml archive will contain the main data structure where the
+serialized data is replaced by an index.
+
+\include example_multiple_archives_serialization_xml_oarchive.cpp
+
+\subsection sec-serialization-examples-in-marchives Input XML Archive
+
+This example shows how to load from two archives a simple data structure:
+a text archive contains the list of serialized data, and
+a xml archive contains the main data structure where the
+serialized data is replaced by an index.
+
+\include example_multiple_archives_serialization_xml_iarchive.cpp
+
+
+\sbl_end_package_user_manual{Multiple_archives_serialization}
+*/

@@ -1,0 +1,12 @@
+# segment
+model=boxd center=0,3,0 width=0,0,1  n=100
+# square
+model=boxd center=0,0 width=1,1  n=1000
+# 3D box
+model=boxd center=3,0,0 width=1,1,2  n=100
+# cross
+model=crossd center=-3,-3,-3 diam=10 n=100
+# 2D Gaussian
+model=gaussiand-aa center=-5,-5 variances=1,1 n=500
+# 3D Gaussian
+model=gaussiand-aa center=5,5,5 variances=2,2,20 n=500

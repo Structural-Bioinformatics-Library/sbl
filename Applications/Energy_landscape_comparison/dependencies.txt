@@ -1,0 +1,22 @@
+
+Dependencies (from Energy_landscape_comparison):
+
+-- in Core: 
+      Core/Earth_mover_distance
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Multiple_archives_serialization
+      Core/Point_cloud_rigid_registration_3
+      Core/Transition_graph_traits
+      Core/Union_find
+-- in Models: 
+      Models/SampleRepresentation
+-- external: 
+      Boost
+      CGAL
+      Eigen
+      mpfi
+
+List of Modules:
+
+      Earth_mover_distance_module

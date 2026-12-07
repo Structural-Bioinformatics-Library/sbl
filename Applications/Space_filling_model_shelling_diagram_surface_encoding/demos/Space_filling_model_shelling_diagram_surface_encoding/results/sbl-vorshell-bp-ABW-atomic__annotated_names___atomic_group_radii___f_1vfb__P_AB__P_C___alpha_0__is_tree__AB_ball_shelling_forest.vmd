@@ -1,0 +1,333 @@
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol1 [molinfo top]
+set molid(1) $mol1
+mol rename top {Shells_order_1}
+mol modselect 0 top  none
+graphics top color 0
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name NH2)"} else {set sblatomselect "(chain B and resid 102 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NH1)"} else {set sblatomselect "(chain B and resid 99 and name NH1)"}
+set sel [atomselect top " element N and name NH1"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CD)"} else {set sblatomselect "(chain B and resid 99 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 97 and name NH2)"} else {set sblatomselect "(chain B and resid 97 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 58 and name OD2)"} else {set sblatomselect "(chain B and resid 58 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name OD1)"} else {set sblatomselect "(chain B and resid 56 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name CG)"} else {set sblatomselect "(chain B and resid 56 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name CB)"} else {set sblatomselect "(chain B and resid 56 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CB)"} else {set sblatomselect "(chain B and resid 54 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CA)"} else {set sblatomselect "(chain B and resid 54 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name O)"} else {set sblatomselect "(chain B and resid 53 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name OH)"} else {set sblatomselect "(chain B and resid 32 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CE1)"} else {set sblatomselect "(chain B and resid 32 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name OG1)"} else {set sblatomselect "(chain B and resid 30 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name CB)"} else {set sblatomselect "(chain B and resid 30 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 28 and name CB)"} else {set sblatomselect "(chain B and resid 28 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 27 and name CB)"} else {set sblatomselect "(chain B and resid 27 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 27 and name CA)"} else {set sblatomselect "(chain B and resid 27 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 26 and name O)"} else {set sblatomselect "(chain B and resid 26 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name OG1)"} else {set sblatomselect "(chain A and resid 94 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name OG)"} else {set sblatomselect "(chain A and resid 93 and name OG)"}
+set sel [atomselect top " element O and name OG"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name CB)"} else {set sblatomselect "(chain A and resid 93 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name NE1)"} else {set sblatomselect "(chain A and resid 92 and name NE1)"}
+set sel [atomselect top " element N and name NE1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name CG2)"} else {set sblatomselect "(chain A and resid 53 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name OG1)"} else {set sblatomselect "(chain A and resid 53 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name CB)"} else {set sblatomselect "(chain A and resid 53 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 52 and name CG2)"} else {set sblatomselect "(chain A and resid 52 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 52 and name OG1)"} else {set sblatomselect "(chain A and resid 52 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name OH)"} else {set sblatomselect "(chain A and resid 49 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CZ)"} else {set sblatomselect "(chain A and resid 49 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name ND2)"} else {set sblatomselect "(chain A and resid 31 and name ND2)"}
+set sel [atomselect top " element N and name ND2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name OD1)"} else {set sblatomselect "(chain A and resid 31 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name NE2)"} else {set sblatomselect "(chain A and resid 30 and name NE2)"}
+set sel [atomselect top " element N and name NE2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CA)"} else {set sblatomselect "(chain A and resid 30 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 28 and name OD1)"} else {set sblatomselect "(chain A and resid 28 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 28 and name ND2)"} else {set sblatomselect "(chain A and resid 28 and name ND2)"}
+set sel [atomselect top " element N and name ND2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+mol modstyle 0 top vdw
+graphics top color 11
+mol modcolor 0 top "ColorID 11"
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol2 [molinfo top]
+set molid(2) $mol2
+mol rename top {Shells_order_2}
+mol modselect 0 top  none
+graphics top color 11
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name NH1)"} else {set sblatomselect "(chain B and resid 102 and name NH1)"}
+set sel [atomselect top " element N and name NH1"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name OD2)"} else {set sblatomselect "(chain B and resid 100 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CB)"} else {set sblatomselect "(chain B and resid 100 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NH2)"} else {set sblatomselect "(chain B and resid 99 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CZ)"} else {set sblatomselect "(chain B and resid 99 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NE)"} else {set sblatomselect "(chain B and resid 99 and name NE)"}
+set sel [atomselect top " element N and name NE"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name OD2)"} else {set sblatomselect "(chain B and resid 54 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name OD1)"} else {set sblatomselect "(chain B and resid 54 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CG)"} else {set sblatomselect "(chain B and resid 54 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name N)"} else {set sblatomselect "(chain B and resid 54 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name C)"} else {set sblatomselect "(chain B and resid 53 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CZ2)"} else {set sblatomselect "(chain B and resid 52 and name CZ2)"}
+set sel [atomselect top " element C and name CZ2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name NE1)"} else {set sblatomselect "(chain B and resid 52 and name NE1)"}
+set sel [atomselect top " element N and name NE1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CD1)"} else {set sblatomselect "(chain B and resid 52 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CG)"} else {set sblatomselect "(chain B and resid 52 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CZ)"} else {set sblatomselect "(chain B and resid 32 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CE2)"} else {set sblatomselect "(chain B and resid 32 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name O)"} else {set sblatomselect "(chain B and resid 31 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name CA)"} else {set sblatomselect "(chain B and resid 31 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name N)"} else {set sblatomselect "(chain B and resid 31 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name O)"} else {set sblatomselect "(chain B and resid 30 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name C)"} else {set sblatomselect "(chain B and resid 30 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name CG2)"} else {set sblatomselect "(chain A and resid 94 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name N)"} else {set sblatomselect "(chain A and resid 94 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name CA)"} else {set sblatomselect "(chain A and resid 93 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name N)"} else {set sblatomselect "(chain A and resid 93 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CZ2)"} else {set sblatomselect "(chain A and resid 92 and name CZ2)"}
+set sel [atomselect top " element C and name CZ2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CE2)"} else {set sblatomselect "(chain A and resid 92 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CE2)"} else {set sblatomselect "(chain A and resid 50 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CD2)"} else {set sblatomselect "(chain A and resid 50 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CB)"} else {set sblatomselect "(chain A and resid 50 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name O)"} else {set sblatomselect "(chain A and resid 50 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CE2)"} else {set sblatomselect "(chain A and resid 49 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name CG)"} else {set sblatomselect "(chain A and resid 31 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name CB)"} else {set sblatomselect "(chain A and resid 31 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CE1)"} else {set sblatomselect "(chain A and resid 30 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name ND1)"} else {set sblatomselect "(chain A and resid 30 and name ND1)"}
+set sel [atomselect top " element N and name ND1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name C)"} else {set sblatomselect "(chain A and resid 30 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CB)"} else {set sblatomselect "(chain A and resid 30 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+mol modstyle 0 top vdw
+graphics top color 0
+mol modcolor 0 top "ColorID 0"
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol3 [molinfo top]
+set molid(3) $mol3
+mol rename top {Shells_order_3}
+mol modselect 0 top  none
+graphics top color 0
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name OD1)"} else {set sblatomselect "(chain B and resid 100 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CG)"} else {set sblatomselect "(chain B and resid 100 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name O)"} else {set sblatomselect "(chain B and resid 100 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CA)"} else {set sblatomselect "(chain B and resid 100 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name N)"} else {set sblatomselect "(chain B and resid 100 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CG)"} else {set sblatomselect "(chain B and resid 99 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name CA)"} else {set sblatomselect "(chain B and resid 53 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name N)"} else {set sblatomselect "(chain B and resid 53 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CH2)"} else {set sblatomselect "(chain B and resid 52 and name CH2)"}
+set sel [atomselect top " element C and name CH2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CZ3)"} else {set sblatomselect "(chain B and resid 52 and name CZ3)"}
+set sel [atomselect top " element C and name CZ3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CE2)"} else {set sblatomselect "(chain B and resid 52 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CD2)"} else {set sblatomselect "(chain B and resid 52 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CB)"} else {set sblatomselect "(chain B and resid 52 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CD2)"} else {set sblatomselect "(chain B and resid 32 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CA)"} else {set sblatomselect "(chain B and resid 32 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name C)"} else {set sblatomselect "(chain B and resid 31 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 96 and name NH2)"} else {set sblatomselect "(chain A and resid 96 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 96 and name NE)"} else {set sblatomselect "(chain A and resid 96 and name NE)"}
+set sel [atomselect top " element N and name NE"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name O)"} else {set sblatomselect "(chain A and resid 93 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name C)"} else {set sblatomselect "(chain A and resid 93 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CH2)"} else {set sblatomselect "(chain A and resid 92 and name CH2)"}
+set sel [atomselect top " element C and name CH2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CZ3)"} else {set sblatomselect "(chain A and resid 92 and name CZ3)"}
+set sel [atomselect top " element C and name CZ3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CE3)"} else {set sblatomselect "(chain A and resid 92 and name CE3)"}
+set sel [atomselect top " element C and name CE3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CD2)"} else {set sblatomselect "(chain A and resid 92 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CA)"} else {set sblatomselect "(chain A and resid 92 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 91 and name O)"} else {set sblatomselect "(chain A and resid 91 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name OH)"} else {set sblatomselect "(chain A and resid 50 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CZ)"} else {set sblatomselect "(chain A and resid 50 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CD1)"} else {set sblatomselect "(chain A and resid 50 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CG)"} else {set sblatomselect "(chain A and resid 50 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name N)"} else {set sblatomselect "(chain A and resid 50 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CD2)"} else {set sblatomselect "(chain A and resid 49 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CE2)"} else {set sblatomselect "(chain A and resid 32 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name O)"} else {set sblatomselect "(chain A and resid 30 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CG)"} else {set sblatomselect "(chain A and resid 30 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+mol modstyle 0 top vdw
+graphics top color 10
+mol modcolor 0 top "ColorID 10"
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol4 [molinfo top]
+set molid(4) $mol4
+mol rename top {Shells_order_4}
+mol modselect 0 top  none
+graphics top color 10
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name CD)"} else {set sblatomselect "(chain B and resid 102 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name OH)"} else {set sblatomselect "(chain B and resid 101 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CZ)"} else {set sblatomselect "(chain B and resid 101 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CE2)"} else {set sblatomselect "(chain B and resid 101 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CE1)"} else {set sblatomselect "(chain B and resid 101 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CD2)"} else {set sblatomselect "(chain B and resid 101 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CD1)"} else {set sblatomselect "(chain B and resid 101 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CB)"} else {set sblatomselect "(chain B and resid 101 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name O)"} else {set sblatomselect "(chain B and resid 101 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name N)"} else {set sblatomselect "(chain B and resid 101 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CA)"} else {set sblatomselect "(chain B and resid 99 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name OE2)"} else {set sblatomselect "(chain B and resid 98 and name OE2)"}
+set sel [atomselect top " element O and name OE2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CD)"} else {set sblatomselect "(chain B and resid 98 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CG)"} else {set sblatomselect "(chain B and resid 98 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name O)"} else {set sblatomselect "(chain B and resid 98 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CE3)"} else {set sblatomselect "(chain B and resid 52 and name CE3)"}
+set sel [atomselect top " element C and name CE3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 33 and name N)"} else {set sblatomselect "(chain B and resid 33 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name C)"} else {set sblatomselect "(chain B and resid 32 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CE1)"} else {set sblatomselect "(chain A and resid 50 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CB)"} else {set sblatomselect "(chain A and resid 49 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name OH)"} else {set sblatomselect "(chain A and resid 32 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CZ)"} else {set sblatomselect "(chain A and resid 32 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CE1)"} else {set sblatomselect "(chain A and resid 32 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CD2)"} else {set sblatomselect "(chain A and resid 32 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CG)"} else {set sblatomselect "(chain A and resid 32 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CD1)"} else {set sblatomselect "(chain A and resid 32 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+mol modstyle 0 top vdw
+graphics top color 7
+mol modcolor 0 top "ColorID 7"
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol5 [molinfo top]
+set molid(5) $mol5
+mol rename top {Shells_order_5}
+mol modselect 0 top  none
+graphics top color 7
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 33 and name CA)"} else {set sblatomselect "(chain B and resid 33 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CB)"} else {set sblatomselect "(chain B and resid 98 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 91 and name CB)"} else {set sblatomselect "(chain A and resid 91 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+mol modstyle 0 top vdw
+graphics top color 5
+mol modcolor 0 top "ColorID 5"

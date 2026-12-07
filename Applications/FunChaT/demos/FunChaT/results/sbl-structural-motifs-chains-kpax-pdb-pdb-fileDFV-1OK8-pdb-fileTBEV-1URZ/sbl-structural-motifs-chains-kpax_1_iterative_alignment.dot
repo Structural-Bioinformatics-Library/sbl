@@ -1,0 +1,1826 @@
+graph Alignment{
+rankdir=LR;
+V0[label="R", shape="rectangle", style="filled", fillcolor="green"];
+U0[label="R", shape="rectangle", style="filled", fillcolor="red"];
+{rank=same; V0; U0; V0 -- U0 [style="dotted"];}
+V1[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V0 -- V1;
+U1[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U0 -- U1;
+{rank=same; V1; U1; V1 -- U1 [style="dotted"];}
+V2[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V1 -- V2;
+U2[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U1 -- U2;
+{rank=same; V2; U2; V2 -- U2 [style="dotted"];}
+V3[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V2 -- V3;
+U3[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U2 -- U3;
+{rank=same; V3; U3; V3 -- U3 [style="dotted"];}
+V4[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V3 -- V4;
+U4[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U3 -- U4;
+{rank=same; V4; U4; V4 -- U4 [style="dotted"];}
+V5[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V4 -- V5;
+U5[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U4 -- U5;
+{rank=same; V5; U5; V5 -- U5 [style="dotted"];}
+V6[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V5 -- V6;
+U6[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U5 -- U6;
+{rank=same; V6; U6; V6 -- U6 [style="dotted"];}
+V7[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V6 -- V7;
+U7[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U6 -- U7;
+{rank=same; V7; U7; V7 -- U7 [style="dotted"];}
+V8[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V7 -- V8;
+U8[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U7 -- U8;
+{rank=same; V8; U8; V8 -- U8 [style="dotted"];}
+V9[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V8 -- V9;
+U9[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U8 -- U9;
+{rank=same; V9; U9; V9 -- U9 [style="dotted"];}
+V10[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V9 -- V10;
+U10[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U9 -- U10;
+{rank=same; V10; U10; V10 -- U10 [style="dotted"];}
+V11[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V10 -- V11;
+U11[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U10 -- U11;
+{rank=same; V11; U11; V11 -- U11 [style="dotted"];}
+V12[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V11 -- V12;
+U12[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U11 -- U12;
+{rank=same; V12; U12; V12 -- U12 [style="dotted"];}
+V13[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V12 -- V13;
+U13[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U12 -- U13;
+{rank=same; V13; U13; V13 -- U13 [style="dotted"];}
+V14[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V13 -- V14;
+U14[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U13 -- U14;
+{rank=same; V14; U14; V14 -- U14 [style="dotted"];}
+V15[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V14 -- V15;
+U15[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U14 -- U15;
+{rank=same; V15; U15; V15 -- U15 [style="dotted"];}
+V16[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V15 -- V16;
+U16[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U15 -- U16;
+{rank=same; V16; U16; V16 -- U16 [style="dotted"];}
+V17[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V16 -- V17;
+U17[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U16 -- U17;
+{rank=same; V17; U17; V17 -- U17 [style="dotted"];}
+V18[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V17 -- V18;
+U18[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U17 -- U18;
+{rank=same; V18; U18; V18 -- U18 [style="dotted"];}
+V19[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V18 -- V19;
+U19[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U18 -- U19;
+{rank=same; V19; U19; V19 -- U19 [style="dotted"];}
+V20[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V19 -- V20;
+U20[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U19 -- U20;
+{rank=same; V20; U20; V20 -- U20 [style="dotted"];}
+V21[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V20 -- V21;
+U21[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U20 -- U21;
+{rank=same; V21; U21; V21 -- U21 [style="dotted"];}
+V22[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V21 -- V22;
+U22[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U21 -- U22;
+{rank=same; V22; U22; V22 -- U22 [style="dotted"];}
+V23[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V22 -- V23;
+U23[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U22 -- U23;
+{rank=same; V23; U23; V23 -- U23 [style="dotted"];}
+V24[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V23 -- V24;
+U24[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U23 -- U24;
+{rank=same; V24; U24; V24 -- U24 [style="dotted"];}
+V25[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V24 -- V25;
+U25[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U24 -- U25;
+{rank=same; V25; U25; V25 -- U25 [style="dotted"];}
+V26[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V25 -- V26;
+U26[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U25 -- U26;
+{rank=same; V26; U26; V26 -- U26 [style="dotted"];}
+V27[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V26 -- V27;
+U27[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U26 -- U27;
+{rank=same; V27; U27; V27 -- U27 [style="dotted"];}
+V28[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V27 -- V28;
+U28[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U27 -- U28;
+{rank=same; V28; U28; V28 -- U28 [style="dotted"];}
+V29[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V28 -- V29;
+U29[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U28 -- U29;
+{rank=same; V29; U29; V29 -- U29 [style="dotted"];}
+V30[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V29 -- V30;
+U30[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U29 -- U30;
+{rank=same; V30; U30; V30 -- U30 [style="dotted"];}
+V31[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V30 -- V31;
+U31[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U30 -- U31;
+{rank=same; V31; U31; V31 -- U31 [style="dotted"];}
+V32[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V31 -- V32;
+U32[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U31 -- U32;
+{rank=same; V32; U32; V32 -- U32 [style="dotted"];}
+V33[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V32 -- V33;
+U33[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U32 -- U33;
+{rank=same; V33; U33; V33 -- U33 [style="dotted"];}
+V34[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V33 -- V34;
+U34[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U33 -- U34;
+{rank=same; V34; U34; V34 -- U34 [style="dotted"];}
+V35[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V34 -- V35;
+U35[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U34 -- U35;
+{rank=same; V35; U35; V35 -- U35 [style="dotted"];}
+V36[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V35 -- V36;
+U36[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U35 -- U36;
+{rank=same; V36; U36; V36 -- U36 [style="dotted"];}
+V37[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V36 -- V37;
+U37[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U36 -- U37;
+{rank=same; V37; U37; V37 -- U37 [style="dotted"];}
+V38[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V37 -- V38;
+U38[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U37 -- U38;
+{rank=same; V38; U38; V38 -- U38 [style="dotted"];}
+V39[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V38 -- V39;
+U39[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U38 -- U39;
+{rank=same; V39; U39; V39 -- U39 [style="dotted"];}
+V40[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V39 -- V40;
+U40[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U39 -- U40;
+{rank=same; V40; U40; V40 -- U40 [style="dotted"];}
+V41[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V40 -- V41;
+U41[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U40 -- U41;
+{rank=same; V41; U41; V41 -- U41 [style="dotted"];}
+V42[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V41 -- V42;
+U42[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U41 -- U42;
+{rank=same; V42; U42; V42 -- U42 [style="dotted"];}
+V43[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V42 -- V43;
+U43[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U42 -- U43;
+{rank=same; V43; U43; V43 -- U43 [style="dotted"];}
+V44[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V43 -- V44;
+U44[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U43 -- U44;
+{rank=same; V44; U44; V44 -- U44 [style="dotted"];}
+V45[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V44 -- V45;
+U45[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U44 -- U45;
+{rank=same; V45; U45; V45 -- U45 [style="dotted"];}
+V46[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V45 -- V46;
+U46[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U45 -- U46;
+{rank=same; V46; U46; V46 -- U46 [style="dotted"];}
+V47[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V46 -- V47;
+U47[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U46 -- U47;
+{rank=same; V47; U47; V47 -- U47 [style="dotted"];}
+V48[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V47 -- V48;
+U48[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U47 -- U48;
+{rank=same; V48; U48; V48 -- U48 [style="dotted"];}
+V49[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V48 -- V49;
+U49[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U48 -- U49;
+{rank=same; V49; U49; V49 -- U49 [style="dotted"];}
+V50[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V49 -- V50;
+U50[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U49 -- U50;
+{rank=same; V50; U50; V50 -- U50 [style="dotted"];}
+V51[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V50 -- V51;
+U51[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U50 -- U51;
+{rank=same; V51; U51; V51 -- U51 [style="dotted"];}
+V52[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V51 -- V52;
+U52[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U51 -- U52;
+{rank=same; V52; U52; V52 -- U52 [style="dotted"];}
+V53[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V52 -- V53;
+U53[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U52 -- U53;
+{rank=same; V53; U53; V53 -- U53 [style="dotted"];}
+V54[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V53 -- V54;
+U54[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U53 -- U54;
+{rank=same; V54; U54; V54 -- U54 [style="dotted"];}
+V55[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V54 -- V55;
+U55[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U54 -- U55;
+{rank=same; V55; U55; V55 -- U55 [style="dotted"];}
+V56[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V55 -- V56;
+U56[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U55 -- U56;
+{rank=same; V56; U56; V56 -- U56 [style="dotted"];}
+V57[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V56 -- V57;
+U57[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U56 -- U57;
+{rank=same; V57; U57; V57 -- U57 [style="dotted"];}
+V58[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V57 -- V58;
+U58[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U57 -- U58;
+{rank=same; V58; U58; V58 -- U58 [style="dotted"];}
+V59[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V58 -- V59;
+U59[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U58 -- U59;
+{rank=same; V59; U59; V59 -- U59 [style="dotted"];}
+V60[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V59 -- V60;
+U60[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U59 -- U60;
+{rank=same; V60; U60; V60 -- U60 [style="dotted"];}
+V61[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V60 -- V61;
+U61[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U60 -- U61;
+{rank=same; V61; U61; V61 -- U61 [style="dotted"];}
+V62[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V61 -- V62;
+U62[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U61 -- U62;
+{rank=same; V62; U62; V62 -- U62 [style="dotted"];}
+V63[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V62 -- V63;
+U63[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U62 -- U63;
+{rank=same; V63; U63; V63 -- U63 [style="dotted"];}
+V64[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V63 -- V64;
+U64[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U63 -- U64;
+{rank=same; V64; U64; V64 -- U64 [style="dotted"];}
+V65[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V64 -- V65;
+U65[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U64 -- U65;
+{rank=same; V65; U65; V65 -- U65 [style="dotted"];}
+V66[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V65 -- V66;
+U66[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U65 -- U66;
+{rank=same; V66; U66; V66 -- U66 [style="dotted"];}
+V67[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V66 -- V67;
+U67[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U66 -- U67;
+{rank=same; V67; U67; V67 -- U67 [style="dotted"];}
+V68[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V67 -- V68;
+U68[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U67 -- U68;
+{rank=same; V68; U68; V68 -- U68 [style="dotted"];}
+V69[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V68 -- V69;
+U69[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U68 -- U69;
+{rank=same; V69; U69; V69 -- U69 [style="dotted"];}
+V70[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V69 -- V70;
+U70[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U69 -- U70;
+{rank=same; V70; U70; V70 -- U70 [style="dotted"];}
+V71[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V70 -- V71;
+U71[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U70 -- U71;
+{rank=same; V71; U71; V71 -- U71 [style="dotted"];}
+V72[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V71 -- V72;
+U72[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U71 -- U72;
+{rank=same; V72; U72; V72 -- U72 [style="dotted"];}
+V73[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V72 -- V73;
+U73[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U72 -- U73;
+{rank=same; V73; U73; V73 -- U73 [style="dotted"];}
+V74[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V73 -- V74;
+U74[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U73 -- U74;
+{rank=same; V74; U74; V74 -- U74 [style="dotted"];}
+V75[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V74 -- V75;
+U75[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U74 -- U75;
+{rank=same; V75; U75; V75 -- U75 [style="dotted"];}
+V76[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V75 -- V76;
+U76[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U75 -- U76;
+{rank=same; V76; U76; V76 -- U76 [style="dotted"];}
+V77[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V76 -- V77;
+U77[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U76 -- U77;
+{rank=same; V77; U77; V77 -- U77 [style="dotted"];}
+V78[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V77 -- V78;
+U78[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U77 -- U78;
+{rank=same; V78; U78; V78 -- U78 [style="dotted"];}
+V79[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V78 -- V79;
+U79[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U78 -- U79;
+{rank=same; V79; U79; V79 -- U79 [style="dotted"];}
+V80[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V79 -- V80;
+U80[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U79 -- U80;
+{rank=same; V80; U80; V80 -- U80 [style="dotted"];}
+V81[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V80 -- V81;
+U81[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U80 -- U81;
+{rank=same; V81; U81; V81 -- U81 [style="dotted"];}
+V82[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V81 -- V82;
+U82[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U81 -- U82;
+{rank=same; V82; U82; V82 -- U82 [style="dotted"];}
+V83[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V82 -- V83;
+U83[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U82 -- U83;
+{rank=same; V83; U83; V83 -- U83 [style="dotted"];}
+V84[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V83 -- V84;
+U84[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U83 -- U84;
+{rank=same; V84; U84; V84 -- U84 [style="dotted"];}
+V85[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V84 -- V85;
+U85[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U84 -- U85;
+{rank=same; V85; U85; V85 -- U85 [style="dotted"];}
+V86[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V85 -- V86;
+U86[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U85 -- U86;
+{rank=same; V86; U86; V86 -- U86 [style="dotted"];}
+V87[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V86 -- V87;
+U87[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U86 -- U87;
+{rank=same; V87; U87; V87 -- U87 [style="dotted"];}
+V88[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V87 -- V88;
+U88[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U87 -- U88;
+{rank=same; V88; U88; V88 -- U88 [style="dotted"];}
+V89[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V88 -- V89;
+U89[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U88 -- U89;
+{rank=same; V89; U89; V89 -- U89 [style="dotted"];}
+V90[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V89 -- V90;
+U90[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U89 -- U90;
+{rank=same; V90; U90; V90 -- U90 [style="dotted"];}
+V91[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V90 -- V91;
+U91[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U90 -- U91;
+{rank=same; V91; U91; V91 -- U91 [style="dotted"];}
+V92[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V91 -- V92;
+U92[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U91 -- U92;
+{rank=same; V92; U92; V92 -- U92 [style="dotted"];}
+V93[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V92 -- V93;
+U93[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U92 -- U93;
+{rank=same; V93; U93; V93 -- U93 [style="dotted"];}
+V94[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V93 -- V94;
+U94[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U93 -- U94;
+{rank=same; V94; U94; V94 -- U94 [style="dotted"];}
+V95[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V94 -- V95;
+U95[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U94 -- U95;
+{rank=same; V95; U95; V95 -- U95 [style="dotted"];}
+V96[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V95 -- V96;
+U96[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U95 -- U96;
+{rank=same; V96; U96; V96 -- U96 [style="dotted"];}
+V97[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V96 -- V97;
+U97[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U96 -- U97;
+{rank=same; V97; U97; V97 -- U97 [style="dotted"];}
+V98[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V97 -- V98;
+U98[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U97 -- U98;
+{rank=same; V98; U98; V98 -- U98 [style="dotted"];}
+V99[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V98 -- V99;
+U99[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U98 -- U99;
+{rank=same; V99; U99; V99 -- U99 [style="dotted"];}
+V100[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V99 -- V100;
+U100[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U99 -- U100;
+{rank=same; V100; U100; V100 -- U100 [style="dotted"];}
+V101[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V100 -- V101;
+U101[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U100 -- U101;
+{rank=same; V101; U101; V101 -- U101 [style="dotted"];}
+V102[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V101 -- V102;
+U102[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U101 -- U102;
+{rank=same; V102; U102; V102 -- U102 [style="dotted"];}
+V103[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V102 -- V103;
+U103[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U102 -- U103;
+{rank=same; V103; U103; V103 -- U103 [style="dotted"];}
+V104[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V103 -- V104;
+U104[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U103 -- U104;
+{rank=same; V104; U104; V104 -- U104 [style="dotted"];}
+V105[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V104 -- V105;
+U105[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U104 -- U105;
+{rank=same; V105; U105; V105 -- U105 [style="dotted"];}
+V106[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V105 -- V106;
+U106[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U105 -- U106;
+{rank=same; V106; U106; V106 -- U106 [style="dotted"];}
+V107[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V106 -- V107;
+U107[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U106 -- U107;
+{rank=same; V107; U107; V107 -- U107 [style="dotted"];}
+V108[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V107 -- V108;
+U108[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U107 -- U108;
+{rank=same; V108; U108; V108 -- U108 [style="dotted"];}
+V109[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V108 -- V109;
+U109[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U108 -- U109;
+{rank=same; V109; U109; V109 -- U109 [style="dotted"];}
+V110[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V109 -- V110;
+U110[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U109 -- U110;
+{rank=same; V110; U110; V110 -- U110 [style="dotted"];}
+V111[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V110 -- V111;
+U111[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U110 -- U111;
+{rank=same; V111; U111; V111 -- U111 [style="dotted"];}
+V112[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V111 -- V112;
+U112[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U111 -- U112;
+{rank=same; V112; U112; V112 -- U112 [style="dotted"];}
+V113[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V112 -- V113;
+U113[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U112 -- U113;
+{rank=same; V113; U113; V113 -- U113 [style="dotted"];}
+V114[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V113 -- V114;
+U114[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U113 -- U114;
+{rank=same; V114; U114; V114 -- U114 [style="dotted"];}
+V115[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V114 -- V115;
+U115[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U114 -- U115;
+{rank=same; V115; U115; V115 -- U115 [style="dotted"];}
+V116[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V115 -- V116;
+U116[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U115 -- U116;
+{rank=same; V116; U116; V116 -- U116 [style="dotted"];}
+V117[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V116 -- V117;
+U117[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U116 -- U117;
+{rank=same; V117; U117; V117 -- U117 [style="dotted"];}
+V118[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V117 -- V118;
+U118[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U117 -- U118;
+{rank=same; V118; U118; V118 -- U118 [style="dotted"];}
+V119[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V118 -- V119;
+U119[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U118 -- U119;
+{rank=same; V119; U119; V119 -- U119 [style="dotted"];}
+V120[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V119 -- V120;
+U120[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U119 -- U120;
+{rank=same; V120; U120; V120 -- U120 [style="dotted"];}
+V121[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V120 -- V121;
+U121[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U120 -- U121;
+{rank=same; V121; U121; V121 -- U121 [style="dotted"];}
+V122[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V121 -- V122;
+U122[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U121 -- U122;
+{rank=same; V122; U122; V122 -- U122 [style="dotted"];}
+V123[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V122 -- V123;
+U123[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U122 -- U123;
+{rank=same; V123; U123; V123 -- U123 [style="dotted"];}
+V124[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V123 -- V124;
+U124[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U123 -- U124;
+{rank=same; V124; U124; V124 -- U124 [style="dotted"];}
+V125[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V124 -- V125;
+U125[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U124 -- U125;
+{rank=same; V125; U125; V125 -- U125 [style="dotted"];}
+V126[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V125 -- V126;
+U126[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U125 -- U126;
+{rank=same; V126; U126; V126 -- U126 [style="dotted"];}
+V127[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V126 -- V127;
+U127[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U126 -- U127;
+{rank=same; V127; U127; V127 -- U127 [style="dotted"];}
+V128[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V127 -- V128;
+U128[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U127 -- U128;
+{rank=same; V128; U128; V128 -- U128 [style="dotted"];}
+V129[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V128 -- V129;
+U129[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U128 -- U129;
+{rank=same; V129; U129; V129 -- U129 [style="dotted"];}
+V130[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V129 -- V130;
+U130[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U129 -- U130;
+{rank=same; V130; U130; V130 -- U130 [style="dotted"];}
+V131[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V130 -- V131;
+U131[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U130 -- U131;
+{rank=same; V131; U131; V131 -- U131 [style="dotted"];}
+V132[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V131 -- V132;
+U132[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U131 -- U132;
+{rank=same; V132; U132; V132 -- U132 [style="dotted"];}
+V133[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V132 -- V133;
+U133[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U132 -- U133;
+{rank=same; V133; U133; V133 -- U133 [style="dotted"];}
+V134[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V133 -- V134;
+U134[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U133 -- U134;
+{rank=same; V134; U134; V134 -- U134 [style="dotted"];}
+V135[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V134 -- V135;
+U135[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U134 -- U135;
+{rank=same; V135; U135; V135 -- U135 [style="dotted"];}
+V136[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V135 -- V136;
+U136[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U135 -- U136;
+{rank=same; V136; U136; V136 -- U136 [style="dotted"];}
+V137[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V136 -- V137;
+U137[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U136 -- U137;
+{rank=same; V137; U137; V137 -- U137 [style="dotted"];}
+V138[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V137 -- V138;
+U138[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U137 -- U138;
+{rank=same; V138; U138; V138 -- U138 [style="dotted"];}
+V139[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V138 -- V139;
+U139[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U138 -- U139;
+{rank=same; V139; U139; V139 -- U139 [style="dotted"];}
+V140[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V139 -- V140;
+U140[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U139 -- U140;
+{rank=same; V140; U140; V140 -- U140 [style="dotted"];}
+V141[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V140 -- V141;
+U141[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U140 -- U141;
+{rank=same; V141; U141; V141 -- U141 [style="dotted"];}
+V142[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V141 -- V142;
+U142[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U141 -- U142;
+{rank=same; V142; U142; V142 -- U142 [style="dotted"];}
+V143[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V142 -- V143;
+U143[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U142 -- U143;
+{rank=same; V143; U143; V143 -- U143 [style="dotted"];}
+V144[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V143 -- V144;
+U144[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U143 -- U144;
+{rank=same; V144; U144; V144 -- U144 [style="dotted"];}
+V145[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V144 -- V145;
+U145[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U144 -- U145;
+{rank=same; V145; U145; V145 -- U145 [style="dotted"];}
+V146[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V145 -- V146;
+U146[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U145 -- U146;
+{rank=same; V146; U146; V146 -- U146 [style="dotted"];}
+V147[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V146 -- V147;
+U147[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U146 -- U147;
+{rank=same; V147; U147; V147 -- U147 [style="dotted"];}
+V148[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V147 -- V148;
+U148[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U147 -- U148;
+{rank=same; V148; U148; V148 -- U148 [style="dotted"];}
+V149[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V148 -- V149;
+U149[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U148 -- U149;
+{rank=same; V149; U149; V149 -- U149 [style="dotted"];}
+V150[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V149 -- V150;
+U150[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U149 -- U150;
+{rank=same; V150; U150; V150 -- U150 [style="dotted"];}
+V151[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V150 -- V151;
+U151[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U150 -- U151;
+{rank=same; V151; U151; V151 -- U151 [style="dotted"];}
+V152[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V151 -- V152;
+U152[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U151 -- U152;
+{rank=same; V152; U152; V152 -- U152 [style="dotted"];}
+V153[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V152 -- V153;
+U153[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U152 -- U153;
+{rank=same; V153; U153; V153 -- U153 [style="dotted"];}
+V154[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V153 -- V154;
+U154[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U153 -- U154;
+{rank=same; V154; U154; V154 -- U154 [style="dotted"];}
+V155[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V154 -- V155;
+U155[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U154 -- U155;
+{rank=same; V155; U155; V155 -- U155 [style="dotted"];}
+V156[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V155 -- V156;
+U156[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U155 -- U156;
+{rank=same; V156; U156; V156 -- U156 [style="dotted"];}
+V157[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V156 -- V157;
+U157[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U156 -- U157;
+{rank=same; V157; U157; V157 -- U157 [style="dotted"];}
+V158[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V157 -- V158;
+U158[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U157 -- U158;
+{rank=same; V158; U158; V158 -- U158 [style="dotted"];}
+V159[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V158 -- V159;
+U159[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U158 -- U159;
+{rank=same; V159; U159; V159 -- U159 [style="dotted"];}
+V160[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V159 -- V160;
+U160[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U159 -- U160;
+{rank=same; V160; U160; V160 -- U160 [style="dotted"];}
+V161[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V160 -- V161;
+U161[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U160 -- U161;
+{rank=same; V161; U161; V161 -- U161 [style="dotted"];}
+V162[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V161 -- V162;
+U162[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U161 -- U162;
+{rank=same; V162; U162; V162 -- U162 [style="dotted"];}
+V163[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V162 -- V163;
+U163[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U162 -- U163;
+{rank=same; V163; U163; V163 -- U163 [style="dotted"];}
+V164[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V163 -- V164;
+U164[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U163 -- U164;
+{rank=same; V164; U164; V164 -- U164 [style="dotted"];}
+V165[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V164 -- V165;
+U165[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U164 -- U165;
+{rank=same; V165; U165; V165 -- U165 [style="dotted"];}
+V166[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V165 -- V166;
+U166[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U165 -- U166;
+{rank=same; V166; U166; V166 -- U166 [style="dotted"];}
+V167[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V166 -- V167;
+U167[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U166 -- U167;
+{rank=same; V167; U167; V167 -- U167 [style="dotted"];}
+V168[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V167 -- V168;
+U168[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U167 -- U168;
+{rank=same; V168; U168; V168 -- U168 [style="dotted"];}
+V169[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V168 -- V169;
+U169[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U168 -- U169;
+{rank=same; V169; U169; V169 -- U169 [style="dotted"];}
+V170[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V169 -- V170;
+U170[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U169 -- U170;
+{rank=same; V170; U170; V170 -- U170 [style="dotted"];}
+V171[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V170 -- V171;
+U171[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U170 -- U171;
+{rank=same; V171; U171; V171 -- U171 [style="dotted"];}
+V172[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V171 -- V172;
+U172[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U171 -- U172;
+{rank=same; V172; U172; V172 -- U172 [style="dotted"];}
+V173[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V172 -- V173;
+U173[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U172 -- U173;
+{rank=same; V173; U173; V173 -- U173 [style="dotted"];}
+V174[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V173 -- V174;
+U174[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U173 -- U174;
+{rank=same; V174; U174; V174 -- U174 [style="dotted"];}
+V175[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V174 -- V175;
+U175[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U174 -- U175;
+{rank=same; V175; U175; V175 -- U175 [style="dotted"];}
+V176[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V175 -- V176;
+U176[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U175 -- U176;
+{rank=same; V176; U176; V176 -- U176 [style="dotted"];}
+V177[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V176 -- V177;
+U177[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U176 -- U177;
+{rank=same; V177; U177; V177 -- U177 [style="dotted"];}
+V178[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V177 -- V178;
+U178[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U177 -- U178;
+{rank=same; V178; U178; V178 -- U178 [style="dotted"];}
+V179[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V178 -- V179;
+U179[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U178 -- U179;
+{rank=same; V179; U179; V179 -- U179 [style="dotted"];}
+V180[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V179 -- V180;
+U180[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U179 -- U180;
+{rank=same; V180; U180; V180 -- U180 [style="dotted"];}
+V181[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V180 -- V181;
+U181[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U180 -- U181;
+{rank=same; V181; U181; V181 -- U181 [style="dotted"];}
+V182[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V181 -- V182;
+U182[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U181 -- U182;
+{rank=same; V182; U182; V182 -- U182 [style="dotted"];}
+V183[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V182 -- V183;
+U183[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U182 -- U183;
+{rank=same; V183; U183; V183 -- U183 [style="dotted"];}
+V184[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V183 -- V184;
+U184[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U183 -- U184;
+{rank=same; V184; U184; V184 -- U184 [style="dotted"];}
+V185[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V184 -- V185;
+U185[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U184 -- U185;
+{rank=same; V185; U185; V185 -- U185 [style="dotted"];}
+V186[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V185 -- V186;
+U186[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U185 -- U186;
+{rank=same; V186; U186; V186 -- U186 [style="dotted"];}
+V187[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V186 -- V187;
+U187[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U186 -- U187;
+{rank=same; V187; U187; V187 -- U187 [style="dotted"];}
+V188[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V187 -- V188;
+U188[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U187 -- U188;
+{rank=same; V188; U188; V188 -- U188 [style="dotted"];}
+V189[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V188 -- V189;
+U189[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U188 -- U189;
+{rank=same; V189; U189; V189 -- U189 [style="dotted"];}
+V190[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V189 -- V190;
+U190[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U189 -- U190;
+{rank=same; V190; U190; V190 -- U190 [style="dotted"];}
+V191[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V190 -- V191;
+U191[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U190 -- U191;
+{rank=same; V191; U191; V191 -- U191 [style="dotted"];}
+V192[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V191 -- V192;
+U192[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U191 -- U192;
+{rank=same; V192; U192; V192 -- U192 [style="dotted"];}
+V193[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V192 -- V193;
+U193[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U192 -- U193;
+{rank=same; V193; U193; V193 -- U193 [style="dotted"];}
+V194[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V193 -- V194;
+U194[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U193 -- U194;
+{rank=same; V194; U194; V194 -- U194 [style="dotted"];}
+V195[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V194 -- V195;
+U195[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U194 -- U195;
+{rank=same; V195; U195; V195 -- U195 [style="dotted"];}
+V196[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V195 -- V196;
+U196[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U195 -- U196;
+{rank=same; V196; U196; V196 -- U196 [style="dotted"];}
+V197[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V196 -- V197;
+U197[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U196 -- U197;
+{rank=same; V197; U197; V197 -- U197 [style="dotted"];}
+V198[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V197 -- V198;
+U198[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U197 -- U198;
+{rank=same; V198; U198; V198 -- U198 [style="dotted"];}
+V199[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V198 -- V199;
+U199[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U198 -- U199;
+{rank=same; V199; U199; V199 -- U199 [style="dotted"];}
+V200[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V199 -- V200;
+U200[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U199 -- U200;
+{rank=same; V200; U200; V200 -- U200 [style="dotted"];}
+V201[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V200 -- V201;
+U201[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U200 -- U201;
+{rank=same; V201; U201; V201 -- U201 [style="dotted"];}
+V202[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V201 -- V202;
+U202[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U201 -- U202;
+{rank=same; V202; U202; V202 -- U202 [style="dotted"];}
+V203[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V202 -- V203;
+U203[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U202 -- U203;
+{rank=same; V203; U203; V203 -- U203 [style="dotted"];}
+V204[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V203 -- V204;
+U204[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U203 -- U204;
+{rank=same; V204; U204; V204 -- U204 [style="dotted"];}
+V205[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V204 -- V205;
+U205[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U204 -- U205;
+{rank=same; V205; U205; V205 -- U205 [style="dotted"];}
+V206[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V205 -- V206;
+U206[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U205 -- U206;
+{rank=same; V206; U206; V206 -- U206 [style="dotted"];}
+V207[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V206 -- V207;
+U207[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U206 -- U207;
+{rank=same; V207; U207; V207 -- U207 [style="dotted"];}
+V208[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V207 -- V208;
+U208[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U207 -- U208;
+{rank=same; V208; U208; V208 -- U208 [style="dotted"];}
+V209[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V208 -- V209;
+U209[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U208 -- U209;
+{rank=same; V209; U209; V209 -- U209 [style="dotted"];}
+V210[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V209 -- V210;
+U210[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U209 -- U210;
+{rank=same; V210; U210; V210 -- U210 [style="dotted"];}
+V211[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V210 -- V211;
+U211[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U210 -- U211;
+{rank=same; V211; U211; V211 -- U211 [style="dotted"];}
+V212[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V211 -- V212;
+U212[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U211 -- U212;
+{rank=same; V212; U212; V212 -- U212 [style="dotted"];}
+V213[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V212 -- V213;
+U213[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U212 -- U213;
+{rank=same; V213; U213; V213 -- U213 [style="dotted"];}
+V214[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V213 -- V214;
+U214[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U213 -- U214;
+{rank=same; V214; U214; V214 -- U214 [style="dotted"];}
+V215[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V214 -- V215;
+U215[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U214 -- U215;
+{rank=same; V215; U215; V215 -- U215 [style="dotted"];}
+V216[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V215 -- V216;
+U216[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U215 -- U216;
+{rank=same; V216; U216; V216 -- U216 [style="dotted"];}
+V217[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V216 -- V217;
+U217[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U216 -- U217;
+{rank=same; V217; U217; V217 -- U217 [style="dotted"];}
+V218[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V217 -- V218;
+U218[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U217 -- U218;
+{rank=same; V218; U218; V218 -- U218 [style="dotted"];}
+V219[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V218 -- V219;
+U219[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U218 -- U219;
+{rank=same; V219; U219; V219 -- U219 [style="dotted"];}
+V220[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V219 -- V220;
+U220[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U219 -- U220;
+{rank=same; V220; U220; V220 -- U220 [style="dotted"];}
+V221[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V220 -- V221;
+U221[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U220 -- U221;
+{rank=same; V221; U221; V221 -- U221 [style="dotted"];}
+V222[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V221 -- V222;
+U222[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U221 -- U222;
+{rank=same; V222; U222; V222 -- U222 [style="dotted"];}
+V223[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V222 -- V223;
+U223[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U222 -- U223;
+{rank=same; V223; U223; V223 -- U223 [style="dotted"];}
+V224[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V223 -- V224;
+U224[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U223 -- U224;
+{rank=same; V224; U224; V224 -- U224 [style="dotted"];}
+V225[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V224 -- V225;
+U225[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U224 -- U225;
+{rank=same; V225; U225; V225 -- U225 [style="dotted"];}
+V226[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V225 -- V226;
+U226[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U225 -- U226;
+{rank=same; V226; U226; V226 -- U226 [style="dotted"];}
+V227[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V226 -- V227;
+U227[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U226 -- U227;
+{rank=same; V227; U227; V227 -- U227 [style="dotted"];}
+V228[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V227 -- V228;
+U228[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U227 -- U228;
+{rank=same; V228; U228; V228 -- U228 [style="dotted"];}
+V229[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V228 -- V229;
+U229[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U228 -- U229;
+{rank=same; V229; U229; V229 -- U229 [style="dotted"];}
+V230[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V229 -- V230;
+U230[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U229 -- U230;
+{rank=same; V230; U230; V230 -- U230 [style="dotted"];}
+V231[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V230 -- V231;
+U231[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U230 -- U231;
+{rank=same; V231; U231; V231 -- U231 [style="dotted"];}
+V232[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V231 -- V232;
+U232[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U231 -- U232;
+{rank=same; V232; U232; V232 -- U232 [style="dotted"];}
+V233[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V232 -- V233;
+U233[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U232 -- U233;
+{rank=same; V233; U233; V233 -- U233 [style="dotted"];}
+V234[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V233 -- V234;
+U234[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U233 -- U234;
+{rank=same; V234; U234; V234 -- U234 [style="dotted"];}
+V235[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V234 -- V235;
+U235[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U234 -- U235;
+{rank=same; V235; U235; V235 -- U235 [style="dotted"];}
+V236[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V235 -- V236;
+U236[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U235 -- U236;
+{rank=same; V236; U236; V236 -- U236 [style="dotted"];}
+V237[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V236 -- V237;
+U237[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U236 -- U237;
+{rank=same; V237; U237; V237 -- U237 [style="dotted"];}
+V238[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V237 -- V238;
+U238[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U237 -- U238;
+{rank=same; V238; U238; V238 -- U238 [style="dotted"];}
+V239[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V238 -- V239;
+U239[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U238 -- U239;
+{rank=same; V239; U239; V239 -- U239 [style="dotted"];}
+V240[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V239 -- V240;
+U240[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U239 -- U240;
+{rank=same; V240; U240; V240 -- U240 [style="dotted"];}
+V241[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V240 -- V241;
+U241[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U240 -- U241;
+{rank=same; V241; U241; V241 -- U241 [style="dotted"];}
+V242[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V241 -- V242;
+U242[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U241 -- U242;
+{rank=same; V242; U242; V242 -- U242 [style="dotted"];}
+V243[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V242 -- V243;
+U243[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U242 -- U243;
+{rank=same; V243; U243; V243 -- U243 [style="dotted"];}
+V244[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V243 -- V244;
+U244[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U243 -- U244;
+{rank=same; V244; U244; V244 -- U244 [style="dotted"];}
+V245[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V244 -- V245;
+U245[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U244 -- U245;
+{rank=same; V245; U245; V245 -- U245 [style="dotted"];}
+V246[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V245 -- V246;
+U246[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U245 -- U246;
+{rank=same; V246; U246; V246 -- U246 [style="dotted"];}
+V247[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V246 -- V247;
+U247[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U246 -- U247;
+{rank=same; V247; U247; V247 -- U247 [style="dotted"];}
+V248[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V247 -- V248;
+U248[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U247 -- U248;
+{rank=same; V248; U248; V248 -- U248 [style="dotted"];}
+V249[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V248 -- V249;
+U249[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U248 -- U249;
+{rank=same; V249; U249; V249 -- U249 [style="dotted"];}
+V250[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V249 -- V250;
+U250[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U249 -- U250;
+{rank=same; V250; U250; V250 -- U250 [style="dotted"];}
+V251[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V250 -- V251;
+U251[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U250 -- U251;
+{rank=same; V251; U251; V251 -- U251 [style="dotted"];}
+V252[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V251 -- V252;
+U252[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U251 -- U252;
+{rank=same; V252; U252; V252 -- U252 [style="dotted"];}
+V253[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V252 -- V253;
+U253[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U252 -- U253;
+{rank=same; V253; U253; V253 -- U253 [style="dotted"];}
+V254[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V253 -- V254;
+U254[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U253 -- U254;
+{rank=same; V254; U254; V254 -- U254 [style="dotted"];}
+V255[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V254 -- V255;
+U255[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U254 -- U255;
+{rank=same; V255; U255; V255 -- U255 [style="dotted"];}
+V256[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V255 -- V256;
+U256[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U255 -- U256;
+{rank=same; V256; U256; V256 -- U256 [style="dotted"];}
+V257[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V256 -- V257;
+U257[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U256 -- U257;
+{rank=same; V257; U257; V257 -- U257 [style="dotted"];}
+V258[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V257 -- V258;
+U258[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U257 -- U258;
+{rank=same; V258; U258; V258 -- U258 [style="dotted"];}
+V259[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V258 -- V259;
+U259[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U258 -- U259;
+{rank=same; V259; U259; V259 -- U259 [style="dotted"];}
+V260[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V259 -- V260;
+U260[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U259 -- U260;
+{rank=same; V260; U260; V260 -- U260 [style="dotted"];}
+V261[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V260 -- V261;
+U261[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U260 -- U261;
+{rank=same; V261; U261; V261 -- U261 [style="dotted"];}
+V262[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V261 -- V262;
+U262[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U261 -- U262;
+{rank=same; V262; U262; V262 -- U262 [style="dotted"];}
+V263[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V262 -- V263;
+U263[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U262 -- U263;
+{rank=same; V263; U263; V263 -- U263 [style="dotted"];}
+V264[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V263 -- V264;
+U264[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U263 -- U264;
+{rank=same; V264; U264; V264 -- U264 [style="dotted"];}
+V265[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V264 -- V265;
+U265[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U264 -- U265;
+{rank=same; V265; U265; V265 -- U265 [style="dotted"];}
+V266[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V265 -- V266;
+U266[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U265 -- U266;
+{rank=same; V266; U266; V266 -- U266 [style="dotted"];}
+V267[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V266 -- V267;
+U267[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U266 -- U267;
+{rank=same; V267; U267; V267 -- U267 [style="dotted"];}
+V268[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V267 -- V268;
+U268[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U267 -- U268;
+{rank=same; V268; U268; V268 -- U268 [style="dotted"];}
+V269[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V268 -- V269;
+U269[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U268 -- U269;
+{rank=same; V269; U269; V269 -- U269 [style="dotted"];}
+V270[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V269 -- V270;
+U270[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U269 -- U270;
+{rank=same; V270; U270; V270 -- U270 [style="dotted"];}
+V271[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V270 -- V271;
+U271[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U270 -- U271;
+{rank=same; V271; U271; V271 -- U271 [style="dotted"];}
+V272[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V271 -- V272;
+U272[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U271 -- U272;
+{rank=same; V272; U272; V272 -- U272 [style="dotted"];}
+V273[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V272 -- V273;
+U273[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U272 -- U273;
+{rank=same; V273; U273; V273 -- U273 [style="dotted"];}
+V274[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V273 -- V274;
+U274[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U273 -- U274;
+{rank=same; V274; U274; V274 -- U274 [style="dotted"];}
+V275[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V274 -- V275;
+U275[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U274 -- U275;
+{rank=same; V275; U275; V275 -- U275 [style="dotted"];}
+V276[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V275 -- V276;
+U276[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U275 -- U276;
+{rank=same; V276; U276; V276 -- U276 [style="dotted"];}
+V277[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V276 -- V277;
+U277[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U276 -- U277;
+{rank=same; V277; U277; V277 -- U277 [style="dotted"];}
+V278[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V277 -- V278;
+U278[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U277 -- U278;
+{rank=same; V278; U278; V278 -- U278 [style="dotted"];}
+V279[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V278 -- V279;
+U279[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U278 -- U279;
+{rank=same; V279; U279; V279 -- U279 [style="dotted"];}
+V280[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V279 -- V280;
+U280[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U279 -- U280;
+{rank=same; V280; U280; V280 -- U280 [style="dotted"];}
+V281[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V280 -- V281;
+U281[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U280 -- U281;
+{rank=same; V281; U281; V281 -- U281 [style="dotted"];}
+V282[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V281 -- V282;
+U282[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U281 -- U282;
+{rank=same; V282; U282; V282 -- U282 [style="dotted"];}
+V283[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V282 -- V283;
+U283[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U282 -- U283;
+{rank=same; V283; U283; V283 -- U283 [style="dotted"];}
+V284[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V283 -- V284;
+U284[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U283 -- U284;
+{rank=same; V284; U284; V284 -- U284 [style="dotted"];}
+V285[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V284 -- V285;
+U285[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U284 -- U285;
+{rank=same; V285; U285; V285 -- U285 [style="dotted"];}
+V286[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V285 -- V286;
+U286[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U285 -- U286;
+{rank=same; V286; U286; V286 -- U286 [style="dotted"];}
+V287[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V286 -- V287;
+U287[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U286 -- U287;
+{rank=same; V287; U287; V287 -- U287 [style="dotted"];}
+V288[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V287 -- V288;
+U288[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U287 -- U288;
+{rank=same; V288; U288; V288 -- U288 [style="dotted"];}
+V289[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V288 -- V289;
+U289[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U288 -- U289;
+{rank=same; V289; U289; V289 -- U289 [style="dotted"];}
+V290[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V289 -- V290;
+U290[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U289 -- U290;
+{rank=same; V290; U290; V290 -- U290 [style="dotted"];}
+V291[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V290 -- V291;
+U291[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U290 -- U291;
+{rank=same; V291; U291; V291 -- U291 [style="dotted"];}
+V292[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V291 -- V292;
+U292[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U291 -- U292;
+{rank=same; V292; U292; V292 -- U292 [style="dotted"];}
+V293[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V292 -- V293;
+U293[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U292 -- U293;
+{rank=same; V293; U293; V293 -- U293 [style="dotted"];}
+V294[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V293 -- V294;
+U294[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U293 -- U294;
+{rank=same; V294; U294; V294 -- U294 [style="dotted"];}
+V295[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V294 -- V295;
+U295[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U294 -- U295;
+{rank=same; V295; U295; V295 -- U295 [style="dotted"];}
+V296[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V295 -- V296;
+U296[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U295 -- U296;
+{rank=same; V296; U296; V296 -- U296 [style="dotted"];}
+V297[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V296 -- V297;
+U297[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U296 -- U297;
+{rank=same; V297; U297; V297 -- U297 [style="dotted"];}
+V298[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V297 -- V298;
+U298[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U297 -- U298;
+{rank=same; V298; U298; V298 -- U298 [style="dotted"];}
+V299[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V298 -- V299;
+U299[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U298 -- U299;
+{rank=same; V299; U299; V299 -- U299 [style="dotted"];}
+V300[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V299 -- V300;
+U300[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U299 -- U300;
+{rank=same; V300; U300; V300 -- U300 [style="dotted"];}
+V301[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V300 -- V301;
+U301[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U300 -- U301;
+{rank=same; V301; U301; V301 -- U301 [style="dotted"];}
+V302[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V301 -- V302;
+U302[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U301 -- U302;
+{rank=same; V302; U302; V302 -- U302 [style="dotted"];}
+V303[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V302 -- V303;
+U303[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U302 -- U303;
+{rank=same; V303; U303; V303 -- U303 [style="dotted"];}
+V304[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V303 -- V304;
+U304[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U303 -- U304;
+{rank=same; V304; U304; V304 -- U304 [style="dotted"];}
+V305[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V304 -- V305;
+U305[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U304 -- U305;
+{rank=same; V305; U305; V305 -- U305 [style="dotted"];}
+V306[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V305 -- V306;
+U306[label="K", shape="rectangle", style="filled", fillcolor="red"];
+U305 -- U306;
+{rank=same; V306; U306; V306 -- U306 [style="dotted"];}
+V307[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V306 -- V307;
+U307[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U306 -- U307;
+{rank=same; V307; U307; V307 -- U307 [style="dotted"];}
+V308[label="C", shape="rectangle", style="filled", fillcolor="green"];
+V307 -- V308;
+U308[label="C", shape="rectangle", style="filled", fillcolor="red"];
+U307 -- U308;
+{rank=same; V308; U308; V308 -- U308 [style="dotted"];}
+V309[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V308 -- V309;
+U309[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U308 -- U309;
+{rank=same; V309; U309; V309 -- U309 [style="dotted"];}
+V310[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V309 -- V310;
+U310[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U309 -- U310;
+{rank=same; V310; U310; V310 -- U310 [style="dotted"];}
+V311[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V310 -- V311;
+U311[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U310 -- U311;
+{rank=same; V311; U311; V311 -- U311 [style="dotted"];}
+V312[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V311 -- V312;
+U312[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U311 -- U312;
+{rank=same; V312; U312; V312 -- U312 [style="dotted"];}
+V313[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V312 -- V313;
+U313[label="R", shape="rectangle", style="filled", fillcolor="red"];
+U312 -- U313;
+{rank=same; V313; U313; V313 -- U313 [style="dotted"];}
+V314[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V313 -- V314;
+U314[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U313 -- U314;
+{rank=same; V314; U314; V314 -- U314 [style="dotted"];}
+V315[label="M", shape="rectangle", style="filled", fillcolor="green"];
+V314 -- V315;
+U315[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U314 -- U315;
+{rank=same; V315; U315; V315 -- U315 [style="dotted"];}
+V316[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V315 -- V316;
+U316[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U315 -- U316;
+{rank=same; V316; U316; V316 -- U316 [style="dotted"];}
+V317[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V316 -- V317;
+U317[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U316 -- U317;
+{rank=same; V317; U317; V317 -- U317 [style="dotted"];}
+V318[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V317 -- V318;
+U318[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U317 -- U318;
+{rank=same; V318; U318; V318 -- U318 [style="dotted"];}
+V319[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V318 -- V319;
+U319[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U318 -- U319;
+{rank=same; V319; U319; V319 -- U319 [style="dotted"];}
+V320[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V319 -- V320;
+U320[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U319 -- U320;
+{rank=same; V320; U320; V320 -- U320 [style="dotted"];}
+V321[label="H", shape="rectangle", style="filled", fillcolor="green"];
+V320 -- V321;
+U321[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U320 -- U321;
+{rank=same; V321; U321; V321 -- U321 [style="dotted"];}
+V322[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V321 -- V322;
+U322[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U321 -- U322;
+{rank=same; V322; U322; V322 -- U322 [style="dotted"];}
+V323[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V322 -- V323;
+U323[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U322 -- U323;
+{rank=same; V323; U323; V323 -- U323 [style="dotted"];}
+V324[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V323 -- V324;
+U324[label="A", shape="rectangle", style="filled", fillcolor="red"];
+U323 -- U324;
+{rank=same; V324; U324; V324 -- U324 [style="dotted"];}
+V325[label="R", shape="rectangle", style="filled", fillcolor="green"];
+V324 -- V325;
+U325[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U324 -- U325;
+{rank=same; V325; U325; V325 -- U325 [style="dotted"];}
+V326[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V325 -- V326;
+U326[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U325 -- U326;
+{rank=same; V326; U326; V326 -- U326 [style="dotted"];}
+V327[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V326 -- V327;
+U327[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U326 -- U327;
+{rank=same; V327; U327; V327 -- U327 [style="dotted"];}
+V328[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V327 -- V328;
+U328[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U327 -- U328;
+{rank=same; V328; U328; V328 -- U328 [style="dotted"];}
+V329[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V328 -- V329;
+U329[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U328 -- U329;
+{rank=same; V329; U329; V329 -- U329 [style="dotted"];}
+V330[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V329 -- V330;
+U330[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U329 -- U330;
+{rank=same; V330; U330; V330 -- U330 [style="dotted"];}
+V331[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V330 -- V331;
+U331[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U330 -- U331;
+{rank=same; V331; U331; V331 -- U331 [style="dotted"];}
+V332[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V331 -- V332;
+U332[label="T", shape="rectangle", style="filled", fillcolor="red"];
+U331 -- U332;
+{rank=same; V332; U332; V332 -- U332 [style="dotted"];}
+V333[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V332 -- V333;
+U333[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U332 -- U333;
+{rank=same; V333; U333; V333 -- U333 [style="dotted"];}
+V334[label="T", shape="rectangle", style="filled", fillcolor="green"];
+V333 -- V334;
+U334[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U333 -- U334;
+{rank=same; V334; U334; V334 -- U334 [style="dotted"];}
+V335[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V334 -- V335;
+U335[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U334 -- U335;
+{rank=same; V335; U335; V335 -- U335 [style="dotted"];}
+V336[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V335 -- V336;
+U336[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U335 -- U336;
+{rank=same; V336; U336; V336 -- U336 [style="dotted"];}
+V337[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V336 -- V337;
+U337[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U336 -- U337;
+{rank=same; V337; U337; V337 -- U337 [style="dotted"];}
+V338[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V337 -- V338;
+U338[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U337 -- U338;
+{rank=same; V338; U338; V338 -- U338 [style="dotted"];}
+V339[label="V", shape="rectangle", style="filled", fillcolor="green"];
+V338 -- V339;
+U339[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U338 -- U339;
+{rank=same; V339; U339; V339 -- U339 [style="dotted"];}
+V340[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V339 -- V340;
+U340[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U339 -- U340;
+{rank=same; V340; U340; V340 -- U340 [style="dotted"];}
+V341[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V340 -- V341;
+U341[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U340 -- U341;
+{rank=same; V341; U341; V341 -- U341 [style="dotted"];}
+V342[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V341 -- V342;
+U342[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U341 -- U342;
+{rank=same; V342; U342; V342 -- U342 [style="dotted"];}
+V343[label="A", shape="rectangle", style="filled", fillcolor="green"];
+V342 -- V343;
+U343[label="M", shape="rectangle", style="filled", fillcolor="red"];
+U342 -- U343;
+{rank=same; V343; U343; V343 -- U343 [style="dotted"];}
+V344[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V343 -- V344;
+U344[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U343 -- U344;
+{rank=same; V344; U344; V344 -- U344 [style="dotted"];}
+V345[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V344 -- V345;
+U345[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U344 -- U345;
+{rank=same; V345; U345; V345 -- U345 [style="dotted"];}
+V346[label="P", shape="rectangle", style="filled", fillcolor="green"];
+V345 -- V346;
+U346[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U345 -- U346;
+{rank=same; V346; U346; V346 -- U346 [style="dotted"];}
+V347[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V346 -- V347;
+U347[label="P", shape="rectangle", style="filled", fillcolor="red"];
+U346 -- U347;
+{rank=same; V347; U347; V347 -- U347 [style="dotted"];}
+V348[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V347 -- V348;
+U348[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U347 -- U348;
+{rank=same; V348; U348; V348 -- U348 [style="dotted"];}
+V349[label="D", shape="rectangle", style="filled", fillcolor="green"];
+V348 -- V349;
+U349[label="D", shape="rectangle", style="filled", fillcolor="red"];
+U348 -- U349;
+{rank=same; V349; U349; V349 -- U349 [style="dotted"];}
+V350[label="S", shape="rectangle", style="filled", fillcolor="green"];
+V349 -- V350;
+U350[label="N", shape="rectangle", style="filled", fillcolor="red"];
+U349 -- U350;
+{rank=same; V350; U350; V350 -- U350 [style="dotted"];}
+V351[label="Y", shape="rectangle", style="filled", fillcolor="green"];
+V350 -- V351;
+U351[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U350 -- U351;
+{rank=same; V351; U351; V351 -- U351 [style="dotted"];}
+V352[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V351 -- V352;
+U352[label="I", shape="rectangle", style="filled", fillcolor="red"];
+U351 -- U352;
+{rank=same; V352; U352; V352 -- U352 [style="dotted"];}
+V353[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V352 -- V353;
+U353[label="Y", shape="rectangle", style="filled", fillcolor="red"];
+U352 -- U353;
+{rank=same; V353; U353; V353 -- U353 [style="dotted"];}
+V354[label="I", shape="rectangle", style="filled", fillcolor="green"];
+V353 -- V354;
+U354[label="V", shape="rectangle", style="filled", fillcolor="red"];
+U353 -- U354;
+{rank=same; V354; U354; V354 -- U354 [style="dotted"];}
+V355[label="G", shape="rectangle", style="filled", fillcolor="green"];
+V354 -- V355;
+U355[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U354 -- U355;
+{rank=same; V355; U355; V355 -- U355 [style="dotted"];}
+V356[label="E", shape="rectangle", style="filled", fillcolor="green"];
+V355 -- V356;
+U356[label="E", shape="rectangle", style="filled", fillcolor="red"];
+U355 -- U356;
+{rank=same; V356; U356; V356 -- U356 [style="dotted"];}
+V357[label="Q", shape="rectangle", style="filled", fillcolor="green"];
+V356 -- V357;
+U357[label="L", shape="rectangle", style="filled", fillcolor="red"];
+U356 -- U357;
+{rank=same; V357; U357; V357 -- U357 [style="dotted"];}
+V358[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V357 -- V358;
+U358[label="S", shape="rectangle", style="filled", fillcolor="red"];
+U357 -- U358;
+{rank=same; V358; U358; V358 -- U358 [style="dotted"];}
+V359[label="L", shape="rectangle", style="filled", fillcolor="green"];
+V358 -- V359;
+U359[label="H", shape="rectangle", style="filled", fillcolor="red"];
+U358 -- U359;
+{rank=same; V359; U359; V359 -- U359 [style="dotted"];}
+V360[label="N", shape="rectangle", style="filled", fillcolor="green"];
+V359 -- V360;
+U360[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U359 -- U360;
+{rank=same; V360; U360; V360 -- U360 [style="dotted"];}
+V361[label="W", shape="rectangle", style="filled", fillcolor="green"];
+V360 -- V361;
+U361[label="W", shape="rectangle", style="filled", fillcolor="red"];
+U360 -- U361;
+{rank=same; V361; U361; V361 -- U361 [style="dotted"];}
+V362[label="F", shape="rectangle", style="filled", fillcolor="green"];
+V361 -- V362;
+U362[label="F", shape="rectangle", style="filled", fillcolor="red"];
+U361 -- U362;
+{rank=same; V362; U362; V362 -- U362 [style="dotted"];}
+V363[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V362 -- V363;
+U363[label="Q", shape="rectangle", style="filled", fillcolor="red"];
+U362 -- U363;
+{rank=same; V363; U363; V363 -- U363 [style="dotted"];}
+V364[label="K", shape="rectangle", style="filled", fillcolor="green"];
+V363 -- V364;
+U364[label="G", shape="rectangle", style="filled", fillcolor="red"];
+U363 -- U364;
+{rank=same; V364; U364; V364 -- U364 [style="dotted"];}
+}

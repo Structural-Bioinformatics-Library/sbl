@@ -1,0 +1,5 @@
+# Python packages for this AutoCLIP ChimeraX bundle that ChimeraX may not ship.
+# Install them in the ChimeraX command line: pip install matplotlib pymupdf
+# (pymupdf is optional: without it, PDFs are drawn with the Qt PDF module of ChimeraX)
+matplotlib
+pymupdf

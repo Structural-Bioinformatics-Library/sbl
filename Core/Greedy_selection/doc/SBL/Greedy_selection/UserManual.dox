@@ -1,0 +1,16 @@
+/**
+\sbl_new_CADS_package{Greedy_selection, F. Cazals and T.Dreyfus, Algorithms for a greedy selection of arrangements of cells minimizing their overlaps.}
+*/
+
+/**
+\sbl_start_package_user_manual{Greedy_selection}
+
+\sbl_add_logo_legend{Greedy_selection}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Greedy_selection}
+*/

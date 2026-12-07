@@ -1,0 +1,409 @@
+/**
+\sbl_new_GT_package{Cluster_spherical, F. Cazals and A. Commaret and L. Goldenberg, Spherical clusters}
+*/
+
+/**
+\sbl_start_package_user_manual{Cluster_spherical}
+
+\sbl_add_logo_legend{Cluster_spherical}
+
+\sbl_add_authors{F. Cazals and A. Commaret and L. Goldenberg}
+
+\tableofcontents
+
+
+\section sec-sc-intro Introduction: the spherical cluster model
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Let  a  <em>parametric cluster model</em> be a cluster model
+depending on  parameters to be estimated.
+As opposed to clusters defined with respect to points, such as in k-means or k-medoids,
+parametric cluster models aim at providing insights
+on the geometry of the point set modeled.
+
+This package presents the first method to compute <em>spherical clusters</em>
+\cite cazals2026modeling , which were introduced in the context of
+subspace clustering \cite wang2009ksubspaces .
+
+
+As illustrated by the logo of this package, a spherical cluster is defined by a ball, based on
+\li inliers: points in the ball incur a null cost;
+\li outliers: points outside the ball pay a cost equal to the power distance with respect to the ball.
+
+See also Fig. \ref fig-CM-examples-Iris for spherical clusters obtained on the classical Iris 4D dataset,
+and the sections below for the precise mathematical definitions.
+
+\anchor fig-CM-examples-Iris
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/iris_setosa--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/iris_versicolor--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/iris_virginica--sescmu1dot00-sesceta0dot70--randinit1-projection-plot.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> Spherical cluster models for the three clusters of the classical Iris 4D dataset:
+(Left) Setosa (Middle) Versicolor (Rigth) Virginica.</b>
+Spherical cluster models for \eql{\eta=0.7}, and points projected onto the first two principal components
+of each dataset. Inliers (resp. outliers) presented as blue (resp. orange) dots.
+Note that outliers in 4D may project near the cluster center in 2D.
+Each plot also features the center of mass and the projection median.
+</td></tr>
+</table>
+</center>
+
+
+
+\subsection sec-sc-intro-param-clusters Spherical clusters as parametric clusters
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b>Cluster identification  as an optimization problem.</b>
+Let \eql{D} be a set of \eql{n} points in \eql{\Rd}.  We consider a partition of
+\eql{D} into \eql{k} clusters \eql{C_1, \dots, C_k}, with \eql{D_\ell} the set of
+points associated to cluster \eql{C_\ell}.
+
+Take \eql{C_\ell} for \eql{\ell \in \intrange{1}{k}} and suppose \eql{D_\ell} is
+known. Cluster \eql{C_\ell} is described by the parameter set
+\eql{\theta_\ell = (\theta_{\ell,1}, ..., \theta_{\ell,r})} and a function
+\eql{d_\ell: (x,C_\ell(\theta_\ell)) \mapsto d_\ell(x,C_\ell(\theta_\ell))}, that
+is some distance from a point to the cluster. We call the description
+of \eql{C_\ell} by the function \eql{d_\ell} a <em>parametric cluster model</em>.
+
+
+Cluster optimization is concerned with the identification of
+the optimal parameters in the following sense:
+
+<br><p><b> Cluster optimization.</b>
+Let  \eql{C_\ell} be a parametric cluster. <em>Cluster optimization</em> is the optimization
+problem seeking the cluster parameters minimizing the dispersion
+\anchor eqn-generaloptimsinglecluster
+\f{equation}{
+\min_{\theta_\ell} \kmfunc, \text{ with } \kmfunc = \sum_{x \in D_\ell} d_\ell(x,C_\ell(\theta_\ell))^2.
+\f}
+
+<br><p><b> Spherical clusters.</b>
+Recall that the unbiased variance estimate for distances within cluster
+\eql{D_\ell} of center \eql{c_\ell} satisfies
+
+\anchor eq-stdevdist
+\f{equation}{
+\stdevdist* =  \frac{1}{n-1}\sum_{x_i\in D_\ell} \vvnorm{x_i - c_\ell}^2
+\f}
+
+
+To define  the <em>spherical cluster</em> model \cite wang2009ksubspaces ,
+also recall that the power of a point \eql{x} with respect to a
+sphere \eql{S(c,r)} is defined by \eql{\powerps{x}{S} = \vvnorm{x-c}^2 - r^2}.
+
+We define:
+\sbl_begin{definition}(Spherical cluster)
+Let \eql{\eta \in ]0,1[} be is a hyperparameter, and let \eql{c_\ell} be apoint called the <em>cluster center</em>.
+Given the set \eql{D_\ell},    the distance function associated to the <em>spherical cluster</em>     \eql{C_\ell(c_\ell)} reads as
+\anchor eq-sphericaldistance
+\f{equation}{
+d(x,C_\ell(c_\ell))^2
+:=  \max \left(0, \vvnorm{x-c_\ell}^2 - \eta \stdevdist*  \right)  = \max \left(0, \powerps{x}{S(c_\ell, \sqrt{\eta} \stdevdist)}\right).
+\f}
+\sbl_end{definition}
+The rationale of this definition is that one wishes to find the center
+covering as many inliers as possible while minimizing the cost of
+outliers--points outside the spherical cluster.
+
+Thus, the spherical cluster model depends both on inliers and outliers.
+
+\subsection sec-sc-intro-defined Spherical clusters are well defined
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+For a fixed data set \eql{D_\ell}, the previous optimization problem
+requires minimizing the functional
+\f{equation}{
+\Feta{c}  := \sum_{x_i \in D_\ell} \max \left(0, \| x_i-c \|^2 - \frac{\eta}{n-1}\sum_{x_j\in D_\ell} \|x_j - c\|^2  \right).
+\f}
+
+To study the previous function, for each \eql{x_i \in D_\ell}, let
+\f{equation}{
+\ftildeeta{c}  := \| x_i-c \|^2 - \eta \frac{1}{n-1}\sum_{x_j\in D_\ell} \|x_j - c\|^2.
+\f}
+so that one gets
+\f{equation}{
+\Feta{c} = \sum_{x_i \in D_\ell} \max(0, f_{\eta,x_i}(c)).
+\f}
+
+The following is proved \cite cazals2026modeling :
+
+<br><p><b> Theorem. (Strict convexity of \eql{F}).</b>
+Let \eql{D_\ell} be a set of \eql{n} points of \eql{\Rd}, with at least two
+distinct points, and assume that \eql{0 < \eta < 1 - \frac{1}{n}}.
+Then the associated \eql{F} map is
+\eql{2(1 - \etaprime)}-strongly convex on \eql{\Rd}, and is a fortiori strictly convex.
+Its minimization problem admits exactly one solution in \eql{\Rd}.
+
+
+While this theorem establishes the uniqueness of the SC center,
+the main difficulty to compute it is that the functional to be minimized is not smooth,
+see Fig. \ref fig-opt-codim.
+
+\anchor fig-opt-codim
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/objectivefunction-min-arrangement-3pts.png" height="300"/>
+<IMG align="MIDDLE" src="../fig/objectivefunction-min-arrangement-3pts-bis.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b>
+<b> Minima of \eql{F} on cells of various dimensions.</b>
+Data point in orange, minima in red. Selected level sets (in dotted-lines) are also reported. </b>
+</td></tr>
+</table>
+</center>
+
+\section sec-sc-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-algos-exact Exact solver
+
+An exact solver for spherical clusters, denoted  \latex{\algoexact}, is developed in
+\cite cazals2026modeling.
+It actually minimizes  a function of the form
+\f{equation}{
+F = \sum_{i} \max(0, \vvnorm{x - c_i}^2 - R^2_i),
+\f}
+and constructs a finite sequence of points \eql{(x_n)} by induction. The
+last point is the optimum of \eql{\Feta}. This sequence is also called
+the <em> trajectory</em> in the sequel.
+
+This algorithm relies on three sub-routines called
+\latex{\algtele}, \latex{\algline}, \latex{\algsphere}.
+
+The reader is referred to \cite cazals2026modeling for the details.
+
+\subsection sec-algos-heuristics Heuristics based on BFGS and L-BFGS
+
+While the functional to be optimized in not smooth, it is  known that BFGS  works well in practice for
+non-differentiable functions \cite lewis2012nonsmooth.
+
+We challenge \latex{\algoexact} with \latex{\algobfgs} and \latex{\algolbfgs} respectively,
+using the BFGS and L-BFGS-B solvers provided by <em> scipy.optimize.</em>.
+Note that the latter uses an approximation of the Hessian--as opposed
+to a \eql{O(d^2)} sized matrix.
+
+\subsection sec-algos-genericity Genericity and robustness
+
+Our algorithm is implemented in python and numpy.
+The reader is referred to \cite cazals2026modeling for a detailed
+discussion of numerics and genericity assumptions.
+
+
+
+\section sec-Spherical_cluster-advanced Modeling point clouds with spherical clusters
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\anchor fig-2D-illustrations
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/figure_multitraj.png" height="300"/>
+</td></tr>
+<tr><td class="caption">
+<b> Spherical cluster: illustrations on a toy 2D dataset.</b>
+(LEFT) Trajectories from five different starting points, with \eql{\eta = 0.5} (Line/Sphere descents in blue/orange).
+(RIGHT) Evolution of the cluster center  for nine \eql{\eta} in arithmetic progression from 0.1 to 0.9.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-sc-using-stats Statistics of interest
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Modeling point clouds with the SC model requires varying \eql{\eta}. To this end, we define:
+
+\li <b> SC square radius.</b>
+The square radius with respect to which the power distance is computed, that
+is \eql{R^2 = \eta \hat{\sigma}^2}.
+
+\li <b> Projection plot.</b>
+The plot of all points (data points, center
+of mass, SC centers) onto the first two principal directions. Inliers
+(resp. outliers) are displayed in blue (resp. orange).
+The number of outliers identified by our cluster model,
+is denoted \eql{\numoutliersSC}.
+Similarly  \eql{\numoutliersCOM} stand for the number be outliers defined with respect to a sphere
+of the same radius centered at the center of mass.
+
+\li <b> Dual plot.</b>
+Reports \eql{\Feta} and \eql{R2} as a function
+of \eql{\eta}.  (NB: \eql{R2} values are represented negated on this plot.)
+
+\li <b> Stacked barplot.</b>
+The plot function of \eql{\eta} counting the
+number of steps of each type (line descent, sphere descent,
+teleportation) in \latex{\algoexact}.
+
+\li <b> Time ratio plots.</b>
+The plots for \eql{\timeexact / \timebfgs} and
+\eql{\timeexact / \timelbfgs}, comparing the running times of
+\latex{\algoexact} against those of \algobfgs and \latex{\algolbfgs}
+respectively.
+
+\li <b>Average outlier cost plots.</b>
+The plots  \eql{\Feta(\optexact)/ \numoutliersSC} and
+\eql{\Feta(\optexact)/ \numoutliersCOM}.
+
+\li <b> Outlier ratio plot.</b> The plot  \eql{\numoutliersCOM/\numoutliersSC}.
+
+\subsection sec-sc-using-commands Fitting spherical cluster models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The provided script sbl-sc-model.py implements two modes:
+
+\li Run mode: computes cluster models for a set of input files in txt format
+
+\li Statistics mode: processes all output found in a directory and delivers a compilation-ready latex report
+with all the aforementioned plots.
+
+<br><p><b> Main options.</b>
+The main options of the script sbl-sc-model.py are as follows:
+\sbl_begin{options}
+\sbl_program_option_string{--idpath, Input directory path}
+\sbl_program_option_string{--ifpaths, File paths for the clusters to be analyzed -- each in matrix format n x d}
+\sbl_program_option_string{--odpath, Output directory path --relative or absolute (default: results)}
+\sbl_program_option_string{--view, View plots during the calculation (default: False)}
+\sbl_program_option_string{--verbose, Verbose level: 0:none 1:main step 2:with intermediate info 3:with full details}
+\sbl_program_option_string{--log, Log file (default: False)}
+\sbl_program_option_string{--mode M_MODE, Mode: run stats run-stats glob visu}
+\sbl_program_option_string{--no-par, Turn parallel calculation off (default: False)}
+\sbl_program_option_string{--Fnames, File containing a list of input filenames}
+\sbl_program_option_string{--eta, List of eta values}
+\sbl_program_option_string{--etan, Num of values equally spaced\; nargs=n or nargs=\[a\,b\,n\]}
+\sbl_program_option_string{--etag, Gap to sample eta values\; nargs=gap or nargs=\[a\,b\,gap\]}
+\sbl_program_option_string{--cells, Report statistics on the cells traversed during the optim and dump the trajectory file}
+\sbl_program_option_string{--rand-init, Use a random initialization}
+\sbl_program_option_string{--bfgs, Heuristic uses bfgs/BFGS or lbfgs/LBFGS (default: lbfgs)}
+\sbl_program_option_string{--dsname, Dataset name--for plots at the latex report at the whole dataset level (default: NoName)}
+\sbl_end{options}
+
+<br><p><b> Single file mode.</b>
+Fitting a SC model on one or several files, for one or several values of \eql{\eta} is done as follows:
+\verbatim
+sbl-sc-model.py --ifpaths iris_setosa.txt iris_versicolor.txt iris_virginica.txt --eta .3 .5 .7  --odpath results-Iris-4D
+\endverbatim
+
+The calculation delivers a projection plot files, together with an xml file. Here is the output for
+virginica subset of the Iris-4D dataset, with \eql{\eta=0.5}:
+
+\verbatim
+<statistics>
+<fname>iris_virginica</fname>
+<n>50</n>
+<d>4</d>
+<algo-xBFGS>BFGS</algo-xBFGS>
+<mu>1</mu>
+<eta>0.5</eta>
+<Exact-converged>True</Exact-converged>
+<Exact-sanity>True</Exact-sanity>
+<Exact-value>26.24517843427694</Exact-value>
+<Exact-R2>0.4482605447117279</Exact-R2>
+<Outlier-SESC-ave-cost>0.8466186591702239</Outlier-SESC-ave-cost>
+<Outlier-SESC-num>31</Outlier-SESC-num>
+<Outlier-COM-ave-cost>0.8207792662258733</Outlier-COM-ave-cost>
+<Outlier-COM-num>50</Outlier-COM-num>
+<Exact-time>0.04823482397478074</Exact-time>
+<xBFGS-value>26.245178434277097</xBFGS-value>
+<xBFGS-R2>0.4482605489741717</xBFGS-R2>
+<xBFGS-time>0.02992666099453345</xBFGS-time>
+<Ratio-values-exact-xBFGS>0.999999999999994</Ratio-values-exact-xBFGS>
+<Ratio-time-exact-xBFGS>1.6117676470352489</Ratio-time-exact-xBFGS>
+<Distance-exact-xBFGS>9.967294856861747e-08</Distance-exact-xBFGS>
+<Distance-exact-PM>0.13782260415531594</Distance-exact-PM>
+<traj-segments><LINEDESCENT>5</LINEDESCENT></traj-segments>
+</statistics>
+\endverbatim
+
+<br><p><b> Multiple files mode.</b>
+Assume that the directory $DATASET contains a list of clusters in txt format, and that
+the file $DATASET/clusters.txt lists these individual clusters by filename (Nb: filename not filepath).
+The calculations and statistics are easily obtained as follows:
+
+\verbatim
+sbl-sc-model.py -F $DATASET/clusters.txt --etag 0.1 --bfgs bfgs --odpath $DATASET/results-bfgs
+sbl-sc-model.py -F $DATASET/clusters.txt --idpath $DATASET/results-bfgs --dsname MyDataset
+\endverbatim
+
+
+
+\section sec-Spherical_cluster-exples Implementation and classes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The python implementation of  \cite cazals2026modeling provides the following modules / classes.
+
+<br><p><b> Solvers and associated statistics.</b> The package proposes three solvers
+handling the non-smooth convex optimization introduced in \cite cazals2026modeling :
+
+\li SBL::SESC_solver_Clarke::SESC_solver_Clarke :
+the exact solver developed in  \cite cazals2026modeling .
+Stores statistics in an instance of the class
+SBL::SESC_solver_Clarke::SESC_stats_Clarke .
+
+\li SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS : approx solver
+resorting to BFGS or L-BFGS . Stores statistics in an instance of the
+class SBL::SESC_solver_approx_BFGS::SESC_stats_BFGS .
+
+\li SBL::SESC_solver_approx_grid::SESC_solver_grid : an approx solver
+using a grid discretization of the ambient space -- only of interest
+for low dimensional spaces.  Stores its statistics in an instance of
+the class SBL::SESC_solver_approx_grid::SESC_stats_grid .
+
+These solvers make a consistent use of the class
+SBL::SESC_tools::SESC_tools , which provides
+various geometric calculations involved in the definition
+of the optimization problem.
+
+<br><p><b> Spherical cluster model.</b>
+The class SBL::SESC_model::SESC_model serves as a data class to store
+all relevant pieces of information for a spherical cluster. This class itself
+relies on :
+
+\li SBL::SESC_model::Params_run_SESC : the class monitoring a single calculations,
+following the framework provided in the package \sbl_ref_package{Script_design} .
+
+\li SBL::SESC_model::SESC_model : class storing
+all statistics, including
+those  delivered by the three aforementioned solvers, namely
+SBL::SESC_solver_Clarke::SESC_solver_Clarke ,
+SBL::SESC_solver_approx_BFGS::SESC_solver_BFGS , and
+SBL::SESC_solver_approx_grid::SESC_solver_grid .
+
+<br><p><b> Large scale experiments.</b> To compute spherical cluster models
+of collections of datasets (each given as a \eql{(n,d)} dataset in matrix format),
+the following classes are provided:
+
+\li SBL::SESC_prod_perfile::SESC_prod_perfile : for a given dataset, implement all statistics and plots
+presented in \cite cazals2026modeling ;
+
+\li SBL::SESC_prod_dataset::SESC_prod_dataset : repeats the previous for all files in a dataset;
+
+\li SBL::SESC_tex_report::SESC_tex_report : assembles a ready-to-compile latex report,
+for all  files in  a given dataset.
+
+<br><p><b> Visualization in 2D.</b>
+As mentioned above, the <em>--cells </em> options triggers the dump of a trajectory file -- .npz suffix.
+To ease our understanding of the spherical cluster model, the
+class SBL::SESC_visu::SESC_visu provides two visualization modes in 2D, which exploit these trajectory files:
+
+\li Case 1,  at least two values of \eql{\eta} : show the spheres  + the cluster centers (one per eta, each
+being the endpoint of a trajectory).
+
+\li Case 2, one unique value of \eql{eta}: display the spheres and the corresponding trajectory.
+
+<br><p><b> Main script: sbl-sc-model.py.</b>  The design of this
+script follows the framework proposed in the package
+\sbl_ref_package{Script_design}.  The Spherical cluster model can be
+confronted to other cluster analysis provided in the package
+\sbl_ref_package{Cluster_analysis}.
+
+
+
+\sbl_end_package_user_manual{Cluster_spherical}
+*/

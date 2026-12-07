@@ -1,0 +1,29 @@
+# A toy example Tetris blocks
+
+#Number of block types 5
+#Number of instances per block type - 1
+
+
+BEGIN-TYPES
+orange purple green cyan gray
+END-TYPES
+
+# List of oligomers
+BEGIN-OLIGOMERS
+orange purple green
+gray purple green
+orange purple cyan
+END-OLIGOMERS
+
+# Labels on edges:  {F: forbidden, E: enforced, P: possible (default)}
+
+BEGIN-CONTACTS-LABELS
+purple cyan F
+END-CONTACTS-LABELS
+
+# Weights on edges
+
+BEGIN-CONTACTS-WEIGHTS
+orange green 0.9
+gray purple 0.1
+END-CONTACTS-WEIGHTS

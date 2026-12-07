@@ -1,0 +1,92 @@
+
+
+%% Wang-Landau
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% descending cone
+% fir% first / mandatory: point;  second / optional : stratum
+\NewDocumentCommand\desccone{m+g}{%
+\IfNoValueTF{#2}
+{C_{\text{down}}(#1)}
+{C_{\text{down}}(#1, #2)}
+}
+
+% descending cone angle
+\NewDocumentCommand\descconeangle{m+g}{%
+\IfNoValueTF{#2}
+{\alpha(#1)}
+{\alpha(#1, #2)}
+}
+
+\newcommand{\numfhe}{N_\text{FHE}} % num flat histogram encounters
+\newcommand{\ymin}{y_{\text{min}}}
+\newcommand{\ymax}{y_{\text{max}}}
+
+
+\newcommand{\probagauss}{p_{\text{gauss}}}
+\newcommand{\qgauss}{q_{\text{gauss}}}
+
+\newcommand{\probaoverstep}{p_{\text{no-overstep}}}
+%% \newcommand{\qoverstep}{q_{\text{overstep}}}
+%\newcommand{\qoverstepgen}{q_{\text{overstep}}}
+
+\newcommand{\qoverstepunif}[1]{q_{\text{no-overstep}}^{unif}(#1)}
+\newcommand{\qoverstepcone}[1]{q_{\text{no-overstep}}^{cone}(#1)}
+
+\newcommand{\probadirunif}[1]{P_{dir}^{unif}\left(#1\right)}
+\newcommand{\probaoverstepcond}[2]{P_{\text{no-overstep}}\left({#1}\mid {#2}\right)}
+
+\newcommand{\probaflat}{p_{\text{flat}}}
+\newcommand{\qflat}{q_{\text{flat}}}
+
+\newcommand{\probacone}{p_{\text{cone}}}
+%\newcommand{\qcone}{q_{\text{cone}}}
+\newcommand{\probadircone}[1]{P_{dir}^{cone}\left(#1\right)}
+
+\newcommand{\probadarting}{p_{\text{darting}}}
+\newcommand{\qdarting}{q_{\text{darting}}}
+
+% Markov chains limit distributions
+\newcommand{\MCldt}[1]{\tilde{\pi}_{#1}} % at time t
+
+%% penalized distrib at time t
+\NewDocumentCommand\MCpdt{g}{%
+\IfNoValueTF{#1}
+{\pi_{\theta}}
+{\pi_{\theta_{#1}}}
+}
+
+
+\newcommand{\energylevel}[1]{\calE_{#1}}
+\newcommand{\stratum}[1]{\calE_{#1}}
+
+
+%% properties/attributes of bins: exact and estimated values
+\NewDocumentCommand\bindos{g}{ \IfNoValueTF{#1} {\theta^{*}} {\theta^{*}_{#1}}}  % mass of bin
+\NewDocumentCommand\ebindos{g}{\IfNoValueTF{#1} {\theta} {\theta_{#1}}}  % mass of bin
+\NewDocumentCommand\ebindosnorm{g}{\IfNoValueTF{#1} {\theta^{Norm.}} {\theta_{#1}^{Norm}}}  % mass of bin
+
+\NewDocumentCommand\bindospi{g}{ \IfNoValueTF{#1} { \theta^{\pi *}} { \theta^{\pi *}_{#1}}}  % mass of bin
+\NewDocumentCommand\ebindospi{g}{ \IfNoValueTF{#1} { \theta^{\pi}} { \theta^{\pi}_{#1}}}  % mass of bin
+\NewDocumentCommand\bindosmu{g}{ \IfNoValueTF{#1} { \theta^{\mu *}} { \theta^{\mu *}_{#1}}}  % mass of bin
+\NewDocumentCommand\ebindosmu{g}{ \IfNoValueTF{#1} { \theta^{\mu}} { \theta^{\mu}_{#1}}}  % mass of bin
+
+
+
+
+\newcommand{\bintfreq}[1]{1/d} % bin: target frequency (typically 1/d)
+
+% bin proportion for flat histogram
+%\newcommand{\binfreq}[1]{h_{#1}}  % bin: frequency
+\NewDocumentCommand\binfreq{m+g}{\IfNoValueTF{#2} {\nu_t(#1)} {\nu_{#2}(#1)} }
+
+%% bias of bin: theta_t(i) = bin mass / bin freq
+\NewDocumentCommand\binbias{m+g}{\IfNoValueTF{#2} {\theta(#1)} {\theta_{#2}(#1)}}
+
+
+
+%% transition kernel for darting
+\newcommand{\Pdart}{P_{dart}}
+
+\newcommand{\atmq}{\text{ATM}_q}
+\newcommand{\atmwl}{\text{ATM}_{\text{WL}}}

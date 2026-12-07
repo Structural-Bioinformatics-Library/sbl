@@ -1,0 +1,108 @@
+/**
+\page sbl-plugins-guide Plugins Guide
+
+\brief Brief introduction/tutorial for plugins
+
+\details
+
+\tableofcontents
+
+
+
+\section sec-Plugins_guide-goals Plugins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Plugins are graphical user interfaces with three main functions: enabling the specification of inputs,
+running calculations, and displaying results. 
+
+In the SBL, plugins are developed using the following 
+<a HREF="http://arxiv.org/abs/2602.16047"> generic framework</a>, 
+ proposed in the package 
+\sbl_ref_package{AutoCLIP}. This framework makes it possible to handle coherently
+all targeted platforms, including \PyMOL, \ChimeraX, \VMD, and \NGLViewer.
+
+Each plugin listed below exists for every platform: the generated code of an application is found in
+\c Applications/<AppName>/plugins/step3_generated_code as \c vmd.tar.gz, \c pymol.tar.gz, \c web.tar.gz
+and \c chimerax.tar.gz. For their installation, see \ref sec-AutoCLIP-existing-plugins-install .
+ 
+
+\sbl_begin{remark}
+VMD Multi-Instance Limitation: Each VMD plugin communicates with VMD through a fixed network port (default: 5555). 
+If two VMD instances are opened simultaneously, the plugin may send commands to the wrong VMD instance. 
+To avoid this issue, ensure only one VMD instance with an active plugin is running at a time.
+\sbl_end{remark}
+
+\section sec-Plugins_guide-list List of available plugins
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Below is a brief overview of the currently available plugins.
+
+\li Short videos are available from the 
+<a HREF="https://www.youtube.com/\@SBL-plugins"> SBL-plugins</a>
+youtube channel.
+
+\li A self-contained toy example illustrating the complete plugin-generation workflow is available as
+<a HREF="https://sbl.inria.fr/data/AutoCLIP-Supplementary-Example-S1.zip"> Toy Example</a>.
+
+\li See also the  <a HREF="https://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>
+
+\li Found a bug, have a feature request, or want to share your experience? Use the
+<a HREF="https://docs.google.com/forms/d/e/1FAIpQLSeNigPiM0wVZPTPfTu8KsqyLUmVrMveBC5kPE4XnYB7-7PLxw/viewform"> SBL Plugins Feedback form</a>.
+
+\subsection sec-Plugins_guide-sfm Surfaces, volumes, interfaces, contacts
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li <a HREF="https://sbl.inria.fr/doc/Space_filling_model_surface_volume-user-manual.html"> sbl_vorlume_pdb</a>
+from the  package \sbl_ref_package{Space_filling_model_surface_volume} : computes molecular surfaces, volumes, and packing properties.
+
+\li 
+<a HREF="https://sbl.inria.fr/doc/Space_filling_model_interface-user-manual.html"> sbl_intervor_ABW_atomic</a>
+from the  package \sbl_ref_package{Space_filling_model_interface} : detects pairs of interface particles, either between partners in a complex or via mediators (e.g., interfacial water molecules).
+
+\li 
+<a HREF="https://sbl.inria.fr/doc/Space_filling_model_interface_finder-user-manual.html"> sbl_bif_chainsW_atomic</a> 
+from the package \sbl_ref_package{Space_filling_model_interface_finder} : analyzes interfaces and interactions within macromolecular complexes.
+
+\li
+<a HREF="https://sbl.inria.fr/doc/Multiple_interface_string_alignment-user-manual.html"> sbl_misa</a>
+from the  package \sbl_ref_package{Multiple_interface_string_alignment} : combines MSA with interface models to yield Multiple Interface String Alignments (MISA) that encode properties of amino acids at protein--protein interfaces.
+
+\subsection sec-Plugins_guide-align Alignments and decompositions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li <a HREF="https://sbl.inria.fr/doc/Kpax-user-manual.html"> sbl_kpax</a>
+from the  package \sbl_ref_package{Kpax} :  provides a generic implementation of the Kpax algorithm, a reference structural aligner.
+
+\li
+<a HREF="https://sbl.inria.fr/doc/Spectral_domain_explorer-user-manual.html"> sbl_spectraldom</a>
+from the  package \sbl_ref_package{Spectral_domain_explorer} : identifies structural domains by maximizing intra-domain and minimizing inter-domain interactions.
+
+\subsection sec-Plugins_guide-conformations Conformational analysis
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li
+<a HREF="https://sbl.inria.fr/doc/Tripeptide_loop_closure-user-manual.html"> sbl_tripeptide_loop_closure</a>
+from the package \sbl_ref_package{Tripeptide_loop_closure} : generates or modifies tripeptide segments using Tripeptide Loop Closure (TLC).
+
+\subsection sec-Plugins_guide-predictions Structure prediction analysis
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li
+<a HREF="https://sbl.inria.fr/doc/Alphafold_analysis-user-manual.html"> sbl_alphafold_dbrun</a>
+from the package \sbl_ref_package{Alphafold_analysis} : characterizes the fragmentation of AlphaFold predictions.
+
+\subsection sec-Plugins_guide-misc Misc
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\li 
+<a HREF="https://sbl.inria.fr/doc/Alpha_complex_of_molecular_model-user-manual.html">  sbl_alpha_complex_of_molecular_model</a>
+from the  package \sbl_ref_package{Alpha_complex_of_molecular_model} : analyzes the alpha complex of a molecular model.
+
+\section sec-Plugins_guide-feedback Feedback, bug reports, and feature requests
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We welcome bug reports, installation feedback, feature requests, and user-experience comments for all SBL plugins and \sbl_ref_package{AutoCLIP} via the
+<a HREF="https://docs.google.com/forms/d/e/1FAIpQLSeNigPiM0wVZPTPfTu8KsqyLUmVrMveBC5kPE4XnYB7-7PLxw/viewform"> SBL Plugins Feedback form</a>
+(anonymous unless you leave an email address for follow-up).
+
+*/

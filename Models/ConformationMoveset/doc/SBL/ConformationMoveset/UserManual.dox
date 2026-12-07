@@ -1,0 +1,17 @@
+/**
+\sbl_new_Models_package{ConformationMoveset, F. Cazals and T. Dreyfus and C. Roth, This package provides different methods for extending a conformation to a new one}
+*/
+
+/**
+\sbl_start_package_user_manual{ConformationMoveset}
+
+\sbl_add_logo_legend{ConformationMoveset}
+
+\sbl_add_authors{F. cazals and T. Dreyfus and C. Roth}
+
+\tableofcontents
+
+Under Construction
+
+\sbl_end_package_user_manual{ConformationMoveset}
+*/

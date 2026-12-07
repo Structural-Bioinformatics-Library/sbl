@@ -1,0 +1,268 @@
+[workspace]
+name = "sbl"
+version = "2.1.0"
+description = "Structural Bioinformatics Library"
+authors = ["SBL Team"]
+channels = ["sbl", "conda-forge", "bioconda"]
+# PyQt6 >= 6.12 and PyQt6-WebEngine >= 6.140 only publish macosx_14_0 wheels on PyPI.
+# Without macos = "14.0", pixi assumes macOS 13.0, rejects those wheels and tries to
+# build PyQt6 from its sdist, which fails (qmake / sipbuild error). A rich entry's
+# name must differ from its subdir; [target.osx-*] selectors still match by subdir.
+platforms = [
+    "linux-64",
+    { name = "osx-64-macos14", subdir = "osx-64", macos = "14.0" },
+    { name = "osx-arm64-macos14", subdir = "osx-arm64", macos = "14.0" },
+]
+preview = ["pixi-build"]
+requires-pixi = ">=0.71.3"
+
+# Build the macOS packages with clang 19, the compiler of the development environment.
+# With conda-forge's newest compiler (clang 23, libc++ 23), sbl-vorlume-pdb.exe crashes in
+# Union_of_balls_boundary_3 (a singular half-edge gets two faces); libc++ 19 and 21 work.
+[workspace.target.osx-arm64.build-variants]
+c_compiler_version = ["19.*"]
+cxx_compiler_version = ["19.*"]
+
+[workspace.target.osx-64.build-variants]
+c_compiler_version = ["19.*"]
+cxx_compiler_version = ["19.*"]
+
+[tasks]
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_INSTALL_DOC=OFF"
+configure-debug = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON -DSBL_INSTALL_DOC=OFF"
+configure-tests = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DSBL_UNIT_TESTS=ON -DSBL_INTEGRATION_TESTS=ON -DSBL_PROFILING=OFF -DSBL_INSTALL_DOC=OFF"
+build = {cmd = "cmake --build build --parallel {{threads_number}}", args = [{ arg = "threads_number", default = "6" }], depends-on = ["configure"]}
+build-debug = {cmd = "cmake --build build --parallel {{threads_number}}", args = [{ arg = "threads_number", default = "6" }], depends-on = ["configure-debug"]}
+build-tests = {cmd = "cmake --build build --parallel {{threads_number}}", args = [{ arg = "threads_number", default = "6" }], depends-on = ["configure-tests"]}
+test = "cd build && ctest --output-on-failure"
+clean = "rm -rf build"
+# Regenerate the existing build directory first (its cached settings are kept): the files to install
+# are listed when CMake configures, so files added since the last configuration (e.g. Python modules) are installed.
+install = "cmake build && cmake --install build"
+doxygen = "cd scripts && ./sbl-doc-manager.py --doxygen $dox"
+install-plugins = "sbl-install-plugins --all"
+install-vmd-plugins = "sbl-install-plugins --vmd"
+install-pymol-plugins = "sbl-install-plugins --pymol"
+install-web-plugins = "sbl-install-plugins --web"
+install-chimerax-plugins = "sbl-install-plugins --chimerax"
+setup-plugins = "sbl-install-plugins --configure-shell-only"
+launch-web-plugins = "sbl-web-plugins-launcher"
+test-autoclip = { cmd = "python -m pytest -q Applications/AutoCLIP/python/tests", env = { PYTHONPATH = "$PIXI_PROJECT_ROOT/Applications/AutoCLIP/python", PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1" } }
+
+[dependencies]
+cmake = ">=3.16.0"
+clang = ">=19,<20"
+python = "3.12.*"
+libcifpp = "9.0.*"
+libboost-headers = ">=1.86,<1.88"
+gmp = "*"
+mpfr = "*"
+mpfi = "*"
+eigen = "*"
+cgal = ">=6.0.1,<7"
+rapidxml = "*"
+doxygen = "*"
+graphviz = ">=9.0,<13"
+lp_solve = "*"
+gromacs = "*"
+seqan-library = "*"
+flann = "==1.9.2"
+lbfgspp = "*"
+hmmer = "*"
+clustalomega = "*"
+muscle = "*"
+ipopt = "*"
+r-base = "*"
+jupyter = "*"
+gnuplot = "*"
+matplotlib = ">=3.10.7,<4"
+lxml = ">=6.0.2,<7"
+scipy = ">=1.15.2,<2"
+biopython = ">=1.86,<2"
+pillow = ">=12.0.0,<13"
+pandas = ">=2.3.3,<3"
+seaborn = ">=0.13.2,<0.14"
+weasyprint = ">=66.0,<67"
+jsonschema = ">=4.25.1,<5"
+multiprocess = ">=0.70.18,<0.71"
+tqdm = ">=4.67.1,<5"
+requests = ">=2.32.5,<3"
+scikit-learn = ">=1.7,<1.9"
+numpy = ">=2.2.6,<3"
+panel = ">=1.8.2,<2"
+plotly = ">=6.4.0,<7"
+pot = ">=0.9.6.post1,<0.10"
+pymol-open-source = ">=3.1.0,<4"
+pytest = ">=9.0.0,<10"
+fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
+mpld3 = ">=0.5.12,<0.6"
+xgboost = ">=3.1.3,<4"
+shap = ">=0.50.0,<0.51"
+dssp = "==4.5.5"
+imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"
+aiupred = ">=3.1"
+pytorch = ">=2.0"
+
+[pypi-dependencies]
+pymupdf = "*"
+tkinterweb = "*"
+pyqt6 = "*"
+pyqt6-webengine = "*"
+
+[package]
+name = "sbl"
+version = "2.1.0"
+description = "Structural Bioinformatics Library"
+
+[package.build]
+backend = { name = "pixi-build-cmake", version = "*" }
+
+[package.build.config]
+extra-args = ["-DSBL_INSTALL_DOC=OFF"]
+
+[package.build.target.linux-64.config.env]
+CMAKE_BUILD_PARALLEL_LEVEL = "1"
+
+[package.build.target.osx-arm64.config.env]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+CXXFLAGS = "-std=c++17 -D_LIBCPP_DISABLE_AVAILABILITY=1 -Wno-error=availability -fbracket-depth=1024 -Wno-deprecated-builtins -Wno-unused-parameter -stdlib=libc++"
+
+[package.build.target.osx-64.config.env]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+CXXFLAGS = "-std=c++17 -D_LIBCPP_DISABLE_AVAILABILITY=1 -Wno-error=availability -fbracket-depth=1024 -Wno-deprecated-builtins -Wno-unused-parameter -stdlib=libc++"
+
+[package.host-dependencies]
+python = "3.12.*"
+libcifpp = "9.0.*"
+libboost-headers = ">=1.86,<1.88"
+gmp = "*"
+mpfr = "*"
+mpfi = "*"
+eigen = "*"
+cgal = ">=6.0.1,<7"
+rapidxml = "*"
+doxygen = "*"
+graphviz = ">=9.0,<13"
+lp_solve = "*"
+seqan-library = "*"
+flann = "==1.9.2"
+lbfgspp = "*"
+hmmer = "*"
+clustalomega = "*"
+muscle = "*"
+ipopt = "*"
+r-base = "*"
+jupyter = "*"
+gnuplot = "*"
+matplotlib = ">=3.10.7,<4"
+lxml = ">=6.0.2,<7"
+scipy = ">=1.15.2,<2"
+biopython = ">=1.86,<2"
+pillow = ">=12.0.0,<13"
+pandas = ">=2.3.3,<3"
+seaborn = ">=0.13.2,<0.14"
+weasyprint = ">=66.0,<67"
+jsonschema = ">=4.25.1,<5"
+multiprocess = ">=0.70.18,<0.71"
+tqdm = ">=4.67.1,<5"
+requests = ">=2.32.5,<3"
+scikit-learn = ">=1.7,<1.9"
+numpy = ">=2.2.6,<3"
+panel = ">=1.8.2,<2"
+plotly = ">=6.4.0,<7"
+pot = ">=0.9.6.post1,<0.10"
+pymol-open-source = ">=3.1.0,<4"
+pytest = ">=9.0.0,<10"
+fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
+mpld3 = ">=0.5.12,<0.6"
+xgboost = ">=3.1.3,<4"
+shap = ">=0.50.0,<0.51"
+dssp = "==4.5.5"
+imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"
+aiupred = ">=3.1"
+pytorch = ">=2.0"
+
+[package.run-dependencies]
+cmake = ">=3.16.0"
+python = "3.12.*"
+libcifpp = "9.0.*"
+libboost-headers = ">=1.86,<1.88"
+gmp = "*"
+mpfr = "*"
+mpfi = "*"
+eigen = "*"
+cgal = ">=6.0.1,<7"
+rapidxml = "*"
+doxygen = "*"
+graphviz = ">=9.0,<13"
+lp_solve = "*"
+seqan-library = "*"
+flann = "==1.9.2"
+lbfgspp = "*"
+hmmer = "*"
+clustalomega = "*"
+muscle = "*"
+ipopt = "*"
+r-base = "*"
+jupyter = "*"
+gnuplot = "*"
+matplotlib = ">=3.10.7,<4"
+lxml = ">=6.0.2,<7"
+scipy = ">=1.15.2,<2"
+biopython = ">=1.86,<2"
+pillow = ">=12.0.0,<13"
+pandas = ">=2.3.3,<3"
+seaborn = ">=0.13.2,<0.14"
+weasyprint = ">=66.0,<67"
+jsonschema = ">=4.25.1,<5"
+multiprocess = ">=0.70.18,<0.71"
+tqdm = ">=4.67.1,<5"
+requests = ">=2.32.5,<3"
+scikit-learn = ">=1.7,<1.9"
+numpy = ">=2.2.6,<3"
+panel = ">=1.8.2,<2"
+plotly = ">=6.4.0,<7"
+pot = ">=0.9.6.post1,<0.10"
+pymol-open-source = ">=3.1.0,<4"
+pytest = ">=9.0.0,<10"
+fast_float = ">=8.1.0,<9"
+fastapi = ">=0.121.2,<0.122"
+uvicorn = ">=0.38.0,<0.39"
+jinja2 = ">=3.1.6,<4"
+mpld3 = ">=0.5.12,<0.6"
+xgboost = ">=3.1.3,<4"
+shap = ">=0.50.0,<0.51"
+dssp = "==4.5.5"
+imagemagick = ">=7.1.1_47,<8"
+fmt = "12.*"
+aiupred = ">=3.1"
+pytorch = ">=2.0"
+
+# GROMACS: build and run against the same sbl-channel build. The SBL executables
+# link libgromacs.N from lib/; conda-forge's GROMACS ships another ABI under
+# lib.<SIMD>/, so an unpinned run dependency fails at load time.
+[package.host-dependencies."if(host_platform == 'osx-arm64')"]
+gromacs = "2022.4.*"
+
+[package.run-dependencies."if(host_platform == 'osx-arm64')"]
+gromacs = "2022.4.*"
+
+[package.host-dependencies."if(host_platform == 'osx-64')"]
+gromacs = "2018.4.*"
+
+[package.run-dependencies."if(host_platform == 'osx-64')"]
+gromacs = "2018.4.*"
+
+[package.host-dependencies."if(host_platform == 'linux-64')"]
+gromacs = "2018.4.*"
+
+[package.run-dependencies."if(host_platform == 'linux-64')"]
+gromacs = "2018.4.*"

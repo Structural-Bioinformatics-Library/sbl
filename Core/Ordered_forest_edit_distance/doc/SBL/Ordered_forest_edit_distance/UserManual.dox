@@ -1,0 +1,16 @@
+/**
+\sbl_new_CADS_package{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Algorithm computing the distance between two graphs by morphing the source graph to the target graph.}
+*/
+
+/**
+\sbl_start_package_user_manual{Ordered_forest_edit_distance}
+
+\sbl_add_logo_legend{Ordered_forest_edit_distance}
+\sbl_add_authors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Ordered_forest_edit_distance}
+*/

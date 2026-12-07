@@ -1,0 +1,54 @@
+if [ $# -eq 0 ]
+   then
+	echo 'Number of packages in Core:'
+	ls -d $SBL_DIR/Core/* | wc -l
+	echo 'Number of packages in Models:'
+	ls -d $SBL_DIR/Models/* | wc -l
+	echo 'Number of packages in Applications:'
+	ls -d $SBL_DIR/Applications/* | wc -l
+	
+	echo 'Number of cpp executables:'
+	find $SBL_DIR/*/*/src -name '*.cpp' | wc -l
+
+	echo 'Number of py scripts:'
+	find $SBL_DIR/*/*/scripts -name '*.py' | wc -l
+
+	echo 'Number of py scripts in Applications:'
+	find $SBL_DIR/Applications/*/scripts -name '*.py' | wc -l
+
+	echo 'Number of py scripts in Core:'
+	find $SBL_DIR/Core/*/scripts -name '*.py' | wc -l
+
+	echo 'Number of lines in .hpp files:'
+	find $SBL_DIR -name '*.hpp' | xargs wc -l | grep total
+	echo 'Number of lines in .cpp files:'
+	find $SBL_DIR -name '*.cpp' | xargs wc -l | grep total
+	echo 'Number of lines in .py files:'
+	find $SBL_DIR -name '*.py' | xargs wc -l | grep total
+
+	# /tmp/sbl_doc/
+	echo 'Number of pages in documentation:'
+	ls $SBL_DIR_DOC/share/doc/SBL/html/*.html | wc -l
+	echo 'Number of classes:'
+	ls $SBL_DIR_DOC/share/doc/SBL/html/class*.html | wc -l
+	echo 'Number of structs:'
+	ls $SBL_DIR_DOC/share/doc/SBL/html/struct*.html | wc -ll
+
+
+	#echo "Num exes in Core:"
+	#find $SBL_DIR/Core -name CMakeLists.txt -exec ack  "add_executable|create_sbl_application" {}  \; |grep -v # | wc -l
+
+	#echo "Num exes in Applications:"
+	#find $SBL_DIR/Applications -name CMakeLists.txt -exec ack "add_executable|create_sbl_application" {} \; |grep -v # | wc -l
+
+
+
+
+fi
+if [ $# -eq 1 ]
+   then
+	echo "Number of lines in .hpp files of $1"
+	find $SBL_DIR/*/$1 -name '*.hpp' | xargs wc -l
+	echo "Number of lines in .py files of $1"
+	find $SBL_DIR/*/$1 -name '*.py' | xargs wc -l
+fi

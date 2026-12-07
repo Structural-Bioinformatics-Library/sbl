@@ -1,0 +1,1 @@
+-s, Interface Selection, Select the interface to view in the viewer with the format: pdb_id-chain1-chain2.

@@ -1,0 +1,16 @@
+/**
+\sbl_new_CADS_package{Maximum_clique, F. Cazals and T. Dreyfus and N. Malod-Dognin, Algorithm computing a maximum clique of an input graph.}
+*/
+
+/**
+\sbl_start_package_user_manual{Maximum_clique}
+
+\sbl_add_logo_legend{Maximum_clique}
+\sbl_add_authors{F. Cazals and T.Dreyfus and N. Malod-Dognin}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Maximum_clique}
+*/

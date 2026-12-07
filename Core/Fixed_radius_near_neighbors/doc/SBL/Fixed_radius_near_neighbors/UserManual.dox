@@ -1,0 +1,311 @@
+/**
+\sbl_new_GT_package{Fixed_radius_near_neighbors, 
+F. Cazals and G. Carriere and N. Feyeux and S. Guo, 
+Finding the pairs of points closer than a distance without visiting all the pairs: regular grid\, kd-tree range queries and Verlet lists\, and brute force for small systems}
+*/
+
+/**
+\sbl_start_package_user_manual{Fixed_radius_near_neighbors}
+
+\sbl_add_logo_legend{Fixed_radius_near_neighbors}
+
+\sbl_add_authors{F. Cazals and G. Carriere and N. Feyeux and S. Guo}
+
+\tableofcontents
+
+<!-- ============================================================================== -->
+\section sec-frnn-intro Introduction
+
+The fixed-radius near neighbors problem: given \f$n\f$ points and a distance \f$\delta\f$, report
+the pairs of points closer than \f$\delta\f$. Visiting the \f$n(n-1)/2\f$ pairs costs
+\f$O(n^2)\f$; with a bounded density of points (as for atoms), a point has \f$O(1)\f$ such
+neighbours, and the pairs can be found in \f$O(n)\f$ or \f$O(n \log n)\f$.
+
+Typical uses: the non-bonded terms of a potential energy (Lennard-Jones, Coulomb with a cutoff;
+see SBL::CSB::T_Unbonded_particles_with_threshold_visitor in \sbl_ref_package{Molecular_potential_energy}),
+and clash checks (\sbl_ref_package{Loop_sampling}, \sbl_ref_package{Cradle_sampler}).
+
+<!-- ============================================================================== -->
+\section sec-frnn-impl Implementation
+
+\subsection sec-frnn-interface Interface
+
+The four finders (Section \ref sec-frnn-methods) satisfy the concept
+<code>SBL::GT::FixedRadiusNearNeighbors</code> (file Fixed_radius_near_neighbors.hpp), made of two
+functions:
+
+\code
+void finder.for_each_pair(count, delta, point_at, visitor);
+bool finder.any_pair(count, delta, point_at, predicate);
+\endcode
+
+<ul>
+<li> <b>The points</b> are <code>point_at(0)</code>, ..., <code>point_at(count - 1)</code>, where
+<code>point_at</code> is a function returning an object with <code>x()</code>, <code>y()</code> and <code>z()</code>. 
+The points are given by this accessor rather than by a container, so that they need not be copied:
+in \sbl_ref_package{Molecular_potential_energy}, the particle <code>i</code> is read from its
+covalent structure and its conformation. </li>
+
+<li> <b>The pairs</b> are the pairs \f$(i, j)\f$ of points closer than \f$\delta\f$ (strictly), with
+\f$i < j\f$, each pair once: there is no need to discard the pair \f$(j, i)\f$. They are passed with
+the squared distance computed by the finder, and not stored. </li>
+
+<li> <b>The visitor</b> of <code>for_each_pair</code> is a function, usually a lambda, of the form
+<code>void visitor(unsigned i, unsigned j, FT squared_distance)</code>, called on each pair. What it
+computes is up to it: through the variables it captures, it may accumulate an energy, a force or
+gradients (the vector \f$r_j - r_i\f$ is then computed from the points \f$i\f$ and \f$j\f$).
+
+For instance, summing an energy over the pairs:
+\code
+double energy = 0.;
+finder.for_each_pair(count, delta, point_at, [&](unsigned i, unsigned j, double d2) { energy += pair_energy(i, j, d2); });
+\endcode
+</li>
+
+<li> <b>The predicate</b> of <code>any_pair</code> is a function, usually a lambda, of the form
+<code>bool predicate(unsigned i, unsigned j, FT squared_distance)</code>. The traversal stops as soon
+as the predicate returns true, and <code>any_pair</code> then returns true; it returns false if the
+predicate returned false on all the pairs (to visit all the pairs, use <code>for_each_pair</code>).
+
+For instance, testing whether there is a clash, i.e. a pair closer than \f$\delta\f$:
+\code
+bool clash = finder.any_pair(count, delta, point_at, [](unsigned, unsigned, double) { return true; });
+\endcode
+The predicate may also filter, e.g. return true only for a pair of atoms of two different
+residues (Section \ref sec-frnn-examples).
+</li>
+
+<li> <b>Getting the vector of all the pairs.</b> This is not part of the concept, but the four finders
+also provide <code>std::vector&lt;Pair&gt; operator()(const PointRange &pts, FT delta)</code>, which
+returns the pairs \f$(i, j)\f$, \f$i < j\f$, of a range of points with <code>x()</code>,
+<code>y()</code> and <code>z()</code> (e.g. a <code>std::vector</code>). <code>Pair</code> is
+<code>std::pair&lt;unsigned, unsigned&gt;</code>.
+
+For instance:
+\code
+std::vector<SBL::GT::T_Point_xyz<double>> points{{0, 0, 0}, {1, 0, 0}, {5, 0, 0}, {5.5, 0, 0}};
+SBL::GT::T_Fixed_radius_near_neighbors_grid<double> finder;
+for (const auto &[i, j] : finder(points, 2.))
+    std::cout << i << " " << j << std::endl; // 0 1, then 2 3
+\endcode
+</li>
+</ul>
+
+\subsection sec-frnn-methods Methods
+
+<b>Brute force</b> (SBL::GT::T_Fixed_radius_near_neighbors_brute_force, file
+Fixed_radius_near_neighbors_brute_force.hpp). The coordinates are copied once into a contiguous
+array, and the \f$n(n-1)/2\f$ pairs are visited by increasing \f$i\f$, then increasing \f$j\f$.
+\f$O(n^2)\f$, without any data structure: the fastest for a few thousand points (e.g. a protein of a few
+hundred residues with its hydrogens), much slower for large systems (Section \ref sec-frnn-performance);
+also an independent reference for the other finders. It is built without argument:
+<code>SBL::GT::T_Fixed_radius_near_neighbors_brute_force&lt;double&gt; finder;</code>
+
+<b>Regular grid</b> (SBL::GT::T_Fixed_radius_near_neighbors_grid, file
+Fixed_radius_near_neighbors_grid.hpp). The points are stored in a grid of cubic cells of side
+\f$\delta\f$ (slightly more): two points closer than \f$\delta\f$ are in the same cell or in two
+adjacent cells, and each cell is compared to 13 of its 26 neighbours, so that each pair of
+cells is visited once. The cells are filled by a counting sort over the bounding box of the
+points, or stored in a hash map of the occupied cells when the box holds too many cells.
+\f$O(n)\f$ for a bounded density. The finder holds no data: each query builds its grid --
+Fig. \ref fig-frnn-grid . It is built without argument:
+<code>SBL::GT::T_Fixed_radius_near_neighbors_grid&lt;double&gt; finder;</code>
+
+\anchor fig-frnn-grid
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/frnn-grid.png" style="width:100%; max-width:600px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>The regular grid (in 2D).</b>
+The cells have side \f$\delta\f$: the neighbours of the blue point (its pairs closer than
+\f$\delta\f$, inside the circle) are in its cell or in the 8 adjacent cells. Its cell (blue)
+visits its own pairs and those with its 4 forward neighbours (orange); the pairs with the other 4
+neighbours (hatched) are visited from these cells. In 3D: 13 forward neighbours out of 26.
+</td></tr>
+</table>
+</center>
+
+<b>Kd-tree and fuzzy spheres</b> (SBL::GT::T_Fixed_radius_near_neighbors_kd_tree, file
+Fixed_radius_near_neighbors_kd_tree.hpp). The points are stored in a <code>CGAL::Kd_tree</code>,
+queried with a <code>CGAL::Fuzzy_sphere</code> around each point: the kd-tree is the data
+structure, the fuzzy sphere the range query. The fuzziness \f$\varepsilon\f$ lets the search
+report or skip a whole node of the tree without going down to its leaves; the query radius is
+\f$\delta + \varepsilon\f$ and the candidates are filtered with the exact distance, so that the
+pairs are exact for any \f$\varepsilon \geq 0\f$. This gathers the range search of
+SBL::CSB::T_Polypeptide_chain_contacts_finder (package \sbl_ref_package{Protein_representation}). Building
+the tree is \f$O(n \log n)\f$. Each pair is found from both of its points, and the finder is
+about 10 times slower than the grid, a larger \f$\varepsilon\f$ being slower still (Section
+\ref sec-frnn-performance): it serves mostly as an independent reference -- Fig. \ref fig-frnn-kd-tree . It is built with its fuzziness
+\f$\varepsilon\f$ (0 by default): <code>SBL::GT::T_Fixed_radius_near_neighbors_kd_tree&lt;double&gt; finder(0.1);</code>
+
+\anchor fig-frnn-kd-tree
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/frnn-kd-tree.png" style="width:100%; max-width:600px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>The kd-tree and the fuzzy sphere of a query (in 2D).</b>
+The leaves of the kd-tree, and the query of the blue point: a fuzzy sphere of radius
+\f$\delta + \varepsilon\f$ and fuzziness \f$\varepsilon\f$. A node within
+\f$\delta + 2\varepsilon\f$ is reported as a whole (blue), without going down to its leaves; a
+node that does not meet the disk of radius \f$\delta\f$ is skipped (white); the points of the
+others (orange) are tested. The candidates are then filtered with the exact distance.
+</td></tr>
+</table>
+</center>
+
+<b>Verlet list</b> (SBL::GT::T_Fixed_radius_near_neighbors_Verlet_list, file
+Fixed_radius_near_neighbors_Verlet_list.hpp). The list stores the pairs closer than
+\f$\delta + s\f$, for a skin \f$s\f$, in the positions of its last build. While no point has
+moved by more than \f$s/2\f$, the pairs closer than \f$\delta\f$ are among these; the list is
+rebuilt (by default with the grid) otherwise. Suited to sequences of close conformations:
+minimization, molecular dynamics, paths. The skin trades the length of the list against the
+frequency of the rebuilds (1 to 2 angstroms is usual in molecular dynamics). Unlike the two
+others, this finder has a state: the point \f$i\f$ of a query must be the point \f$i\f$ of the
+previous ones (otherwise, <code>invalidate()</code>), and a finder serves one thread -- Fig. \ref fig-frnn-Verlet-list . It is built with its skin \f$s\f$ (no
+default), and optionally the finder that builds the list (the grid by default):
+<code>SBL::GT::T_Fixed_radius_near_neighbors_Verlet_list&lt;double&gt; finder(1.);</code>
+
+\anchor fig-frnn-Verlet-list
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/frnn-Verlet-list.png" style="width:100%; max-width:600px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>The Verlet list of a point (in 2D).</b>
+The list holds the points closer than \f$\delta + s\f$ to the blue point at the last build
+(dashed circle, white points: the positions at that build). Since then, every point has moved by
+less than \f$s/2\f$ (grey arrows): a point closer than \f$\delta\f$ now (blue) was closer than
+\f$\delta + s\f$ then, and is in the list (orange). The list is rebuilt when a point has moved by
+more than \f$s/2\f$.
+</td></tr>
+</table>
+</center>
+
+\subsection sec-frnn-performance Performance on static and dynamic examples
+
+The program <em>example_fixed_radius_near_neighbors_benchmark.cpp</em> measures the time of the finders alone, 
+its visitor only counts the pairs. The points are random
+points in a cube at the density of a protein with its hydrogens (0.1 atom per cubic angstrom), and the
+1960 atoms of lysozyme with its hydrogens (<em>data/pdb/2lyz-fixed.pdb</em> of the package
+\sbl_ref_package{Molecular_potential_energy}). All the finders report the same number of pairs. The times below
+were measured on one core of an Intel Core Ultra 7 165H, compiled with -O3:
+\code
+example_fixed_radius_near_neighbors_benchmark.exe -p 2lyz-fixed.pdb -o benchmark.csv
+sbl-frnn-benchmark-plot.py benchmark.csv
+\endcode
+(the option <code>\-\-quick</code> runs a smaller benchmark, in a few seconds).
+
+<b>Static: one query on fixed points</b> -- Fig. \ref fig-frnn-benchmark-static . The grid is the
+fastest from about 10 000 points, and 7 to 22 times faster than the brute force for 100 000
+points. Below a few thousand points, including lysozyme, the brute force is faster (up to 4
+times for 1000 random points): the box is then only 2 to 3 times larger than \f$\delta\f$, so that the
+grid has a few cells and compares most pairs anyway, after building its cells; the brute force is a
+simple loop over the coordinates, about 1 ns per pair. The kd-tree is 9 to 16 times slower than
+the grid, and a larger fuzziness \f$\varepsilon\f$ does not help: the nodes reported as a whole bring
+more candidates to filter. The first query of a Verlet list, which builds its list of the pairs closer
+than \f$\delta + s\f$, is about 2 times slower than the grid.
+
+<center>
+<table border="1">
+<tr><th>Cutoff \f$\delta\f$ (A)</th><th>\f$n\f$</th><th>pairs</th><th>grid</th><th>brute force</th><th>kd-tree, \f$\varepsilon\f$ = 1</th><th>kd-tree, \f$\varepsilon\f$ = 3</th><th>Verlet list, 1st query, \f$s\f$ = 1</th></tr>
+<tr><td>8</td><td>1960 (lysozyme)</td><td>0.15 M</td><td>1.4 ms</td><td>1.2 ms</td><td>18 ms</td><td>21 ms</td><td>2.7 ms</td></tr>
+<tr><td>8</td><td>10 000</td><td>0.88 M</td><td>13 ms</td><td>34 ms</td><td>137 ms</td><td>178 ms</td><td>31 ms</td></tr>
+<tr><td>8</td><td>100 000</td><td>9.8 M</td><td>170 ms</td><td>3.68 s</td><td>1.73 s</td><td>2.25 s</td><td>417 ms</td></tr>
+<tr><td>12</td><td>1960 (lysozyme)</td><td>0.41 M</td><td>2.3 ms</td><td>1.1 ms</td><td>35 ms</td><td>38 ms</td><td>4.7 ms</td></tr>
+<tr><td>12</td><td>10 000</td><td>2.7 M</td><td>32 ms</td><td>33 ms</td><td>324 ms</td><td>391 ms</td><td>59 ms</td></tr>
+<tr><td>12</td><td>100 000</td><td>31 M</td><td>436 ms</td><td>3.14 s</td><td>4.02 s</td><td>4.99 s</td><td>1.09 s</td></tr>
+</table>
+</center>
+
+\anchor fig-frnn-benchmark-static
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/frnn-benchmark-static.png" style="width:90%; max-width:1200px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>Static: the time of one query versus the number of points</b> (log scales), for
+\f$\delta\f$ = 8 and 12 angstroms. Random points except for the 1960 points that represent the lysozyme.
+</td></tr>
+</table>
+</center>
+
+<b>Dynamic: a sequence of queries on moving points</b> -- Fig. \ref fig-frnn-benchmark-dynamic . The
+points follow a random walk of 200 steps: at each step, each point moves in a random direction (uniform
+on the sphere) by a length uniform in \f$[0, a]\f$, \f$a\f$ = 0.01, 0.05 or 0.2 angstrom being the maximum
+displacement of a point per step. The cutoff is \f$\delta\f$ = 8 angstroms. The grid rebuilds its cells at each step (12 ms per
+step for 10 000 random points, 1.3 ms for lysozyme); the
+Verlet list rebuilds its list only when a point has moved by more than \f$s/2\f$ since the last build, hence
+after at least \f$s/(2a)\f$ steps. It is faster than the grid in all the cases:
+<ul>
+<li> For small steps (\f$a\f$ = 0.01 angstrom), the list is built once in 200 steps, and the Verlet
+list is 6 to 11 times faster than the grid; the smallest skin is the fastest, its list being the
+shortest. </li>
+<li> For \f$a\f$ = 0.05 angstrom, the skins of 1 and 2 angstroms are 6 to 7 times faster than the grid
+(2 to 5 builds); the skin of 0.5 angstrom, rebuilding the list 17 to 19 times, 4 times. </li>
+<li> For \f$a\f$ = 0.2 angstrom, the skin of 2 angstroms is 2.5 to 3 times faster than the grid (17 to
+19 builds); the skin of 0.5 angstrom rebuilds the list every two steps (100 builds), and is only 1.2
+times faster than the grid. </li>
+</ul>
+The skin is thus to be chosen against the displacements between two queries: a few times the largest
+one. In the computation of a potential energy, the time of the terms adds to that of the finder, and
+dilutes the speed-up.
+
+\anchor fig-frnn-benchmark-dynamic
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/frnn-benchmark-dynamic.png" style="width:90%; max-width:1200px;"/>
+</td></tr>
+<tr><td class="caption">
+<b>Dynamic: the speed-up of the Verlet list over the grid</b>, for 200 steps of a random walk, versus
+the maximum displacement \f$a\f$ of a point at each step, for the skins \f$s\f$ = 0.5, 1 and 2
+angstroms and \f$\delta\f$ = 8 angstroms (log scales). Left: 10 000 random points; right: the atoms of
+lysozyme. Above the dashed
+line, the Verlet list is faster.
+</td></tr>
+</table>
+</center>
+
+<!-- ============================================================================== -->
+\section sec-frnn-examples Examples
+
+The following example reports the pairs of atoms closer than 3 angstroms among the heavy atoms of the
+first two residues of pentaalanine (<em>data/pdb/ala5.pdb</em> of the package
+\sbl_ref_package{Molecular_potential_energy}), with SBL::GT::T_Fixed_radius_near_neighbors_grid: its
+operator() returns the pairs \f$(i, j)\f$ with \f$i < j\f$. The atoms are then given by the accessor
+<code>point_at</code>, to the two functions of the concept:
+<ul>
+<li> <code>any_pair</code>, with a predicate returning true for a pair of atoms of distinct residues:
+the traversal stops at the first pair closer than 2 angstroms between the two residues (here, the
+peptide bond C1-N2);</li>
+<li> <code>for_each_pair</code>, with a visitor summing the Lennard-Jones energy (function
+<code>LJ_term</code>, with the same toy parameters for all the atoms) of the pairs of atoms of distinct
+residues closer than 8 angstroms, the covalent neighbours (closer than 3 angstroms) excepted.</li>
+</ul>
+The kd-tree and the Verlet list are used in the same way.
+
+\include example_fixed_radius_near_neighbors.cpp
+
+It prints the 23 pairs and their distances, in angstroms, then the two results:
+
+\verbatim
+N1 CA1 1.45994
+N1 CB1 2.42139
+N1 C1 2.44732
+N1 O1 2.85727
+CA1 CB1 1.53911
+...
+CA2 O2 2.40693
+C2 O2 1.23687
+pair of distinct residues closer than 2 A: yes
+Lennard-Jones energy between the residues: -0.391642 kcal/mol (20 pairs)
+\endverbatim
+
+\sbl_end_package_user_manual{Fixed_radius_near_neighbors}
+*/

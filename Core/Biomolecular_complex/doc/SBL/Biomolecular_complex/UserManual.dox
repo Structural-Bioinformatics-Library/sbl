@@ -1,0 +1,656 @@
+/**
+\sbl_new_CSB_package{Biomolecular_complex, F. Cazals and N. Feyeux and C. Robert, Proteins and nucleic acids of one or several structure files\, as molecules with their representations and their potential energy}
+*/
+
+/**
+\sbl_start_package_user_manual{Biomolecular_complex}
+
+\sbl_add_logo_legend{Biomolecular_complex}
+
+\sbl_add_authors{F. Cazals and N. Feyeux and C. Robert}
+
+\tableofcontents
+
+
+
+\section sec-Biomolecular_complex-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package loads a <b>biomolecular complex</b>, made of proteins and nucleic acids stored in
+one or several  PDB/mmCIF files.
+
+It enables accessing the  molecules and their constitutive chains -- and their
+coordinates.
+
+Given a force field, the potential energy of the complex and the restriction to each  molecule
+can be computed -- as well as the associated gradients.
+
+It relies on the following packages:
+
+\li \sbl_ref_package{Molecular_system} : loading the PDB/mmCIF files.
+
+\li \sbl_ref_package{Molecular_covalent_structure} : the covalent structures (atoms and covalent bonds).
+
+\li \sbl_ref_package{Protein_representation} and \sbl_ref_package{Nucleic_acid_representation} : polypeptide and
+polynucleotide chains, both built on \sbl_ref_package{Linear_polymer_representation}.
+
+\li \sbl_ref_package{Molecular_conformation} : the conformations, as vectors of coordinates.
+
+\li \sbl_ref_package{Molecular_potential_energy} : the force fields and the potential energy.
+
+
+\subsection sec-Biomolecular_complex-concepts Concepts used in the package
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<br><p><b> Hierarchical representation.</b> The hierarchical representation used in this package is as follows:
+<ul>
+<li> <b>Chain</b>: a polypeptide chain
+ (see \sbl_ref_package{Protein_representation}) or 
+a polynucleotide chain (see \sbl_ref_package{Nucleic_acid_representation}). 
+Each chain is a polymer of residues, each  consisting of a backbone and of a side chain. </li>
+
+<li> <b>Molecule</b> (<em>Complex::Molecule</em>): 
+a set of atoms connected by covalent bonds, with its own covalent structure, and built in
+either mode:
+<ul>
+<li>Connected mode aka covalent mode: molecules are built to match the connected components of the structure file read;</li>
+<li>Manual mode (with <b>--molecules</b>): molecules are built from the groups of chains passed by the user, separated by commas or spaces (<b>--molecules AB,C</b> or <b>--molecules AB C</b>). This option enables building 
+<em>obligate complexes </em>, i.e. molecules  involving  several chains sharing non covalent interactions only.
+A simple example is that of the two variable domains of an antibody.</li>
+</ul>
+</li>
+
+
+<li> <b>Complex</b> (SBL::CSB::T_Biomolecular_complex): the vector of the molecules, loaded from  the input file(s). </li>
+
+<li> <b>Conformation</b>: the coordinates (see \sbl_ref_package{Molecular_conformation}). 
+A conformation of the complex is a vector of conformations, one per molecule.
+The type of conformation of one molecule, <em>Complex::Conformation</em>,
+is the same as in <em>Protein_representation::Conformation_type</em> 
+(see SBL::CSB::T_Polypeptide_chain_representation). In practice, 
+for potential  energy calculation, <em>Conformation = std::vector<double></em>.
+ </li>
+</ul>
+
+
+Remarks:
+
+\li Once molecules have been built, one can iterate on their chains (section \ref sec-Biomolecular_complex-chains-example).
+
+\li In the simplest case, a molecule reduces to a single chain. But
+ covalent bonds between chains, in particular disulfide bonds, connect
+ chains -- see section \ref
+ sec-Biomolecular_complex-inter-chain-bonds. These bonds are also
+ required to compute potential energies, see
+ \sbl_ref_package{Molecular_potential_energy} .
+
+\sbl_begin{example}
+Example: in 1igt.pdb (complete IgG antibody), disulfide bonds link the two heavy chains B and D, and each heavy chain
+to a light chain (A-B and C-D). The complex of 1igt is therefore one molecule of four chains ABCD (section \ref
+sec-Biomolecular_complex-chains-example).
+\sbl_end{example}
+
+<br><p><b> Potential energy calculations.</b>
+A particularly relevant operation on complexes is to evaluate their potential energy, which is defined as the
+sum of
+<ul>
+<li> <b>intra_molecular_energy(i)</b>: the energy of the molecule i alone: its bonded terms, and the non-bonded terms
+of its pairs of particles. </li>
+<li> <b>inter_molecular_energy(i, j)</b>: the energy between the molecules i and j: the non-bonded terms (Lennard-Jones
+and Coulomb) of the pairs of a particle of i and a particle of j. </li>
+</ul>
+See section \ref sec-Biomolecular_complex-energy for the calculation of these energies.
+
+
+\anchor fig-anchor-Biomolecular_complex
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1igt-disulfide-bonds.png" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> A protein molecule  with four chains: the IgG 1igt.pdb is defined by four chains, two heavy and two light chains. </b>
+Sulfur atoms involved in disulfide bonds displayed as van der Waals balls. Bicolor pairs correspond
+to SS bonds connecting two chains.
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-Biomolecular_complex-inter-chain-bonds Covalent bonds between chains
+
+The covalent bonds within a chain (peptide bonds, phosphodiester bonds) are 
+created as described in the package \sbl_ref_package{Molecular_covalent_structure}. 
+
+Covalent bonds between two chains are the <b>disulfide bonds</b> (S-S bond between the SG atoms of two cysteines),
+used to edit the covalent structure. These bonds are read from:
+
+\li the records <em>SSBOND</em> of a PDB file, and the entries <em>struct_conn</em> of type <em>disulf</em> of an
+mmCIF file;
+
+\li  with the option <b>\-\-ss-bonds-search 1</b>, the pairs of cysteines of a file whose SG
+atoms are closer than SBL::CSB::T_Disulfide_bonds_finder::disulfide_bond_distance_threshold (2.1 A by default). 
+The molecular covalent structure is directly changed.
+The constructor of the class
+SBL::CSB::T_Disulfide_bonds_finder takes a collection of residues; it
+can therefore operate on the residues of several chains.
+
+\warning <b>\-\-ss-bonds-search</b> may break a prepared file. <em>sbl-pdb-fix-atomic-completeness.py</em>
+writes the disulfide bonds found by OpenMM (SG-SG closer than 3 A, cysteines without HG). The search also bonds two
+cysteines whose SG atoms are closer than 2.1 A when the file gives them atoms HG (free cysteines for OpenMM), and
+removes these atoms. Use it only for raw files without SSBOND records.
+
+\sbl_begin{remark}
+All covalent bonds between residues other than S-S bonds, given by the records <em>LINK</em> (PDB) and the entries
+<em>struct_conn</em> of type <em>covale</em> (mmCIF), are <b>not</b> read. In particular:
+<ul>
+<li> <b>Protein - nucleic acid bonds</b>, e.g. the protein VPg linked to the RNA of picornaviruses (phosphodiester
+bond between a tyrosine and the 5' end), or covalent topoisomerase-DNA intermediates: the protein and the nucleic
+acid are two molecules. A molecule therefore never mixes polypeptide and polynucleotide chains. </li>
+
+<li> <b>Isopeptide bonds</b> between proteins (e.g. ubiquitin conjugates). </li>
+
+<li> <b>Glycosylation</b> (e.g. the NAG linked to ASN 314 of the chains B and D of 1igt) and the other bonds to
+hetero residues (ligands, ions, records <em>metalc</em>): the hetero residues are not loaded by default (option
+<b>\-\-hetatoms</b>), and are never part of a chain. </li>
+</ul>
+With a force field, two chains linked by such a bond are two molecules: the energy between them has the non-bonded
+terms of the atoms of the bond -- i.e. the bonded terms are absent.
+\sbl_end{remark}
+
+
+
+
+\section sec-Biomolecular_complex-template-parameters The template parameters
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The aforementioned classes
+for polypeptide and polynucleotide chains
+are actually templated classes (see  
+the packages \sbl_ref_package{Protein_representation} and \sbl_ref_package{Nucleic_acid_representation}),
+so that the class SBL::CSB::T_Biomolecular_complex is also templated.
+
+\subsection sec-Biomolecular_complex-tparams-complex Template of the SBL::CSB::T_Biomolecular_complex
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\code
+template <class ProteinRepresentation, class NucleicAcidRepresentation, class ForceField = void>
+class T_Biomolecular_complex;
+\endcode
+
+\li <b>ProteinRepresentation</b>: the representation of the polypeptide chains, a SBL::CSB::T_Protein_representation.
+It also gives the covalent structure and the conformation of a molecule.
+
+\li <b>NucleicAcidRepresentation</b>: the representation of the polynucleotide chains, a
+SBL::CSB::T_Nucleic_acid_representation, on the same particles.
+
+
+
+\li <b>ForceField</b>: an optional (void by default) template parameter to compute potential energies, see below.
+
+
+
+\subsection sec-Biomolecular_complex-tparams-complex-loader Template of the loader SBL::IO::T_Biomolecular_complex_loader
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\code
+template <class BiomolecularComplex, class MCSLoader>
+class T_Biomolecular_complex_loader;
+\endcode
+
+\li <b>BiomolecularComplex</b>: the complex, a SBL::CSB::T_Biomolecular_complex.
+
+\li <b>MCSLoader</b>: the loader of the covalent structures, a SBL::IO::T_Molecular_covalent_structure_loader of the
+builder for biomolecules (section \ref sec-Biomolecular_complex-impl).
+
+The two representations are built on the same <b>particle traits</b>, i.e. the atoms of the loaded files and the
+information they carry (see \sbl_ref_package{Molecular_covalent_structure}).
+
+
+\subsection sec-Biomolecular_complex-tparams-instantiations Instantiations and predefined types for complexes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The easiest way to use complexes is to re-use
+the types predefined in the  file <em>SBL/CSB/Biomolecular_complex_instantiations.hpp</em>.
+
+For the record, molecular data structure in the SBL proceed from
+atoms to covalent structures to chain representations to complexes. In particular,
+it is possible to enrich the atom type handled by specific annotations, which
+explains the hierarchy, see also \sbl_ref_package{ParticleAnnotator} and \sbl_ref_package{Molecular_covalent_structure}.
+
+The predefined types are:
+
+\code
+typedef T_Biomolecular_complex<Protein_representation_HIT, Nucleic_acid_representation_HIT>      Biomolecular_complex_HIT;
+typedef T_Biomolecular_complex<Protein_representation_HIAT, Nucleic_acid_representation_HIAT>    Biomolecular_complex_HIAT;
+...
+
+typedef SBL::IO::T_Biomolecular_complex_loader<Biomolecular_complex_HIT, MCS_loader_biomols_HIT>      Biomolecular_complex_loader_HIT;
+typedef SBL::IO::T_Biomolecular_complex_loader<Biomolecular_complex_HIAT, MCS_loader_biomols_HIAT>    Biomolecular_complex_loader_HIAT;
+\endcode
+
+\sbl_begin{remark}
+The suitable types to be used are
+those storing hierarchical info, namely  <b>HIT</b>,  or <b>HIAT</b> with annotations. The loader of the covalent
+structures (\sbl_ref_package{Molecular_covalent_structure}) attaches to each particle the atom of the molecular system
+read from the file, i.e. an atom with hierarchical information (model, chain, residue).
+The atoms of FIT and FIAT are flat copies of the atoms, hence are not adapted to Biomolecular_complex.
+\sbl_end{remark}
+
+
+
+\section sec-Biomolecular_complex-using Using the package
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+The classes defined in this package, see section \ref
+sec-Biomolecular_complex-impl , can naturally be used to develop novel
+applications.
+
+In the sequel, we illustrate the main functionalities using the
+application/program
+ <em>sbl-biomolecular-complex-info.exe</em> which 
+
+\li  builds the complexes from the input files,
+\li  prints their molecules and the chains of each molecule, then statistics over each chain
+(residues, atoms, backbone, center of mass...), 
+\li and, with <b>\-\-ff-parameters-filename</b>, their potential energies,
+e.g. using the  Amber force field. 
+
+The options of this program are those of the loaders of \sbl_ref_package{Molecular_system},
+\sbl_ref_package{Molecular_covalent_structure} and of the complexes, listed by
+<em>sbl-biomolecular-complex-info.exe \-\-help</em>. 
+
+For example:
+
+\verbatim
+sbl-biomolecular-complex-info.exe -f 2lyz-two-chains.pdb
+sbl-biomolecular-complex-info.exe -f receptor.pdb -f ligand.pdb
+sbl-biomolecular-complex-info.exe -f 1igt.pdb -f 5i9f.pdb --complex-per-file
+sbl-biomolecular-complex-info.exe -f 1vfb.pdb --molecules AB,C
+sbl-biomolecular-complex-info.exe -f receptor.pdb -f ligand.pdb --hydrogens --ff-parameters-filename amber-ff14sb.xml
+\endverbatim
+
+In the following, we provide snippets from
+sbl-biomolecular-complex-info.cpp, to illustrate the various steps.
+
+\subsection sec-Biomolecular_complex-loading Loading and building a complex
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+To begin with, one defines a loader without force field, and a complex
+equipped with a force field, Amber here (see section \ref
+sec-Biomolecular_complex-template-parameters):
+
+\snippet sbl-biomolecular-complex-info.cpp types
+
+
+The loader SBL::IO::T_Biomolecular_complex_loader loads the files, and builds the complexes
+from them. Its options are those of the command line:
+
+\snippet sbl-biomolecular-complex-info.cpp loading
+
+<ul>
+<li> <b>Files</b>: one complex for all the files (default). With
+<b>\-\-complex-per-file</b>, one complex per file gets created.</li>
+
+<li> <b>Chains</b>: all the chains of each file, or those of <b>\-\-load-chains</b>.</li>
+
+<li> <b>Molecules</b>: option <b>\-\-molecules</b> switches from the covalent mode to the
+manual mode, see Introduction.</li>
+</ul>
+
+\sbl_begin{example}
+Then, <em>sbl-biomolecular-complex-info.cpp</em> on <em>1vfb.pdb</em> with <b>\-\-molecules AB,C</b> gives:
+\verbatim
+Complex 1vfb.pdb: 2 molecule(s)
+-- Molecule 0: 2 chain(s), 1730 embedded particles
+-- -- Chain A: polypeptide, 107 residues, 826 embedded particles
+-- -- Chain B: polypeptide, 116 residues, 904 embedded particles
+-- Molecule 1: 1 chain(s), 1001 embedded particles
+-- -- Chain C: polypeptide, 129 residues, 1001 embedded particles
+\endverbatim
+Without <b>\-\-molecules</b>, the three chains of 1vfb are three molecules.
+\sbl_end{example}
+
+\subsection sec-Biomolecular_complex-chains-example Iterating on complexes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Molecules and chains.</b> A complex holds its molecules (<em>get_molecules()</em>). A
+molecule gives the identifiers of its chains (<em>get_chains()</em>), its covalent structure, and its protein and
+nucleic acid representations, which hold its polypeptide and polynucleotide chains:
+
+\snippet sbl-biomolecular-complex-info.cpp chains
+
+<b>Residues, atoms, bonds.</b> Each chain is a representation of
+\sbl_ref_package{Linear_polymer_representation}, with iterators on its residues, atoms, backbone atoms, CA atoms and
+bonds. The program prints statistics over each chain with them (functions <em>stats_chain_counts</em> and
+<em>stats_polypeptide_chain</em>):
+
+\snippet sbl-biomolecular-complex-info.cpp chain-statistics
+
+On <em>data/1igt.pdb</em> (the antibody of section \ref sec-Biomolecular_complex-concepts),
+the four chains form one molecule, since disulfide bonds link them; for the chain A:
+
+\verbatim
+Complex 1igt.pdb: 1 molecule(s)
+-- Molecule 0: 4 chain(s), 10214 embedded particles
+-- -- Chain A: polypeptide, 214 residues, 1647 embedded particles
+...
+Statistics over polypeptide chain A
+-- Number of connected components: 1
+-- Number of residues: 214
+-- Number of embedded particles: 1647
+-- Number of atoms of each element:
+-- -- C: 1029
+...
+-- Backbone between resids 1 and 214: 214 CA, 214 C, 214 N
+-- Centroid of the CA: (-6.46468, -55.9503, 46.5304)
+-- Center of mass of the heavy atoms: (-6.29382, -55.724, 46.3481)
+-- Mean bond length: 1.42246
+\endverbatim
+
+\subsection sec-Biomolecular_complex-energy Potential energies
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor sec-Biomolecular_complex-tparams-example
+
+<b>Force field.</b> The energy of the complex can be computed using the template parameter <b>ForceField</b>
+which is a force field of \sbl_ref_package{Molecular_potential_energy}. For example, SBL::CSB::T_Force_field_Amber,
+or SBL::CSB::T_Force_field_Amber_non_bonded. The loader then reads the force field (option
+<b>\-\-ff-parameters-filename</b>), and builds the parameterized covalent structure of each molecule. 
+
+
+
+The program uses the complex with Amber when this option is given. The
+two complexes of <em>example_biomolecular_complex_docking.cpp</em>:
+
+\snippet example_biomolecular_complex_docking.cpp types
+
+<b>Distance thresholds.</b>
+The Lennard-Jones and Coulomb terms visit the pairs of particles closer than their own thresholds: 10 A each by
+default. Use <em>set_non_bonded_thresholds(lennard_jones_threshold, coulomb_threshold)</em> to change them (a short
+threshold suits the Lennard-Jones term, a longer one the Coulomb term), <em>set_non_bonded_threshold(threshold)</em>
+for both, and 0 to visit all the pairs.
+Eligible pairs are computed using the package \sbl_ref_package{Fixed_radius_near_neighbors}.
+
+
+\anchor sec-Biomolecular_complex-input
+<b>Input files.</b> The structures must be complete: prepare them with
+<em>sbl-pdb-fix-atomic-completeness.py</em> (see the section on preparing a PDB file in \sbl_ref_package{Molecular_potential_energy}),
+which handles three cases as follows:
+<ul>
+<li> <b>Missing residues inside a chain</b>: added;</li>
+<li> <b>Unresolved ends</b>: left as they are; </li>
+<li> <b>Missing atoms</b>: added, heavy atoms and hydrogen atoms of the force field (the
+prepared file is then loaded with <b>\-\-hydrogens</b>).</li>
+</ul>
+
+
+
+<b>Energies of the complex, of the molecules and between them.</b> In kcal/mol, as
+doubles:
+<ul>
+<li> <b>energy()</b>: the energy of the complex. </li>
+<li> <b>intra_molecular_energy(i)</b>: the energy of the molecule i alone: its bonded terms, and the non-bonded terms
+of its pairs of particles. </li>
+<li> <b>inter_molecular_energy(i, j)</b>: the energy between the molecules i and j: the non-bonded terms (Lennard-Jones
+and Coulomb) of the pairs of a particle of i and a particle of j. </li>
+</ul>
+
+The energy of the complex is the sum of the energies of the molecules and of the energies
+between two molecules:
+
+\snippet sbl-biomolecular-complex-info.cpp energies
+
+\sbl_begin{remark}
+When using sbl-biomolecular-complex-info.cpp, the force field file must cover the molecules of the complex.
+For nucleic acids, pass <em>amber14-all.xml</em> (ff14SB, OL15 for DNA and OL3 for RNA,
+as in OpenMM) of the package \sbl_ref_package{Molecular_potential_energy}, and prepare the files with the same
+file, <b>\-\-ff-file amber14-all.xml</b>.
+See also package \sbl_ref_package{Molecular_potential_energy}.
+\sbl_end{remark}
+
+\sbl_begin{example}
+On two copies of pentaalanine, <em>data/ala5-dimer-X.pdb</em> and
+<em>data/ala5-dimer-Y-as-X.pdb</em>, with Amber ff14SB (options <b>\-\-hydrogens \-\-ff-parameters-filename
+amber-ff14sb.xml</b>):
+\verbatim
+Potential energies of the complex ala5-dimer-X.pdb + ala5-dimer-Y-as-X.pdb (kcal/mol)
+-- Molecule 0: 275.705
+-- Molecule 1: 275.705
+-- Between the molecules 0 and 1: 87.0043
+-- Complex: 638.414 (sum of the above: 638.414)
+-- |Gradient| on the molecule 0: 798.462 kcal/mol/A
+-- |Gradient| on the molecule 1: 798.833 kcal/mol/A
+\endverbatim
+\sbl_end{example}
+
+
+<b>Energy terms.</b> <em>energy_terms()</em>, <em>intra_molecular_energy_terms(i)</em> and
+<em>inter_molecular_energy_terms(i, j)</em> give the same energies term by term: pairs (name, energy), in the order
+of the force field (bonds, angles, propers, impropers, cmap, lennard_jones, coulomb for Amber; urey_bradley after
+cmap for CHARMM). The terms between two molecules are lennard_jones and coulomb. The sum of the terms is the
+energy, and each term of the complex is the sum of that term over the molecules and the pairs of molecules.
+
+<b>Energies in an XML file.</b> With the option <b>\-\-energy-xml</b>, the program writes the energy of each
+complex, term by term, for example in the file <em>prefix-potential-energy-AB-C.xml</em>.
+The class SBL::IO::T_Biomolecular_complex_energy_XML_writer writes it.
+
+\snippet sbl-biomolecular-complex-info.cpp energy-xml
+
+\subsection sec-Biomolecular_complex-conformations Conformations and gradients
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Without argument, the energies are those of the conformation of the complex
+(<em>get_conformation()</em>, the coordinates of the files): one conformation per molecule, where the particle at
+position p in the covalent structure of the molecule has its coordinates at 3p, 3p+1, 3p+2. 
+Each energy can also take another conformation (a vector of
+conformations) and compute the energy from it.
+Adding another argument of type <em>Complex::Gradients</em>, the energy also computes its gradients, in kcal/mol/A:
+one vector of doubles per molecule, as a conformation, with 0 for the molecules not involved. The gradients therefore
+add up as the energies:
+
+\snippet sbl-biomolecular-complex-info.cpp gradients
+
+Moving a molecule is changing its conformation, e.g. a ligand moving away from a receptor
+(<em>example_biomolecular_complex_docking.cpp</em>):
+
+\snippet example_biomolecular_complex_docking.cpp moving
+
+With Amber (Lennard-Jones and Coulomb within 10 A, the default), then Amber light (Lennard-Jones within 8 A, Coulomb
+within 12 A):
+
+\verbatim
+-- Amber (Lennard-Jones and Coulomb within 10 A, the default)
+energy 638.414 = 275.705 (receptor) + 275.705 (ligand) + 87.0043 (between them) kcal/mol
+ligand moved by 0 A: energy between them 87.0043 kcal/mol, |gradient on the ligand| 13.223 kcal/mol/A
+ligand moved by 3 A: energy between them -5.62314 kcal/mol, |gradient on the ligand| 3.55129 kcal/mol/A
+ligand moved by 10 A: energy between them 0 kcal/mol, |gradient on the ligand| 0 kcal/mol/A
+-- Amber light (Lennard-Jones within 8 A, Coulomb within 12 A)
+energy 235.232 = 86.5438 (receptor) + 86.5438 (ligand) + 62.1444 (between them) kcal/mol
+ligand moved by 0 A: energy between them 62.1444 kcal/mol, |gradient on the ligand| 13.0262 kcal/mol/A
+ligand moved by 3 A: energy between them 88.2602 kcal/mol, |gradient on the ligand| 7.22641 kcal/mol/A
+ligand moved by 10 A: energy between them 0 kcal/mol, |gradient on the ligand| 0 kcal/mol/A
+\endverbatim
+
+Amber light has no bonded term, hence lower energies for each molecule. The cutoffs are sharp: the energy between the
+molecules jumps when pairs cross them (at 3 A), and is 0 once all the pairs are beyond them (at 10 A). With all the
+pairs (thresholds 0), the energy between the molecules is 51.4386, 30.0434 and 10.4697 kcal/mol at 0, 3 and 10 A.
+
+
+\section sec-Biomolecular_complex-impl Advanced: implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section presents the architecture behind the loader. Recall that a <em>builder</em> builds a data structure,
+while a <em>loader</em> loads PDB/mmCIF files and calls builders.
+
+
+\subsection sec-Biomolecular_complex-impl-loaders Hierarchy of loaders
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The loaders derive from SBL::IO::Loader_base, which provides the options (<em>add_options</em>,
+<em>check_options</em>) and <em>load</em>. Each loader extends the previous one, by inheritance or by composition:
+
+\verbatim
+SBL::IO::Loader_base
+ |
+ +-- SBL::IO::T_Unified_molecular_system_loader<Molecular_system>        (package Molecular_system)
+ |     loads the molecular systems: ESBTL for the PDB files, libcifpp for the mmCIF files
+ |    |
+ |    +-- SBL::IO::T_Molecular_covalent_structure_loader<Builder>         (package Molecular_covalent_structure)
+ |          builds one covalent structure per file, with the builder; adds the disulfide bonds
+ |
+ +-- SBL::IO::T_Biomolecular_complex_loader<BiomolecularComplex, MCSLoader>   (this package)
+       owns a MCSLoader (composition), builds the complexes, and loads the force field
+       (Force_field::Potential_energy_parameters_loader) if any
+\endverbatim
+
+The loader of the complexes owns the loader of the covalent structures (<em>get_molecular_covalent_structure_loader()</em>)
+and comes with the options of the force field. 
+As a supplementary option, one find <b>\-\-complex-per-file</b> to have one complex per file,
+and <b>\-\-molecules</b> (usable with one file only) to force some chains to be covalent. 
+
+The previous loaders of the representations, SBL::IO::T_Protein_representation_loader and
+SBL::IO::T_Nucleic_acid_representation_loader, follow the same pattern: they own a loader of covalent structures, and
+build one representation per chain and per model, without molecules nor energy.
+
+
+\subsection sec-Biomolecular_complex-impl-builders Hierarchy of builders
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The loader of the covalent structures is parameterized by a builder, which builds the covalent structure of a file
+from its chains of residues. The builders of \sbl_ref_package{Molecular_covalent_structure} are combined as follows
+(Fig. \ref fig-builders-diamond):
+
+\li SBL::CSB::T_Molecular_covalent_structure_builder_for_proteins and
+SBL::CSB::T_Molecular_covalent_structure_builder_for_nucleic_acids build the residues of a chain of amino acids and of
+nucleotides respectively, from residue templates: first residue, interior residues, last residue.
+
+\li SBL::CSB::T_Molecular_covalent_structure_builder_generic is the generic builder of a linear polymer: it links the
+residues built by a specialized builder (one of the two previous ones), given as template parameter.
+
+\li SBL::CSB::T_Molecular_covalent_structure_builder_for_biomolecules takes the builders for proteins and for nucleic
+acids as template parameters, and builds each chain with one of them.
+
+\anchor fig-builders-diamond
+<center>
+<table border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/builders-diamond-pattern.png" style="width:75%;"/>
+</td></tr>
+<tr><td class="caption">
+<b>Molecular covalent structure builders: the diamond pattern used for biomolecules.</b>
+The generic builder handles the operations common to all linear polymers. The two specialized builders handle the
+chains of amino acids and of nucleotides, respectively. The builder for biomolecules uses the previous two as template
+parameters, to convert the chains of residues of a file into a covalent structure.
+</td></tr>
+</table>
+</center>
+
+<b>The switch protein vs nucleic acid.</b> For each chain, the builder for biomolecules chooses the builder from the
+name of the first residue: 3 characters for an amino acid, 1 or 2 characters for a nucleotide. It records the type of
+the chain in the covalent structure (<em>record_type(c, BUILD_PROTEIN)</em> or <em>BUILD_NA</em>), which the complex
+reads with <em>get_type(c)</em>:
+
+\verbatim
+template <class CovStructBuilderForProteins, class CovStructBuilderForNucleicAcids>
+template <class Residue_info>
+bool T_Molecular_covalent_structure_builder_for_biomolecules<CovStructBuilderForProteins, CovStructBuilderForNucleicAcids>::
+operator()(const std::map<std::string, std::vector<Residue_info>>& chain_residue_info, Molecular_covalent_structure& S) {
+  for (auto& residue_infos : chain_residue_info) {        // one chain
+    char chainid = residue_infos.second[0].chain_name[0];
+    unsigned num_chars = residue_infos.second[0].name.length();
+    if (num_chars == 3)                         { m_build_type = BUILD_PROTEIN; S.record_type(chainid, BUILD_PROTEIN); }
+    else if (num_chars == 1 || num_chars == 2)  { m_build_type = BUILD_NA;      S.record_type(chainid, BUILD_NA); }
+    b = this->make_residues(residue_infos.second, S);   // calls the builder for proteins or for nucleic acids
+    ...
+  }
+}
+\endverbatim
+
+The covalent structure of a file thus holds all its chains, polypeptide and polynucleotide.
+
+
+\subsection sec-Biomolecular_complex-impl-steps Construction of the complexes
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>T_Biomolecular_complex_loader::load</b> proceeds as follows:
+
+\f{algorithm}{
+\begin{algorithmic}[1]
+\Procedure{BiomolecularComplexLoader}{PDB/mmCIF file(s)}
+\State Load the force field, if any
+\State Load the molecular system of each file, and build its covalent structure (MCS loader)
+\For{once for all the files, or each file with \-\-complex-per-file}
+\State Build the complex: its molecules, its conformation, its representations
+\State Build the parameterized covalent structure of each molecule, if any force field
+\EndFor
+\EndProcedure
+\end{algorithmic}
+\f}
+
+<ul>
+<li> <b>Step 1: the covalent structure of each file</b> (SBL::IO::T_Molecular_covalent_structure_loader). The
+loader of the molecular systems loads each file. For each file, the residues of each chain of the first model are
+read, and the builder builds one covalent structure holding all the chains. The loader then adds the disulfide bonds
+(file records, and geometric search with \-\-ss-bonds-search), attaches the atoms of the model to the particles (the
+particles with an atom are <em>embedded</em>), and removes the bonds across the gaps (section \ref
+sec-Biomolecular_complex-input). </li>
+
+<li> <b>Step 2: the molecules</b> (constructor of SBL::CSB::T_Biomolecular_complex). The chains linked by a covalent
+bond of the covalent structure of the file are grouped (union-find on the chain identifiers).
+With \-\-molecules, the groups of the user are then merged with
+these groups. Each group gets its own covalent structure, extracted with <em>get_sub_structure</em>,
+independent of that of the file. Its embedded
+particles are numbered 0 ... n-1, in the order of their positions in the structure of the file;
+<em>molecule.get_file_positions()</em> gives the position in the file of each of its particles. </li>
+
+<li> <b>Step 3: the conformation.</b> The coordinates of each embedded particle are those of its atom
+(<em>Particle_info::atom</em>), in the first model of its file. </li>
+
+<li> <b>Step 4: the representations.</b> For each chain of a molecule, its covalent structure (<em>get_chain(c)</em>
+of the covalent structure of the molecule) and its conformation are extracted; the chain is then added to the protein
+representation of the molecule (<em>create_chain</em>) if its type is <em>BUILD_PROTEIN</em>, to its nucleic acid
+representation if its type is <em>BUILD_NA</em>. These covalent structures are owned by the molecule, since the
+representations refer to them: a molecule, and a complex, are moved, not copied. </li>
+
+<li> <b>Step 5: the potential energy</b> (with a force field). The loader calls
+<em>build_covalent_structures_FF_parameterized</em>: one SBL::CSB::T_Molecular_covalent_structure_FF_parameterized per molecule, as
+in \sbl_ref_package{Molecular_potential_energy}. </li>
+</ul>
+
+\sbl_begin{remark}
+The intra- and inter-molecular energies copy the parameterized covalent structures of the molecules involved,
+since the energies of \sbl_ref_package{Molecular_potential_energy} take vectors of structures. On the lysozyme (1960
+atoms), a copy takes 0.8 ms, against 26 ms for the energy with all the pairs (7 ms with a threshold of 8 A).
+\sbl_end{remark}
+
+
+
+\section sec-Biomolecular_complex-examples Examples and tests
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<ul>
+<li> <em>src/Biomolecular_complex/sbl-biomolecular-complex-info.cpp</em>: the program of
+section \ref sec-Biomolecular_complex-using. </li>
+
+<li> <em>examples/Biomolecular_complex/example_biomolecular_complex.cpp</em>: loading one complex, and visiting its
+molecules, chains and particles (section \ref sec-Biomolecular_complex-chains-example). </li>
+
+<li> <em>examples/Biomolecular_complex/example_biomolecular_complex_several_complexes.cpp</em>: one complex per file, with the
+option <b>\-\-complex-per-file</b> (section \ref sec-Biomolecular_complex-loading).</li>
+
+<li> <em>examples/Biomolecular_complex/example_biomolecular_complex_docking.cpp</em>: the energies and gradients of a
+receptor and a ligand (sections \ref sec-Biomolecular_complex-energy and \ref
+sec-Biomolecular_complex-conformations). </li>
+
+<li> <em>tests/test_biomolecular_complex_energy.cpp</em> checks, with Amber and CHARMM, that the energy and the
+gradients of the complex are those of the programs sbl-energy-amber and sbl-energy-charmm of
+\sbl_ref_package{Molecular_potential_energy}, that the intra- and inter-molecular energies and gradients add up to
+those of the complex, that the gradients match central differences, and that a complex of two files equals that of
+the file holding both.  It also checks the molecules given by <b>\-\-molecules</b>: their energy, and the refused
+groups. </li>
+</ul>
+
+\sbl_end_package_user_manual{Biomolecular_complex}
+*/

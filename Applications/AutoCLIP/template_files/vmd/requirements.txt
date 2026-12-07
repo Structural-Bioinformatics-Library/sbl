@@ -1,0 +1,5 @@
+# Python packages for this AutoCLIP VMD plugin (Python 3 with Tk): pip install -r requirements.txt
+matplotlib>=3.10,<4
+pillow>=10
+tkinterweb
+pymupdf>=1.24

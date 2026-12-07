@@ -1,0 +1,24 @@
+From b271812b32f939725389545078ee3c0aac68b356 Mon Sep 17 00:00:00 2001
+From: clebreto <come.le-breton@inria.fr>
+Date: Wed, 12 Jul 2023 00:17:55 +0200
+Subject: [PATCH] MissingInclude
+
+---
+ include/cif++/point.hpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/include/cif++/point.hpp b/include/cif++/point.hpp
+index 29093fe..1c9eac3 100644
+--- a/include/cif++/point.hpp
++++ b/include/cif++/point.hpp
+@@ -30,6 +30,7 @@
+ 
+ #include <array>
+ #include <cmath>
++#include <cstdint>
+ #include <complex>
+ #include <cstdint>
+ #include <functional>
+-- 
+2.40.1
+

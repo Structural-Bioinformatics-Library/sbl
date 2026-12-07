@@ -1,0 +1,223 @@
+/**
+\sbl_new_Models_package{MolecularGeometryLoader, F. Cazals and T. Dreyfus, Concept defining how to load a molecular geometric model from a file.}
+*/
+
+/**
+\sbl_start_package_user_manual{MolecularGeometryLoader}
+
+\sbl_add_logo_legend{MolecularGeometryLoader}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-MolecularGeometryLoader-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package defines a C++ concept for loading into main memory
+molecular geometric models stored in a file. The type of molecular
+geometric model, and the file format from which the geometric model is
+loaded, determine the model of
+\sbl_ref_package{MolecularGeometryLoader} to use.
+
+There are two important types of molecular geometric models used within the \SBL:
+
+  \li the \ref sec-SFM, that is, collections of 3D balls representing
+  particles in a molecule or complex. Abusing terminology, we since a ball is bounded
+  by a sphere, we use balls and spheres interchangeably.
+
+  \li the \ref sec-CA "Conformations" of a flexible molecule
+or complex, represented \old{using} either in Cartesian or internal
+coordinates.  In the former case, the conformation is represented as a
+d-dimensional point (dD point for short); in the latter, various
+formats may be used to store the conformation.
+
+Note that the \SBL uses the \CGAL library for representing geometric
+  primitives in general, and 3D balls as well as d-dimensional points
+  in particular. It also uses the \ESBTL library for loading the
+  molecular models from PDB files.
+  
+
+
+Three file formats are currently supported in the \SBL for storing the
+molecular geometric models:
+
+\li the <b> PDB file format</b>: the standard file format to store molecular
+  geometric models from bio-informatics or bio-physical experiments:
+
+\verbatim
+ATOM    137  CG  GLU A  17      46.697  26.649  -9.999  1.00 34.67           C  
+ATOM    138  CD  GLU A  17      45.260  26.976 -10.409  1.00 39.87           C
+...
+\endverbatim
+
+\li the <b> plain text format for 3D balls</b> : a simple text file listing
+  3D balls, one per line with first the coordinates, then the radius:
+
+\verbatim
+x_1 y_1 z_1 r_1
+x_2 y_2 z_2 r_2
+...
+\endverbatim
+
+\li the <b> plain text format for dD points</b>: a simple text file
+  listing the \ref sec-CA "Conformations" as dD points, one per line
+  with first the dimension, then the coordinates (in the following example
+  each line contains 6 coordinates):
+
+\verbatim
+6 x_1_1 x_1_2 x_1_3 x_1_4 x_1_5 x_1_6
+6 x_2_1 x_2_2 x_2_3 x_2_4 x_2_5 x_2_6
+...
+\endverbatim
+
+\section sec-MolecularGeometryLoader-user Using existing models in existing Applications : I/O
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As exposed in section \ref sec-MolecularGeometryLoader-introduction,
+the \SBL relies on two types of molecular geometric models, each type being
+used in a group of \SBLA :
+
+\li \ref sec-SFM are used in applications of the group
+\ref sbl-applications-sfm,
+
+
+\li \ref sec-CA "Conformations" are used in applications of the
+group \ref sbl-applications-conf .
+
+<p> Thus, the type of molecular geometry used is generally clear from
+the application context.
+
+
+<p> In an application using the concept
+\sbl_ref_package{MolecularGeometryLoader}, two programs using
+different models of \sbl_ref_package{MolecularGeometryLoader} will
+contain in their name a keyword specifying which model is used. Consider for example the application computing molecular surfaces and volumes:
+
+\li  the program \latex{\sblvorlumepdb} of the application
+\sbl_ref_package{Space_filling_model_surface_volume} contains the
+keyword \"pdb\", specifying the file format used to load the
+molecular geometric model;
+
+\li the program using plain text files for loading the molecular
+geometric model is named \latex{\sblvorlumetxt} .
+
+\sbl_begin{remark} Molecular geometric models stored in text files
+(collections of balls, dD points) contains a minimal amount of
+information. On the opposite, pdb files contain numerous pieces of informations,
+so that options can be set when loading a molecular geometric
+model. For example, from the command line, one can set the number i.e. the id of the model to load (when
+multiple models are in the pdb file), set a threshold on the B factor,
+discard water molecules, load hydrogen atoms, etc.  \sbl_end{remark}
+
+\sbl_begin{remark} For any program dealing with particles, it
+is possible to annotate the particles with user defined annotations
+using the option <em> --annotations-file </em> -- see section \ref
+subsec-particle-annotator-optional . This option takes a specification
+file as input--see section \ref subsec-particle-annotator-optional for
+the specification. It is possible to load multiple annotations using
+multiple specification files. For more details about annotations, the
+reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
+\sbl_end{remark}
+
+\section sec-MolecularGeometryLoader-developer Using existing models to develop novel applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection file-loader-models-pdb Space Filling Model Loaders
+
+  Two loaders can be used to load \ref sec-SFM :
+
+  \li
+  SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
+  loads a text file listing 3D balls.  \sbl_tparam{Sphere3} determines
+  the type of the 3D ball represented by its bounding sphere, while
+  \sbl_tparam{Point3} determines the type of the center ofthe 3D
+  ball. \sbl_tparam{Sphere3} can be a geometric object from the \CGAL
+  library (CGAL::Weighted_point_3 or CGAL::Sphere_3), or the particle
+  type of the class SBL::Models::T_Geometric_particle_traits . By
+  default, \sbl_tparam{Point3} is inferred from the center type of
+  \sbl_tparam{Sphere3}.	    
+
+  \li
+  SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
+  loads a PDB file using the \ESBTL machinery.
+  \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
+  containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
+  represents the format of a line in a PDB file. Note that all the
+  template parameters have default values, allowing to use the class
+  SBL::Models::T_PDB_file_loader <> for default \ESBTL molecular
+  systems, with an input PDB file with a default line format.
+
+
+
+\subsection file-loader-models-conformation Conformation Loaders
+
+The class
+SBL::Models::T_Conformations_file_loader<\sbl_tparam{ConformationType},\sbl_tparam{ConformationBuilder},
+\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}> loads a
+list of dD points, or a list of PDB files -- one per conformation,
+using the \ESBTL machinery.
+
+The parameters of this class are as follows:
+
+\li \sbl_tparam{ConformationType} is the
+geometric type of the conformation (e.g, a dD point),
+
+\li \sbl_tparam{ConformationBuilder} is a functor building one
+conformation from an input file (PDB file, dD point file, etc).  For
+example, if the conformation is loaded from a PDB file and teh
+conformation type is represented with internal coordinates, the
+builder constructs the internal coordinates from the PDB file.
+
+\li \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
+containers of the atoms to be loaded.
+
+\li \sbl_tparam{PDBLineFormat}
+represents the format of a line in a PDB file.
+
+<p> Note that all the template parameters have default value,
+allowing to use the class SBL::Models::T_Conformations_file_loader<>
+for default \ESBTL molecular systems, with an input PDB file with a
+default line format, and to store the \ref sec-CA "Conformations" in
+\CGAL dD points where coordinates are floating number types. Note also
+that the class SBL::Models::T_Conformations_file_loader offers the
+possibility to save the loaded \ref sec-CA "Conformations" in a file as
+a simple list of dD points.
+
+
+\section sec-MolecularGeometryLoader-contributor Developing new models of MolecularGeometryLoader concept
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+One may need to load a molecular geometric model from a file that is
+neither a PDB file nor a plain text file with the syntax specified in
+section \ref sec-MolecularGeometryLoader-introduction .  In such a
+case, it is recommended to develop a new model of
+the concept \sbl_ref_package{MolecularGeometryLoader}.
+
+ Any C++ model of MolecularGeometryLoader inherits from the class
+ SBL::Modules::Loader_base and has to implement the pure virtual
+ methods declared in SBL::Modules::Loader_base. In addition, a model
+ of MolecularGeometryLoader must provide access to the loaded
+ molecular geometric models. While \ref sec-SFM are more focussed on
+ one particular model, \ref sec-CA "Conformations" are currently
+ grouped by ensembles following the context, one has to implement the
+ following methods:
+
+\li \ref sec-SFM requires the method <em> get_geometric_model() </em>
+that returns the loaded geometric model---assuming a single model was
+loaded, and <em> get_geometric_model(i) </em> that returns the ith
+geometric loaded if several models were loaded;
+
+\include example_space_filling_model_loader.hpp
+
+\li \ref sec-CA "Conformations" require the method <em>
+get_geometric_model_ensemble() </em> that returns the loaded geometric
+models ensemble, if only one ensemble was loaded, and <em>
+get_geometric_model_ensemble(i) </em> that returns the ith loaded
+ensemble if several were loaded.
+
+\include example_conformations_loader.hpp
+
+\sbl_end_package_user_manual{MolecularGeometryLoader}
+*/

@@ -1,0 +1,240 @@
+/**
+\sbl_new_GT_package{Dimensionality_reduction, F. Cazals and S. Guo, Classical and landmark (Nystrom) multi-dimensional scaling on squared-distance matrices with built-in support for Euclidean distance on d-dimensional points and least-RMSD on molecular conformations.}
+*/
+
+/**
+\sbl_start_package_user_manual{Dimensionality_reduction}
+
+\sbl_add_logo_legend{Dimensionality_reduction}
+
+\sbl_add_authors{F. Cazals and S. Guo}
+
+\tableofcontents
+
+
+\section sec-Dimensionality_reduction-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package implements <b>classical multi-dimensional scaling</b>
+(SBL::GT::classical_mds) and <b>landmark multi-dimensional scaling</b>
+(SBL::GT::landmark_mds), also known as the Nystrom variant. Both kernels
+are templated and operate on a squared-distance matrix \eql{D^2}, so they
+work transparently for any distance. The package ships with two
+ready-made distance traits:
+
+\li <b>Euclidean</b> on points in \eql{\mathbb{R}^d}, via
+    SBL::GT::Euclidean_distance_traits ;
+\li <b>lRMSD</b> (least root-mean-square deviation after optimal
+    rigid superposition) on molecular conformations, via
+    SBL::GT::LRMSD_distance_traits .
+
+
+\section sec-Dimensionality_reduction-algos Algorithms
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Dimensionality_reduction-algo-classical Classical MDS
+
+Given an \eql{n \times n} squared-distance matrix \eql{D^2}, classical
+MDS double-centers it into the Gram matrix
+\eql{B = -\frac{1}{2}JD^2J} with
+\eql{J = I_n - \frac{1}{n}\mathbf{1}\mathbf{1}^\top}, then computes
+the eigen-decomposition \eql{B = U\Lambda U^\top}. The
+\eql{r}-dimensional embedding is
+\eql{X = U_r\Lambda_r^{1/2}}, where \eql{U_r} and \eql{\Lambda_r}
+keep the top \eql{r} eigenvalues (non-negative part). Cost is
+\eql{O(n^3)} in time and \eql{O(n^2)} in memory.
+
+The spectrum is the spectrum of the centered distance/Gram matrix, not
+the variance of original feature columns. Positive eigenvalues measure
+the Euclidean embeddable part of the distance geometry; negative
+eigenvalues indicate non-Euclidean distortion or numerical inconsistency.
+Axis contribution percentages reported by the Python plotter are computed
+as \eql{\lambda_i / \sum_{\lambda_j > 0}\lambda_j}, using only positive
+eigenvalues.
+
+
+\subsection sec-Dimensionality_reduction-algo-landmark Landmark MDS (Nystrom)
+
+When \eql{n} is large, landmark MDS embeds \eql{L \ll n} landmarks by
+classical MDS, then places the remaining \eql{M = n - L} points using a
+distance-only Nystrom step that requires the \eql{L \times L} landmark
+squared-distance matrix \eql{D^2_{LL}} and the \eql{L \times M}
+landmark-to-non-landmark squared-distance matrix \eql{D^2_{LN}}. The
+total cost drops to \eql{O(L^3 + LM)} and only those two blocks of
+\eql{D^2} need to be materialized.
+
+
+\section sec-Dimensionality_reduction-distances Distance traits
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The kernels are generic with respect to the distance: anything that
+can fill the squared-distance matrix is acceptable. Two traits are
+provided out of the box:
+
+\li SBL::GT::Euclidean_distance_traits is built from an
+    \eql{n \times d} \c Eigen::MatrixXd of coordinates.
+\li SBL::GT::LRMSD_distance_traits is built from a vector of
+    \eql{N_{\text{atoms}} \times 3} clouds, one per conformation.
+    Optimal superposition is computed via Kabsch / Umeyama
+    (no scaling) using Eigen's \c JacobiSVD .
+
+Both are consumed by SBL::GT::build_squared_distance_matrix , which
+returns the \eql{n \times n} matrix \eql{D^2} expected by
+SBL::GT::classical_mds and SBL::GT::landmark_mds . Users can plug in
+their own traits by exposing a \c size() method and a
+\c squared_distance(i, j) method.
+
+
+\section sec-Dimensionality_reduction-api C++ API
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The package exposes two layers:
+
+\li the free-function kernels SBL::GT::classical_mds and
+    SBL::GT::landmark_mds, which consume a squared-distance matrix
+    \eql{D^2} directly;
+\li the object-oriented entry point SBL::GT::T_MDS, which bundles the
+    inputs (distance traits or a precomputed \eql{D^2}, point labels,
+    optional landmark indices) and exposes uniform \c compute_2d() and
+    \c compute_3d() methods.
+
+
+\subsection sec-Dimensionality_reduction-api-kernels Free-function kernels
+
+\verbatim
+#include <SBL/GT/Multi_dimensional_scaling.hpp>
+#include <SBL/GT/Multi_dimensional_scaling_traits.hpp>
+
+// Build D^2 from coordinates
+SBL::GT::Euclidean_distance_traits eu(X);   // X: Eigen::MatrixXd, n x d
+auto D2 = SBL::GT::build_squared_distance_matrix(eu);
+
+// Classical MDS at k = 3
+auto res = SBL::GT::classical_mds<double>(D2, 3);
+// res.eigenvalues      : Eigen::VectorXd (length n, signed centered-Gram spectrum)
+// res.singular_values  : Eigen::VectorXd (length n, descending; scree-plot values)
+// res.embedding        : Eigen::MatrixXd (n x 3)
+
+// Landmark (Nystrom) MDS
+Eigen::MatrixXd D2_LL = ...;  // L x L landmark squared distances
+Eigen::MatrixXd D2_LN = ...;  // L x M squared distances landmarks -> remaining
+auto res_lm = SBL::GT::landmark_mds<double>(D2_LL, D2_LN, 3);
+// res_lm.embedding : (L + M) x 3, landmarks first
+\endverbatim
+
+\subsection sec-Dimensionality_reduction-api-tmds Domain object: T_MDS
+
+\verbatim
+#include <SBL/GT/MDS.hpp>
+#include <SBL/GT/MDS_output.hpp>
+#include <SBL/GT/Multi_dimensional_scaling_traits.hpp>
+
+SBL::GT::Euclidean_distance_traits eu(X);
+std::vector<std::string> labels = ...;            // one per row of X
+std::vector<int>         landmark_indices = ...;  // empty -> classical MDS
+
+auto mds = SBL::GT::T_MDS<SBL::GT::Euclidean_distance_traits>::
+               from_traits(eu, labels, landmark_indices);
+
+auto res2 = mds.compute_2d();   // returns SBL::GT::T_MDS_result<double>
+auto res3 = mds.compute_3d();   // empty when fewer than 3 effective rows
+auto ev   = mds.eigenvalues();
+auto sv   = mds.singular_values();
+
+// Bundle the MDS CSV outputs.
+SBL::GT::MDS_output_writer("mds_out")
+    .write(res2.singular_values, res2.eigenvalues,
+           res2, res3, mds.labels(), mds.is_landmark());
+\endverbatim
+
+When landmarks are passed, \c T_MDS reorders its rows so the
+\eql{L} landmarks come first, matching the row layout returned by
+SBL::GT::landmark_mds . If only the squared-distance matrix is
+available, use the alternative factory:
+\c T_MDS<Any_traits>::from_squared_distances(options) with
+\c SBL::GT::MDS_build_options{D2, labels, landmark_indices} .
+
+For lRMSD, populate \c SBL::GT::LRMSD_distance_traits::clouds with one
+\eql{N_{\text{atoms}} \times 3} matrix per molecule and pass the traits
+to \c T_MDS<LRMSD_distance_traits>::from_traits .
+
+
+\section sec-Dimensionality_reduction-loaders Loaders (SBL::IO)
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Each input modality has its own \c SBL::IO::Loader_base subclass under
+\c include/SBL/IO/MDS_loaders.hpp ; all four share the common output
+options (\c --out-dir , \c --target-dim , \c --landmarks ,
+\c --atom-mode ) via \c SBL::IO::MDS_loader_base :
+
+\li SBL::IO::MDS_loader_from_dist_csv         — \c --dist        (n×n distances)
+\li SBL::IO::MDS_loader_from_distsquared_csv  — \c --distsquared (n×n squared distances)
+\li SBL::IO::MDS_loader_from_coords_csv       — \c --coords      (n×d Euclidean coordinates)
+\li SBL::IO::MDS_loader_from_pdb_dir          — \c --pdb-dir     (directory of PDB files; lRMSD)
+
+Each loader's \c load() is a no-op when its input flag is unset; this
+lets \c SBL::Modules::Module_based_workflow register all four
+concurrently and dispatch the one matching the user's input.
+
+
+\section sec-Dimensionality_reduction-driver Driver: sbl-mds.exe
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Built from \c src/Dimensionality_reduction/sbl-mds.cpp . The driver is
+a thin wrapper around \c SBL::Modules::Module_based_workflow : it
+registers the four loaders above, parses the CLI, validates that
+exactly one input flag was supplied, and runs \c workflow.load() .
+
+\verbatim
+sbl-mds --coords      coords.csv        --out-dir mds_out      # Euclidean from coords
+sbl-mds --dist        dist.csv          --out-dir mds_out      # precomputed distances
+sbl-mds --distsquared d2.csv            --out-dir mds_out      # precomputed squared distances
+sbl-mds --pdb-dir     ./samples         --out-dir mds_out      # lRMSD on PDBs (CA atoms)
+sbl-mds --pdb-dir     ./samples --landmarks ./lms              # landmark lRMSD MDS
+sbl-mds --coords      coords.csv --landmarks lm.csv            # landmark Euclidean MDS
+sbl-mds --dist        dist.csv  --landmarks lm_indices.csv     # landmark MDS, indices in CSV
+\endverbatim
+
+Outputs written to \c --out-dir (bundled by SBL::GT::MDS_output_writer ):
+
+\li \c eigenvalues.csv       — signed centered-Gram eigenvalues, descending;
+\li \c singular_values.csv  — descending spectrum (scree-plot values);
+\li \c embedding_2d.csv     — \c label,x1,x2[,is_landmark] ;
+\li \c embedding_3d.csv     — \c label,x1,x2,x3[,is_landmark] ;
+\li \c labels.csv           — \c label[,is_landmark] .
+
+Both the 2D and 3D embeddings are always emitted. The \c --target-dim
+flag is retained for future use.
+
+For lRMSD mode the <b>landmark folder</b> must contain PDB files whose
+basenames are a subset of those in \c --pdb-dir . Atom selection is
+controlled by \c --atom-mode CA (default) or
+\c --atom-mode backbone (atoms N, CA, C, O).
+
+
+\section sec-Dimensionality_reduction-plotter Plotter: sbl-mds.py
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A companion Python script renders the figures from the driver outputs:
+
+\verbatim
+sbl-mds.py --in-dir mds_out                       # write PDFs into mds_out/
+sbl-mds.py --in-dir mds_out --format png --labels # PNG + annotate landmarks
+sbl-mds.py --in-dir mds_out --out-dir figs        # separate figure directory
+\endverbatim
+
+It produces:
+
+\li \c scree.{pdf,png}        — signed centered-Gram eigenvalues when
+    \c eigenvalues.csv is available, including the magnitude of negative
+    eigenvalues as a geometry-distortion diagnostic; legacy directories
+    without \c eigenvalues.csv fall back to singular values with a cumulative
+    positive-spectrum overlay;
+\li \c embedding_2d.{pdf,png} — 2D scatter; landmarks highlighted (red
+    stars) when present; axis labels include positive-eigenvalue contribution
+    percentages when the spectrum is available;
+\li \c embedding_3d.{pdf,png} — 3D scatter, same convention.
+
+
+\sbl_end_package_user_manual{Dimensionality_reduction}
+*/

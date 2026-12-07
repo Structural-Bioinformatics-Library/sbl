@@ -1,0 +1,29 @@
+message(STATUS "Looking for Ipopt library...")
+
+find_package(Ipopt)
+
+  #Ipopt
+    if(Ipopt_FOUND)
+
+      message(STATUS "Using Ipopt at ${Ipopt_LIBRARIES_DIR}")
+      include_directories($ENV{IPOPT_ROOT}/include)
+      link_directories($ENV{IPOPT_ROOT}/lib)
+      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} ipopt dl)    
+
+      #HSL if any
+      if(NOT EXISTS $ENV{COINHSL_DIR})
+	#This may not work for local defined Ipopt !
+	add_definitions("-DFORTRAN_INTEGER_TYPE=int")
+      else()
+	message(STATUS "Using coin hsl at $ENV{COINHSL_DIR}")
+	include_directories($ENV{COINHSL_DIR}/include)
+	link_directories($ENV{COINHSL_DIR}/lib)
+	set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} coinhsl)
+      endif()
+
+      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} lapack blas gfortran quadmath m)
+
+    else()
+      set(SBL_WITH_IPOPT OFF)
+    endif()
+

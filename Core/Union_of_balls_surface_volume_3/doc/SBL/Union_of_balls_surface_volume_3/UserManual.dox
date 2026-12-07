@@ -1,0 +1,208 @@
+/**
+\sbl_new_GT_package{Union_of_balls_surface_volume_3, F. Cazals and T. Dreyfus and S. Loriot, Data structure and algorithm to compute the surface area and the volume of the union of a family of 3D balls.}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_surface_volume_3}
+
+\sbl_add_logo_legend{Union_of_balls_surface_volume_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot}
+
+\tableofcontents
+
+\section sec-union-balls-volume-intro Introduction
+
+ This package provides a generic geometric data structure and
+ algorithm for computing the surface area and the volume of the union
+ of a family of 3D balls. Compared to other algorithms, it warranties:
+
+\li time efficiency (...)
+
+\li bounded errors.
+
+Calculations are handled in a "as most as possible" exact (due to
+trigonometric functions, the volume and surface area cannot be exact),
+or using interval arithmetics.
+
+
+\section sec-union-balls-volume-algo Algorithms
+
+\subsection sec-vorlume-surfaces-volumes Surfaces and Volumes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Having commented above on the decomposition of a union of balls into
+restrictions, it is sufficient to comment on the geometry of a
+restriction. As established in \cite cazals2011computing , a partition of a
+restriction can be defined using two types of pyramids, as shown on
+Fig. \sbl_ref{fig-vorlume-pyramides, Pyramides}:
+
+\li Type I: pyramids with flat base: the apex of such a pyramid is the center
+of the ball processed, and its base is (a portion of) the Voronoi
+facet shared with a neighboring ball in the Voronoi diagram.
+
+\li Type II pyramids with curved base: the apex of such a pyramid is the
+center of the ball processed, and its based is a spherical polygon on
+the sphere processed.
+
+
+As established using Gauss' divergence theorem, computing the volume
+of a pyramid is easily done from the surface area of its base \cite cazals2011computing ,
+be it flat or curvy:
+
+\li For a type I pyramid, whose flat base is bounded by Vononoi
+line-segments and possibly circle arcs, the surface area of the base
+is computed using Gauss' divergence theorem.
+
+\li For a type II pyramid, the surface area of the corresponding
+spherical cap is computed using the local version of the Gauss-Bonnet
+theorem \cite mdc-dgcs-76 . This requires computing the geodesic
+curvature of circle arcs, and also angle tilts when two circle arcs
+bounding the spherical cap meet. Note that this latter operation
+involves an arc cosine which is computed using arithmetic interval
+from the <a
+HREF="http://www.boost.org/doc/libs/1_37_0/libs/numeric/interval/doc/interval.htm">
+Boost Interval Arithmetic Library</a>.  (Note that the result is
+stored as a pair of doubles representing an interval containing the
+true result.)
+
+
+
+
+Thus, the primitive algorithm is the computation of the boundary of
+the union \cite akkiraju1996tsm , which is implemented in the package
+\sbl_ref_package{Union_of_balls_boundary_3}.
+
+\anchor fig-vorlume-pyramides
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorlume-pyramides.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b> Partitioning a restriction.</b> 
+The two types of pyramides
+
+</td></tr>
+</table>
+</center>
+
+\section sec-union-balls-volume-implementation Implementation
+
+
+
+\subsection sec-union-balls-volume-implementation-main Main Class
+
+The main class is
+SBL::GT::T_Union_of_Balls_surface_volume_3\<\sbl_tparam{AlphaComplex3},
+\sbl_tparam{SphericalKernel3}, \sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3}\> :
+it takes as input a family of 3D balls, and stores for each 3D ball
+its contribution to the surface area and volume of the union of the
+whole family. The three template parameters are:
+
+\li \sbl_tparam{AlphaComplex3} : representation of a 3D weighted
+\eql{\alpha}-complex used for computing the boundary of the union
+of the input 3D balls (see package \sbl_ref_package{Union_of_balls_boundary_3} );
+models for \sbl_tparam{AlphaComplex3} can be the \CGAL data structures
+CGAL::Alpha_shape_3 or CGAL::Fixed_alpha_shape_3, or even the \SBL data structure 
+SBL::CSB::T_Alpha_complex_of_molecular_model of the package \sbl_ref_package{Alpha_complex_of_molecular_model}
+
+\li \sbl_tparam{SphericalKernel3} : geometric kernel defining
+predicates and data structures for computations over a 3D sphere; a
+model for \sbl_tparam{SphericalKernel3} is the \CGAL data structure
+CGAL::Spherical_kernel_3, that is the default type; CGAL::Spherical_kernel_3 is instantiated such that it is compliant
+with the template parameter \sbl_tparam{AlphaComplex3}
+
+\li \sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3} : data structure representing the boundary of
+the union of the input 3D balls, as specified in the package
+\sbl_ref_package{Union_of_balls_boundary_3}; a model for
+\sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3} is
+the class SBL::GT::T_Union_of_balls_boundary_3_data_structure, that is the default
+type; SBL::GT::T_Union_of_balls_boundary_3_data_structure is instantiated with the
+template parameter \sbl_tparam{AlphaComplex3} .
+
+An example of use of SBL::GT::T_Union_of_Balls_surface_volume_3 is shown in section \ref sec-union-balls-volume-examples-main .
+
+
+\subsection sec-union-balls-volume-implementation-serialization Serialization
+
+The class SBL::GT::T_Union_of_Balls_surface_volume_3 is partially
+serializable -- see the section \ref def-IO-serialization-partial. The
+partial serialization becomes available by including the file
+SBL/IO/Union_of_balls_surface_volume_3_oserialization.hpp in the
+source file where it is required.
+
+An example of partial serialization of SBL::GT::T_Union_of_Balls_surface_volume_3 is shown in section \ref sec-union-balls-volume-examples-serialization .
+
+\subsection sec-union-balls-volume-implementation-module Module
+
+This package provides also the module
+SBL::CSB::T_Union_of_balls_surface_volume_3_module\<\sbl_tparam{ModuleTraits}, \sbl_tparam{OutputArchive}\>
+that computes the surface area and the volume of the union of a family of 3D balls that are represented by:
+
+\li a \eql{\alpha}-complex data structure or,
+
+\li a boundary data structure.
+
+In the first case, the computation of the boundary has to be done
+before computing the surface area and volume. The two template
+parameters are:
+
+\li \sbl_tparam{ModuleTraits} : traits class of the module defining
+the type Alpha_complex,
+
+\li \sbl_tparam{OutputArchive} : type of the output archive for
+partial serialization; it can be the Boost output archives (default is
+boost::archive::xml_oarchive, for a XML archive), or the custom
+archives provided by the package
+\sbl_ref_package{Multiple_archives_serialization}.
+
+The module provides also options for switching between different
+computation modes (exact or interval arithmetics, number of floating
+points, etc...)
+
+An example of usage of this module is shown in section \ref sec-union-balls-volume-examples-module .
+
+
+\section sec-union-balls-volume-examples Examples
+
+\subsection sec-union-balls-volume-examples-main Computing the Volume and Surface Area of Input 3D Balls
+
+This example shows how to compute the surface area and the volume of
+the union of a family of 3D balls:
+
+\li (i) the 2D balls are loaded from a given file,
+
+\li (ii) the surface are and volume is computed at the creation of the corresponding data structure,
+
+\li  (iii) and the volume and surface area are printed in the standard output.
+
+\include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3.cpp"
+
+\subsection sec-union-balls-volume-examples-serialization Serializing the Contributions of 3D Balls to the Volume and Surface Area of their Union
+
+This example shows how to partially serialize the data structure
+SBL::CSB::T_Union_of_balls_surface_volume_3. The steps are the same as
+the example of section \ref sec-union-balls-volume-examples-main,
+except the third step, for which a Boost XML archive is created, and
+then the contribution of each 3D ball is partially serialized in this
+archive.
+
+\include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3_serialize.cpp"
+
+\subsection sec-union-balls-volume-examples-module Using Modules for Computing the Volume and Surface Area
+
+This example presents the module SBL::CSB::T_Union_of_balls_surface_volume_3_module:
+
+\li (i) the class Module_traits defines only the Alpha_complex type,
+
+\li (ii) the input 3D balls are loaded using the loader SBL::Models::T_Spheres_3_file_loader (see the concept \sbl_ref_package{MolecularGeometryLoader}),
+
+\li (iii) the \eql{\alpha}-complex of the input balls is computed,
+
+\li (iv) and the module is initialized and run, with statistics dumping at the end of the run.
+
+\include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3_module.cpp"
+
+\sbl_end_package_user_manual{Union_of_balls_surface_volume_3}
+*/

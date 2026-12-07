@@ -1,0 +1,50 @@
+
+#Temporary
+*~
+tmp
+
+#CMake and build: I am keeping one visible file to see the status with git status
+#CMakeCache.txt
+build
+build-*
+install
+install-*
+#cmake_install.cmake
+#Makefile
+#CMakeFiles
+
+#Compiled files
+*.exe
+*.pyc
+tags
+**/.vscode/*
+Applications/Genetrank/demos/test*
+Applications/Genetrank/python/BioGRID.ppin
+Applications/Genetrank/python/MINT.ppin
+.*cache*
+#Logs
+*.log
+
+#macos
+*.DS_Store
+
+# Node / npm (frontend viewer)
+node_modules/
+.npm/
+.vite/
+.parcel-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Latex intermediate and output files
+*.aux
+*.fdb_latexmk
+*.fls
+
+# Vim swap files
+*.swp
+*.swo
+*~
+

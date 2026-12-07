@@ -1,0 +1,5 @@
+graph G {
+0[label=W];
+1[label=X];
+0--1 [label="(352, 2)"];
+}

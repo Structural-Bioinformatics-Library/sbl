@@ -1,0 +1,8 @@
+# Python packages for this AutoCLIP PyQt6 application: pip install -r requirements.txt
+# pymol-open-source is optional: it enables the embedded PyMOL view.
+PyQt6
+PyQt6-WebEngine
+matplotlib>=3.10,<4
+numpy>=2.2,<3
+pillow>=10
+pymupdf>=1.24

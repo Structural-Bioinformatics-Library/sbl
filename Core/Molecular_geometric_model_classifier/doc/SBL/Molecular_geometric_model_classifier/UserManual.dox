@@ -1,0 +1,16 @@
+/**
+\sbl_new_CSB_package{Molecular_geometric_model_classifier, F. Cazals and T. Dreyfus, Data structure classifying the contacts between atoms of a molecular geometric model.}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_geometric_model_classifier}
+
+\sbl_add_logo_legend{Molecular_geometric_model_classifier}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Molecular_geometric_model_classifier}
+*/

@@ -1,0 +1,13 @@
+constraints_file = constraints.txt
+starting_pt_file = diala_wl_starting_pt
+energy_levels_file = bins_list.txt
+max_energy = 4
+bin_size = 4
+num_steps = 1000000
+allow_splitting = 1
+proba_gaussian = 0
+gaussian_sigma = 0.2
+proba_cone = 0.6
+flat_hist = 0.05
+use_cone = 0
+flat_hist_freq = 10000

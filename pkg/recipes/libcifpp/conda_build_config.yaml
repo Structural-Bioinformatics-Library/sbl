@@ -1,0 +1,9 @@
+cdt_name: cos7 # [linux]
+
+MACOSX_DEPLOYMENT_TARGET:  # [osx and x86_64]
+  - '10.15'                # [osx and x86_64]
+MACOSX_SDK_VERSION:        # [osx and x86_64]
+  - '11.3'                 # [osx and x86_64]
+
+CONDA_BUILD_SYSROOT:                                       # [osx]
+  - /Library/Developer/CommandLineTools/SDKs/MacOSX12.sdk  # [osx and arm64]

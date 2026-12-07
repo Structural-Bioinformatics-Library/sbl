@@ -1,0 +1,324 @@
+/**
+\sbl_new_SFM_package{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package proposing algorithms to    automatically identify all the interfaces present in a molecular    structure. Interfaces may be sought between different chains or    between regions of different chains. The interface identified by    Space_filling_model_interface_finder may be further analyzed with    applications of the package Space_filling_model_interface.}
+*/
+
+/**
+\sbl_start_package_user_manual{Space_filling_model_interface_finder}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\sbl_add_logo_legend{Space_filling_model_interface_finder}
+
+\tableofcontents
+
+
+
+\section sec-bif-goals  Goals:  Interfaces and interactions within macro-molecular complexes
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+We consider a structure (molecule, complex) decomposed into <em></em>
+units.  A unit may be a polypeptide chain, a domain, a set of
+residues, etc.  Our focus is on interactions between these units, and
+we ascribe such interactions to two categories, referred to as
+geometric interactions/interfaces and biochemical
+interactions/interfaces.
+
+
+<b> Geometric interactions/interfaces.</b> Such interfaces typically
+correspond to non-covalent interactions between atoms ascribed to
+units. Typical cases where such interfaces are of interest are:
+
+\li Given the asymmetric unit of a crystal structure, report the
+pairwise interfaces observed.
+
+\li Given a protein complex, be it a homomer or a multimer, report the
+contact between the domains of the proteins involved.
+
+For each geometric interface between two units, high level information
+is provided, including (i) the number of particles involved at each
+interface, (ii) tThe number of connected components i.e. patches of
+each interface.  These pieces of information provide a first
+indication on the various contacts between the molecules in presence,
+e.g. to select interfaces to further investigate using the
+applications of \sfmintervor from
+\sbl_ref_package{Space_filling_model_interface} .
+
+\sbl_begin{remark} For protein - protein interfaces, the number of
+interface atoms contributed by a sub-unit strongly correlates with the
+interface area (measured by the buried surface area), each atom
+contributing on average 10 squared Angstroms \cite janin2008quaternary.
+\sbl_end{remark}
+
+
+<b> Biochemical interactions/interfaces.</b> The focus here is on more
+local interactions between units, such as disulfide bonds and ionic
+interactions--see the package  \sbl_ref_package{Pointwise_interactions}.
+
+<b> Applications provided.</b> The applications \b \latex{\bifEC} and
+\b \latex{\bifED}, for Binary Interfaces Finder.
+
+
+\section sec-bif-prereqs Prerequisites
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-prereqs-geom-vor-interfaces Geometric - Voronoi interfaces
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b> Contacts.</b> Consider a model in a PDB file,
+consisting of chains made of particles. We assume (details
+below), that each particle has been assigned a primitive label, as
+defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
+For the program \latex{\bifEC}, there is one primitive label per
+chain, without any hierarchy.
+
+
+Consider the \sbl_eql{\alpha}-complex of the solvent accessible
+representation of the particles of the model--see package
+\sbl_ref_package{Alpha_complex_of_molecular_model}.
+
+Our focus is on contacts, which are of two types, <em>bicolor</em> and
+<em>mediated</em>.  In the sequel, we briefly recall the definitions
+of these concepts, and refer the reader to the package
+\sbl_ref_package{Space_filling_model_interface} for more details.
+
+An edge in the alpha complex defines a bicolor contact provided that
+its endpoints carry two different primitive labels.  To define a
+mediated contact, consider a mediator particle sandwiched between two
+particles with different primitive labels (i.e, there is an edge from
+both partners' particles to the mediator's particle).  Such a particle
+induces two mediated contacts, one with each particle carrying a
+primitive label -- see Fig. \ref fig-bif-mediated-contact.
+
+<b> Interfaces.</b> The contacts between partners are edges of the
+\sbl_eql{\alpha}-complex: these edges have a dual face termed <em>
+Voronoi tile</em> in the associated Voronoi diagram called. The set of
+all Voronoi tiles involving only bicolor (resp. mediated) contacts is
+called the <em> bicolor (resp. mediated) interface </em>. The union of
+bicolor and mediated interfaces of two given partners defines the <em>
+tricolor interface </em>, plainly called <em> interface </em> if there is no
+ambiguity.
+
+The program \latex{\bifEC} collects all bicolor and mediated contacts in a
+molecular structure, and groups them by interface. For each interface,
+two parameters are reported: first, the number of particles involved,
+and second, the number of connected components.
+
+\sbl_begin_fig{mediated_contact.jpg, Voronoi interfaces: bicolor and mediated., fig-bif-mediated-contact,400}
+
+This fictitious molecular structure involves two partners A (red) and
+B (blue) and two water molecules (gray). A and B make one bicolor
+contact; the water molecule \eql{w_1} makes two mediated contacts.
+
+\sbl_end_fig
+
+
+\subsection sec-bif-prereqs-biochem-annotation Biochemical annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This packages hinges on  the functionalities from the package
+ \sbl_ref_package{Tertiary_quaternary_structure_annotator},
+so as to report a number of specific interactions between regions
+in a structure or complex, such as:
+
+\li salt bridges,
+\li disulfide bonds,
+\li other covalent interactions.
+
+
+\section sec-bif-using-chains Using BIF: analysis between chains of a molecule
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section presents the program \latex{\bifEC},
+which deals with the case where one unit refers to one polypeptide chain.
+
+\subsection sec-bifEC-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b>Input. </b> A PDB file.
+ Note that \latex{\bifEC} works with water molecules that are loaded by
+default: removing them is done using the options <em> --no-water
+</em>.
+
+<b>Main options. </b>
+\sbl_begin{options}
+\sbl_program_option_header{\latex{\bifEC}}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_end{options}
+
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
+
+<b>Main output. </b>
+Main output files:
+
+\li One general log file, in txt format
+\li One dot file for the geometric interfaces, and the associated xml file
+\li One dot file for the biochemical interfaces, and the associated xml file
+
+<b> Remarks.</b>
+
+\li For visualizing the Interfaces Graph, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the circo software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
+
+
+
+
+\section sec-bif-using-domains Using BIF: analysis between units of a molecule
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This section presents the program \latex{\bifED}, which deals with the
+case where one unit refers to a set of residues in a protein.
+
+\subsection sec-bifED-using-main-spec Main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<b>Input.</b>
+Running \latex{\bifED} requires two input files:
+
+\li the input PDB file,
+
+\li the labels specification file, which specifies the decomposition
+of a chain into regions called units.  Using the specification file,
+one can define a template dissecting a chain into domains--or other
+segments, resulting in one primitive label for each segment. This
+template can be used for several chains, resulting in a hierarchy of
+labels for each chain.
+See the package \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+\sbl_comment{See details in the package \sbl_ref_package{Tertiary_quaternary_structure_annotator} .}
+
+
+
+<b>Main options. </b>
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\bifED}}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_program_option_string{--domain-labels,file specifying the domains of the input molecule}
+\sbl_end{options}
+
+<b>Main output. </b>
+
+\li One general log file, in txt format
+\li One dot file for the geometric interfaces, and the associated xml file
+\li One dot file for the biochemical interfaces, and the associated xml file
+
+
+<b>Comments.</b>
+
+\sbl_begin{remark}
+For the program \b \latex{\bifED}, the labels are defined from the class
+SBL::Models::Domain_label_traits, which allows a user to specify his
+own labels. These labels typically define domains within a protein.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+If one defines an incomplete template that is attributed to a chain,
+i.e there are atoms of this chain that are not included in any domain
+defined by the template, the atoms are attributed to the chain. This
+may lead to uncontrolled behaviors: an extra virtual domain
+representing all the remaining atoms of a chain should always be
+defined.
+\sbl_end{remark}
+
+
+
+\section sec-bif-plugins Visualization, plugins, GUIs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The SBL provides VMD, PyMOL, and Web plugins for `sbl-bif-chainW-atomic.exe`. Launch the VMD plugin from the SBL catalog under the `Extensions` menu, start
+the PyMOL plugin by running `sbl_bif_chainW_atomic` in the PyMOL command line, and open the Web plugin from the SBL web plugins launcher page (served locally via
+`sbl-web-plugins-launcher`). All three plugins expose the same \sbl_ref{fig-sbl-bif-chainW-atomic-plugin, GUI} and capabilities. 
+
+\sbl_begin_fig{sbl-bif-chainW-atomic-plugin.png, sbl-bif-chainW-atomic plugin user interface., fig-sbl-bif-chainW-atomic-plugin}
+
+The user interface for the sbl-bif-chainW-atomic plugin. The typical workflow is:
+Step 1: Load a molecular structure from a PDB file.
+Step 2: Choose an output directory (optional, a default is provided).
+Step 3: Launch the computation.
+Step 4: Inspect the results in the viewer.
+Step 5: Review the calculation statistics and interface graphs in the GUI.
+
+\sbl_end_fig
+
+\sbl_comment{
+\sbl_applications_plugins_section_header{\sfmbif}
+
+<ul>
+
+<li> A graph, called the  Binary Interfaces Graph,  representing the binary interfaces found:
+<ul>
+<li> each vertex of this graph is embedded at the center of mass of the atoms of its corresponding label, </li>
+<li> each edge of this graph is decorated by the number of atoms
+involved in the interface, and also by the number of connected
+components of the corresponding interface.</li>
+</ul>
+</li>
+
+</ul>
+}
+
+\section sec-bif-algos Algorithms and methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-algo-interfaces Interfaces
+
+Using the notions of bicolor and mediated contacts recalled in the section \ref sec-bif-prereqs,
+assume that
+
+\li each particle of the partners has been attributed a primitive partner's label
+
+\li water molecules sandwiched between any pair of partners have been identified.
+
+The  applications perform two tasks:
+
+\li First, for each primitive tricolor interface (composed of bicolor
+and mediated contacts), labels, the following pieces of information
+are reported: the number of atoms contributed by each partner, the
+number of water molecules sandwiched, and the number of contacts of
+the three types.
+
+\li Second, a Union-Find algorithm is run on the mediated interfaces,
+so as to identify the connected components between the previous
+interfaces.
+
+\subsection sec-bif-algo-interfaces-ionic Ionic interactions
+
+See algorithms in the package \sbl_ref_package{Pointwise_interactions}.
+
+\section sec-bif-code Programmer's workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The programs of \sfmbif described above are based upon generic C++
+classes, so that additional versions can easily be developed for
+protein or nucleic acids, both at atomic or coarse-grain resolution.
+
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-bif-code-workflow-traits The traits class
+
+T_Space_filling_model_interface_finder_traits:
+
+\copydetails T_Space_filling_model_interface_finder_traits
+
+\subsection sec-bif-code-workflow-class The workflow class
+
+T_Space_filling_model_interface_finder_workflow:
+
+\anchor fig-bif-workflow
+
+\dotfile "sbl-bif-domains-atomic__workflow.dot"
+
+
+\section sec-bif-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\li <a href="../demos/Space_filling_model_interface_finder/Space_filling_model_interface_finder.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Space_filling_model_interface_finder/jupyter.html
+
+\sbl_end_package_user_manual{Space_filling_model_interface_finder}
+*/

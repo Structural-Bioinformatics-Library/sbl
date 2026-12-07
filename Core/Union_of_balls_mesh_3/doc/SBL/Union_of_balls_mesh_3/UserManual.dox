@@ -1,0 +1,16 @@
+/**
+\sbl_new_GT_package{Union_of_balls_mesh_3, F. Cazals and T. Dreyfus, Algorithm for meshing and sampling the boundary of the union of a family of 3D balls}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_mesh_3}
+
+\sbl_add_logo_legend{Union_of_balls_mesh_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Under Construction.
+
+\sbl_end_package_user_manual{Union_of_balls_mesh_3}
+*/

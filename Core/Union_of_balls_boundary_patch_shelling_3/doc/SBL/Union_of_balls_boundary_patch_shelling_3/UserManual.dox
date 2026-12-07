@@ -1,0 +1,16 @@
+/**
+\sbl_new_GT_package{Union_of_balls_boundary_patch_shelling_3, F. Cazals and T. Dreyfus, Data structure and algorithm to compute the depth of 3D balls in a patch at the surface of the union of 3D balls.}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
+
+\sbl_add_logo_legend{Union_of_balls_boundary_patch_shelling_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Under Construction
+
+\sbl_end_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
+*/

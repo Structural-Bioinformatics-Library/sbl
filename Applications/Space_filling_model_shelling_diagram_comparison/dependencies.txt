@@ -1,0 +1,26 @@
+
+Dependencies (from Space_filling_model_shelling_diagram_comparison):
+
+-- in Core: 
+      Core/Cell_complex_shelling_diagram
+      Core/Directed_acyclic_graph
+      Core/Maximum_clique
+      Core/Module_base
+      Core/Molecular_viewers
+      Core/Multiple_archives_serialization
+      Core/Ordered_forest_edit_distance
+      Core/Point_cloud_rigid_registration_3
+      Core/Product_graph
+      Core/Union_find
+-- in Models: 
+      Models/ParticleAnnotator
+      Models/ParticleTraits
+-- external: 
+      Boost
+      CGAL
+
+      mpfi
+
+List of Modules:
+
+      Space_filling_model_shelling_diagram_comparison_module

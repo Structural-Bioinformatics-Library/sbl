@@ -1,0 +1,52 @@
+Running:  ../src/Space_filling_model_interface_finder/build/sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+
+Particle Annotator
+Statistics:
+
+Molecular Geometry Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of models: 1
+-- -- Number of loaded atoms: 2779
+-- -- Number of loaded SS bonds: 6
+-- -- Number of discarded waters: 0
+-- -- Number of discarded hetatoms: 0
+-- -- Number of discarded hydrogens: 677
+-- -- Number of discarded atoms: 0
+-- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 0
+-- -- Number of atoms with null occupancy: 0
+
+Labels Loader
+Statistics:
+
+BBIF
+Statistics:
+Found 0 biochemical interfaces : 
+-- 0 / 349 covalent bonds (pairs of residues)
+-- 0 / 6 ss bonds
+-- 0 / 3 salt bridges
+
+Report...
+
+BIF
+Statistics:
+Found 3 non empty binary interfaces over 3 pairs.
+-- AC: 147 atoms defining 1 connected components.
+-- BC: 183 atoms defining 1 connected components.
+-- AB: 238 atoms defining 3 connected components.
+-- advanced analysis with AB partners: sbl-intervor-ABW-atomic.exe -f <PDB file name> -P <Partner 1> -P <Partner 2> -v -o -l -w
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- BIF: 2.947768
+-- BBIF: 0.020109
+Total: 2.967877
+

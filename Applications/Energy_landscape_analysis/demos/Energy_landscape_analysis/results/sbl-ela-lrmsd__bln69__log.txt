@@ -1,0 +1,50 @@
+Running:  ../src/Energy_landscape_analysis/build/sbl-energy-landscape-analysis-lrmsd.exe --config-file config_sbl-energy-landscape-analysis-lrmsd_bln69.txt
+
+Transition Graph Loader
+Statistics:
+
+Persistence Based Topographical Analysis
+Statistics:
+Number of critical vertices of index 0: 10
+Number of regular critical vertices of index 1: 11
+Number of degenerated critical vertices (num, #faces): 
+Number of connected components, i.e Betti_0: 1
+Size of connected components (num, size): (1, 22)
+Number of cycles (after simplification), i.e Betti_1: 2
+Number of clusters for stable manifold partition: 10
+Size of stable manifolds, i.e Watershed (num, size): (2, 1) (5, 2) (2, 3) (1, 4)
+
+Report...
+
+Topological Analysis
+Computing the distances...
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+Sorting the distances...
+Computing number of connected components and cycles...
+Statistics:
+Transition Graph topology and paths statistics...
+Number of vertices: 10
+Number of edges: 12
+Number of edges per vertex (min, median, mean, max): 1 2 2.400000 5 
+Weights over vertices (min, median, mean, max): 0.100000 0.100000 0.100000 0.100000 
+Number of connected components: 1
+Number of cycles: 3
+Number of loops over one minimum: 0
+Number of minima with loops: 0
+Number of loops over one minimum in largest connected component: 0
+Distances between samples (min / median / max): 0.098193 0.280177 0.677449
+
+Report...
+
+End Run
+
+General Statistics:
+
+Times elapsed for computations (in seconds):
+-- Topological Analysis: 0.001021
+-- Persistence Based Topographical Analysis: 0.000000
+Total: 0.001021
+

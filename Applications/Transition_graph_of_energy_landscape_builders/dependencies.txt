@@ -1,0 +1,30 @@
+
+Dependencies (from Transition_graph_of_energy_landscape_builders):
+
+-- in Core: 
+      Core/Betti_numbers
+      Core/Directed_acyclic_graph
+      Core/Module_base
+      Core/Molecular_distances
+      Core/Morse_Smale_Witten_chain_complex
+      Core/Morse_theory_based_analyzer
+      Core/Multiple_archives_serialization
+      Core/Nearest_neighbors_graph_builder
+      Core/Point_cloud_rigid_registration_3
+      Core/Spatial_search
+      Core/Transition_graph_traits
+      Core/Union_find
+-- in Models: 
+      Models/MolecularGeometryLoader
+      Models/SampleRepresentation
+-- external: 
+      Boost
+      CGAL
+      mpfi
+
+List of Modules:
+
+      Enriched_nearest_neighbors_graph_builder_module
+      Morse_theory_based_analyzer_module
+      Nearest_neighbors_graph_builder_module
+      Transition_graph_builder_from_DB_of_critical_points_module

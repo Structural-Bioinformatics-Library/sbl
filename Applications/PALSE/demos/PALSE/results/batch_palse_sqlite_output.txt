@@ -1,0 +1,36 @@
+Loading the run specification...
+sbl-vorlume-pdb.exe
+Building one batch per NFO tuple...
+Building the batch from the whole...
+
+
+
+
+
+
+Building the batch from the whole...
+
+
+
+
+
+
+Building the batch from the whole...
+
+
+
+
+
+
+
+--The following directories were created by the batch manger: ['/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0', '/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water1.35', '/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water1.4']
+XML: 6 / 6 files were loaded
+
+
+--DB content:
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_1acb__p_1__alpha_0__surface_volumes.xml', 32265.12737851644, 28313.524912535955)
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_1avw__p_1__alpha_0__surface_volumes.xml', 40880.78255704808, 35713.699409631314)
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_IMGT-3MLR__p_1__alpha_0__surface_volumes.xml', 55251.39165293225, 45713.2933309958)
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_IMGT-3IFL__p_1__alpha_0__surface_volumes.xml', 57056.06856406134, 46014.53218615751)
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_1dfj__p_1__alpha_0__surface_volumes.xml', 57380.16908513115, 51988.03618377355)
+(u'/home/fcazals/sqlite/sbl-vorlume-pdb-pdb-radius-water0/sbl-vorlume-pdb__radius_water_0__f_1brs__p_1__alpha_0__surface_volumes.xml', 71611.5758492695, 60039.35681540382)

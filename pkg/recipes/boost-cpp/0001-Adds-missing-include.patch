@@ -1,0 +1,25 @@
+From be826e6ecb5f32170e0c2568c5f7623c93799f73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?= <clebreto@inria.fr>
+Date: Mon, 5 Dec 2022 19:17:18 +0100
+Subject: [PATCH] Adds missing include
+
+---
+ boost/serialization/list.hpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/boost/serialization/list.hpp b/boost/serialization/list.hpp
+index 52ae0c101..b7c9fb46c 100644
+--- a/boost/serialization/list.hpp
++++ b/boost/serialization/list.hpp
+@@ -18,6 +18,8 @@
+ 
+ #include <list>
+ 
++#include <boost/serialization/version.hpp>
++
+ #include <boost/config.hpp>
+ 
+ #include <boost/serialization/collections_save_imp.hpp>
+-- 
+2.37.1 (Apple Git-137.1)
+

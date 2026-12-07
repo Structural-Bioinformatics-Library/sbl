@@ -1,0 +1,2 @@
+-f,,,isInputStructure
+-d,output directory containing the output files,,isOutputDir

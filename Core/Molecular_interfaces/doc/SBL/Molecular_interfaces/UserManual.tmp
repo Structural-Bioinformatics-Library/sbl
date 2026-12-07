@@ -1,0 +1,284 @@
+/**
+\sbl_new_CSB_package{Molecular_interfaces, F. Cazals and T. Dreyfus, Data structures and algorithms for computing the interface patches between different partners in a molecule}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_interfaces}
+
+\sbl_add_logo_legend{Molecular_interfaces}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+   \section interface-ds-intro Introduction
+
+   Given a molecular structure decomposed onto two molecular systems
+   (see \sbl_ref_package{MolecularSystemLabelsTraits}), an interface
+   between these two systems is a geometric construction meeting two
+   goals: (i) it identifies the particles facing one another, and (ii)
+   it defines a geometric cell complex separating these systems (see
+   \sbl_ref_package{Alpha_complex_of_molecular_model}). Phrased
+   differently, an interface refers to two equivalent objects: a
+   collection of interacting particles, each such pair being an edge
+   in the Delaunay triangulation of the molecular complex, and the
+   Voronoi facets dual of these edges.
+
+   This package defines data structures representing the interfaces
+   between the systems of a molecular structure. In the following, we
+   describe:
+
+   \li the bicolor interfaces, that are interfaces involving systems
+   that cannot be decomposed onto sub-systems,
+
+   \li the hierarchical interfaces, that are interfaces involving
+   systems that can be decomposed onto sub-systems.
+
+   \subsection interface-ds-intro-primitive Primitive interfaces
+
+   We call a <b>primitive interface</b> the interface between primitive
+   labels. A primitive interface is modeled using two geometric
+   constructions: first, the Voronoi diagram of the input particles, in the
+   <i>solvent accessible model</i>; second, the \f$\alpha\f$-complex
+   associated to the Delaunay triangulation of the previous Voronoi
+   diagram. The corresponding classes are Regular_triangulation_3 and
+   Alpha_shape_3 from the CGAL library, and we refer the reader to the <a
+   href="http://www.cgal.org/Manual/latest/doc_html/cgal_manual/contents.html">
+   CGAL manual</a> for more details.
+
+   We assume now that the particles are classified with the aforementioned
+   primitive labels (partners, mediators and remaining particles).
+
+   \sbl_begin{example}
+    On the Fig. \ref fig-intervor "1(a, b)": partners (\f$A\f$ with
+    particle \f$a_1\f$ in blue and \f$B\f$ with particle \f$b_1\f$ in
+    red), mediators (water molecule \f$W\f$ with particles \f$w_1\f$
+    and \f$w_2\f$ in gray) or remaining particles (\f$X\f$, not
+    represented).
+   \sbl_end{example}
+
+   We define three types of primitive interfaces as follows:
+
+   \li (1) <b>Primitive bicolor interface</b>. Each such interface is
+   defined by exactly two primitive partners.
+
+   \li (2) <b>Primitive mediated interface</b>. Each such interface is
+   defined by exactly two primitive partners and one primitive mediator.
+
+   \li (3) <b>Primitive tricolor interface</b>. An interface resulting
+   from the merge of a primitive bicolor interface and a mediated
+   interface involving the same primitive partners.
+
+   \sbl_begin{example}
+   Examples:
+   <ul>
+   <li>Primitive bicolor interface, Fig. \ref fig-intervor "1(a, c)":  \f$AB\f$.</li>
+   <li>Primitive mediated interface, Fig. \ref fig-intervor "1(a)": \f$AW-BW\f$.</li>
+   <li>Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.</li>
+   </ul>
+   \sbl_end{example}
+
+   From a topological standpoint, the primitive bicolor and mediated
+   interfaces are so-called manifold interfaces 
+   \cite mmmii-10 . In a nutshell, this means that in a
+   triangle of the Delaunay triangulation, as most two edges contribute
+   to this primitive interface. Note that the primitive tricolor
+   interface is not manifold.
+
+   \anchor fig-intervor
+   \image html "fig_intervor_bioinfo.jpg" 
+
+   \subsection interface-ds-intro-hierarchical Hierarchical Interfaces
+
+   We have just seen how to model primitive interfaces.  We now explain
+   how to generalize this construction, for all partners and
+   mediators. As illustrated on the Fig. \ref fig-intervor-hierarchy "2",
+   the two goals are:
+
+   \li To provide information on the \f$\binom{p}{2}\f$ primitive bicolor
+   interfaces. Note that for a pair of partners having a common ancestor
+   \f$l\f$, the corresponding information corresponds to contacts within
+   the \f$l\f$-system .
+
+   \sbl_begin{example}
+   In the IG-Ag molecular complex, one may wish to study the contacts
+   between one heavy and one light chain, or in-between the 3 CDR of a
+   given variable domain.
+   \sbl_end{example}
+
+   \li To provide multi-scale information, exploiting the hierarchical
+   structure of each hierarchical label.
+
+   \sbl_begin{example}
+   In the IG-Ag molecular complex, we can dissect the interface
+   between the immunoglobulin and its antigen into the interfaces
+   between the antigen and the heavy and light chains; for each chain,
+   we may further dissect the interface into those associated to the
+   antigen versus the CDR and framework regions.
+   \sbl_end{example}
+
+   The three kind of primitive interfaces (bicolor, mediated, tricolor)
+   can also be defined for the hierarchical labels, exploiting the
+   hierarchy induced by the partners' forest and the mediators'
+   forest. We illustrate this process on the IG-Ag molecular complex
+   case:
+
+   \li <b>Hierarchical bicolor interface</b>:
+
+   \sbl_begin{example}
+   \f$C_LB = (L_1 \cup H_1)B = L_1B \cup H_1B\f$
+   \sbl_end{example}
+
+   \li <b>Hierarchical mediated interface</b>:
+
+   \sbl_begin{example}
+   \f$C_LW-BW =(L_1 \cup H_1)W-BW = L_1W-BW \cup H_1W-BW\f$
+   \sbl_end{example}
+
+   \li <b>Hierarchical tricolor interface</b>:
+
+   \sbl_begin{example}
+   \f$C_LBW = C_LB \cup C_LW-BW\f$
+   \sbl_end{example}
+
+   \sbl_begin{remark}
+   A hierarchical bicolor interface remains manifold: the primitive
+   manifold interface of \f$C_LB\f$ obtained by considering \f$C_L\f$
+   as a primitive partner is exactly the same than the hierarchical
+   manifold interface of \f$C_LB\f$. This is also true for the
+   hierarchical mediated interface.
+   \sbl_end{remark}
+
+   \anchor fig-intervor-hierarchy
+   \image html "intervor-hierarchy-overview.jpg" 
+
+   \section interface-ds-impl Implementation
+
+   First note that structurally, primitive and hierarchical interfaces
+   are identical: in the following, we use the same data structures
+   for representing them. Second the interfaces may have several
+   connected components: each connected component is represented by
+   the class
+   SBL::CSB::T_Molecular_interface_connected_component_data_structure<
+   \sbl_tparam{AlphaComplexOfMolecularInterfaceTraits} >. The
+   \sbl_tparam{AlphaComplexOfMolecularInterfaceTraits} template parameter
+   is a traits class defining the particle traits and the geometric
+   traits for the \f$\alpha\f$-complex. Then, interfaces with several
+   connected components are represented using the class
+   SBL::CSB::T_Molecular_interface_data_structure_base<
+   \sbl_tparam{MolecularInterfaceConnectedComponent} >, where the template
+   parameter represents a connected component of the interface.
+
+   Note that these data structures does not allow to encode the
+   different features of the bicolor, mediated and tricolor
+   interfaces: to do so, we provide the classes
+   SBL::CSB::T_Bicolor_interface<
+   \sbl_tparam{MolecularInterfaceDataStructure}>,
+   SBL::CSB::T_Mediated_interface<
+   \sbl_tparam{MolecularInterfaceDataStructure}> and
+   SBL::CSB::T_Tricolor_interface<
+   \sbl_tparam{MolecularInterfaceDataStructure}>, where the template
+   parameter may be either a simple connected component of an
+   interface or an entire interface. For a default use of the
+   different classes, the
+   SBL::CSB::T_Molecular_interface_traits<AlphaComplexOfMolecularInterfaceTraits>
+   class defines default types for the interfaces.
+
+   It is possible to serialize the different interfaces using the following classes:
+
+   \li
+   SBL::CSB::T_Molecular_interface_connected_component_serialization_output<
+   \sbl_tparam{MolecularInterface} >
+
+   \li
+   SBL::CSB::T_Molecular_interface_serialization_output<
+   \sbl_tparam{MolecularInterface} >
+
+   \li
+   SBL::CSB::T_Bicolor_interface_serialization_output<
+   \sbl_tparam{BicolorInterface} >
+
+   \li
+   SBL::CSB::T_Mediated_interface_serialization_output<
+   \sbl_tparam{MediatedInterface} >
+
+   \li
+   SBL::CSB::T_Tricolor_interface_serialization_output<
+   \sbl_tparam{TricolorInterface} >
+
+   An example of use of the different interfaces is provided in the
+   \ref interface-ds-example-interface-ds "Examples" section.
+
+   \section interface-ds-example Examples
+
+   \subsection interface-ds-example-interface-ds Molecular_interface_data_structure example
+
+   \include example_molecular_interfaces_builder.cpp
+
+  \section interface-builder-intro Introduction
+
+   Given a molecular structure, and two molecular systems of this
+   structure (see \sbl_ref_package{MolecularSystemLabelsTraits}), an
+   interface between these two systems is a geometric construction
+   meeting two goals: (i) it identifies the particles facing one
+   another, and (ii) it defines a geometric cell complex separating
+   these systems (see
+   \sbl_ref_package{Alpha_complex_of_molecular_model}). Phrased
+   differently, an interface refers to two equivalent objects: a
+   collection of interacting particles, each such pair being an edge
+   in the Delaunay triangulation of the molecular complex, and the
+   Voronoi facets dual of these edges.
+
+   This package defines an algorithm for constructing such
+   interfaces. In the following, we describe how we construct these
+   interfaces.
+
+  \subsection interface-builder-intro-algorithm Algorithms
+
+  The algorithms that we provide allow to compute the three categories
+  of interfaces:
+
+  \li the bicolor interfaces, containing all the edges between two
+  given partners,
+
+  \li the mediated interfaces, containing all the edges between two
+  given partners and one given mediator, the mediator being
+  "sandwiched" in-between the partners,
+
+  \li the tricolor interfaces, that is the union of the bicolor and
+  the mediated interfaces of two given partners and one given
+  mediator.
+
+  For the bicolor and mediated interfaces, the computation of such
+  interfaces is done on two steps:
+
+  \li classifying the edges at a given bicolor or mediated interface,
+  that is done using a classifier (see
+  \sbl_ref_package{Molecular_structure_classifier}),
+
+  \li collecting the edges of the connected components of a given
+  bicolor or mediated interface, that is done using a Union-Find
+  algorithm (all interface edges bounding a common facet are in the
+  same connected component).
+
+  For the tricolor interfaces, a third step consisting on merging the
+  bicolor and mediated interfaces that compose it is required. This
+  last step is done using again a Union-Find algorithm over the
+  connected components of the bicolor and mediated interfaces with
+  interface edges bounding a common facet.
+
+  Note that primitive and hierarchical interfaces are treated in the
+  same way since the only step that is affected is the classification
+  of the edges at the interface. For this step, we just need to
+  consider all possible combinations of primitive interfaces that are
+  included in the processed hierarchical interface.
+
+  \section interface-builder-implementation Implementation
+
+  ... Here describe how to use the functor
+
+  \section interface-builder-examples Examples
+
+  ... Here provide the example
+
+\sbl_end_package_user_manual{Molecular_interfaces}
+*/

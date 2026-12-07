@@ -1,0 +1,25 @@
+From 8fd9f1b4b56e160b59a756885f7dac3228780662 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B4me=20Le=20Breton?=
+ <clebreto@clebreto-MacBook-Pro.local>
+Date: Mon, 5 Dec 2022 16:42:00 +0100
+Subject: [PATCH] Missing header added:
+
+---
+ boost/serialization/optional.hpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/boost/serialization/optional.hpp b/boost/serialization/optional.hpp
+index c0e08d889..33e011c7d 100644
+--- a/boost/serialization/optional.hpp
++++ b/boost/serialization/optional.hpp
+@@ -14,6 +14,7 @@
+ # pragma once
+ #endif
+ 
++#include <boost/serialization/version.hpp>
+ #include <boost/config.hpp>
+ 
+ #include <boost/optional.hpp>
+-- 
+2.37.1 (Apple Git-137.1)
+

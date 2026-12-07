@@ -1,0 +1,337 @@
+/**
+\sbl_new_GT_package{Cluster_engines, F. Cazals and T. Dreyfus and G. Carriere, A package providing classical clustering algorithms within a unified framework}
+*/
+
+/**
+\sbl_start_package_user_manual{Cluster_engines}
+
+\sbl_add_logo_legend{Cluster_engines}
+
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-clusters-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+We provide a generic framework for clustering algorithms, together
+with specific implementations corresponding to various algorithms,
+namely
+
+\li k-means. Given a pre-defined number of centers k, k-means
+partitions the input datasets into clusters -- one per center, so as
+to minimize the sum of squared distances of samples to their nearest
+center.  We provide in particular the smart seeding procedure from
+\cite arthur2007k .
+
+
+
+
+\li Tomato. Tomato is a clustering algorithm defining clusters from
+ local maxima of an estimated density.  The method uses topological
+ persistence to identify the most significant clusters, as detailed in
+ \cite chazal2013persistence .
+
+
+\section sec-clusters-implementation Implementation
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-clusters-implementation-terminology Terminology
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{definition}
+Consider a dataset \eql{P} consisting of \eql{n} observations (data points or points for short).
+A <em>clustering</em> is a partition of the input dataset into disjoint
+subsets called <em>clusters</em>.
+\sbl_end{definition}
+
+We represent clusters as follows:
+\sbl_begin{definition}
+We use the following <em>cluster representation</em>: the clustering of \eql{n} points into \eql{m}
+clusters is specified by mapping each point to an integer in the range \eql{0..m-1}.
+\sbl_end{definition}
+
+
+
+\sbl_begin{definition}
+A  <em>partial clustering</em> is a collection of clusters whose union
+is strictly contained in the input dataset (e.g. some outliers have been removed).
+\sbl_end{definition}
+
+\subsection sec-clusters-implementation-design Design
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The package is designed around the module class
+SBL::Modules::T_Cluster_engine_module : while each engine is
+implemented in its own base file, the need of a common design for each
+engine is necessary for using a general cluster module. The three main
+engines are:
+
+<br><p><b> K-means.</b>
+Implemented by
+SBL::GT::T_Cluster_engine_k_means\<\sbl_tparam{KMTraits}\> ; The traits class implements parameters:
+\sbl_tparam{PointType} is a representation of a geometric point, while
+the parameter \sbl_tparam{VectorType} is a representation of
+a geometric vector supporting operations like addition and division;
+the parameter \sbl_tparam{Cost} is a functor computing the cost of a given point in a cluster, typically based on
+distance between two points, \sbl_tparam{Center_of_mass} is a representation of a center of mass.
+
+For Euclidean space, the  \CGAL library naturally offers most of these types, e.g using the class <a
+href="http://doc.cgal.org/latest/Kernel_d/classCGAL_1_1Cartesian__d.html">CGAL::Cartesian_d</a>.
+These classes can also be implemented with Eigen using Eigen::VectorXd
+https://eigen.tuxfamily.org/dox/group__matrixtypedefs.html#ga8554c6170729f01c7572574837ecf618
+SBL::GT::T_Cluster_engine_k_means_com_euclidean provides a default center of mass implementation on euclidian spaces.
+
+<br><p><b> Spherical K-means.</b>
+For the case of spherical K-means, the class 
+SBL::GT::T_Cluster_engine_k_means_com_Sd provides a center of mass which is the normalized resultant
+vector of the data point. This COM corresponds to the usual mean for the cosine distance, that
+is \eql{d(u,v)=1\cos(\dotp{u}{v})}.
+
+Two remarks are in order for this particular case:
+
+\li Spherical K-means is directly provided by the executable sbl-cluster-k-means-euclid-eigen.cpp
+
+\li Spherical K-means assumes points on the unit sphere \eql{\Sd{d-1}}. It is strongly advised
+to check that the data processed fulfill this property, using  the script
+sbl-csv-Sd-points-util.py from the package \sbl_ref_package{Random_generation}.
+
+<br><p><b> Morse theory based algorithm.</b>
+See the package
+\sbl_ref_package{Morse_theory_based_analyzer} for details),
+implemented by
+SBL::GT::T_Cluster_engine_Morse_theory_based\<\sbl_tparam{PointType},
+\sbl_tparam{Distance}, \sbl_tparam{TNNQuery},
+\sbl_tparam{TGetDensity}\> ; The parameters \sbl_tparam{PointType} and
+\sbl_tparam{Distance} have the exact same sense as previously
+mentionned; the parameter \sbl_tparam{TNNQuery} is the spatial search
+engine used for building the nearest neighbors graph (NNG); the
+parameter \sbl_tparam{TNNQuery} is a template itself parametrized by a
+distance functor computing distances between vertices of NNG (this
+distance data structure is internal to the clustering engine);
+finally, the parameter \sbl_tparam{TGetDensity} is a functor computing
+the density of a vertex in the NNG; it is also a template parametrized
+by the type of NNG (which is defined internally to the clustering
+engine).
+
+<br><p><b> Spectral clustering.</b>
+Implemented in the class SBL::GT::T_Spectral_clustering, see
+\cite ng2001spectral and  \cite von2007tutorial .
+Takes a template parameter which is a graph. Spectral clustering
+also requires  clustering unit vectors on \eql{\Sd{d-1}}, which
+is done using the cosine distance and a COM which is the normalized
+resultant of the vectors, see \cite hornik2012spherical and  \cite endo2015spherical .
+
+NB: Using these classes is especially easy, via the template class SBL::GT::T_Cluster_engine_workflow.
+
+\subsection sec-clusters-implementation-functionnality Functionnality
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<ol>
+<li> Generic input: a file containing points, complying with the
+Point_d concept (a line list the dimension and then the number of
+coordinates).</li>
+
+<li> Generic output: a text file giving for each point, the index of
+its clusters (0..n-1 convention) and a text file giving the position of clusters  </li>
+</ol>
+
+
+\sbl_begin{remark}
+Visualization: we also provide a script displaying the clusters.
+\sbl_end{remark}
+
+\sbl_comment{fc: if dim is more than 2 perform dim reduction before displaying the points}
+
+
+\section sec-clusters-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following examples show how to use the K-means algorithm with the
+different selectors, and how to use the provided module.
+
+\subsection sec-clusters-examples-k-means Using k-means
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the random strategy for selecting the
+initial centers of mass.
+
+\include "Cluster_engines/example_cluster_engine_k_means.cpp"
+
+\subsection sec-clusters-examples-morse Using Morse theory based strategy
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example loads an input set of points and computes 4 clusters
+using k-means algorithm using the random strategy for selecting the
+initial centers of mass.
+
+\include "Cluster_engines/example_cluster_engine_Morse_theory_based.cpp"
+
+\subsection sec-clusters-examples-module Using the module
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example loads an input set of points and instantiates the K-means
+module for computing an input number of clusters using the default
+(random) strategy for selecting the initial centers of mass.
+
+\include "Cluster_engines/example_cluster_engine_module_k_means.cpp"
+
+
+
+\section sec-clusters-implementation-app Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Cluster_engines-programs Programs
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This package offers programs for computing a clustering of a set of
+points:
+
+\li k-means : sbl-cluster-k-means-euclid.exe sbl-cluster-k-means-euclid-eigen.exe sbl-cluster-k-means-lrmsd.exe
+
+\li  the Morse theory based strategy: sbl-cluster-MTB-euclid.exe
+
+
+Note that a given executable is qualified by (i) a space and the associated distance, and 
+(ii) a method (k-means or Morse theory based).
+
+Using the aforementioned workflow mechanism, adding new variations is especially easy.
+
+
+\subsection sec-Cluster_engines-using-main-spec k-means: main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p>  <b>sbl-cluster-k-means-euclid.exe</b> : a program comparing two
+sets of D-dimensional points using the Euclidean metric and k-means
+algorithm. Note that the input is a text file listing the points in
+the Point_d format (dimension followed by coordinates). 
+
+<b>sbl-cluster-k-means-euclid.exe</b> : provides an identical implementation 
+to sbl-cluster-k-means-euclid.exe using Eigen.
+
+<b>sbl-cluster-k-means-lrmsd.exe</b> : provides an identical implementation 
+to sbl-cluster-k-means-euclid.exe using the LRMSD metric.
+
+<b>Main options. </b> The main options are:
+
+\sbl_begin{options}
+\sbl_program_option_string{--points-file, Input points with the  d-dimensional point format}
+\sbl_program_option_string{-k-means-k, Number of clusters}
+\sbl_program_option_string{--k-means-selector, k-means strategy i.e. / random (default) /  plusplus / minimax / EGD (greedy km++) / EGD-EGC}
+\sbl_program_option_string{--k-means-itermax , Maximum number of iterations}
+\sbl_program_option_string{--k-means-n-local-trials , Number of local trials in greedy seeding variants}
+\sbl_end{options}
+
+<b>Input.</b> The main input consist of the data points and the number of clusters.
+
+<b>Main output. </b> The main files reported are:
+
+\li Log file, txt format, suffix __log.txt : main log file
+\li Centers file, point_d format, suffix __centers.txt : coordinates in point_d format of the centers
+\li Clusters file, txt format, suffix __clusters.txt  : an ordered text file with on each line the index of the cluster the corresponding points belongs to.
+
+<b>Comments.</b>
+
+\sbl_begin{remark} k-means minimizes, within each cluster, the sum of
+squared distances. In doing so, one uses the centroid of each
+cluster. Note that the centroid is distinct from the point minimizing
+the sum of distances to sample points, known as the Fermat--Weber
+point or geometric median, a problem still under scrutiny \cite cohen2016geometric .  The variation of k-means using the median
+instead of the centroid is known as k-medians.
+\sbl_end{remark}
+
+
+\subsection sec-Cluster_engines-tomato-spec Tomato: main specifications
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<p>  <b>sbl-cluster-MTB-euclid.exe</b> : a program comparing two sets
+of D-dimensional points using Euclidean metric and the package
+\sbl_ref_package{Morse_theory_based_analyzer}.
+
+<b>Main options. </b> The main options are as follows:
+
+\sbl_begin{options}
+\sbl_program_option_string{--points-file, Input points with the  d-dimensional point format}
+\sbl_program_option_string{--num-neighbors, Number of neighbors used to define the nearest neighbor graph}
+\sbl_program_option_string{--persistence-threshold, Threshold used to define local maxima whence clusters}
+\sbl_end{options}
+
+<b>Input.</b> The main input is the point set in Point_d format
+(dimension followed by coordinates).
+
+<b>Main output. </b>
+
+First, one finds the same files as for k-means:
+
+\li Log file, txt format, suffix __log.txt : main log file
+\li Centers file, point_d format, suffix __centers.txt : coordinates in point_d format of the centers
+\li Clusters file, txt format, suffix __clusters.txt  : an ordered text file with on each line the index of the cluster the corresponding points belongs to.
+
+Second, one finds the persistence diagram i.e. the coordinates of critical points:
+
+\li  Persistence diagram, txt format, suffix__persistence_diagram.txt: coordinates of points defining the persistence diagram.
+
+Finally, one finds the bipartite graph connecting local maximma and
+associated saddle points -- this graph is known as the
+Morse-Smale-Witten chain complex:
+
+\li MSW points, txt format, suffix __msw_points.txt : see package \sbl_ref_package{Morse_theory_based_analyzer}
+\li MSW edges, txt format, suffix __msw_edges.txt : see package \sbl_ref_package{Morse_theory_based_analyzer}
+\li MSW weights, txt format, suffix __msw_weights.txt : see package \sbl_ref_package{Morse_theory_based_analyzer}
+
+
+
+<b>Optional output. </b>
+
+<b>Comments.</b>
+
+\sbl_begin{remark}
+Tomato performs an analysis of the density estimate by sweeping the height
+function provided by the density estimate, from top top bottom. A local 
+maximum dies when it merges with another local maximum, upon encountering
+a pass (an index d-1 saddle) connecting them. Consequently,
+the death date of a local maximum is less than its birth date.
+This explains points on the  persistence diagram are located
+below the diagonal y=x.
+We note that Tomato  is a simplified version
+of programs provided by the package
+\sbl_ref_package{Morse_theory_based_analyzer}. For a more complete
+analysis of a cloud of points, please use the package
+\sbl_ref_package{Morse_theory_based_analyzer}.
+\sbl_end{remark}
+
+
+\subsection sec-clusters-visu-2d Visualization of clusters in 2D
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In two dimensions, one can plot clusters with the script 
+sbl-clusters-display.py. 
+
+<p> For the first and second examples above, generated by kmeans (with
+random or ++ initialization):
+
+\verbatim
+sbl-clusters-display.py  -f points-N200-d50.txt  -c sbl-cluster-k-means-euclid__clusters.txt -C sbl-cluster-k-means-euclid__centers.txt
+\endverbatim
+
+
+<p> For the third  example above, generated by Tomato:
+
+\verbatim
+sbl-clusters-display.py -f points-N200-d50.txt -c sbl-cluster-MTB-euclid__clusters.txt -p sbl-cluster-MTB-euclid__persistence_diagram.txt
+\endverbatim
+
+
+
+\section sec-Cluster_engines-using-jupyter   Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter notebook:
+\li <a href="../demos/Cluster_engines/Cluster_engines.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Cluster_engines/jupyter.html
+
+\sbl_end_package_user_manual{Cluster_engines}
+*/
+
+

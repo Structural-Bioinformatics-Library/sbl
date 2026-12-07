@@ -1,0 +1,15 @@
+Cali 1.87
+Caro 1.76
+Cpep 1.76
+Nhbd 1.65
+Naro 1.65
+NchP 1.50
+Ohbd 1.4
+Opep 1.4
+OchM 1.4
+Owat 1.4
+Sh   1.85
+Pdna 1.9
+Opd  1.4
+Orib 1.4
+Unk  2.0

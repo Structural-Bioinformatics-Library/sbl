@@ -1,0 +1,89 @@
+/**
+\sbl_new_IO_package{Molecular_viewers, F. Cazals and T. Dreyfus, Data structures and framework for writing visualization files for molecular softwares}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_viewers}
+
+\sbl_add_logo_legend{Molecular_viewers}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
+
+\tableofcontents
+
+\section sec-Molecular_viewers-goals Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+This package writes visualization files for molecular viewers from the objects computed by
+\SBL programs (atoms, balls, points, segments, triangles, labels, boundaries of unions of balls, interfaces...).
+Three viewers are supported, each with its own output format:
+
+<table>
+<tr><th>Viewer</th><th>Class</th><th>File written</th><th>How to open it</th></tr>
+<tr><td>\VMD</td><td>\c SBL::IO::VMD_viewer</td><td>Tcl script (\c .vmd)</td><td><tt>source file.vmd</tt> in the VMD console</td></tr>
+<tr><td>\PyMOL</td><td>\c SBL::IO::PyMOL_viewer</td><td>Python script using CGO objects (\c .py)</td><td><tt>run file.py</tt> in PyMOL</td></tr>
+<tr><td>\ChimeraX</td><td>\c SBL::IO::ChimeraX_viewer</td><td>Python script (\c _chimerax.py)</td><td><tt>open file_chimerax.py</tt> in ChimeraX</td></tr>
+</table>
+
+\section sec-Molecular_viewers-using Using the viewers in programs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Programs choose the viewer with an option whose name ends with \c viewer, taking the values
+\c none, \c vmd, \c pymol or \c chimerax. For example:
+
+<table>
+<tr><th>Option</th><th>Programs (examples)</th><th>ChimeraX file</th></tr>
+<tr><td>\c --boundary-viewer</td><td>\c sbl-vorlume-pdb.exe, \c sbl-vorshell-bp-ABW-atomic.exe</td><td>\c *_boundary_chimerax.py</td></tr>
+<tr><td>\c --volume-viewer</td><td>\c sbl-vorlume-pdb.exe</td><td>\c *_volume_chimerax.py</td></tr>
+<tr><td>\c --sampling-viewer</td><td>\c sbl-vorlume-pdb.exe (with \c --sampler)</td><td>\c *_sampling_chimerax.py</td></tr>
+<tr><td>\c --patch-viewer</td><td>\c sbl-vorshell-bp-ABW-atomic.exe</td><td>\c *_ball_shelling_forest_chimerax.py</td></tr>
+<tr><td>\c --interface-viewer (one or more values)</td><td>\c sbl-intervor-ABW-atomic.exe</td><td>\c *__interfaces_chimerax.py</td></tr>
+<tr><td>\c --bif-viewer, \c --bbif-viewer</td><td>\c sbl-bif-chainsW-atomic.exe</td><td>\c *interfaces_graph_chimerax.py</td></tr>
+<tr><td>\c --alignment-viewer</td><td>alignment modules of \sbl_ref_package{Alignment_engines}</td><td>\c *_alignment_1_chimerax.py, \c *_alignment_2_chimerax.py</td></tr>
+<tr><td>\c --motif-viewer (\c pymol, \c chimerax or \c both)</td><td>programs of \sbl_ref_package{Structural_motifs}</td><td>\c *_block_<i>N</i>_script_chimerax.py, \c *_iterative_alignment_chimerax.py</td></tr>
+</table>
+
+For instance, to see the boundary of the union of balls of a protein and the volume and area of its atoms in ChimeraX:
+\code{.bash}
+sbl-vorlume-pdb.exe -f 1vfb.pdb -d results --boundary-viewer chimerax --volume-viewer chimerax
+\endcode
+then, in ChimeraX: <tt>open 1vfb.pdb; open results/\<prefix\>_boundary_chimerax.py; open results/\<prefix\>_volume_chimerax.py</tt>.
+The volume file sets the atom attributes \c sbl_volume and \c sbl_area (usable e.g. with <tt>color byattribute sbl_volume</tt>),
+and adds the command <tt>sbl_vorlume \<atoms\></tt>, which reports the volume and the area of the given atoms.
+
+\section sec-Molecular_viewers-chimerax The ChimeraX scripts
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+A file written by \c ChimeraX_viewer is a Python script run by ChimeraX (with the variable \c session defined):
+\li Geometric objects (spheres, cylinders, triangles) of a molecule are collected as BILD commands and turned into
+one ChimeraX model named after the molecule; text labels become 3D labels on markers.
+\li Atoms and residues viewed into a molecule are recorded as (chain, residue number, insertion code, atom name) keys.
+When the molecule is finalized, they are matched against the structures open in ChimeraX, registered as a named
+selection (e.g. <tt>AB_Partner_A</tt>, usable as <tt>select AB_Partner_A</tt>), and styled and colored by the
+following calls to \c set_representation and \c set_color, as with the atom selections of the VMD viewer.
+Open the structure before the script when the script does not open it itself.
+
+\section sec-Molecular_viewers-dev Writing objects for a viewer
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Viewers are used as output streams. An object is written with the operator \c <<, which calls the class
+\c SBL::IO::Molecular_view<Viewer, Object>: either a static method \c Molecular_view of the object class, or a
+(partial) specialization of \c Molecular_view for a given viewer. Specializations for points, segments, triangles,
+spheres, weighted points, labels and chain selections are provided for the three viewers in this package;
+viewer-independent specializations (e.g. for alpha complexes) only use the viewer primitives.
+
+\code{.cpp}
+#include <SBL/IO/ChimeraX_viewer.hpp>
+#include <SBL/IO/Sphere_3_molecular_view.hpp>
+
+std::ofstream out("spheres_chimerax.py");
+SBL::IO::ChimeraX_viewer viewer(out);
+viewer.set_graphics_color("blue");
+viewer << std::make_pair("Spheres", std::make_pair(spheres.begin(), spheres.end()));
+viewer.finalize_molecule();
+\endcode
+
+The tests \c test_VMD_viewer_*, \c test_PyMOL_viewer_* and \c test_ChimeraX_viewer_* of the package illustrate the
+three viewers on the same objects.
+
+\sbl_end_package_user_manual{Molecular_viewers}
+*/

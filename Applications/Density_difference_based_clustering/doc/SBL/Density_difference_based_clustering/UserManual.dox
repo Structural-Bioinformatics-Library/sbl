@@ -1,0 +1,709 @@
+/**
+\sbl_new_DataA_package{Density_difference_based_clustering, A. Lheritier and F. Cazals, Beyond Two-sample-tests: Localizing Data Discrepancies in High-dimensional Spaces}
+*/
+
+/**
+\sbl_start_package_user_manual{Density_difference_based_clustering}
+
+\sbl_add_logo_legend{Density_difference_based_clustering}
+
+\sbl_add_authors{A. Lheritier and F. Cazals}
+
+\tableofcontents
+
+\section sec-Density_difference_based_clustering-goals  Goals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Comparing two sets of multivariate samples is a central problem in
+data analysis. From a statistical standpoint, one way to
+perform such a comparison is to resort to a non-parametric two-sample
+test (TST), which checks whether the two sets can be seen as
+i.i.d. samples of an identical unknown distribution (the null
+hypothesis, denoted H0).
+
+Accepting or rejecting H0 requires comparing the value obtained for
+the test statistic used against a pre-defined threshold, usually
+denoted \eql{\alpha}.  In rejecting H0, further analysis are called for,
+and in particular:
+
+<ul>
+<li> Effect size calculation: one wishes to assess the magnitude of
+  the difference.</li>
+
+<li> Feedback analysis: one wishes to identify regions
+in parameter space accounting for this difference.</li>
+</ul>
+
+Effect size and feedback analysis are easy for one-dimensional data,
+as one may use the effect size associated with a Mann-Whitney U-test,
+or may perform a density estimation and compute some kind of distance
+(say the Mallows distance) between the obtained distributions.
+However, such analysis are more complex for multivariate data.
+
+This package fills this gap, proposing a method based upon a
+combination of statistical learning (regression) and computational
+topology methods \cite cazals2015beyond .  More formally, consider two
+populations, each given as a point cloud in \eql{\Rnt^d}.
+Our analysis proceeds in three steps:
+<ul>
+<li> Step 1: a <em> discrepancy measure</em> is estimated at each data point.</li>
+
+<li> Step 2: a clustering of samples is performed. A cluster reported
+  involves samples with significant discrepancy (threshold
+  user-defined), which in addition are in spatial proximity.</li>
+
+<li> Step 3: the effect size is decomposed in a sum of contributions per
+cluster.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+\anchor fig-ellipsis-in-out
+<center>
+<table  border="1" class="image">
+<tr>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step2-2Dembedding-populations.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step2-2Dembedding-discrepancy.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(A)</b>
+</td>
+<td>
+<b>(B)</b>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/sbl-Morse-theory-based-analyzer-nng-euclid__persistence_diagram.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/sbl-Morse-theory-based-analyzer-nng-euclid__disconnectivity_forest.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(C)</b>
+</td>
+<td>
+<b>(D)</b>
+</td>
+</tr>
+<tr>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-2Dembedding-clusters.png" height="350"/>
+</td>
+<td>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-bars.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td>
+<b>(E)</b>
+</td>
+<td>
+<b>(F)</b>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<IMG align="MIDDLE" src="../demos/images-notebook-ellipsis/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y-step3-discrepancy-cumulative-distribution.png" height="350"/>
+</td>
+</tr>
+<tr>
+<td colspan=2>
+<b>(G)</b>
+</td>
+</tr>
+<tr><td colspan=2 class="caption">
+<b> Method: input and main output.</b>
+<b>(A)</b>
+Point clouds--here uniformly sampling two ellipsis.
+<b>(B)</b>
+Local Discrepancy on a scale 0-1 computed at each sample point.
+<b>(C)</b>
+Persistence Diagram associated with the sublevel sets
+of the estimated discrepancy (see text for details).
+<b>(D)</b>
+Simplified Disconnectivity Forest illustrating the merge events
+between sublevel sets.  Note that four clusters stand out (the four
+legs of the tree).
+<b>(E)</b>
+Clustering: clusters identified on the disconnectivity forest, mapped
+back into the ambient space.  Note that the green and blue clusters
+are associated with the red population, while the remaining two come
+from the blue population.
+<b>(F)</b> Effect Size Decomposition. The area under the dashed line
+represents the total effect size. The area under the continuous line
+is the maximum effect size possible. The area of each bar represents
+the contribution of each cluster to the effect size.
+<b>(G)</b> Discrepancy Cumulative Distribution.
+</td></tr>
+</table>
+</center>
+
+
+\section sec-Density_difference_based_clustering-using  Using the programs
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Density_difference_based_clustering-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We aim at modeling the discrepancy between two datasets
+\eql{\seqLS{x}{\nbsamplesX} \equiv \{x_1,\dots,x_{\nbsamplesX} \}} and
+\eql{\seqLS{y}{\nbsamplesY} \equiv \{y_1,\dots,y_{\nbsamplesY} \}},
+in some fixed dimension Euclidean space \eql{\Rnt^d}.
+We denote \eql{n=\nbsamplesX+\nbsamplesY} the total number of samples.
+We view these data as coming from two unknown densities \eql{\densd{X}}
+and \eql{\densd{Y}}, et denote \eql{\dens} the average density
+\eql{\dens  \equiv  \nicefrac{(\densdX+\densdY)}{2}}.
+
+\sbl_begin{remark}
+For the sake of conciseness, the X and Y populations are respectively assigned the labels
+0 and 1, and are respectively represented in blue and red.
+\sbl_end{remark}
+
+
+\subsubsection sec-Density_difference_based_clustering-using-prereqs-step-1 Step 1
+
+In the first step, we assign a label to each set and we compute, for
+each sample point, a discrepancy measure based on comparing an
+estimate of the conditional probability distribution of the label
+given a position versus the global unconditional label distribution.
+
+<p> <b>Divergence measures between distributions.</b>
+To define our discrepancy measure, recall that the Kullback-Leibler
+divergence (KLD) between two probability densities \eql{f} and \eql{g} defined as
+\sbl_eqlc{\divKL{f}{g} \equiv \int_{-\infty}^\infty f(x) \log \frac{f(x)}{g(x)} dx}
+with the conventions \eql{0 \log 0 = 0} and \eql{0 \log \frac{0}{0}=0}.
+
+For two discrete distributions \eql{P} and \eql{Q} over a finite set \eql{\alphabet}, the
+the Kullback-Leibler divergence is defined by:
+
+\sbl_eqlc{\divKL{P}{Q} \equiv \sum_{\rvl\in\alphabet} P(\rvl) \log \frac{P(\rvl)}{Q(\rvl)}}
+
+The Jensen-Shannon divergence (JSD) \cite lin1991divergence allows
+one to symmetrize and smooth the KLD by taking the average KLD of \eql{\densdX}
+and \eql{\densdY} to the average density \eql{\dens}, that is:
+\anchor eq-JSD
+\sbl_eqlc{\JSD{\densdX}{\densdY} \equiv \frac{1}{2}\left(\divKL{\densdX}{\dens} + \divKL{\densdY}{\dens}\right)}
+
+<p><b>Discrepancy measure.</b>
+In taking the  average in Eq. (\ref eq-JSD), two random variables are
+implicity defined: a position variable \eql{\rvP} with density
+\eql{ \densdZ \equiv \dens} and a binary
+label \eql{\rvL} that indicates from which original density (i.e.
+\eql{\densdX} or \eql{\densdY}) an instance of \eql{\rvP} is obtained.
+Formally, considering the alphabet \eql{\mathcal{A} = \{\labelX,\labelY\}} and
+\eql{X\sim F_X,Y\sim F_Y},
+the following pair of random variables is defined:
+\anchor eq-pair-LZ
+\sbl_eqlc{(\rvL\,\rvP)= \begin{cases} (\labelX\,X) & \text{ with prob. } \frac{1}{2} \\ (\labelY,Y) & \text{ with prob. }  \frac{1}{2} \end{cases}}
+In the sequel, we will consider the conditional and unconditional mass
+functions \eql{\pmflz=\probaCond{\rvL=\rvl}{\rvP=\rvp}} and
+\eql{\pmfl=\proba{\rvL=\rvl}=\frac{1}{2}} respectively, as well as the joint
+probability density \eql{\densdLZ}. We will also use the notation \eql{\densd{\rvl}} to
+denote \eql{\densdX} (resp.~\eql{\densdY}) when \eql{\rvl=\labelX} (resp.~\eql{\rvl=\labelY}).
+
+The connexion between the JS divergence and the previous (conditional)
+mass functions is given by \cite cazals2015beyond :
+\anchor lem-JSD
+\sbl_begin{lemma}
+One has:
+\sbl_eqlc{\JSD{\densdX}{\densdY}  = \int_{\Rnt^d} \densdZ{z}  \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]} dz}
+\sbl_end{lemma}
+
+The previous lemma shows that the JSD can be seen as the average, over
+\eql{z\in\Rnt^d}, of the KLD between the conditional and
+unconditional distribution of labels. More formally, we define:
+\anchor eq-discrepancy
+\anchor eq-KL-labels
+\sbl_begin{definition}
+The discrepancy at location \eql{z}  is defined as the KL divergence:
+ \sbl_eqlc{\deltaz  \equiv \divKL{\cpmf[\cdot][\rvp]}{\cpmf[\cdot]}.}
+\sbl_end{definition}
+
+The following comments are in order:
+<ul>
+<li> \eql{\deltaz} ranges between 0 and 1 and is 0 iff
+\eql{\densdX{\rvp}=\densdY{\rvp}}.</li>
+
+<li> Since \eql{\pmfl} is known but \eql{\pmflz} is not, the problem
+we consider now is the one of estimating \eql{\pmflz} at each given
+location \eql{\rvp}.
+In the sequel, such an estimator is denoted \eql{\cestimi{n}{\rvl}{\rvp}}.</li>
+</ul>
+
+Taking for granted such an estimator (see section
+\ref sec-Density_difference_based_clustering-algos-discrepancy for its effective calculation), we
+finally obtain an estimator for \eql{\deltaz} :
+\anchor eq-deltaz
+\sbl_eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
+In practice, this estimate is computed using a regressor based on
+nearest neighbors, see section \ref sec-Density_difference_based_clustering-algos-discrepancy .
+The number of neighbors used for each samples is set to \eql{n^{\kofnpower}},
+with  \eql{\kofnpower} a user defined parameter.
+
+
+
+
+<p><b>Joint distribution compatible sampling.</b>
+Practically, the sizes \eql{n_0} and \eql{n_1} of the samples processed may be
+unbalanced, which would not be compatible with Eq. (\ref eq-pair-LZ).
+
+To ensure that balanced data sets are used in the estimation, we
+resort to random multiplexer generating samples \eql{(L,Z)}, using a
+Bernoulli distribution to pick from the two data sets
+(Fig. \ref fig-random-gadget ; see also details
+in \cite cazals2015beyond ).
+
+The multiplexer halts when the data on one of the two data sets has
+been exhausted, and the resulting pairs are used to perform the estimation.
+Note that selected samples from the non exhausted data set may not be
+used, yielding some information loss.
+Therefore, we may repeat the process \eql{B} times, so as to eventually
+use all samples from the larger set. Upon performing these \eql{B}
+estimates, the discrepancy estimate for a given sample is taken as the
+median of the \eql{B} estimates.
+
+\sbl_begin{remark}
+For a given estimation fold, we denote \eql{n' \leq n_0+n_1} the number of
+samples selected by the random multiplexer. The regressor used to
+estimate the discrepancy uses these \eql{n'} samples only. On the other hand,
+using this model, the discrepancy is estimated on all \eql{n=n_0+n_1} samples. See also Fig.
+\ref fig-workflow-ddbc for the articulation between the three steps.
+\sbl_end{remark}
+
+\subsubsection sec-Density_difference_based_clustering-using-prereqs-step-2 Step 2
+
+To describe the second step in simple terms--see
+\cite cazals2015beyond for the details, we refer to the so-called
+watershed transform used in image processing or topographical analysis,
+see  <a href="https://en.wikipedia.org/wiki/Watershed_%28image_processing%29">Watershed image processing</a>
+  and <a href="https://en.wikipedia.org/wiki/Drainage_basin">Drainage basin</a>.
+In a nutshell, given a height function, called the <em> landscape</em> for
+short in the sequel, the watershed transform partitions its into its
+<em> catchment basins</em>, with one basin for each local minimum.
+
+To transpose these notions in our setting, we proceed in two
+steps. First, we build a nearest neighbor graph connecting the
+samples---e.g. we connect each sample to its \eql{k_n} nearest neighbors.
+Second, we lift this graph into \eql{\mathbb{R}^{d+1}} by adding a new
+coordinate to each sample, namely its estimated discrepancy. This
+lifted graph provides a discrete representation for the aforementioned
+landscape.
+We now describe our method using this landscape
+(Fig. \ref fig-samples-to-height-function ).
+
+On the landscape, we focus on samples whose estimated discrepancy is
+less than \eql{-\deltaMax}, with \eql{\deltaMax} a user defined threshold. The
+region of the landscape matching this specification is called the
+sublevel set associated with \eql{-\deltaMax}.  We define a cluster as a
+connected component of this sublevel set. Note that each such cluster
+may be associated with the lowest local minimum of this connected
+component.
+However, in case of noisy estimates, many small cluster may be
+reported. To ease the interpretation of results, we therefore smooth
+the landscape, and focus on c.c. of the smoothed landscape.
+Smoothing is carried out using topological persistence
+\cite edelsbrunner2010computational , which consists of <em> canceling</em> local minima
+associated with non significant basins.  More precisely, recall that
+the persistence of a local minimum is the height difference to the
+lowest saddle connecting this local minimum to a deeper local
+minimum. We retain local minima whose persistence is above a threshold
+\eql{\rho}.
+
+To recap,  our analysis aims at:
+<ul>
+<li> Identifying samples with significant discrepancy.</li>
+
+<li> Grouping such samples into clusters, the samples in one cluster
+  being associated with significant local maxima of the estimated discrepancy.</li>
+</ul>
+
+\sbl_begin_fig{samples-to-height-function.png, Method: algorithm illustrated on a toy 1D example, fig-samples-to-height-function}
+<b>(A, discrepancy estimation)</b>
+A discrepancy is estimated \eql{\hat{\delta}(z_i)} at each sample \eql{z_i} (see text for details).
+<b>(B, clusters as connected components)</b> Upon reverting the sign of
+the discrepancy, clusters are defined as connected components (c.c.)
+of the region of the previous curve below a user defined threshold
+\eql{-\deltaMax}. On this example, four such components are observed, two
+large ones and two small ones. Note that each cluster can be charged to
+one local minimum of the function \eql{-\hat{\delta}}.
+<b>(C, smoothed clusters upon applying topological persistence)</b> To
+get rid of small clusters, the curve \eql{-\hat{\delta}} is smoothed
+using topological persistence. This simplification yields two
+clusters.  Note that the blue sample squeezed between \eql{C_1} and
+\eql{C_2} does not appear in the red cluster since its discrepancy is
+below \eql{\deltaMax} (and likewise for the red point with respect to
+\eql{C_3} and \eql{C_4}).  \sbl_end_fig
+
+\subsubsection sec-Density_difference_based_clustering-using-prereqs-step-3 Step 3
+
+This step consists of adding up the discrepancies on a per sample basis in a cluster \eql{C}:
+\sbl_eqlc{\JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{n}\sum_{z \in \seqLS{z}{n} \cap C}\deltazestim{n}}
+
+\sbl_eqlc{
+ \JSDi{C}{\densdX}{\densdY} \equiv \frac{1}{\nbsamplesX+\nbsamplesY}\sum_{z \in
+(\seqLS{x}{\nbsamplesX} \cup \seqLS{y}{\nbsamplesY}) \cap C}
+\hat{\delta}(\rvp).
+}
+
+\subsubsection sec-Density_difference_based_clustering-using-prereqs-plots Plots
+
+Putting everything together, the program \latex{\feedback} performs the following plots:
+<ul>
+ <li> <em> Persistence diagram:</em> A plot showing for each minima a red
+cross with coordinates \eql{(x,y)} corresponding to its birth and
+death dates respectively, while analyzing the landscape whose
+elevation is the negative estimated discrepancy.</li>
+
+
+<li><em> Discrepancy cumulative distribution function:</em> The cumulative distribution
+function of the estimated discrepancies.</li>
+
+ <li> <em> Disconnectivity forest:</em> a hierarchical representation of
+   the merge events associated with sublevel sets of the estimated
+   discrepancy.</li>
+
+ <li> <em> Clusters</em>: A plot similar to the raw data
+   plot, with one color per cluster. The points not belonging to any
+   cluster are colored in gray.</li>
+
+ <li> <em> JSD decomposition plot</em>: A 1D plot presenting a
+   synthetic view without relying on the MDS embedding.  The \eql{x}
+   coordinate represents the sample space and always ranges from 0 to
+   1.  The total estimated JSD is represented by the area under the
+   dashed line. And the maximum possible JSD which is always 1 is
+   represented by the area under the continuous line. One bar is
+   depicted for each cluster plus another one (the last one) for the
+   points not belonging to any cluster. The area of each bar
+   represents the contribution of the corresponding cluster to the
+   total JSD and its color corresponds to the proportion of samples
+   \eql{\labelX} in the cluster.</li>
+</ul>
+
+
+For high dimensional date, we also provide the following 2D embeddings:
+<ul>
+<li> <em> Raw data embedding:</em> For samples embedded in 2D or 3D space, a
+  plot of the points with a color to indicate the label (blue:
+  \eql{\labelX}; red: \eql{\labelY}). For samples embedded in a higher
+  dimensional space, a 2D embedding of these samples obtained using
+  multi-dimensional scaling (MDS). In any case, the goal of this plot
+  is to intuitively visualize the distributions of the two
+  populations.</li>
+
+<li> <em> Discrepancy shaded data embedding --- aka discrepancy plot:</em>
+  A plot similar to the raw data plot, except that each sample is
+  color coded using a heat palette from fully transparent white to red
+  across yellow, as a function of the value of the estimated discrepancy
+  \eql{\deltazestim{n}}. That is, a point with \eql{\deltazestim{n}} equal to
+  zero (resp.~one) is colored fully transparent white (resp.~non
+  transparent red).</li>
+</ul>
+
+
+\sbl_begin_fig{random-gadget.png, Random multiplexer  generating pairs (label\, position)., fig-random-gadget, 200}
+\sbl_end_fig
+
+\subsection sec-Density_difference_based_clustering-using-input Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the sequel, we specify the main steps and the options offered, see
+also Fig. \ref fig-workflow-ddbc .
+
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-1 Step 1: using sbl-ddbc-step-1-discrepancy.py and sbl-ddbc-2D-colored-embedding.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+The first step is carried out by the python program
+\latex{\feedback}.  The script requires:
+
+\li the two input data points, here 2D points,
+\li the value theta0
+\li the exponent used to define the knn regressor
+\li the number of iterations B to define the discrepancy estimate
+
+The script generates:
+
+\li A file containing the coordinates, Point_d format, of the merged population (.pointd)
+\li A file containing one line for each point in the merge population, and two values: first a label (0 or 1) indicating to which population the point belongs;
+and second, the estimated discrepancy (.vertices)
+\li A file containing the negative estimated discrepancy -- used for the persistence based analysis (.heightDiv)
+
+
+Main options:
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\feedback}}
+\sbl_program_option_string{-f,First input file in matrix format (one row = one observation/sample). NB: these samples are assigned the label 0.}
+\sbl_program_option_string{-g,Second input file in matrix format\, as above. NB: these samples are assigned the label 1.}
+\sbl_program_option_string{--directory, ".", Directory for the output files}
+\sbl_program_option_float{--theta0, 0.5, theta0 parameter for the random multiplexer}
+\sbl_program_option_string{--regressor,Regressor executable used to perform k NN regression}
+\sbl_program_option_float{--kofn-power, 0.66, Power p in  kofn=k^p\, to set the number of neighbors used by the regressor}
+\sbl_program_option_float{-B, 1, Number of iterations of the resampling process}
+\sbl_end{options}
+
+
+Example:
+\verbatim
+> sbl-ddbc-step1-discrepancy.py -f data/ellipse_w_2_h_10_n_1000__X.dat  -g data/ellipse_w_2_h_10_n_1000__Y.dat  --theta0 0.5  --kofn-power  0.66 -B 1 --directory results
+\endverbatim
+
+
+\subsubsection sec-Density_difference_based_clustering-using-soft-opt-step Optional step: 2D embedding
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+<p> This step aims to provide a 2D embedding of the points, for
+visualization purposes.  The embedding is obtained from
+<a HREF="https://en.wikipedia.org/wiki/Multidimensional_scaling"> Multi-dimensional scaling </a>.  While the default option consists of
+using the Euclidean distance to obtain the embedding, it is also
+possible to pass a more general distance matrix. Relevant such
+distances in the context of molecular modeling are the least Root Mean
+Square Deviation, as well as distances on the flat torus when dealing
+with internal coordinates.  See the package
+\sbl_ref_package{Molecular_distances} .
+
+<p> The corresponding plots may be used in the
+third step. It is carried out by the python program
+\latex{\ddbcPlot}. Its main input is the prefix of the output files of
+\latex{\feedback}.  The script requires a prefix from which the
+required files are inferred.
+
+The script generates 3 files:
+
+\li points embedded into 2D i.e. xy coordinates, for visualization purposes
+\li a colored image representing the two population embedded into 2D (.png)
+\li a colored image representing the estimated discrepancy at each point (.png)
+
+
+Main options:
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcPlot}}
+\sbl_program_option_string{-f, File prefix for the merged population}
+\sbl_program_option_string{-d, Distance used to compute the equivalent of the Gram matrix from which the embedding is derived}
+\sbl_end{options}
+
+
+Example:
+\verbatim
+> sbl-ddbc-2D-colored-embedding.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y
+\endverbatim
+
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-2 Step 2: using  sbl-ddbc-step2-clustering.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+
+The second step is carried out using the python program
+\latex{\ddbcClustering}. It uses the executable
+\latex{\sblMTBAnngeuclid}, from the SBL, and its main input is the set
+of points with their discrepancy, output of \latex{\feedback}.
+The script requires:
+
+\li The file containing the coordinates of points in the merged population (.pointd)
+\li The file containing the negative estimated discrepancy  (.heightDiv, see step one)
+\li The parameters required to run the persistence based analysis, see paper
+
+The script generates a number of files, the key ones being:
+
+\li The persistence diagram (pdf format)
+\li The disconnectivity forest indicating the merge event yielding the clusters returned (eps format)
+\li The clusters of points (xml file)
+
+Main options:
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcClustering}}
+\sbl_program_option_string{-p, Height function: samples i.e. observations\, in point d format (.pointsWdim file format\, see step 1)}
+\sbl_program_option_string{-w, Height function: elevation i.e. discrepancy computed at step 1 (.heightDiv file format\, see step 1)}
+\sbl_program_option_string{-d, ".", Directory for output files (default is working directory)}
+\sbl_program_option_string{-o, Prefix for output files}
+\sbl_program_option_int{-n, Number of neighbors used to build the Nearest Neighbors Graph}
+\sbl_program_option{-P, Order preserving perturbation of heights to break ties between neighboring samples}
+\sbl_program_option_float{--rho, 'Persistence threshold rho (default: no persistence)}
+\sbl_program_option_float{--deltamax, Sublevelset threshold deltaMax (default: no sublevelset)}
+\sbl_program_option{-v, Verbose mode}
+\sbl_end{options}
+
+
+Example:
+\verbatim
+> sbl-ddbc-step2-clustering.py -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.pointsWdim -w results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.heightDiv -n 6 -P --rho 0.1 --deltamax 0.1 -d results -o ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y -v
+\endverbatim
+
+
+\sbl_begin{remark}
+Note that if the executable \latex{\sblMTBAnngeuclid} is not in the
+path, the path to \latex{\sblMTBAnngeuclid} may be specified using the
+options <em>-e</em>.
+\sbl_end{remark}
+
+\sbl_begin{remark}
+Note that there are other files printed by the program
+\latex{\ddbcClustering} that are not of interest for this
+application. We refer the reader to the package
+\sbl_ref_package{Morse_theory_based_analyzer} for more details about
+these files.
+\sbl_end{remark}
+
+
+\subsubsection sec-Density_difference_based_clustering-using-soft-step-3 Step 3: using sbl-ddbc-step3-cluster-plots.py
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+
+The third step is carried out using the python program
+\latex{\ddbcPlotClustering}. Its main input is the clustering made by
+\latex{\ddbcClustering}, with the output points of the program
+\latex{\feedback} .
+The script requires:
+\li The file providing the estimated discrepancy per point (.heighDiv, see step one)
+\li The clusters (.xml, see step 2)
+\li The optional 2D embedding computed at the optional step, for visualization purposes
+
+The script generates three images:
+
+\li A 2D embedding of the clusters (optional)
+\li The discrepancy bars
+\li The discrepancy cumulative distribution
+
+
+Main options:
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ddbcPlotClustering}}
+\sbl_program_option_string{-f, Vertices filename generated in step 1 (.vertices file format\, see step 1)}
+\sbl_program_option_string{-c, Connected components filename generated in step 2 (*__sublevelsets_connected_components.xml file format\, see step 2)}
+\sbl_program_option_string{-p, Optional 2D embedding generated by sbl-ddbc-2D-colored-embedding.py  (.2Dpoints file format)}
+\sbl_end{options}
+
+
+Example:
+\verbatim
+> sbl-ddbc-step3-cluster-plots.py -f results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.vertices -c results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y__sublevelsets_connected_components.xml -p results/ellipse_w_2_h_10_n_1000__X_ellipse_w_2_h_10_n_1000__Y.2Dpoints
+\endverbatim
+
+
+
+\section sec-Density_difference_based_clustering-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection sec-Density_difference_based_clustering-algos-discrepancy Discrepancy estimation
+
+In this section, we explain how to compute the estimator of
+Eq. (\ref eq-deltaz), using the framework of regression
+\cite gyorfi2002distribution , and more precisely regressors based on
+\eql{k_n} nearest neighbors. We define:
+\sbl_begin{definition}
+Given a random vector \eql{(Z, R)}, where \eql{Z\in\Rd} and the response
+variable \eql{R\in\Rnt}, the \latex{\emph{regression function}} is defined as
+\sbl_eqlc{m(z)=\condexpecd{R}{Z=z}.}
+\sbl_end{definition}
+
+In the regression problem, the goal is to build an estimator
+\eql{m_n(z)} of \eql{m(z)} using a set of \eql{n} i.i.d.~realizations
+of \eql{(Z,R)}.
+
+In order to apply this framework to our problem, note that the correspondence
+\eql{R=L}  yields
+\sbl_eqlc{m(\rvp)=\cpmf[1][\rvp].}
+Then, we can use the following estimator for \eql{\pmflz}
+\anchor eq-estim-pmflz
+\sbl_eqlc{\cestimi{n}{\rvl}{\rvp} \equiv | 1 - \rvl - m_n(\rvp) |.}
+Note that it is required that \eql{0\leq
+m_n(\rvp) \leq 1}, since we aim at estimating a conditional probability, and
+that it is satisfied by the \eql{k_n}-nearest neighbor regressor.
+
+Using Eq. (\ref eq-estim-pmflz), we finally obtain an estimator for \eql{\deltaz} :
+\sbl_eqlc{\deltazestim{n} \equiv  \divKL{\cestimi{n}{\cdot}{\rvp}}{\cpmf[\cdot]}}
+
+\sbl_begin{remark}
+Two options are provided to compute these estimates using k nearest neighbor regression:
+<ul>
+<li> Option 1: using scikitlearn, see
+<a HREF="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsRegressor.html"> sklearn.neighbors.KNeighborsRegressor</a> </li>
+<li> Option 2: using a k nearest neighbor regressor based on the spatial search engines
+\sbl_ref_package{Spatial_search} from the SBL.</li>
+</ul>
+Pros and cons are as follows:
+<ul>
+<li>The scikitlearn implementation is a standard one, which may face difficulties
+(swap issues) for large datasets (for say databases with more than 1 million of points).</li>
+<li> Regressors based on the \sbl_ref_package{Spatial_search} use
+sparser data structures, and are also generic, since both the representation
+and the distance used can be specified. For example the following
+regressor uses points on the flat torus and the associated distance:
+ \latex{\codecx{sbl-knn-regressor-angular.exe}} .</li>
+</ul>
+\sbl_end{remark}
+
+
+\subsection sec-Density_difference_based_clustering-algos-persistence Persistence analysis
+
+Precisely defining persistence is beyond the scope of this user
+manual, and the reader is referred to \cite edelsbrunner2010computational , as well
+as to \cite cazals2015beyond for all details.
+
+We comment on three issues, though:
+
+<ul>
+<li> Practically, our algorithm operates in a discrete setting wince the input
+consists of samples. The samples are used to build a nearest neighbor graph (NNG),
+by connecting each sample to a number of nearest neighbors (for a suitable distance
+metric), from which local minima and saddles can be identified \cite chazal2013persistence .</li>
+
+<li> Equipped with a NNG, reporting the connected components (c.c.)
+  of a sublevel set is a mere application of the so-called union-find
+  algorithm, whose complexity is essentially linear in the number of
+  samples processed.  See \cite chazal2013persistence for details.</li>
+
+<li> For large datasets though, in exploratory data analysis, the
+  previous union-find algorithm may be called for varying values
+  \eql{-\deltaMax}. In that case, a more suitable strategy consists of
+  working on the critical points of the height function (the estimated
+  discrepancy), once all samples which are regular points have been
+  assigned to their so-called stable manifolds.
+The persistence can then be run on the graph of critical points only
+(the Morse-Smale-Witten complex), as explained in
+\cite flow-recons-11 .</li>
+
+</ul>
+
+\section sec-Density_difference_based_clustering-code  Programmer's Workflow
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_begin_fig{workflow-with-colors.png, Method: workflow., fig-workflow-ddbc}
+In blue: the parameters.
+\sbl_end_fig
+
+\section sec-Density_difference_based_clustering-depend  External dependencies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The following two external dependencies are used in this applications:
+
+\li Python Data Analysis Library, pandas, see http://pandas.pydata.org/ (BSD) :
+data frames manipulation functionalities.
+
+\li  scikit-learn, sklearn, see http://scikit-learn.org/stable/ (BSD) :
+used to perform dimensionality reduction (MDS) and regression.
+
+
+\section sec-Density_difference_based_clustering-jupyter Jupyter demo
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+See the following jupyter demos:
+
+\li <a href="../demos/Density_difference_based_clustering/Density_difference_based_clustering.ipynb">Jupyter notebook file</a>
+\li  \htmlinclude SBL/Density_difference_based_clustering/jupyter.html
+
+
+\sbl_end_package_user_manual{Density_difference_based_clustering}
+*/

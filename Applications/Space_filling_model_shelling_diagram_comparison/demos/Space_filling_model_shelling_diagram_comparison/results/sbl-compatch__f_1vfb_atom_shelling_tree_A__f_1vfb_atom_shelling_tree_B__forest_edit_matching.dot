@@ -1,0 +1,39 @@
+digraph Matching {
+rankdir=TB
+subgraph cluster_B {
+label="target"
+V0[rank=3,label="1",shape=box,style=filled,fillcolor="green"];
+V1[rank=4,label="1",shape=box,style=filled,fillcolor="tan"];
+V2[rank=4,label="1",shape=box,style=filled,fillcolor="tan"];
+V3[rank=3,label="15",shape=box,style=filled,fillcolor="green"];
+V4[rank=2,label="26",shape=box,style=filled,fillcolor="cyan"];
+V5[rank=0,label="40",shape=box,style=filled,fillcolor="purple"];
+V6[rank=1,label="36",shape=box,style=filled,fillcolor="blue"];
+V3 -> V2[label=""];
+V3 -> V1[label=""];
+V4 -> V0[label=""];
+V4 -> V3[label=""];
+V5 -> V6[label=""];
+V6 -> V4[label=""];
+}
+subgraph cluster_A {
+label="source"
+U0[rank=4,label="1",shape=box,style=filled,fillcolor="tan"];
+U1[rank=4,label="2",shape=box,style=filled,fillcolor="tan"];
+U2[rank=3,label="26",shape=box,style=filled,fillcolor="green"];
+U3[rank=2,label="35",shape=box,style=filled,fillcolor="cyan"];
+U4[rank=0,label="36",shape=box,style=filled,fillcolor="purple"];
+U5[rank=1,label="39",shape=box,style=filled,fillcolor="blue"];
+U2 -> U0[label=""];
+U2 -> U1[label=""];
+U3 -> U2[label=""];
+U4 -> U5[label=""];
+U5 -> U3[label=""];
+}
+U4 -> V5[constraint=false, style=dashed, label="72"]
+U5 -> V6[constraint=false, style=dashed, label="73"]
+U3 -> V4[constraint=false, style=dashed, label="57"]
+U2 -> V1[constraint=false, style=dashed, label="25"]
+U1 -> V2[constraint=false, style=dashed, label="1"]
+U0 -> V0[constraint=false, style=dashed, label="0"]
+}

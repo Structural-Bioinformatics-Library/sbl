@@ -1,0 +1,11 @@
+Total number of solutions: 2
+
+Optimal solution 1 :  (cyan,orange) (gray,green) (green,purple) (orange,purple)
+Contacts per optimal solution : 4
+Cost of optimal solution : 4
+Running time in seconds: 0.027874
+
+Optimal solution 2 :  (cyan,orange) (gray,purple) (green,purple) (orange,purple)
+Contacts per optimal solution : 4
+Cost of optimal solution : 4
+Running time in seconds: 0.002767

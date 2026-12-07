@@ -1,0 +1,14 @@
+--mode
+--pdb-fpath,,,isInputStructure
+--load-chains
+--msa-fpath
+--structures-fpath
+--kmin
+--kmax
+--dmax-contacts
+--stiffness-cov
+--stiffness-ncov
+--stiffness-hbond
+--stiffness-mode
+--post
+--output-dir
